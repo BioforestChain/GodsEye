@@ -1,0 +1,22 @@
+{
+    "extends": "../tsconfig-base",
+    "compilerOptions": {
+        "rootDir": "./",
+        "outDir": "../build/src"
+    },
+    "files": [
+        "helpers/cryptoUtil.ts",
+        "helpers/index.ts",
+        "helpers/types.ts",
+        "index.ts",
+        "initIpAndSecrets.ts",
+        "setSystemDelegateMutli.ts",
+        "setSystemKey.ts",
+        "unsetSystemDelegateMutli.ts"
+    ],
+    "typedocOptions": {
+        "mode": "file",
+        "enterPoint": "MyTransaction",
+        "out": "../docs"
+    }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "@bfchain/godeyes",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "bin": "index.js",
+  "pkg": {},
+  "version": "0.0.0",
+  "description": "system tools",
+  "bdkMono": {
+    "generateConfigFiles": [
+      {
+        "packages": "*",
+        "type": "mergejson",
+        "from": "$ROOT_PROJECT/config/tsconfig_template/tsconfig.cjs.json",
+        "to": "$PACKAGE/tsconfig.json"
+      },
+      {
+        "packages": "*,-test",
+        "type": "mergejson",
+        "from": "$ROOT_PROJECT/config/tsconfig_template/tsconfig.esm.json",
+        "to": "$PACKAGE/tsconfig.esm.json"
+      }
+    ]
+  },
+  "optionalDependencies": {},
+  "scripts": {
+    "lsts": "node scripts/listAllFile.js",
+    "format": "bdk-format -m all",
+    "clear": "bdk-clear ./build",
+    "dev": "bdk-tsc --build -w",
+    "build": "bdk-tsc --build",
+    "rebuild": "npm run clear & npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "author": "BFChain Team",
+  "license": "ISC",
+  "dependencies": {
+    "@bfchain/devkit": "^0.7.26",
+    "@types/koa": "^2.11.2",
+    "@types/node": "^13.9.1",
+    "@types/socket.io-client": "^1.4.32",
+    "inquirer": "^7.1.0",
+    "koa": "^2.11.0",
+    "koa-static": "^5.0.0",
+    "socket.io": "^2.3.0",
+    "socket.io-client": "^2.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.2"
+  }
+}
