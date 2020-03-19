@@ -12,7 +12,9 @@
         "initIpAndSecrets.ts",
         "setSystemDelegateMutli.ts",
         "setSystemKey.ts",
-        "unsetSystemDelegateMutli.ts"
+        "unsetSystemDelegateMutli.ts",
+        "router.ts",
+        "token.ts"
     ],
     "typedocOptions": {
         "mode": "file",
