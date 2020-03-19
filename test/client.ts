@@ -7,18 +7,18 @@ let token = "";
 if (fs.existsSync(tokenPath)) {
     token = fs.readFileSync(tokenPath).toString();
 }
-get(host, { headers: { authorization: token } }, (error: any, response: Response, body: any) => {
+get(host, { headers: { cookie: `jwt=${token};` } }, (error: any, response: Response, body: any) => {
     console.log(body);
     if (response.statusCode === 200 && token) {
         mainPage();
         return;
     }
-    post(host + "/login", { qs: { username: "huangchao", password: "123" } }, (error: any, response: Response, body: any) => {
+    post(host + "/api/login", { qs: { username: "huangchao", password: "123" } }, (error: any, response: Response, body: any) => {
         body = JSON.parse(body);
         if (!body.success) {
             return;
         }
-        token = "Bearer " + body.token;
+        token = body.token;
         fs.writeFileSync(tokenPath, token);
         console.log(token);
         mainPage();
@@ -26,10 +26,10 @@ get(host, { headers: { authorization: token } }, (error: any, response: Response
 });
 
 function mainPage() {
-    get(host + "/getData", { headers: { authorization: token } }, (error: any, response: Response, body: any) => {
+    get(host + "/api/getData", { headers: { cookie: `jwt=${token};` } }, (error: any, response: Response, body: any) => {
         console.log(body);
     });
-    post(host + "/postData", { headers: { authorization: token }, qs: { fuckyou: "behappy" } }, (error: any, response: Response, body: any) => {
+    post(host + "/api/postData", { headers: { authorization: `Bearer ${token}` }, qs: { fuckyou: "behappy" } }, (error: any, response: Response, body: any) => {
         console.log(body);
     });
 }
