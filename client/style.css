@@ -38,3 +38,18 @@ table {
     border-collapse: collapse;
     border-spacing: 0;
 }
+
+/* #login */
+#login {
+    width: 500px;
+    height: 500px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: auto;
+}
+#login button {
+    cursor: pointer;
+}
