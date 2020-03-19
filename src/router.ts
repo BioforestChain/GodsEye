@@ -1,7 +1,7 @@
 import { ParameterizedContext } from "koa";
 import * as path from "path";
 import KoaRouter from "koa-router";
-import { sign, decode } from "./token";
+import { sign } from "./token";
 const userMap = require(path.join(process.cwd(), "/conf/user.json"));
 
 export class Router {
@@ -35,15 +35,11 @@ export class Router {
                 msg: result.message
             };
         }).get("/getData", async (ctx) => {
-            let token = ctx.headers.authorization;
-            let info = decode(token);
             ctx.status = 200;
             ctx.body = {
-                data: { fuckyou: "fuckyou and behappy" },
-                info
+                data: { fuckyou: "fuckyou and behappy" }
             };
         }).post("/postData", async (ctx) => {
-            console.log(ctx.query);
             ctx.status = 200;
             ctx.body = {
                 msg: "postData success"
