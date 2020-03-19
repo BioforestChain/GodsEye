@@ -24,7 +24,7 @@ app.use(async (ctx, next) => {
             throw err;
         }
     });
-})
+});
 
 app.use(koaJwt({
     secret: secret
