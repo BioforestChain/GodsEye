@@ -31,7 +31,8 @@
     "clear": "bdk-clear ./build",
     "dev": "bdk-tsc --build -w",
     "build": "bdk-tsc --build",
-    "rebuild": "npm run clear & npm run build"
+    "rebuild": "npm run clear & npm run build && npm run build:client",
+    "build:client": "copyfiles -u 1 client/**/* build/client"
   },
   "repository": {
     "type": "git",
@@ -59,6 +60,8 @@
     "socket.io-client": "^2.3.0"
   },
   "devDependencies": {
+    "@types/koa-static": "^4.0.1",
+    "copyfiles": "^2.2.0",
     "nodemon": "^2.0.2"
   }
 }

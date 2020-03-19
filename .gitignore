@@ -4,3 +4,4 @@ yarn.lock
 .vs/
 node_modules
 build
+.idea/

@@ -46,7 +46,7 @@ export class Router {
             };
         })
 
-        return this._router.routes();
+        return this._router;
     }
 
     checkUser(reqName: string, reqPwd: string): { success: boolean, message: string } {
