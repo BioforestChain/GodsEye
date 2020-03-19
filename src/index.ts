@@ -1,22 +1,39 @@
 import "./helpers/types";
 
 export * from "./helpers";
-
 export * from "./initIpAndSecrets";
 export * from "./setSystemDelegateMutli";
 export * from "./unsetSystemDelegateMutli";
 export * from "./setSystemKey";
-import koa = require("koa");
-import * as fs from "fs";
-// import * as serve from "koa-static";
-// import * as path from "path";
+import Koa from "koa";
+import koaJwt from "koa-jwt";
+import { secret } from "./token";
 
-const app = new koa();
+import { Router } from "./router";
 
-app.use(async (ctx: any) => {
-  const buf = fs.readFileSync(process.cwd() + "/static/index.html");
-  ctx.body = buf.toString();
-});
+const app = new Koa();
+const router = new Router();
+
+app.use(async (ctx, next) => {
+    return next().catch((err) => {
+        if (401 === err.status) {
+            ctx.status = 401;
+            ctx.body = "Protected resource, use Authoriaztion header to get access";
+        }
+        else {
+            throw err;
+        }
+    });
+})
+
+app.use(koaJwt({
+    secret: secret
+}).unless({
+    path: [/^\/login/]
+}));
+
+app.use(router.initRouter());
+
 app.listen(3000, () => {
-  console.log("http://127.0.0.1:3000");
+    console.log("http://127.0.0.1:3000");
 });
