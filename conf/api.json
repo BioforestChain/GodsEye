@@ -1,0 +1,20 @@
+{
+    "//api/login": "登录",
+    "api/login": {
+        "username": "string",
+        "password": "string"
+    },
+    "//api/logout": "登出",
+    "api/logout": {},
+    "//api/getUserInfo": "获取用户信息",
+    "api/getUserInfo": {},
+    "//api/user/setSystemDelegateMutli": "绑定受托人",
+    "api/user/setSystemDelegateMutli": {},
+    "//api/user/unsetSystemDelegateMutli": "解绑受托人",
+    "api/user/unsetSystemDelegateMutli": {},
+    "//api/admin/setSystemKey": "修改密码",
+    "api/admin/setSystemKey": {
+        "systemKey": "string",
+        "systemKeyNew": "string"
+    }
+}

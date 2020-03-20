@@ -2,8 +2,8 @@ import "./helpers/types";
 
 export * from "./helpers";
 export * from "./initIpAndSecrets";
-export * from "./setSystemDelegateMutli";
-export * from "./unsetSystemDelegateMutli";
+export * from "./setSystemDelegateMulti";
+export * from "./unsetSystemDelegateMulti";
 export * from "./setSystemKey";
 import Koa from "koa";
 import serve from 'koa-static'
@@ -33,7 +33,7 @@ app.use(koaJwt({
     secret: secret,
     cookie: "jwt"
 }).unless({
-    path: [/^\/api\/login/]
+    path: [/^\/api\/help/, /^\/api\/login/]
 }));
 
 app.use(router.routes());
