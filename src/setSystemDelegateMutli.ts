@@ -2,8 +2,10 @@ import * as fs from "fs";
 import * as crypto from "crypto";
 import * as io from "socket.io-client";
 import { cryptoUtil } from "./helpers";
+import { errorCode } from "./helpers/errorCode";
+
 let success = 0;
-let errorCount = 0
+let errorCount = 0;
 const configPath = "/conf/ip-delegateSecret-conf.json";
 const fullAppConfigPath = process.cwd() + configPath;
 if (!fs.existsSync(fullAppConfigPath)) {
@@ -22,7 +24,10 @@ class SetSystemDelegateMulti {
     }
   }
 
-  async sendDelegates(systemDelegate: { ip: string; delegatesSecret: string[] }) {
+  async sendDelegates(systemDelegate: {
+    ip: string;
+    delegatesSecret: string[];
+  }) {
     try {
       const ip = systemDelegate.ip;
       const delegatesSecret = systemDelegate.delegatesSecret;
@@ -53,14 +58,16 @@ class SetSystemDelegateMulti {
 
         const result = await this.socketEmit(socket, data, url);
 
-        console.log(
-          `节点 ${ip}，受托人绑定完成，绑定数量 ${
-            delegatesSecret.length
-          } 共绑定成功${++success}`
-        );
+        if (result) {
+          console.log(
+            `节点 ${ip}，受托人绑定完成，绑定数量 ${
+              delegatesSecret.length
+            } 共绑定成功${++success}`
+          );
+        }
       }
     } catch (e) {
-      console.log(e,`失败: ${++errorCount}`);
+      console.log(e, `失败: ${++errorCount}`);
     }
   }
   socketEmit(
@@ -77,17 +84,23 @@ class SetSystemDelegateMulti {
         data,
         (result: any) => {
           if (typeof result.success === "boolean") {
-            console.log(
-              `ip:${url} add system Deletegate restult =  ${result.success}`
-            );
-            if (result.success == true) {
-              resolve(true);
+            if (!result.success) {
+              const codeArray = result.error.code.split("_");
+              const code = codeArray[codeArray.length - 1];
+              let codeMessage = errorCode[code];
+              if (!codeMessage) codeMessage = "bing delegate error";
+              console.log(
+                `ip:${url} add system Deletegate bind false, error message =  ${codeMessage}`
+              );
+              resolve(false);
+            } else {
+              console.log(
+                `ip:${url} add system Deletegate result =  ${result.success}`
+              );
             }
           } else {
             console.log(result);
-            // console.dir(`ip:${url} add system Deletegate error =  ${result}`);
           }
-          resolve(false);
         }
       );
 

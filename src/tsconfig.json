@@ -8,6 +8,7 @@
         "helpers/cryptoUtil.ts",
         "helpers/index.ts",
         "helpers/types.ts",
+        "helpers/errorCode.ts",
         "index.ts",
         "initIpAndSecrets.ts",
         "setSystemDelegateMutli.ts",
