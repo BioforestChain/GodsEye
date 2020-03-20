@@ -17,17 +17,25 @@ const app = new Koa();
 
 app.use(serve(path.resolve(__dirname, '../client')));
 
-// app.use(async (ctx, next) => {
-//     return next().catch((err) => {
-//         if (401 === err.status) {
-//             ctx.status = 401;
-//             ctx.body = "Protected resource, use Authoriaztion header to get access";
-//         }
-//         else {
-//             throw err;
-//         }
-//     });
-// });
+app.use(async (ctx, next) => {
+    try {
+        await next();
+        if (ctx.status === 404) {
+            ctx.redirect("/index.html");
+            return;
+        }
+    }
+    catch (err) {
+        if (401 === err.status) {
+            ctx.status = 401;
+            ctx.body = "Protected resource, use Authoriaztion header to get access";
+            ctx.redirect("/index.html");
+        }
+        else {
+            throw err;
+        }
+    };
+});
 
 app.use(koaJwt({
     secret: secret,
