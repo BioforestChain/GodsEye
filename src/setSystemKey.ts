@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as crypto from "crypto";
 import * as io from "socket.io-client";
+import { errorCode } from "./helpers/errorCode";
 
 const configPath = "/conf/ip-delegateSecret-conf.json";
 const fullAppConfigPath = process.cwd() + configPath;
@@ -52,17 +53,19 @@ class SetSystemKey {
         systemKeyNew: systemKeyNew
       };
 
-      await this.socketEmit(socket, data, url);
-      // const systemKeyConf = { systemKey: systemKeyNew };
+      const result = await this.socketEmit(socket, data, url);
 
-      delegateConf.systemKey = delegateConf.systemKeyNew;
+      if (result){
+          delegateConf.systemKey = delegateConf.systemKeyNew;
 
-      fs.writeFileSync(
-        fullAppConfigPath,
-        JSON.stringify(delegateConf, null, 4)
-      );
+        fs.writeFileSync(
+          fullAppConfigPath,
+          JSON.stringify(delegateConf, null, 4)
+        );
 
-      console.log(`节点 ${ip}，受托人设置密码成功 共绑定成功${++success}`);
+        console.log(`节点 ${ip}，受托人设置密码成功 共绑定成功${++success}`);
+      }
+      
     } catch (e) {
       console.log(e, `失败: ${++errorCount}`);
     }
@@ -82,7 +85,24 @@ class SetSystemKey {
         } else {
           console.log(result);
         }
-        resolve();
+
+        if (!result.success) {
+          const codeArray = result.error.code.split("_");
+          const code = codeArray[codeArray.length - 1];
+          let codeMessage = errorCode[code];
+          if(!codeMessage) codeMessage = "set system key error"
+          console.log(
+            `${url} set system key result false, error message =  ${codeMessage}`
+          );
+          resolve(false);
+        } else {
+          console.log(
+            `${url} set system key result =  ${result.success}`
+          );
+          resolve(true);
+        }
+        
+       
       });
 
       socket.on("connect", () => {

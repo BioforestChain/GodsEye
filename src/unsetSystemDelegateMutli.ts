@@ -13,6 +13,7 @@ const delegateConf: SystemTools.SystemConfig = require(fullAppConfigPath);
 const systemDelegates = delegateConf.systemDelegates;
 const systemKey = delegateConf.systemKey;
 const port = delegateConf.port;
+import { errorCode } from "./helpers/errorCode";
 
 class UnsetSystemDelegateMulti {
   async unsetSystemDelegate() {
@@ -50,14 +51,18 @@ class UnsetSystemDelegateMulti {
           systemKey: cryptoSystemKey
         };
 
-        await this.socketEmit(socket, data, url);
+        const result = await this.socketEmit(socket, data, url);
+        if(result) {
+          console.log(
+            `节点 ${ip}，受托人解绑完成，解绑数量 ${
+              delegatesSecret.length
+            } 共解绑成功${++success}`
+          );
+        }
+        // const result = await this.socketEmit(socket, data, url);
       }
 
-      console.log(
-        `节点 ${ip}，受托人解绑完成，解绑数量 ${
-          delegatesSecret.length
-        } 共绑定成功${++success}`
-      );
+
     } catch (e) {
       console.log(e,`失败: ${++errorCount}`);
     }
@@ -75,15 +80,23 @@ class UnsetSystemDelegateMulti {
         "post/api/system/unsetSystemDelegateMutli",
         data,
         (result: any) => {
-          if (typeof result.success === "boolean") {
+          if (!result.success) {
+            const codeArray = result.error.code.split("_");
+            const code = codeArray[codeArray.length - 1];
+            let codeMessage = errorCode[code];
+            if(!codeMessage) codeMessage = "unbing delegate error"
             console.log(
-              `ip:${url} unset system Deletegate restult =  ${result.success}`
+              `${url} unset system Deletegate bind false, error message =  ${codeMessage}`
             );
+            resolve(false);
           } else {
-            console.log(result);
-            // console.dir(`ip:${url} add system Deletegate error =  ${result}`);
+            console.log(
+              `${url} unset system Deletegate result =  ${result.success}`
+            );
+            resolve(true);
           }
-          resolve();
+
+          
         }
       );
 
