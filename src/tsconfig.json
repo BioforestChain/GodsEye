@@ -11,11 +11,12 @@
         "helpers/errorCode.ts",
         "index.ts",
         "initIpAndSecrets.ts",
-        "setSystemDelegateMutli.ts",
+        "setSystemDelegateMulti.ts",
         "setSystemKey.ts",
-        "unsetSystemDelegateMutli.ts",
+        "unsetSystemDelegateMulti.ts",
         "router.ts",
-        "token.ts"
+        "token.ts",
+        "baseCommand.ts"
     ],
     "typedocOptions": {
         "mode": "file",

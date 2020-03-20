@@ -1,4 +1,12 @@
-{
-    "huangchao": "123",
-    "wzx": "123"
-}
+[
+    {
+        "user": "huangchao",
+        "password": "123",
+        "authority": "user"
+    },
+    {
+        "user": "wzx",
+        "password": "123",
+        "authority": "admin"
+    }
+]
