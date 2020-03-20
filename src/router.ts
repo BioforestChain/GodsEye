@@ -18,20 +18,21 @@ router.post("/api/login", async (ctx: ParameterizedContext) => {
         };
     }
     const token = sign(result);
-    ctx.status = 200;
     ctx.cookies.set("jwt", token);
     ctx.body = {
         success: true,
-        token,
         msg: result.message
     };
+}).get("/api/logout", async (ctx: ParameterizedContext) => {
+    ctx.cookies.set("jwt");
+    ctx.body = {
+        msg: "logout success"
+    };
 }).get("/api/getData", async (ctx: ParameterizedContext) => {
-    ctx.status = 200;
     ctx.body = {
         data: { fuckyou: "fuckyou and behappy" }
     };
 }).post("/api/postData", async (ctx: ParameterizedContext) => {
-    ctx.status = 200;
     ctx.body = {
         msg: "postData success"
     };
