@@ -6,7 +6,7 @@ export * from "./setSystemDelegateMulti";
 export * from "./unsetSystemDelegateMulti";
 export * from "./setSystemKey";
 import Koa from "koa";
-import serve from 'koa-static'
+import serve from 'koa-static';
 import * as path from "path";
 import koaJwt from "koa-jwt";
 import bodyparser from "koa-bodyparser";
