@@ -22,7 +22,7 @@ export class Ajax {
       new Promise<any>((resolve, reject) => {
         // 请求
         fetch(apiUrl, options).then(async res => {
-          return res.json()
+          return res.text()
         }).then(res => {
           // 处理http状态码
           this.ajaxCallback(res, resolve, reject)
@@ -43,6 +43,8 @@ export class Ajax {
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
     if (method === 'GET') {
       apiUrl += `${apiUrl.indexOf('?') === -1 ? '?' : ''}${transform(params).join('&')}`
+    } else {
+      fetchOptions.body = JSON.stringify(params)
     }
     return this.advanceFetch(apiUrl, fetchOptions, timeout)
   }

@@ -6,12 +6,8 @@ import { Api } from './app.api'
 export class AppService implements OnInit {
   constructor(private api: Api) {
     this.api.getUserInfo().then(res => {
-      debugger
+      this.userInfo = res
     })
   }
   userInfo
-  async ngOnInit() {
-    this.userInfo = await this.api.getUserInfo()
-    debugger
-  }
 }

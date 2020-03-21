@@ -16,6 +16,7 @@ import { router } from "./router";
 const app = new Koa();
 
 app.use(serve(path.resolve(__dirname, '../client')));
+app.use(bodyparser());
 
 app.use(koaJwt({
     secret: secret,
@@ -38,7 +39,6 @@ app.use(async (ctx, next) => {
     await next();
 });
 
-app.use(bodyparser());
 app.use(router.routes());
 app.use(router.allowedMethods());
 
