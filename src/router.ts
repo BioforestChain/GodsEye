@@ -1,17 +1,53 @@
-import { ParameterizedContext } from "koa";
+import {ParameterizedContext} from "koa";
+// @ts-ignore
+import {minify} from 'html-minifier';
 import * as path from "path";
 import KoaRouter from "koa-router";
-import { sign, decode } from "./token";
+import {sign, decode} from "./token";
 import * as util from "util";
-import { setSystemDelegateMulti } from "./setSystemDelegateMulti";
-import { unsetSystemDelegateMulti } from "./unsetSystemDelegateMulti";
-import { setSystemKey } from "./setSystemKey";
+import {setSystemDelegateMulti} from "./setSystemDelegateMulti";
+import {unsetSystemDelegateMulti} from "./unsetSystemDelegateMulti";
+import {setSystemKey} from "./setSystemKey";
+
 const users: SystemTools.UserConfig = require(path.join(process.cwd(), "/conf/user.json"));
 const allApi = require((path.join(process.cwd(), "/conf/api.json")));
 
 export const router: KoaRouter = new KoaRouter();
-router.get("/", async (ctx: ParameterizedContext) => {
-    ctx.redirect("/index.html");
+router.get('/', async (ctx: ParameterizedContext) => {
+    ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    ctx.type = 'text/html';
+    ctx.body = minify(`
+        <!DOCTYPE html>
+        <html lang="zh-cmn-Hans">
+        <head>
+          <meta charset="utf-8">
+          <title>god eyes</title>
+          <base href="/">
+          <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+          <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico" />
+        </head>
+        <script>
+          // to fix some package like protobuf.js global is not defined
+          global = self;
+          globalThis = self;
+        
+          // to fix angular@8.1.2 ngDevMode is not defined
+          var ngDevMode = false;
+          var ngI18nClosureMode = false;
+        
+          // to fix angular not match typescript@3.6
+          var __importDefault = (this && this.__importDefault) || function(mod) { return (mod && mod.__esModule) ? mod : { default: mod } };
+        </script>
+        <body>
+          <app></app>
+          <script src="//localhost:7000/polyfills.bundle.js"></script>
+          <script src="//localhost:7000/main.bundle.js"></script>
+        </body>
+        </html>
+    `, {
+        caseSensitive: true,
+        collapseWhitespace: true
+    })
 }).get("/api/help", async (ctx: ParameterizedContext) => {
     ctx.body = allApi;
 }).get("/api/login", async (ctx: ParameterizedContext) => {
@@ -47,8 +83,7 @@ router.get("/", async (ctx: ParameterizedContext) => {
         ctx.body = {
             msg: result
         };
-    }
-    catch (e) {
+    } catch (e) {
         ctx.status = 400;
         ctx.body = {
             msg: util.format(e.message)
@@ -60,8 +95,7 @@ router.get("/", async (ctx: ParameterizedContext) => {
         ctx.body = {
             msg: result
         };
-    }
-    catch (e) {
+    } catch (e) {
         ctx.status = 400;
         ctx.body = {
             msg: util.format(e.message)
@@ -84,8 +118,7 @@ router.get("/", async (ctx: ParameterizedContext) => {
         ctx.body = {
             msg: result
         };
-    }
-    catch (e) {
+    } catch (e) {
         ctx.status = 400;
         ctx.body = {
             msg: util.format(e.message)

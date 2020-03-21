@@ -1,0 +1,30 @@
+//::-webkit-scrollbar 滚动条整体部分
+//::-webkit-scrollbar-thumb 小方块
+//::-webkit-scrollbar-track 轨道
+//::-webkit-scrollbar-button
+//::-webkit-scrollbar-track-piece 内层轨道
+//::-webkit-scrollbar-corner 边角
+//::-webkit-resizer
+
+.custom-scroll {
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, .2);
+    background-color: #aaa;
+  }
+
+  &::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, .2);
+    border-radius: 5px;
+    background-color: #ededed;
+  }
+}
+
+.underZ {
+  z-index: -1;
+}

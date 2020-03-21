@@ -1,0 +1,56 @@
+{
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "declaration": false,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "downlevelIteration": true,
+    "target": "es2015",
+    "module": "esnext",
+    "moduleResolution": "node",
+    "sourceMap": true,
+    "noEmitHelpers": true,
+    "importHelpers": true,
+    "strictNullChecks": false,
+    "noEmitOnError": true,
+    "lib": [
+      "es2015",
+      "dom",
+      "esnext.asynciterable"
+    ],
+    "baseUrl": "./client",
+    "paths": {
+      "@angular/*": ["../node_modules/@angular/*"],
+      "@app/*": ["app/*"],
+      "@pages/*": ["pages/*"],
+      "@assets/*": ["assets/*"],
+      "@pipes/*": ["pipes/*"],
+      "@components/*": ["components/*"],
+      "@helpers/*": ["helpers/*"]
+    },
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": ["client/**/*.ts"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "www",
+    "lib.dom.d.ts",
+    "lib.webworker.d.ts"
+  ],
+  "plugins": [{ "name": "@angular/language-service" }],
+  "angularCompilerOptions": {
+    "skipMetadataEmit": true
+  },
+  "compileOnSave": false,
+  "buildOnSave": false,
+  "atom": {
+    "rewriteTsconfig": false
+  }
+}

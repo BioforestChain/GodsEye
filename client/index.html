@@ -2,19 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>BFChain-GodEyes</title>
-  <meta name="viewport"/>
-  <link rel="stylesheet" href="style.css">
+  <title>BFChain-Developer-Platform</title>
+  <base href="/">
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico" />
 </head>
-<body>
-<div id="login">
-  <input type="text" id="username" value="bfchain" placeholder="请输入账号"/>
-  <input type="password" id="password" value="123456" placeholder="请输入密码"/>
-  <button id="submit">登录</button>
-</div>
-<div id="home">
+<script>
+  // to fix some package like protobuf.js global is not defined
+  global = self;
+  globalThis = self;
 
-</div>
-<script src="main.js"></script>
+  // to fix angular@8.1.2 ngDevMode is not defined
+  var ngDevMode = false;
+  var ngI18nClosureMode = false;
+
+  // to fix angular not match typescript@3.6
+  var __importDefault = (this && this.__importDefault) || function(mod) { return (mod && mod.__esModule) ? mod : { default: mod } };
+</script>
+
+<body>
+  <app></app>
 </body>
 </html>
