@@ -1,19 +1,20 @@
-import {ParameterizedContext} from "koa";
+import { ParameterizedContext } from "koa";
 // @ts-ignore
-import {minify} from 'html-minifier';
+import { minify } from 'html-minifier';
 import * as path from "path";
 import KoaRouter from "koa-router";
-import {sign, decode} from "./token";
+import { sign, decode } from "./token";
 import * as util from "util";
-import {setSystemDelegateMulti} from "./setSystemDelegateMulti";
-import {unsetSystemDelegateMulti} from "./unsetSystemDelegateMulti";
-import {setSystemKey} from "./setSystemKey";
+import { setSystemDelegateMulti } from "./setSystemDelegateMulti";
+import { unsetSystemDelegateMulti } from "./unsetSystemDelegateMulti";
+import { setSystemKey } from "./setSystemKey";
 
 const users: SystemTools.UserConfig = require(path.join(process.cwd(), "/conf/user.json"));
 const allApi = require((path.join(process.cwd(), "/conf/api.json")));
 
 export const router: KoaRouter = new KoaRouter();
 router.get('/', async (ctx: ParameterizedContext) => {
+    let env = process.env.NODE_ENV || "development";
     ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     ctx.type = 'text/html';
     ctx.body = minify(`
@@ -45,39 +46,35 @@ router.get('/', async (ctx: ParameterizedContext) => {
         </body>
         </html>
     `, {
-        caseSensitive: true,
-        collapseWhitespace: true
-    })
+            caseSensitive: true,
+            collapseWhitespace: true
+        })
 }).get("/api/help", async (ctx: ParameterizedContext) => {
     ctx.body = allApi;
-}).get("/api/login", async (ctx: ParameterizedContext) => {
-    let query = ctx.query;
-    let reqName: string = query.username;
-    let reqPwd: string = query.password;
+}).post("/api/login", async (ctx: ParameterizedContext) => {
+    let body = ctx.request.body;
+    let reqName: string = body.username;
+    let reqPwd: string = body.password;
     let userInfo = checkUser(reqName, reqPwd);
     if (!userInfo) {
         ctx.status = 400;
         return ctx.body = {
-            success: false
+            msg: "login fail"
         };
     }
     const token = sign(userInfo);
     ctx.cookies.set("jwt", token);
-    ctx.body = {
-        success: true,
-    };
+    ctx.body = userInfo;
 }).get("/api/logout", async (ctx: ParameterizedContext) => {
     ctx.cookies.set("jwt");
     ctx.body = {
         msg: "logout success"
     };
-}).get("/api/getUserInfo", async (ctx: ParameterizedContext) => {
+}).get("/api/userInfo", async (ctx: ParameterizedContext) => {
     let token = ctx.cookies.get("jwt");
     let userInfo = decode(token as string);
-    ctx.body = {
-        userInfo
-    };
-}).get("/api/user/setSystemDelegateMutli", async (ctx: ParameterizedContext) => {
+    ctx.body = userInfo;
+}).post("/api/user/setSystemDelegateMutli", async (ctx: ParameterizedContext) => {
     try {
         let result = await setSystemDelegateMulti.setSystemDelegate();
         ctx.body = {
@@ -89,7 +86,7 @@ router.get('/', async (ctx: ParameterizedContext) => {
             msg: util.format(e.message)
         };
     }
-}).get("/api/user/unsetSystemDelegateMutli", async (ctx: ParameterizedContext) => {
+}).post("/api/user/unsetSystemDelegateMutli", async (ctx: ParameterizedContext) => {
     try {
         let result = await unsetSystemDelegateMulti.unsetSystemDelegate();
         ctx.body = {
@@ -101,7 +98,7 @@ router.get('/', async (ctx: ParameterizedContext) => {
             msg: util.format(e.message)
         };
     }
-}).get("/api/admin/setSystemKey", async (ctx: ParameterizedContext) => {
+}).post("/api/admin/setSystemKey", async (ctx: ParameterizedContext) => {
     try {
         let token = ctx.cookies.get("jwt");
         let userInfo = decode(token as string);
@@ -111,9 +108,9 @@ router.get('/', async (ctx: ParameterizedContext) => {
                 msg: "permission denied"
             };
         }
-        let query = ctx.query;
-        let systemKey: string = query.systemKey;
-        let systemKeyNew: string = query.systemKeyNew;
+        let body = ctx.request.body;
+        let systemKey: string = body.systemKey;
+        let systemKeyNew: string = body.systemKeyNew;
         let result = await setSystemKey.setSystemKey(systemKey, systemKeyNew);
         ctx.body = {
             msg: result

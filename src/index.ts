@@ -8,8 +8,8 @@ export * from "./setSystemKey";
 import Koa from "koa";
 import serve from 'koa-static'
 import * as path from "path";
-
 import koaJwt from "koa-jwt";
+import bodyparser from "koa-bodyparser";
 import { secret } from "./token";
 import { router } from "./router";
 
@@ -41,9 +41,10 @@ app.use(koaJwt({
     secret: secret,
     cookie: "jwt"
 }).unless({
-    path: [/\/(?!(api|mock))/, /^\/api\/login/]
+    path: [/^\/api\/help/, /^\/api\/login/]
 }));
 
+app.use(bodyparser());
 app.use(router.routes());
 app.use(router.allowedMethods());
 
