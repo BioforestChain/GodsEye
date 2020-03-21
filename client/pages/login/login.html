@@ -1,1 +1,11 @@
-<div>login works</div>
+<form class="login-form">
+  <mat-form-field>
+    <mat-label>Username</mat-label>
+    <input type="text" matInput [formControl]="usernameFormControl" [errorStateMatcher]="username" placeholder="username">
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Password</mat-label>
+    <input type="text" matInput [formControl]="passwordFormControl" [errorStateMatcher]="password" placeholder="password">
+  </mat-form-field>
+    <button mat-button>Submit</button>
+</form>

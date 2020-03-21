@@ -4,7 +4,17 @@ import { PipesModule } from '@pipes/pipes.module'
 
 import { ComponentsModule } from '@components/components.module'
 import { Login } from '@pages/login/login'
-import { Index } from '@pages/index'
+import { Index } from '@pages/index/index'
+
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { MatDialogModule } from '@angular/material/dialog'
+import { MatInputModule } from '@angular/material/input'
+import { MatButtonModule } from '@angular/material/button'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { Api } from './app.api'
+import { AppService } from './app.service'
+import { MatSnackBarModule } from '@angular/material/snack-bar'
+
 
 // Material 组件
 
@@ -39,9 +49,16 @@ const routes: Routes = [
   imports: [
     ComponentsModule,
     PipesModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatSnackBarModule,
+    MatDialogModule,
+    MatInputModule,
+    MatButtonModule,
+    MatFormFieldModule,
     RouterModule.forRoot(routes),
   ],
-  providers: [],
+  providers: [Api, AppService],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

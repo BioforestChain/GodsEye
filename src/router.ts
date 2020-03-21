@@ -13,7 +13,7 @@ const users: SystemTools.UserConfig = require(path.join(process.cwd(), "/conf/us
 const allApi = require((path.join(process.cwd(), "/conf/api.json")));
 
 export const router: KoaRouter = new KoaRouter();
-router.get('/', async (ctx: ParameterizedContext) => {
+router.get(/\/(?!(api))/, async (ctx: ParameterizedContext) => {
     ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     ctx.type = 'text/html';
     ctx.body = minify(`

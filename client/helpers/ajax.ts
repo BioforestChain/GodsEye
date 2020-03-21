@@ -1,0 +1,63 @@
+import { fetchUrl, env } from './constants'
+
+const DEFAULT_OPTIONS = {
+  method: 'GET',
+  headers: {
+    'Cache-Control': 'no-cache',
+    'Content-type': 'application/json'
+  },
+}
+const DEFAULT_TIMEOUT = 30 * 1000
+
+function transform(params) {
+  return Object.keys(params).map(key => `${key}=${params[key]}`)
+}
+export class Ajax {
+  readonly ajaxCallback
+  constructor(defaultAjaxCallback) {
+    this.ajaxCallback = defaultAjaxCallback
+  }
+  private advanceFetch(apiUrl, options, timeout) {
+    return Promise.race([
+      new Promise<any>((resolve, reject) => {
+        // 请求
+        fetch(apiUrl, options).then(async res => {
+          return res.json()
+        }).then(res => {
+          // 处理http状态码
+          this.ajaxCallback(res, resolve, reject)
+        }).catch(err => {
+          reject(err)
+        })
+      }),
+      new Promise<any>((resolve, reject) => {
+        setTimeout(() => {
+          reject({ message: '请求超时' })
+        }, timeout)
+      }),
+    ])
+  }
+
+  private send(method, url, params, options, timeout) {
+    let apiUrl = /^https?:\/\//i.test(url) ? url : fetchUrl + url
+    const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
+    if (method === 'GET') {
+      apiUrl += `${apiUrl.indexOf('?') === -1 ? '?' : ''}${transform(params).join('&')}`
+    }
+    return this.advanceFetch(apiUrl, fetchOptions, timeout)
+  }
+
+  public get(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+    return this.send('GET', url, params, options, timeout)
+  }
+  public post(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+    return this.send('POST', url, params, options, timeout)
+  }
+  public put(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+    return this.send('PUT', url, params, options, timeout)
+  }
+  public delete(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+    return this.send('DELETE', url, params, options, timeout)
+  }
+
+}
