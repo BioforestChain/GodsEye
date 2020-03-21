@@ -13,8 +13,7 @@ const users: SystemTools.UserConfig = require(path.join(process.cwd(), "/conf/us
 const allApi = require((path.join(process.cwd(), "/conf/api.json")));
 
 export const router: KoaRouter = new KoaRouter();
-router.get('/', async (ctx: ParameterizedContext) => {
-    let env = process.env.NODE_ENV || "development";
+router.get(/^(?!\/api\/)/, async (ctx: ParameterizedContext) => {
     ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     ctx.type = 'text/html';
     ctx.body = minify(`
@@ -45,10 +44,7 @@ router.get('/', async (ctx: ParameterizedContext) => {
           <script src="//localhost:7000/main.bundle.js"></script>
         </body>
         </html>
-    `, {
-            caseSensitive: true,
-            collapseWhitespace: true
-        })
+    `, { caseSensitive: true, collapseWhitespace: true });
 }).get("/api/help", async (ctx: ParameterizedContext) => {
     ctx.body = allApi;
 }).post("/api/login", async (ctx: ParameterizedContext) => {
@@ -64,7 +60,10 @@ router.get('/', async (ctx: ParameterizedContext) => {
     }
     const token = sign(userInfo);
     ctx.cookies.set("jwt", token);
-    ctx.body = userInfo;
+    ctx.body = {
+        user: userInfo.user,
+        authority: userInfo.authority
+    };
 }).get("/api/logout", async (ctx: ParameterizedContext) => {
     ctx.cookies.set("jwt");
     ctx.body = {
@@ -73,7 +72,10 @@ router.get('/', async (ctx: ParameterizedContext) => {
 }).get("/api/userInfo", async (ctx: ParameterizedContext) => {
     let token = ctx.cookies.get("jwt");
     let userInfo = decode(token as string);
-    ctx.body = userInfo;
+    ctx.body = {
+        user: userInfo.user,
+        authority: userInfo.authority
+    };
 }).post("/api/user/setSystemDelegateMutli", async (ctx: ParameterizedContext) => {
     try {
         let result = await setSystemDelegateMulti.setSystemDelegate();
@@ -100,14 +102,6 @@ router.get('/', async (ctx: ParameterizedContext) => {
     }
 }).post("/api/admin/setSystemKey", async (ctx: ParameterizedContext) => {
     try {
-        let token = ctx.cookies.get("jwt");
-        let userInfo = decode(token as string);
-        if (userInfo.authority !== "admin") {
-            ctx.status = 400;
-            return ctx.body = {
-                msg: "permission denied"
-            };
-        }
         let body = ctx.request.body;
         let systemKey: string = body.systemKey;
         let systemKeyNew: string = body.systemKeyNew;
