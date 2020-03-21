@@ -5,18 +5,15 @@ import * as path from "path";
 import KoaRouter from "koa-router";
 import { sign, decode } from "./token";
 import * as util from "util";
+import * as fs from "fs";
 import { setSystemDelegateMulti } from "./setSystemDelegateMulti";
 import { unsetSystemDelegateMulti } from "./unsetSystemDelegateMulti";
 import { setSystemKey } from "./setSystemKey";
 
 const users: SystemTools.UserConfig = require(path.join(process.cwd(), "/conf/user.json"));
 const allApi = require((path.join(process.cwd(), "/conf/api.json")));
-
-export const router: KoaRouter = new KoaRouter();
-router.get(/^(?!\/api\/)/, async (ctx: ParameterizedContext) => {
-    ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-    ctx.type = 'text/html';
-    ctx.body = minify(`
+const env = process.env.NODE_ENV || "development";
+let indexHtml: string = minify(`
         <!DOCTYPE html>
         <html lang="zh-cmn-Hans">
         <head>
@@ -44,7 +41,20 @@ router.get(/^(?!\/api\/)/, async (ctx: ParameterizedContext) => {
           <script src="//localhost:7000/main.bundle.js"></script>
         </body>
         </html>
-    `, { caseSensitive: true, collapseWhitespace: true });
+    `, {
+        caseSensitive: true,
+        collapseWhitespace: true
+    });
+if (env !== "development") {
+    let indexHtmlPath = path.join(process.cwd(), "/build/client/index.html");
+    indexHtml = fs.readFileSync(indexHtmlPath).toString();
+}
+
+export const router: KoaRouter = new KoaRouter();
+router.get(/^(?!\/api\/)/, async (ctx: ParameterizedContext) => {
+    ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    ctx.type = 'text/html';
+    ctx.body = indexHtml;
 }).get("/api/help", async (ctx: ParameterizedContext) => {
     ctx.body = allApi;
 }).post("/api/login", async (ctx: ParameterizedContext) => {
