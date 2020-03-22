@@ -9,6 +9,7 @@
         "helpers/index.ts",
         "helpers/types.ts",
         "helpers/errorCode.ts",
+        "helpers/common.ts",
         "index.ts",
         "initIpAndSecrets.ts",
         "setSystemDelegateMulti.ts",
@@ -16,7 +17,8 @@
         "unsetSystemDelegateMulti.ts",
         "router.ts",
         "token.ts",
-        "baseCommand.ts"
+        "baseCommand.ts",
+        "wrapResult.ts"
     ],
     "typedocOptions": {
         "mode": "file",

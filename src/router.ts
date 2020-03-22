@@ -7,6 +7,8 @@ import * as fs from "fs";
 import { setSystemDelegateMulti } from "./setSystemDelegateMulti";
 import { unsetSystemDelegateMulti } from "./unsetSystemDelegateMulti";
 import { setSystemKey } from "./setSystemKey";
+import { wrapResult } from "./wrapResult";
+import { STATUS_CODE } from "./helpers/common";
 
 
 // 环境
@@ -55,76 +57,60 @@ export const router: KoaRouter = new KoaRouter();
 router.get(/^(?!\/api\/)/, async (ctx: ParameterizedContext) => {
     ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     ctx.type = 'text/html';
-    ctx.body = indexHtml;
+    ctx.body = wrapResult(STATUS_CODE.OK, "", indexHtml);
 }).get("/api/help", async (ctx: ParameterizedContext) => {
-    ctx.body = allApi;
-}).post("/api/login", async (ctx: ParameterizedContext) => {
+    ctx.body = wrapResult(STATUS_CODE.OK, "", allApi);
+}).post("/api/login", async (ctx: ParameterizedContext, next) => {
     let body = ctx.request.body;
     let reqName: string = body.username;
     let reqPwd: string = body.password;
     let userInfo = checkUser(reqName, reqPwd);
     if (!userInfo) {
-        ctx.status = 400;
-        return ctx.body = {
-            msg: "login fail"
-        };
+        ctx.status = STATUS_CODE.BAD_REQUEST;
+        return ctx.body = wrapResult(ctx.status, "login fail");
     }
     const token = sign(userInfo);
     ctx.cookies.set("jwt", token);
-    ctx.body = {
+    ctx.body = wrapResult(STATUS_CODE.OK, "login success", {
         user: userInfo.user,
         authority: userInfo.authority
-    };
+    });
 }).get("/api/logout", async (ctx: ParameterizedContext) => {
     ctx.cookies.set("jwt");
-    ctx.body = {
-        msg: "logout success"
-    };
+    ctx.body = wrapResult(STATUS_CODE.OK, "logout success");
 }).get("/api/userInfo", async (ctx: ParameterizedContext) => {
     let token = ctx.cookies.get("jwt");
     let userInfo = decode(token as string);
-    ctx.body = {
+    ctx.body = wrapResult(STATUS_CODE.OK, "", {
         user: userInfo.user,
         authority: userInfo.authority
-    };
+    });
 }).post("/api/user/setSystemDelegateMutli", async (ctx: ParameterizedContext) => {
     try {
-        let result = await setSystemDelegateMulti.setSystemDelegate();
-        ctx.body = {
-            msg: result
-        };
+        let msg = await setSystemDelegateMulti.setSystemDelegate();
+        ctx.body = wrapResult(STATUS_CODE.OK, msg);
     } catch (e) {
-        ctx.status = 400;
-        ctx.body = {
-            msg: util.format(e.message)
-        };
+        ctx.status = STATUS_CODE.BAD_REQUEST;
+        ctx.body = wrapResult(ctx.status, util.format(e.message));
     }
 }).post("/api/user/unsetSystemDelegateMutli", async (ctx: ParameterizedContext) => {
     try {
-        let result = await unsetSystemDelegateMulti.unsetSystemDelegate();
-        ctx.body = {
-            msg: result
-        };
+        let msg = await unsetSystemDelegateMulti.unsetSystemDelegate();
+        ctx.body = wrapResult(STATUS_CODE.OK, msg);
     } catch (e) {
-        ctx.status = 400;
-        ctx.body = {
-            msg: util.format(e.message)
-        };
+        ctx.status = STATUS_CODE.BAD_REQUEST;
+        ctx.body = wrapResult(ctx.status, util.format(e.message));
     }
 }).post("/api/admin/setSystemKey", async (ctx: ParameterizedContext) => {
     try {
         let body = ctx.request.body;
         let systemKey: string = body.systemKey;
         let systemKeyNew: string = body.systemKeyNew;
-        let result = await setSystemKey.setSystemKey(systemKey, systemKeyNew);
-        ctx.body = {
-            msg: result
-        };
+        let msg = await setSystemKey.setSystemKey(systemKey, systemKeyNew);
+        ctx.body = wrapResult(STATUS_CODE.OK, msg);
     } catch (e) {
-        ctx.status = 400;
-        ctx.body = {
-            msg: util.format(e.message)
-        };
+        ctx.status = STATUS_CODE.BAD_REQUEST;
+        ctx.body = wrapResult(ctx.status, util.format(e.message));
     }
 });
 
