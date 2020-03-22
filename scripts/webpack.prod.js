@@ -32,11 +32,11 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
       filename: '[name].[hash].css',
       chunkFilename: '[name].[chunkhash].css'
     }),
-    function custom() {
-      this.plugin('done', (stats) => {
-        fs.writeFileSync(`${baseDir}/build/client/assets.json`, JSON.stringify(stats.toJson().assets))
-      })
-    }
+    // function custom() {
+    //   this.plugin('done', (stats) => {
+    //     fs.writeFileSync(`${baseDir}/build/client/assets.json`, JSON.stringify(stats.toJson().assets))
+    //   })
+    // }
   ],
   optimization: {
     minimize: true,
