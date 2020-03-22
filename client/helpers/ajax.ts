@@ -22,10 +22,15 @@ export class Ajax {
       new Promise<any>((resolve, reject) => {
         // 请求
         fetch(apiUrl, options).then(async res => {
-          return res.text()
-        }).then(res => {
-          // 处理http状态码
-          this.ajaxCallback(res, resolve, reject)
+          return res.text().then(resText => {
+            try {
+              const resJson = JSON.parse(resText)
+              resJson.status = res.status
+              this.ajaxCallback(resJson, resolve, reject)
+            } catch (e) {
+              this.ajaxCallback(resText, resolve, reject)
+            }
+          })
         }).catch(err => {
           reject(err)
         })

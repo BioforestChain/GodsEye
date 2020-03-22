@@ -14,11 +14,11 @@ export class Api {
       reject(res.error)
       return
     }
-    if (res.success && res.data) {
-      resolve(res.data)
+    if (res) {
+      resolve(res)
     } else {
       try {
-        this.snackBar.open(res.error.message, '关闭', { duration: 2000 })
+        this.snackBar.open(res.msg, '关闭', { duration: 2000 })
       } catch (e) {
         this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 2000 })
       }
@@ -29,9 +29,18 @@ export class Api {
     this.ajax = new Ajax(this.ajaxCallback)
   }
   getUserInfo() {
-    return this.ajax.get('/api/getUserInfo')
+    return this.ajax.get('api/userInfo')
   }
-  login(params: { username: string, password: string } ) {
-    return this.ajax.post('/api/getUserInfo', params)
+  login(params: { username: string, password: string }) {
+    return this.ajax.post('/api/login', params)
+  }
+  logout() {
+    return this.ajax.get('/api/logout')
+  }
+  setDelegate() {
+    return this.ajax.post('/api/user/setSystemDelegateMutli')
+  }
+  unSetDelegate() {
+    return this.ajax.post('/api/user/unsetSystemDelegateMutli')
   }
 }

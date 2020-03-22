@@ -14,6 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { Api } from './app.api'
 import { AppService } from './app.service'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
+import { CommonModule } from '@angular/common'
 
 
 // Material 组件
@@ -28,8 +29,8 @@ export class checkLoginMachine implements CanActivate {
 }
 
 const routes: Routes = [
-  // { path: '', redirectTo: 'index', pathMatch: 'full' },
-  { path: '', component: Index },
+  { path: '', redirectTo: 'index', pathMatch: 'full' },
+  { path: 'index', component: Index },
   { path: 'login', component: Login },
   // {
   //   path: 'login',
@@ -47,6 +48,7 @@ const routes: Routes = [
 @NgModule({
   declarations: [Index, Login],
   imports: [
+    CommonModule,
     ComponentsModule,
     PipesModule,
     FormsModule,
