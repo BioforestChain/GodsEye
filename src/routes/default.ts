@@ -5,13 +5,18 @@ import { ParameterizedContext } from "koa";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
 
-const env = process.env.NODE_ENV || "development";
-let indexHtml: string = minify(`
+// 环境
+const args = process.argv.slice(1)
+const serve = args.some(val => val === '--serve')
+
+let indexHtml: string;
+if (serve) {
+    indexHtml = `
         <!DOCTYPE html>
         <html lang="zh-cmn-Hans">
         <head>
           <meta charset="utf-8">
-          <title>god eyes</title>
+          <title>上帝之眼</title>
           <base href="/">
           <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
           <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico" />
@@ -34,12 +39,10 @@ let indexHtml: string = minify(`
           <script src="//localhost:7000/main.bundle.js"></script>
         </body>
         </html>
-    `, {
-        caseSensitive: true,
-        collapseWhitespace: true
-    });
-if (env !== "development") {
-    let indexHtmlPath = path.join(process.cwd(), "/build/client/index.html");
+    `;
+}
+else {
+    let indexHtmlPath = path.join(__dirname, "../../client/index.html");
     indexHtml = fs.readFileSync(indexHtmlPath).toString();
 }
 
