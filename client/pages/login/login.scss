@@ -5,7 +5,10 @@ login {
   position: fixed;
   align-items: center;
   justify-content: center;
+  form {
+    text-align: center;
+  }
   mat-form-field {
-    margin-right: 10px
+    margin: 10px;
   }
 }

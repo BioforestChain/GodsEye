@@ -29,9 +29,9 @@ export class checkLoginMachine implements CanActivate {
 }
 
 const routes: Routes = [
-  { path: '', redirectTo: 'index', pathMatch: 'full' },
   { path: 'index', component: Index },
   { path: 'login', component: Login },
+  { path: '**', redirectTo: 'index' },
   // {
   //   path: 'login',
   //   component: Login,

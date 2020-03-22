@@ -1,6 +1,4 @@
 import { ParameterizedContext } from "koa";
-// @ts-ignore
-import { minify } from 'html-minifier';
 import * as path from "path";
 import KoaRouter from "koa-router";
 import { sign, decode } from "./token";
@@ -10,15 +8,21 @@ import { setSystemDelegateMulti } from "./setSystemDelegateMulti";
 import { unsetSystemDelegateMulti } from "./unsetSystemDelegateMulti";
 import { setSystemKey } from "./setSystemKey";
 
+
+// 环境
+const args = process.argv.slice(1)
+const serve = args.some(val => val === '--serve')
+
 const users: SystemTools.UserConfig = require(path.join(process.cwd(), "/conf/user.json"));
 const allApi = require((path.join(process.cwd(), "/conf/api.json")));
-const env = process.env.NODE_ENV || "development";
-let indexHtml: string = minify(`
+let indexHtml: string
+if (serve) {
+    indexHtml = `
         <!DOCTYPE html>
         <html lang="zh-cmn-Hans">
         <head>
           <meta charset="utf-8">
-          <title>god eyes</title>
+          <title>上帝之眼</title>
           <base href="/">
           <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
           <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico" />
@@ -41,12 +45,9 @@ let indexHtml: string = minify(`
           <script src="//localhost:7000/main.bundle.js"></script>
         </body>
         </html>
-    `, {
-        caseSensitive: true,
-        collapseWhitespace: true
-    });
-if (env !== "development") {
-    let indexHtmlPath = path.join(process.cwd(), "/build/client/index.html");
+    `;
+} else {
+    let indexHtmlPath = path.join(__dirname, "../client/index.html");
     indexHtml = fs.readFileSync(indexHtmlPath).toString();
 }
 

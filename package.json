@@ -4,8 +4,14 @@
   "workspaces": [
     "packages/*"
   ],
+  "pkg": {
+    "scripts": [
+    ],
+    "assets": [
+      "build/**/*"
+    ]
+  },
   "bin": "index.js",
-  "pkg": {},
   "version": "0.0.0",
   "description": "system tools",
   "bdkMono": {
@@ -30,12 +36,11 @@
     "format": "bdk-format -m all",
     "clear": "bdk-clear ./build",
     "dev": "bdk-tsc --build -w",
-    "build": "bdk-tsc --build",
-    "rebuild": "npm run clear & npm run build && npm run build:client",
-    "start": "node index",
+    "build:src": "bdk-tsc --build",
+    "build": "npm run clear & npm run build:src && npm run build:client",
     "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
     "build:client": "npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color",
-    "watch": "concurrently \"nodemon index.js\" \"npm run dev\" \"npm run start:client\"",
+    "watch": "concurrently \"nodemon index.js --serve\" \"npm run dev\" \"npm run start:client\"",
     "webpack-dev-server": "node --max_old_space_size=8192 node_modules/webpack-dev-server/bin/webpack-dev-server.js",
     "webpack": "node --max_old_space_size=8192 node_modules/webpack/bin/webpack.js"
   },
@@ -94,7 +99,6 @@
     "copyfiles": "^2.2.0",
     "css-loader": "^3.4.2",
     "file-loader": "^6.0.0",
-    "html-minifier": "^4.0.0",
     "html-webpack-plugin": "^3.2.0",
     "mini-css-extract-plugin": "^0.9.0",
     "node-sass": "^4.13.1",
