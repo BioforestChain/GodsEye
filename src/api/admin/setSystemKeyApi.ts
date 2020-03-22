@@ -2,8 +2,9 @@ import * as fs from "fs";
 import * as util from "util";
 import * as crypto from "crypto";
 import * as io from "socket.io-client";
-import { BaseCommand } from "./baseCommand";
-import { errorCode } from "./helpers/errorCode";
+import { BaseApi } from "../baseApi";
+import { errorCode } from "../../helpers/errorCode";
+
 
 const configPath = "/conf/ip-delegateSecret-conf.json";
 const fullAppConfigPath = process.cwd() + configPath;
@@ -11,7 +12,7 @@ if (!fs.existsSync(fullAppConfigPath)) {
     throw new Error(`Mining machine config not exist, ${fullAppConfigPath}`);
 }
 
-class SetSystemKey extends BaseCommand {
+class SetSystemKey extends BaseApi {
     constructor() {
         super(fullAppConfigPath);
     }
@@ -134,4 +135,4 @@ class SetSystemKey extends BaseCommand {
     }
 }
 
-export const setSystemKey = new SetSystemKey();
+export const setSystemKeyApi = new SetSystemKey();
