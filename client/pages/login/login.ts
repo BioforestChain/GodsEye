@@ -5,6 +5,8 @@ import { Api } from '@app/app.api'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
 
+import './login.scss'
+
 @Component({
   selector: 'login',
   templateUrl: 'login.html'

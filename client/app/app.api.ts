@@ -43,4 +43,8 @@ export class Api {
   unSetDelegate() {
     return this.ajax.post('/api/user/unsetSystemDelegateMutli')
   }
+  setSystemKey(params: { systemKey: string, systemKeyNew: string }) {
+    return this.ajax.post('api/admin/setSystemKey', params)
+
+  }
 }

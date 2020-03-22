@@ -3,8 +3,7 @@ import { Api } from './app.api'
 
 
 @Injectable()
-export class AppService implements OnInit {
+export class AppService {
   constructor(private api: Api) {
   }
-  userInfo
 }
