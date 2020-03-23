@@ -63,6 +63,9 @@ class SetSystemDelegateMulti extends BaseApi {
                         } 共绑定成功${++this._success}`
                     );
                 }
+                else{
+                    console.log(`失败: ${++this._errorCount}`);
+                }
             }
         } catch (e) {
             console.log(e, `失败: ${++this._errorCount}`);
@@ -81,23 +84,20 @@ class SetSystemDelegateMulti extends BaseApi {
                 "post/api/system/setSystemDelegateMutli",
                 data,
                 (result: any) => {
-                    if (typeof result.success === "boolean") {
-                        if (!result.success) {
-                            const codeArray = result.error.code.split("_");
-                            const code = codeArray[codeArray.length - 1];
-                            let codeMessage = errorCode[code];
-                            if (!codeMessage) codeMessage = "bing delegate error";
-                            console.log(
-                                `ip:${url} add system Deletegate bind false, error message =  ${codeMessage}`
-                            );
-                            resolve(false);
-                        } else {
-                            console.log(
-                                `ip:${url} add system Deletegate result =  ${result.success}`
-                            );
-                        }
+                    if (!result.success) {
+                        const codeArray = result.error.code.split("_");
+                        const code = codeArray[codeArray.length - 1];
+                        let codeMessage = errorCode[code];
+                        if (!codeMessage) codeMessage = "bing delegate error";
+                        console.log(
+                            `ip:${url} add system Deletegate bind false, error message =  ${codeMessage}`
+                        );
+                        resolve(false);
                     } else {
-                        console.log(result);
+                        console.log(
+                            `ip:${url} add system Deletegate result =  ${result.success}`
+                        );
+                        resolve(true);
                     }
                 }
             );
