@@ -1,6 +1,6 @@
 import * as fs from "fs";
 
-export class BaseCommand {
+export class BaseApi {
     _delegateConf: SystemTools.SystemConfig;
     _configPath: string;
     _success: number = 0;

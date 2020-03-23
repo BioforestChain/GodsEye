@@ -1,27 +1,29 @@
 import * as fs from "fs";
 import * as crypto from "crypto";
 import * as io from "socket.io-client";
-import { cryptoUtil } from "./helpers";
-import { errorCode } from "./helpers/errorCode";
-import { BaseCommand } from "./baseCommand";
+import { BaseApi } from "../baseApi";
+import { cryptoUtil } from "../../helpers/cryptoUtil";
+import { errorCode } from "../../helpers/errorCode";
+
 const configPath = "/conf/ip-delegateSecret-conf.json";
 const fullAppConfigPath = process.cwd() + configPath;
 if (!fs.existsSync(fullAppConfigPath)) {
     throw new Error(`Mining machine config not exist, ${fullAppConfigPath}`);
 }
 
-class UnsetSystemDelegateMulti extends BaseCommand {
+class SetSystemDelegateMulti extends BaseApi {
     constructor() {
         super(fullAppConfigPath);
     }
-    async unsetSystemDelegate(): Promise<string> {
+
+    async setSystemDelegate(): Promise<string> {
         this.loadConfig();
         const promises = [];
         for (const systemDelegate of this._delegateConf.systemDelegates) {
             promises.push(this.sendDelegates(systemDelegate));
         }
         await Promise.all(promises);
-        return `受托人解绑成功${this._success}个，失败${this._errorCount}个`;
+        return `受托人绑定成功${this._success}个，失败${this._errorCount}个`;
     }
 
     async sendDelegates(systemDelegate: { ip: string; delegatesSecret: string[] }) {
@@ -52,13 +54,12 @@ class UnsetSystemDelegateMulti extends BaseCommand {
                     cryptoSecret,
                     systemKey: cryptoSystemKey
                 };
-
                 const result = await this.socketEmit(socket, data, url);
                 if (result) {
                     console.log(
-                        `节点 ${ip}，受托人解绑完成，解绑数量 ${
+                        `节点 ${ip}，受托人绑定完成，绑定数量 ${
                         delegatesSecret.length
-                        } 共解绑成功${++this._success}`
+                        } 共绑定成功${++this._success}`
                     );
                 }
             }
@@ -76,23 +77,26 @@ class UnsetSystemDelegateMulti extends BaseCommand {
     ) {
         return new Promise((resolve, reject) => {
             socket.emit(
-                "post/api/system/unsetSystemDelegateMutli",
+                "post/api/system/setSystemDelegateMutli",
                 data,
                 (result: any) => {
-                    if (!result.success) {
-                        const codeArray = result.error.code.split("_");
-                        const code = codeArray[codeArray.length - 1];
-                        let codeMessage = errorCode[code];
-                        if (!codeMessage) codeMessage = "unbing delegate error"
-                        console.log(
-                            `${url} unset system Deletegate bind false, error message =  ${codeMessage}`
-                        );
-                        resolve(false);
+                    if (typeof result.success === "boolean") {
+                        if (!result.success) {
+                            const codeArray = result.error.code.split("_");
+                            const code = codeArray[codeArray.length - 1];
+                            let codeMessage = errorCode[code];
+                            if (!codeMessage) codeMessage = "bing delegate error";
+                            console.log(
+                                `ip:${url} add system Deletegate bind false, error message =  ${codeMessage}`
+                            );
+                            resolve(false);
+                        } else {
+                            console.log(
+                                `ip:${url} add system Deletegate result =  ${result.success}`
+                            );
+                        }
                     } else {
-                        console.log(
-                            `${url} unset system Deletegate result =  ${result.success}`
-                        );
-                        resolve(true);
+                        console.log(result);
                     }
                 }
             );
@@ -127,4 +131,4 @@ class UnsetSystemDelegateMulti extends BaseCommand {
         });
     }
 }
-export const unsetSystemDelegateMulti = new UnsetSystemDelegateMulti();
+export const setSystemDelegateApi = new SetSystemDelegateMulti();
