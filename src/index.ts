@@ -12,7 +12,7 @@ import { checkToken } from "./middleware/checkToken";
 const app = new Koa();
 
 app.use(serve(path.resolve(__dirname, '../client')));
-app.use(genResult);
+// app.use(genResult);
 app.use(bodyparser());
 
 app.use(checkToken);

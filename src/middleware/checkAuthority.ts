@@ -8,8 +8,7 @@ export const checkAuthority = async (ctx: ParameterizedContext, next: Next) => {
         let token = ctx.cookies.get("jwt");
         let userInfo = decode(token as string);
         if (userInfo.authority !== "admin") {
-            ctx.status = STATUS_CODE.PERMISSION_DINIED;
-            ctx.body = wrapResult(ctx.status, "permission denied");
+            ctx.body = wrapResult(STATUS_CODE.PERMISSION_DINIED, "permission denied");
             return;
         }
     }

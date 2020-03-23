@@ -10,7 +10,7 @@ export const genResult = async (ctx: ParameterizedContext, next: Next) => {
         }
     }
     catch (err) {
-        // ctx.status = err.status;
-        // ctx.body = wrapResult(ctx.status, err.message);
+        ctx.status = err.status;
+        ctx.body = wrapResult(ctx.status, err.message);
     };
 };
