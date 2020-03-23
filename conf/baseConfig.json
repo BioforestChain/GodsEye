@@ -1,0 +1,19 @@
+{
+  "//port": "连接的端口号",
+  "port": "19003",
+  "//timeout": "超时时间，单位秒",
+  "timeout": 20,
+  "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力",
+  "userInfo": [
+    {
+      "user": "huangchao",
+      "password": "123",
+      "authority": "user"
+    },
+    {
+      "user": "wzx",
+      "password": "123",
+      "authority": "admin"
+    }
+  ]
+}

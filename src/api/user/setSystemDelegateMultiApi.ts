@@ -31,12 +31,12 @@ class SetSystemDelegateMulti extends BaseApi {
             const ip = systemDelegate.ip;
             const delegatesSecret = systemDelegate.delegatesSecret;
 
-            const url = `http://${ip}:${this._delegateConf.port}`;
+            const url = `http://${ip}:${this._baseConfig.port}`;
             const wsHost = `${url}/systemChannel`;
             const socket = io.connect(wsHost, {
                 transports: ["websocket"],
                 reconnection: false,
-                timeout: this._delegateConf.timeout
+                timeout: this._baseConfig.timeout
             });
 
             for (const delegateSecret of delegatesSecret) {
@@ -55,6 +55,7 @@ class SetSystemDelegateMulti extends BaseApi {
                     systemKey: cryptoSystemKey
                 };
                 const result = await this.socketEmit(socket, data, url);
+                console.log(result)
                 if (result) {
                     console.log(
                         `节点 ${ip}，受托人绑定完成，绑定数量 ${
