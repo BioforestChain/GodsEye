@@ -3,7 +3,7 @@ import { STATUS_CODE } from "../helpers/common";
 import { wrapResult } from "../helpers/wrapResult";
 import { sign } from "../helpers/token";
 import path = require("path");
-const baseConfig: SystemTools.BaseConfig = require(path.join(process.cwd(), "/conf/user.json"));
+const baseConfig: SystemTools.BaseConfig = require(path.join(process.cwd(), "/conf/baseConfig.json"));
 const userInfo = baseConfig.userInfo;
 export const login = async (ctx: ParameterizedContext) => {
   let body = ctx.request.body;
