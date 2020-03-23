@@ -6,8 +6,8 @@ import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
 
 // 环境
-const args = process.argv.slice(1)
-const serve = args.some(val => val === '--serve')
+const args = process.argv.slice(1);
+const serve = args.some(val => val === '--serve');
 
 let indexHtml: string;
 if (serve) {

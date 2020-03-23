@@ -10,8 +10,11 @@ import { checkAuthority } from "./middleware/checkAuthority";
 import { checkToken } from "./middleware/checkToken";
 
 const app = new Koa();
-
-app.use(serve(path.resolve(__dirname, '../client')));
+const args = process.argv.slice(1);
+const isServe = args.some(val => val === '--serve');
+if(!isServe){
+    app.use(serve(path.resolve(__dirname, '../client')));
+}
 // app.use(genResult);
 app.use(bodyparser());
 
