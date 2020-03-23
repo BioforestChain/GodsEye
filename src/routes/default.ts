@@ -49,5 +49,5 @@ else {
 export const defaultRst = async (ctx: ParameterizedContext) => {
     ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     ctx.type = 'text/html';
-    ctx.body =  indexHtml;
+    ctx.body = indexHtml;
 };

@@ -12,7 +12,6 @@ export const setSystemKey = async (ctx: ParameterizedContext) => {
         let msg = await setSystemKeyApi.setSystemKey(systemKey, systemKeyNew);
         ctx.body = wrapResult(STATUS_CODE.OK, msg);
     } catch (e) {
-        ctx.status = STATUS_CODE.BAD_REQUEST;
-        ctx.body = wrapResult(ctx.status, util.format(e.message));
+        ctx.body = wrapResult(STATUS_CODE.OK, util.format(e.message));
     }
 };
