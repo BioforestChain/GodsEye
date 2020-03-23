@@ -12,14 +12,14 @@ import './index.scss'
 export class Index implements OnInit {
   constructor(private api: Api, private snackBar: MatSnackBar, private router: Router) {
   }
-  public uerInfo: {
+  public userInfo: {
     authority: string
     user: string,
     status?: number
   } = {
-    authority: '',
-    user: ''
-  }
+      authority: '',
+      user: ''
+    }
   passwordForm = new FormGroup({
     oldPasswordControl: new FormControl('', [
       Validators.required
@@ -45,8 +45,8 @@ export class Index implements OnInit {
   @ViewChild(FormGroupDirective) passwordFormDirective
 
   async ngOnInit() {
-    this.uerInfo = await this.api.getUserInfo()
-
+    const { data } = await this.api.getUserInfo();
+    this.userInfo = data;
   }
   async setDelegate() {
     const res = await this.api.setDelegate()
