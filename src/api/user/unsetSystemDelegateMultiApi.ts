@@ -62,6 +62,9 @@ class UnsetSystemDelegateMulti extends BaseApi {
                         } 共解绑成功${++this._success}`
                     );
                 }
+                else{
+                    console.log(`失败: ${++this._errorCount}`);
+                }
             }
         } catch (e) {
             console.log(e, `失败: ${++this._errorCount}`);

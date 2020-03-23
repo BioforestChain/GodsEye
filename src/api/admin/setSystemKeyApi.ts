@@ -67,6 +67,9 @@ class SetSystemKey extends BaseApi {
             if (result) {
                 console.log(`节点 ${ip}，受托人设置密码成功 共绑定成功${++this._success}`);
             }
+            else{
+                console.log(`失败: ${++this._errorCount}`);
+            }
         } catch (e) {
             console.log(e, `失败: ${++this._errorCount}`);
         }
