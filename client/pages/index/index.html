@@ -4,19 +4,19 @@
   <button mat-stroked-button (click)="unSetDelegate()">解绑受托人</button>
 </div>
 
-<div *ngIf="uerInfo.authority === 'admin'" class="change-password">
+<div *ngIf="userInfo.authority === 'admin'" class="change-password">
   <div class="title">修改密码</div>
   <form [formGroup]="passwordForm" #passwordFormDirective class="login-form">
     <mat-form-field>
       <mat-label>旧密码</mat-label>
-      <input type="password" matInput formControlName="oldPasswordControl" placeholder="旧密码">
+      <input type="password" matInput formControlName="oldPasswordControl" placeholder="旧密码" />
       <mat-error *ngIf="this.passwordForm.controls['newPasswordControl'].hasError('required')">
         请输入<strong>旧密码</strong>
       </mat-error>
     </mat-form-field>
     <mat-form-field>
       <mat-label>新密码</mat-label>
-      <input type="password" matInput formControlName="newPasswordControl" placeholder="新密码">
+      <input type="password" matInput formControlName="newPasswordControl" placeholder="新密码" />
       <mat-error *ngIf="this.passwordForm.controls['newPasswordControl'].hasError('required')">
         请输入<strong>新密码</strong>
       </mat-error>
@@ -26,7 +26,12 @@
     </mat-form-field>
     <mat-form-field>
       <mat-label>确认新密码</mat-label>
-      <input type="password" matInput formControlName="confirmPasswordControl" placeholder="确认密码">
+      <input
+        type="password"
+        matInput
+        formControlName="confirmPasswordControl"
+        placeholder="确认密码"
+      />
       <mat-error *ngIf="this.passwordForm.controls['confirmPasswordControl'].hasError('required')">
         请再次输入<strong>新密码</strong>
       </mat-error>
