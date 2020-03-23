@@ -5,8 +5,7 @@
     "packages/*"
   ],
   "pkg": {
-    "scripts": [
-    ],
+    "scripts": [],
     "assets": [
       "build/**/*"
     ]

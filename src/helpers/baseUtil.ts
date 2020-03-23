@@ -1,11 +1,9 @@
 import * as fs from "fs";
-
 const rootPath = process.cwd() + "/conf";
-
 const configPath = "/conf/ip-delegateSecret-conf.json";
 const fullAppConfigPath = process.cwd() + configPath;
 
-class InitIpAndSecret {
+class BaseUtil {
   initIpAdnSecret() {
     if (!fs.existsSync(rootPath)) {
       throw new Error(`Config not exist ${rootPath}`);
@@ -19,9 +17,8 @@ class InitIpAndSecret {
       throw new Error(`Delegates not exist ${delegatesSecretPath}`);
     }
 
-    const ips: string[] = require(ipsPath).ips;
-    const delegatesSecret: string[] = require(delegatesSecretPath)
-      .delegatesSecret;
+    const ips: string[] = require(ipsPath);
+    const delegatesSecret: string[] = require(delegatesSecretPath);
 
     if (ips.length !== delegatesSecret.length) {
       throw new Error("ip 的数量和受托人密钥的数量不相等");
@@ -43,7 +40,7 @@ class InitIpAndSecret {
       const ip = ips[i];
       ipAndSecrets[ipAndSecrets.length] = {
         ip,
-        delegatesSecret: [delegatesSecret[i]]
+        delegatesSecret: [delegatesSecret[i]],
       };
     }
 
@@ -54,11 +51,8 @@ class InitIpAndSecret {
     const delegateConf: SystemTools.SystemConfig = require(fullAppConfigPath);
 
     delegateConf.systemDelegates = ipAndSecrets;
-    if (!delegateConf.timeout) {
-      delegateConf.timeout = 20000;
-    }
     fs.writeFileSync(fullAppConfigPath, JSON.stringify(delegateConf, null, 4));
   }
 }
 
-export const initIpAndSecret = new InitIpAndSecret();
+export const baseUtil = new BaseUtil();

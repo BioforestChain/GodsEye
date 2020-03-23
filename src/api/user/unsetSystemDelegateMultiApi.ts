@@ -30,12 +30,12 @@ class UnsetSystemDelegateMulti extends BaseApi {
             const ip = systemDelegate.ip;
             const delegatesSecret = systemDelegate.delegatesSecret;
 
-            const url = `http://${ip}:${this._delegateConf.port}`;
+            const url = `http://${ip}:${this._baseConfig.port}`;
             const wsHost = `${url}/systemChannel`;
             const socket = io.connect(wsHost, {
                 transports: ["websocket"],
                 reconnection: false,
-                timeout: this._delegateConf.timeout
+                timeout: this._baseConfig.timeout
             });
 
             for (const delegateSecret of delegatesSecret) {
