@@ -8,7 +8,7 @@ export class Api {
   private ajax: Ajax
   ajaxCallback = (res, resolve, reject) => {
     // 和后端规定的请求处理逻辑
-    if (res === 'Authentication Error') {
+    if (res.code === 401) {
       this.snackBar.open('未登录...', '关闭', { duration: 2000 })
       this.router.navigate(['login'])
       reject(res.error)
