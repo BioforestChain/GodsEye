@@ -1,3 +1,4 @@
+const webpack = require('webpack')
 const webpackMerge = require('webpack-merge');
 const commonConfig = require('./webpack.common.js');
 const helpers = require('./helpers');
@@ -8,6 +9,18 @@ const ENV = 'development';
 module.exports = webpackMerge(commonConfig({ env: ENV }), {
   mode: ENV,
   devtool: "cheap-module-eval-source-map",
+  entry: {
+    polyfills: `${baseDir}/client/polyfills.ts`,
+    main: [
+      `webpack-dev-server/client?http://localhost:7000`,
+      `webpack/hot/only-dev-server`,
+      `${baseDir}/client/main.ts`
+    ]
+  },
+  output: {
+    publicPath: `http://localhost:7000/`,
+    filename: '[name].bundle.js',
+  },
   module: {
     rules: [
       {
@@ -21,14 +34,28 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
     ]
   },
   plugins: [
-
+    new webpack.HotModuleReplacementPlugin(),
+    new webpack.NoEmitOnErrorsPlugin(),
+    new webpack.LoaderOptionsPlugin()
   ],
   devServer: {
     port: 7000,
     host: 'localhost',
     hot: true,
-    historyApiFallback: true,
+    noInfo: true,
+    inline: true,
+    overlay: true,
+    lazy: false,
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    compress: true,
+    publicPath: 'http://localhost:7000/',
+    historyApiFallback: {
+      verbose: true,
+      disableDotRule: false
+    },
     watchOptions: {
+      aggregateTimeout: 300,
+      poll: 500,
       ignore: /node_modules/
     },
     contentBase: `${baseDir}/dist/client`,
