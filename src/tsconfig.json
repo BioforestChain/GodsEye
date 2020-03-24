@@ -18,7 +18,6 @@
         "helpers/types.ts",
         "helpers/wrapResult.ts",
         "index.ts",
-        "initSystemKey.ts",
         "middleware/checkAuthority.ts",
         "middleware/checkToken.ts",
         "middleware/genResult.ts",
