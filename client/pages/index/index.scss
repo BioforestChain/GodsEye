@@ -1,7 +1,30 @@
 index {
+  display: block;
+  position: absolute;
   .title {
     padding: 20px 0 10px;
   }
+  .operate-delegate-msg {
+    overflow: hidden;
+    padding: .5em 1em 1em;
+    .mat-card {
+      overflow: hidden;
+      .mat-card-header-text {
+        margin: unset;
+        .mat-card-title {
+          font-size: 16px;
+        }
+      }
+      .mat-card-content {
+        line-height: 1.4;
+        padding: 0 1em;
+      }
+      .mat-card-actions {
+        padding-left: 10px;
+      }
+    }
+  }
+
   .operate-delegate {
     margin: 10px 20px 30px;
 

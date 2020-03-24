@@ -1,17 +1,22 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, HostBinding, OnInit } from '@angular/core'
 import { FormControl, Validators } from '@angular/forms'
 import { ErrorStateMatcher } from '@angular/material/core'
 import { Api } from '@app/app.api'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
+import { slideInOutAnimation } from '@helpers/animations'
 
 import './login.scss'
 
 @Component({
   selector: 'login',
-  templateUrl: 'login.html'
+  templateUrl: 'login.html',
+  animations: [
+    slideInOutAnimation
+  ]
 })
 export class Login implements OnInit {
+  @HostBinding('@routeAnimation') routeAnimation = true
   usernameFormControl = new FormControl('', [
     Validators.required
   ])

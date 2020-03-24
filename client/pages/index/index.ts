@@ -1,15 +1,27 @@
-import { Component, OnInit, ViewChild } from '@angular/core'
+import { Component, HostBinding, OnInit, ViewChild } from '@angular/core'
+import { animate, state, style, transition, trigger } from '@angular/animations'
+import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
-import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { slideInOutAnimation } from '@helpers/animations'
 
 import './index.scss'
 @Component({
   selector: 'index',
-  templateUrl: 'index.html'
+  templateUrl: 'index.html',
+  animations: [
+    slideInOutAnimation,
+    trigger('openClose', [
+      state('true', style({ height: '*' })),
+      state('false', style({ height: '0px' })),
+      transition('true => false', animate(100)),
+      transition('false => true', animate(300))
+    ])
+  ]
 })
 export class Index implements OnInit {
+  @HostBinding('@routeAnimation') routeAnimation = true
   constructor(private api: Api, private snackBar: MatSnackBar, private router: Router) {
   }
   public userInfo: {
@@ -17,9 +29,12 @@ export class Index implements OnInit {
     user: string,
     status?: number
   } = {
-      authority: '',
-      user: ''
-    }
+    authority: '',
+    user: ''
+  }
+  public showCard: boolean = false
+  public cardTitle: string = ''
+  public cardContent: string = ''
   passwordForm = new FormGroup({
     oldPasswordControl: new FormControl('', [
       Validators.required
@@ -49,14 +64,22 @@ export class Index implements OnInit {
     this.userInfo = data;
   }
   async setDelegate() {
+    this.showCard = false
     const res = await this.api.setDelegate()
     if (res.status === 200) {
+      this.cardTitle = '绑定受托人'
+      this.cardContent = res.msg
+      this.showCard = true
       this.snackBar.open(res.msg, '关闭', { duration: 2000 })
     }
   }
   async unSetDelegate() {
+    this.showCard = false
     const res = await this.api.unSetDelegate()
     if (res.status === 200) {
+      this.cardTitle = '解绑受托人'
+      this.cardContent = res.msg
+      this.showCard = true
       this.snackBar.open(res.msg, '关闭', { duration: 2000 })
     }
   }
@@ -84,5 +107,8 @@ export class Index implements OnInit {
         this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
       }
     }
+  }
+  closeCard() {
+    this.showCard = false
   }
 }
