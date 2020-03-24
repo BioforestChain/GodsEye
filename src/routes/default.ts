@@ -1,13 +1,10 @@
-import { minify } from "html-minifier";
-import path = require("path");
-import fs = require("fs");
+import * as path from "path";
+import * as fs from "fs";
 import { ParameterizedContext } from "koa";
-import { wrapResult } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
 
 // 环境
 const args = process.argv.slice(1);
-const serve = args.some(val => val === '--serve');
+const serve = args.some(val => val === "--serve");
 
 let indexHtml: string;
 if (serve) {
@@ -40,14 +37,13 @@ if (serve) {
         </body>
         </html>
     `;
-}
-else {
-    let indexHtmlPath = path.join(__dirname, "../../client/index.html");
+} else {
+    const indexHtmlPath = path.join(__dirname, "../../client/index.html");
     indexHtml = fs.readFileSync(indexHtmlPath).toString();
 }
 
 export const defaultRst = async (ctx: ParameterizedContext) => {
-    ctx.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-    ctx.type = 'text/html';
+    ctx.set("Cache-Control", "no-cache, no-store, must-revalidate");
+    ctx.type = "text/html";
     ctx.body = indexHtml;
 };

@@ -1,7 +1,7 @@
 import "./helpers/types";
 
 import Koa from "koa";
-import serve from 'koa-static';
+import serve from "koa-static";
 import * as path from "path";
 import bodyparser from "koa-bodyparser";
 import { router } from "./router";
@@ -11,9 +11,9 @@ import { checkToken } from "./middleware/checkToken";
 
 const app = new Koa();
 const args = process.argv.slice(1);
-const isServe = args.some(val => val === '--serve');
-if(!isServe){
-    app.use(serve(path.resolve(__dirname, '../client')));
+const isServe = args.some(val => val === "--serve");
+if (!isServe) {
+    app.use(serve(path.resolve(__dirname, "../client")));
 }
 app.use(genResult);
 app.use(bodyparser());
@@ -26,5 +26,3 @@ app.use(router.allowedMethods());
 app.listen(3000, () => {
     console.log("http://127.0.0.1:3000");
 });
-
-

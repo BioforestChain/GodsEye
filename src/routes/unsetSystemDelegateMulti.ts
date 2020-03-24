@@ -1,12 +1,12 @@
 import { ParameterizedContext } from "koa";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
-import util from "util";
+import * as util from "util";
 import { unsetSystemDelegateApi } from "../api/user/unsetSystemDelegateMultiApi";
 
 export const unsetSystemDelegate = async (ctx: ParameterizedContext) => {
     try {
-        let msg = await unsetSystemDelegateApi.unsetSystemDelegate();
+        const msg = await unsetSystemDelegateApi.unsetSystemDelegate();
         ctx.body = wrapResult(STATUS_CODE.OK, msg);
     } catch (e) {
         ctx.body = wrapResult(STATUS_CODE.OK, util.format(e.message));

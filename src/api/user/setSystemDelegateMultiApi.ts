@@ -5,112 +5,113 @@ import { cryptoUtil } from "../../helpers/cryptoUtil";
 import { errorCode } from "../../helpers/errorCode";
 
 class SetSystemDelegateMulti extends BaseApi {
-  constructor() {
-    super();
-  }
-
-  async setSystemDelegate(): Promise<string> {
-    this.loadConfig();
-    const promises = [];
-    for (const ip in this._delegateConf) {
-      promises.push(this.sendDelegates(ip, this._delegateConf[ip]));
+    constructor() {
+        super();
     }
-    await Promise.all(promises);
-    return `受托人绑定成功${this._success}个，失败${this._errorCount}个`;
-  }
 
-  async sendDelegates(ip: string, delegatesSecret: string[]) {
-    try {
-      const url = `http://${ip}:${this._baseConfig.port}`;
-      const wsHost = `${url}/systemChannel`;
-      const socket = io.connect(wsHost, {
-        transports: ["websocket"],
-        reconnection: false,
-        timeout: this._baseConfig.timeout,
-      });
-
-      for (const delegateSecret of delegatesSecret) {
-        const cryptoSecret = cryptoUtil.aes256Encrypt(
-          delegateSecret,
-          this._baseConfig.systemKey,
-          1,
-        );
-        const cryptoSystemKey = crypto
-          .createHash("sha256")
-          .update(this._baseConfig.systemKey, "utf8")
-          .digest("hex");
-
-        const data = {
-          cryptoSecret,
-          systemKey: cryptoSystemKey,
-        };
-        const result = await this.socketEmit(socket, data, url);
-        if (result) {
-          console.log(
-            `节点 ${ip}，受托人绑定完成，绑定数量 ${delegatesSecret.length} 共绑定成功${++this
-              ._success}`,
-          );
-        } else {
-          console.log(`失败: ${++this._errorCount}`);
+    async setSystemDelegate(): Promise<string> {
+        this.loadConfig();
+        const promises = [];
+        for (const ip in this._delegateConf) {
+            promises.push(this.sendDelegates(ip, this._delegateConf[ip]));
         }
-      }
-    } catch (e) {
-      console.log(e, `失败: ${++this._errorCount}`);
+        await Promise.all(promises);
+        return `受托人绑定成功${this._success}个，失败${this._errorCount}个`;
     }
-  }
-  socketEmit(
-    socket: SocketIOClient.Socket,
-    data: {
-      cryptoSecret: string;
-      systemKey: string;
-    },
-    url: string,
-  ) {
-    return new Promise((resolve, reject) => {
-      socket.emit("post/api/system/setSystemDelegateMutli", data, (result: any) => {
-        if (!result.success) {
-          const codeArray = result.error.code.split("_");
-          const code = codeArray[codeArray.length - 1];
-          let codeMessage = errorCode[code];
-          if (!codeMessage) codeMessage = "bing delegate error";
-          console.log(
-            `ip:${url} add system Deletegate bind false, error message =  ${codeMessage}`,
-          );
-          resolve(false);
-        } else {
-          console.log(`ip:${url} add system Deletegate result =  ${result.success}`);
-          resolve(true);
+
+    async sendDelegates(ip: string, delegatesSecret: string[]) {
+        try {
+            const url = `http://${ip}:${this._baseConfig.port}`;
+            const wsHost = `${url}/systemChannel`;
+            const socket = io.connect(wsHost, {
+                transports: ["websocket"],
+                reconnection: false,
+                timeout: this._baseConfig.timeout,
+            });
+
+            for (const delegateSecret of delegatesSecret) {
+                const cryptoSecret = cryptoUtil.aes256Encrypt(
+                    delegateSecret,
+                    this._baseConfig.systemKey,
+                    1,
+                );
+                const cryptoSystemKey = crypto
+                    .createHash("sha256")
+                    .update(this._baseConfig.systemKey, "utf8")
+                    .digest("hex");
+
+                const data = {
+                    cryptoSecret,
+                    systemKey: cryptoSystemKey,
+                };
+                const result = await this.socketEmit(socket, data, url);
+                if (result) {
+                    console.log(
+                        `节点 ${ip}，受托人绑定完成，绑定数量 ${
+                            delegatesSecret.length
+                        } 共绑定成功${++this._success}`,
+                    );
+                } else {
+                    console.log(`失败: ${++this._errorCount}`);
+                }
+            }
+        } catch (e) {
+            console.log(e, `失败: ${++this._errorCount}`);
         }
-      });
+    }
+    socketEmit(
+        socket: SocketIOClient.Socket,
+        data: {
+            cryptoSecret: string;
+            systemKey: string;
+        },
+        url: string,
+    ) {
+        return new Promise((resolve, reject) => {
+            socket.emit("post/api/system/setSystemDelegateMutli", data, (result: any) => {
+                if (!result.success) {
+                    const codeArray = result.error.code.split("_");
+                    const code = codeArray[codeArray.length - 1];
+                    let codeMessage = errorCode[code];
+                    if (!codeMessage) codeMessage = "bing delegate error";
+                    console.log(
+                        `ip:${url} add system Deletegate bind false, error message =  ${codeMessage}`,
+                    );
+                    resolve(false);
+                } else {
+                    console.log(`ip:${url} add system Deletegate result =  ${result.success}`);
+                    resolve(true);
+                }
+            });
 
-      socket.on("connect", () => {
-        console.log(`connected to ${url} `);
-      });
+            socket.on("connect", () => {
+                console.log(`connected to ${url} `);
+            });
 
-      socket.on("connect_error", (data: any) => {
-        return reject(`${url} connect_error with data=${data}`);
-      });
+            socket.on("connect_error", (data: any) => {
+                return reject(`${url} connect_error with data=${data}`);
+            });
 
-      socket.on("connect_timeout", (data: any) => {
-        return reject(`${url} connect_timeout with data=${data}`);
-      });
+            socket.on("connect_timeout", (data: any) => {
+                return reject(`${url} connect_timeout with data=${data}`);
+            });
 
-      socket.on("reconnect_attempt", (data: any) => {
-        return reject(`${url} reconnect_attempt with data=${data}`);
-      });
+            socket.on("reconnect_attempt", (data: any) => {
+                return reject(`${url} reconnect_attempt with data=${data}`);
+            });
 
-      socket.on("reconnect_error", (data: any) => {
-        return reject(`${url} reconnect_error with data=${data}`);
-      });
+            socket.on("reconnect_error", (data: any) => {
+                return reject(`${url} reconnect_error with data=${data}`);
+            });
 
-      socket.on("error", (data: any) => {
-        return reject(`${url} error with data=${data}`);
-      });
+            socket.on("error", (data: any) => {
+                return reject(`${url} error with data=${data}`);
+            });
 
-      socket.on("disconnect", () => {
-        return reject(`url ${url} disconnected `);
-      });
-    });
-  }
+            socket.on("disconnect", () => {
+                return reject(`url ${url} disconnected `);
+            });
+        });
+    }
 }
 export const setSystemDelegateApi = new SetSystemDelegateMulti();
