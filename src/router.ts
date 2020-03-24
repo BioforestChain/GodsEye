@@ -10,7 +10,8 @@ import { unsetSystemDelegate } from "./routes/unsetSystemDelegateMulti";
 import { setSystemKey } from "./routes/setSystemKey";
 
 export const router: KoaRouter = new KoaRouter();
-router.get(/^(?!\/api\/)/, defaultRst)
+router
+    .get(/^(?!\/api\/)/, defaultRst)
     .get("/api/help", getHelp)
     .post("/api/login", login)
     .get("/api/logout", logout)

@@ -2,23 +2,27 @@ import { ParameterizedContext } from "koa";
 import { STATUS_CODE } from "../helpers/common";
 import { wrapResult } from "../helpers/wrapResult";
 import { sign } from "../helpers/token";
-import path = require("path");
-const baseConfig: SystemTools.BaseConfig = require(path.join(process.cwd(), "/conf/baseConfig.json"));
+import * as path from "path";
+const baseConfig: SystemTools.BaseConfig = require(path.join(
+    process.cwd(),
+    "/conf/baseConfig.json",
+));
 const userInfo = baseConfig.userInfo;
+
 export const login = async (ctx: ParameterizedContext) => {
-    let body = ctx.request.body;
-    let reqName: string = body.username;
-    let reqPwd: string = body.password;
-    let userInfo = checkUser(reqName, reqPwd);
-    if (!userInfo) {
+    const body = ctx.request.body;
+    const reqName: string = body.username;
+    const reqPwd: string = body.password;
+    const user = checkUser(reqName, reqPwd);
+    if (!user) {
         ctx.body = wrapResult(STATUS_CODE.OK, "login fail");
         return;
     }
-    const token = sign(userInfo);
+    const token = sign(user);
     ctx.cookies.set("jwt", token);
     ctx.body = wrapResult(STATUS_CODE.OK, "login success", {
-        user: userInfo.user,
-        authority: userInfo.authority,
+        user: user.user,
+        authority: user.authority,
     });
 };
 

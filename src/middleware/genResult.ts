@@ -8,9 +8,8 @@ export const genResult = async (ctx: ParameterizedContext, next: Next) => {
         if (ctx.status !== STATUS_CODE.OK && !ctx.body) {
             ctx.body = wrapResult(ctx.status, ctx.message);
         }
-    }
-    catch (err) {
+    } catch (err) {
         ctx.status = err.status;
         ctx.body = wrapResult(ctx.status, err.message);
-    };
+    }
 };

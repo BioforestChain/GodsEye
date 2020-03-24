@@ -5,8 +5,8 @@ import { decode } from "../helpers/token";
 
 export const checkAuthority = async (ctx: ParameterizedContext, next: Next) => {
     if (/^\/api\/admin\//.test(ctx.url)) {
-        let token = ctx.cookies.get("jwt");
-        let userInfo = decode(token as string);
+        const token = ctx.cookies.get("jwt");
+        const userInfo = decode(token as string);
         if (userInfo.authority !== "admin") {
             ctx.body = wrapResult(STATUS_CODE.PERMISSION_DINIED, "permission denied");
             return;

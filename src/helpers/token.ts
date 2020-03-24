@@ -10,4 +10,3 @@ export const decode = (token: string) => {
     const payLoad = jwt.decode(token);
     return payLoad as SystemTools.UserInfo;
 };
-
