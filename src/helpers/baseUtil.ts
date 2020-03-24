@@ -1,6 +1,6 @@
 import * as fs from "fs";
 const rootPath = process.cwd() + "/conf";
-const configPath = "/conf/ip-delegateSecret-conf.json";
+const configPath = "/conf/ip-delegate.json";
 const fullAppConfigPath = process.cwd() + configPath;
 
 class BaseUtil {
@@ -31,26 +31,20 @@ class BaseUtil {
     //   };
     // } = {};
 
-    const ipAndSecrets: {
-      ip: string;
-      delegatesSecret: string[];
-    }[] = [];
+    const ipAndSecrets: SystemTools.DelegateIpConfig = {};
 
     for (let i = 0; i < ips.length; i++) {
       const ip = ips[i];
-      ipAndSecrets[ipAndSecrets.length] = {
-        ip,
-        delegatesSecret: [delegatesSecret[i]],
-      };
+      ipAndSecrets[ip] = [delegatesSecret[i]];
     }
 
     if (!fs.existsSync(fullAppConfigPath)) {
       throw new Error(`Mining machine config not exist, ${fullAppConfigPath}`);
     }
 
-    const delegateConf: SystemTools.SystemConfig = require(fullAppConfigPath);
+    let delegateConf: SystemTools.DelegateIpConfig = require(fullAppConfigPath);
 
-    delegateConf.systemDelegates = ipAndSecrets;
+    delegateConf = ipAndSecrets;
     fs.writeFileSync(fullAppConfigPath, JSON.stringify(delegateConf, null, 4));
   }
 }

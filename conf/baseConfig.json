@@ -3,7 +3,11 @@
   "port": "19003",
   "//timeout": "超时时间，单位秒",
   "timeout": 20,
+  "//systemKey": "节点管理密码",
+  "systemKey": "Bfchain2020",
   "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力",
+  "//allowMultiDelegate": "允许一个节点绑定多个受托人(这是一个后门接口,以便不时之需,正式上线应该没有这个东西),目前暂时只支持false,true的代码还没有实现",
+  "allowMultiDelegate": false,
   "userInfo": [
     {
       "user": "huangchao",
