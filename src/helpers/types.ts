@@ -17,10 +17,11 @@ declare namespace SystemTools {
         timeout: number;
     };
 
-    type ReturnFailType = { code: string; uuid: string } | string;
     type ReturnParamsType =
         | { success: true; ip: string; result: any }
-        | { success: false; ip: string; error: ReturnFailType };
+        | { success: false; ip: string; error: { code: string; uuid: string } | Error };
+
+    type ReturnFailType = { code: string; uuid: string } | { message: string; stack?: string };
     type ApiRetData = {
         status: number;
         msg: string;
