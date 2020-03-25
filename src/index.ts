@@ -1,5 +1,6 @@
 import "./helpers/types";
-
+import { helper } from "./helpers/moduleMap";
+const moduleMap = helper.moduleMap;
 import Koa from "koa";
 import serve from "koa-static";
 import * as path from "path";
