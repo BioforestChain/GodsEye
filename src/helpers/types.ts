@@ -21,8 +21,10 @@ declare namespace SystemTools {
     type ReturnParamsType =
         | { success: true; ip: string; result: any }
         | { success: false; ip: string; error: ReturnFailType };
-    type ApiReturnType = {
+    type ApiRetData = {
+        status: number;
         msg: string;
-        data?: { succInfo: any[]; failInfo: ReturnFailType[] };
+        succInfo?: any[];
+        failInfo?: ReturnFailType[];
     };
 }

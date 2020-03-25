@@ -20,7 +20,9 @@ export const login = async (ctx: ParameterizedContext) => {
     }
     const token = sign(user);
     ctx.cookies.set("jwt", token);
-    ctx.body = wrapResult(STATUS_CODE.OK, "login success", {
+    ctx.body = wrapResult(STATUS_CODE.OK, "", {
+        status: 1,
+        msg: "login success",
         user: user.user,
         authority: user.authority,
     });

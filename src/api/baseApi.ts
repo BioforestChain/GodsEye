@@ -60,7 +60,7 @@ export class BaseApi {
     ): {
         success: number;
         errorCount: number;
-        resp: SystemTools.ApiReturnType;
+        respData: SystemTools.ApiRetData;
     } {
         let succNum = 0;
         let failNum = 0;
@@ -80,12 +80,11 @@ export class BaseApi {
         return {
             success: succNum,
             errorCount: failNum,
-            resp: {
+            respData: {
+                status: 1,
                 msg: `${type}成功${succNum}个，失败${failNum}个`,
-                data: {
-                    succInfo: succInfo,
-                    failInfo: failInfo,
-                },
+                succInfo: succInfo,
+                failInfo: failInfo,
             },
         };
     }

@@ -6,5 +6,5 @@ import * as path from "path";
 const allApi = require(path.join(process.cwd(), "/conf/api.json"));
 
 export const getHelp = async (ctx: ParameterizedContext) => {
-    ctx.body = wrapResult(STATUS_CODE.OK, "", allApi);
+    ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, allApi: allApi });
 };
