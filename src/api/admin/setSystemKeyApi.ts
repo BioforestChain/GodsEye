@@ -10,6 +10,13 @@ export class SetSystemKeyApi extends BaseApi {
         super(__wsMgr);
     }
 
+    /**
+     * 设置矿机密码
+     *
+     * @param systemKey 旧密码
+     * @param systemKeyNew 新密码
+     * @return SystemTools.ApiRetData
+     */
     async setSystemKey(systemKey: string, systemKeyNew: string): Promise<SystemTools.ApiRetData> {
         this.loadConfig();
         if (systemKey !== this._baseConfig.systemKey) {

@@ -55,7 +55,7 @@ export class BaseApi {
      *
      * @param returnArr 所有从节点返回的内容
      * @param type 命令类型
-     * @return 成功数量，失败数量，返回给客户端的内容}
+     * @return 成功数量，失败数量，返回给客户端的内容
      */
     calcResult(
         returnArr: SystemTools.ReturnParamsType[],

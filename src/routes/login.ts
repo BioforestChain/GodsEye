@@ -9,6 +9,9 @@ const baseConfig: SystemTools.BaseConfig = require(path.join(
 ));
 const userInfo = baseConfig.userInfo;
 
+/**
+ * 登录
+ */
 export const login = async (ctx: ParameterizedContext) => {
     const body = ctx.request.body;
     const reqName: string = body.username;
@@ -28,6 +31,13 @@ export const login = async (ctx: ParameterizedContext) => {
     });
 };
 
+/**
+ * 验证用户账号密码
+ *
+ * @param reqName 账号
+ * @param reqPwd 密码
+ * @return 用户存在则返回用户信息，否则返回空
+ */
 function checkUser(reqName: string, reqPwd: string): SystemTools.UserInfo | null {
     for (const user of userInfo) {
         if (reqName !== user.user) {

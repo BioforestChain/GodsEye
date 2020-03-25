@@ -6,6 +6,9 @@ import { Resolve } from "@bfchain/util";
 import { SetSystemDelegateMultiApi } from "../api/user/setSystemDelegateMultiApi";
 import { helper } from "../helpers/moduleMap";
 
+/**
+ * 绑定受托人
+ */
 export const setSystemDelegate = async (ctx: ParameterizedContext) => {
     try {
         const api = Resolve(SetSystemDelegateMultiApi, helper.moduleMap);

@@ -6,6 +6,9 @@ import { Resolve } from "@bfchain/util";
 import { UnsetSystemDelegateMultiApi } from "../api/user/unsetSystemDelegateMultiApi";
 import { helper } from "../helpers/moduleMap";
 
+/**
+ * 解绑受托人
+ */
 export const unsetSystemDelegate = async (ctx: ParameterizedContext) => {
     try {
         const api = Resolve(UnsetSystemDelegateMultiApi, helper.moduleMap);

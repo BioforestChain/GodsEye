@@ -6,6 +6,9 @@ import { SetSystemKeyApi } from "../api/admin/setSystemKeyApi";
 import { Resolve } from "@bfchain/util";
 import { helper } from "../helpers/moduleMap";
 
+/**
+ * 设置矿机密码
+ */
 export const setSystemKey = async (ctx: ParameterizedContext) => {
     try {
         const body = ctx.request.body;
