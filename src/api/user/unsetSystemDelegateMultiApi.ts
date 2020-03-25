@@ -13,6 +13,11 @@ export class UnsetSystemDelegateMultiApi extends BaseApi {
         super(__wsMgr);
     }
 
+    /**
+     * 解绑受托人
+     *
+     * @return SystemTools.ApiRetData
+     */
     async unsetSystemDelegate(): Promise<SystemTools.ApiRetData> {
         this.loadConfig();
         const promises = [];

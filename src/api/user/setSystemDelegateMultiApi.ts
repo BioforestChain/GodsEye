@@ -13,6 +13,11 @@ export class SetSystemDelegateMultiApi extends BaseApi {
         super(__wsMgr);
     }
 
+    /**
+     * 绑定受托人
+     *
+     * @return SystemTools.ApiRetData
+     */
     async setSystemDelegate(): Promise<SystemTools.ApiRetData> {
         this.loadConfig();
         const promises = [];
