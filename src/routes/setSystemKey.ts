@@ -2,15 +2,18 @@ import { ParameterizedContext } from "koa";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
 import * as util from "util";
-import { setSystemKeyApi } from "../api/admin/setSystemKeyApi";
+import { SetSystemKeyApi } from "../api/admin/setSystemKeyApi";
+import { Resolve } from "@bfchain/util";
+import { helper } from "../helpers/moduleMap";
 
 export const setSystemKey = async (ctx: ParameterizedContext) => {
     try {
         const body = ctx.request.body;
         const systemKey: string = body.systemKey;
         const systemKeyNew: string = body.systemKeyNew;
-        const msg = await setSystemKeyApi.setSystemKey(systemKey, systemKeyNew);
-        ctx.body = wrapResult(STATUS_CODE.OK, msg);
+        const api = Resolve(SetSystemKeyApi, helper.moduleMap);
+        const resp = await api.setSystemKey(systemKey, systemKeyNew);
+        ctx.body = wrapResult(STATUS_CODE.OK, resp.msg, resp.data);
     } catch (e) {
         ctx.body = wrapResult(STATUS_CODE.OK, util.format(e.message));
     }
