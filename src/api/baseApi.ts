@@ -2,6 +2,7 @@ import * as fs from "fs";
 import { baseUtil } from "../helpers/baseUtil";
 import { Injectable, Inject } from "@bfchain/util";
 import { WsManager } from "../helpers/wsManager";
+import { utils } from "../helpers/utils";
 
 @Injectable()
 export class BaseApi {
@@ -73,8 +74,12 @@ export class BaseApi {
                 console.log(`${type}成功 ${v.ip} `, v.result);
             } else {
                 failNum++;
-                failInfo.push(v.error);
-                console.log(`${type}失败 ${v.ip} `, v.error);
+                let error = v.error;
+                if (typeof error !== "string") {
+                    error.code = utils.getErrorString(error.code);
+                }
+                failInfo.push(error);
+                console.log(`${type}失败 ${v.ip} `, error);
             }
         });
         return {
