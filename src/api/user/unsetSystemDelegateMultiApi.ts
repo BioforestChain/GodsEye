@@ -13,7 +13,7 @@ export class UnsetSystemDelegateMultiApi extends BaseApi {
         super(__wsMgr);
     }
 
-    async unsetSystemDelegate(): Promise<SystemTools.ApiReturnType> {
+    async unsetSystemDelegate(): Promise<SystemTools.ApiRetData> {
         this.loadConfig();
         const promises = [];
         for (const ip in this._delegateConf) {
@@ -21,8 +21,8 @@ export class UnsetSystemDelegateMultiApi extends BaseApi {
         }
         const result = await Promise.all(promises);
         let returnArr = utils.flatten<SystemTools.ReturnParamsType>(result);
-        const { resp } = this.calcResult(returnArr, "受托人解绑");
-        return resp;
+        const { respData } = this.calcResult(returnArr, "受托人解绑");
+        return respData;
     }
 
     async sendDelegates(
@@ -51,7 +51,7 @@ export class UnsetSystemDelegateMultiApi extends BaseApi {
                 results.push(
                     await this.__wsMgr.socketEmit(
                         socket,
-                        "post/api/system/setSystemDelegateMutli",
+                        "post/api/system/unsetSystemDelegateMutli",
                         data,
                         ip,
                     ),

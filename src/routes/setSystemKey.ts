@@ -12,8 +12,8 @@ export const setSystemKey = async (ctx: ParameterizedContext) => {
         const systemKey: string = body.systemKey;
         const systemKeyNew: string = body.systemKeyNew;
         const api = Resolve(SetSystemKeyApi, helper.moduleMap);
-        const resp = await api.setSystemKey(systemKey, systemKeyNew);
-        ctx.body = wrapResult(STATUS_CODE.OK, resp.msg, resp.data);
+        const respData = await api.setSystemKey(systemKey, systemKeyNew);
+        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     } catch (e) {
         ctx.body = wrapResult(STATUS_CODE.OK, util.format(e.message));
     }

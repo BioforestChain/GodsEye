@@ -9,8 +9,8 @@ import { helper } from "../helpers/moduleMap";
 export const setSystemDelegate = async (ctx: ParameterizedContext) => {
     try {
         const api = Resolve(SetSystemDelegateMultiApi, helper.moduleMap);
-        const resp = await api.setSystemDelegate();
-        ctx.body = wrapResult(STATUS_CODE.OK, resp.msg, resp.data);
+        const respData = await api.setSystemDelegate();
+        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     } catch (e) {
         ctx.body = wrapResult(STATUS_CODE.OK, util.format(e.message));
     }

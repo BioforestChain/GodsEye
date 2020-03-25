@@ -13,7 +13,7 @@ export class SetSystemDelegateMultiApi extends BaseApi {
         super(__wsMgr);
     }
 
-    async setSystemDelegate(): Promise<SystemTools.ApiReturnType> {
+    async setSystemDelegate(): Promise<SystemTools.ApiRetData> {
         this.loadConfig();
         const promises = [];
         for (const ip in this._delegateConf) {
@@ -21,8 +21,8 @@ export class SetSystemDelegateMultiApi extends BaseApi {
         }
         const result = await Promise.all(promises);
         let returnArr = utils.flatten<SystemTools.ReturnParamsType>(result);
-        const { resp } = this.calcResult(returnArr, "受托人绑定");
-        return resp;
+        const { respData } = this.calcResult(returnArr, "受托人绑定");
+        return respData;
     }
 
     async sendDelegates(
