@@ -1,14 +1,14 @@
 class Result {
     code: number;
-    msg?: string;
+    message?: string;
     data?: any;
-    constructor(code: number, msg?: string, data?: any) {
+    constructor(code: number, message?: string, data?: any) {
         this.code = code;
-        this.msg = msg;
+        this.message = message;
         this.data = data;
     }
 }
 
-export const wrapResult = (code: number, msg?: string, data?: any) => {
-    return new Result(code, msg, data);
+export const wrapResult = (code: number, message?: string, data?: any) => {
+    return new Result(code, message, data);
 };
