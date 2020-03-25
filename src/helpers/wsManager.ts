@@ -3,7 +3,7 @@ import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
 
 /**Websocket管理器 */
-@Injectable()
+@Injectable("wsManager")
 export class WsManager {
     sockets = new Map<string, SocketIOClient.Socket>();
     /**网络配置路径 */
@@ -36,26 +36,26 @@ export class WsManager {
                 return resolve(socket);
             });
             socket.on("connect_error", (data: any) => {
-                return reject(`${url} connect_error with data=${data}`);
+                return reject(new Error(`${url} connect_error with data=${data}`));
             });
             socket.on("connect_timeout", (data: any) => {
-                return reject(`${url} connect_timeout with data=${data}`);
+                return reject(new Error(`${url} connect_timeout with data=${data}`));
             });
             socket.on("reconnect_attempt", (data: any) => {
-                return reject(`${url} reconnect_attempt with data=${data}`);
+                return reject(new Error(`${url} reconnect_attempt with data=${data}`));
             });
             socket.on("reconnect_error", (data: any) => {
-                return reject(`${url} reconnect_error with data=${data}`);
+                return reject(new Error(`${url} reconnect_error with data=${data}`));
             });
             socket.on("error", (data: any) => {
-                return reject(`${url} error with data=${data}`);
+                return reject(new Error(`${url} error with data=${data}`));
             });
             socket.on("close", (data: any) => {
-                return reject(`${url} close with data=${data}`);
+                return reject(new Error(`${url} close with data=${data}`));
             });
             socket.on("disconnect", () => {
                 this.disconnect(url);
-                return reject(`url ${url} disconnected `);
+                return reject(new Error(`url ${url} disconnected `));
             });
         });
     }
@@ -92,14 +92,14 @@ export class WsManager {
                 resolve(Object.assign(result, { ip }));
             });
             socket.on("error", (data: any) => {
-                return reject(`${url} error with data=${data}`);
+                return reject(new Error(`${url} error with data=${data}`));
             });
             socket.on("close", (data: any) => {
-                return reject(`${url} close with data=${data}`);
+                return reject(new Error(`${url} close with data=${data}`));
             });
             socket.on("disconnect", () => {
                 this.disconnect(url);
-                return reject(`url ${url} disconnected `);
+                return reject(new Error(`url ${url} disconnected `));
             });
         });
     }

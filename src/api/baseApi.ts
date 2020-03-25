@@ -6,6 +6,8 @@ import { utils } from "../helpers/utils";
 
 @Injectable()
 export class BaseApi {
+    // @Inject("wsManager")
+    // protected __wsMgr!: import("../helpers/wsManager").WsManager;
     /**基础配置路径 */
     protected _baseConfigPath: string = process.cwd() + "/conf/baseConfig.json";
     /**受托人与ip配置路径 */
@@ -74,9 +76,14 @@ export class BaseApi {
                 console.log(`${type}成功 ${v.ip} `, v.result);
             } else {
                 failNum++;
-                let error = v.error;
-                if (typeof error !== "string") {
-                    error.code = utils.getErrorString(error.code);
+                let error: SystemTools.ReturnFailType;
+                if (v.error instanceof Error) {
+                    error = { message: v.error.message, stack: v.error.stack };
+                } else {
+                    error = {
+                        uuid: v.error.uuid,
+                        code: utils.getErrorString(v.error.code),
+                    };
                 }
                 failInfo.push(error);
                 console.log(`${type}失败 ${v.ip} `, error);
