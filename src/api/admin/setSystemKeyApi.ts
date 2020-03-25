@@ -1,13 +1,12 @@
 import * as fs from "fs";
 import * as crypto from "crypto";
 import { BaseApi } from "../baseApi";
-import { Injectable, Inject } from "@bfchain/util";
-import { WsManager } from "../../helpers/wsManager";
+import { Injectable } from "@bfchain/util";
 
 @Injectable()
 export class SetSystemKeyApi extends BaseApi {
-    constructor(protected __wsMgr: WsManager) {
-        super(__wsMgr);
+    constructor() {
+        super();
     }
 
     /**

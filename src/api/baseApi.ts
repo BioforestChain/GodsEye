@@ -6,8 +6,8 @@ import { utils } from "../helpers/utils";
 
 @Injectable()
 export class BaseApi {
-    // @Inject("wsManager")
-    // protected __wsMgr!: import("../helpers/wsManager").WsManager;
+    @Inject(WsManager)
+    protected __wsMgr!: import("../helpers/wsManager").WsManager;
     /**基础配置路径 */
     protected _baseConfigPath: string = process.cwd() + "/conf/baseConfig.json";
     /**受托人与ip配置路径 */
@@ -16,7 +16,7 @@ export class BaseApi {
     protected _baseConfig: SystemTools.BaseConfig;
     /**受托人与ip配置 */
     protected _delegateConf: SystemTools.DelegateIpConfig;
-    constructor(protected __wsMgr: WsManager) {
+    constructor() {
         if (!fs.existsSync(this._baseConfigPath)) {
             throw new Error(`You don't have base config, ${this._baseConfigPath}`);
         }

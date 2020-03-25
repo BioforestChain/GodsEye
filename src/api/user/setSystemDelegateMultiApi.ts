@@ -1,16 +1,13 @@
 import * as crypto from "crypto";
-import * as io from "socket.io-client";
 import { BaseApi } from "../baseApi";
 import { cryptoUtil } from "../../helpers/cryptoUtil";
-import { errorCode } from "../../helpers/errorCode";
-import { Injectable, Inject } from "@bfchain/util";
-import { WsManager } from "../../helpers/wsManager";
+import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
 
 @Injectable()
 export class SetSystemDelegateMultiApi extends BaseApi {
-    constructor(protected __wsMgr: WsManager) {
-        super(__wsMgr);
+    constructor() {
+        super();
     }
 
     /**
