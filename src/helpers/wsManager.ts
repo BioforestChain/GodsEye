@@ -38,27 +38,21 @@ export class WsManager {
             socket.on("connect_error", (data: any) => {
                 return reject(`${url} connect_error with data=${data}`);
             });
-
             socket.on("connect_timeout", (data: any) => {
                 return reject(`${url} connect_timeout with data=${data}`);
             });
-
             socket.on("reconnect_attempt", (data: any) => {
                 return reject(`${url} reconnect_attempt with data=${data}`);
             });
-
             socket.on("reconnect_error", (data: any) => {
                 return reject(`${url} reconnect_error with data=${data}`);
             });
-
             socket.on("error", (data: any) => {
                 return reject(`${url} error with data=${data}`);
             });
-
             socket.on("close", (data: any) => {
                 return reject(`${url} close with data=${data}`);
             });
-
             socket.on("disconnect", () => {
                 this.disconnect(url);
                 return reject(`url ${url} disconnected `);
@@ -92,9 +86,20 @@ export class WsManager {
      * @return SystemTools.ReturnParamsType
      */
     socketEmit(socket: SocketIOClient.Socket, event: string, data: any, ip: string) {
-        return new Promise<SystemTools.ReturnParamsType>(resolve => {
+        const url = `http://${ip}:${this._netConfig.port}`;
+        return new Promise<SystemTools.ReturnParamsType>((resolve, reject) => {
             socket.emit(event, data, (result: any) => {
                 resolve(Object.assign(result, { ip }));
+            });
+            socket.on("error", (data: any) => {
+                return reject(`${url} error with data=${data}`);
+            });
+            socket.on("close", (data: any) => {
+                return reject(`${url} close with data=${data}`);
+            });
+            socket.on("disconnect", () => {
+                this.disconnect(url);
+                return reject(`url ${url} disconnected `);
             });
         });
     }
