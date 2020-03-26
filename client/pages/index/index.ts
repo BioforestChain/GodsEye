@@ -7,6 +7,8 @@ import { Router } from '@angular/router'
 import { slideInOutAnimation } from '@helpers/animations'
 
 import './index.scss'
+import { MatDialog } from '@angular/material/dialog'
+import { SimpleDialog } from '../../components/simple-dialog/simple-dialog'
 
 @Component({
   selector: 'index',
@@ -23,7 +25,7 @@ import './index.scss'
 })
 export class Index implements OnInit {
   @HostBinding('@routeAnimation') routeAnimation = true
-  constructor(private api: Api, private snackBar: MatSnackBar, private router: Router) {
+  constructor(private api: Api, private snackBar: MatSnackBar, private router: Router, private dialog: MatDialog) {
   }
   public userInfo: {
     authority: string
@@ -39,7 +41,7 @@ export class Index implements OnInit {
   public failInfo: any[] = []
   public succInfo: any[] = []
   public showPassCard: boolean = false
-  public passCardTitle: string = '修改密码'
+  public passCardTitle: string = '批量修改密码'
   public passCardContent: string = ''
   public passFailInfo: any[] = []
   public passSuccInfo: any[] = []
@@ -70,36 +72,51 @@ export class Index implements OnInit {
   async ngOnInit() {
     this.userInfo = await this.api.getUserInfo();
   }
-  async setDelegate() {
-    this.showCard = false
-    const res = await this.api.setDelegate()
-    if (res.status === 1) {
-      this.cardTitle = '绑定受托人'
-      this.cardContent = res.msg
-      this.showCard = true
-      this.failInfo = res.failInfo || []
-      this.succInfo = res.succInfo || []
-      this.snackBar.open(res.msg, '关闭', { duration: 2000 })
-    }
+  setDelegate() {
+    const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量绑定受托人', btn2: '暂不绑定' } }).afterClosed().subscribe(async confirm => {
+      sub.unsubscribe()
+      if (confirm) {
+        this.showCard = false
+        const res = await this.api.setDelegate()
+        if (res.status === 1) {
+          this.cardTitle = '批量绑定受托人'
+          this.cardContent = res.msg
+          this.showCard = true
+          this.failInfo = res.failInfo || []
+          this.succInfo = res.succInfo || []
+          this.snackBar.open(res.msg, '关闭', { duration: 2000 })
+        }
+      }
+    })
   }
-  async unSetDelegate() {
-    this.showCard = false
-    const res = await this.api.unSetDelegate()
-    if (res.status === 1) {
-      this.cardTitle = '解绑受托人'
-      this.cardContent = res.msg
-      this.showCard = true
-      this.failInfo = res.failInfo || []
-      this.succInfo = res.succInfo || []
-      this.snackBar.open(res.msg, '关闭', { duration: 2000 })
-    }
+  unSetDelegate() {
+    const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量解绑受托人', btn2: '暂不解绑' } }).afterClosed().subscribe(async confirm => {
+      sub.unsubscribe()
+      if (confirm) {
+        this.showCard = false
+        const res = await this.api.unSetDelegate()
+        if (res.status === 1) {
+          this.cardTitle = '批量解绑受托人'
+          this.cardContent = res.msg
+          this.showCard = true
+          this.failInfo = res.failInfo || []
+          this.succInfo = res.succInfo || []
+          this.snackBar.open(res.msg, '关闭', { duration: 2000 })
+        }
+      }
+    })
   }
-  async logout() {
-    const res = await this.api.logout()
-    if (res.status === 1) {
-      this.snackBar.open('退出成功', '关闭', { duration: 2000 })
-      this.router.navigate(['login'])
-    }
+  logout() {
+    const sub = this.dialog.open(SimpleDialog, { data: { content: '确定要退出登录吗？', btn1: '确定', btn2: '取消' } }).afterClosed().subscribe(async confirm => {
+      sub.unsubscribe()
+      if (confirm) {
+        const res = await this.api.logout()
+        if (res.status === 1) {
+          this.snackBar.open('退出成功', '关闭', { duration: 2000 })
+          this.router.navigate(['login'])
+        }
+      }
+    })
   }
   async setSystemKey() {
     if (this.passwordForm.status === 'INVALID') {
@@ -127,5 +144,8 @@ export class Index implements OnInit {
   }
   closeCard() {
     this.showCard = false
+  }
+  closePassCard() {
+    this.showPassCard = false
   }
 }

@@ -1,7 +1,7 @@
 <div class="operate-delegate">
   <div class="title">管理受托人</div>
-  <button mat-stroked-button (click)="setDelegate()">绑定受托人</button>
-  <button mat-stroked-button (click)="unSetDelegate()">解绑受托人</button>
+  <button mat-stroked-button (click)="setDelegate()">批量绑定受托人</button>
+  <button mat-stroked-button (click)="unSetDelegate()">批量解绑受托人</button>
   <div class="operate-delegate-msg" [@openClose]="showCard">
     <mat-card>
       <mat-card-header>
@@ -30,7 +30,7 @@
 </div>
 
 <div *ngIf="userInfo.authority === 'admin'" class="change-password">
-  <div class="title">修改密码</div>
+  <div class="title">批量修改密码</div>
   <form [formGroup]="passwordForm" #passwordFormDirective class="login-form">
     <mat-form-field>
       <mat-label>旧密码</mat-label>
@@ -83,7 +83,7 @@
         </div>
       </mat-card-content>
       <mat-card-actions>
-        <button mat-stroked-button (click)="closeCard()">关闭</button>
+        <button mat-stroked-button (click)="closePassCard()">关闭</button>
       </mat-card-actions>
     </mat-card>
   </div>

@@ -1,0 +1,8 @@
+<div mat-dialog-title *ngIf="data.title">{{ data.title }}</div>
+<div mat-dialog-content>
+  <p>{{ (data.content || defaultContent) }}</p>
+</div>
+<div mat-dialog-actions>
+  <button mat-stroked-button cdkFocusInitial (click)="close(true)">{{ (data.btn1 || defaultBtn1) }}</button>
+  <button mat-stroked-button (click)="close(false)">{{ data.btn2 || defaultBtn2 }}</button>
+</div>

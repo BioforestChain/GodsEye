@@ -6,8 +6,8 @@ index {
   }
   .operate-delegate-msg, .change-password-msg {
     overflow: hidden;
-    padding: 3px;
     .mat-card {
+      margin: 3px;
       max-height: 250px;
       overflow: hidden;
       overflow-y: auto;
