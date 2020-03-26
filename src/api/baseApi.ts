@@ -78,7 +78,7 @@ export class BaseApi {
                 failNum++;
                 let error: FailInfoType;
                 if (v.error instanceof Error) {
-                    error = { message: v.error.message, stack: v.error.stack };
+                    error = { message: v.error.message };
                 } else {
                     error = {
                         uuid: v.error.uuid,
