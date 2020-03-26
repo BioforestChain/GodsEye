@@ -9,9 +9,7 @@ import { SetSystemDelegateMultiApi } from "../api/user/setSystemDelegateMultiApi
  */
 @Injectable()
 export class SetSystemDelegateMulti implements routeInterface {
-    @Inject(SetSystemDelegateMultiApi)
-    private __setSystemDelegateApi!: SetSystemDelegateMultiApi;
-    constructor() {}
+    constructor(private __setSystemDelegateApi: SetSystemDelegateMultiApi) {}
 
     execute = async (ctx: KoaContext) => {
         try {

@@ -6,9 +6,7 @@ import { Injectable, Inject } from "@bfchain/util";
 
 @Injectable()
 export class SetSystemKey implements routeInterface {
-    @Inject(SetSystemKeyApi)
-    private __setSystemKeyApi!: SetSystemKeyApi;
-    constructor() {}
+    constructor(private __setSystemKeyApi: SetSystemKeyApi) {}
 
     execute = async (ctx: KoaContext) => {
         try {
