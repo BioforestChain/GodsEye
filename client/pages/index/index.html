@@ -7,7 +7,21 @@
       <mat-card-header>
         <mat-card-title><mat-icon>sorts</mat-icon>{{cardTitle}}操作结果：</mat-card-title>
       </mat-card-header>
-      <mat-card-content>{{cardContent}}</mat-card-content>
+      <mat-card-content>
+        <p>{{cardContent}}</p>
+        <div *ngIf="succInfo.length">
+          <p><mat-icon>done</mat-icon>成功列表：</p>
+          <ul>
+            <li *ngFor="let item of succInfo">{{item.message}}</li>
+          </ul>
+        </div>
+        <div *ngIf="failInfo.length">
+          <p><mat-icon>clear</mat-icon>失败列表：</p>
+          <ul>
+            <li *ngFor="let item of failInfo">{{item.message}}</li>
+          </ul>
+        </div>
+      </mat-card-content>
       <mat-card-actions>
         <button mat-stroked-button (click)="closeCard()">关闭</button>
       </mat-card-actions>
@@ -46,7 +60,33 @@
       </mat-error>
     </mat-form-field>
     <button mat-stroked-button (click)="setSystemKey()">确认</button>
+    <button mat-stroked-button (click)="resetForm()">重置表单</button>
   </form>
+  <div class="change-password-msg" [@openClose]="showPassCard">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title><mat-icon>sorts</mat-icon>{{passCardTitle}}操作结果：</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{passCardContent}}</p>
+        <div *ngIf="passFailInfo.length">
+          <p><mat-icon>done</mat-icon>成功列表：</p>
+          <ul>
+            <li *ngFor="let item of passFailInfo">{{item.message}}</li>
+          </ul>
+        </div>
+        <div *ngIf="passSuccInfo.length">
+          <p><mat-icon>clear</mat-icon>失败列表：</p>
+          <ul>
+            <li *ngFor="let item of passSuccInfo">{{item.message}}</li>
+          </ul>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-stroked-button (click)="closeCard()">关闭</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
 </div>
 <div class="logout">
   <button mat-stroked-button (click)="logout()">退出登录</button>

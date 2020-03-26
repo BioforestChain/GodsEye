@@ -6,21 +6,8 @@ import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { slideInOutAnimation } from '@helpers/animations'
 
-
 import './index.scss'
-// if (typeof self === 'object' && self.self === self && self || typeof global === 'object' && global.global === global && global || this) {
 
-
-let perf
-if (this == window) {
-  try {
-    perf = require('perf_hooks').performance
-  } catch (e) {
-    console.log(e)
-  }
-} else {
-  perf = performance
-}
 @Component({
   selector: 'index',
   templateUrl: 'index.html',
@@ -49,6 +36,13 @@ export class Index implements OnInit {
   public showCard: boolean = false
   public cardTitle: string = ''
   public cardContent: string = ''
+  public failInfo: any[] = []
+  public succInfo: any[] = []
+  public showPassCard: boolean = false
+  public passCardTitle: string = '修改密码'
+  public passCardContent: string = ''
+  public passFailInfo: any[] = []
+  public passSuccInfo: any[] = []
   passwordForm = new FormGroup({
     oldPasswordControl: new FormControl('', [
       Validators.required
@@ -74,32 +68,35 @@ export class Index implements OnInit {
   @ViewChild(FormGroupDirective) passwordFormDirective
 
   async ngOnInit() {
-    const { data } = await this.api.getUserInfo();
-    this.userInfo = data;
+    this.userInfo = await this.api.getUserInfo();
   }
   async setDelegate() {
     this.showCard = false
     const res = await this.api.setDelegate()
-    if (res.status === 200) {
+    if (res.status === 1) {
       this.cardTitle = '绑定受托人'
       this.cardContent = res.msg
       this.showCard = true
+      this.failInfo = res.failInfo || []
+      this.succInfo = res.succInfo || []
       this.snackBar.open(res.msg, '关闭', { duration: 2000 })
     }
   }
   async unSetDelegate() {
     this.showCard = false
     const res = await this.api.unSetDelegate()
-    if (res.status === 200) {
+    if (res.status === 1) {
       this.cardTitle = '解绑受托人'
       this.cardContent = res.msg
       this.showCard = true
+      this.failInfo = res.failInfo || []
+      this.succInfo = res.succInfo || []
       this.snackBar.open(res.msg, '关闭', { duration: 2000 })
     }
   }
   async logout() {
     const res = await this.api.logout()
-    if (res.status === 200) {
+    if (res.status === 1) {
       this.snackBar.open('退出成功', '关闭', { duration: 2000 })
       this.router.navigate(['login'])
     }
@@ -108,19 +105,25 @@ export class Index implements OnInit {
     if (this.passwordForm.status === 'INVALID') {
       return
     }
+    this.showPassCard = false
     const systemKey = this.passwordForm.controls['oldPasswordControl'].value
     const systemKeyNew = this.passwordForm.controls['newPasswordControl'].value
     const res = await this.api.setSystemKey({ systemKey, systemKeyNew })
-    if (res.status !== 200) {
-      this.snackBar.open(res.msg, '关闭', { duration: 2000 })
+    if (res.status !== 1) {
+      this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
     } else {
-      if (res.msg.includes('受托人设置密码成功')) {
-        this.passwordFormDirective.resetForm()
-        this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
-      } else {
-        this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
-      }
+      this.showPassCard = true
+      this.passCardContent = res.msg
+      this.passFailInfo = res.failInfo
+      this.passSuccInfo = res.succInfo
+      this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+      this.resetForm()
     }
+  }
+  resetForm() {
+    setTimeout(() => {
+      this.passwordFormDirective.resetForm()
+    })
   }
   closeCard() {
     this.showCard = false
