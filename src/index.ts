@@ -8,19 +8,16 @@ import { Router } from "./router";
 import { GenResult } from "./middleware/genResult";
 import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
-import { Injectable, Inject, Resolve } from "@bfchain/util";
+import { Injectable, Resolve } from "@bfchain/util";
 
 @Injectable()
 export class BFChainGodEyes {
-    @Inject(Router)
-    private __router!: Router;
-    @Inject(GenResult)
-    private __genResult!: GenResult;
-    @Inject(CheckToken)
-    private __checkToken!: CheckToken;
-    @Inject(CheckAuthority)
-    private __checkAuthority!: CheckAuthority;
-    constructor() {
+    constructor(
+        private __router: Router,
+        private __genResult: GenResult,
+        private __checkToken: CheckToken,
+        private __checkAuthority: CheckAuthority,
+    ) {
         const app = new Koa();
         const args = process.argv.slice(1);
         const isServe = args.some(val => val === "--serve");
