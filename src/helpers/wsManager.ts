@@ -3,13 +3,13 @@ import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
 
 /**Websocket管理器 */
-@Injectable("wsManager")
+@Injectable()
 export class WsManager {
     sockets = new Map<string, SocketIOClient.Socket>();
     /**网络配置路径 */
     _netCfgPath: string = process.cwd() + "/conf/netConfig.json";
     /**网络配置 */
-    _netConfig: SystemTools.NetConfig;
+    _netConfig: NetConfig;
     constructor() {
         if (!fs.existsSync(this._netCfgPath)) {
             throw new Error(`You don't have net config, ${this._netCfgPath}`);
@@ -83,11 +83,11 @@ export class WsManager {
      * @param event 事件名
      * @param data 事件参数
      * @param ip 目标ip
-     * @return SystemTools.ReturnParamsType
+     * @return ReturnParamsType
      */
     socketEmit(socket: SocketIOClient.Socket, event: string, data: any, ip: string) {
         const url = `http://${ip}:${this._netConfig.port}`;
-        return new Promise<SystemTools.ReturnParamsType>((resolve, reject) => {
+        return new Promise<ApiReturnType>((resolve, reject) => {
             socket.emit(event, data, (result: any) => {
                 resolve(Object.assign(result, { ip }));
             });

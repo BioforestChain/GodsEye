@@ -1,11 +1,16 @@
-import { ParameterizedContext } from "koa";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
+import { Injectable } from "@bfchain/util";
 
 /**
  * 登出
  */
-export const logout = async (ctx: ParameterizedContext) => {
-    ctx.cookies.set("jwt");
-    ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "logout success" });
-};
+@Injectable()
+export class Logout implements routeInterface {
+    constructor() {}
+
+    execute = async (ctx: KoaContext) => {
+        ctx.cookies.set("jwt");
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "logout success" });
+    };
+}

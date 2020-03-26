@@ -5,7 +5,7 @@ import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
 
 @Injectable()
-export class SetSystemDelegateMultiApi extends BaseApi {
+export class SetSystemDelegateMultiApi extends BaseApi implements apiInterface {
     constructor() {
         super();
     }
@@ -13,27 +13,24 @@ export class SetSystemDelegateMultiApi extends BaseApi {
     /**
      * 绑定受托人
      *
-     * @return SystemTools.ApiRetData
+     * @return ApiRetData
      */
-    async setSystemDelegate(): Promise<SystemTools.ApiRetData> {
+    async execute(): Promise<ApiRetData> {
         this.loadConfig();
         const promises = [];
         for (const ip in this._delegateConf) {
             promises.push(this.sendDelegates(ip, this._delegateConf[ip]));
         }
         const result = await Promise.all(promises);
-        let returnArr = utils.flatten<SystemTools.ReturnParamsType>(result);
+        let returnArr = utils.flatten<ApiReturnType>(result);
         const { respData } = this.calcResult(returnArr, "受托人绑定");
         return respData;
     }
 
-    async sendDelegates(
-        ip: string,
-        delegatesSecret: string[],
-    ): Promise<SystemTools.ReturnParamsType[]> {
+    async sendDelegates(ip: string, delegatesSecret: string[]): Promise<ApiReturnType[]> {
         try {
             const socket = await this.getSocket(ip);
-            let results: SystemTools.ReturnParamsType[] = [];
+            let results: ApiReturnType[] = [];
             for (const delegateSecret of delegatesSecret) {
                 const cryptoSecret = cryptoUtil.aes256Encrypt(
                     delegateSecret,

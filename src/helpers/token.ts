@@ -7,7 +7,7 @@ export const secret = "godEyes";
  * @param payLoad 用户信息作为生成token的输入
  * @return token
  */
-export const sign = (payLoad: SystemTools.UserInfo) => {
+export const sign = (payLoad: UserInfo) => {
     const token = jwt.sign(payLoad, secret, { expiresIn: 3600 });
     return token;
 };
@@ -20,5 +20,5 @@ export const sign = (payLoad: SystemTools.UserInfo) => {
  */
 export const decode = (token: string) => {
     const payLoad = jwt.decode(token);
-    return payLoad as SystemTools.UserInfo;
+    return payLoad as UserInfo;
 };

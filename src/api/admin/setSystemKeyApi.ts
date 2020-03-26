@@ -4,7 +4,7 @@ import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
 
 @Injectable()
-export class SetSystemKeyApi extends BaseApi {
+export class SetSystemKeyApi extends BaseApi implements apiInterface {
     constructor() {
         super();
     }
@@ -14,9 +14,9 @@ export class SetSystemKeyApi extends BaseApi {
      *
      * @param systemKey 旧密码
      * @param systemKeyNew 新密码
-     * @return SystemTools.ApiRetData
+     * @return ApiRetData
      */
-    async setSystemKey(systemKey: string, systemKeyNew: string): Promise<SystemTools.ApiRetData> {
+    async execute(systemKey: string, systemKeyNew: string): Promise<ApiRetData> {
         this.loadConfig();
         if (systemKey !== this._baseConfig.systemKey) {
             return { status: 0, msg: `旧密码错误` };
@@ -39,7 +39,7 @@ export class SetSystemKeyApi extends BaseApi {
         return respData;
     }
 
-    async sendSystemKey(ip: string, systemKeyNew: string): Promise<SystemTools.ReturnParamsType> {
+    async sendSystemKey(ip: string, systemKeyNew: string): Promise<ApiReturnType> {
         try {
             const socket = await this.getSocket(ip);
             const systemKeyOld = crypto
