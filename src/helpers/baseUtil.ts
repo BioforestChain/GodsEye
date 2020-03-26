@@ -16,7 +16,7 @@ class BaseUtil {
         if (!fs.existsSync(delegatesSecretPath)) {
             throw new Error(`Delegates not exist ${delegatesSecretPath}`);
         }
-        const baseConfig: SystemTools.BaseConfig = require(process.cwd() + "/conf/baseConfig.json");
+        const baseConfig: BaseConfig = require(process.cwd() + "/conf/baseConfig.json");
         if (baseConfig.allowMultiDelegate === false) {
             const ips: string[] = require(ipsPath);
             const delegatesSecret: string[] = require(delegatesSecretPath);
@@ -32,7 +32,7 @@ class BaseUtil {
             //   };
             // } = {};
 
-            const ipAndSecrets: SystemTools.DelegateIpConfig = {};
+            const ipAndSecrets: DelegateIpConfig = {};
 
             for (let i = 0; i < ips.length; i++) {
                 const ip = ips[i];
@@ -43,7 +43,7 @@ class BaseUtil {
                 throw new Error(`Mining machine config not exist, ${fullAppConfigPath}`);
             }
 
-            let delegateConf: SystemTools.DelegateIpConfig = require(fullAppConfigPath);
+            let delegateConf: DelegateIpConfig = require(fullAppConfigPath);
 
             delegateConf = ipAndSecrets;
             fs.writeFileSync(fullAppConfigPath, JSON.stringify(delegateConf, null, 4));

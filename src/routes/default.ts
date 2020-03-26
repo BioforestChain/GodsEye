@@ -1,6 +1,6 @@
 import * as path from "path";
 import * as fs from "fs";
-import { ParameterizedContext } from "koa";
+import { Injectable, Inject } from "@bfchain/util";
 
 // 环境
 const args = process.argv.slice(1);
@@ -45,8 +45,13 @@ if (serve) {
 /**
  * 返回默认页面
  */
-export const defaultRst = async (ctx: ParameterizedContext) => {
-    ctx.set("Cache-Control", "no-cache, no-store, must-revalidate");
-    ctx.type = "text/html";
-    ctx.body = indexHtml;
-};
+@Injectable()
+export class Default implements routeInterface {
+    constructor() {}
+
+    execute = async (ctx: KoaContext) => {
+        ctx.set("Cache-Control", "no-cache, no-store, must-revalidate");
+        ctx.type = "text/html";
+        ctx.body = indexHtml;
+    };
+}

@@ -1,0 +1,71 @@
+/** /conf/ip-delegate.json */
+declare type DelegateIpConfig = {
+    [ip: string]: string[];
+};
+
+declare type UserInfo = {
+    /**账号 */
+    user: string;
+    /**密码 */
+    password: string;
+    /**权限 分user和admin */
+    authority: string;
+};
+/** /conf/baseConfig.json */
+declare type BaseConfig = {
+    /**节点管理密码 */
+    systemKey: string;
+    /**允许一个节点绑定多个受托人 */
+    allowMultiDelegate: boolean;
+    /**用户信息 */
+    userInfo: UserInfo[];
+};
+
+/** /conf/netConfig.json */
+declare type NetConfig = {
+    /**连接节点的端口号 */
+    port: number;
+    /**连接超时时间，毫秒 */
+    timeout: number;
+};
+
+/**api返回类型 */
+declare type ApiReturnType =
+    | { success: true; ip: string; result: any }
+    | { success: false; ip: string; error: { code: string; uuid: string } | Error };
+
+/**错误信息类型 */
+declare type FailInfoType = { code: string; uuid: string } | { message: string; stack?: string };
+
+/**api返回给客户端的数据 */
+declare type ApiRetData = {
+    /**状态码，1成功 0失败 */
+    status: number;
+    /**自定义的消息 */
+    msg: string;
+    /**api调用成功后，节点返回的信息 */
+    succInfo?: any[];
+    /**api调用失败后，节点返回的信息 */
+    failInfo?: FailInfoType[];
+};
+
+declare type KoaContext = import("koa").ParameterizedContext;
+declare type KoaNext = import("koa").Next;
+
+/**中间件接口 */
+declare interface middlewareInterface {
+    /**返回中间件 */
+    middleware(ctx: KoaContext, next?: KoaNext): Promise<void>;
+}
+
+/**路由接口 */
+declare interface routeInterface {
+    /**路由的执行 */
+    execute(ctx: KoaContext, next?: KoaNext): Promise<void>;
+}
+
+/**api接口 */
+declare interface apiInterface {
+    /**api的执行 */
+    execute(...data: any): Promise<ApiRetData>;
+}
