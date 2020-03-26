@@ -5,11 +5,11 @@ import { Injectable } from "@bfchain/util";
 /**Websocket管理器 */
 @Injectable()
 export class WsManager {
-    sockets = new Map<string, SocketIOClient.Socket>();
+    private _sockets = new Map<string, SocketIOClient.Socket>();
     /**网络配置路径 */
-    _netCfgPath: string = process.cwd() + "/conf/netConfig.json";
+    private _netCfgPath: string = process.cwd() + "/conf/netConfig.json";
     /**网络配置 */
-    _netConfig: NetConfig;
+    private _netConfig: NetConfig;
     constructor() {
         if (!fs.existsSync(this._netCfgPath)) {
             throw new Error(`You don't have net config, ${this._netCfgPath}`);
@@ -68,10 +68,10 @@ export class WsManager {
      */
     async getSocket(ip: string): Promise<SocketIOClient.Socket> {
         const url = `http://${ip}:${this._netConfig.port}`;
-        let socket = this.sockets.get(url);
+        let socket = this._sockets.get(url);
         if (!socket) {
             socket = await this.init(url);
-            this.sockets.set(url, socket);
+            this._sockets.set(url, socket);
         }
         return socket;
     }
@@ -110,9 +110,9 @@ export class WsManager {
      * @param url 完整地址
      */
     disconnect(url: string) {
-        const socket = this.sockets.get(url);
+        const socket = this._sockets.get(url);
         if (socket) {
-            this.sockets.delete(url);
+            this._sockets.delete(url);
             socket.disconnect();
         }
     }
@@ -123,9 +123,9 @@ export class WsManager {
      * @param url 完整地址
      */
     close(url: string) {
-        const socket = this.sockets.get(url);
+        const socket = this._sockets.get(url);
         if (socket) {
-            this.sockets.delete(url);
+            this._sockets.delete(url);
             socket.close();
         }
     }
