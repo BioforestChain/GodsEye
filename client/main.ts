@@ -1,9 +1,10 @@
+import './styles.scss'
+
 import { ApplicationRef, enableProdMode } from '@angular/core'
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
 import { enableDebugTools } from '@angular/platform-browser'
 import { AppModule } from '@app/app.module'
 
-import './styles.scss'
 
 function main() {
   let modulePromise: any = null

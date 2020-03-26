@@ -49,7 +49,10 @@ export class Index implements OnInit {
   passwordForm = new FormGroup({
     oldPasswordControl: new FormControl('', [
       Validators.required
-    ]),
+    ], () => {
+      this.passwordForm.controls['newPasswordControl'].updateValueAndValidity()
+      return Promise.resolve(null)
+    }),
     newPasswordControl: new FormControl('', [
       Validators.required
     ], [(control) => {
