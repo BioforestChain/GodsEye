@@ -17,6 +17,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { CommonModule } from '@angular/common'
 import { MatCardModule } from '@angular/material/card'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
+import { MatIconModule } from '@angular/material/icon'
 
 
 // Material 组件
@@ -61,6 +62,7 @@ const routes: Routes = [
     MatButtonModule,
     MatFormFieldModule,
     MatCardModule,
+    MatIconModule,
     RouterModule.forRoot(routes),
   ],
   providers: [Api, AppService],

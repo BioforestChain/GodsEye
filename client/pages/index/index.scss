@@ -11,8 +11,13 @@ index {
       overflow: hidden;
       .mat-card-header-text {
         margin: unset;
+        .mat-icon {
+          font-size: 16px;
+        }
         .mat-card-title {
           font-size: 16px;
+          display: flex;
+          align-items: center;
         }
       }
       .mat-card-content {
