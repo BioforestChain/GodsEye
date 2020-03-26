@@ -8,14 +8,24 @@ declare namespace SystemTools {
         authority: string;
     };
     type BaseConfig = {
-        port: number;
-        timeout: number;
         systemKey: string;
         allowMultiDelegate: boolean;
         userInfo: UserInfo[];
     };
+    type NetConfig = {
+        port: number;
+        timeout: number;
+    };
 
     type ReturnParamsType =
-        | { success: true; result: any }
-        | { success: false; error?: { code: string; uuid: string } };
+        | { success: true; ip: string; result: any }
+        | { success: false; ip: string; error: { code: string; uuid: string } | Error };
+
+    type ReturnFailType = { code: string; uuid: string } | { message: string; stack?: string };
+    type ApiRetData = {
+        status: number;
+        msg: string;
+        succInfo?: any[];
+        failInfo?: ReturnFailType[];
+    };
 }

@@ -1,4 +1,4 @@
-export const errorCode: { [code: number]: string } = {
+export const errorCode: { [code: string]: string } = {
     1001: "Parameter error",
     1050: "System secret is incorrect!",
     1837: "Invalid block generatorPublicKey, not a valid account publicKey",

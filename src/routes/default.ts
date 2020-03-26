@@ -42,6 +42,9 @@ if (serve) {
     indexHtml = fs.readFileSync(indexHtmlPath).toString();
 }
 
+/**
+ * 返回默认页面
+ */
 export const defaultRst = async (ctx: ParameterizedContext) => {
     ctx.set("Cache-Control", "no-cache, no-store, must-revalidate");
     ctx.type = "text/html";
