@@ -44,7 +44,7 @@ export class Login implements OnInit {
     const username = this.usernameFormControl.value
     const password = this.passwordFormControl.value
     const res = await this.api.login({ username, password })
-    if (res.status !== 200) {
+    if (res.status !== 1) {
       this.snackBar.open('登录失败，账户或者密码有误，请重新输入', '关闭', { duration: 2000 })
     } else {
       this.snackBar.open('登录成功', '关闭', { duration: 2000 })

@@ -8,22 +8,22 @@ export class Api {
   private ajax: Ajax
   ajaxCallback = (res, resolve, reject) => {
     // 和后端规定的请求处理逻辑
+    if (res.code === 200) {
+      resolve(res.data)
+      return
+    }
     if (res.code === 401) {
       this.snackBar.open('未登录...', '关闭', { duration: 2000 })
       this.router.navigate(['login'])
       reject(res.error)
       return
     }
-    if (res) {
-      resolve(res)
-    } else {
-      try {
-        this.snackBar.open(res.msg, '关闭', { duration: 2000 })
-      } catch (e) {
-        this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 2000 })
-      }
-      reject(res.error)
+    try {
+      this.snackBar.open(res.message, '关闭', { duration: 2000 })
+    } catch (e) {
+      this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 2000 })
     }
+    reject(res.error)
   }
   constructor(private snackBar: MatSnackBar, private router: Router) {
     this.ajax = new Ajax(this.ajaxCallback)

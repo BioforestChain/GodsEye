@@ -101,3 +101,7 @@ $candy-app-theme: mat-light-theme($candy-app-primary, $candy-app-accent, $candy-
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
 }
+// prevent the input underside from being coverd
+.mat-form-field {
+  line-height: unset;
+}
