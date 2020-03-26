@@ -16,7 +16,6 @@
         "helpers/index.ts",
         "helpers/moduleMap.ts",
         "helpers/token.ts",
-        "helpers/types.ts",
         "helpers/utils.ts",
         "helpers/wrapResult.ts",
         "helpers/wsManager.ts",
@@ -32,7 +31,8 @@
         "routes/setSystemDelegateMulti.ts",
         "routes/setSystemKey.ts",
         "routes/unsetSystemDelegateMulti.ts",
-        "routes/userInfo.ts"
+        "routes/userInfo.ts",
+        "typings/types.ts"
     ],
     "typedocOptions": {
         "mode": "file",

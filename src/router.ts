@@ -1,28 +1,47 @@
 // @ts-ignore
 import KoaRouter from "koa-router";
-import { defaultRst } from "./routes/default";
-import { login } from "./routes/login";
-import { logout } from "./routes/logout";
-import { getHelp } from "./routes/help";
-import { getUserInfo } from "./routes/userInfo";
-import { setSystemDelegate } from "./routes/setSystemDelegateMulti";
-import { unsetSystemDelegate } from "./routes/unsetSystemDelegateMulti";
+import { Default } from "./routes/default";
+import { Login } from "./routes/login";
+import { Logout } from "./routes/logout";
+import { Help } from "./routes/help";
+import { UserInfo } from "./routes/userInfo";
+import { SetSystemDelegateMulti } from "./routes/setSystemDelegateMulti";
+import { UnsetSystemDelegateMulti } from "./routes/unsetSystemDelegateMulti";
 import { SetSystemKey } from "./routes/setSystemKey";
-import { Injectable } from "@bfchain/util";
+import { Injectable, Inject } from "@bfchain/util";
 
 @Injectable()
 export class Router {
-    router: KoaRouter = new KoaRouter();
-    constructor(public setSystemKey:SetSystemKey) {
-        this.router
-            .get(/^(?!\/api\/)/, defaultRst)
-            .get("/api/help", getHelp)
-            .post("/api/login", login)
-            .get("/api/logout", logout)
-            .get("/api/userInfo", getUserInfo)
-            .post("/api/user/setSystemDelegateMutli", setSystemDelegate)
-            .post("/api/user/unsetSystemDelegateMutli", unsetSystemDelegate)
-            .post("/api/admin/setSystemKey", this.setSystemKey.setSystemKey);
-            // TODO 这里可以尝试研究一下使用修饰器来修饰每个用到的路由。
+    @Inject(Default)
+    private __default!: Default;
+    @Inject(Help)
+    private __help!: Help;
+    @Inject(Login)
+    private __login!: Login;
+    @Inject(Logout)
+    private __logout!: Logout;
+    @Inject(UserInfo)
+    private __userInfo!: UserInfo;
+    @Inject(SetSystemDelegateMulti)
+    private __setSystemDelegate!: SetSystemDelegateMulti;
+    @Inject(UnsetSystemDelegateMulti)
+    private __unsetSystemDelegate!: UnsetSystemDelegateMulti;
+    @Inject(SetSystemKey)
+    private __setSystemKey!: SetSystemKey;
+    private __koaRouter: KoaRouter = new KoaRouter();
+    constructor() {
+        this.__koaRouter
+            .get(/^(?!\/api\/)/, this.__default.execute)
+            .get("/api/help", this.__help.execute)
+            .post("/api/login", this.__login.execute)
+            .get("/api/logout", this.__logout.execute)
+            .get("/api/userInfo", this.__userInfo.execute)
+            .post("/api/user/setSystemDelegateMutli", this.__setSystemDelegate.execute)
+            .post("/api/user/unsetSystemDelegateMutli", this.__unsetSystemDelegate.execute)
+            .post("/api/admin/setSystemKey", this.__setSystemKey.execute);
+    }
+
+    getKoaRouter() {
+        return this.__koaRouter;
     }
 }

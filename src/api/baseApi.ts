@@ -7,15 +7,15 @@ import { utils } from "../helpers/utils";
 @Injectable()
 export class BaseApi {
     @Inject(WsManager)
-    protected __wsMgr!: import("../helpers/wsManager").WsManager;
+    protected __wsMgr!: WsManager;
     /**基础配置路径 */
     protected _baseConfigPath: string = process.cwd() + "/conf/baseConfig.json";
     /**受托人与ip配置路径 */
     protected _delegateConfigPath: string = process.cwd() + "/conf/ip-delegate.json";
     /**基础配置 */
-    protected _baseConfig: SystemTools.BaseConfig;
+    protected _baseConfig: BaseConfig;
     /**受托人与ip配置 */
-    protected _delegateConf: SystemTools.DelegateIpConfig;
+    protected _delegateConf: DelegateIpConfig;
     constructor() {
         if (!fs.existsSync(this._baseConfigPath)) {
             throw new Error(`You don't have base config, ${this._baseConfigPath}`);
@@ -58,17 +58,17 @@ export class BaseApi {
      * @return 成功数量，失败数量，返回给客户端的内容
      */
     calcResult(
-        returnArr: SystemTools.ReturnParamsType[],
+        returnArr: ApiReturnType[],
         type: string,
     ): {
         success: number;
         errorCount: number;
-        respData: SystemTools.ApiRetData;
+        respData: ApiRetData;
     } {
         let succNum = 0;
         let failNum = 0;
         let succInfo: any[] = [];
-        let failInfo: SystemTools.ReturnFailType[] = [];
+        let failInfo: FailInfoType[] = [];
         returnArr.map(v => {
             if (v.success === true) {
                 succNum++;
@@ -76,7 +76,7 @@ export class BaseApi {
                 console.log(`${type}成功 ${v.ip} `, v.result);
             } else {
                 failNum++;
-                let error: SystemTools.ReturnFailType;
+                let error: FailInfoType;
                 if (v.error instanceof Error) {
                     error = { message: v.error.message, stack: v.error.stack };
                 } else {
