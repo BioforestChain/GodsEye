@@ -6,21 +6,8 @@ import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { slideInOutAnimation } from '@helpers/animations'
 
-
 import './index.scss'
-// if (typeof self === 'object' && self.self === self && self || typeof global === 'object' && global.global === global && global || this) {
 
-
-let perf
-if (this == window) {
-  try {
-    perf = require('perf_hooks').performance
-  } catch (e) {
-    console.log(e)
-  }
-} else {
-  perf = performance
-}
 @Component({
   selector: 'index',
   templateUrl: 'index.html',
