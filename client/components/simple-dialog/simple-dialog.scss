@@ -1,7 +1,10 @@
 simple-dialog {
   p {
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     line-height: 1.5;
     word-break: break-all;
+  }
+  button {
+    margin: 10px 10px 0 0 !important;
   }
 }

@@ -1,7 +1,7 @@
 import { Component, Inject } from '@angular/core'
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 
 import './simple-dialog.scss'
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 @Component({
   selector: 'simple-dialog',
   templateUrl: 'simple-dialog.html',

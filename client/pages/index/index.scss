@@ -76,3 +76,16 @@ index {
     margin: 40px 20px 30px;
   }
 }
+.loading {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255, .6);
+  min-width: 250px;
+  min-height: 250px;
+}

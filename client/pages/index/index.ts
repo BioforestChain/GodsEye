@@ -45,6 +45,7 @@ export class Index implements OnInit {
   public passCardContent: string = ''
   public passFailInfo: any[] = []
   public passSuccInfo: any[] = []
+  public showLoading: boolean = false
   passwordForm = new FormGroup({
     oldPasswordControl: new FormControl('', [
       Validators.required
@@ -70,14 +71,20 @@ export class Index implements OnInit {
   @ViewChild(FormGroupDirective) passwordFormDirective
 
   async ngOnInit() {
-    this.userInfo = await this.api.getUserInfo();
+    this.showLoading = true
+    this.userInfo = await this.api.getUserInfo().finally(() => {
+      this.showLoading = false
+    });
   }
   setDelegate() {
     const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量绑定受托人', btn2: '暂不绑定' } }).afterClosed().subscribe(async confirm => {
       sub.unsubscribe()
       if (confirm) {
+        this.showLoading = true
         this.showCard = false
-        const res = await this.api.setDelegate()
+        const res = await this.api.setDelegate().finally(() => {
+          this.showLoading = false
+        });
         if (res.status === 1) {
           this.cardTitle = '批量绑定受托人'
           this.cardContent = res.msg
@@ -93,8 +100,11 @@ export class Index implements OnInit {
     const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量解绑受托人', btn2: '暂不解绑' } }).afterClosed().subscribe(async confirm => {
       sub.unsubscribe()
       if (confirm) {
+        this.showLoading = true
         this.showCard = false
-        const res = await this.api.unSetDelegate()
+        const res = await this.api.unSetDelegate().finally(() => {
+          this.showLoading = false
+        });
         if (res.status === 1) {
           this.cardTitle = '批量解绑受托人'
           this.cardContent = res.msg
@@ -110,7 +120,10 @@ export class Index implements OnInit {
     const sub = this.dialog.open(SimpleDialog, { data: { content: '确定要退出登录吗？', btn1: '确定', btn2: '取消' } }).afterClosed().subscribe(async confirm => {
       sub.unsubscribe()
       if (confirm) {
-        const res = await this.api.logout()
+        this.showLoading = true
+        const res = await this.api.logout().finally(() => {
+          this.showLoading = false
+        });
         if (res.status === 1) {
           this.snackBar.open('退出成功', '关闭', { duration: 2000 })
           this.router.navigate(['login'])
@@ -123,9 +136,12 @@ export class Index implements OnInit {
       return
     }
     this.showPassCard = false
+    this.showLoading = true
     const systemKey = this.passwordForm.controls['oldPasswordControl'].value
     const systemKeyNew = this.passwordForm.controls['newPasswordControl'].value
-    const res = await this.api.setSystemKey({ systemKey, systemKeyNew })
+    const res = await this.api.setSystemKey({ systemKey, systemKeyNew }).finally(() => {
+      this.showLoading = false
+    });
     if (res.status !== 1) {
       this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
     } else {

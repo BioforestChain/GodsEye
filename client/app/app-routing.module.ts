@@ -63,6 +63,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatCardModule,
     MatIconModule,
+    MatProgressSpinnerModule,
     RouterModule.forRoot(routes),
   ],
   providers: [Api, AppService],
