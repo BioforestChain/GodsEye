@@ -1,4 +1,3 @@
-import "./helpers/types";
 import { helper } from "./helpers/moduleMap";
 import Koa from "koa";
 import serve from "koa-static";
