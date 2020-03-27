@@ -1,6 +1,6 @@
 import * as path from "path";
 import * as fs from "fs";
-import { Injectable, Inject } from "@bfchain/util";
+import { Injectable } from "@bfchain/util";
 
 // 环境
 const args = process.argv.slice(1);

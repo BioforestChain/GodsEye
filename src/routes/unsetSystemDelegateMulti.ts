@@ -1,7 +1,6 @@
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
-import * as util from "util";
-import { Injectable, Inject } from "@bfchain/util";
+import { Injectable } from "@bfchain/util";
 import { UnsetSystemDelegateMultiApi } from "../api/user/unsetSystemDelegateMultiApi";
 
 /**
@@ -12,11 +11,7 @@ export class UnsetSystemDelegateMulti implements routeInterface {
     constructor(private __unsetSystemDelegateApi: UnsetSystemDelegateMultiApi) {}
 
     execute = async (ctx: KoaContext) => {
-        try {
-            const respData = await this.__unsetSystemDelegateApi.execute();
-            ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
-        } catch (e) {
-            ctx.body = wrapResult(STATUS_CODE.OK, util.format(e.message));
-        }
+        const respData = await this.__unsetSystemDelegateApi.execute();
+        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }
