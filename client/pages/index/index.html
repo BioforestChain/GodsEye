@@ -69,16 +69,16 @@
       </mat-card-header>
       <mat-card-content>
         <p>{{passCardContent}}</p>
-        <div *ngIf="passFailInfo.length">
+        <div *ngIf="passSuccInfo.length">
           <p><mat-icon>done</mat-icon>成功列表：</p>
           <ul>
-            <li *ngFor="let item of passFailInfo">{{item.message}}</li>
+            <li *ngFor="let item of passSuccInfo">{{item.message}}</li>
           </ul>
         </div>
-        <div *ngIf="passSuccInfo.length">
+        <div *ngIf="passFailInfo.length">
           <p><mat-icon>clear</mat-icon>失败列表：</p>
           <ul>
-            <li *ngFor="let item of passSuccInfo">{{item.message}}</li>
+            <li *ngFor="let item of passFailInfo">{{item.message}}</li>
           </ul>
         </div>
       </mat-card-content>

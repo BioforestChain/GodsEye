@@ -1,9 +1,9 @@
 import { Component, HostBinding, OnInit } from '@angular/core'
 import { FormControl, Validators } from '@angular/forms'
 import { ErrorStateMatcher } from '@angular/material/core'
-import { Api } from '@app/app.api'
-import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
+import { MatSnackBar } from '@angular/material/snack-bar'
+import { Api } from '@app/app.api'
 import { slideInOutAnimation } from '@helpers/animations'
 
 import './login.scss'
@@ -15,7 +15,7 @@ import './login.scss'
     slideInOutAnimation
   ]
 })
-export class Login implements OnInit {
+export class Login {
   @HostBinding('@routeAnimation') routeAnimation = true
   usernameFormControl = new FormControl('', [
     Validators.required
@@ -30,9 +30,6 @@ export class Login implements OnInit {
     private snackBar: MatSnackBar,
     private router: Router
   ) {
-  }
-  ngOnInit() {
-
   }
   async submit() {
     if (this.usernameFormControl.status === 'INVALID') {
