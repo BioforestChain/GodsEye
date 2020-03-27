@@ -33,7 +33,7 @@
   "scripts": {
     "lsts": "node scripts/listAllFile.js",
     "format": "bdk-format -m all",
-    "clear": "bdk-clear ./build",
+    "clear": "bdk-clear --path ./build",
     "dev": "bdk-tsc --build -w",
     "build:src": "bdk-tsc --build",
     "build": "npm run clear & npm run build:src && npm run build:client",
