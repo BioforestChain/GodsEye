@@ -4,7 +4,7 @@ import { SetSystemKeyApi } from "../api/admin/setSystemKeyApi";
 import { Injectable } from "@bfchain/util";
 
 @Injectable()
-export class SetSystemKey implements routeInterface {
+export class SetSystemKey implements RouteInterface {
     constructor(private __setSystemKeyApi: SetSystemKeyApi) {}
 
     execute = async (ctx: KoaContext) => {

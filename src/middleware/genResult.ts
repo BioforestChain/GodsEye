@@ -8,7 +8,7 @@ import { utils } from "../helpers/utils";
  * 统一处理返回，改为{code,message,data}形式
  */
 @Injectable()
-export class GenResult implements middlewareInterface {
+export class GenResult implements MiddlewareInterface {
     constructor() {}
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {

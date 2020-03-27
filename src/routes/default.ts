@@ -46,7 +46,7 @@ if (serve) {
  * 返回默认页面
  */
 @Injectable()
-export class Default implements routeInterface {
+export class Default implements RouteInterface {
     constructor() {}
 
     execute = async (ctx: KoaContext) => {

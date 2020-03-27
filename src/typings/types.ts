@@ -55,19 +55,19 @@ declare type KoaContext = import("koa").ParameterizedContext;
 declare type KoaNext = import("koa").Next;
 
 /**中间件接口 */
-declare interface middlewareInterface {
+declare interface MiddlewareInterface {
     /**返回中间件 */
     middleware(ctx: KoaContext, next?: KoaNext): Promise<void>;
 }
 
 /**路由接口 */
-declare interface routeInterface {
+declare interface RouteInterface {
     /**路由的执行 */
     execute(ctx: KoaContext, next?: KoaNext): Promise<void>;
 }
 
 /**api接口 */
-declare interface apiInterface {
+declare interface ApiInterface {
     /**api的执行 */
     execute(...data: any): Promise<ApiRetData>;
 }
