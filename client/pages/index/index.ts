@@ -91,6 +91,8 @@ export class Index implements OnInit {
           this.failInfo = res.failInfo || []
           this.succInfo = res.succInfo || []
           this.snackBar.open(res.msg, '关闭', { duration: 2000 })
+        } else {
+          this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
         }
       }
     })
@@ -109,6 +111,8 @@ export class Index implements OnInit {
           this.failInfo = res.failInfo || []
           this.succInfo = res.succInfo || []
           this.snackBar.open(res.msg, '关闭', { duration: 2000 })
+        } else {
+          this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
         }
       }
     })
