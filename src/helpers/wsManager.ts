@@ -11,6 +11,7 @@ export class WsManager {
     /**网络配置 */
     private _netConfig: NetConfig;
     constructor() {
+        console.error("new WsManager");
         if (!fs.existsSync(this._netCfgPath)) {
             throw new Error(`You don't have net config, ${this._netCfgPath}`);
         }

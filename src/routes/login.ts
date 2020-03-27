@@ -19,8 +19,7 @@ export class Login implements routeInterface {
         const reqPwd: string = body.password;
         const user = this.checkUser(reqName, reqPwd);
         if (!user) {
-            ctx.body = wrapResult(STATUS_CODE.OK, "login fail");
-            return;
+            throw new Error("login fail");
         }
         const token = sign(user);
         ctx.cookies.set("jwt", token);
