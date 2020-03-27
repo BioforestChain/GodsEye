@@ -11,7 +11,6 @@ export class WsManager {
     /**网络配置 */
     private _netConfig: NetConfig;
     constructor() {
-        console.error("new WsManager");
         if (!fs.existsSync(this._netCfgPath)) {
             throw new Error(`You don't have net config, ${this._netCfgPath}`);
         }
@@ -81,16 +80,21 @@ export class WsManager {
      * 发出事件
      *
      * @param socket
-     * @param event 事件名
+     * @param path 事件path
      * @param data 事件参数
      * @param ip 目标ip
      * @return ReturnParamsType
      */
-    socketEmit(socket: SocketIOClient.Socket, event: string, data: any, ip: string) {
+    socketEmit(socket: SocketIOClient.Socket, path: string, data: any, ip: string) {
         const url = `http://${ip}:${this._netConfig.port}`;
         return new Promise<ApiReturnType>((resolve, reject) => {
-            socket.emit(event, data, (result: any) => {
-                resolve(Object.assign(result, { ip }));
+            socket.emit(path, data, (result: any) => {
+                if (!result.success) {
+                    return resolve(Object.assign(result, { ip }));
+                }
+                const success = result.success;
+                delete result.success;
+                resolve({ success: success, ip: ip, result: result });
             });
             socket.on("error", (data: any) => {
                 return reject(new Error(`${url} error with data=${data}`));
