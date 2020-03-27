@@ -3,6 +3,7 @@ import { BaseApi } from "../baseApi";
 import { cryptoUtil } from "../../helpers/cryptoUtil";
 import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
+import { API_PATH } from "../../helpers/common";
 
 @Injectable()
 export class SetSystemDelegateMultiApi extends BaseApi implements apiInterface {
@@ -49,7 +50,7 @@ export class SetSystemDelegateMultiApi extends BaseApi implements apiInterface {
                 results.push(
                     await this.__wsMgr.socketEmit(
                         socket,
-                        "post/api/system/setSystemDelegateMutli",
+                        API_PATH.SET_SYSTEM_DELEGATE_MULTI,
                         data,
                         ip,
                     ),

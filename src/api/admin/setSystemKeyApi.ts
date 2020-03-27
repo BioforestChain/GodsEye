@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as crypto from "crypto";
 import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
+import { API_PATH } from "../../helpers/common";
 
 @Injectable()
 export class SetSystemKeyApi extends BaseApi implements apiInterface {
@@ -51,7 +52,7 @@ export class SetSystemKeyApi extends BaseApi implements apiInterface {
                 systemKeyOld: systemKeyOld,
                 systemKeyNew: systemKeyNew,
             };
-            return await this.__wsMgr.socketEmit(socket, "post/api/system/setSystemKey", data, ip);
+            return await this.__wsMgr.socketEmit(socket, API_PATH.SET_SYSTEM_KEY, data, ip);
         } catch (e) {
             return { success: false, ip: ip, error: e };
         }
