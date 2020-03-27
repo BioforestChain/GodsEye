@@ -69,24 +69,25 @@ export class BaseApi {
         let failNum = 0;
         let succInfo: any[] = [];
         let failInfo: FailInfoType[] = [];
-        returnArr.map(v => {
-            if (v.success === true) {
+        returnArr.map(value => {
+            if (value.success === true) {
                 succNum++;
-                succInfo.push(v.result);
-                console.log(`${type}成功 ${v.ip} `, v.result);
+                succInfo.push(Object.assign(value.result, { ip: value.ip }));
+                console.log(`${type}成功 `, value.result);
             } else {
                 failNum++;
                 let error: FailInfoType;
-                if (v.error instanceof Error) {
-                    error = { message: v.error.message };
+                if (value.error instanceof Error) {
+                    error = { ip: value.ip, message: value.error.message };
                 } else {
                     error = {
-                        uuid: v.error.uuid,
-                        code: utils.getErrorString(v.error.code),
+                        ip: value.ip,
+                        uuid: value.error.uuid,
+                        code: utils.getErrorString(value.error.code),
                     };
                 }
                 failInfo.push(error);
-                console.log(`${type}失败 ${v.ip} `, error);
+                console.log(`${type}失败 `, error);
             }
         });
         return {
