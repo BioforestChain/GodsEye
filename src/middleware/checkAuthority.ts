@@ -7,7 +7,7 @@ import { Injectable } from "@bfchain/util";
  * 检查用户权限，在/api/admin/下的接口，只能是admin权限的用户才可以使用
  */
 @Injectable()
-export class CheckAuthority implements middlewareInterface {
+export class CheckAuthority implements MiddlewareInterface {
     constructor() {}
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {

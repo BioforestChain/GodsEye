@@ -5,7 +5,7 @@ import { Injectable } from "@bfchain/util";
 import { API_PATH } from "../../helpers/common";
 
 @Injectable()
-export class SetSystemKeyApi extends BaseApi implements apiInterface {
+export class SetSystemKeyApi extends BaseApi implements ApiInterface {
     constructor() {
         super();
     }

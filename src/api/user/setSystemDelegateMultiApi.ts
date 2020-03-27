@@ -6,7 +6,7 @@ import { utils } from "../../helpers/utils";
 import { API_PATH } from "../../helpers/common";
 
 @Injectable()
-export class SetSystemDelegateMultiApi extends BaseApi implements apiInterface {
+export class SetSystemDelegateMultiApi extends BaseApi implements ApiInterface {
     constructor() {
         super();
     }

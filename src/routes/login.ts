@@ -10,7 +10,7 @@ const userInfo = baseConfig.userInfo;
  * 登录
  */
 @Injectable()
-export class Login implements routeInterface {
+export class Login implements RouteInterface {
     constructor() {}
 
     execute = async (ctx: KoaContext) => {

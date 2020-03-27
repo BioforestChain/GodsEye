@@ -7,7 +7,7 @@ import { SetSystemDelegateMultiApi } from "../api/user/setSystemDelegateMultiApi
  * 绑定受托人
  */
 @Injectable()
-export class SetSystemDelegateMulti implements routeInterface {
+export class SetSystemDelegateMulti implements RouteInterface {
     constructor(private __setSystemDelegateApi: SetSystemDelegateMultiApi) {}
 
     execute = async (ctx: KoaContext) => {

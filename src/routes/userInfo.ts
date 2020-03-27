@@ -7,7 +7,7 @@ import { Injectable } from "@bfchain/util";
  * 获取用户信息
  */
 @Injectable()
-export class UserInfo implements routeInterface {
+export class UserInfo implements RouteInterface {
     constructor() {}
 
     execute = async (ctx: KoaContext) => {
