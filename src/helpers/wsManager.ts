@@ -92,9 +92,8 @@ export class WsManager {
                 if (!result.success) {
                     return resolve(Object.assign(result, { ip }));
                 }
-                const success = result.success;
                 delete result.success;
-                resolve({ success: success, ip: ip, result: result });
+                resolve({ success: true, ip: ip, result: result });
             });
             socket.on("error", (data: any) => {
                 return reject(new Error(`${url} error with data=${data}`));
