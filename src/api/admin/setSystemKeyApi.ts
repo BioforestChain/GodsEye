@@ -19,10 +19,10 @@ export class SetSystemKeyApi extends BaseApi implements apiInterface {
     async execute(systemKey: string, systemKeyNew: string): Promise<ApiRetData> {
         this.loadConfig();
         if (systemKey !== this._baseConfig.systemKey) {
-            return { status: 0, msg: `旧密码错误` };
+            throw new Error(`旧密码错误`);
         }
         if (systemKey === systemKeyNew) {
-            return { status: 0, msg: `新旧密码一致，无法设置密码` };
+            throw new Error(`新旧密码一致，无法设置密码`);
         }
         const promises = [];
         for (const ip in this._delegateConf) {

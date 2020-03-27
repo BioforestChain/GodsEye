@@ -1,6 +1,5 @@
 import { STATUS_CODE } from "../helpers/common";
 import { wrapResult } from "../helpers/wrapResult";
-import { ParameterizedContext, Next } from "koa";
 import { decode } from "../helpers/token";
 import { Injectable } from "@bfchain/util";
 
@@ -16,8 +15,7 @@ export class CheckAuthority implements middlewareInterface {
             const token = ctx.cookies.get("jwt");
             const userInfo = decode(token as string);
             if (userInfo.authority !== "admin") {
-                ctx.body = wrapResult(STATUS_CODE.PERMISSION_DINIED, "permission denied");
-                return;
+                throw new Error("permission denied");
             }
         }
         await next();
