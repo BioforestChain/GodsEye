@@ -26,7 +26,7 @@ class Utils {
         const codeNumber = codeArray[codeArray.length - 1];
         let codeMessage = errorCode[codeNumber];
         if (!codeMessage) {
-            return codeNumber;
+            return `errorCode: ${codeNumber}`;
         }
         return codeMessage;
     }

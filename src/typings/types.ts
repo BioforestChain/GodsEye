@@ -35,9 +35,7 @@ declare type ApiReturnType =
     | { success: false; ip: string; error: { code: string; uuid: string } | Error };
 
 /**错误信息类型 */
-declare type FailInfoType =
-    | { ip: string; code: string; uuid: string }
-    | { ip: string; message: string };
+declare type FailInfoType = { ip: string; message: string; code?: string; uuid?: string };
 
 /**api返回给客户端的数据 */
 declare type ApiRetData = {

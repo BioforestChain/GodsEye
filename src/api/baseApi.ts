@@ -83,7 +83,8 @@ export class BaseApi {
                     error = {
                         ip: value.ip,
                         uuid: value.error.uuid,
-                        code: utils.getErrorString(value.error.code),
+                        code: value.error.code,
+                        message: utils.getErrorString(value.error.code),
                     };
                 }
                 failInfo.push(error);
