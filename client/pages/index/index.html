@@ -12,13 +12,13 @@
         <div *ngIf="succInfo.length">
           <p><mat-icon>done</mat-icon>成功列表：</p>
           <ul>
-            <li *ngFor="let item of succInfo">{{item.message}}</li>
+            <li *ngFor="let item of succInfo">{{item.ip}}  {{item.message?':'+item.message:''}}</li>
           </ul>
         </div>
         <div *ngIf="failInfo.length">
           <p><mat-icon>clear</mat-icon>失败列表：</p>
           <ul>
-            <li *ngFor="let item of failInfo">{{item.message}}</li>
+            <li *ngFor="let item of failInfo">{{item.ip}}: {{item.message}}</li>
           </ul>
         </div>
       </mat-card-content>
@@ -72,13 +72,13 @@
         <div *ngIf="passSuccInfo.length">
           <p><mat-icon>done</mat-icon>成功列表：</p>
           <ul>
-            <li *ngFor="let item of passSuccInfo">{{item.message}}</li>
+            <li *ngFor="let item of passSuccInfo">{{item.ip}}: {{item.message?':'+item.message:''}}</li>
           </ul>
         </div>
         <div *ngIf="passFailInfo.length">
           <p><mat-icon>clear</mat-icon>失败列表：</p>
           <ul>
-            <li *ngFor="let item of passFailInfo">{{item.message}}</li>
+            <li *ngFor="let item of passFailInfo">{{item.ip}}: {{item.message}}</li>
           </ul>
         </div>
       </mat-card-content>
