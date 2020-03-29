@@ -1,13 +1,14 @@
-import { helper } from "./helpers/moduleMap";
+import * as path from "path";
 import Koa from "koa";
 import serve from "koa-static";
-import * as path from "path";
 import bodyparser from "koa-bodyparser";
+import { helper } from "./helpers/moduleMap";
 import { Router } from "./router";
 import { GenResult } from "./middleware/genResult";
 import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
+import { ConfigHelper } from "./helpers/config/configHelper";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -16,6 +17,7 @@ export class BFChainGodEyes {
         private __genResult: GenResult,
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
+        private __configHelper: ConfigHelper,
     ) {
         const app = new Koa();
         const args = process.argv.slice(1);
@@ -31,9 +33,9 @@ export class BFChainGodEyes {
         const koaRouter = this.__router.getKoaRouter();
         app.use(koaRouter.routes());
         app.use(koaRouter.allowedMethods());
-
-        app.listen(3000, () => {
-            console.log("http://127.0.0.1:3000");
+        const port = this.__configHelper.baseConfig.ports.port;
+        app.listen(port, () => {
+            console.log(`listening http://127.0.0.1:${port}`);
         });
     }
 }

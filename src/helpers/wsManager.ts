@@ -1,21 +1,15 @@
 import * as io from "socket.io-client";
 import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
+import { ConfigHelper } from "./config/configHelper";
 
 /**Websocket管理器 */
 @Injectable()
 export class WsManager {
     private _sockets = new Map<string, SocketIOClient.Socket>();
-    /**网络配置路径 */
-    private _netCfgPath: string = process.cwd() + "/conf/netConfig.json";
     /**网络配置 */
-    private _netConfig: NetConfig;
-    constructor() {
-        if (!fs.existsSync(this._netCfgPath)) {
-            throw new Error(`You don't have net config, ${this._netCfgPath}`);
-        }
-        this._netConfig = require(this._netCfgPath);
-    }
+    private baseConfig = this.configHelper.baseConfig;
+    constructor(public configHelper: ConfigHelper) {}
 
     /**
      * 初始化 socket 连接
@@ -29,7 +23,7 @@ export class WsManager {
             const socket = io.connect(wsHost, {
                 transports: ["websocket"],
                 reconnection: false,
-                timeout: this._netConfig.timeout,
+                timeout: this.baseConfig.timeout,
             });
             socket.on("connect", () => {
                 console.log(`connected to ${url} `);
@@ -67,7 +61,7 @@ export class WsManager {
      * @return 连接成功的socket
      */
     async getSocket(ip: string): Promise<SocketIOClient.Socket> {
-        const url = `http://${ip}:${this._netConfig.port}`;
+        const url = `http://${ip}:${this.baseConfig.ports.blockChainPort}`;
         let socket = this._sockets.get(url);
         if (!socket) {
             socket = await this.init(url);
@@ -86,7 +80,7 @@ export class WsManager {
      * @return ReturnParamsType
      */
     socketEmit(socket: SocketIOClient.Socket, path: string, data: any, ip: string) {
-        const url = `http://${ip}:${this._netConfig.port}`;
+        const url = `http://${ip}:${this.baseConfig.ports.blockChainPort}`;
         return new Promise<ApiReturnType>((resolve, reject) => {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {

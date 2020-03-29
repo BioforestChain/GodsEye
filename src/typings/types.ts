@@ -19,12 +19,13 @@ declare type BaseConfig = {
     allowMultiDelegate: boolean;
     /**用户信息 */
     userInfo: UserInfo[];
-};
-
-/** /conf/netConfig.json */
-declare type NetConfig = {
-    /**连接节点的端口号 */
-    port: number;
+    /**端口号 */
+    ports: {
+        /**上帝之眼的端口号 */
+        port: number;
+        /**用于管理的链的端口号 */
+        blockChainPort: number;
+    };
     /**连接超时时间，毫秒 */
     timeout: number;
 };

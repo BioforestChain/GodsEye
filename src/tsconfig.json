@@ -11,6 +11,7 @@
         "api/user/unsetSystemDelegateMultiApi.ts",
         "helpers/baseUtil.ts",
         "helpers/common.ts",
+        "helpers/config/configHelper.ts",
         "helpers/cryptoUtil.ts",
         "helpers/errorCode.ts",
         "helpers/index.ts",
