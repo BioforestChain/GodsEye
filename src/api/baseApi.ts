@@ -3,27 +3,26 @@ import { baseUtil } from "../helpers/baseUtil";
 import { Injectable, Inject } from "@bfchain/util";
 import { WsManager } from "../helpers/wsManager";
 import { utils } from "../helpers/utils";
+import { ConfigHelper } from "../helpers/config/configHelper";
 
 @Injectable()
 export class BaseApi {
+    @Inject(ConfigHelper)
+    protected configHelper!: ConfigHelper;
     @Inject(WsManager)
     protected __wsMgr!: WsManager;
     /**基础配置路径 */
-    protected _baseConfigPath: string = process.cwd() + "/conf/baseConfig.json";
+    protected _baseConfigPath: string = this.configHelper.baseConfigPath;
     /**受托人与ip配置路径 */
     protected _delegateConfigPath: string = process.cwd() + "/conf/ip-delegate.json";
     /**基础配置 */
-    protected _baseConfig: BaseConfig;
+    protected _baseConfig: BaseConfig = this.configHelper.baseConfig;
     /**受托人与ip配置 */
     protected _delegateConf: DelegateIpConfig;
     constructor() {
-        if (!fs.existsSync(this._baseConfigPath)) {
-            throw new Error(`You don't have base config, ${this._baseConfigPath}`);
-        }
         if (!fs.existsSync(this._delegateConfigPath)) {
             throw new Error(`You don't have delegate config, ${this._delegateConfigPath}`);
         }
-        this._baseConfig = require(this._baseConfigPath);
         this._delegateConf = require(this._delegateConfigPath);
     }
 

@@ -1,18 +1,16 @@
 import { STATUS_CODE } from "../helpers/common";
 import { wrapResult } from "../helpers/wrapResult";
 import { sign } from "../helpers/token";
-import * as path from "path";
 import { Injectable } from "@bfchain/util";
-const baseConfig: BaseConfig = require(path.join(process.cwd(), "/conf/baseConfig.json"));
-const userInfo = baseConfig.userInfo;
+import { ConfigHelper } from "../helpers/config/configHelper";
 
 /**
  * 登录
  */
 @Injectable()
 export class Login implements RouteInterface {
-    constructor() {}
-
+    userInfo = this.configHelper.baseConfig.userInfo;
+    constructor(public configHelper: ConfigHelper) {}
     execute = async (ctx: KoaContext) => {
         const body = ctx.request.body;
         const reqName: string = body.username;
@@ -39,7 +37,7 @@ export class Login implements RouteInterface {
      * @return 用户存在则返回用户信息，否则返回空
      */
     checkUser(reqName: string, reqPwd: string): UserInfo | null {
-        for (const user of userInfo) {
+        for (const user of this.userInfo) {
             if (reqName !== user.user) {
                 continue;
             }

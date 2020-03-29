@@ -1,19 +1,31 @@
 {
     "//systemKey": "节点管理密码",
     "systemKey": "Bfchain2020",
-    "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力",
     "//allowMultiDelegate": "允许一个节点绑定多个受托人(这是一个后门接口,以便不时之需,正式上线应该没有这个东西),设置为false,则需要在ips.json与delegateSecret.json中配置。设置为true时直接在ip-delegate配置某台节点需要绑定解绑的受托人数量",
     "allowMultiDelegate": false,
+    "//ports": "端口号配置,port: 上帝之眼的端口号,blockChainPort: 用于管理的链的端口号",
+    "ports": {
+        "port": 3000,
+        "blockChainPort": 19003
+    },
+    "//timeout": "区块链链接超时时间，单位毫秒",
+    "timeout": 20000,
+    "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力",
     "userInfo": [
         {
-            "user": "huangchao",
+            "user": "ysl",
             "password": "123",
-            "authority": "user"
+            "authority": "admin"
         },
         {
             "user": "wzx",
             "password": "123",
-            "authority": "admin"
+            "authority": "user"
+        },
+        {
+            "user": "huangchao",
+            "password": "123",
+            "authority": "user"
         }
     ]
 }
