@@ -4,6 +4,7 @@ import { Injectable, Inject } from "@bfchain/util";
 import { WsManager } from "../helpers/wsManager";
 import { utils } from "../helpers/utils";
 import { ConfigHelper } from "../helpers/config/configHelper";
+import { logger } from "../logger";
 
 @Injectable()
 export class BaseApi {
@@ -72,7 +73,7 @@ export class BaseApi {
             if (value.success === true) {
                 succNum++;
                 succInfo.push(Object.assign(value.result, { ip: value.ip }));
-                console.log(`${type}成功 `, value.result);
+                logger.printLog(`${type}成功 `, value.result);
             } else {
                 failNum++;
                 let error: FailInfoType;
@@ -87,7 +88,7 @@ export class BaseApi {
                     };
                 }
                 failInfo.push(error);
-                console.log(`${type}失败 `, error);
+                logger.printLog(`${type}失败 `, error);
             }
         });
         return {

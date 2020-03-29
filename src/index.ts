@@ -9,6 +9,7 @@ import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
 import { ConfigHelper } from "./helpers/config/configHelper";
+import { logger } from "./logger";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -35,7 +36,7 @@ export class BFChainGodEyes {
         app.use(koaRouter.allowedMethods());
         const port = this.__configHelper.baseConfig.ports.port;
         app.listen(port, () => {
-            console.log(`listening http://127.0.0.1:${port}`);
+            logger.printLog(`listening http://127.0.0.1:${port}`);
         });
     }
 }
