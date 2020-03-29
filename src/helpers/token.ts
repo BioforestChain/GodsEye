@@ -1,4 +1,5 @@
 import * as jwt from "jsonwebtoken";
+import { logger } from "../logger";
 export const secret = "godEyes";
 
 /**
@@ -21,4 +22,21 @@ export const sign = (payLoad: UserInfo) => {
 export const decode = (token: string) => {
     const payLoad = jwt.decode(token);
     return payLoad as UserInfo;
+};
+
+/**
+ * 根据上下文获取用户信息
+ *
+ * @param ctx koa上下文
+ * @return 用户信息
+ */
+export const decodeByContext = (ctx: KoaContext) => {
+    try {
+        const token = ctx.cookies.get("jwt");
+        const userInfo = decode(token as string);
+        return userInfo as UserInfo;
+    } catch (err) {
+        logger.printLog(`获取用户信息失败`);
+        throw err;
+    }
 };

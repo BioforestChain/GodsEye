@@ -21,6 +21,7 @@
         "helpers/wrapResult.ts",
         "helpers/wsManager.ts",
         "index.ts",
+        "logger.ts",
         "middleware/checkAuthority.ts",
         "middleware/checkToken.ts",
         "middleware/genResult.ts",

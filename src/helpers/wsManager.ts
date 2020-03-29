@@ -2,6 +2,7 @@ import * as io from "socket.io-client";
 import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
 import { ConfigHelper } from "./config/configHelper";
+import { logger } from "../logger";
 
 /**Websocket管理器 */
 @Injectable()
@@ -26,7 +27,7 @@ export class WsManager {
                 timeout: this.baseConfig.timeout,
             });
             socket.on("connect", () => {
-                console.log(`connected to ${url} `);
+                logger.printLog(`connected to ${url} `);
                 return resolve(socket);
             });
             socket.on("connect_error", (data: any) => {
