@@ -5,7 +5,7 @@ import { Injectable } from "@bfchain/util";
 import { API_PATH } from "../../helpers/common";
 
 @Injectable()
-export class SetSystemKeyApi extends BaseApi implements ApiInterface {
+export class SetSystemKeyApi extends BaseApi implements BFChainGodEyes.ApiInterface {
     constructor() {
         super();
     }
@@ -17,7 +17,7 @@ export class SetSystemKeyApi extends BaseApi implements ApiInterface {
      * @param systemKeyNew 新密码
      * @return ApiRetData
      */
-    async execute(systemKey: string, systemKeyNew: string): Promise<ApiRetData> {
+    async execute(systemKey: string, systemKeyNew: string): Promise<BFChainGodEyes.ApiRetData> {
         this.loadConfig();
         if (systemKey !== this._baseConfig.systemKey) {
             throw new Error(`旧密码错误`);
@@ -40,7 +40,7 @@ export class SetSystemKeyApi extends BaseApi implements ApiInterface {
         return respData;
     }
 
-    async sendSystemKey(ip: string, systemKeyNew: string): Promise<ApiReturnType> {
+    async sendSystemKey(ip: string, systemKeyNew: string): Promise<BFChainGodEyes.ApiReturnType> {
         try {
             const socket = await this.getSocket(ip);
             const systemKeyOld = crypto

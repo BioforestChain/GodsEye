@@ -6,7 +6,7 @@ import { utils } from "../../helpers/utils";
 import { API_PATH } from "../../helpers/common";
 
 @Injectable()
-export class UnsetSystemDelegateMultiApi extends BaseApi implements ApiInterface {
+export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEyes.ApiInterface {
     constructor() {
         super();
     }
@@ -14,24 +14,24 @@ export class UnsetSystemDelegateMultiApi extends BaseApi implements ApiInterface
     /**
      * 解绑受托人
      *
-     * @return ApiRetData
+     * @return BFChainGodEyes.ApiRetData
      */
-    async execute(): Promise<ApiRetData> {
+    async execute(): Promise<BFChainGodEyes.ApiRetData> {
         this.loadConfig();
         const promises = [];
         for (const ip in this._delegateConf) {
             promises.push(this.sendDelegates(ip, this._delegateConf[ip]));
         }
         const result = await Promise.all(promises);
-        let returnArr = utils.flatten<ApiReturnType>(result);
+        let returnArr = utils.flatten<BFChainGodEyes.ApiReturnType>(result);
         const { respData } = this.calcResult(returnArr, "受托人解绑");
         return respData;
     }
 
-    async sendDelegates(ip: string, delegatesSecret: string[]): Promise<ApiReturnType[]> {
+    async sendDelegates(ip: string, delegatesSecret: string[]): Promise<BFChainGodEyes.ApiReturnType[]> {
         try {
             const socket = await this.getSocket(ip);
-            let results: ApiReturnType[] = [];
+            let results: BFChainGodEyes.ApiReturnType[] = [];
             for (const delegateSecret of delegatesSecret) {
                 const cryptoSecret = cryptoUtil.aes256Encrypt(
                     delegateSecret,

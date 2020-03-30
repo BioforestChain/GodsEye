@@ -82,7 +82,7 @@ export class WsManager {
      */
     socketEmit(socket: SocketIOClient.Socket, path: string, data: any, ip: string) {
         const url = `http://${ip}:${this.baseConfig.ports.blockChainPort}`;
-        return new Promise<ApiReturnType>((resolve, reject) => {
+        return new Promise<BFChainGodEyes.ApiReturnType>((resolve, reject) => {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
                     return resolve(Object.assign(result, { ip }));
