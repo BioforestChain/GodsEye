@@ -71,7 +71,6 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
             };
             await this.portRequest(SENDMSG_URL, authHeaders, JSON.stringify(obj));
         } catch (err) {
-            console.log(err)
             logger.printLog(`send ${msg} error `, err);
         }
     }
