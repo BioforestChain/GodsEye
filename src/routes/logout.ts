@@ -6,7 +6,7 @@ import { Injectable } from "@bfchain/util";
  * 登出
  */
 @Injectable()
-export class Logout implements RouteInterface {
+export class Logout implements BFChainGodEyes.RouteInterface {
     constructor() {}
 
     execute = async (ctx: KoaContext) => {

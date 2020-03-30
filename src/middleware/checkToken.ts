@@ -6,7 +6,7 @@ import { Injectable } from "@bfchain/util";
  * koa-jwt验证用户token，用cookie的形式
  */
 @Injectable()
-export class CheckToken implements MiddlewareInterface {
+export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
     constructor() {}
 
     middleware = koaJwt({ secret: secret, cookie: "jwt" }).unless({

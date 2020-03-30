@@ -15,6 +15,7 @@
         "helpers/cryptoUtil.ts",
         "helpers/errorCode.ts",
         "helpers/index.ts",
+        "helpers/larkHelper.ts",
         "helpers/moduleMap.ts",
         "helpers/token.ts",
         "helpers/utils.ts",

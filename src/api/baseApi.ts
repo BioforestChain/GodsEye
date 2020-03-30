@@ -17,9 +17,9 @@ export class BaseApi {
     /**受托人与ip配置路径 */
     protected _delegateConfigPath: string = process.cwd() + "/conf/ip-delegate.json";
     /**基础配置 */
-    protected _baseConfig: BaseConfig = this.configHelper.baseConfig;
+    protected _baseConfig: BFChainGodEyes.BaseConfig = this.configHelper.baseConfig;
     /**受托人与ip配置 */
-    protected _delegateConf: DelegateIpConfig;
+    protected _delegateConf: BFChainGodEyes.DelegateIpConfig;
     constructor() {
         if (!fs.existsSync(this._delegateConfigPath)) {
             throw new Error(`You don't have delegate config, ${this._delegateConfigPath}`);
@@ -58,17 +58,17 @@ export class BaseApi {
      * @return 成功数量，失败数量，返回给客户端的内容
      */
     calcResult(
-        returnArr: ApiReturnType[],
+        returnArr: BFChainGodEyes.ApiReturnType[],
         type: string,
     ): {
         success: number;
         errorCount: number;
-        respData: ApiRetData;
+        respData: BFChainGodEyes.ApiRetData;
     } {
         let succNum = 0;
         let failNum = 0;
         let succInfo: any[] = [];
-        let failInfo: FailInfoType[] = [];
+        let failInfo: BFChainGodEyes.FailInfoType[] = [];
         returnArr.map(value => {
             if (value.success === true) {
                 succNum++;
@@ -76,7 +76,7 @@ export class BaseApi {
                 logger.printLog(`${type}成功 `, value.result);
             } else {
                 failNum++;
-                let error: FailInfoType;
+                let error: BFChainGodEyes.FailInfoType;
                 if (value.error instanceof Error) {
                     error = { ip: value.ip, message: value.error.message };
                 } else {

@@ -11,7 +11,7 @@ class Logger {
     printLog(str: any, data?: any) {
         let _str = `${new Date().toLocaleString()}: ` + util.format(str);
         if (data) {
-            _str += util.format(str);
+            _str += util.format(data);
         }
         console.log(_str);
         fs.writeFileSync(process.cwd() + "/logs/log.log", _str + "\n", {

@@ -8,7 +8,7 @@ export const secret = "godEyes";
  * @param payLoad 用户信息作为生成token的输入
  * @return token
  */
-export const sign = (payLoad: UserInfo) => {
+export const sign = (payLoad: BFChainGodEyes.UserInfo) => {
     const token = jwt.sign(payLoad, secret, { expiresIn: 3600 });
     return token;
 };
@@ -21,7 +21,7 @@ export const sign = (payLoad: UserInfo) => {
  */
 export const decode = (token: string) => {
     const payLoad = jwt.decode(token);
-    return payLoad as UserInfo;
+    return payLoad as BFChainGodEyes.UserInfo;
 };
 
 /**
@@ -34,7 +34,7 @@ export const decodeByContext = (ctx: KoaContext) => {
     try {
         const token = ctx.cookies.get("jwt");
         const userInfo = decode(token as string);
-        return userInfo as UserInfo;
+        return userInfo as BFChainGodEyes.UserInfo;
     } catch (err) {
         logger.printLog(`获取用户信息失败`);
         throw err;

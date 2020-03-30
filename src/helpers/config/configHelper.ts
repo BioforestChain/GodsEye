@@ -11,7 +11,7 @@ export class ConfigHelper {
         if (!fs.existsSync(this.baseConfigPath)) {
             throw new Error(`${this.baseConfigPath} is not exist`);
         }
-        const baseConfig: BaseConfig = require(this.baseConfigPath);
+        const baseConfig: BFChainGodEyes.BaseConfig = require(this.baseConfigPath);
         return baseConfig;
     }
 }

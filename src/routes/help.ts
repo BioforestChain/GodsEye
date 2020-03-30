@@ -9,7 +9,7 @@ const allApi = require(path.join(process.cwd(), "/conf/api.json"));
  * 获取帮助页面
  */
 @Injectable()
-export class Help implements RouteInterface {
+export class Help implements BFChainGodEyes.RouteInterface {
     constructor() {}
 
     execute = async (ctx: KoaContext) => {

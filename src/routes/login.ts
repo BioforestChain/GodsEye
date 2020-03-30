@@ -8,7 +8,7 @@ import { ConfigHelper } from "../helpers/config/configHelper";
  * 登录
  */
 @Injectable()
-export class Login implements RouteInterface {
+export class Login implements BFChainGodEyes.RouteInterface {
     userInfo = this.configHelper.baseConfig.userInfo;
     constructor(public configHelper: ConfigHelper) {}
     execute = async (ctx: KoaContext) => {
@@ -36,7 +36,7 @@ export class Login implements RouteInterface {
      * @param reqPwd 密码
      * @return 用户存在则返回用户信息，否则返回空
      */
-    checkUser(reqName: string, reqPwd: string): UserInfo | null {
+    checkUser(reqName: string, reqPwd: string): BFChainGodEyes.UserInfo | null {
         for (const user of this.userInfo) {
             if (reqName !== user.user) {
                 continue;
