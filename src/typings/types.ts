@@ -11,6 +11,8 @@ declare namespace BFChainGodEyes {
         user: string;
         /**密码 */
         password: string;
+        /**用户名称 */
+        name: string;
         /**权限 分user和admin */
         authority: string;
     };

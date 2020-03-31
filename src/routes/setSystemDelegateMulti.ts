@@ -19,7 +19,7 @@ export class SetSystemDelegateMulti implements BFChainGodEyes.RouteInterface {
     execute = async (ctx: KoaContext) => {
         const respData = await this.__setSystemDelegateApi.execute();
         const userInfo = decodeByContext(ctx);
-        let msg = `${userInfo.user} 执行了 绑定受托人` + wrapMessage(respData);
+        let msg = `${userInfo.name} 执行了 绑定受托人` + wrapMessage(respData);
         logger.printLog(msg);
         this.__larkHelper.emit("sendMsg", msg);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);

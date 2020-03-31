@@ -19,7 +19,7 @@ export class UnsetSystemDelegateMulti implements BFChainGodEyes.RouteInterface {
     execute = async (ctx: KoaContext) => {
         const respData = await this.__unsetSystemDelegateApi.execute();
         const userInfo = decodeByContext(ctx);
-        const msg = `${userInfo.user} 执行了 解绑受托人 ` + wrapMessage(respData);
+        const msg = `${userInfo.name} 执行了 解绑受托人 ` + wrapMessage(respData);
         logger.printLog(msg);
         this.__larkHelper.emit("sendMsg", msg);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);

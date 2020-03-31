@@ -16,7 +16,7 @@ export class SetSystemKey implements BFChainGodEyes.RouteInterface {
         const systemKeyNew: string = body.systemKeyNew;
         const respData = await this.__setSystemKeyApi.execute(systemKey, systemKeyNew);
         const userInfo = decodeByContext(ctx);
-        const msg = `${userInfo.user} 执行了 设置节点密码 ` + wrapMessage(respData);
+        const msg = `${userInfo.name} 执行了 设置节点密码 ` + wrapMessage(respData);
         logger.printLog(msg);
         this.__larkHelper.emit("sendMsg", msg);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
