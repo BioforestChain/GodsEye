@@ -20,3 +20,24 @@ class Result {
 export const wrapResult = (code: number, message?: string, data?: any) => {
     return new Result(code, message, data);
 };
+
+export const wrapMessage = (respData: BFChainGodEyes.ApiRetData) => {
+    let msg = "";
+    if (respData.status === 1) {
+        if (respData.succInfo) {
+            msg += ` 成功${respData.succInfo.length}.`;
+        }
+        if (respData.failInfo) {
+            msg += ` 失败${respData.failInfo.length}.`;
+            if (respData.failInfo.length > 0) {
+                msg += `\n失败原因如下:\n`;
+                for (const failInfo of respData.failInfo) {
+                    msg += `${failInfo.ip}: ${failInfo.message};\n`;
+                }
+            }
+        }
+    } else {
+        msg += ` 失败(${respData.msg})`;
+    }
+    return msg;
+};
