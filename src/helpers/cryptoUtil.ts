@@ -1,4 +1,5 @@
 import * as crypto from "crypto";
+import * as fs from 'fs';
 
 class CryptoUtil {
     aesEncrypt(data: Uint8Array, key: Uint8Array) {
@@ -69,6 +70,31 @@ class CryptoUtil {
         const hash = crypto.createHash("md5");
         hash.update(data);
         return hash.digest("hex");
+    }
+
+    /**
+     * 计算文件hash
+     * @param {*} file
+     * @param {*} algo md5, sha1, sha256...
+     */
+    hash(file: fs.PathLike, algo: string = 'md5') {
+        return new Promise((resolve, reject) => {
+            // fs.createReadStream(file)
+            //     .on('error', error => reject(error))
+            //     .pipe(crypto.createHash(algo).setEncoding('hex'))
+            //     .once('finish', function () {
+            //         resolve(this.read());
+            //     });
+
+            let hash = crypto.createHash(algo);
+            const rs = fs.createReadStream(file);
+            rs.on("data", chunk => {
+                hash.update(chunk);
+            });
+            rs.on("end", () => {
+                resolve(hash.digest("hex"));
+            });
+        });
     }
 }
 

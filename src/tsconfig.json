@@ -7,6 +7,7 @@
     "files": [
         "api/admin/setSystemKeyApi.ts",
         "api/baseApi.ts",
+        "api/user/getVersionApi.ts",
         "api/user/setSystemDelegateMultiApi.ts",
         "api/user/unsetSystemDelegateMultiApi.ts",
         "helpers/baseUtil.ts",
@@ -28,6 +29,7 @@
         "middleware/genResult.ts",
         "router.ts",
         "routes/default.ts",
+        "routes/getVersion.ts",
         "routes/help.ts",
         "routes/login.ts",
         "routes/logout.ts",

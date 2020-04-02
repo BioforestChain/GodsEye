@@ -16,5 +16,8 @@
     "api/admin/setSystemKey": {
         "systemKey": "string",
         "systemKeyNew": "string"
+    },
+    "api/user/getVersion": {
+        "version": "string"
     }
 }

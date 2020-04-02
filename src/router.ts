@@ -8,6 +8,7 @@ import { UserInfo } from "./routes/userInfo";
 import { SetSystemDelegateMulti } from "./routes/setSystemDelegateMulti";
 import { UnsetSystemDelegateMulti } from "./routes/unsetSystemDelegateMulti";
 import { SetSystemKey } from "./routes/setSystemKey";
+import { GetVersion } from "./routes/getVersion";
 import { Injectable } from "@bfchain/util";
 
 @Injectable()
@@ -22,6 +23,7 @@ export class Router {
         private __setSystemDelegate: SetSystemDelegateMulti,
         private __unsetSystemDelegate: UnsetSystemDelegateMulti,
         private __setSystemKey: SetSystemKey,
+        private __getVersion: GetVersion,
     ) {
         this.__koaRouter
             .get(/^(?!\/api\/)/, this.__default.execute)
@@ -31,7 +33,8 @@ export class Router {
             .get("/api/userInfo", this.__userInfo.execute)
             .post("/api/user/setSystemDelegateMutli", this.__setSystemDelegate.execute)
             .post("/api/user/unsetSystemDelegateMutli", this.__unsetSystemDelegate.execute)
-            .post("/api/admin/setSystemKey", this.__setSystemKey.execute);
+            .post("/api/admin/setSystemKey", this.__setSystemKey.execute)
+            .get("/api/user/getVersion", this.__getVersion.execute);
     }
 
     getKoaRouter() {
