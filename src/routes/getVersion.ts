@@ -13,11 +13,11 @@ export class GetVersion implements BFChainGodEyes.RouteInterface {
     constructor(private __getVersionApi: GetVersionApi) { }
 
     execute = async (ctx: KoaContext) => {
-        const { version } = ctx.request.query;
-        const respData = await this.__getVersionApi.execute(version);
+        const query = ctx.request.query;
+        const respData = await this.__getVersionApi.execute(query);
 
-        const msg = `获取版本信息：${wrapMessage(respData)}`;
-        logger.printLog(msg);
+        // const msg = `获取版本信息：${wrapMessage(respData)}`;
+        // logger.printLog(msg);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }

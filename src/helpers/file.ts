@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import { cryptoUtil } from './cryptoUtil';
+import * as crypto from "crypto";
 
 const BASE_PATH = 'packages';
 
@@ -66,8 +66,33 @@ export class File {
         }
 
         const { size } = fs.statSync(fullPath);
-        const hash = await cryptoUtil.hash(fullPath);
+        const hash = await this.hash(fullPath);
 
         return { hash, size };
+    }
+
+    /**
+     * 计算文件hash
+     * @param {*} file
+     * @param {*} algo md5, sha1, sha256...
+     */
+    public static hash(file: fs.PathLike, algo: string = 'md5') {
+        return new Promise((resolve, reject) => {
+            // fs.createReadStream(file)
+            //     .on('error', error => reject(error))
+            //     .pipe(crypto.createHash(algo).setEncoding('hex'))
+            //     .once('finish', function () {
+            //         resolve(this.read());
+            //     });
+
+            let hash = crypto.createHash(algo);
+            const rs = fs.createReadStream(file);
+            rs.on("data", chunk => {
+                hash.update(chunk);
+            });
+            rs.on("end", () => {
+                resolve(hash.digest("hex"));
+            });
+        });
     }
 }
