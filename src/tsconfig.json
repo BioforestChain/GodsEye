@@ -14,7 +14,7 @@
         "helpers/common.ts",
         "helpers/config/configHelper.ts",
         "helpers/cryptoUtil.ts",
-        "helpers/dataHelper.ts",
+        "helpers/dbHelper.ts",
         "helpers/errorCode.ts",
         "helpers/index.ts",
         "helpers/larkHelper.ts",

@@ -14,28 +14,9 @@ export interface Version {
     install: number;
     upgradeMode: number;
     upgrading: boolean;
-    files: PackageFile[];
-    i18n: I18n;
+    files: Upgrade.PackageFile[];
+    i18n: Upgrade.I18n;
 }
-
-export type I18n = {
-    content: {
-        "zh-Hans": string;
-        eng: string;
-    };
-    description: {
-        "zh-Hans": string;
-        eng: string;
-    };
-};
-
-export type PackageFile = {
-    name: string;
-    hash: string;
-    size: string;
-    inc: boolean;
-};
-
 
 /**
  * 更新方式
