@@ -78,21 +78,12 @@ export class File {
      */
     public static hash(file: fs.PathLike, algo: string = 'md5') {
         return new Promise((resolve, reject) => {
-            // fs.createReadStream(file)
-            //     .on('error', error => reject(error))
-            //     .pipe(crypto.createHash(algo).setEncoding('hex'))
-            //     .once('finish', function () {
-            //         resolve(this.read());
-            //     });
-
-            let hash = crypto.createHash(algo);
-            const rs = fs.createReadStream(file);
-            rs.on("data", chunk => {
-                hash.update(chunk);
-            });
-            rs.on("end", () => {
-                resolve(hash.digest("hex"));
-            });
+            fs.createReadStream(file)
+                .on('error', error => reject(error))
+                .pipe(crypto.createHash(algo).setEncoding('hex'))
+                .once('finish', function () {
+                    resolve(this.read());
+                });
         });
     }
 }

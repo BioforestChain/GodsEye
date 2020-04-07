@@ -122,5 +122,44 @@ declare namespace BFChainGodEyes {
     }
 }
 
+declare namespace Upgrade {
+    
+    /** 版本信息 */
+    type Version = {
+        ip: string;
+        version: string;
+        versionNumber: number;
+        use: number;
+        type: number;
+        height: string;
+        totalSize: string;
+        incSize: string;
+        downloaded: boolean;
+        install: number;
+        upgradeMode: number;
+        upgrading: boolean;
+        files: PackageFile[];
+        i18n: I18n;
+    };
+
+    type I18n = {
+        content: {
+            "zh-Hans": string;
+            eng: string;
+        };
+        description: {
+            "zh-Hans": string;
+            eng: string;
+        };
+    };
+
+    type PackageFile = {
+        name: string;
+        hash: string;
+        size: string;
+        inc: boolean;
+    };
+}
+
 type KoaContext = import("koa").ParameterizedContext;
 type KoaNext = import("koa").Next;
