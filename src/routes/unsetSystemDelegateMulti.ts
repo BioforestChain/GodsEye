@@ -5,6 +5,7 @@ import { UnsetSystemDelegateMultiApi } from "../api/user/unsetSystemDelegateMult
 import { decodeByContext } from "../helpers/token";
 import { logger } from "../logger";
 import { LarkHelper } from "../helpers/larkHelper";
+import { ConfigHelper } from "../helpers/config/configHelper";
 
 /**
  * 解绑受托人
@@ -14,12 +15,15 @@ export class UnsetSystemDelegateMulti implements BFChainGodEyes.RouteInterface {
     constructor(
         private __unsetSystemDelegateApi: UnsetSystemDelegateMultiApi,
         private __larkHelper: LarkHelper,
+        private __configHelper: ConfigHelper,
     ) {}
 
     execute = async (ctx: KoaContext) => {
         const respData = await this.__unsetSystemDelegateApi.execute();
         const userInfo = decodeByContext(ctx);
-        const msg = `${userInfo.name} 执行了 解绑受托人 ` + wrapMessage(respData);
+        const msg =
+            `${this.__configHelper.netType}: ${userInfo.name} 执行了 解绑受托人 ` +
+            wrapMessage(respData);
         logger.printLog(msg);
         this.__larkHelper.emit("sendMsg", msg);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);

@@ -10,6 +10,8 @@
     },
     "//timeout": "区块链链接超时时间，单位毫秒",
     "timeout": 20000,
+    "//isOpenLarkEmit": "是否开启飞书推送",
+    "isOpenLarkEmit": true,
     "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力,name为用户名称",
     "userInfo": [
         {

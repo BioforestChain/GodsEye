@@ -1,6 +1,7 @@
 import fetch from "node-fetch";
 import { Injectable, EventEmitterPro } from "@bfchain/util";
 import { logger } from "../logger";
+import { ConfigHelper } from "./config/configHelper";
 /**获取飞书机器人的access_token */
 const ACCESSTOKEN_URL = "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal/";
 /**通过机器人发送信息 */
@@ -20,11 +21,13 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
     accessToken!: string;
     /**过期时间 */
     expire = 0;
-    constructor() {
+    constructor(private __configHelper: ConfigHelper) {
         super();
-        this.on("sendMsg", async msg => {
-            await this.sendMsg(msg);
-        });
+        if (this.__configHelper.baseConfig.isOpenLarkEmit === true) {
+            this.on("sendMsg", async msg => {
+                await this.sendMsg(msg);
+            });
+        }
     }
     async getRequest(url: string, headers: any) {
         const res = await fetch(url, {

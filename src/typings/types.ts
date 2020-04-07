@@ -33,6 +33,8 @@ declare namespace BFChainGodEyes {
         };
         /**连接超时时间，毫秒 */
         timeout: number;
+        /**isOpenLarkEmit */
+        isOpenLarkEmit: boolean;
     };
 
     /**api返回类型 */

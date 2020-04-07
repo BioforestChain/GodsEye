@@ -14,4 +14,15 @@ export class ConfigHelper {
         const baseConfig: BFChainGodEyes.BaseConfig = require(this.baseConfigPath);
         return baseConfig;
     }
+
+    @cacheGetter
+    get netType() {
+        let netType = "unknow";
+        if (this.baseConfig.ports.blockChainPort === 19003) {
+            netType = "testnet";
+        } else if (this.baseConfig.ports.blockChainPort === 9003) {
+            netType = "mainnet";
+        }
+        return netType;
+    }
 }
