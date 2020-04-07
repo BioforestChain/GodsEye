@@ -10,6 +10,7 @@ import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
 import { ConfigHelper } from "./helpers/config/configHelper";
 import { logger } from "./logger";
+import { MyMongoDb } from "./myMongoDb";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -41,7 +42,11 @@ export class BFChainGodEyes {
     }
 }
 
-export const BFChainGodEyesBuilder = () => {
+export const BFChainGodEyesBuilder = async () => {
+    const myMongoDb = new MyMongoDb();
+    await myMongoDb.bootstrap().catch(err => {
+        logger.error(err);
+    });
     const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap);
     return bfchainGodEyes;
 };

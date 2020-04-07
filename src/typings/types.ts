@@ -30,11 +30,58 @@ declare namespace BFChainGodEyes {
             port: number;
             /**用于管理的链的端口号 */
             blockChainPort: number;
+            /**mongodb端口号 */
+            mongo: number;
         };
         /**连接超时时间，毫秒 */
         timeout: number;
         /**isOpenLarkEmit */
         isOpenLarkEmit: boolean;
+        mongoDb: {
+            /**是否允许外部连接 */
+            externalConnection: true;
+            user: {
+                /**用户名 */
+                user: string;
+                /**密码 */
+                pwd: string;
+            };
+            /**分页查询一次性最大查询条数 */
+            limitPerQuery: number;
+            /**命令行分页查询一次性最大查询条数 */
+            cmdLimitPerQuery: number;
+            /**分页插入一次性最大插入条数 */
+            limitPerInsert: number;
+            /**数据路径 */
+            dbPath: {
+                win32: string;
+                linux: string;
+                darwin: string;
+                freebsd: string;
+                aix: string;
+            };
+            /**日志路径 */
+            logPath: {
+                win32: string;
+                linux: string;
+                darwin: string;
+                freebsd: string;
+                aix: string;
+            };
+            /**超时时间 */
+            timeout: number;
+        };
+    };
+
+    type MongoConfigModel = {
+        port: number;
+        user: {
+            user: string;
+            pwd: string;
+        };
+        mongoPath: string;
+        dbPath: string;
+        logPath: string;
     };
 
     /**api返回类型 */

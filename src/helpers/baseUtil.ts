@@ -49,6 +49,10 @@ class BaseUtil {
             fs.writeFileSync(fullAppConfigPath, JSON.stringify(delegateConf, null, 4));
         }
     }
+
+    sleep(ms: number) {
+        return new Promise(cb => setTimeout(cb, ms));
+    }
 }
 
 export const baseUtil = new BaseUtil();

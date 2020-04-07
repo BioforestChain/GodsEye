@@ -18,6 +18,18 @@ class Logger {
             flag: "as+",
         });
     }
+
+    debug(str: any) {
+        this.printLog(str);
+    }
+
+    info(str: any) {
+        this.printLog(str);
+    }
+
+    error(str: any) {
+        this.printLog(str);
+    }
 }
 
 export const logger = new Logger();
