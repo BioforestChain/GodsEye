@@ -5,6 +5,7 @@ yarn.lock
 node_modules
 build
 .idea/
+godeyes
 godeyes.exe
 logs/*
 packages

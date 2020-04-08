@@ -10,6 +10,6 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
     constructor() {}
 
     middleware = koaJwt({ secret: secret, cookie: "jwt" }).unless({
-        path: [/^(?!\/api\/)/, /^\/api\/help/, /^\/api\/login/],
+        path: [/^(?!\/api\/)/, /^\/api\/help/, /^\/api\/login/, /^\/api\/getNetType/],
     });
 }

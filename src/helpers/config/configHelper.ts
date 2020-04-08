@@ -13,9 +13,9 @@ export class ConfigHelper {
         }
         const baseConfig: BFChainGodEyes.BaseConfig = require(this.baseConfigPath);
         if (baseConfig.netType === "testnet") {
-            this.baseConfig.ports.blockChainPort === 19003;
+            baseConfig.ports.blockChainPort = 19003;
         } else if (baseConfig.netType === "mainnet") {
-            this.baseConfig.ports.blockChainPort === 9003;
+            baseConfig.ports.blockChainPort = 9003;
         } else {
             throw new Error(`netType should be testnet or mainnet`);
         }

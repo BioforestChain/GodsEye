@@ -9,8 +9,8 @@ import { ConfigHelper } from "../helpers/config/configHelper";
  */
 @Injectable()
 export class Login implements BFChainGodEyes.RouteInterface {
-    userInfo = this.configHelper.baseConfig.userInfo;
-    constructor(public configHelper: ConfigHelper) {}
+    private _userInfo = this.__configHelper.baseConfig.userInfo;
+    constructor(private __configHelper: ConfigHelper) {}
     execute = async (ctx: KoaContext) => {
         const body = ctx.request.body;
         const reqName: string = body.username;
@@ -37,7 +37,7 @@ export class Login implements BFChainGodEyes.RouteInterface {
      * @return 用户存在则返回用户信息，否则返回空
      */
     checkUser(reqName: string, reqPwd: string): BFChainGodEyes.UserInfo | null {
-        for (const user of this.userInfo) {
+        for (const user of this._userInfo) {
             if (reqName !== user.user) {
                 continue;
             }
