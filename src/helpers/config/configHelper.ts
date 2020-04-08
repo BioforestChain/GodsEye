@@ -12,18 +12,21 @@ export class ConfigHelper {
             throw new Error(`${this.baseConfigPath} is not exist`);
         }
         const baseConfig: BFChainGodEyes.BaseConfig = require(this.baseConfigPath);
+        if (baseConfig.netType === "testnet") {
+            this.baseConfig.ports.blockChainPort === 19003;
+        } else if (baseConfig.netType === "mainnet") {
+            this.baseConfig.ports.blockChainPort === 9003;
+        } else {
+            throw new Error(`netType should be testnet or mainnet`);
+        }
         return baseConfig;
     }
+
     @cacheGetter
     get netType() {
-        let netType = "unknow";
-        if (this.baseConfig.ports.blockChainPort === 19003) {
-            netType = "testnet";
-        } else if (this.baseConfig.ports.blockChainPort === 9003) {
-            netType = "mainnet";
-        }
-        return netType;
+        return this.baseConfig.netType;
     }
+
     getMongoDbRootPath() {
         const appConfig = this.baseConfig;
         const mongo = appConfig.mongoDb;
@@ -39,6 +42,6 @@ export class ConfigHelper {
      * @returns object JSON of mongodb config
      */
     getMongoDatabaseName() {
-        return `god_eyes`;//todo 放到配置里
+        return `god_eyes`; //todo 放到配置里
     }
 }
