@@ -18,6 +18,8 @@ declare namespace BFChainGodEyes {
     };
     /** /conf/baseConfig.json */
     type BaseConfig = {
+        /**网络类型 */
+        netType: "testnet" | "mainnet";
         /**节点管理密码 */
         systemKey: string;
         /**允许一个节点绑定多个受托人 */
