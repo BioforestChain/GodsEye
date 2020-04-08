@@ -1,11 +1,8 @@
-import { wrapResult, wrapMessage } from "../helpers/wrapResult";
+import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
 import { Injectable } from "@bfchain/util";
 import { UnsetSystemDelegateMultiApi } from "../api/user/unsetSystemDelegateMultiApi";
-import { decodeByContext } from "../helpers/token";
-import { logger } from "../logger";
-import { LarkHelper } from "../helpers/larkHelper";
-import { ConfigHelper } from "../helpers/config/configHelper";
+import { LogOpHelper } from "../helpers/logOpHelper";
 
 /**
  * 解绑受托人
@@ -14,18 +11,12 @@ import { ConfigHelper } from "../helpers/config/configHelper";
 export class UnsetSystemDelegateMulti implements BFChainGodEyes.RouteInterface {
     constructor(
         private __unsetSystemDelegateApi: UnsetSystemDelegateMultiApi,
-        private __larkHelper: LarkHelper,
-        private __configHelper: ConfigHelper,
+        private __logOpHelper: LogOpHelper,
     ) {}
 
     execute = async (ctx: KoaContext) => {
         const respData = await this.__unsetSystemDelegateApi.execute();
-        const userInfo = decodeByContext(ctx);
-        const msg =
-            `${this.__configHelper.netType}: ${userInfo.name} 执行了 解绑受托人 ` +
-            wrapMessage(respData);
-        logger.printLog(msg);
-        this.__larkHelper.emit("sendMsg", msg);
+        this.__logOpHelper.logOp(ctx, "解绑受托人", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }

@@ -10,6 +10,9 @@ import { UnsetSystemDelegateMulti } from "./routes/unsetSystemDelegateMulti";
 import { SetSystemKey } from "./routes/setSystemKey";
 import { GetVersion } from "./routes/getVersion";
 import { Injectable } from "@bfchain/util";
+import { GetNetType } from "./routes/getNetType";
+import { ShutDown } from "./routes/shutDown";
+import { CancelShutDown } from "./routes/cancelShutDown";
 
 @Injectable()
 export class Router {
@@ -24,6 +27,9 @@ export class Router {
         private __unsetSystemDelegate: UnsetSystemDelegateMulti,
         private __setSystemKey: SetSystemKey,
         private __getVersion: GetVersion,
+        private __getNetType: GetNetType,
+        private __shutDown: ShutDown,
+        private __cancelShutDown: CancelShutDown,
     ) {
         this.__koaRouter
             .get(/^(?!\/api\/)/, this.__default.execute)
@@ -34,7 +40,10 @@ export class Router {
             .post("/api/user/setSystemDelegateMutli", this.__setSystemDelegate.execute)
             .post("/api/user/unsetSystemDelegateMutli", this.__unsetSystemDelegate.execute)
             .post("/api/admin/setSystemKey", this.__setSystemKey.execute)
-            .get("/api/user/getVersion", this.__getVersion.execute);
+            .get("/api/user/getVersion", this.__getVersion.execute)
+            .get("/api/getNetType", this.__getNetType.execute)
+            .post("/api/shutDown", this.__shutDown.execute)
+            .get("/api/cancelShutDown", this.__cancelShutDown.execute);
     }
 
     getKoaRouter() {
