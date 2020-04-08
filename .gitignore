@@ -8,3 +8,5 @@ build
 godeyes.exe
 logs/*
 packages
+mongoComponents/
+dbdata/*
