@@ -52,7 +52,7 @@ export class Api {
   shutDown(params: { password: string }) {
     return this.ajax.post('api/shutDown', params)
   }
-  cancelShutDown(params: { password: string }) {
+  cancelShutDown() {
     return this.ajax.get('api/cancelShutDown')
   }
 }
