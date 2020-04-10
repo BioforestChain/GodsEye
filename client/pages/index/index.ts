@@ -7,8 +7,10 @@ import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { slideInOutAnimation } from '@helpers/animations'
 
-import './index.scss'
 import { SimpleDialog } from '@components/simple-dialog/simple-dialog'
+import { NodeSecret } from '@components/node-secret/node-secret'
+
+import './index.scss'
 
 @Component({
   selector: 'index',
@@ -38,13 +40,13 @@ export class Index implements OnInit {
   public showCard: boolean = false
   public cardTitle: string = ''
   public cardContent: string = ''
-  public failInfo: any[] = []
-  public succInfo: any[] = []
+  public failInfo: { message: string }[] = []
+  public succInfo: { message: string }[] = []
   public showPassCard: boolean = false
   public passCardTitle: string = '批量修改密码'
   public passCardContent: string = ''
-  public passFailInfo: any[] = []
-  public passSuccInfo: any[] = []
+  public passFailInfo: { message: string }[] = []
+  public passSuccInfo: { message: string }[] = []
   public showLoading: boolean = false
   @ViewChild(FormGroupDirective) passwordFormDirective
   passwordForm = new FormGroup({
@@ -72,10 +74,12 @@ export class Index implements OnInit {
       return Promise.resolve({ different: true })
     }])
   })
-
+  public netType: string
   async ngOnInit() {
     this.showLoading = true
-    this.userInfo = await this.api.getUserInfo().finally(() => this.showLoading = false)
+    this.userInfo = await this.api.getUserInfo()
+    const res = await this.api.getNetType().finally(() => this.showLoading = false)
+    this.netType = res.netType
   }
   setDelegate() {
     const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量绑定受托人', btn2: '暂不绑定' } }).afterClosed().subscribe(async confirm => {
@@ -151,6 +155,30 @@ export class Index implements OnInit {
   }
   resetForm() {
     setTimeout(() => this.passwordFormDirective.resetForm())
+  }
+  async shutdown(flag) {
+    if (flag) {
+      const sub = this.dialog.open(NodeSecret, {}).afterClosed().subscribe(async password => {
+        sub.unsubscribe()
+        if (!password) {
+          this.snackBar.open('已取消操作', '关闭', { duration: 2000 })
+          return
+        }
+        const res = await this.api.shutDown({ password })
+        if (res.status !== 1) {
+          this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
+        } else {
+          this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+        }
+      })
+    } else {
+      const res = await this.api.cancelShutDown()
+      if (res.status !== 1) {
+        this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
+      } else {
+        this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+      }
+    }
   }
   closeCard() {
     this.showCard = false

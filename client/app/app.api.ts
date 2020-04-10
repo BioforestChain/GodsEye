@@ -45,6 +45,14 @@ export class Api {
   }
   setSystemKey(params: { systemKey: string, systemKeyNew: string }) {
     return this.ajax.post('api/admin/setSystemKey', params)
-
+  }
+  getNetType() {
+    return this.ajax.get('api/getNetType')
+  }
+  shutDown(params: { password: string }) {
+    return this.ajax.post('api/shutDown', params)
+  }
+  cancelShutDown(params: { password: string }) {
+    return this.ajax.get('api/cancelShutDown')
   }
 }

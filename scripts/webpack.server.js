@@ -12,7 +12,7 @@ module.exports = {
     lib: `${baseDir}/src/lib.ts`
   },
   output: {
-    path: `${baseDir}/dist`,
+    path: `${baseDir}/build/src`,
     filename: '[name].js',
     libraryTarget: 'commonjs'
   },
@@ -37,6 +37,10 @@ module.exports = {
         ],
         exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
       },
+      {
+        test: /\.jsx?$/,
+        loader: path.resolve(__dirname, './fix-util-require.js')
+      }
     ]
   },
   plugins: [

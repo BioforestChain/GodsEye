@@ -1,25 +1,25 @@
 import { Injectable, NgModule } from '@angular/core'
 import { Routes, RouterModule, CanActivate, Router } from '@angular/router'
-import { PipesModule } from '@pipes/pipes.module'
-
-import { ComponentsModule } from '@components/components.module'
-import { Login } from '@pages/login/login'
-import { Index } from '@pages/index/index'
-
+import { CommonModule } from '@angular/common'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+
 import { MatDialogModule } from '@angular/material/dialog'
 import { MatInputModule } from '@angular/material/input'
 import { MatButtonModule } from '@angular/material/button'
 import { MatFormFieldModule } from '@angular/material/form-field'
-import { Api } from './app.api'
-import { AppService } from './app.service'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
-import { CommonModule } from '@angular/common'
 import { MatCardModule } from '@angular/material/card'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { MatIconModule } from '@angular/material/icon'
 
+import { ComponentsModule } from '@components/components.module'
+import { PipesModule } from '@pipes/pipes.module'
 
+import { Api } from './app.api'
+import { AppService } from './app.service'
+
+import { Login } from '@pages/login/login'
+import { Index } from '@pages/index/index'
 // Material 组件
 
 @Injectable({ providedIn: 'root' })

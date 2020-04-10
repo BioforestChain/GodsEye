@@ -1,3 +1,8 @@
+<div class="net-type">
+  <div *ngIf="netType === 'testnet'">当前网络类型：测试网络</div>
+  <div *ngIf="netType === 'mainnet'">当前网络类型：正式网络</div>
+</div>
+
 <div class="operate-delegate">
   <div class="title">管理受托人</div>
   <button mat-stroked-button (click)="setDelegate()">批量绑定受托人</button>
@@ -87,6 +92,11 @@
       </mat-card-actions>
     </mat-card>
   </div>
+</div>
+<div class="node-operate">
+  <div class="title">节点管理</div>
+  <button mat-stroked-button (click)="shutdown(true)">关机</button>
+  <button mat-stroked-button (click)="shutdown(false)">取消关机</button>
 </div>
 <div class="logout">
   <button mat-stroked-button (click)="logout()">退出登录</button>

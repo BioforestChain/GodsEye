@@ -3,22 +3,31 @@ import { CommonModule } from '@angular/common'
 import { PipesModule } from '@pipes/pipes.module'
 import { TranslateModule } from '@ngx-translate/core'
 
-
 import { RouterModule } from '@angular/router'
-import { SimpleDialog } from './simple-dialog/simple-dialog'
 import { MatButtonModule } from '@angular/material/button'
 import { MatDialogModule } from '@angular/material/dialog'
 
+import { SimpleDialog } from './simple-dialog/simple-dialog'
+import { NodeSecret } from './node-secret/node-secret'
+import { MatInputModule } from '@angular/material/input'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { MatFormFieldModule } from '@angular/material/form-field'
+
 const components = [
-  SimpleDialog
+  SimpleDialog,
+  NodeSecret
 ]
 @NgModule({
   declarations: [...components],
   imports: [
     PipesModule,
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     MatButtonModule,
     MatDialogModule,
+    MatInputModule,
+    MatFormFieldModule,
     TranslateModule,
     RouterModule
   ],

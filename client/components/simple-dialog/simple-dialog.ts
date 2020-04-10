@@ -16,8 +16,6 @@ export class SimpleDialog {
       btn2: string
     },
   ) {}
-  ngOnInit() {
-  }
   public defaultContent = '确定吗？'
   public defaultBtn1 = '确定'
   public defaultBtn2 = '取消'
