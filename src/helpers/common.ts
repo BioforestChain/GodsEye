@@ -14,6 +14,7 @@ enum API_PATH {
     UNSET_SYSTEM_DELEGATE = "post/api/system/unsetSystemDelegate",
     SET_SYSTEM_KEY = "post/api/system/setSystemKey",
     SET_SYSTEM_CONFIG = "post/api/system/setSystemConfig",
+    GET_SYSTEM_CONFIG = "post/api/system/getSystemConfigInfo",
 }
 
 export { STATUS_CODE, API_PATH };
