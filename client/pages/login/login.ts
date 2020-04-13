@@ -25,6 +25,7 @@ export class Login {
   ])
   username = new ErrorStateMatcher()
   password = new ErrorStateMatcher()
+  public showLoading: boolean = false
   constructor(
     private api: Api,
     private snackBar: MatSnackBar,
@@ -38,14 +39,15 @@ export class Login {
     if (this.passwordFormControl.status === 'INVALID') {
       return
     }
+    this.showLoading = true
     const username = this.usernameFormControl.value
     const password = this.passwordFormControl.value
-    const res = await this.api.login({ username, password })
+    const res = await this.api.login({ username, password }).finally(() => this.showLoading = false)
     if (res.status !== 1) {
       this.snackBar.open('登录失败，账户或者密码有误，请重新输入', '关闭', { duration: 2000 })
     } else {
       this.snackBar.open('登录成功', '关闭', { duration: 2000 })
-      this.router.navigate(['index'])
+      this.router.navigate(['tabs'])
     }
   }
 }

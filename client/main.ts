@@ -16,9 +16,9 @@ function main() {
     module.hot.dispose(() => {
       const oldRootElem = document.querySelector('app')
       const newRootElem = document.createElement('app')
-      oldRootElem!.parentNode!.insertBefore(newRootElem, oldRootElem)
+      oldRootElem.parentNode.insertBefore(newRootElem, oldRootElem)
       if (modulePromise) {
-        (modulePromise as any).then((appModule) => {
+        modulePromise.then((appModule) => {
           appModule.destroy()
           if (oldRootElem && oldRootElem.parentNode) {
             oldRootElem.parentNode.removeChild(oldRootElem)
