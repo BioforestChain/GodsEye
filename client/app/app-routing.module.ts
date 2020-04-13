@@ -1,5 +1,5 @@
 import { Injectable, NgModule } from '@angular/core'
-import { Routes, RouterModule, CanActivate, Router } from '@angular/router'
+import { Routes, RouterModule, CanActivate, Router, PreloadAllModules } from '@angular/router'
 import { CommonModule } from '@angular/common'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 
@@ -19,7 +19,6 @@ import { Api } from './app.api'
 import { AppService } from './app.service'
 
 import { Login } from '@pages/login/login'
-import { Index } from '@pages/index/index'
 // Material 组件
 
 @Injectable({ providedIn: 'root' })
@@ -32,9 +31,9 @@ export class checkLoginMachine implements CanActivate {
 }
 
 const routes: Routes = [
-  { path: 'index', component: Index },
+  { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
   { path: 'login', component: Login },
-  { path: '**', redirectTo: 'index' },
+  { path: '**', redirectTo: 'tabs' },
   // {
   //   path: 'login',
   //   component: Login,
@@ -49,7 +48,7 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  declarations: [Index, Login],
+  declarations: [Login],
   imports: [
     CommonModule,
     ComponentsModule,
@@ -61,7 +60,6 @@ const routes: Routes = [
     MatInputModule,
     MatButtonModule,
     MatFormFieldModule,
-    MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
     RouterModule.forRoot(routes),

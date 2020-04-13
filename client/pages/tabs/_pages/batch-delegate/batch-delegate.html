@@ -1,0 +1,33 @@
+<div class="operate-delegate">
+  <div class="title">管理受托人</div>
+  <button mat-stroked-button (click)="setDelegate()">批量绑定受托人</button>
+  <button mat-stroked-button (click)="unSetDelegate()">批量解绑受托人</button>
+  <div class="operate-delegate-msg" [@openClose]="showCard">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title><mat-icon>sorts</mat-icon>{{cardTitle}}操作结果：</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{cardContent}}</p>
+        <div *ngIf="succInfo.length">
+          <p><mat-icon>done</mat-icon>成功列表：</p>
+          <ul>
+            <li *ngFor="let item of succInfo">{{item.ip}}  {{item.message?':'+item.message:''}}</li>
+          </ul>
+        </div>
+        <div *ngIf="failInfo.length">
+          <p><mat-icon>clear</mat-icon>失败列表：</p>
+          <ul>
+            <li *ngFor="let item of failInfo">{{item.ip}}: {{item.message}}</li>
+          </ul>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-stroked-button (click)="closeCard()">关闭</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+<div class="loading" *ngIf="showLoading">
+  <mat-spinner color="#000"></mat-spinner>
+</div>

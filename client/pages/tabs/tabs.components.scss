@@ -1,0 +1,16 @@
+tabs {
+  display: block;
+  position: absolute;
+  width: 100%;
+  .tabs-navbar {
+    a {
+      margin-right: 10px;
+    }
+  }
+  .title {
+    padding: 20px 0 10px;
+  }
+  .net-type {
+    margin: 20px 20px 0;
+  }
+}

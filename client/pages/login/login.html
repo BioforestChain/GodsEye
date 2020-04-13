@@ -15,3 +15,6 @@
   </mat-form-field>
     <button mat-stroked-button (click)="submit()">登录</button>
 </form>
+<div class="loading" *ngIf="showLoading">
+  <mat-spinner color="#000"></mat-spinner>
+</div>
