@@ -18,11 +18,11 @@ export class ShutDown implements BFChainGodEyes.RouteInterface {
         if (userInfo.password !== password) {
             throw new Error("wrong password");
         }
-        this.__systemCmd.shutDown();
+        const msg = this.__systemCmd.shutDown();
         this.__logOpHelper.logOp(ctx, "关机");
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
-            msg: "GodEyes will shutDown in 60 seconds",
+            msg,
         });
     };
 }
