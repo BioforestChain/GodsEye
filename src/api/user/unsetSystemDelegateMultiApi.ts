@@ -4,10 +4,10 @@ import { cryptoUtil } from "../../helpers/cryptoUtil";
 import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
 import { API_PATH } from "../../helpers/common";
-
+import { ConfigHelper } from "../../../src/helpers/config/configHelper";
 @Injectable()
 export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEyes.ApiInterface {
-    constructor() {
+    constructor(private __ConfigHelper: ConfigHelper) {
         super();
     }
 
@@ -28,10 +28,18 @@ export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEy
         return respData;
     }
 
-    async sendDelegates(ip: string, delegatesSecret: string[]): Promise<BFChainGodEyes.ApiReturnType[]> {
+    async sendDelegates(
+        ip: string,
+        delegatesSecret: string[]
+    ): Promise<BFChainGodEyes.ApiReturnType[]> {
         try {
             const socket = await this.getSocket(ip);
             let results: BFChainGodEyes.ApiReturnType[] = [];
+            let apiPathUnSetSytemDelegate = API_PATH.UNSET_SYSTEM_DELEGATE_MULTI;
+            if (!this.__ConfigHelper.baseConfig.allowMultiDelegate){
+                apiPathUnSetSytemDelegate = API_PATH.UNSET_SYSTEM_DELEGATE;
+            }
+
             for (const delegateSecret of delegatesSecret) {
                 const cryptoSecret = cryptoUtil.aes256Encrypt(
                     delegateSecret,
@@ -49,12 +57,7 @@ export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEy
                 };
 
                 results.push(
-                    await this.__wsMgr.socketEmit(
-                        socket,
-                        API_PATH.UNSET_SYSTEM_DELEGATE_MULTI,
-                        data,
-                        ip,
-                    ),
+                    await this.__wsMgr.socketEmit(socket, apiPathUnSetSytemDelegate, data, ip),
                 );
             }
             return results;

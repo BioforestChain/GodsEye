@@ -5,6 +5,7 @@ import { Router } from '@angular/router'
 
 @Injectable()
 export class Api {
+
   private ajax: Ajax
   ajaxCallback = (res, resolve, reject) => {
     // 和后端规定的请求处理逻辑
@@ -39,6 +40,9 @@ export class Api {
   }
   setDelegate() {
     return this.ajax.post('/api/user/setSystemDelegateMutli')
+  }
+  setConfig() {
+    return this.ajax.post('/api/user/setSystemConfig')
   }
   unSetDelegate() {
     return this.ajax.post('/api/user/unsetSystemDelegateMutli')
