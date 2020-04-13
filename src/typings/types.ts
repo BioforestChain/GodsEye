@@ -122,6 +122,25 @@ declare namespace BFChainGodEyes {
         /**api的执行 */
         execute(...data: any): Promise<ApiRetData>;
     }
+
+    // 配置参数
+    type BasicSetSystemConfigParam = {
+        autoVoteEnable?: boolean;
+        autoVoteNumberOfcheckTrsBlock?: number;
+        receiveVoteEnable?: boolean;
+        serverMarketEnable?: boolean;
+        interceptIllegalRequestEnable?: boolean;
+        untrestedTranEnable?: boolean;
+        fileLogLimit?: number;
+        minFeePerByte?: number;
+        remark?: string;
+        tradeLimitCount?: number;
+        consoleLogLevel?: number;
+        requestLimitEnable?: boolean;
+        requestLimitCount?: number;
+        flowRequestLimitCount?: number;
+        pingTimeout?: number;
+    };
 }
 
 declare namespace Upgrade {
