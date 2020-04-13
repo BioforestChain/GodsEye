@@ -4,7 +4,7 @@ import { cryptoUtil } from "../../helpers/cryptoUtil";
 import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
 import { API_PATH } from "../../helpers/common";
-import { ConfigHelper } from "../../../src/helpers/config/configHelper";
+import { ConfigHelper } from "../../helpers/config/configHelper";
 
 @Injectable()
 export class SetSystemDelegateMultiApi extends BaseApi implements BFChainGodEyes.ApiInterface {

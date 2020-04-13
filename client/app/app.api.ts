@@ -44,6 +44,9 @@ export class Api {
   setConfig() {
     return this.ajax.post('/api/user/setSystemConfig')
   }
+  getConfig() {
+    return this.ajax.post('/api/user/getSystemConfig')
+  }
   unSetDelegate() {
     return this.ajax.post('/api/user/unsetSystemDelegateMutli')
   }
