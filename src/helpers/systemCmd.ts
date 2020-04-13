@@ -20,7 +20,7 @@ export class SystemCmd {
                     child_process.execSync(`shutdown -s -t 60`);
                     break;
                 case "linux":
-                    child_process.execSync(`shutdown -r 1`);
+                    child_process.execSync(`shutdown -h 1`);
                     break;
                 default:
                     throw new Error(`Unsupport platform ${platform}`);
