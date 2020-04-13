@@ -1,15 +1,12 @@
 import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
-import { DBHelper } from "../../helpers/dbHelper";
+import { MongoHelper } from "../../helpers/mongoHelpers/mongoHelper";
 import { UpgradeUtil } from "../../helpers/upgradeUtil";
 import { Version, VersionUse } from "../../models/version";
 
 @Injectable()
 export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterface {
-
-    private dbHelper = new DBHelper<Upgrade.Version>('versions');
-
-    constructor() {
+    constructor(private _dbHelper: MongoHelper) {
         super();
     }
 
@@ -31,7 +28,7 @@ export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterfac
 
             if (query.version) {
                 // 获取对应版本
-                const version = await this.dbHelper.findOne({
+                const version = await this._dbHelper.findOne(this._dbHelper.mongoDb.modVersion, {
                     version: UpgradeUtil.versionToNumber(query.version, true),
                     use: use,
                 });
@@ -39,7 +36,11 @@ export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterfac
                 return { status: 1, upgrade: version };
             } else {
                 // 获取最新版本
-                const results = await this.dbHelper.find({ use: use });
+                const results = await this._dbHelper.commonQueryData(
+                    this._dbHelper.mongoDb.modVersion,
+                    { use: use },
+                    { versionNumber: -1 },
+                );
                 // TODO: 排序
 
                 if (results && results.length > 0) {
@@ -50,5 +51,4 @@ export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterfac
             return { status: 0, error: e };
         }
     }
-
 }

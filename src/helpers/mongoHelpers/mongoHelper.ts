@@ -54,7 +54,7 @@ export class MongoHelper {
     }
 
     connect() {
-        const mongoDbUrl = configHelper.getMongoDbPath();
+        const mongoDbUrl = configHelper.mongoDbPath;
         connect(mongoDbUrl, {
             poolSize: 200,
             socketTimeoutMS: mongoTimeout,
