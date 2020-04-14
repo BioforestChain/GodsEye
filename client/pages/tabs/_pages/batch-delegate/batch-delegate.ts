@@ -25,8 +25,8 @@ export class BatchDelegate {
   public showCard: boolean = false
   public cardTitle: string = ''
   public cardContent: string = ''
-  public failInfo: { message: string }[] = []
-  public succInfo: { message: string }[] = []
+  public failInfo: { message: string, ip: string }[] = []
+  public succInfo: { message: string, ip: string }[] = []
   public showLoading: boolean = false
   @HostBinding('@routeAnimation') routeAnimation = true
   constructor(private api: Api, private snackBar: MatSnackBar, private router: Router, private dialog: MatDialog) {

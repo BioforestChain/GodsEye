@@ -40,13 +40,13 @@ export class Index implements OnInit {
   public showCard: boolean = false
   public cardTitle: string = ''
   public cardContent: string = ''
-  public failInfo: { message: string }[] = []
-  public succInfo: { message: string }[] = []
+  public failInfo: { message: string, ip: string }[] = []
+  public succInfo: { message: string, ip: string }[] = []
   public showPassCard: boolean = false
   public passCardTitle: string = '批量修改密码'
   public passCardContent: string = ''
-  public passFailInfo: { message: string }[] = []
-  public passSuccInfo: { message: string }[] = []
+  public passFailInfo: { message: string, ip: string }[] = []
+  public passSuccInfo: { message: string, ip: string }[] = []
   public showLoading: boolean = false
   @ViewChild(FormGroupDirective) passwordFormDirective
   passwordForm = new FormGroup({

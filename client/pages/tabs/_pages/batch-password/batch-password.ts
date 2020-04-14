@@ -28,11 +28,11 @@ export class BatchPassword {
   public showPassCard: boolean = false
   public passCardTitle: string = '批量修改密码'
   public passCardContent: string = ''
-  public passFailInfo: { message: string }[] = []
-  public passSuccInfo: { message: string }[] = []
+  public passFailInfo: { message: string, ip: string }[] = []
+  public passSuccInfo: { message: string, ip: string }[] = []
   public showLoading: boolean = false
   @ViewChild(FormGroupDirective) passwordFormDirective
-  passwordForm = new FormGroup({
+  public passwordForm = new FormGroup({
     oldPasswordControl: new FormControl('', [
       Validators.required
     ], () => {

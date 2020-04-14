@@ -1,10 +1,9 @@
-import { Component, EventEmitter, HostBinding, OnDestroy, OnInit } from '@angular/core'
+import { Component, EventEmitter, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { slideInOutAnimation } from '@helpers/animations'
 import { Api } from '@app/app.api'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { animate, state, style, transition, trigger } from '@angular/animations'
-import { Subject } from 'rxjs'
-import { debounceTime } from 'rxjs/operators'
+import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import './node-config.scss'
 
 @Component({
@@ -20,67 +19,161 @@ import './node-config.scss'
     ])
   ],
 })
-export class NodeConfig extends Subject<string> implements OnInit, OnDestroy {
+export class NodeConfig implements OnInit {
   @HostBinding('@routeAnimation') routeAnimation = true
   public showLoading: boolean = false
   constructor(private api: Api, private snackBar: MatSnackBar) {
-    super()
   }
-  public config = {
-    receiveVoteEnable: true,
-    autoVoteEnable: false,
-    autoVoteNumberOfcheckTrsBlock: 7,
-    serverMarketEnable: true,
-    minFeePerByte: 0.00653595,
-    remark: '',
-    reqCheckWhiteList: { '35.194.160.104': true, '127.0.0.1': true },
-    tradeLimitCount: 200,
-    requestLimitEnable: true,
-    requestLimitCount: 100,
-    flowRequestLimitCount: 100,
-    pingTimeout: 10000,
-    consoleLogLevelInfo: { info: 1, warn: 2, error: 3 },
-    consoleLogLevel: 1,
-    interceptIllegalRequestEnable: true,
-    fileLogLimit: 1000000000,
-    ip: '127.0.0.1',
-  }
+  // public config = {
+  //   receiveVoteEnable: true,
+  //   autoVoteEnable: false,
+  //   autoVoteNumberOfcheckTrsBlock: 7,
+  //   serverMarketEnable: true,
+  //   minFeePerByte: 0.00653595,
+  //   remark: '',
+  //   // reqCheckWhiteList: { '35.194.160.104': true, '127.0.0.1': true },
+  //   tradeLimitCount: 200,
+  //   requestLimitEnable: true,
+  //   requestLimitCount: 100,
+  //   flowRequestLimitCount: 100,
+  //   pingTimeout: 10000,
+  //   consoleLogLevelInfo: { info: 1, warn: 2, error: 3 },
+  //   consoleLogLevel: 1,
+  //   interceptIllegalRequestEnable: true,
+  //   fileLogLimit: 1000000000,
+  //   // ip: '127.0.0.1',
+  // }
+  public config
+  public consoleLogLevelInfo
   public showCard: boolean = false
   public cardTitle: string = '修改配置操作结果'
   public cardContent: string = ''
-  public failInfo: { message: string }[] = []
-  public succInfo: { message: string }[] = []
-  async ngOnInit() {
+  public failInfo: { message: string, ip: string }[] = []
+  public succInfo: { message: string, ip: string }[] = []
+
+  @ViewChild(FormGroupDirective) formDirective
+  public configForm = new FormGroup({
+    autoVoteEnable: new FormControl(''),
+    receiveVoteEnable: new FormControl(''),
+    serverMarketEnable: new FormControl(''),
+    requestLimitEnable: new FormControl(''),
+    interceptIllegalRequestEnable: new FormControl(''),
+    minFeePerByte: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        return Promise.resolve(null)
+      },
+    ),
+    pingTimeout: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        if (control.value < 5 || control.value > 60) return Promise.resolve({ beyond: true })
+        return Promise.resolve(null)
+      },
+    ),
+    requestLimitCount: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        if (control.value < 60 || control.value > 6000) return Promise.resolve({ beyond: true })
+        return Promise.resolve(null)
+      },
+    ),
+    flowRequestLimitCount: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        if (control.value < 12 || control.value > 1024) return Promise.resolve({ beyond: true })
+        return Promise.resolve(null)
+      },
+    ),
+    consoleLogLevel: new FormControl('', [Validators.required]),
+    fileLogLimit: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        return Promise.resolve(null)
+      },
+    ),
+    tradeLimitCount: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        return Promise.resolve(null)
+      },
+    ),
+    autoVoteNumberOfcheckTrsBlock: new FormControl('', [Validators.required],
+      (control) => {
+        if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        return Promise.resolve(null)
+      },
+    ),
+    remark: new FormControl(''),
+  })
+   ngOnInit() {
+     this.getConfig()
+  }
+  async getConfig() {
     this.showLoading = true
     const res = await this.api.getSystemConfig().finally(() => this.showLoading = false)
     if (res.status === 1) {
-      this.config = res.succInfo[0]
+      const a = res.succInfo[0]
+      this.config = {
+        autoVoteEnable: a.autoVoteEnable,
+        receiveVoteEnable: a.receiveVoteEnable,
+        serverMarketEnable: a.serverMarketEnable,
+        requestLimitEnable: a.requestLimitEnable,
+        interceptIllegalRequestEnable: a.interceptIllegalRequestEnable,
+        minFeePerByte: a.minFeePerByte,
+        pingTimeout: a.pingTimeout,
+        requestLimitCount: a.requestLimitCount,
+        flowRequestLimitCount: (a.flowRequestLimitCount / 1024).toFixed(0),
+        consoleLogLevel: a.consoleLogLevel,
+        fileLogLimit: (a.fileLogLimit / 1024).toFixed(0), // 转kb
+        tradeLimitCount: a.tradeLimitCount,
+        autoVoteNumberOfcheckTrsBlock: a.autoVoteNumberOfcheckTrsBlock,
+        remark: a.remark,
+      }
+      if (!this.consoleLogLevelInfo) this.consoleLogLevelInfo = Object.keys(a.consoleLogLevelInfo).map(item => {
+        return { value: a.consoleLogLevelInfo[item], name: item }
+      })
+      this.configForm.setValue(this.config)
     } else {
       this.snackBar.open(res.msg || '获取配置失败', '关闭', { duration: 2000 })
     }
-    this.asObservable().pipe(debounceTime(100)).subscribe(async (key) => {
-      this.showLoading = true
-      this.showCard = false
-      const res = await this.api.setSystemConfig({ [key]: this.config[key] }).finally(() => this.showLoading = false)
-      if (res.status === 1) {
-        this.cardContent = res.msg
-        this.showCard = true
-        this.failInfo = res.failInfo || []
-        this.succInfo = res.succInfo || []
-        this.snackBar.open(res.msg, '关闭' || '操作成功', { duration: 2000 })
-      } else {
-        this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
-      }
-    })
   }
-  changeConfig(key) {
-    this.next(key)
+  async submit() {
+    if (this.configForm.status === 'INVALID') {
+      return
+    }
+    const config = this.configForm.value
+    config.consoleLogLevel = Number(config.consoleLogLevel)
+    config.flowRequestLimitCount = config.flowRequestLimitCount * 1024
+    config.fileLogLimit = config.fileLogLimit * 1024
+    this.showLoading = true
+    this.showCard = false
+    const res = await this.api.setSystemConfig(config).finally(() => this.showLoading = false)
+    if (res.status === 1) {
+      this.cardContent = res.msg
+      this.showCard = true
+      this.failInfo = res.failInfo || []
+      this.succInfo = res.succInfo || []
+      this.snackBar.open(res.msg, '关闭' || '操作成功', { duration: 2000 })
+      this.getConfig()
+    } else {
+      this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
+    }
+  }
+  resetForm() {
+    setTimeout(() => {
+      this.formDirective.resetForm()
+      this.configForm.setValue(this.config)
+    })
   }
   closeCard() {
     this.showCard = false
-  }
-  ngOnDestroy() {
-    this.unsubscribe()
   }
 }
 
