@@ -12,9 +12,16 @@ import './tabs.components.scss'
 @Component({
   selector: 'tabs',
   template: `
+    <div class="logo">
+      <a routerLinkActive="active" routerLink="/">God Eyes</a>
+    </div>
+    <div class="net-type">
+      <div *ngIf="netType === 'testnet'">当前网络类型：测试网络</div>
+      <div *ngIf="netType === 'mainnet'">当前网络类型：正式网络</div>
+    </div>
     <div class="tabs-navbar" >
       <nav>
-        <a routerLinkActive="active" routerLink="/">God Eyes</a>
+        请选择操作：
         <a routerLinkActive="active" routerLink="batch-delegate">受托人管理</a>
         <a *ngIf="userInfo.authority === 'admin'" routerLinkActive="active" routerLink="batch-password">批量修改密码</a>
         <a routerLinkActive="active" routerLink="node-config">节点配置</a>
@@ -23,10 +30,6 @@ import './tabs.components.scss'
       </nav>
     </div>
     <div class="tabs-content">
-      <div class="net-type">
-        <div *ngIf="netType === 'testnet'">当前网络类型：测试网络</div>
-        <div *ngIf="netType === 'mainnet'">当前网络类型：正式网络</div>
-      </div>
       <router-outlet></router-outlet>
     </div>
     <div class="loading" *ngIf="showLoading">

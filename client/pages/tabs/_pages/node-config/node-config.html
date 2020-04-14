@@ -1,3 +1,140 @@
 <div class="node-config">
-  <div class="title">节点配置</div>
+  <div class="title">节点配置 <span>{{showCard ? '（操作结果请在底部查看）' : ''}}</span></div>
+  <form class="login-form">
+    <div class="switch-group">
+      <div class="item">
+        <mat-slide-toggle color="primary" [(ngModel)]="config.autoVoteEnable" name="autoVoteEnable" (dragChange)="changeConfig('autoVoteEnable')" (toggleChange)="changeConfig('autoVoteEnable')">自动投票</mat-slide-toggle>
+      </div>
+      <div class="item">
+        <mat-slide-toggle color="primary" [(ngModel)]="config.receiveVoteEnable" name="receiveVoteEnable" (toggleChange)="changeConfig('receiveVoteEnable')">自动接收投票</mat-slide-toggle>
+      </div>
+      <div class="item">
+        <mat-slide-toggle color="primary" [(ngModel)]="config.serverMarketEnable" name="serverMarketEnable" (toggleChange)="changeConfig('serverMarketEnable')">服务市场</mat-slide-toggle>
+      </div>
+      <div class="item">
+        <mat-slide-toggle color="primary" [(ngModel)]="config.requestLimitEnable" name="requestLimitEnable" (toggleChange)="changeConfig('requestLimitEnable')">流量控制</mat-slide-toggle>
+      </div>
+      <div class="item">
+        <mat-slide-toggle color="primary" [(ngModel)]="config.interceptIllegalRequestEnable" name="interceptIllegalRequestEnable" (toggleChange)="changeConfig('interceptIllegalRequestEnable')">拦截非法请求</mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="item">
+      <mat-form-field>
+        <mat-label>单字节手续费(BFT)</mat-label>
+        <input type="number" [(ngModel)]="config.minFeePerByte" name="minFeePerByte" (change)="changeConfig('minFeePerByte')" autocomplete="off" matInput placeholder="请输入单字节手续费(BFT)">
+      </mat-form-field>
+    </div>
+    <div class="item">
+      <mat-form-field>
+        <mat-label>会话保持时间(s)</mat-label>
+        <input type="number" [(ngModel)]="config.pingTimeout" name="pingTimeout" (change)="changeConfig('pingTimeout')" autocomplete="off" matInput placeholder="请输入会话保持时间(s)">
+      </mat-form-field>
+    </div>
+    <div class="node-config-group">
+      <div class="item">
+        <mat-form-field>
+          <mat-label>每分钟请求次数</mat-label>
+          <input type="number" [(ngModel)]="config.requestLimitCount" name="requestLimitCount" (change)="changeConfig('requestLimitCount')" autocomplete="off" matInput placeholder="请输入每分钟请求次数">
+        </mat-form-field>
+      </div>
+      <div class="item">
+        <mat-form-field>
+          <mat-label>每分钟流量阈值(K)</mat-label>
+          <input type="number" [(ngModel)]="config.flowRequestLimitCount" name="flowRequestLimitCount" (change)="changeConfig('flowRequestLimitCount')" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(K)">
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="node-config-log">
+      <div class="item">
+        <mat-form-field>
+          <mat-label>日志等级</mat-label>
+          <select [(ngModel)]="config.consoleLogLevel" name="consoleLogLevel" (change)="changeConfig('consoleLogLevel')" matNativeControl required>
+            <option value="1">info</option>
+            <option value="2">warn</option>
+            <option value="3">error</option>
+          </select>
+        </mat-form-field>
+      </div>
+      <div class="item">
+        <mat-form-field>
+          <mat-label>日志大小限制(byte)</mat-label>
+          <input type="number" [(ngModel)]="config.fileLogLimit" name="fileLogLimit" (change)="changeConfig('fileLogLimit')" autocomplete="off" matInput placeholder="请输入日志大小限制">
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="node-config-group">
+      <div class="item">
+        <mat-form-field>
+          <mat-label>交易限制(笔)</mat-label>
+          <input type="number" [(ngModel)]="config.tradeLimitCount" name="tradeLimitCount" (change)="changeConfig('tradeLimitCount')" autocomplete="off" matInput placeholder="请输入交易限制(笔)">
+        </mat-form-field>
+      </div>
+      <div class="item">
+        <mat-form-field>
+          <mat-label>投票确认区块数(个)</mat-label>
+          <input type="number" [(ngModel)]="config.autoVoteNumberOfcheckTrsBlock" name="autoVoteNumberOfcheckTrsBlock" (change)="changeConfig('autoVoteNumberOfcheckTrsBlock')" autocomplete="off" matInput placeholder="请输入投票确认区块数(个)">
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="item remark">
+      <mat-form-field>
+        <mat-label>备注</mat-label>
+        <textarea
+          matInput
+          cols="30"
+          rows="5"
+          [(ngModel)]="config.remark"
+          name="remark"
+          (change)="changeConfig('remark')"
+          autocomplete="off"
+          placeholder="请输入区块备注"
+        ></textarea>
+      </mat-form-field>
+    </div>
+  </form>
+  <div class="node-config-msg" [@openClose]="showCard">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title><mat-icon>sorts</mat-icon>{{cardTitle}}操作结果：</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{cardContent}}</p>
+        <div *ngIf="succInfo.length">
+          <p><mat-icon>done</mat-icon>成功列表：</p>
+          <ul>
+            <li *ngFor="let item of succInfo">{{item.ip}}  {{item.message?':'+item.message:''}}</li>
+          </ul>
+        </div>
+        <div *ngIf="failInfo.length">
+          <p><mat-icon>clear</mat-icon>失败列表：</p>
+          <ul>
+            <li *ngFor="let item of failInfo">{{item.ip}}: {{item.message}}</li>
+          </ul>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-stroked-button (click)="closeCard()">关闭</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
 </div>
+<!--[{
+  'receiveVoteEnable': true,自动接收投票
+  'autoVoteEnable': false,自动投票
+  'autoVoteNumberOfcheckTrsBlock': 7,投票确认区块数(个)
+  'serverMarketEnable': true,服务市场
+  'minFeePerByte': 0.00653595,单字节手续费(BFT)
+  'remark': '',区块备注信息
+  'reqCheckWhiteList': { '35.194.160.104': true, '127.0.0.1': true },白名单
+  'tradeLimitCount': 200,交易限制(笔)
+  'requestLimitEnable': true,流量控制
+  'requestLimitCount': 100,每分钟请求次数
+  'flowRequestLimitCount': 100,每分钟流量阈值(K)
+  'pingTimeout': 10000,会话保持时间(S)
+  'consoleLogLevelInfo': { 'info': '1', 'warn': '2', 'error': '3' },日志等级
+  'consoleLogLevel': '1',日志等级
+  'interceptIllegalRequestEnable': true,拦截非法请求
+  'fileLogLimit': 1000000000,日志大小限制
+  'ip': '127.0.0.1',
+}]-->

@@ -62,4 +62,10 @@ export class Api {
   cancelShutDown() {
     return this.ajax.get('api/cancelShutDown')
   }
+  getSystemConfig() {
+    return this.ajax.post('/api/user/getSystemConfig')
+  }
+  setSystemConfig(params) {
+    return this.ajax.post('/api/user/setSystemConfig', params)
+  }
 }
