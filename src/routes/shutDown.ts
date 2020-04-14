@@ -19,7 +19,7 @@ export class ShutDown implements BFChainGodEyes.RouteInterface {
             throw new Error("wrong password");
         }
         const msg = this.__systemCmd.shutDown();
-        this.__logOpHelper.logOp(ctx, "关机");
+        this.__logOpHelper.logOp(ctx, "关闭上帝之眼");
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg,

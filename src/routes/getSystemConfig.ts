@@ -9,14 +9,10 @@ import { LogOpHelper } from "../helpers/logOpHelper";
  */
 @Injectable()
 export class GetSystemConfig implements BFChainGodEyes.RouteInterface {
-    constructor(
-        private __getSystemConfig: GetSystemConfigApi,
-        private __logOpHelper: LogOpHelper,
-    ) {}
+    constructor(private __getSystemConfig: GetSystemConfigApi) {}
 
     execute = async (ctx: KoaContext) => {
         const respData = await this.__getSystemConfig.execute();
-        this.__logOpHelper.logOp(ctx, "配置节点信息", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }

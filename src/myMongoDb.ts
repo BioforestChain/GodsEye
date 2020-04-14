@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import { logger } from "./logger";
 import { baseUtil } from "./helpers/baseUtil";
 import { ConfigHelper } from "./helpers/config/configHelper";
+import { treeKill } from "./helpers/treeKill";
 const configHelper = new ConfigHelper();
 const { exec, spawn } = childProcess;
 const platform = os.platform();
@@ -158,6 +159,7 @@ export class MyMongoDb {
             logger.debug(`${signal} closing...`);
             this.closeMongoProcess();
         }
+        treeKill(process.pid);
     }
 
     /**

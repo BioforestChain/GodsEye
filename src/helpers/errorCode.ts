@@ -9,5 +9,6 @@ export const errorCode: { [code: string]: string } = {
     1826: "There must be a character and number in the system new key",
     1048: "The system old key is wrong",
     1049: "The system new key must be different from the system old key",
+    1838: "The system delegate is not exist",
     1839: "The unset system delegate is not exist",
 };
