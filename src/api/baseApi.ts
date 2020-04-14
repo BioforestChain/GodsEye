@@ -60,6 +60,7 @@ export class BaseApi {
     calcResult(
         returnArr: BFChainGodEyes.ApiReturnType[],
         type: string,
+        slicen = true,
     ): {
         success: number;
         errorCount: number;
@@ -73,7 +74,9 @@ export class BaseApi {
             if (value.success === true) {
                 succNum++;
                 succInfo.push(Object.assign(value.result, { ip: value.ip }));
-                logger.printLog(`${type}成功 `, value.result);
+                if (slicen) {
+                    logger.printLog(`${type}成功 `, value.result);
+                }
             } else {
                 failNum++;
                 let error: BFChainGodEyes.FailInfoType;
@@ -88,7 +91,9 @@ export class BaseApi {
                     };
                 }
                 failInfo.push(error);
-                logger.printLog(`${type}失败 `, error);
+                if (slicen) {
+                    logger.printLog(`${type}失败 `, error);
+                }
             }
         });
         return {
