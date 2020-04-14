@@ -24,7 +24,7 @@ export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
             promises.push(this.getSystemConfig(ip));
         }
         const returnArr = await Promise.all(promises);
-        const { success, respData } = this.calcResult(returnArr, "修改节点管理配置");
+        const { success, respData } = this.calcResult(returnArr, "查询节点管理配置", false);
 
         return respData;
     }
@@ -60,7 +60,6 @@ export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
             };
 
             return await this.__wsMgr.socketEmit(socket, API_PATH.GET_SYSTEM_CONFIG, data, ip);
-
         } catch (e) {
             return { success: false, ip: ip, error: e };
         }
