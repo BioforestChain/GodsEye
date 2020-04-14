@@ -61,6 +61,7 @@ export class NodeConfig implements OnInit {
     minFeePerByte: new FormControl('', [Validators.required],
       (control) => {
         if (control.value < 0) return Promise.resolve({ positive: true })
+        if (control.value.toString().split('.')[1].length > 8) return Promise.resolve({ beyond: true })
         return Promise.resolve(null)
       },
     ),
