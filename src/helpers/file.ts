@@ -82,7 +82,7 @@ export class File {
                 .on('error', error => reject(error))
                 .pipe(crypto.createHash(algo).setEncoding('hex'))
                 .once('finish', function () {
-                    resolve(this.read());
+                    // resolve(this.read());
                 });
         });
     }
