@@ -129,7 +129,7 @@ export class NodeConfig implements OnInit {
         requestLimitEnable: a.requestLimitEnable,
         interceptIllegalRequestEnable: a.interceptIllegalRequestEnable,
         minFeePerByte: a.minFeePerByte,
-        pingTimeout: a.pingTimeout,
+        pingTimeout: (a.pingTimeout / 1000).toFixed(0),
         requestLimitCount: a.requestLimitCount,
         flowRequestLimitCount: (a.flowRequestLimitCount / 1024).toFixed(0),
         consoleLogLevel: a.consoleLogLevel,
@@ -154,6 +154,7 @@ export class NodeConfig implements OnInit {
     config.consoleLogLevel = Number(config.consoleLogLevel)
     config.flowRequestLimitCount = config.flowRequestLimitCount * 1024
     config.fileLogLimit = config.fileLogLimit * 1024
+    config.pingTimeout = config.pingTimeout * 1000
     this.showLoading = true
     this.showCard = false
     const res = await this.api.setSystemConfig(config).finally(() => this.showLoading = false)
