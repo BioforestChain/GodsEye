@@ -28,6 +28,9 @@
         <mat-error *ngIf="this.configForm.controls['minFeePerByte'].hasError('positive')">
           单字节手续费<strong>不能小于0</strong>
         </mat-error>
+        <mat-error *ngIf="this.configForm.controls['minFeePerByte'].hasError('beyond')">
+          最小单位<strong>0.00000001</strong>
+        </mat-error>
       </mat-form-field>
     </div>
     <div class="item">
