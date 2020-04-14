@@ -3,6 +3,7 @@ import { wrapResult } from "../helpers/wrapResult";
 import { sign } from "../helpers/token";
 import { Injectable } from "@bfchain/util";
 import { ConfigHelper } from "../helpers/config/configHelper";
+import { LogOpHelper } from "../helpers/logOpHelper";
 
 /**
  * 登录
@@ -10,7 +11,7 @@ import { ConfigHelper } from "../helpers/config/configHelper";
 @Injectable()
 export class Login implements BFChainGodEyes.RouteInterface {
     private _userInfo = this.__configHelper.baseConfig.userInfo;
-    constructor(private __configHelper: ConfigHelper) {}
+    constructor(private __configHelper: ConfigHelper, private __logOpHelper: LogOpHelper) {}
     execute = async (ctx: KoaContext) => {
         const body = ctx.request.body;
         const reqName: string = body.username;
@@ -21,6 +22,7 @@ export class Login implements BFChainGodEyes.RouteInterface {
         }
         const token = sign(user);
         ctx.cookies.set("jwt", token);
+        this.__logOpHelper.loginMessage(ctx);
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg: "login success",
