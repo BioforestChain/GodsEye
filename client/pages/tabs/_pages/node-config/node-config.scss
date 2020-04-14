@@ -4,8 +4,54 @@ node-config {
   width: 100%;
   .title {
     padding: 20px 0 10px;
+    span {
+      font-size: 12px;
+      color: #333;
+    }
   }
   .node-config {
     margin: 10px 20px 30px;
+  }
+  .switch-group {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+    .item {
+      margin-right: 30px;
+      margin-bottom: 10px;
+    }
+  }
+  .node-config-log {
+    display: flex;
+    align-items: baseline;
+    .mat-form-field-flex {
+      width: 150px;
+    }
+    .item {
+      margin-right: 10px;
+      width: 150px;
+      .mat-form-field-flex {
+        width: 150px;
+      }
+    }
+  }
+  .node-config-group {
+    display: flex;
+    .item {
+      width: 150px;
+      margin-right: 10px;
+      .mat-form-field-flex {
+        width: 150px;
+      }
+    }
+  }
+  .remark {
+    width: 310px;
+    .mat-form-field-flex {
+      width: 310px;
+    }
+  }
+  .node-config-msg {
+    @extend .card-message;
   }
 }

@@ -60,7 +60,7 @@ html, body {
 @import '../node_modules/@angular/material/theming';
 
 $custom-typography: mat-typography-config(
-        $font-family: '-apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Roboto", "bft-app-icon", sans-serif'
+  $font-family: '-apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Roboto", "bft-app-icon", sans-serif'
 );
 // Plus imports for other components in your app.
 // Include the common styles for Angular Material. We include this here so that you only
