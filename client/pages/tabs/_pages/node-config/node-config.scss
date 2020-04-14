@@ -11,44 +11,63 @@ node-config {
   }
   .node-config {
     margin: 10px 20px 30px;
+    .item {
+      margin-bottom: 10px;
+      width: 280px;
+      .mat-form-field-flex {
+        width: 280px;
+      }
+    }
   }
   .switch-group {
     display: flex;
     flex-wrap: wrap;
     margin-bottom: 15px;
+    max-width: 350px;
     .item {
+      width: unset;
       margin-right: 30px;
-      margin-bottom: 10px;
+      margin-bottom: 20px;
     }
   }
   .node-config-log {
     display: flex;
     align-items: baseline;
-    .mat-form-field-flex {
-      width: 150px;
-    }
+
     .item {
       margin-right: 10px;
-      width: 150px;
+      width: 160px;
       .mat-form-field-flex {
-        width: 150px;
+        width: 160px;
+      }
+    }
+    .log-level {
+      width: 110px;
+      .mat-form-field-flex {
+        width: 110px;
       }
     }
   }
-  .node-config-group {
-    display: flex;
-    .item {
-      width: 150px;
-      margin-right: 10px;
-      .mat-form-field-flex {
-        width: 150px;
-      }
-    }
-  }
+  //.node-config-group {
+  //  display: flex;
+  //  .item {
+  //    width: 150px;
+  //    margin-right: 10px;
+  //    .mat-form-field-flex {
+  //      width: 150px;
+  //    }
+  //  }
+  //}
   .remark {
     width: 310px;
     .mat-form-field-flex {
       width: 310px;
+    }
+  }
+  .btn-group {
+    margin: 10px 0;
+    button {
+      margin-right: 20px;
     }
   }
   .node-config-msg {

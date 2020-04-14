@@ -12,10 +12,12 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatOptionModule } from '@angular/material/core'
 import { MatCardModule } from '@angular/material/card'
 import { MatIconModule } from '@angular/material/icon'
+import { CommonModule } from '@angular/common'
 
 @NgModule({
   declarations: [NodeConfig],
   imports: [
+    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     MatSnackBarModule,

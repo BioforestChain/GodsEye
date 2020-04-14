@@ -1,65 +1,116 @@
 <div class="node-config">
   <div class="title">节点配置 <span>{{showCard ? '（操作结果请在底部查看）' : ''}}</span></div>
-  <form class="login-form">
+  <form class="login-form" #formDirective [formGroup]="configForm">
     <div class="switch-group">
       <div class="item">
-        <mat-slide-toggle color="primary" [(ngModel)]="config.autoVoteEnable" name="autoVoteEnable" (dragChange)="changeConfig('autoVoteEnable')" (toggleChange)="changeConfig('autoVoteEnable')">自动投票</mat-slide-toggle>
+        <mat-slide-toggle color="primary" formControlName="autoVoteEnable">自动投票</mat-slide-toggle>
       </div>
       <div class="item">
-        <mat-slide-toggle color="primary" [(ngModel)]="config.receiveVoteEnable" name="receiveVoteEnable" (toggleChange)="changeConfig('receiveVoteEnable')">自动接收投票</mat-slide-toggle>
+        <mat-slide-toggle color="primary" formControlName="receiveVoteEnable">是否接收投票</mat-slide-toggle>
       </div>
       <div class="item">
-        <mat-slide-toggle color="primary" [(ngModel)]="config.serverMarketEnable" name="serverMarketEnable" (toggleChange)="changeConfig('serverMarketEnable')">服务市场</mat-slide-toggle>
+        <mat-slide-toggle color="primary" formControlName="serverMarketEnable">服务市场</mat-slide-toggle>
       </div>
       <div class="item">
-        <mat-slide-toggle color="primary" [(ngModel)]="config.requestLimitEnable" name="requestLimitEnable" (toggleChange)="changeConfig('requestLimitEnable')">流量控制</mat-slide-toggle>
+        <mat-slide-toggle color="primary" formControlName="requestLimitEnable">流量控制</mat-slide-toggle>
       </div>
       <div class="item">
-        <mat-slide-toggle color="primary" [(ngModel)]="config.interceptIllegalRequestEnable" name="interceptIllegalRequestEnable" (toggleChange)="changeConfig('interceptIllegalRequestEnable')">拦截非法请求</mat-slide-toggle>
+        <mat-slide-toggle color="primary" formControlName="interceptIllegalRequestEnable">拦截非法请求</mat-slide-toggle>
       </div>
     </div>
-
     <div class="item">
       <mat-form-field>
         <mat-label>单字节手续费(BFT)</mat-label>
-        <input type="number" [(ngModel)]="config.minFeePerByte" name="minFeePerByte" (change)="changeConfig('minFeePerByte')" autocomplete="off" matInput placeholder="请输入单字节手续费(BFT)">
+        <input type="number" formControlName="minFeePerByte" autocomplete="off" matInput placeholder="请输入单字节手续费(BFT)">
+        <mat-error *ngIf="this.configForm.controls['minFeePerByte'].hasError('required')">
+          请输入<strong>单字节手续费</strong>
+        </mat-error>
+        <mat-error *ngIf="this.configForm.controls['minFeePerByte'].hasError('positive')">
+          单字节手续费<strong>不能小于0</strong>
+        </mat-error>
       </mat-form-field>
     </div>
     <div class="item">
       <mat-form-field>
-        <mat-label>会话保持时间(s)</mat-label>
-        <input type="number" [(ngModel)]="config.pingTimeout" name="pingTimeout" (change)="changeConfig('pingTimeout')" autocomplete="off" matInput placeholder="请输入会话保持时间(s)">
+        <mat-label>会话保持时间(s)(范围5~60)</mat-label>
+        <input type="number" formControlName="pingTimeout" autocomplete="off" matInput placeholder="请输入会话保持时间(s)(范围5~60)">
+        <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('required')">
+          请输入<strong>会话保持时间</strong>
+        </mat-error>
+        <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('positive')">
+          会话保持时间<strong>不能小于0</strong>
+        </mat-error>
+        <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('integer')">
+          会话保持时间<strong>必须为整数</strong>
+        </mat-error>
+        <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('beyond')">
+          范围为<strong>5~60</strong>
+        </mat-error>
       </mat-form-field>
     </div>
     <div class="node-config-group">
       <div class="item">
         <mat-form-field>
-          <mat-label>每分钟请求次数</mat-label>
-          <input type="number" [(ngModel)]="config.requestLimitCount" name="requestLimitCount" (change)="changeConfig('requestLimitCount')" autocomplete="off" matInput placeholder="请输入每分钟请求次数">
+          <mat-label>每分钟请求次数(范围60~6000)</mat-label>
+          <input type="number" formControlName="requestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟请求次数(范围60~6000)">
+          <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('required')">
+            请输入<strong>每分钟请求次数</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('positive')">
+            每分钟请求次数<strong>不能小于0</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('integer')">
+            每分钟请求次数<strong>必须为整数</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('beyond')">
+            范围为<strong>60~6000</strong>
+          </mat-error>
         </mat-form-field>
       </div>
       <div class="item">
         <mat-form-field>
-          <mat-label>每分钟流量阈值(K)</mat-label>
-          <input type="number" [(ngModel)]="config.flowRequestLimitCount" name="flowRequestLimitCount" (change)="changeConfig('flowRequestLimitCount')" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(K)">
+          <mat-label>每分钟流量阈值(k)(范围12~1024)</mat-label>
+          <input type="number" formControlName="flowRequestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(byte)(范围12~1024)">
+          <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('required')">
+            请输入<strong>每分钟流量阈值</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('positive')">
+            每分钟流量阈值<strong>不能小于0</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('integer')">
+            每分钟请求次数<strong>必须为整数</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('beyond')">
+            范围为<strong>12~1024</strong>
+          </mat-error>
         </mat-form-field>
       </div>
     </div>
     <div class="node-config-log">
-      <div class="item">
+      <div class="item log-level">
         <mat-form-field>
           <mat-label>日志等级</mat-label>
-          <select [(ngModel)]="config.consoleLogLevel" name="consoleLogLevel" (change)="changeConfig('consoleLogLevel')" matNativeControl required>
-            <option value="1">info</option>
-            <option value="2">warn</option>
-            <option value="3">error</option>
+          <select formControlName="consoleLogLevel" matNativeControl required>
+            <option *ngFor="let item of consoleLogLevelInfo" [value]="item.value">{{item.name}}</option>
           </select>
+          <mat-error *ngIf="this.configForm.controls['consoleLogLevel'].hasError('required')">
+            请选择<strong>日志等级</strong>
+          </mat-error>
         </mat-form-field>
       </div>
       <div class="item">
         <mat-form-field>
-          <mat-label>日志大小限制(byte)</mat-label>
-          <input type="number" [(ngModel)]="config.fileLogLimit" name="fileLogLimit" (change)="changeConfig('fileLogLimit')" autocomplete="off" matInput placeholder="请输入日志大小限制">
+          <mat-label>日志大小限制(k)</mat-label>
+          <input type="number" formControlName="fileLogLimit" autocomplete="off" matInput placeholder="请输入日志大小限制">
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('required')">
+            请输入<strong>日志大小限制</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('positive')">
+            日志大小限制<strong>不能小于0</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('integer')">
+            日志大小限制<strong>必须为整数</strong>
+          </mat-error>
         </mat-form-field>
       </div>
     </div>
@@ -67,13 +118,31 @@
       <div class="item">
         <mat-form-field>
           <mat-label>交易限制(笔)</mat-label>
-          <input type="number" [(ngModel)]="config.tradeLimitCount" name="tradeLimitCount" (change)="changeConfig('tradeLimitCount')" autocomplete="off" matInput placeholder="请输入交易限制(笔)">
+          <input type="number" formControlName="tradeLimitCount" autocomplete="off" matInput placeholder="请输入交易限制(笔)">
+          <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('required')">
+            请输入<strong>交易限制</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('positive')">
+            交易限制<strong>不能小于0</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('integer')">
+            交易限制<strong>必须为整数</strong>
+          </mat-error>
         </mat-form-field>
       </div>
       <div class="item">
         <mat-form-field>
           <mat-label>投票确认区块数(个)</mat-label>
-          <input type="number" [(ngModel)]="config.autoVoteNumberOfcheckTrsBlock" name="autoVoteNumberOfcheckTrsBlock" (change)="changeConfig('autoVoteNumberOfcheckTrsBlock')" autocomplete="off" matInput placeholder="请输入投票确认区块数(个)">
+          <input type="number" formControlName="autoVoteNumberOfcheckTrsBlock" autocomplete="off" matInput placeholder="请输入投票确认区块数(个)">
+          <mat-error *ngIf="this.configForm.controls['autoVoteNumberOfcheckTrsBlock'].hasError('required')">
+            请输入<strong>投票确认区块数</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('positive')">
+            投票确认区块数<strong>不能小于0</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('integer')">
+            投票确认区块数<strong>必须为整数</strong>
+          </mat-error>
         </mat-form-field>
       </div>
     </div>
@@ -82,15 +151,20 @@
         <mat-label>备注</mat-label>
         <textarea
           matInput
+          #remark
           cols="30"
-          rows="5"
-          [(ngModel)]="config.remark"
-          name="remark"
-          (change)="changeConfig('remark')"
+          rows="3"
+          maxlength="200"
+          formControlName="remark"
           autocomplete="off"
           placeholder="请输入区块备注"
         ></textarea>
+        <mat-hint align="end">{{remark.value && remark.value.length}}/200</mat-hint>
       </mat-form-field>
+    </div>
+    <div class="btn-group">
+      <button mat-stroked-button (click)="submit()">提交修改</button>
+      <button mat-stroked-button (click)="resetForm()">重置表单</button>
     </div>
   </form>
   <div class="node-config-msg" [@openClose]="showCard">
