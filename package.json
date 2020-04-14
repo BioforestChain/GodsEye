@@ -63,6 +63,7 @@
         "@bfchain/util": "^4.5.12",
         "@ngx-translate/core": "^12.1.2",
         "@ngx-translate/http-loader": "^4.0.0",
+        "@types/fs-extra": "^8.1.0",
         "@types/mongoose": "^5.7.8",
         "bignumber.js": "^9.0.0",
         "hammerjs": "^2.0.8",
