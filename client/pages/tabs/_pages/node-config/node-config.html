@@ -31,8 +31,8 @@
       </mat-form-field>
     </div>
     <div class="item">
-      <mat-form-field>
-        <mat-label>会话保持时间(s)(范围5~60)</mat-label>
+      <mat-form-field hintLabel="(范围5~60)">
+        <mat-label>会话保持时间(s)</mat-label>
         <input type="number" formControlName="pingTimeout" autocomplete="off" matInput placeholder="请输入会话保持时间(s)(范围5~60)">
         <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('required')">
           请输入<strong>会话保持时间</strong>
@@ -50,8 +50,8 @@
     </div>
     <div class="node-config-group">
       <div class="item">
-        <mat-form-field>
-          <mat-label>每分钟请求次数(范围60~6000)</mat-label>
+        <mat-form-field hintLabel="(范围60~6000)">
+          <mat-label>每分钟请求次数</mat-label>
           <input type="number" formControlName="requestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟请求次数(范围60~6000)">
           <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('required')">
             请输入<strong>每分钟请求次数</strong>
@@ -62,14 +62,14 @@
           <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('integer')">
             每分钟请求次数<strong>必须为整数</strong>
           </mat-error>
-          <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('beyond')">
+          <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('beyond')">
             范围为<strong>60~6000</strong>
           </mat-error>
         </mat-form-field>
       </div>
       <div class="item">
-        <mat-form-field>
-          <mat-label>每分钟流量阈值(k)(范围12~1024)</mat-label>
+        <mat-form-field hintLabel="(范围12~1024)">
+          <mat-label>每分钟流量阈值(k)</mat-label>
           <input type="number" formControlName="flowRequestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(byte)(范围12~1024)">
           <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('required')">
             请输入<strong>每分钟流量阈值</strong>
@@ -80,7 +80,7 @@
           <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('integer')">
             每分钟请求次数<strong>必须为整数</strong>
           </mat-error>
-          <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('beyond')">
+          <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('beyond')">
             范围为<strong>12~1024</strong>
           </mat-error>
         </mat-form-field>
@@ -122,32 +122,35 @@
           <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('required')">
             请输入<strong>交易限制</strong>
           </mat-error>
-          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('positive')">
+          <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('positive')">
             交易限制<strong>不能小于0</strong>
           </mat-error>
-          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('integer')">
+          <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('integer')">
             交易限制<strong>必须为整数</strong>
           </mat-error>
         </mat-form-field>
       </div>
       <div class="item">
-        <mat-form-field>
+        <mat-form-field hintLabel="(范围6~57)">
           <mat-label>投票确认区块数(个)</mat-label>
           <input type="number" formControlName="autoVoteNumberOfcheckTrsBlock" autocomplete="off" matInput placeholder="请输入投票确认区块数(个)">
           <mat-error *ngIf="this.configForm.controls['autoVoteNumberOfcheckTrsBlock'].hasError('required')">
             请输入<strong>投票确认区块数</strong>
           </mat-error>
-          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('positive')">
+          <mat-error *ngIf="this.configForm.controls['autoVoteNumberOfcheckTrsBlock'].hasError('positive')">
             投票确认区块数<strong>不能小于0</strong>
           </mat-error>
-          <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('integer')">
+          <mat-error *ngIf="this.configForm.controls['autoVoteNumberOfcheckTrsBlock'].hasError('integer')">
             投票确认区块数<strong>必须为整数</strong>
+          </mat-error>
+          <mat-error *ngIf="this.configForm.controls['autoVoteNumberOfcheckTrsBlock'].hasError('beyond')">
+            范围为<strong>6~57</strong>
           </mat-error>
         </mat-form-field>
       </div>
     </div>
     <div class="item remark">
-      <mat-form-field>
+      <mat-form-field hintLabel="最多200个字符">
         <mat-label>备注</mat-label>
         <textarea
           matInput
