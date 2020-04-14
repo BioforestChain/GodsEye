@@ -133,7 +133,7 @@ export class NodeConfig implements OnInit {
         requestLimitCount: a.requestLimitCount,
         flowRequestLimitCount: (a.flowRequestLimitCount / 1024).toFixed(0),
         consoleLogLevel: a.consoleLogLevel,
-        fileLogLimit: (a.fileLogLimit / 1024).toFixed(0), // 转kb
+        fileLogLimit: (a.fileLogLimit / 1024 / 1024).toFixed(0), // 转kb
         tradeLimitCount: a.tradeLimitCount,
         autoVoteNumberOfcheckTrsBlock: a.autoVoteNumberOfcheckTrsBlock,
         remark: a.remark,
@@ -153,7 +153,7 @@ export class NodeConfig implements OnInit {
     const config = this.configForm.value
     config.consoleLogLevel = Number(config.consoleLogLevel)
     config.flowRequestLimitCount = config.flowRequestLimitCount * 1024
-    config.fileLogLimit = config.fileLogLimit * 1024
+    config.fileLogLimit = config.fileLogLimit * 1024 * 1024
     config.pingTimeout = config.pingTimeout * 1000
     this.showLoading = true
     this.showCard = false

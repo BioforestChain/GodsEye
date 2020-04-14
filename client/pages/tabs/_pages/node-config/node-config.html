@@ -72,8 +72,8 @@
       </div>
       <div class="item">
         <mat-form-field hintLabel="(范围12~1024)">
-          <mat-label>每分钟流量阈值(k)</mat-label>
-          <input type="number" formControlName="flowRequestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(byte)(范围12~1024)">
+          <mat-label>每分钟流量阈值(KB)</mat-label>
+          <input type="number" formControlName="flowRequestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(KB)(范围12~1024)">
           <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('required')">
             请输入<strong>每分钟流量阈值</strong>
           </mat-error>
@@ -103,8 +103,8 @@
       </div>
       <div class="item">
         <mat-form-field>
-          <mat-label>日志大小限制(k)</mat-label>
-          <input type="number" formControlName="fileLogLimit" autocomplete="off" matInput placeholder="请输入日志大小限制">
+          <mat-label>日志大小限制(MB)</mat-label>
+          <input type="number" formControlName="fileLogLimit" autocomplete="off" matInput placeholder="请输入日志大小限制(MB)">
           <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('required')">
             请输入<strong>日志大小限制</strong>
           </mat-error>
