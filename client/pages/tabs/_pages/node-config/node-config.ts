@@ -107,6 +107,7 @@ export class NodeConfig implements OnInit {
       (control) => {
         if (control.value < 0) return Promise.resolve({ positive: true })
         if (control.value != parseInt(control.value)) return Promise.resolve({ integer: true })
+        if (control.value < 6 || control.value > 57) return Promise.resolve({ beyond: true })
         return Promise.resolve(null)
       },
     ),
