@@ -37,7 +37,14 @@ export class BaseApi {
         if (!fs.existsSync(this._delegateConfigPath)) {
             throw new Error(`Mining machine config not exist, ${this._delegateConfigPath}`);
         }
-        this._delegateConf = require(this._delegateConfigPath);
+        const str = fs.readFileSync(this._delegateConfigPath).toString();
+        try {
+            const conf = JSON.parse(str);
+            this._delegateConf = conf;
+        } catch (error) {
+            logger.printLog(error);
+            throw new Error(`解析 ${this._delegateConfigPath} 文件时有误`);
+        }
     }
 
     /**
