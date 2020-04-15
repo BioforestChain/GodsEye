@@ -22,7 +22,7 @@ export class Login implements BFChainGodEyes.RouteInterface {
         }
         const token = sign(user);
         ctx.cookies.set("jwt", token);
-        this.__logOpHelper.loginMessage(ctx);
+        this.__logOpHelper.loginMessage(user.name);
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg: "login success",
