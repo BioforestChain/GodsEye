@@ -17,9 +17,8 @@ export class LogOpHelper {
     /**
      * 发送消息至飞书
      */
-    loginMessage(ctx: KoaContext) {
-        const userInfo = decodeByContext(ctx);
-        let msg = `${this.preLog()} ${userInfo.name} 登录了${
+    loginMessage(username: string) {
+        let msg = `${this.preLog()} ${username} 登录了${
             this.__configHelper.netType
         }网络的控制平台`;
         logger.printLog(msg);
