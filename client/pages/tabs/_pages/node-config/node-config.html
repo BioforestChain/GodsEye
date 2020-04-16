@@ -21,7 +21,7 @@
     <div class="item">
       <mat-form-field>
         <mat-label>单字节手续费(BFT)</mat-label>
-        <input type="number" formControlName="minFeePerByte" autocomplete="off" matInput placeholder="请输入单字节手续费(BFT)">
+        <input required type="number" formControlName="minFeePerByte" autocomplete="off" matInput placeholder="请输入单字节手续费(BFT)">
         <mat-error *ngIf="this.configForm.controls['minFeePerByte'].hasError('required')">
           请输入<strong>单字节手续费</strong>
         </mat-error>
@@ -36,7 +36,7 @@
     <div class="item">
       <mat-form-field hintLabel="(范围5~60)">
         <mat-label>会话保持时间(s)</mat-label>
-        <input type="number" formControlName="pingTimeout" autocomplete="off" matInput placeholder="请输入会话保持时间(s)(范围5~60)">
+        <input required type="number" formControlName="pingTimeout" autocomplete="off" matInput placeholder="请输入会话保持时间(s)(范围5~60)">
         <mat-error *ngIf="this.configForm.controls['pingTimeout'].hasError('required')">
           请输入<strong>会话保持时间</strong>
         </mat-error>
@@ -55,7 +55,7 @@
       <div class="item">
         <mat-form-field hintLabel="(范围60~6000)">
           <mat-label>每分钟请求次数</mat-label>
-          <input type="number" formControlName="requestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟请求次数(范围60~6000)">
+          <input required type="number" formControlName="requestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟请求次数(范围60~6000)">
           <mat-error *ngIf="this.configForm.controls['requestLimitCount'].hasError('required')">
             请输入<strong>每分钟请求次数</strong>
           </mat-error>
@@ -73,7 +73,7 @@
       <div class="item">
         <mat-form-field hintLabel="(范围12~1024)">
           <mat-label>每分钟流量阈值(KB)</mat-label>
-          <input type="number" formControlName="flowRequestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(KB)(范围12~1024)">
+          <input required type="number" formControlName="flowRequestLimitCount" autocomplete="off" matInput placeholder="请输入每分钟流量阈值(KB)(范围12~1024)">
           <mat-error *ngIf="this.configForm.controls['flowRequestLimitCount'].hasError('required')">
             请输入<strong>每分钟流量阈值</strong>
           </mat-error>
@@ -104,7 +104,7 @@
       <div class="item">
         <mat-form-field>
           <mat-label>日志大小限制(MB)</mat-label>
-          <input type="number" formControlName="fileLogLimit" autocomplete="off" matInput placeholder="请输入日志大小限制(MB)">
+          <input required type="number" formControlName="fileLogLimit" autocomplete="off" matInput placeholder="请输入日志大小限制(MB)">
           <mat-error *ngIf="this.configForm.controls['fileLogLimit'].hasError('required')">
             请输入<strong>日志大小限制</strong>
           </mat-error>
@@ -121,7 +121,7 @@
       <div class="item">
         <mat-form-field>
           <mat-label>交易限制(笔)</mat-label>
-          <input type="number" formControlName="tradeLimitCount" autocomplete="off" matInput placeholder="请输入交易限制(笔)">
+          <input required type="number" formControlName="tradeLimitCount" autocomplete="off" matInput placeholder="请输入交易限制(笔)">
           <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('required')">
             请输入<strong>交易限制</strong>
           </mat-error>
@@ -136,7 +136,7 @@
       <div class="item">
         <mat-form-field hintLabel="(范围6~57)">
           <mat-label>投票确认区块数(个)</mat-label>
-          <input type="number" formControlName="autoVoteNumberOfcheckTrsBlock" autocomplete="off" matInput placeholder="请输入投票确认区块数(个)">
+          <input required type="number" formControlName="autoVoteNumberOfcheckTrsBlock" autocomplete="off" matInput placeholder="请输入投票确认区块数(个)">
           <mat-error *ngIf="this.configForm.controls['autoVoteNumberOfcheckTrsBlock'].hasError('required')">
             请输入<strong>投票确认区块数</strong>
           </mat-error>
