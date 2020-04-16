@@ -165,7 +165,7 @@
           autocomplete="off"
           placeholder="请输入区块备注"
         ></textarea>
-        <mat-hint align="end">{{remark.value && remark.value.length}}/200</mat-hint>
+        <mat-hint align="end">{{remark.value && remark.value.length || 0}}/200</mat-hint>
       </mat-form-field>
     </div>
     <div class="btn-group">

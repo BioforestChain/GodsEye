@@ -32,6 +32,7 @@ export class DeveloperPassword {
   succInfo = { address: '', baseCode: '', code: '' }
   private readonly localStorageKey = 'hc'
   @ViewChild(FormGroupDirective) passwordFormDirective
+  @ViewChild('card') card
   public passwordForm = new FormGroup({
     address: new FormControl('', [
       Validators.required
@@ -78,7 +79,7 @@ export class DeveloperPassword {
          this.showPassCard = true
          this.snackBar.open('口令生成成功', '关闭', { duration: 2000 })
          setTimeout(() => {
-           document.body.scroll({ top: document.body.scrollHeight, behavior: 'smooth' })
+           this.card.nativeElement.scrollIntoView()
          }, 300)
        } catch (e) {
          this.snackBar.open('口令生成失败', '关闭', { duration: 2000 })
