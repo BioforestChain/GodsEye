@@ -16,19 +16,19 @@
     "userInfo": [
         {
             "user": "ysl",
-            "password": "202cb962ac59075b964b07152d234b70",
+            "password": "123",
             "name": "杨税令",
             "authority": "admin"
         },
         {
             "user": "wzx",
-            "password": "202cb962ac59075b964b07152d234b70",
+            "password": "123",
             "name": "吴祖贤",
             "authority": "user"
         },
         {
             "user": "huangchao",
-            "password": "202cb962ac59075b964b07152d234b70",
+            "password": "123",
             "name": "黄超",
             "authority": "user"
         }

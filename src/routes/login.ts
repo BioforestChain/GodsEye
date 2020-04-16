@@ -3,11 +3,8 @@ import { wrapResult } from "../helpers/wrapResult";
 import { sign } from "../helpers/token";
 import { Injectable } from "@bfchain/util";
 import { ConfigHelper } from "../helpers/config/configHelper";
-<<<<<<< HEAD
 import { LogOpHelper } from "../helpers/logOpHelper";
-=======
 import md5 from "md5";
->>>>>>> download_api
 
 /**
  * 登录
@@ -48,7 +45,7 @@ export class Login implements BFChainGodEyes.RouteInterface {
                 continue;
             }
             let pwd = user.password;
-            if (md5(reqPwd) === pwd) {
+            if (reqPwd === md5(pwd)) {
                 return user;
             }
         }
