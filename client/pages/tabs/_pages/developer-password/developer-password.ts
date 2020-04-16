@@ -30,6 +30,7 @@ export class DeveloperPassword {
   public showLoading: boolean = false
   public showPassCard: boolean = false
   succInfo = { address: '', baseCode: '', code: '' }
+  private readonly localStorageKey = 'hc'
   @ViewChild(FormGroupDirective) passwordFormDirective
   @ViewChild('card') card
   public passwordForm = new FormGroup({
@@ -49,7 +50,7 @@ export class DeveloperPassword {
     baseCode: new FormControl('', [
       Validators.required
     ], (control) => {
-      if (this.getHistoryCode(this.passwordForm.value.address).includes(control.value)) {
+      if (this.getHistoryCode().includes(control.value)) {
         return Promise.resolve({ used: true })
       }
       return Promise.resolve(null)
@@ -65,7 +66,7 @@ export class DeveloperPassword {
      setTimeout(async () => {
        try {
          const { address, baseCode } = this.passwordForm.value
-         const data = new TextEncoder().encode(address + baseCode)
+         const data = new TextEncoder().encode(baseCode + address)
          const res = await crypto.subtle.digest('SHA-256', data)
          this.code = base58.encode(new Uint8Array(res)).slice(0, 6)
          this.setHistoryCode(address, baseCode)
@@ -88,16 +89,16 @@ export class DeveloperPassword {
        }
      }, 101)
   }
-  getHistoryCode(address) {
-    const list = localStorage.getItem(address)
+  getHistoryCode() {
+    const list = localStorage.getItem(this.localStorageKey)
     if (list) {
       return list.split(',')
     }
     return []
   }
   setHistoryCode(address: string, code: string) {
-    const oldCodeList = this.getHistoryCode(address)
-    localStorage.setItem(address, oldCodeList.join(',') + ',' + code)
+    const oldCodeList = this.getHistoryCode()
+    localStorage.setItem(this.localStorageKey, oldCodeList.join(',') + ',' + code)
   }
   closePassCard() {
     this.showPassCard = false
