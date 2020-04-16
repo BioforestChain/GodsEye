@@ -11,7 +11,7 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader'
 import { AppRoutingModule } from './app-routing.module'
 import { AppComponent } from './app.component'
 
-import { env } from '../helpers/constants'
+import { env, port } from '../helpers/constants'
 // import { Observable, from } from 'rxjs'
 
 // export class WebpackTranslateLoader implements TranslateLoader {
@@ -20,7 +20,7 @@ import { env } from '../helpers/constants'
 //   }
 // }
 
-const prefix = env === 'production' ? 'assets/i18n/' : '//localhost:7000/assets/i18n/'
+const prefix = env === 'production' ? 'assets/i18n/' : `//localhost:${port}/assets/i18n/`
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, prefix, '.json')
 }
