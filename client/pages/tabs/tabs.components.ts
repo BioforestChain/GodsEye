@@ -26,6 +26,7 @@ import './tabs.components.scss'
         <a *ngIf="userInfo.authority === 'admin'" routerLinkActive="active" routerLink="batch-password">批量修改密码</a>
         <a routerLinkActive="active" routerLink="node-config">节点配置</a>
         <a routerLinkActive="active" routerLink="godeyes-switch">上帝之眼管理</a>
+        <a routerLinkActive="active" routerLink="developer-password">开发者口令</a>
         <button mat-stroked-button (click)="logout()">退出登录</button>
       </nav>
     </div>

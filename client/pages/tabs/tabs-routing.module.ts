@@ -26,6 +26,7 @@ const routes: Routes = [
       { path: 'batch-password', loadChildren: () => import('./_pages/batch-password/batch-password.module').then(mod => mod.BatchPasswordModule) },
       { path: 'godeyes-switch', loadChildren: () => import('./_pages/godeyes-switch/godeyes-switch.module').then(mod => mod.GodeyesSwitchModule) },
       { path: 'node-config', loadChildren: () => import('./_pages/node-config/node-config.module').then(mod => mod.NodeConfigModule) },
+      { path: 'developer-password', loadChildren: () => import('./_pages/developer-password/developer-password.module').then(mod => mod.DeveloperPasswordModule) },
     ],
   },
 ]

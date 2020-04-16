@@ -12,13 +12,13 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
   entry: {
     polyfills: `${baseDir}/client/polyfills.ts`,
     main: [
-      `webpack-dev-server/client?http://localhost:7000`,
+      `webpack-dev-server/client?http://${helpers.host}:${helpers.port}`,
       `webpack/hot/only-dev-server`,
       `${baseDir}/client/main.ts`
     ]
   },
   output: {
-    publicPath: `http://localhost:7000/`,
+    publicPath: `http://${helpers.host}:${helpers.port}/`,
     filename: '[name].bundle.js',
   },
   module: {
@@ -39,8 +39,8 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
     new webpack.LoaderOptionsPlugin()
   ],
   devServer: {
-    port: 7000,
-    host: 'localhost',
+    port: helpers.port,
+    host: helpers.host,
     hot: true,
     noInfo: true,
     inline: true,

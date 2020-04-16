@@ -32,8 +32,8 @@ if (serve) {
         </script>
         <body>
           <app></app>
-          <script src="http://localhost:7000/polyfills.bundle.js"></script>
-          <script src="http://localhost:7000/main.bundle.js"></script>
+          <script src="http://localhost:3001/polyfills.bundle.js"></script>
+          <script src="http://localhost:3001/main.bundle.js"></script>
         </body>
         </html>
     `;

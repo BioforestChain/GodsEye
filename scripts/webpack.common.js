@@ -91,7 +91,8 @@ module.exports = function({ env }) {
     },
     plugins: [
       new DefinePlugin({
-        'ENV': JSON.stringify(env)
+        'ENV': JSON.stringify(env),
+        'PORT': helpers.port
       }),
       new HtmlWebpackPlugins({
         template: `${baseDir}/client/index.html`,
