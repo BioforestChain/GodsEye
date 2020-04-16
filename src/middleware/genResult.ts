@@ -2,7 +2,7 @@ import { STATUS_CODE } from "../helpers/common";
 import { wrapResult } from "../helpers/wrapResult";
 import { Injectable } from "@bfchain/util";
 import * as util from "util";
-import { utils } from "../helpers/utils";
+import { logger } from "../logger";
 
 /**
  * 统一处理返回，改为{code,message,data}形式
@@ -18,6 +18,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
                 ctx.body = wrapResult(ctx.status, ctx.message);
             }
         } catch (e) {
+            logger.error(e);
             if (e.status) {
                 ctx.status = e.status;
                 ctx.body = wrapResult(ctx.status, e.message);

@@ -4,20 +4,19 @@ import { sign } from "../helpers/token";
 import { Injectable } from "@bfchain/util";
 import { ConfigHelper } from "../helpers/config/configHelper";
 import { LogOpHelper } from "../helpers/logOpHelper";
-import md5 from "md5";
+import { UserHelper } from "../helpers/userHelper";
 
 /**
  * 登录
  */
 @Injectable()
 export class Login implements BFChainGodEyes.RouteInterface {
-    private _userInfo = this.__configHelper.baseConfig.userInfo;
-    constructor(private __configHelper: ConfigHelper, private __logOpHelper: LogOpHelper) {}
+    constructor(private __configHelper: ConfigHelper, private __logOpHelper: LogOpHelper, private __userHelper: UserHelper) {}
     execute = async (ctx: KoaContext) => {
         const body = ctx.request.body;
         const reqName: string = body.username;
         const reqPwd: string = body.password;
-        const user = this.checkUser(reqName, reqPwd);
+        const user = await this.__userHelper.checkUser({user:reqName, password:reqPwd});
         if (!user) {
             throw new Error("login fail");
         }
@@ -32,23 +31,23 @@ export class Login implements BFChainGodEyes.RouteInterface {
         });
     };
 
-    /**
-     * 验证用户账号密码
-     *
-     * @param reqName 账号
-     * @param reqPwd 密码
-     * @return 用户存在则返回用户信息，否则返回空
-     */
-    checkUser(reqName: string, reqPwd: string): BFChainGodEyes.UserInfo | null {
-        for (const user of this._userInfo) {
-            if (reqName !== user.user) {
-                continue;
-            }
-            let pwd = user.password;
-            if (reqPwd === md5(pwd)) {
-                return user;
-            }
-        }
-        return null;
-    }
+    // /**
+    //  * 验证用户账号密码
+    //  *
+    //  * @param reqName 账号
+    //  * @param reqPwd 密码
+    //  * @return 用户存在则返回用户信息，否则返回空
+    //  */
+    // checkUser(reqName: string, reqPwd: string): BFChainGodEyes.UserInfo | null {
+    //     for (const user of this._userInfo) {
+    //         if (reqName !== user.user) {
+    //             continue;
+    //         }
+    //         let pwd = user.password;
+    //         if (reqPwd === md5(pwd)) {
+    //             return user;
+    //         }
+    //     }
+    //     return null;
+    // }
 }

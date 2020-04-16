@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { VersionUse } from "../../models/dict/versionUse";
+import { VERSION_USE } from "../../models/dict";
 import { MongoHelper } from "../../helpers/mongoHelpers/mongoHelper";
 import { baseUtil } from "../../helpers/baseUtil";
 import { CustomError } from "../../helpers/customError";
@@ -15,8 +15,8 @@ export class GetPackageApi implements BFChainGodEyes.RouteInterface {
         return result;
     }
 
-    private _getPackage = async (data: { use: VersionUse; version: string; fileName: string }) => {
-        const use = Number(data.use) || VersionUse.bfchain;
+    private _getPackage = async (data: { use: VERSION_USE; version: string; fileName: string }) => {
+        const use = Number(data.use) || VERSION_USE.BFCHAIN;
 
         // 获取对应版本
         const version = await this._dbHelper.findOne(this._dbHelper.mongoDb.modVersion, {
@@ -29,7 +29,7 @@ export class GetPackageApi implements BFChainGodEyes.RouteInterface {
 
         const filePath = path.join(
             process.cwd(),
-            "/packages/" + VersionUse[use] + "/" + version.version + "/" + data.fileName,
+            "/packages/" + VERSION_USE[use] + "/" + version.version + "/" + data.fileName,
         );
         if (!fs.existsSync(filePath)) {
             throw new CustomError("10110");

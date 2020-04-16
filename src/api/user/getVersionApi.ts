@@ -2,7 +2,7 @@ import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
 import { MongoHelper } from "../../helpers/mongoHelpers/mongoHelper";
 import { UpgradeUtil } from "../../helpers/upgradeUtil";
-import { Version, VersionUse } from "../../models/version";
+import { VERSION_USE } from "../../models/dict";
 
 @Injectable()
 export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterface {
@@ -24,7 +24,7 @@ export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterfac
 
     async getVersion(query: any): Promise<any> {
         try {
-            const use = query.use || VersionUse.bfchain;
+            const use = query.use || VERSION_USE.BFCHAIN;
 
             if (query.version) {
                 // 获取对应版本

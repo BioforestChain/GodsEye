@@ -9,6 +9,8 @@ import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
 import { ConfigHelper } from "./helpers/config/configHelper";
+import { MongoHelper } from "./helpers/mongoHelpers/mongoHelper";
+import { UserHelper } from "./helpers/userhelper";
 import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
@@ -22,6 +24,8 @@ export class BFChainGodEyes {
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
         private __configHelper: ConfigHelper,
+        private __userHelper: UserHelper,
+        private __mongoHelper: MongoHelper,
     ) {
         const app = new Koa();
         app.use(
@@ -49,9 +53,20 @@ export class BFChainGodEyes {
         app.use(koaRouter.routes());
         app.use(koaRouter.allowedMethods());
         const port = this.__configHelper.baseConfig.ports.port;
-        app.listen(port, () => {
-            logger.printLog(`listening port: ${port}`);
-        });
+        //把配置中的用户插入到数据库,重复的可能会报错,但是问题不大
+        this.__userHelper
+            .insertUserFromConfig()
+            .then(() => {
+                app.listen(port, () => {
+                    logger.printLog(`listening port: ${port}`);
+                });
+            })
+            .catch(e => {
+                if (e.code !== 11000) logger.error(e);
+                app.listen(port, () => {
+                    logger.printLog(`listening port: ${port}`);
+                });
+            });
     }
 }
 

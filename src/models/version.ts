@@ -17,11 +17,3 @@ export interface Version {
     files: Upgrade.PackageFile[];
     i18n: Upgrade.I18n;
 }
-
-/**
- * 更新方式
- */
-export enum VersionUse {
-    bfchain = 1, //节点程序
-    upgrade = 2, //升级程序
-}

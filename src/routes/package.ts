@@ -5,7 +5,7 @@ import { Injectable } from "@bfchain/util";
 import * as fs from "fs";
 
 /**
- * 获取版本信息
+ * 下载更新包
  */
 @Injectable()
 export class GetPackage implements BFChainGodEyes.RouteInterface {
