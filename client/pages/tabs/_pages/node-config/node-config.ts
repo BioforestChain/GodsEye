@@ -44,7 +44,11 @@ export class NodeConfig implements OnInit {
   //   // ip: '127.0.0.1',
   // }
   public config
-  public consoleLogLevelInfo
+  public consoleLogLevelInfo: any = [
+    {value: 1, name: 'info'},
+    {value: 2, name: 'warn'},
+    {value: 3, name: 'error'},
+  ]
   public showCard: boolean = false
   public cardTitle: string = '修改配置操作结果'
   public cardContent: string = ''
@@ -61,7 +65,11 @@ export class NodeConfig implements OnInit {
     minFeePerByte: new FormControl('', [Validators.required],
       (control) => {
         if (control.value < 0) return Promise.resolve({ positive: true })
-        if (control.value.toString().split('.')[1].length > 8) return Promise.resolve({ beyond: true })
+        try {
+          if (control.value.toString().split('.')[1].length > 8) return Promise.resolve({ beyond: true })
+        } catch (e) {
+
+        }
         return Promise.resolve(null)
       },
     ),
@@ -122,6 +130,18 @@ export class NodeConfig implements OnInit {
     const res = await this.api.getSystemConfig().finally(() => this.showLoading = false)
     if (res.status === 1) {
       const a = res.succInfo[0]
+      if (!a) {
+        if (res.failInfo[0]) {
+          this.failInfo = res.failInfo || []
+          this.succInfo = res.succInfo || []
+          this.snackBar.open((res.msg || '获取配置失败') + '。底部查看查询结果', '关闭', { duration: 2000 })
+          this.cardTitle = res.msg
+          this.showCard = true
+        } else {
+          this.snackBar.open(res.msg || '获取配置失败', '关闭', { duration: 2000 })
+        }
+        return
+      }
       this.config = {
         autoVoteEnable: a.autoVoteEnable,
         receiveVoteEnable: a.receiveVoteEnable,
@@ -138,7 +158,7 @@ export class NodeConfig implements OnInit {
         autoVoteNumberOfcheckTrsBlock: a.autoVoteNumberOfcheckTrsBlock,
         remark: a.remark,
       }
-      if (!this.consoleLogLevelInfo) this.consoleLogLevelInfo = Object.keys(a.consoleLogLevelInfo).map(item => {
+      this.consoleLogLevelInfo = Object.keys(a.consoleLogLevelInfo).map(item => {
         return { value: a.consoleLogLevelInfo[item], name: item }
       })
       this.configForm.setValue(this.config)
@@ -151,6 +171,19 @@ export class NodeConfig implements OnInit {
       return
     }
     const config = this.configForm.value
+    if (!config.consoleLogLevel) {
+      return
+    }
+    // autoVoteEnable: a.autoVoteEnable,
+    //   receiveVoteEnable: a.receiveVoteEnable,
+    //   serverMarketEnable: a.serverMarketEnable,
+    //   requestLimitEnable: a.requestLimitEnable,
+    //   interceptIllegalRequestEnable: a.interceptIllegalRequestEnable,
+    config.autoVoteEnable = !!config.autoVoteEnable
+    config.receiveVoteEnable = !!config.receiveVoteEnable
+    config.serverMarketEnable = !!config.serverMarketEnable
+    config.requestLimitEnable = !!config.requestLimitEnable
+    config.interceptIllegalRequestEnable = !!config.interceptIllegalRequestEnable
     config.consoleLogLevel = Number(config.consoleLogLevel)
     config.flowRequestLimitCount = config.flowRequestLimitCount * 1024
     config.fileLogLimit = config.fileLogLimit * 1024 * 1024
@@ -161,10 +194,14 @@ export class NodeConfig implements OnInit {
     if (res.status === 1) {
       this.cardContent = res.msg
       this.showCard = true
+      this.cardTitle = '修改配置操作结果'
       this.failInfo = res.failInfo || []
       this.succInfo = res.succInfo || []
-      this.snackBar.open(res.msg, '关闭' || '操作成功', { duration: 2000 })
-      this.getConfig()
+      if (this.succInfo.length > 0) {
+        this.snackBar.open(res.msg, '关闭' || '操作成功', { duration: 2000 })
+      } else {
+        this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
+      }
     } else {
       this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
     }
@@ -172,7 +209,7 @@ export class NodeConfig implements OnInit {
   resetForm() {
     setTimeout(() => {
       this.formDirective.resetForm()
-      this.configForm.setValue(this.config)
+      this.config.pingTimeout && this.configForm.setValue(this.config)
     })
   }
   closeCard() {
