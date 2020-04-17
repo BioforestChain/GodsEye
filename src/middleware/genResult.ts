@@ -18,14 +18,14 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
                 ctx.body = wrapResult(ctx.status, ctx.message);
             }
         } catch (e) {
-            logger.error(e);
-            if (e.status) {
+            logger.error(e.message || e);
+            if (e.status || ctx.status !== STATUS_CODE.OK) {
                 ctx.status = e.status;
-                ctx.body = wrapResult(ctx.status, e.message);
+                ctx.body = wrapResult(ctx.status, e.message || e);
             } else {
                 ctx.body = wrapResult(STATUS_CODE.OK, "", {
                     status: 0,
-                    msg: util.format(e.message),
+                    msg: util.format(e.message || e),
                 });
             }
         }

@@ -178,8 +178,7 @@ declare namespace Upgrade {
     type PackageFile = {
         name: string;
         hash: string;
-        size: string;
-        inc: boolean;
+        size: number;
     };
 }
 

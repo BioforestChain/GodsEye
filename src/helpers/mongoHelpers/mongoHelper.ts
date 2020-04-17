@@ -379,15 +379,11 @@ export class MongoHelper {
     async findOne<T extends Document>(
         tableSchema: Model<T>,
         filterData: FilterQuery<any>,
-    ): Promise<T> {
+    ): Promise<T | null> {
         // let list = await this.getData(tableSchema, filterData, sortedData, 1, 1);
         try {
             const _data = await tableSchema.findOne(filterData);
-            if (!_data) {
-                throw "no find";
-            } else {
-                return _data;
-            }
+            return _data;
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000);

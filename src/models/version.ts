@@ -8,12 +8,7 @@ export interface Version {
     use: number;
     type: number;
     height: String;
-    totalSize: string;
-    incSize: string;
-    downloaded: boolean;
-    install: number;
-    upgradeMode: number;
-    upgrading: boolean;
+    totalSize: number;
     files: Upgrade.PackageFile[];
     i18n: Upgrade.I18n;
 }

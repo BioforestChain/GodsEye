@@ -23,6 +23,7 @@ export class UserHelper {
 
     async checkUser(user: { user: string; password: string }) {
         const userInDB = await this._mongoHelper.findOne(this._mongoHelper.mongoDb.modUser, user);
+        if (!userInDB) throw "user validation failed";
         return userInDB.toJSON();
     }
 }
