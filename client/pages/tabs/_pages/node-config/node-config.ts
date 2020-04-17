@@ -209,7 +209,8 @@ export class NodeConfig implements OnInit {
   resetForm() {
     setTimeout(() => {
       this.formDirective.resetForm()
-      this.config.pingTimeout && this.configForm.setValue(this.config)
+      this.getConfig()
+      this.showCard = false
     })
   }
   closeCard() {
