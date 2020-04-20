@@ -18,9 +18,7 @@ export class LogOpHelper {
      * 发送消息至飞书
      */
     loginMessage(username: string) {
-        let msg = `${this.preLog()} ${username} 登录了${
-            this.__configHelper.netType
-        }网络的控制平台`;
+        let msg = `${this.preLog()} ${username} 登录了${this.__configHelper.netType}网络`;
         logger.printLog(msg);
         this.__larkHelper.emit("sendMsg", msg);
     }

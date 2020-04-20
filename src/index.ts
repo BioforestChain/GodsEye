@@ -43,10 +43,10 @@ export class BFChainGodEyes {
 }
 
 export const BFChainGodEyesBuilder = async () => {
-    const myMongoDb = new MyMongoDb();
-    await myMongoDb.bootstrap().catch(err => {
-        logger.error(err);
-    });
+    // const myMongoDb = new MyMongoDb();
+    // await myMongoDb.bootstrap().catch(err => {
+    //     logger.error(err);
+    // });
     const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap);
     return bfchainGodEyes;
 };
