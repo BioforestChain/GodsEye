@@ -1,6 +1,6 @@
 // import * as mongoose from "mongoose";
 // import * as bluebird from "bluebird";
-import { baseUtil } from "../baseUtil";
+import { sleep } from "@bfchain/util";
 import { connection, Document, Model, connect } from "mongoose";
 import { ConfigHelper } from "../config/configHelper";
 import { logger } from "../../logger";
@@ -103,7 +103,7 @@ export class MongoHelper {
             return await tableSchema.collection.insertMany(dataList);
             // } catch (err) {
             //     if (this.__checkError(err)) {
-            //         await baseUtil.sleep(1000);
+            //         await sleep(1000);
             //         return await this.insertData(tableSchema, dataList);
             //     } else {
             //         throw err;
@@ -140,7 +140,7 @@ export class MongoHelper {
             return await tableSchema.collection.updateOne(filter, updateCondi, {});
             // } catch (err) {
             //     if (this.__checkError(err)) {
-            //         await baseUtil.sleep(1000);
+            //         await sleep(1000);
             //         return await this.updateByMyself(tableSchema, filter, updateCondi);
             //     } else {
             //         throw err;
@@ -174,7 +174,7 @@ export class MongoHelper {
             } as any);
             // } catch (err) {
             //     if (this.__checkError(err)) {
-            //         await baseUtil.sleep(1000);
+            //         await sleep(1000);
             //         return await this.updateByMyselfWithMulti(tableSchema, filter, updateCondi);
             //     } else {
             //         throw err;
@@ -202,7 +202,7 @@ export class MongoHelper {
             return await tableSchema.collection.updateOne(filter, updateCondi, { upsert: true });
             // } catch (err) {
             //     if (this.__checkError(err)) {
-            //         await baseUtil.sleep(1000);
+            //         await sleep(1000);
             //         return await this.upsertByMyself(tableSchema, filter, updateCondi);
             //     } else {
             //         throw err;
@@ -227,7 +227,7 @@ export class MongoHelper {
                 return await tableSchema.deleteMany(filter);
             } catch (err) {
                 if (this.__checkError(err)) {
-                    await baseUtil.sleep(1000);
+                    await sleep(1000);
                     return await this.deleteData(tableSchema, filter);
                 } else {
                     throw err;
@@ -281,7 +281,7 @@ export class MongoHelper {
                     .sort(sortedData);
             } catch (err) {
                 if (this.__checkError(err)) {
-                    await baseUtil.sleep(1000);
+                    await sleep(1000);
                     return await this.getData(
                         tableSchema,
                         filterData,
@@ -300,7 +300,7 @@ export class MongoHelper {
                 return listOfData;
             } catch (err) {
                 if (this.__checkError(err)) {
-                    await baseUtil.sleep(1000);
+                    await sleep(1000);
                     return await this.getData(
                         tableSchema,
                         filterData,
@@ -356,7 +356,7 @@ export class MongoHelper {
             return listOfData;
         } catch (err) {
             if (this.__checkError(err)) {
-                await baseUtil.sleep(1000);
+                await sleep(1000);
                 return await this.getDataByOffsetAndLimit(
                     tableSchema,
                     queryData,
@@ -394,7 +394,7 @@ export class MongoHelper {
             }
         } catch (err) {
             if (this.__checkError(err)) {
-                await baseUtil.sleep(1000);
+                await sleep(1000);
                 return await this.findOne(tableSchema, filterData);
             } else {
                 throw err;
@@ -414,7 +414,7 @@ export class MongoHelper {
             return count;
         } catch (err) {
             if (this.__checkError(err)) {
-                await baseUtil.sleep(1000);
+                await sleep(1000);
                 return await this.countTable(tableSchema, filterData);
             } else {
                 throw err;
@@ -430,7 +430,7 @@ export class MongoHelper {
             return await tableSchema.findOneAndRemove(...args);
         } catch (err) {
             if (this.__checkError(err)) {
-                await baseUtil.sleep(1000);
+                await sleep(1000);
                 return await this.findOneAndDeleteAsync(tableSchema, ...args);
             } else {
                 throw err;
@@ -447,7 +447,7 @@ export class MongoHelper {
         return await tableSchema.collection.bulkWrite(operations, options);
         // } catch (err) {
         //     if (this.__checkError(err)) {
-        //         await baseUtil.sleep(1000);
+        //         await sleep(1000);
         //         return await this.bulkWriteAsync(tableSchema, operations, options);
         //     } else {
         //         throw err;

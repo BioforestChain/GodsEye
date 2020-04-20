@@ -3,7 +3,17 @@ import { cacheGetter, Injectable } from "@bfchain/util";
 
 @Injectable()
 export class ConfigHelper {
-    baseConfigPath = process.cwd() + "/conf/baseConfig.json";
+    netTypePath = `${process.cwd()}/conf/netType.json`;
+    /**基础配置路径 */
+    baseConfigPath = `${process.cwd()}/conf/${this.netType}-baseConfig.json`;
+    /**受托人与ip配置路径 */
+    ip_secret_ConfigPath = `${process.cwd()}/conf/${this.netType}-ip-secret.json`;
+    /**受托人私钥配置路径 */
+    secretsPath = `${process.cwd()}/conf/${this.netType}-secrets.json`;
+    /**ip配置路径 */
+    ipsPath = `${process.cwd()}/conf/${this.netType}-ips.json`;
+    /**api配置路径 */
+    apiPath = `${process.cwd()}/conf/api.json`;
     constructor() {}
 
     @cacheGetter
@@ -12,9 +22,9 @@ export class ConfigHelper {
             throw new Error(`${this.baseConfigPath} is not exist`);
         }
         const baseConfig: BFChainGodEyes.BaseConfig = require(this.baseConfigPath);
-        if (baseConfig.netType === "testnet") {
+        if (this.netType === "testnet") {
             baseConfig.ports.blockChainPort = 19003;
-        } else if (baseConfig.netType === "mainnet") {
+        } else if (this.netType === "mainnet") {
             baseConfig.ports.blockChainPort = 9003;
         } else {
             throw new Error(`netType should be testnet or mainnet`);
@@ -24,7 +34,11 @@ export class ConfigHelper {
 
     @cacheGetter
     get netType() {
-        return this.baseConfig.netType;
+        if (!fs.existsSync(this.netTypePath)) {
+            throw new Error(`${this.netTypePath} is not exist`);
+        }
+        const netTypeConfig: BFChainGodEyes.NetTypeConfig = require(this.netTypePath);
+        return netTypeConfig.netType;
     }
 
     getMongoDbRootPath() {

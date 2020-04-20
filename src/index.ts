@@ -37,7 +37,7 @@ export class BFChainGodEyes {
         app.use(koaRouter.allowedMethods());
         const port = this.__configHelper.baseConfig.ports.port;
         app.listen(port, () => {
-            logger.printLog(`listening http://127.0.0.1:${port}`);
+            logger.printLog(`listening port: ${port}`);
         });
     }
 }

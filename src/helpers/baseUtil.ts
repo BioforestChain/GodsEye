@@ -1,25 +1,23 @@
 import * as fs from "fs";
-const rootPath = process.cwd() + "/conf";
-const configPath = "/conf/ip-delegate.json";
-const fullAppConfigPath = process.cwd() + configPath;
+import { Injectable } from "@bfchain/util";
+import { ConfigHelper } from "./config/configHelper";
 
-class BaseUtil {
+@Injectable()
+export class BaseUtil {
+    constructor(private configHelper: ConfigHelper) {}
     initIpAdnSecret() {
-        if (!fs.existsSync(rootPath)) {
-            throw new Error(`Config not exist ${rootPath}`);
-        }
-        const ipsPath = `${rootPath}/ips.json`;
+        const secretsPath = this.configHelper.secretsPath;
+        const ipsPath = this.configHelper.ipsPath;
         if (!fs.existsSync(ipsPath)) {
             throw new Error(`Ips not exist ${ipsPath}`);
         }
-        const delegatesSecretPath = `${rootPath}/delegatesSecret.json`;
-        if (!fs.existsSync(delegatesSecretPath)) {
-            throw new Error(`Delegates not exist ${delegatesSecretPath}`);
+        if (!fs.existsSync(secretsPath)) {
+            throw new Error(`Delegates not exist ${secretsPath}`);
         }
-        const baseConfig: BFChainGodEyes.BaseConfig = require(process.cwd() + "/conf/baseConfig.json");
+        const baseConfig: BFChainGodEyes.BaseConfig = this.configHelper.baseConfig;
         if (baseConfig.allowMultiDelegate === false) {
             const ips: string[] = require(ipsPath);
-            const delegatesSecret: string[] = require(delegatesSecretPath);
+            const delegatesSecret: string[] = require(secretsPath);
 
             if (ips.length !== delegatesSecret.length) {
                 throw new Error("ip 的数量和受托人密钥的数量不相等");
@@ -38,21 +36,16 @@ class BaseUtil {
                 const ip = ips[i];
                 ipAndSecrets[ip] = [delegatesSecret[i]];
             }
-
-            if (!fs.existsSync(fullAppConfigPath)) {
-                throw new Error(`Mining machine config not exist, ${fullAppConfigPath}`);
+            const ip_secret_ConfigPath = this.configHelper.ip_secret_ConfigPath;
+            if (!fs.existsSync(ip_secret_ConfigPath)) {
+                throw new Error(`Mining machine config not exist, ${ip_secret_ConfigPath}`);
             }
 
-            let delegateConf: BFChainGodEyes.DelegateIpConfig = require(fullAppConfigPath);
+            let delegateConf: BFChainGodEyes.DelegateIpConfig = require(this.configHelper
+                .ip_secret_ConfigPath);
 
             delegateConf = ipAndSecrets;
-            fs.writeFileSync(fullAppConfigPath, JSON.stringify(delegateConf, null, 4));
+            fs.writeFileSync(ip_secret_ConfigPath, JSON.stringify(delegateConf, null, 4));
         }
     }
-
-    sleep(ms: number) {
-        return new Promise(cb => setTimeout(cb, ms));
-    }
 }
-
-export const baseUtil = new BaseUtil();

@@ -1,0 +1,60 @@
+{
+    "//systemKey": "节点管理密码",
+    "systemKey": "Bfchain2020",
+    "//allowMultiDelegate": "允许一个节点绑定多个受托人(这是一个后门接口,以便不时之需,正式上线应该没有这个东西),设置为false,则需要在ips.json与delegateSecret.json中配置。设置为true时直接在ip-delegate配置某台节点需要绑定解绑的受托人数量",
+    "allowMultiDelegate": false,
+    "//ports": "端口号配置,port: 上帝之眼的端口号,mongo: mongodb的端口",
+    "ports": {
+        "port": 3000,
+        "mongo": 27027
+    },
+    "//timeout": "区块链链接超时时间，单位毫秒",
+    "timeout": 20000,
+    "//isOpenLarkEmit": "是否开启飞书推送",
+    "isOpenLarkEmit": true,
+    "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力,name为用户名称",
+    "userInfo": [
+        {
+            "user": "ysl",
+            "password": "123",
+            "name": "杨税令",
+            "authority": "admin"
+        },
+        {
+            "user": "wzx",
+            "password": "123",
+            "name": "吴祖贤",
+            "authority": "user"
+        }
+    ],
+    "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",
+    "mongoDb": {
+        "externalConnection": true,
+        "user": {
+            "user": "bnqkl",
+            "pwd": "bfchain2019"
+        },
+        "//limitPerQuery": "分页查询一次性最大查询条数",
+        "limitPerQuery": 10000,
+        "//cmdLimitPerQuery": "命令行分页查询一次性最大查询条数",
+        "cmdLimitPerQuery": 20,
+        "//limitPerInsert": "分页插入一次性最大插入条数",
+        "limitPerInsert": 10000,
+        "dbPath": {
+            "win32": "dbdata\\db",
+            "linux": "dbdata/db",
+            "darwin": "dbdata/db",
+            "freebsd": "",
+            "aix": ""
+        },
+        "logPath": {
+            "win32": "dbdata\\log",
+            "linux": "dbdata/log",
+            "darwin": "dbdata/log",
+            "freebsd": "",
+            "aix": ""
+        },
+        "//timeout": "超时时间",
+        "timeout": 6000000
+    }
+}

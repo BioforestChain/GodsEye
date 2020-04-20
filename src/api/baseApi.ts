@@ -1,10 +1,10 @@
 import * as fs from "fs";
-import { baseUtil } from "../helpers/baseUtil";
 import { Injectable, Inject } from "@bfchain/util";
 import { WsManager } from "../helpers/wsManager";
 import { utils } from "../helpers/utils";
 import { ConfigHelper } from "../helpers/config/configHelper";
 import { logger } from "../logger";
+import { BaseUtil } from "../helpers/baseUtil";
 
 @Injectable()
 export class BaseApi {
@@ -12,10 +12,12 @@ export class BaseApi {
     protected configHelper!: ConfigHelper;
     @Inject(WsManager)
     protected __wsMgr!: WsManager;
+    @Inject(BaseUtil)
+    protected baseUtil!: BaseUtil;
     /**基础配置路径 */
     protected _baseConfigPath: string = this.configHelper.baseConfigPath;
     /**受托人与ip配置路径 */
-    protected _delegateConfigPath: string = process.cwd() + "/conf/ip-delegate.json";
+    protected _delegateConfigPath: string = this.configHelper.ip_secret_ConfigPath;
     /**基础配置 */
     protected _baseConfig: BFChainGodEyes.BaseConfig = this.configHelper.baseConfig;
     /**受托人与ip配置 */
@@ -33,7 +35,7 @@ export class BaseApi {
      * 在调用每个命令前调用，配置文件会随时被更改，保证内存与文件的一致
      */
     loadConfig() {
-        baseUtil.initIpAdnSecret();
+        this.baseUtil.initIpAdnSecret();
         if (!fs.existsSync(this._delegateConfigPath)) {
             throw new Error(`Mining machine config not exist, ${this._delegateConfigPath}`);
         }

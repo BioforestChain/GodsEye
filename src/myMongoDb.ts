@@ -3,8 +3,8 @@ import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
 import mongoose from "mongoose";
+import { sleep } from "@bfchain/util";
 import { logger } from "./logger";
-import { baseUtil } from "./helpers/baseUtil";
 import { ConfigHelper } from "./helpers/config/configHelper";
 import { treeKill } from "./helpers/treeKill";
 const configHelper = new ConfigHelper();
@@ -236,7 +236,7 @@ export class MyMongoDb {
                 }
                 count++;
             } catch (e) {
-                await baseUtil.sleep(this.delayTime * 1000);
+                await sleep(this.delayTime * 1000);
                 count++;
             }
         } while (count < this.retryTimes);
@@ -307,7 +307,7 @@ export class MyMongoDb {
                 logger.error(e);
             }
             if (this._isNeedRestartMongo) {
-                await baseUtil.sleep(this.delayTime * 1000);
+                await sleep(this.delayTime * 1000);
                 await this.init();
             }
         }

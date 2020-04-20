@@ -1,6 +1,4 @@
 {
-    "//netType": "网络类型",
-    "netType": "testnet",
     "//systemKey": "节点管理密码",
     "systemKey": "Bfchain2020",
     "//allowMultiDelegate": "允许一个节点绑定多个受托人(这是一个后门接口,以便不时之需,正式上线应该没有这个东西),设置为false,则需要在ips.json与delegateSecret.json中配置。设置为true时直接在ip-delegate配置某台节点需要绑定解绑的受托人数量",

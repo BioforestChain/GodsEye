@@ -16,10 +16,12 @@ declare namespace BFChainGodEyes {
         /**权限 分user和admin */
         authority: string;
     };
-    /** /conf/baseConfig.json */
-    type BaseConfig = {
+    type NetTypeConfig = {
         /**网络类型 */
         netType: "testnet" | "mainnet";
+    };
+    /** /conf/baseConfig.json */
+    type BaseConfig = {
         /**节点管理密码 */
         systemKey: string;
         /**允许一个节点绑定多个受托人 */
@@ -144,7 +146,6 @@ declare namespace BFChainGodEyes {
 }
 
 declare namespace Upgrade {
-    
     /** 版本信息 */
     type Version = {
         ip: string;
