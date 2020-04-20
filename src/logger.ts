@@ -14,7 +14,11 @@ class Logger {
             _str += util.format(data);
         }
         console.log(_str);
-        fs.writeFileSync(process.cwd() + "/logs/log.log", _str + "\n", {
+        const now = new Date();
+        const month =
+            now.getMonth() + 1 >= 10 ? "" + (now.getMonth() + 1) : "0" + (now.getMonth() + 1);
+        const dateString = `${now.getFullYear()}-${month}-${now.getDate()}`; /*  + new Date().toLocaleDateString().replace(/\//g, ""); */
+        fs.writeFileSync(process.cwd() + `/logs/${dateString}.log`, _str + "\n", {
             flag: "as+",
         });
     }

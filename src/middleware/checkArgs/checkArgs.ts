@@ -1,6 +1,7 @@
 import { CheckModel } from "./CheckModel";
 import { Injectable } from "@bfchain/util";
 import { STATUS_CODE } from "../../helpers/common";
+import { VERSION_TYPE } from "../../models/dict";
 import { ParameterizedContext, DefaultState, DefaultContext } from "koa";
 
 /**
@@ -18,13 +19,17 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         await next();
     };
 
-    private async _check(model: string, ctx: KoaContext) {
-        const args = ctx.request.body || {};
+    private async _check(model: string, args: { [key: string]: any }, ctx: KoaContext) {
         const ruleConfig = this._checkModel.model[model];
         if (!ruleConfig) return;
         for (const key in ruleConfig) {
-            const checkFunction = ruleConfig[key];
+            const { checkFunction, optional } = ruleConfig[key];
             const argValue = args[key];
+            //如果参数未定义并且不是可选的,抛出错误
+            if (argValue === undefined && optional !== true) {
+                ctx.status = STATUS_CODE.BAD_REQUEST;
+                throw `${key} is necessary`;
+            }
             try {
                 await checkFunction(argValue);
             } catch (e) {
@@ -43,9 +48,11 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
     } = {
         "/api/admin/upload": async (ctx: KoaContext) => {
             const args = ctx.request.body || {};
-            args.type = Number(args.type);
-            args.use = Number(args.use);
-            await this._check("package", ctx);
+            args.type = Math.floor(args.type);
+            args.use =  Math.floor(args.use);
+            args.height =  Math.floor(args.height);
+            if (args.type === VERSION_TYPE.NORMAL) args.height = 0;
+            await this._check("/api/admin/upload", args, ctx);
         },
     };
 }

@@ -7,17 +7,23 @@ function initDataBase(mongoDb: MongoModel) {
     const versionInfoSchema = new Schema<VersionModel>(
         {
             id: { type: String, unique: true },
-            version: { type: String, unique: true }, //版本号
-            versionNumber: { type: Number, unique: true },
+            version: { type: String }, //版本号
+            versionNumber: { type: Number },
             use: { type: Number, default: 1 }, //版本用途（1.节点程序 2.升级程序）
             type: { type: Number, default: 1 }, //版本类型（1.普通更新版本 2.强制更新版本）
-            height: String, //强制更新高度
+            height: Number, //强制更新高度
             totalSize: Number, //总大小（B）
-            files: {
-                name: String,
-                hash: String,
-                size: Number,
-            },
+            files: [
+                new Schema(
+                    {
+                        name: String,
+                        hash: String,
+                        size: Number,
+                    },
+                    { _id: false },
+                ),
+            ],
+            os: String,
             i18n: {
                 content: {
                     "zh-Hans": String,
@@ -35,7 +41,8 @@ function initDataBase(mongoDb: MongoModel) {
         },
     );
 
-    versionInfoSchema.index({ id: "hashed" });
+    // versionInfoSchema.index({ id: "hashed" });
+    versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true });
     mongoDb.modVersion = mongoDb.model<VersionModel>("version_info", versionInfoSchema);
 
     // 用户信息表
@@ -53,6 +60,7 @@ function initDataBase(mongoDb: MongoModel) {
     );
 
     userSchema.index({ user: "hashed" });
+    userSchema.index({ user: 1, password: 1 });
     mongoDb.modUser = mongoDb.model<UserModel>("user", userSchema);
 
     return mongoDb;

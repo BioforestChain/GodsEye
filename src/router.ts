@@ -50,8 +50,8 @@ export class Router {
             .post("/api/user/setSystemConfig", this.__setSystemConfig.execute)
             .post("/api/user/getSystemConfig", this.__getSystemConfig.execute)
             .post("/api/admin/setSystemKey", this.__setSystemKey.execute)
-            .get("/api/user/version", this.__getVersion.execute)
-            .get("/api/user/package", this.__getPackage.execute)
+            .get("/api/version", this.__getVersion.execute)
+            .get("/api/package", this.__getPackage.execute)
             .get("/api/getNetType", this.__getNetType.execute)
             .post("/api/shutDown", this.__shutDown.execute)
             .post(

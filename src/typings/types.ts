@@ -167,11 +167,11 @@ declare namespace Upgrade {
     type I18n = {
         content: {
             "zh-Hans": string;
-            eng: string;
+            eng?: string;
         };
         description: {
             "zh-Hans": string;
-            eng: string;
+            eng?: string;
         };
     };
 

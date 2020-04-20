@@ -15,7 +15,12 @@ export class GetPackageApi implements BFChainGodEyes.RouteInterface {
         return result;
     }
 
-    private _getPackage = async (data: { use: VERSION_USE; version: string; fileName: string }) => {
+    private _getPackage = async (data: {
+        use: VERSION_USE;
+        version: string;
+        fileName: string;
+        os: string;
+    }) => {
         const use = Number(data.use) || VERSION_USE.BFCHAIN;
 
         // 获取对应版本
@@ -29,9 +34,17 @@ export class GetPackageApi implements BFChainGodEyes.RouteInterface {
 
         const filePath = path.join(
             process.cwd(),
-            "/packages/" + VERSION_USE[use] + "/" + version.version + "/" + data.fileName,
+            "/packages/" +
+                data.os +
+                "/" +
+                String.prototype.toLocaleLowerCase.call(VERSION_USE[use]) +
+                "/" +
+                version.version +
+                "/" +
+                data.fileName,
         );
         if (!fs.existsSync(filePath)) {
+            console.log("filePath:", filePath);
             throw new CustomError("10110");
         }
 

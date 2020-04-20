@@ -75,7 +75,7 @@ export const BFChainGodEyesBuilder = async () => {
     await myMongoDb.bootstrap().catch(err => {
         logger.error(err);
     });
-    //初始化字典文件
+    // 初始化字典文件
     let dictFile: any;
     try {
         dictFile = require(`${process.cwd()}/conf/dict.json`);

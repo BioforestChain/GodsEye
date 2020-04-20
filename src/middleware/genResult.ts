@@ -19,7 +19,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
             }
         } catch (e) {
             logger.error(e.message || e);
-            if (e.status || ctx.status !== STATUS_CODE.OK) {
+            if (e.status) {
                 ctx.status = e.status;
                 ctx.body = wrapResult(ctx.status, e.message || e);
             } else {

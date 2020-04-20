@@ -31,35 +31,78 @@ export class PostPackage implements BFChainGodEyes.RouteInterface {
 
     execute = async (ctx: KoaContext) => {
         // console.log(ctx.request.files);
-        const body = ctx.request.body;
-        const files = [];
-        let totalSize: number = 0;
-        const versionDir = UpgradeUtil.versionToNumber(body.version, true);
-        const useDir = body.use === 1 ? "bfchain" : "upgrade";
-        const fileSavePath = path.join(process.cwd(), `/packages/${useDir}/${versionDir}/`);
-        if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
-        for (const filename in ctx.request.files) {
-            const file = ctx.request.files[filename];
-            fs.renameSync(file.path, path.join(fileSavePath, file.name));
-            files.push({ size: file.size, hash: file.hash!, name: file.name });
-            totalSize += file.size;
-        }
-        const versionInfo: Version = {
-            id: uuidv1(),
-            i18n: {
-                content: body.content,
-                description: body.description,
-            },
-            use: body.use,
-            type: body.type,
-            version: body.version,
-            height: body.height,
-            totalSize,
-            files,
-            versionNumber: UpgradeUtil.versionToNumber(body.version) as number,
-        };
+        try {
+            const body = ctx.request.body;
+            const versionNumber = UpgradeUtil.versionToNumber(body.version) as number;
+            const isExistVersion = await this._mongoHelper.findOne(
+                this._mongoHelper.mongoDb.modVersion,
+                { versionNumber, use: body.use, os: body.os },
+            );
+            if (isExistVersion) {
+                ctx.status = STATUS_CODE.BAD_REQUEST;
+                throw "this version already exist";
+            }
+            const files = [];
+            let totalSize: number = 0;
+            const versionFormatStr = UpgradeUtil.versionToNumber(body.version, true) as string;
+            const useDir = body.use === 1 ? "bfchain" : "upgrade";
+            const fileSavePath = path.join(
+                process.cwd(),
+                `/packages/${body.os}/${useDir}/${versionFormatStr}/`,
+            );
+            //todo 优化
+            if (!fs.existsSync(path.join(process.cwd(), `/packages/`)))
+                fs.mkdirSync(path.join(process.cwd(), `/packages/`));
+            if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/`)))
+                fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/`));
+            if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`)))
+                fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`));
+            if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
+            const errorFiles = [];
+            for (const filename in ctx.request.files) {
+                const file = ctx.request.files[filename];
+                if (!file.name.endsWith(".zip")) errorFiles.push(file.name);
+                fs.renameSync(file.path, path.join(fileSavePath, file.name));
+                files.push({ size: file.size, hash: file.hash!, name: file.name });
+                totalSize += file.size;
+            }
+            if (errorFiles.length) throw `${errorFiles.join(",")} not zip file`;
+            const versionInfo: Version = {
+                id: uuidv1(),
+                i18n: {
+                    content: {
+                        // eng: body.content,
+                        "zh-Hans": body.content,
+                    },
+                    description: {
+                        // eng: body.description,
+                        "zh-Hans": body.description,
+                    },
+                },
+                os: body.os,
+                use: body.use,
+                type: body.type,
+                version: versionFormatStr,
+                height: body.height,
+                totalSize,
+                files,
+                versionNumber,
+            };
 
-        await this._mongoHelper.insertData(this._mongoHelper.mongoDb.modVersion, [versionInfo], {});
-        ctx.body = wrapResult(STATUS_CODE.OK, "");
+            await this._mongoHelper.insertData(
+                this._mongoHelper.mongoDb.modVersion,
+                [versionInfo],
+                {},
+            );
+            ctx.body = wrapResult(STATUS_CODE.OK, "");
+        } catch (e) {
+            if (ctx.request.files) {
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename];
+                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+                }
+            }
+            throw e;
+        }
     };
 }

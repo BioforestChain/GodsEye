@@ -7,7 +7,8 @@ export interface Version {
     versionNumber: number;
     use: number;
     type: number;
-    height: String;
+    height: number;
+    os: string;
     totalSize: number;
     files: Upgrade.PackageFile[];
     i18n: Upgrade.I18n;
