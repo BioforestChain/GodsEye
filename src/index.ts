@@ -11,6 +11,7 @@ import { Injectable, Resolve } from "@bfchain/util";
 import { ConfigHelper } from "./helpers/config/configHelper";
 import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
+import compress from "koa-compress";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -22,6 +23,17 @@ export class BFChainGodEyes {
         private __configHelper: ConfigHelper,
     ) {
         const app = new Koa();
+        app.use(
+            compress({
+                filter: (content_type: any) => /text/i.test(content_type),
+                threshold: 2048,
+                flush: require("zlib").Z_SYNC_FLUSH,
+            }),
+        );
+        app.use(async (ctx, next) => {
+            ctx.compress = true;
+            await next();
+        });
         const args = process.argv.slice(1);
         const isServe = args.some(val => val === "--serve");
         if (!isServe) {
