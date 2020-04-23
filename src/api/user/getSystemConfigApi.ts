@@ -12,7 +12,7 @@ export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
     }
 
     /**
-     * 绑定受托人
+     * 查询节点配置
      *
      * @return ApiRetData
      */

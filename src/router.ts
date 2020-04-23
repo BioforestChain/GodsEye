@@ -7,8 +7,7 @@ import { Help } from "./routes/help";
 import { UserInfo } from "./routes/userInfo";
 import { SetSystemConfig } from "./routes/setSystemConfig";
 import { GetSystemConfig } from "./routes/GetSystemConfig";
-import { SetSystemDelegateMulti } from "./routes/setSystemDelegateMulti";
-import { UnsetSystemDelegateMulti } from "./routes/unsetSystemDelegateMulti";
+import { BindingAccount } from "./routes/bindingAccount";
 import { SetSystemKey } from "./routes/setSystemKey";
 // import { GetVersion } from "./routes/getVersion";
 import { Injectable } from "@bfchain/util";
@@ -27,8 +26,7 @@ export class Router {
         private __userInfo: UserInfo,
         private __setSystemConfig: SetSystemConfig,
         private __getSystemConfig: GetSystemConfig,
-        private __setSystemDelegate: SetSystemDelegateMulti,
-        private __unsetSystemDelegate: UnsetSystemDelegateMulti,
+        private __bindingAccount: BindingAccount,
         private __setSystemKey: SetSystemKey,
         // private __getVersion: GetVersion,
         private __getNetType: GetNetType,
@@ -41,8 +39,7 @@ export class Router {
             .post("/api/login", this.__login.execute)
             .get("/api/logout", this.__logout.execute)
             .get("/api/userInfo", this.__userInfo.execute)
-            .post("/api/user/setSystemDelegateMutli", this.__setSystemDelegate.execute)
-            .post("/api/user/unsetSystemDelegateMutli", this.__unsetSystemDelegate.execute)
+            .post("/api/user/bindingAccount", this.__bindingAccount.execute)
             .post("/api/user/setSystemConfig", this.__setSystemConfig.execute)
             .post("/api/user/getSystemConfig", this.__getSystemConfig.execute)
             .post("/api/admin/setSystemKey", this.__setSystemKey.execute)

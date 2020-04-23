@@ -32,35 +32,15 @@ export class BatchDelegate {
   constructor(private api: Api, private snackBar: MatSnackBar, private router: Router, private dialog: MatDialog) {
   }
 
-  setDelegate() {
-    const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量绑定受托人', btn2: '暂不绑定' } }).afterClosed().subscribe(async confirm => {
+  bindingAccount() {
+    const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与身份列表已配置完毕。', btn1: '确定批量绑定身份', btn2: '暂不绑定' } }).afterClosed().subscribe(async confirm => {
       sub.unsubscribe()
       if (confirm) {
         this.showLoading = true
         this.showCard = false
-        const res = await this.api.setDelegate().finally(() => this.showLoading = false)
+        const res = await this.api.bindingAccount().finally(() => this.showLoading = false)
         if (res.status === 1) {
-          this.cardTitle = '批量绑定受托人'
-          this.cardContent = res.msg
-          this.showCard = true
-          this.failInfo = res.failInfo || []
-          this.succInfo = res.succInfo || []
-          this.snackBar.open(res.msg, '关闭', { duration: 2000 })
-        } else {
-          this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
-        }
-      }
-    })
-  }
-  unSetDelegate() {
-    const sub = this.dialog.open(SimpleDialog, { data: { content: '请确认配置文件中的ip列表与受托人列表已配置完毕。', btn1: '确定批量解绑受托人', btn2: '暂不解绑' } }).afterClosed().subscribe(async confirm => {
-      sub.unsubscribe()
-      if (confirm) {
-        this.showLoading = true
-        this.showCard = false
-        const res = await this.api.unSetDelegate().finally(() => this.showLoading = false)
-        if (res.status === 1) {
-          this.cardTitle = '批量解绑受托人'
+          this.cardTitle = '批量绑定身份'
           this.cardContent = res.msg
           this.showCard = true
           this.failInfo = res.failInfo || []

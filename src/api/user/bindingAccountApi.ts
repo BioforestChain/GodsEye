@@ -5,16 +5,17 @@ import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
 import { API_PATH } from "../../helpers/common";
 import { ConfigHelper } from "../../helpers/config/configHelper";
+
 @Injectable()
-export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEyes.ApiInterface {
+export class BindingAccountApi extends BaseApi implements BFChainGodEyes.ApiInterface {
     constructor(private __ConfigHelper: ConfigHelper) {
         super();
     }
 
     /**
-     * 解绑受托人
+     * 身份绑定
      *
-     * @return BFChainGodEyes.ApiRetData
+     * @return ApiRetData
      */
     async execute(): Promise<BFChainGodEyes.ApiRetData> {
         this.loadConfig();
@@ -24,7 +25,7 @@ export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEy
         }
         const result = await Promise.all(promises);
         let returnArr = utils.flatten<BFChainGodEyes.ApiReturnType>(result);
-        const { respData } = this.calcResult(returnArr, "受托人解绑");
+        const { respData } = this.calcResult(returnArr, "身份绑定");
         return respData;
     }
 
@@ -35,9 +36,9 @@ export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEy
         try {
             const socket = await this.getSocket(ip);
             let results: BFChainGodEyes.ApiReturnType[] = [];
-            let apiPathUnSetSytemDelegate = API_PATH.UNSET_SYSTEM_DELEGATE_MULTI;
+            let apiPathSetSytemDelegate = API_PATH.SET_SYSTEM_DELEGATE_MULTI;
             if (!this.__ConfigHelper.baseConfig.allowMultiDelegate){
-                apiPathUnSetSytemDelegate = API_PATH.UNSET_SYSTEM_DELEGATE;
+                apiPathSetSytemDelegate = API_PATH.BINDING_ACCOUNT;
             }
 
             for (const delegateSecret of delegatesSecret) {
@@ -57,7 +58,7 @@ export class UnsetSystemDelegateMultiApi extends BaseApi implements BFChainGodEy
                 };
 
                 results.push(
-                    await this.__wsMgr.socketEmit(socket, apiPathUnSetSytemDelegate, data, ip),
+                    await this.__wsMgr.socketEmit(socket, apiPathSetSytemDelegate, data, ip),
                 );
             }
             return results;

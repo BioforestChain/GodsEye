@@ -6,9 +6,9 @@ export class ConfigHelper {
     netTypePath = `${process.cwd()}/conf/netType.json`;
     /**基础配置路径 */
     baseConfigPath = `${process.cwd()}/conf/${this.netType}-baseConfig.json`;
-    /**受托人与ip配置路径 */
+    /**身份与ip配置路径 */
     ip_secret_ConfigPath = `${process.cwd()}/conf/${this.netType}-ip-secret.json`;
-    /**受托人私钥配置路径 */
+    /**身份私钥配置路径 */
     secretsPath = `${process.cwd()}/conf/${this.netType}-secrets.json`;
     /**ip配置路径 */
     ipsPath = `${process.cwd()}/conf/${this.netType}-ips.json`;

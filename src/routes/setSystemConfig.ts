@@ -4,9 +4,6 @@ import { Injectable } from "@bfchain/util";
 import { SetSystemConfigApi } from "../api/user/SetSystemConfigApi";
 import { LogOpHelper } from "../helpers/logOpHelper";
 
-/**
- * 绑定受托人
- */
 @Injectable()
 export class SetSystemConfig implements BFChainGodEyes.RouteInterface {
     constructor(

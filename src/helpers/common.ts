@@ -9,8 +9,7 @@ enum STATUS_CODE {
 
 enum API_PATH {
     SET_SYSTEM_DELEGATE_MULTI = "post/api/system/setSystemDelegateMutli",
-    SET_SYSTEM_DELEGATE = "post/api/system/setSystemDelegate",
-    UNSET_SYSTEM_DELEGATE_MULTI = "post/api/system/unsetSystemDelegateMutli",
+    BINDING_ACCOUNT = "post/api/system/bindingAccount",
     UNSET_SYSTEM_DELEGATE = "post/api/system/unsetSystemDelegate",
     SET_SYSTEM_KEY = "post/api/system/setSystemKey",
     SET_SYSTEM_CONFIG = "post/api/system/setSystemConfig",
