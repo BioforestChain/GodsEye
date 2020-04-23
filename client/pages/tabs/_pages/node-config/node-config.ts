@@ -57,6 +57,7 @@ export class NodeConfig implements OnInit {
 
   @ViewChild(FormGroupDirective) formDirective
   public configForm = new FormGroup({
+    generateBlockEnable: new FormControl(''),
     autoVoteEnable: new FormControl(''),
     receiveVoteEnable: new FormControl(''),
     serverMarketEnable: new FormControl(''),
@@ -143,6 +144,7 @@ export class NodeConfig implements OnInit {
         return
       }
       this.config = {
+        generateBlockEnable: a.generateBlockEnable,
         autoVoteEnable: a.autoVoteEnable,
         receiveVoteEnable: a.receiveVoteEnable,
         serverMarketEnable: a.serverMarketEnable,
@@ -179,6 +181,7 @@ export class NodeConfig implements OnInit {
     //   serverMarketEnable: a.serverMarketEnable,
     //   requestLimitEnable: a.requestLimitEnable,
     //   interceptIllegalRequestEnable: a.interceptIllegalRequestEnable,
+    config.generateBlockEnable = !!config.generateBlockEnable
     config.autoVoteEnable = !!config.autoVoteEnable
     config.receiveVoteEnable = !!config.receiveVoteEnable
     config.serverMarketEnable = !!config.serverMarketEnable

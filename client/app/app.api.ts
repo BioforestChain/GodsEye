@@ -38,17 +38,14 @@ export class Api {
   logout() {
     return this.ajax.get('/api/logout')
   }
-  setDelegate() {
-    return this.ajax.post('/api/user/setSystemDelegateMutli')
+  bindingAccount() {
+    return this.ajax.post('/api/user/bindingAccount')
   }
   setConfig() {
     return this.ajax.post('/api/user/setSystemConfig')
   }
   getConfig() {
     return this.ajax.post('/api/user/getSystemConfig')
-  }
-  unSetDelegate() {
-    return this.ajax.post('/api/user/unsetSystemDelegateMutli')
   }
   setSystemKey(params: { systemKey: string, systemKeyNew: string }) {
     return this.ajax.post('api/admin/setSystemKey', params)

@@ -3,6 +3,9 @@
   <form class="login-form" #formDirective [formGroup]="configForm">
     <div class="switch-group">
       <div class="item">
+        <mat-slide-toggle color="primary" formControlName="generateBlockEnable">是否开启锻造区块</mat-slide-toggle>
+      </div>
+      <div class="item">
         <mat-slide-toggle color="primary" formControlName="autoVoteEnable">自动投票</mat-slide-toggle>
       </div>
       <div class="item">

@@ -24,7 +24,7 @@ declare namespace BFChainGodEyes {
     type BaseConfig = {
         /**节点管理密码 */
         systemKey: string;
-        /**允许一个节点绑定多个受托人 */
+        /**允许一个节点绑定多个身份 */
         allowMultiDelegate: boolean;
         /**用户信息 */
         userInfo: UserInfo[];

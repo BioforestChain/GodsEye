@@ -8,10 +8,8 @@
     "api/logout": {},
     "//api/userInfo": "获取用户信息 (get)",
     "api/userInfo": {},
-    "//api/user/setSystemDelegateMutli": "绑定受托人 (post)",
-    "api/user/setSystemDelegateMutli": {},
-    "//api/user/unsetSystemDelegateMutli": "解绑受托人 (post)",
-    "api/user/unsetSystemDelegateMutli": {},
+    "//api/user/bindingAccount": "绑定身份 (post)",
+    "api/user/bindingAccount": {},
     "//api/admin/setSystemKey": "修改密码 (post)",
     "api/admin/setSystemKey": {
         "systemKey": "string",

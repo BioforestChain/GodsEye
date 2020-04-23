@@ -30,7 +30,7 @@ export class SetSystemKeyApi extends BaseApi implements BFChainGodEyes.ApiInterf
             promises.push(this.sendSystemKey(ip, systemKeyNew));
         }
         const returnArr = await Promise.all(promises);
-        const { success, respData } = this.calcResult(returnArr, "受托人设置密码");
+        const { success, respData } = this.calcResult(returnArr, "设置密码");
 
         // TODO 这里需要考虑是否全部正确才去修改配置文件
         if (promises.length === success) {

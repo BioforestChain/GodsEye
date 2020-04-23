@@ -16,11 +16,11 @@ export class BaseApi {
     protected baseUtil!: BaseUtil;
     /**基础配置路径 */
     protected _baseConfigPath: string = this.configHelper.baseConfigPath;
-    /**受托人与ip配置路径 */
+    /**身份与ip配置路径 */
     protected _delegateConfigPath: string = this.configHelper.ip_secret_ConfigPath;
     /**基础配置 */
     protected _baseConfig: BFChainGodEyes.BaseConfig = this.configHelper.baseConfig;
-    /**受托人与ip配置 */
+    /**身份与ip配置 */
     protected _delegateConf: BFChainGodEyes.DelegateIpConfig;
     constructor() {
         if (!fs.existsSync(this._delegateConfigPath)) {

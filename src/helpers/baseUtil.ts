@@ -20,7 +20,7 @@ export class BaseUtil {
             const delegatesSecret: string[] = require(secretsPath);
 
             if (ips.length !== delegatesSecret.length) {
-                throw new Error("ip 的数量和受托人密钥的数量不相等");
+                throw new Error("ip 的数量和身份密钥的数量不相等");
             }
 
             // const ipAndSecrets: {

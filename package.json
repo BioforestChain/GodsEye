@@ -42,7 +42,8 @@
         "watch": "concurrently \"nodemon index.js --serve\" \"npm run dev\" \"npm run start:client\"",
         "build:lib": "npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color ",
         "webpack-dev-server": "node --max_old_space_size=8192 node_modules/webpack-dev-server/bin/webpack-dev-server.js",
-        "webpack": "node --max_old_space_size=8192 node_modules/webpack/bin/webpack.js"
+        "webpack": "node --max_old_space_size=8192 node_modules/webpack/bin/webpack.js",
+        "aaa": "webpack --config scripts/webpack.server.js --progress --profile --color"
     },
     "repository": {
         "type": "git",
