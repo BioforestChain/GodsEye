@@ -19,7 +19,7 @@
       "dom",
       "esnext.asynciterable"
     ],
-    "baseUrl": "./client",
+    "baseUrl": ".",
     "paths": {
       "@angular/*": ["../node_modules/@angular/*"],
       "@app/*": ["app/*"],
@@ -36,11 +36,11 @@
       "node"
     ]
   },
-  "include": ["client/**/*.ts"],
+  "include": ["**/*.ts"],
   "exclude": [
-    "node_modules",
-    "dist",
-    "www",
+    "../node_modules",
+    "../dist",
+    "../www",
     "lib.dom.d.ts",
     "lib.webworker.d.ts"
   ],

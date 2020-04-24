@@ -103,7 +103,7 @@ module.exports = function({ env }) {
         base: isProd ? './' : '/'
       }),
       new AngularCompilerPlugin({
-        tsConfigPath: 'tsconfig.client.json',
+        tsConfigPath: `${baseDir}/client/tsconfig.json`,
         mainPath: `${baseDir}/client/main.ts`,
         // 这个设为false 程序运行错误
         skipCodeGeneration: true,

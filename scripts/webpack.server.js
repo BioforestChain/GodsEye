@@ -31,7 +31,8 @@ module.exports = {
             loader: 'ts-loader',
             options: {
               transpileOnly: true,
-              configFile: `${baseDir}/tsconfig.json`
+              configFile: `${baseDir}/tsconfig.json`,
+              complier: 'devkit-tsc'
             },
           },
         ],
