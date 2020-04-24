@@ -12,8 +12,28 @@ export class SetSystemConfig implements BFChainGodEyes.RouteInterface {
     ) {}
 
     execute = async (ctx: KoaContext) => {
-        const respData = await this.__setSystemConfig.execute(ctx.request.body);
-        this.__logOpHelper.logOp(ctx, "配置节点信息", respData);
+        const body: BFChainGodEyes.BasicSetSystemConfigParam = ctx.request.body;
+        let msg = `配置节点信息`;
+        for (const param in body) {
+            msg += `\n ${param}: ${(body as any)[param]}`;
+        }
+        // autoVoteEnable?: boolean;
+        // autoVoteNumberOfcheckTrsBlock?: number;
+        // receiveVoteEnable?: boolean;
+        // serverMarketEnable?: boolean;
+        // interceptIllegalRequestEnable?: boolean;
+        // untrestedTranEnable?: boolean;
+        // fileLogLimit?: number;
+        // minFeePerByte?: number;
+        // remark?: string;
+        // tradeLimitCount?: number;
+        // consoleLogLevel?: number;
+        // requestLimitEnable?: boolean;
+        // requestLimitCount?: number;
+        // flowRequestLimitCount?: number;
+        // pingTimeout?: number;
+        const respData = await this.__setSystemConfig.execute(body);
+        this.__logOpHelper.logOp(ctx, msg, respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }

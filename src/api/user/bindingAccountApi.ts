@@ -25,19 +25,19 @@ export class BindingAccountApi extends BaseApi implements BFChainGodEyes.ApiInte
         }
         const result = await Promise.all(promises);
         let returnArr = utils.flatten<BFChainGodEyes.ApiReturnType>(result);
-        const { respData } = this.calcResult(returnArr, "身份绑定");
+        const { respData } = this.calcResult(returnArr, "身份绑定", true);
         return respData;
     }
 
     async sendDelegates(
         ip: string,
-        delegatesSecret: string[]
+        delegatesSecret: string[],
     ): Promise<BFChainGodEyes.ApiReturnType[]> {
         try {
             const socket = await this.getSocket(ip);
             let results: BFChainGodEyes.ApiReturnType[] = [];
             let apiPathSetSytemDelegate = API_PATH.SET_SYSTEM_DELEGATE_MULTI;
-            if (!this.__ConfigHelper.baseConfig.allowMultiDelegate){
+            if (!this.__ConfigHelper.baseConfig.allowMultiDelegate) {
                 apiPathSetSytemDelegate = API_PATH.BINDING_ACCOUNT;
             }
 
