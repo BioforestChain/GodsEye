@@ -13,7 +13,7 @@ import './tabs.components.scss'
   selector: 'tabs',
   template: `
     <div class="logo">
-      <a routerLinkActive="active" routerLink="/">God Eyes</a>
+      <a routerLinkActive="active" routerLink="/">God Eyes</a> 
     </div>
     <div class="net-type">
       <div *ngIf="netType === 'testnet'">当前网络类型：测试网络</div>
@@ -27,6 +27,7 @@ import './tabs.components.scss'
         <a routerLinkActive="active" routerLink="node-config">节点配置</a>
         <a routerLinkActive="active" routerLink="godeyes-switch">上帝之眼管理</a>
         <a routerLinkActive="active" routerLink="developer-password">开发者口令</a>
+        <a *ngIf="userInfo.authority === 'admin'" routerLinkActive="active" routerLink="download-service">下载服务管理</a>
         <button mat-stroked-button (click)="logout()">退出登录</button>
       </nav>
     </div>

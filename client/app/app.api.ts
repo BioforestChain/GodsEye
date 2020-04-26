@@ -65,4 +65,7 @@ export class Api {
   setSystemConfig(params) {
     return this.ajax.post('/api/user/setSystemConfig', params)
   }
+  downloadServiceManage(params) {
+    return this.ajax.post('/api/admin/upload', params)
+  }
 }
