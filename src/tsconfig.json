@@ -62,7 +62,6 @@
         "routes/logout.ts",
         "routes/package.ts",
         "routes/setSystemConfig.ts",
-        "routes/setSystemDelegateMulti.ts",
         "routes/setSystemKey.ts",
         "routes/shutDown.ts",
         "routes/userInfo.ts",

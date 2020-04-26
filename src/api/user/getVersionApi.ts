@@ -46,6 +46,7 @@ export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterfac
                 if (results && results.length > 0) {
                     return { status: 1, upgrade: results[0] };
                 }
+                throw new Error("no version info in db");
             }
         } catch (e) {
             return { status: 0, error: e };

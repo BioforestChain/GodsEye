@@ -2,13 +2,13 @@ import * as fs from "fs";
 import * as path from "path";
 import { VERSION_USE } from "../../models/dict";
 import { MongoHelper } from "../../helpers/mongoHelpers/mongoHelper";
-import { baseUtil } from "../../helpers/baseUtil";
+import { BaseUtil } from "../../helpers/baseUtil";
 import { CustomError } from "../../helpers/customError";
 import { Injectable } from "@bfchain/util";
 
 @Injectable()
 export class GetPackageApi implements BFChainGodEyes.RouteInterface {
-    constructor(private _dbHelper: MongoHelper) {}
+    constructor(private _dbHelper: MongoHelper, private _baseUtil: BaseUtil) {}
 
     async execute(query: any): Promise<any> {
         const result = await this._getPackage(query);
@@ -25,7 +25,7 @@ export class GetPackageApi implements BFChainGodEyes.RouteInterface {
 
         // 获取对应版本
         const version = await this._dbHelper.findOne(this._dbHelper.mongoDb.modVersion, {
-            version: baseUtil.versionToNumber(data.version, true),
+            version: this._baseUtil.versionToNumber(data.version, true),
             use: use,
         });
         if (!version) {
