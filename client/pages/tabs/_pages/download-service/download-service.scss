@@ -1,0 +1,25 @@
+download-service {
+  margin: 10px 20px 30px;
+  display: block;
+  .title {
+    padding: 20px 0 10px;
+  }
+  .upload-form {
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+    mat-form-field {
+      margin-bottom: 10px;
+    }
+  }
+  .btn-group {
+    margin: 10px 0;
+    button {
+      margin-right: 20px;
+    }
+  }
+  .file-input {
+    width: 0;
+    height: 0;
+  }
+}

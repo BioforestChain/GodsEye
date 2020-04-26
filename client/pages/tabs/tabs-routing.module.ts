@@ -27,6 +27,7 @@ const routes: Routes = [
       { path: 'godeyes-switch', loadChildren: () => import('./_pages/godeyes-switch/godeyes-switch.module').then(mod => mod.GodeyesSwitchModule) },
       { path: 'node-config', loadChildren: () => import('./_pages/node-config/node-config.module').then(mod => mod.NodeConfigModule) },
       { path: 'developer-password', loadChildren: () => import('./_pages/developer-password/developer-password.module').then(mod => mod.DeveloperPasswordModule) },
+      { path: 'download-service', loadChildren: () => import('./_pages/download-service/download-service.module').then(mod => mod.DownloadServiceModule) },
     ],
   },
 ]
