@@ -1,7 +1,7 @@
 import { MongoHelper } from "./mongoHelpers/mongoHelper";
 import { Injectable } from "@bfchain/util";
 import { ConfigHelper } from "./config/configHelper";
-import md5 from "md5";
+import crypto from "crypto";
 
 @Injectable()
 export class UserHelper {
@@ -12,8 +12,10 @@ export class UserHelper {
         const configUsers = this._configHelper.baseConfig.userInfo;
         if (configUsers && configUsers instanceof Array && configUsers.length) {
             const insertUsers = configUsers.map(x => {
-                x.password = md5(x.password);
-                return x;
+                const hash = crypto.createHash('sha256')
+                hash.update(x.password)
+                x.password = hash.digest('hex')
+                return x
             });
             await this._mongoHelper.insertData(this._mongoHelper.mongoDb.modUser, insertUsers, {
                 /**失败一个也不影响其他记录的保存 */ ordered: false,

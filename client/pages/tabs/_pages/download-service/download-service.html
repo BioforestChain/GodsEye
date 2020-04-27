@@ -3,25 +3,25 @@
   <form [formGroup]="uploadForm" #uploadFormDirective class="upload-form">
     <mat-form-field>
       <mat-label>更新文件</mat-label>
-      <input required (click)="uploadFile()" type="text" matInput formControlName="file" placeholder="点击选择更新文件" />
+      <input autocomplete="off" required (click)="uploadFile()" type="text" matInput formControlName="file" placeholder="点击选择更新文件" />
       <mat-error *ngIf="this.uploadForm.controls['file'].hasError('required')">
         请选择<strong>更新文件</strong>
       </mat-error>
     </mat-form-field>
     <mat-form-field>
       <mat-label>版本号</mat-label>
-      <input required type="text" matInput formControlName="version" placeholder="版本号" />
+      <input autocomplete="off" required type="text" matInput formControlName="version" placeholder="版本号" />
       <mat-error *ngIf="this.uploadForm.controls['version'].hasError('required')">
         请输入<strong>版本号</strong>
       </mat-error>
       <mat-error *ngIf="this.uploadForm.controls['version'].hasError('format')">
-        版本号<strong>格式不对</strong>
+        版本号<strong>格式不对</strong>(例如v0.1, V0.1, 0.1)
       </mat-error>
       <mat-hint align="end">(例如v0.1, V0.1, 0.1)</mat-hint>
     </mat-form-field>
     <mat-form-field>
       <mat-label>版本详情</mat-label>
-      <input required type="text" matInput formControlName="description" placeholder="版本详情" />
+      <input autocomplete="off" required type="text" matInput formControlName="description" placeholder="版本详情" />
       <mat-error *ngIf="this.uploadForm.controls['description'].hasError('required')">
         请输入<strong>版本详情</strong>
       </mat-error>
@@ -54,7 +54,7 @@
     </mat-form-field>
     <mat-form-field *ngIf="this.uploadForm.controls['height']">
       <mat-label>区块链高度</mat-label>
-      <input type="text" matInput formControlName="height" placeholder="区块链高度" />
+      <input autocomplete="off" type="text" matInput formControlName="height" placeholder="区块链高度" />
       <mat-error *ngIf="this.uploadForm.controls['height'].hasError('required')">
         请输入<strong>区块链高度</strong>
       </mat-error>

@@ -48,7 +48,10 @@ export class Ajax {
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
     if (method === 'GET') {
       apiUrl += `${apiUrl.indexOf('?') === -1 ? '?' : ''}${transform(params).join('&')}`
-    } else {
+    } else if (params instanceof FormData) {
+      fetchOptions.body = params
+      delete fetchOptions.headers['Content-type']
+    } else  {
       fetchOptions.body = JSON.stringify(params)
     }
     return this.advanceFetch(apiUrl, fetchOptions, timeout)
