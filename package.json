@@ -5,9 +5,11 @@
         "packages/*"
     ],
     "pkg": {
-        "scripts": [],
+        "scripts": [
+            "build/src/**/*.js"
+        ],
         "assets": [
-            "build/**/*"
+            "build/client/**/*"
         ]
     },
     "bin": "index.js",
@@ -63,17 +65,20 @@
         "@ngx-translate/core": "^12.1.2",
         "@ngx-translate/http-loader": "^4.0.0",
         "@types/fs-extra": "^8.1.0",
+        "@types/md5": "^2.2.0",
         "@types/mongoose": "^5.7.8",
         "bignumber.js": "^9.0.0",
         "hammerjs": "^2.0.8",
         "inquirer": "^7.1.0",
         "jsonwebtoken": "^8.5.1",
         "koa": "^2.11.0",
+        "koa-body": "^4.1.1",
         "koa-bodyparser": "^4.2.1",
         "koa-compress": "^3.1.0",
         "koa-jwt": "^3.6.0",
         "koa-router": "^8.0.8",
         "koa-static": "^5.0.0",
+        "md5": "^2.2.1",
         "mongoose": "^5.9.7",
         "node-fetch": "^2.6.0",
         "request": "^2.88.2",

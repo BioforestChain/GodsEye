@@ -167,19 +167,18 @@ declare namespace Upgrade {
     type I18n = {
         content: {
             "zh-Hans": string;
-            eng: string;
+            eng?: string;
         };
         description: {
             "zh-Hans": string;
-            eng: string;
+            eng?: string;
         };
     };
 
     type PackageFile = {
         name: string;
         hash: string;
-        size: string;
-        inc: boolean;
+        size: number;
     };
 }
 

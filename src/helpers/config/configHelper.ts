@@ -41,21 +41,20 @@ export class ConfigHelper {
         return netTypeConfig.netType;
     }
 
-    getMongoDbRootPath() {
+    @cacheGetter
+    get mongoDbRootPath() {
         const appConfig = this.baseConfig;
         const mongo = appConfig.mongoDb;
         return `mongodb://${mongo.user.user}:${mongo.user.pwd}@127.0.0.1:${appConfig.ports.mongo}`;
     }
 
-    getMongoDbPath() {
-        return `${this.getMongoDbRootPath()}/${this.getMongoDatabaseName()}`;
+    @cacheGetter
+    get mongoDbPath() {
+        return `${this.mongoDbRootPath}/${this.mongoDatabaseName}`;
     }
 
-    /**
-     * Get mongo db config items
-     * @returns object JSON of mongodb config
-     */
-    getMongoDatabaseName() {
+    @cacheGetter
+    get mongoDatabaseName() {
         return `god_eyes`; //todo 放到配置里
     }
 }

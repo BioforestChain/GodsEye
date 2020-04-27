@@ -1,8 +1,7 @@
 // import * as mongoose from "mongoose";
 // import * as bluebird from "bluebird";
 import { sleep } from "@bfchain/util";
-import { connection, Document, Model, connect } from "mongoose";
-import { ConfigHelper } from "../config/configHelper";
+import { connection, Document, Model, connect, ModelOptions } from "mongoose";
 import { logger } from "../../logger";
 import { initDataBase } from "./mongoDatabase";
 import { Injectable } from "@bfchain/util";
@@ -14,11 +13,8 @@ import {
     InsertWriteOpResult,
 } from "mongodb";
 import { MongoModel } from "../../models/mongoModel";
-const configHelper = new ConfigHelper();
-const mongoTimeout = configHelper.baseConfig.mongoDb.timeout;
+import { ConfigHelper } from "../config/configHelper";
 // (<any>mongoose).Promise = bluebird;
-
-const appConfig = configHelper.baseConfig;
 
 // [
 //     {:code_name => 'InterruptedAtShutdown', :code => 11600},
@@ -44,7 +40,7 @@ export class MongoHelper {
         return this._mongoDb;
     }
     private _mongoDb: MongoModel;
-    constructor() {
+    constructor(private _configHelper: ConfigHelper) {
         this._mongoDb = connection as any;
         this._mongoDb.on("error", err => {
             logger.error(err);
@@ -54,11 +50,11 @@ export class MongoHelper {
     }
 
     connect() {
-        const mongoDbUrl = configHelper.getMongoDbPath();
+        const mongoDbUrl = this._configHelper.mongoDbPath;
         connect(mongoDbUrl, {
             poolSize: 200,
-            socketTimeoutMS: mongoTimeout,
-            connectTimeoutMS: mongoTimeout,
+            socketTimeoutMS: this._configHelper.baseConfig.mongoDb.timeout,
+            connectTimeoutMS: this._configHelper.baseConfig.mongoDb.timeout,
             useNewUrlParser: true,
             authSource: "admin",
             autoReconnect: true,
@@ -90,7 +86,8 @@ export class MongoHelper {
     async insertData<T extends Document>(
         tableSchema: Model<T>,
         dataList: any[],
-    ): Promise<InsertWriteOpResult<T> | undefined> {
+        option: { ordered?: boolean; rawResult?: boolean } & ModelOptions,
+    ): Promise<T[] | undefined> {
         if (!(tableSchema && tableSchema.modelName)) {
             throw new Error(`必须传入一个已经存在的表的对象: ${tableSchema}`);
         }
@@ -100,7 +97,7 @@ export class MongoHelper {
                 return;
             }
             // try {
-            return await tableSchema.collection.insertMany(dataList);
+            return await tableSchema.insertMany(dataList, option);
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -137,7 +134,7 @@ export class MongoHelper {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateOne(filter, updateCondi, {});
+            return await tableSchema.updateOne(filter, updateCondi, {});
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -168,8 +165,7 @@ export class MongoHelper {
         if (filter) {
             // try {
             // FIXME: 应该是 upsert ?
-            // return await tableSchema.collection.updateMany(filter, updateCondi, { upsert: true });
-            return await tableSchema.collection.updateMany(filter, updateCondi, {
+            return await tableSchema.updateMany(filter, updateCondi, {
                 multi: true,
             } as any);
             // } catch (err) {
@@ -199,7 +195,7 @@ export class MongoHelper {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateOne(filter, updateCondi, { upsert: true });
+            return await tableSchema.updateOne(filter, updateCondi, { upsert: true });
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -271,7 +267,7 @@ export class MongoHelper {
 
         // 每页数量为零表示不分页
         if (pageSize && pageSize > 0) {
-            const limitPerQuery: number = appConfig.mongoDb.limitPerQuery;
+            const limitPerQuery: number = this._configHelper.baseConfig.mongoDb.limitPerQuery;
             const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize;
             try {
                 return await tableSchema
@@ -383,15 +379,11 @@ export class MongoHelper {
     async findOne<T extends Document>(
         tableSchema: Model<T>,
         filterData: FilterQuery<any>,
-    ): Promise<T> {
+    ): Promise<T | null> {
         // let list = await this.getData(tableSchema, filterData, sortedData, 1, 1);
         try {
-            const _data = await tableSchema.collection.findOne(filterData);
-            if (!_data) {
-                throw "no find";
-            } else {
-                return _data;
-            }
+            const _data = await tableSchema.findOne(filterData);
+            return _data;
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000);
@@ -444,7 +436,7 @@ export class MongoHelper {
         options: CollectionBulkWriteOptions,
     ): Promise<BulkWriteOpResultObject> {
         // try {
-        return await tableSchema.collection.bulkWrite(operations, options);
+        return await tableSchema.bulkWrite(operations, options);
         // } catch (err) {
         //     if (this.__checkError(err)) {
         //         await sleep(1000);
@@ -470,7 +462,7 @@ export class MongoHelper {
         let page = 1;
         let isFinish = false;
         const results: T[] = [];
-        const limitPerQuery = appConfig.mongoDb.limitPerQuery;
+        const limitPerQuery = this._configHelper.baseConfig.mongoDb.limitPerQuery;
         do {
             try {
                 const rows = await this.getData(

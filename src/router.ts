@@ -9,11 +9,14 @@ import { SetSystemConfig } from "./routes/setSystemConfig";
 import { GetSystemConfig } from "./routes/GetSystemConfig";
 import { BindingAccount } from "./routes/bindingAccount";
 import { SetSystemKey } from "./routes/setSystemKey";
-// import { GetVersion } from "./routes/getVersion";
+import { GetVersion } from "./routes/getVersion";
+import { GetPackage, PostPackage } from "./routes/package";
 import { Injectable } from "@bfchain/util";
 import { GetNetType } from "./routes/getNetType";
 import { ShutDown } from "./routes/shutDown";
 import { CancelShutDown } from "./routes/cancelShutDown";
+import { uploadMiddleware } from "./middleware/upload";
+import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 
 @Injectable()
 export class Router {
@@ -29,9 +32,13 @@ export class Router {
         private __bindingAccount: BindingAccount,
         private __setSystemKey: SetSystemKey,
         // private __getVersion: GetVersion,
+        private __getVersion: GetVersion,
+        private __getPackage: GetPackage,
         private __getNetType: GetNetType,
         private __shutDown: ShutDown,
+        private __postPackage: PostPackage,
         private __cancelShutDown: CancelShutDown,
+        private __checkArgs: CheckArgs,
     ) {
         this.__koaRouter
             .get(/^(?!\/api\/)/, this.__default.execute)
@@ -43,9 +50,16 @@ export class Router {
             .post("/api/user/setSystemConfig", this.__setSystemConfig.execute)
             .post("/api/user/getSystemConfig", this.__getSystemConfig.execute)
             .post("/api/admin/setSystemKey", this.__setSystemKey.execute)
-            // .get("/api/user/getVersion", this.__getVersion.execute)
+            .get("/api/version", this.__getVersion.execute)
+            .get("/api/package", this.__getPackage.execute)
             .get("/api/getNetType", this.__getNetType.execute)
             .post("/api/shutDown", this.__shutDown.execute)
+            .post(
+                "/api/admin/upload",
+                uploadMiddleware,
+                this.__checkArgs.middleware,
+                this.__postPackage.execute,
+            )
             .get("/api/cancelShutDown", this.__cancelShutDown.execute);
     }
 

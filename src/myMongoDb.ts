@@ -39,7 +39,7 @@ export class MyMongoDb {
     accountExistCmd: string;
     /**验证 user 密码是否正确命令 */
     rightPasswordCmd: string;
-    mongoDbUrl = configHelper.getMongoDbPath();
+    mongoDbUrl = configHelper.mongoDbPath;
     mongoTimeout = configHelper.baseConfig.mongoDb.timeout;
     isShutdowning = false;
     isRunningCmd = false;
