@@ -41,8 +41,12 @@ export class Login {
     }
     this.showLoading = true
     const username = this.usernameFormControl.value
-    const password = this.passwordFormControl.value
-    const res = await this.api.login({ username, password }).finally(() => this.showLoading = false)
+    const password = this.passwordFormControl.value //123
+    const a = new TextEncoder().encode(password)
+    const aa = await crypto.subtle.digest('SHA-256', a)
+    const aaa = Array.from(new Uint8Array(aa))
+    const aaaa = aaa.map(x => x.toString(16).padStart(2, '0')).join('')
+    const res = await this.api.login({ username, password: aaaa }).finally(() => this.showLoading = false)
     if (res.status !== 1) {
       this.snackBar.open('登录失败，账户或者密码有误，请重新输入', '关闭', { duration: 2000 })
     } else {
