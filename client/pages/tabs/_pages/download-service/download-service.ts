@@ -15,7 +15,7 @@ export class DownloadService implements OnInit {
   public showLoading: boolean = false
   @ViewChild(FormGroupDirective) uploadFormDirective
   @ViewChild('fileInput') fileInput
-  private versionReg = /^(v|V)?\d+(\.\d+)+$/
+  private versionReg = /^(v|V)?(\d(\.\d+){2})+$/
   public uploadForm = new FormGroup({
     file: new FormControl('', [
       Validators.required
@@ -117,7 +117,13 @@ export class DownloadService implements OnInit {
   }
   uploadFile() {
     this.fileInput.nativeElement.onchange = (v) => {
-      if (v.target.files.length > 0) {
+      const f: File = v.target.files[0]
+      if (f) {
+        if (!/^\W+\.(zip)$/.test(f.name)) {
+          this.snackBar.open('目前只支持zip文件', '关闭', { duration: 2000 })
+          this.fileInput.nativeElement.value = ''
+          return
+        }
         this.file = v.target.files[0]
         this.uploadForm.controls['file'].setValue(v.target.files[0].name)
       } else {
