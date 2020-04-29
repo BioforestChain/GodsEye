@@ -7,7 +7,7 @@ const DEFAULT_OPTIONS = {
     'Content-type': 'application/json'
   },
 }
-const DEFAULT_TIMEOUT = 30 * 1000
+const DEFAULT_TIMEOUT = 300 * 1000
 
 function transform(params) {
   return Object.keys(params).map(key => `${key}=${params[key]}`)
@@ -32,12 +32,12 @@ export class Ajax {
             }
           })
         }).catch(err => {
-          reject(err)
+          this.ajaxCallback(err, resolve, reject)
         })
       }),
       new Promise<any>((resolve, reject) => {
         setTimeout(() => {
-          reject({ message: '请求超时' })
+          this.ajaxCallback('timeout', resolve, reject)
         }, timeout)
       }),
     ])

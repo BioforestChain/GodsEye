@@ -9,6 +9,11 @@ export class Api {
   private ajax: Ajax
   ajaxCallback = (res, resolve, reject) => {
     // 和后端规定的请求处理逻辑
+    if (res === 'timeout') {
+      this.snackBar.open('请求超时，请稍后重试...', '关闭', { duration: 2000 })
+      reject(res)
+      return
+    }
     if (res.code === 200) {
       resolve(res.data)
       return

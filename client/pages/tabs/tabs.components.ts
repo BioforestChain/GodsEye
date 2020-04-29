@@ -57,10 +57,14 @@ export class TabsComponents implements OnInit{
   constructor(private api: Api, private snackBar: MatSnackBar, private router: Router, private dialog: MatDialog) {
   }
   async ngOnInit() {
-    this.showLoading = true
-    this.userInfo = await this.api.getUserInfo()
-    const res = await this.api.getNetType().finally(() => this.showLoading = false)
-    this.netType = res.netType
+    try {
+      this.showLoading = true
+      this.userInfo = await this.api.getUserInfo()
+      const res = await this.api.getNetType()
+      this.netType = res.netType
+    } finally {
+      this.showLoading = false
+    }
   }
   logout() {
     const sub = this.dialog.open(SimpleDialog, { data: { content: '确定要退出登录吗？', btn1: '确定', btn2: '取消' } }).afterClosed().subscribe(async confirm => {
