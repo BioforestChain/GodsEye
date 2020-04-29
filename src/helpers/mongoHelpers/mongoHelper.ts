@@ -58,6 +58,7 @@ export class MongoHelper {
             useNewUrlParser: true,
             authSource: "admin",
             autoReconnect: true,
+            useFindAndModify: false,
             // useMongoClient: true // not required for mongoose > v5.0.2
         });
     }
@@ -415,15 +416,15 @@ export class MongoHelper {
     }
 
     async findOneAndDeleteAsync<T extends Document>(
-        tableSchema: any,
-        ...args: any[]
+        tableSchema: Model<T>,
+        conditions: any,
     ): Promise<any> {
         try {
-            return await tableSchema.findOneAndRemove(...args);
+            return await tableSchema.findOneAndRemove(conditions);
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000);
-                return await this.findOneAndDeleteAsync(tableSchema, ...args);
+                return await this.findOneAndDeleteAsync(tableSchema, conditions);
             } else {
                 throw err;
             }

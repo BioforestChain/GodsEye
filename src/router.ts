@@ -9,7 +9,7 @@ import { SetSystemConfig } from "./routes/setSystemConfig";
 import { GetSystemConfig } from "./routes/GetSystemConfig";
 import { BindingAccount } from "./routes/bindingAccount";
 import { SetSystemKey } from "./routes/setSystemKey";
-import { GetVersion } from "./routes/getVersion";
+import { GetVersion, QueryVersion, UpdateVersion, DeleteVersion } from "./routes/version";
 import { GetPackage, PostPackage } from "./routes/package";
 import { Injectable } from "@bfchain/util";
 import { GetNetType } from "./routes/getNetType";
@@ -39,6 +39,9 @@ export class Router {
         private __postPackage: PostPackage,
         private __cancelShutDown: CancelShutDown,
         private __checkArgs: CheckArgs,
+        private __queryVersion: QueryVersion,
+        private __updateVersion: UpdateVersion,
+        private __deleteVersion: DeleteVersion,
     ) {
         this.__koaRouter
             .get(/^(?!\/api\/)/, this.__default.execute)
@@ -51,6 +54,9 @@ export class Router {
             .post("/api/user/getSystemConfig", this.__getSystemConfig.execute)
             .post("/api/admin/setSystemKey", this.__setSystemKey.execute)
             .get("/api/version", this.__getVersion.execute)
+            .put("/api/admin/version", this.__checkArgs.middleware, this.__updateVersion.execute)
+            .delete("/api/admin/version", this.__checkArgs.middleware, this.__deleteVersion.execute)
+            .get("/api/version/query", this.__queryVersion.execute)
             .get("/api/package", this.__getPackage.execute)
             .get("/api/getNetType", this.__getNetType.execute)
             .post("/api/shutDown", this.__shutDown.execute)

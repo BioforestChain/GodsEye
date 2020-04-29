@@ -15,7 +15,7 @@ export class CheckModel {
                 [key: string]: { optional?: boolean; checkFunction: (arg: any) => Promise<void> };
             };
         } = {
-            "/api/admin/upload": {
+            "POST_/api/admin/upload": {
                 version: { checkFunction: version },
                 description: { checkFunction: text },
                 content: { checkFunction: text },
@@ -24,6 +24,14 @@ export class CheckModel {
                 use: { checkFunction: number1_2 },
                 os: { checkFunction: osString },
                 // id: package_id,
+            },
+            "PUT_/api/admin/version": {
+                id: { checkFunction: text },
+                description: { checkFunction: text, optional: true },
+                content: { checkFunction: text, optional: true },
+            },
+            "DELETE_/api/admin/version": {
+                id: { checkFunction: text },
             },
         };
         return ruleConfigs;

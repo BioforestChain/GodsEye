@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
 import { ConfigHelper } from "./config/configHelper";
+import path = require("path");
 
 @Injectable()
 export class BaseUtil {
@@ -79,5 +80,46 @@ export class BaseUtil {
         res += (parseInt(vcodeArr[1]) || 0) * 1000;
         res += parseInt(vcodeArr[2]) || 0;
         return res;
+    }
+
+    mkdirSync(dir: string) {
+        return new Promise((resolve, reject) => {
+            let paths = dir.replace(/\\/g, "/").split("/");
+            let index = 1;
+            const next = (index: number) => {
+                if (index > paths.length) {
+                    return resolve();
+                }
+
+                let newPath = paths.slice(0, index).join("/");
+                fs.access(newPath, err => {
+                    //文件不存在就创建
+                    if (err) {
+                        fs.mkdir(newPath, err => {
+                            next(index + 1);
+                        });
+                    } else {
+                        next(index + 1);
+                    }
+                });
+            };
+            next(index);
+        });
+    }
+
+    deleteDir(dirPath: string) {
+        let files = [];
+        if (fs.existsSync(dirPath)) {
+            files = fs.readdirSync(dirPath);
+            files.forEach(file => {
+                let curPath = path.join(dirPath, file);
+                if (fs.statSync(curPath).isDirectory()) {
+                    this.deleteDir(curPath);
+                } else {
+                    fs.unlinkSync(curPath);
+                }
+            });
+            fs.rmdirSync(dirPath);
+        }
     }
 }

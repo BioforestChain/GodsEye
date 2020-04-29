@@ -6,6 +6,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { Version } from "../models/version";
 import { UpgradeUtil } from "../helpers/upgradeUtil";
+import { BaseUtil } from "../helpers/baseUtil";
 import { v1 as uuidv1 } from "uuid";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 
@@ -27,10 +28,9 @@ export class GetPackage implements BFChainGodEyes.RouteInterface {
 
 @Injectable()
 export class PostPackage implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
+    constructor(private _mongoHelper: MongoHelper, private _baseUtil: BaseUtil) {}
 
     execute = async (ctx: KoaContext) => {
-        // console.log(ctx.request.files);
         try {
             const body = ctx.request.body;
             const versionNumber = UpgradeUtil.versionToNumber(body.version) as number;
@@ -51,13 +51,14 @@ export class PostPackage implements BFChainGodEyes.RouteInterface {
                 `/packages/${body.os}/${useDir}/${versionFormatStr}/`,
             );
             //todo 优化
-            if (!fs.existsSync(path.join(process.cwd(), `/packages/`)))
-                fs.mkdirSync(path.join(process.cwd(), `/packages/`));
-            if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/`)))
-                fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/`));
-            if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`)))
-                fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`));
-            if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
+            // if (!fs.existsSync(path.join(process.cwd(), `/packages/`)))
+            //     fs.mkdirSync(path.join(process.cwd(), `/packages/`));
+            // if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/`)))
+            //     fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/`));
+            // if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`)))
+            //     fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`));
+            // if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
+            await this._baseUtil.mkdirSync(fileSavePath);
             const errorFiles = [];
             for (const filename in ctx.request.files) {
                 const file = ctx.request.files[filename];
@@ -94,7 +95,10 @@ export class PostPackage implements BFChainGodEyes.RouteInterface {
                 [versionInfo],
                 {},
             );
-            ctx.body = wrapResult(STATUS_CODE.OK, "");
+            ctx.body = wrapResult(STATUS_CODE.OK, "", {
+                status: 1,
+                msg: "upload package success",
+            });
         } catch (e) {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
