@@ -7,6 +7,7 @@ import { sleep } from "@bfchain/util";
 import { logger } from "./logger";
 import { ConfigHelper } from "./helpers/config/configHelper";
 import { treeKill } from "./helpers/treeKill";
+import * as request from "request";
 const configHelper = new ConfigHelper();
 const { exec, spawn } = childProcess;
 const platform = os.platform();
@@ -24,7 +25,7 @@ export class MyMongoDb {
     /**数据库日志路径 */
     realLogPath: string;
     /**数据库访问命令 */
-    curlMongoCmd: string;
+    MongoHttpUrl: string;
     /**有验证启动数据库服务命令 */
     startMongoWithAuthCmd: string;
     /**无验证启动数据库服务命令 */
@@ -105,7 +106,7 @@ export class MyMongoDb {
         }
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`);
         this.realLogPath = path.join(process.cwd(), `/${this.mongoConfig.logPath}`);
-        this.curlMongoCmd = `curl 127.0.0.1:${this.mongoConfig.port}`;
+        this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}`;
         this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --auth --dbpath="${
             this.realDbPath
         }" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${
@@ -295,8 +296,9 @@ export class MyMongoDb {
             }
         } catch (e) {
             this.isRunningCmd = false;
+            logger.info(e);
             logger.info(i18n.__({ code: 320, phrase: "Starting mongodb server" }));
-            if (e.cmd === this.curlMongoCmd) {
+            if (e === "check mongo connection fail") {
                 // 如果连接不上 mongo 服务，先无验证启动 mongo
                 try {
                     this.startMongoServer(this.startMongoWithoutAuthCmd);
@@ -328,8 +330,14 @@ export class MyMongoDb {
      * 检查 mongo 是否可达
      *
      */
-    async checkMongoStatus() {
-        return await this.runExec(this.curlMongoCmd);
+    async checkMongoStatus(): Promise<boolean> {
+        return new Promise((res, rej) => {
+            request.get(this.MongoHttpUrl, (err, response) => {
+                if ((err && err.message === "read ECONNRESET") || response) return res(true);
+                rej("check mongo connection fail");
+            });
+        });
+        // return await this.runExec(this.MongoHttpUrl);
     }
 
     /**
@@ -478,7 +486,7 @@ export class MyMongoDb {
         this.checkFilePath(this.realDbPath);
         this.checkFilePath(this.realLogPath);
 
-        let result: string | undefined;
+        let result: boolean | undefined;
         try {
             result = await this.checkMongoStatus();
         } catch (e) {}
