@@ -13,8 +13,11 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         const targetUrl = ctx.originalUrl;
-        if (this._urlRuleObject[targetUrl]) {
-            await this._urlRuleObject[targetUrl](ctx);
+        const method = ctx.method;
+        const key = `${method}_${targetUrl}`;
+        console.log(key)
+        if (this._urlRuleObject[key]) {
+            await this._urlRuleObject[key](ctx);
         }
         await next();
     };
@@ -46,13 +49,21 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
     private _urlRuleObject: {
         [url: string]: (ctx: ParameterizedContext<DefaultState, DefaultContext>) => Promise<void>;
     } = {
-        "/api/admin/upload": async (ctx: KoaContext) => {
+        "POST_/api/admin/upload": async (ctx: KoaContext) => {
             const args = ctx.request.body || {};
             args.type = Math.floor(args.type);
-            args.use =  Math.floor(args.use);
-            args.height =  Math.floor(args.height);
+            args.use = Math.floor(args.use);
+            args.height = Math.floor(args.height);
             if (args.type === VERSION_TYPE.NORMAL) args.height = 0;
-            await this._check("/api/admin/upload", args, ctx);
+            await this._check("POST_/api/admin/upload", args, ctx);
+        },
+        "PUT_/api/admin/version": async (ctx: KoaContext) => {
+            const args = ctx.request.body || {};
+            await this._check("PUT_/api/admin/version", args, ctx);
+        },
+        "DELETE_/api/admin/version": async (ctx: KoaContext) => {
+            const args = ctx.request.body || {};
+            await this._check("DELETE_/api/admin/version", args, ctx);
         },
     };
 }

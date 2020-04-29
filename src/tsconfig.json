@@ -8,7 +8,6 @@
         "api/admin/setSystemKeyApi.ts",
         "api/baseApi.ts",
         "api/user/bindingAccountApi.ts",
-        "api/user/getSystemConfigApi.ts",
         "api/user/getPackageApi.ts",
         "api/user/getSystemConfigApi.ts",
         "api/user/getVersionApi.ts",
@@ -56,7 +55,6 @@
         "routes/default.ts",
         "routes/getNetType.ts",
         "routes/getSystemConfig.ts",
-        "routes/getVersion.ts",
         "routes/help.ts",
         "routes/login.ts",
         "routes/logout.ts",
@@ -65,6 +63,7 @@
         "routes/setSystemKey.ts",
         "routes/shutDown.ts",
         "routes/userInfo.ts",
+        "routes/version.ts",
         "typings/types.ts"
     ],
     "typedocOptions": {
