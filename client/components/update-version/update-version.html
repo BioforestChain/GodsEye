@@ -1,0 +1,32 @@
+<ul>
+  <li><span>版本号: </span><span>{{data.version}}</span></li>
+</ul>
+<form [formGroup]="form" #formDirective>
+  <mat-form-field>
+    <mat-label>版本详情</mat-label>
+    <input autocomplete="off" required type="text" matInput formControlName="description" placeholder="版本详情" />
+    <mat-error *ngIf="this.form.controls['description'].hasError('required')">
+      请输入<strong>版本详情</strong>
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>版本更新内容</mat-label>
+    <textarea
+      required
+      matInput
+      cdkTextareaAutosize
+      cdkAutosizeMaxRows="5"
+      cdkAutosizeMinRows="1"
+      formControlName="content"
+      autocomplete="off"
+      placeholder="请输入版本更新内容"
+    ></textarea>
+    <mat-error *ngIf="this.form.controls['content'].hasError('required')">
+      请输入<strong>版本内容</strong>
+    </mat-error>
+  </mat-form-field>
+  <div class="btn-group">
+    <button mat-stroked-button (click)="submit()">提交修改</button>
+    <button mat-stroked-button (click)="close()">取消</button>
+  </div>
+</form>

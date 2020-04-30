@@ -10,14 +10,16 @@ import { MatDialogModule } from '@angular/material/dialog'
 import { SimpleDialog } from './simple-dialog/simple-dialog'
 import { NodeSecret } from './node-secret/node-secret'
 import { MatInputModule } from '@angular/material/input'
-import { MatFormFieldModule } from '@angular/material/form-field'
+import { UpdateVersion } from './update-version/update-version'
 import { AppNavbar } from './app-navbar/app-navbar'
+import { MatFormFieldModule } from '@angular/material/form-field'
 import { PipesModule } from '@pipes/pipes.module'
 
 const components = [
   AppNavbar,
   SimpleDialog,
   NodeSecret,
+  UpdateVersion,
 ]
 @NgModule({
   declarations: [...components],
