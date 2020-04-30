@@ -73,4 +73,10 @@ export class Api {
   downloadServiceManage(params) {
     return this.ajax.post('/api/admin/upload', params)
   }
+  queryVersions(params?: { version?: string, versionNumber?: number, height?: number, type?: number, use?: number, os?: string, offset?: number, limit?: number }) {
+    return this.ajax.get('/api/version/query', params)
+  }
+  putVersions(params: { id:string, description: string, content:string }) {
+    return this.ajax.put('/api/admin/version', params)
+  }
 }

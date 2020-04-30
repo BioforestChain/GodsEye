@@ -2,20 +2,21 @@ import { Component, EventEmitter, HostBinding, OnDestroy, OnInit, ViewChild } fr
 import { slideInOutAnimation } from '@helpers/animations'
 import { Api } from '@app/app.api'
 import { MatSnackBar } from '@angular/material/snack-bar'
-import './download-service.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { typeList, useList, osList } from '@helpers/constants'
+import './add.scss'
 
 @Component({
-  selector: 'download-service',
-  templateUrl: 'download-service.html',
+  selector: 'download-service-add',
+  templateUrl: 'add.html',
   animations: [slideInOutAnimation],
 })
-export class DownloadService implements OnInit {
+export class Add implements OnInit {
   @HostBinding('@routeAnimation') routeAnimation = true
   public showLoading: boolean = false
   @ViewChild(FormGroupDirective) uploadFormDirective
   @ViewChild('fileInput') fileInput
-  private versionReg = /^(v|V)?(\d(\.\d+){2})+$/
+  private versionReg = /^(v|V)?(\d+(\.\d+){2})+$/
   public uploadForm = new FormGroup({
     file: new FormControl('', [
       Validators.required
@@ -48,21 +49,9 @@ export class DownloadService implements OnInit {
       Validators.required
     ])
   })
-  // 1代表普通更新,2代表强制更新
-  public typeList = [
-    { value: 1, name: '普通更新' },
-    { value: 2, name: '强制更新' }
-  ]
-  public useList = [
-    { value: 1, name: 'bcf的更新包' },
-    { value: 2, name: '升级程序的更新包' }
-  ]
-  // win32 or darwin or linux
-  public osList = [
-    { value: 'win32', name: 'win32' },
-    { value: 'darwin', name: 'darwin' },
-    { value: 'linux', name: 'linux' }
-  ]
+  public typeList = typeList
+  public useList = useList
+  public osList = osList
   private file: File
   constructor(private api: Api, private snackBar: MatSnackBar) {
   }
@@ -86,12 +75,12 @@ export class DownloadService implements OnInit {
     fd.append('os', this.uploadForm.controls['os'].value)
     this.showLoading = true
     const res = await this.api.downloadServiceManage(fd).finally(() => this.showLoading = false)
-    if (res.status !== 1) {
-      this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
-    } else {
-      this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
-      this.resetForm()
-    }
+    // if (res.status !== 1) {
+    //   this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
+    // } else {
+    //   this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+    //   this.resetForm()
+    // }
   }
   resetForm() {
     setTimeout(() => {
@@ -119,7 +108,7 @@ export class DownloadService implements OnInit {
     this.fileInput.nativeElement.onchange = (v) => {
       const f: File = v.target.files[0]
       if (f) {
-        if (!/^\W+\.(zip)$/.test(f.name)) {
+        if (f.name.slice(f.name.lastIndexOf('.'), f.name.length).toLowerCase() !== '.zip') {
           this.snackBar.open('目前只支持zip文件', '关闭', { duration: 2000 })
           this.fileInput.nativeElement.value = ''
           return

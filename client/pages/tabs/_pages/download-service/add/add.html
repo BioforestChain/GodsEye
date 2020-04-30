@@ -94,6 +94,8 @@
   <mat-spinner color="#000"></mat-spinner>
 </div>
 <!--
+
+//上传更新包
 url:/api/admin/upload
 mothed:post
 body:formData=>{
@@ -103,11 +105,11 @@ description: string //版本详情
 content: string //版本内容
 height: number //大于0的整数,在type为1时不填,type为2时为必填
 type: number //数字1或者2,1代表普通更新,2代表强制更新,与heigh字段共用代表区块链到达某个高度时必须更新
-use:  number //数字1或者2,1代表bcf的更新包,2代表升级程序的更新包
+use: number //数字1或者2,1代表bcf的更新包,2代表升级程序的更新包
 os: string //该更新包属于哪个操作系统,目前支持 win32 or darwin or linux
 }
 auth:admin //需要admin用户权限
-response:{"code":200,"message":""}
+response:{"code":200,"message":"","data":{"status":1,"msg":"upload package success"}}
 
 * version(实际上是版本转换成的数字),use,os三个字段是一个联合唯一索引,意味着当这三个字段的组合在数据库中已经存在时,插入会失败,并返回错误信息
 
@@ -125,4 +127,35 @@ type: 1,
 use: 1,
 os: "linux"
 }
+
+//-&#45;&#45;&#45;&#45;2020年4月29日新增-&#45;&#45;&#45;&#45;
+
+//更新更新包信息
+url:/api/admin/version
+method:put
+body:{
+  id:string //要更新的数据的id
+	description:string //改变后的description
+	content:string //改变后的content
+}
+auth:admin
+response:{
+  code: 200,
+        message: '',
+        data: { status: 1, msg: 'update version
+                success' }
+
+        //删除更新包 (此操作会把更新包文件也一起删除)
+        url:/api/admin/version
+        method:delete
+        body:{
+                id:string //要删除的数据的id
+                }
+        auth:admin
+        response:{
+                code: 200,
+                        message: '',
+                        data: { status: 1, msg: 'delete version
+                        success' }
+
 -->

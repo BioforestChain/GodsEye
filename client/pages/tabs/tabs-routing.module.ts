@@ -1,10 +1,6 @@
 import { NgModule } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { Routes, RouterModule } from '@angular/router'
-
-// 引入hammerjs，修复MatSlider等不能拖动问题
-import 'hammerjs'
 
 import { PipesModule } from '@pipes/pipes.module'
 import { ComponentsModule } from '@components/components.module'
