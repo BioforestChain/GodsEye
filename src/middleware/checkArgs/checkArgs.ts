@@ -15,7 +15,6 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         const targetUrl = ctx.originalUrl;
         const method = ctx.method;
         const key = `${method}_${targetUrl}`;
-        console.log(key)
         if (this._urlRuleObject[key]) {
             await this._urlRuleObject[key](ctx);
         }
