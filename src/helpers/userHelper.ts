@@ -12,10 +12,10 @@ export class UserHelper {
         const configUsers = this._configHelper.baseConfig.userInfo;
         if (configUsers && configUsers instanceof Array && configUsers.length) {
             const insertUsers = configUsers.map(x => {
-                const hash = crypto.createHash('sha256')
-                hash.update(x.password)
-                x.password = hash.digest('hex')
-                return x
+                const hash = crypto.createHash("sha256");
+                hash.update(x.password);
+                x.password = hash.digest("hex");
+                return x;
             });
             await this._mongoHelper.insertData(this._mongoHelper.mongoDb.modUser, insertUsers, {
                 /**失败一个也不影响其他记录的保存 */ ordered: false,
@@ -23,8 +23,17 @@ export class UserHelper {
         }
     }
 
-    async checkUser(user: { user: string; password: string }) {
-        const userInDB = await this._mongoHelper.findOne(this._mongoHelper.mongoDb.modUser, user);
+    async checkUser(checkUser: { user: string; password: string }) {
+        if (
+            !checkUser ||
+            typeof checkUser.user !== "string" ||
+            typeof checkUser.password !== "string"
+        )
+            throw "checkuser formal error";
+        const userInDB = await this._mongoHelper.findOne(
+            this._mongoHelper.mongoDb.modUser,
+            checkUser,
+        );
         if (!userInDB) throw "user validation failed";
         return userInDB.toJSON();
     }
