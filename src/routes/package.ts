@@ -26,6 +26,9 @@ export class GetPackage implements BFChainGodEyes.RouteInterface {
     };
 }
 
+/**
+ * 上传更新包
+ */
 @Injectable()
 export class PostPackage implements BFChainGodEyes.RouteInterface {
     constructor(private _mongoHelper: MongoHelper, private _baseUtil: BaseUtil) {}
@@ -50,15 +53,9 @@ export class PostPackage implements BFChainGodEyes.RouteInterface {
                 process.cwd(),
                 `/packages/${body.os}/${useDir}/${versionFormatStr}/`,
             );
-            //todo 优化
-            // if (!fs.existsSync(path.join(process.cwd(), `/packages/`)))
-            //     fs.mkdirSync(path.join(process.cwd(), `/packages/`));
-            // if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/`)))
-            //     fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/`));
-            // if (!fs.existsSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`)))
-            //     fs.mkdirSync(path.join(process.cwd(), `/packages/${body.os}/${useDir}/`));
-            // if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
-            await this._baseUtil.mkdirSync(fileSavePath);
+            if (!fs.existsSync(fileSavePath)) {
+                fs.mkdirSync(fileSavePath, { recursive: true });
+            }
             const errorFiles = [];
             for (const filename in ctx.request.files) {
                 const file = ctx.request.files[filename];
