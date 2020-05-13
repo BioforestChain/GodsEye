@@ -10,6 +10,7 @@ import { GetSystemConfig } from "./routes/GetSystemConfig";
 import { BindingAccount } from "./routes/bindingAccount";
 import { SetSystemKey } from "./routes/setSystemKey";
 import { GetVersion, QueryVersion, UpdateVersion, DeleteVersion } from "./routes/version";
+import { InsertNodeInfo, UpdateNodeInfo, QueryNodeInfo, DeleteNodeInfo } from "./routes/nodeInfo";
 import { GetPackage, PostPackage } from "./routes/package";
 import { Injectable } from "@bfchain/util";
 import { GetNetType } from "./routes/getNetType";
@@ -40,6 +41,10 @@ export class Router {
         private __queryVersion: QueryVersion,
         private __updateVersion: UpdateVersion,
         private __deleteVersion: DeleteVersion,
+        private __insertNodeInfo: InsertNodeInfo,
+        private __updateNodeInfo: UpdateNodeInfo,
+        private __queryNodeInfo: QueryNodeInfo,
+        private __deleteNodeInfo: DeleteNodeInfo,
     ) {
         this.__koaRouter
             .get(/^(?!\/api\/)/, this.__default.execute)
@@ -54,6 +59,10 @@ export class Router {
             .get("/api/version", this.__getVersion.execute)
             .put("/api/admin/version", this.__updateVersion.execute)
             .delete("/api/admin/version", this.__deleteVersion.execute)
+            .post("/api/admin/nodeInfo", this.__insertNodeInfo.execute)
+            .put("/api/admin/nodeInfo", this.__updateNodeInfo.execute)
+            .get("/api/admin/nodeInfo", this.__queryNodeInfo.execute)
+            .delete("/api/admin/nodeInfo", this.__deleteNodeInfo.execute)
             .get("/api/version/query", this.__queryVersion.execute)
             .get("/api/package", this.__getPackage.execute)
             .get("/api/getNetType", this.__getNetType.execute)

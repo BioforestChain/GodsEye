@@ -30,7 +30,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             //如果参数未定义并且不是可选的,抛出错误
             if (argValue === undefined && optional !== true) {
                 ctx.status = STATUS_CODE.BAD_REQUEST;
-                throw `${key} is necessary`;
+                throw `${key}: is necessary`;
             }
             try {
                 await checkFunction(argValue);
@@ -40,7 +40,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
                     throw e;
                 }
                 ctx.status = STATUS_CODE.BAD_REQUEST;
-                throw `${key} ${e}`;
+                throw `${key}: ${e}`;
             }
         }
     }
@@ -63,6 +63,18 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         "DELETE_/api/admin/version": async (ctx: KoaContext) => {
             const args = ctx.request.body || {};
             await this._check("DELETE_/api/admin/version", args, ctx);
+        },
+        "POST_/api/admin/nodeInfo": async (ctx: KoaContext) => {
+            const args = ctx.request.body || {};
+            await this._check("POST_/api/admin/nodeInfo", args, ctx);
+        },
+        "PUT_/api/admin/nodeInfo": async (ctx: KoaContext) => {
+            const args = ctx.request.body || {};
+            await this._check("PUT_/api/admin/nodeInfo", args, ctx);
+        },
+        "DELETE_/api/admin/nodeInfo": async (ctx: KoaContext) => {
+            const args = ctx.request.body || {};
+            await this._check("DELETE_/api/admin/nodeInfo", args, ctx);
         },
     };
 }
