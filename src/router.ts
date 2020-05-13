@@ -16,7 +16,6 @@ import { GetNetType } from "./routes/getNetType";
 import { ShutDown } from "./routes/shutDown";
 import { CancelShutDown } from "./routes/cancelShutDown";
 import { uploadMiddleware } from "./middleware/upload";
-import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 
 @Injectable()
 export class Router {
@@ -38,7 +37,6 @@ export class Router {
         private __shutDown: ShutDown,
         private __postPackage: PostPackage,
         private __cancelShutDown: CancelShutDown,
-        private __checkArgs: CheckArgs,
         private __queryVersion: QueryVersion,
         private __updateVersion: UpdateVersion,
         private __deleteVersion: DeleteVersion,
@@ -54,18 +52,13 @@ export class Router {
             .post("/api/user/getSystemConfig", this.__getSystemConfig.execute)
             .post("/api/admin/setSystemKey", this.__setSystemKey.execute)
             .get("/api/version", this.__getVersion.execute)
-            .put("/api/admin/version", this.__checkArgs.middleware, this.__updateVersion.execute)
-            .delete("/api/admin/version", this.__checkArgs.middleware, this.__deleteVersion.execute)
+            .put("/api/admin/version", this.__updateVersion.execute)
+            .delete("/api/admin/version", this.__deleteVersion.execute)
             .get("/api/version/query", this.__queryVersion.execute)
             .get("/api/package", this.__getPackage.execute)
             .get("/api/getNetType", this.__getNetType.execute)
             .post("/api/shutDown", this.__shutDown.execute)
-            .post(
-                "/api/admin/upload",
-                uploadMiddleware,
-                this.__checkArgs.middleware,
-                this.__postPackage.execute,
-            )
+            .post("/api/admin/upload", uploadMiddleware, this.__postPackage.execute)
             .get("/api/cancelShutDown", this.__cancelShutDown.execute);
     }
 

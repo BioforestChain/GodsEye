@@ -15,6 +15,7 @@ import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
 import { dictHelper } from "./helpers/msgDictHelper";
+import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -26,6 +27,7 @@ export class BFChainGodEyes {
         private __configHelper: ConfigHelper,
         private __userHelper: UserHelper,
         private __mongoHelper: MongoHelper,
+        private __checkArgs: CheckArgs,
     ) {
         const app = new Koa();
         app.use(
@@ -49,6 +51,7 @@ export class BFChainGodEyes {
 
         app.use(this.__checkToken.middleware);
         app.use(this.__checkAuthority.middleware);
+        app.use(this.__checkArgs.middleware);
         const koaRouter = this.__router.getKoaRouter();
         app.use(koaRouter.routes());
         app.use(koaRouter.allowedMethods());
