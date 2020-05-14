@@ -48,12 +48,12 @@ export class CheckModel {
             },
             "PUT_/api/admin/nodeInfo": {
                 ip: { checkFunction: stringOfLengthGT0 },
-                netType: { checkFunction: node_netType },
+                // netType: { checkFunction: node_netType },
                 newInfo: { checkFunction: nodeUpdate_newInfo },
             },
             "DELETE_/api/admin/nodeInfo": {
                 ip: { checkFunction: stringOfLengthGT0 },
-                netType: { checkFunction: node_netType },
+                // netType: { checkFunction: node_netType },
             },
         };
         return ruleConfigs;
@@ -71,9 +71,9 @@ export class CheckModel {
                     await this.rule.stringOfLengthGT0(nodeInfo.ip).catch(e => {
                         throw `array element's attributes ip:${e}`;
                     });
-                    await this.rule.node_netType(nodeInfo.netType).catch(e => {
-                        throw `array element's attributes netType:${e}`;
-                    });
+                    // await this.rule.node_netType(nodeInfo.netType).catch(e => {
+                    //     throw `array element's attributes netType:${e}`;
+                    // });
                     await this.rule.node_secrets(nodeInfo.secrets).catch(e => {
                         throw `array element's attributes secrets:${e}`;
                     });
@@ -86,11 +86,11 @@ export class CheckModel {
                         throw `attributes ip:${e}`;
                     });
                 }
-                if (Object.hasOwnProperty.call(arg, "netType")) {
-                    await this.rule.node_netType(arg.netType).catch(e => {
-                        throw `attributes netType:${e}`;
-                    });
-                }
+                // if (Object.hasOwnProperty.call(arg, "netType")) {
+                //     await this.rule.node_netType(arg.netType).catch(e => {
+                //         throw `attributes netType:${e}`;
+                //     });
+                // }
                 if (Object.hasOwnProperty.call(arg, "secrets")) {
                     await this.rule.node_secrets(arg.secrets).catch(e => {
                         throw `attributes secrets:${e}`;
