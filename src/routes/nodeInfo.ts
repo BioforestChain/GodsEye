@@ -1,9 +1,7 @@
 import { wrapResult, wrapMessage } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
 import { Injectable } from "@bfchain/util";
-import { logger } from "../logger";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
-import { BaseUtil } from "../helpers/baseUtil";
 import { ConfigHelper } from "../helpers/config/configHelper";
 
 /**

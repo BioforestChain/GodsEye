@@ -2,10 +2,9 @@ import { wrapResult, wrapMessage } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../helpers/common";
 import { GetVersionApi } from "../api/user/getVersionApi";
 import { Injectable } from "@bfchain/util";
-import { logger } from "../logger";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 import { BaseUtil } from "../helpers/baseUtil";
-import path = require("path");
+import * as path from "path";
 
 /**
  * 获取版本信息
