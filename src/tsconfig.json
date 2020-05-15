@@ -59,6 +59,7 @@
         "routes/help.ts",
         "routes/login.ts",
         "routes/logout.ts",
+        "routes/nodeAdmin.ts",
         "routes/nodeInfo.ts",
         "routes/package.ts",
         "routes/setSystemConfig.ts",
