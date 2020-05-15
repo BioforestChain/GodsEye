@@ -18,7 +18,8 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
                 ctx.body = wrapResult(ctx.status, ctx.message);
             }
         } catch (e) {
-            logger.error(e.message || e);
+            logger.error(e);
+            // logger.error(e.message || e);
             if (e.status) {
                 ctx.status = e.status;
                 ctx.body = wrapResult(ctx.status, e.message || e);

@@ -15,8 +15,18 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         const targetUrl = ctx.originalUrl;
         const method = ctx.method;
         const key = `${method}_${targetUrl}`;
-        if (this._urlRuleObject[key]) {
-            await this._urlRuleObject[key](ctx);
+        if (this._checkModel.model[key]) {
+            let args = {};
+            if (this._specialHandleApi[key]) {
+                args = await this._specialHandleApi[key](ctx);
+            } else {
+                if (method === "GET") {
+                    args = ctx.request.query || {};
+                } else {
+                    args = ctx.request.body || {};
+                }
+            }
+            await this._check(key, args, ctx);
         }
         await next();
     };
@@ -30,7 +40,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             //如果参数未定义并且不是可选的,抛出错误
             if (argValue === undefined && optional !== true) {
                 ctx.status = STATUS_CODE.BAD_REQUEST;
-                throw `${key} is necessary`;
+                throw `${key}: is necessary`;
             }
             try {
                 await checkFunction(argValue);
@@ -40,13 +50,13 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
                     throw e;
                 }
                 ctx.status = STATUS_CODE.BAD_REQUEST;
-                throw `${key} ${e}`;
+                throw `${key}: ${e}`;
             }
         }
     }
 
-    private _urlRuleObject: {
-        [url: string]: (ctx: ParameterizedContext<DefaultState, DefaultContext>) => Promise<void>;
+    private _specialHandleApi: {
+        [url: string]: (ctx: ParameterizedContext<DefaultState, DefaultContext>) => Promise<object>;
     } = {
         "POST_/api/admin/upload": async (ctx: KoaContext) => {
             const args = ctx.request.body || {};
@@ -54,15 +64,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             args.use = Math.floor(args.use);
             args.height = Math.floor(args.height);
             if (args.type === VERSION_TYPE.NORMAL) args.height = 0;
-            await this._check("POST_/api/admin/upload", args, ctx);
-        },
-        "PUT_/api/admin/version": async (ctx: KoaContext) => {
-            const args = ctx.request.body || {};
-            await this._check("PUT_/api/admin/version", args, ctx);
-        },
-        "DELETE_/api/admin/version": async (ctx: KoaContext) => {
-            const args = ctx.request.body || {};
-            await this._check("DELETE_/api/admin/version", args, ctx);
+            return args;
         },
     };
 }

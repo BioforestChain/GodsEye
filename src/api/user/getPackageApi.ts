@@ -5,6 +5,7 @@ import { MongoHelper } from "../../helpers/mongoHelpers/mongoHelper";
 import { BaseUtil } from "../../helpers/baseUtil";
 import { CustomError } from "../../helpers/customError";
 import { Injectable } from "@bfchain/util";
+import { logger } from "../../logger";
 
 @Injectable()
 export class GetPackageApi implements BFChainGodEyes.RouteInterface {
@@ -44,7 +45,7 @@ export class GetPackageApi implements BFChainGodEyes.RouteInterface {
                 data.fileName,
         );
         if (!fs.existsSync(filePath)) {
-            console.log("filePath:", filePath);
+            logger.debug(`err requst filePath:${filePath}`);
             throw new CustomError("10110");
         }
 

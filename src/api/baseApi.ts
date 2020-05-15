@@ -59,6 +59,10 @@ export class BaseApi {
         return this.__wsMgr.getSocket(ip);
     }
 
+    get wsMgr() {
+        return this.__wsMgr;
+    }
+
     /**
      * 统计命令返回
      *

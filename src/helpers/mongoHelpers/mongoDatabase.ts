@@ -1,6 +1,6 @@
 import { Schema } from "mongoose";
-import { MongoModel, VersionModel, UserModel } from "../../models/mongoModel";
-import { AUTHORITY } from "../../models/dict";
+import { MongoModel, VersionModel, UserModel, NodeModel } from "../../models/mongoModel";
+import { AUTHORITY, BCF_NET_TYPE } from "../../models/dict";
 
 function initDataBase(mongoDb: MongoModel) {
     // 版本信息表
@@ -43,7 +43,7 @@ function initDataBase(mongoDb: MongoModel) {
 
     // versionInfoSchema.index({ id: "hashed" });
     versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true });
-    mongoDb.modVersion = mongoDb.model<VersionModel>("version_info", versionInfoSchema);
+    mongoDb.modVersion = mongoDb.model<VersionModel>("version", versionInfoSchema);
 
     // 用户信息表
     const userSchema = new Schema<UserModel>(
@@ -59,9 +59,25 @@ function initDataBase(mongoDb: MongoModel) {
         },
     );
 
-    userSchema.index({ user: "hashed" });
+    userSchema.index({ user: "hashed" }, { unique: true });
     userSchema.index({ user: 1, password: 1 });
     mongoDb.modUser = mongoDb.model<UserModel>("user", userSchema);
+
+    // 节点信息表
+    const nodeInfoSchema = new Schema<UserModel>(
+        {
+            ip: { type: String, required: true },
+            netType: { type: BCF_NET_TYPE, required: true },
+            secrets: { type: Array, required: true },
+        },
+        {
+            _id: false,
+            timestamps: true,
+        },
+    );
+
+    nodeInfoSchema.index({ ip: 1, netType: 1 }, { unique: true });
+    mongoDb.modNode = mongoDb.model<NodeModel>("node", nodeInfoSchema);
 
     return mongoDb;
 }

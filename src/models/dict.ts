@@ -20,3 +20,11 @@ export enum AUTHORITY {
     ADMIN = "admin",
     USER = "user",
 }
+
+/**
+ * bcf网络类型
+ */
+export enum BCF_NET_TYPE {
+    MAIN = "mainnet",
+    TEST = "testnet",
+}
