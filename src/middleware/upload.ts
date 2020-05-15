@@ -8,7 +8,7 @@ const koaBodyOptions: body.IKoaBodyOptions = {
     formidable: {
         uploadDir: path.join(process.cwd(), "./packages"),
         keepExtensions: true,
-        maxFileSize: 300 * 1024 * 1024,
+        maxFileSize: 1024 * 1024 * 1024,
         multiples: true,
         hash: "md5",
     }, 
