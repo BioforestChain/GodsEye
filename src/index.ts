@@ -14,7 +14,6 @@ import { UserHelper } from "./helpers/userhelper";
 import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
-import { dictHelper } from "./helpers/msgDictHelper";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -75,14 +74,6 @@ export const BFChainGodEyesBuilder = async () => {
     await myMongoDb.bootstrap().catch(err => {
         logger.error(err);
     });
-    // 初始化字典文件
-    let dictFile: any;
-    try {
-        dictFile = require(`${process.cwd()}/conf/dict.json`);
-    } catch (e) {
-        logger.error("Error reading dict.json file");
-    }
-    dictHelper.init(dictFile);
     const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap);
     return bfchainGodEyes;
 };

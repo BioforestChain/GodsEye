@@ -1,4 +1,4 @@
-const dict = require(`${process.cwd()}/conf/dict.json`);
+import { dict } from "./msgDictHelper";
 
 /**
  *
