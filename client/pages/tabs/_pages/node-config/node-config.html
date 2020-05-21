@@ -123,16 +123,16 @@
     <div class="node-config-group">
       <div class="item">
         <mat-form-field>
-          <mat-label>交易限制(笔)</mat-label>
-          <input required type="number" formControlName="tradeLimitCount" autocomplete="off" matInput placeholder="请输入交易限制(笔)">
+          <mat-label>单区块事件限制(笔)</mat-label>
+          <input required type="number" formControlName="tradeLimitCount" autocomplete="off" matInput placeholder="请输入事件限制(笔)">
           <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('required')">
-            请输入<strong>交易限制</strong>
+            请输入<strong>单区块事件限制</strong>
           </mat-error>
           <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('positive')">
-            交易限制<strong>不能小于0</strong>
+            单区块事件限制<strong>不能小于0</strong>
           </mat-error>
           <mat-error *ngIf="this.configForm.controls['tradeLimitCount'].hasError('integer')">
-            交易限制<strong>必须为整数</strong>
+            单区块事件限制<strong>必须为整数</strong>
           </mat-error>
         </mat-form-field>
       </div>
@@ -210,7 +210,7 @@
   'minFeePerByte': 0.00653595,单字节手续费(BFT)
   'remark': '',区块备注信息
   'reqCheckWhiteList': { '35.194.160.104': true, '127.0.0.1': true },白名单
-  'tradeLimitCount': 200,交易限制(笔)
+  'tradeLimitCount': 200,事件限制(笔)
   'requestLimitEnable': true,流量控制
   'requestLimitCount': 100,每分钟请求次数
   'flowRequestLimitCount': 100,每分钟流量阈值(K)
