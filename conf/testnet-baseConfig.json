@@ -11,7 +11,7 @@
     "//broadcast": "节点广播配置",
     "broadcast": {
         "//manual": "是否开启手动配置（默认关闭）",
-        "manual": true,
+        "manual": false,
         "//protectNum": "受保护的节点数（外部无法访问的节点）",
         "protectNum": 1,
         "//groupNum": "广播分组数",
