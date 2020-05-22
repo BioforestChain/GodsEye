@@ -23,9 +23,9 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
     constructor() {
         super();
         if (configHelper.baseConfig.isOpenLarkEmit === true) {
-            // this.on("sendMsg", async msg => {
-            //     await this.sendMsg(msg);
-            // });
+            this.on("sendMsg", async msg => {
+                await this.sendMsg(msg);
+            });
         }
     }
     async getRequest(url: string, headers: any) {
