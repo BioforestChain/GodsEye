@@ -1,5 +1,5 @@
 import { wrapResult } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { STATUS_CODE } from "../common";
 import { Injectable } from "@bfchain/util";
 import { GetSystemConfigApi } from "../api/user/GetSystemConfigApi";
 

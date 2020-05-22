@@ -1,15 +1,12 @@
 import { wrapResult } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { STATUS_CODE } from "../common";
 import { Injectable } from "@bfchain/util";
 import { SetSystemConfigApi } from "../api/user/SetSystemConfigApi";
-import { LogOpHelper } from "../helpers/logOpHelper";
+import { logOpHelper } from "../helpers/logOpHelper";
 
 @Injectable()
 export class SetSystemConfig implements BFChainGodEyes.RouteInterface {
-    constructor(
-        private __setSystemConfig: SetSystemConfigApi,
-        private __logOpHelper: LogOpHelper,
-    ) {}
+    constructor(private __setSystemConfig: SetSystemConfigApi) {}
 
     execute = async (ctx: KoaContext) => {
         const body: BFChainGodEyes.BasicSetSystemConfigParam = ctx.request.body;
@@ -33,7 +30,7 @@ export class SetSystemConfig implements BFChainGodEyes.RouteInterface {
         // flowRequestLimitCount?: number;
         // pingTimeout?: number;
         const respData = await this.__setSystemConfig.execute(body);
-        this.__logOpHelper.logOp(ctx, msg, respData);
+        logOpHelper.logOp(ctx, msg, respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }

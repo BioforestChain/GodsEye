@@ -1,16 +1,16 @@
 import { wrapResult } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { STATUS_CODE } from "../common";
 import { Injectable } from "@bfchain/util";
-import { ConfigHelper } from "../helpers/config/configHelper";
+import { configHelper } from "../helpers/config/configHelper";
 
 /**
  * 获取帮助页面
  */
 @Injectable()
 export class Help implements BFChainGodEyes.RouteInterface {
-    constructor(private configHelper: ConfigHelper) {}
+    constructor() {}
 
     execute = async (ctx: KoaContext) => {
-        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, allApi: this.configHelper.apiPath });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, allApi: configHelper.apiPath });
     };
 }

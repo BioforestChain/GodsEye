@@ -1,7 +1,7 @@
 import * as io from "socket.io-client";
 import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
-import { ConfigHelper } from "./config/configHelper";
+import { configHelper } from "./config/configHelper";
 import { logger } from "../logger";
 
 /**Websocket管理器 */
@@ -9,8 +9,7 @@ import { logger } from "../logger";
 export class WsManager {
     private _sockets = new Map<string, SocketIOClient.Socket>();
     /**网络配置 */
-    private baseConfig = this.configHelper.baseConfig;
-    constructor(public configHelper: ConfigHelper) {}
+    constructor() {}
 
     /**
      * 初始化 socket 连接
@@ -24,7 +23,7 @@ export class WsManager {
             const socket = io.connect(wsHost, {
                 transports: ["websocket"],
                 reconnection: false,
-                timeout: this.baseConfig.timeout,
+                timeout: configHelper.baseConfig.timeout,
             });
             socket.on("connect", () => {
                 logger.printLog(`connected to ${url} `);
@@ -62,7 +61,7 @@ export class WsManager {
      * @return 连接成功的socket
      */
     async getSocket(ip: string): Promise<SocketIOClient.Socket> {
-        const url = `http://${ip}:${this.baseConfig.ports.blockChainPort}`;
+        const url = `http://${ip}:${configHelper.baseConfig.ports.blockChainPort}`;
         let socket = this._sockets.get(url);
         if (!socket) {
             socket = await this.init(url);
@@ -81,7 +80,7 @@ export class WsManager {
      * @return ReturnParamsType
      */
     socketEmit(socket: SocketIOClient.Socket, path: string, data: any, ip: string) {
-        const url = `http://${ip}:${this.baseConfig.ports.blockChainPort}`;
+        const url = `http://${ip}:${configHelper.baseConfig.ports.blockChainPort}`;
         return new Promise<BFChainGodEyes.ApiReturnType>((resolve, reject) => {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {

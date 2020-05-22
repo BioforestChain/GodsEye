@@ -8,6 +8,15 @@
         "port": 3000,
         "mongo": 27027
     },
+    "//broadcast": "节点广播配置",
+    "broadcast": {
+        "//manual": "是否开启手动配置（默认关闭）",
+        "manual": false,
+        "//protectNum": "受保护的节点数（外部无法访问的节点）",
+        "protectNum": 1,
+        "//groupNum": "广播分组数",
+        "groupNum": 4
+    },
     "//timeout": "区块链链接超时时间，单位毫秒",
     "timeout": 20000,
     "//isOpenLarkEmit": "是否开启飞书推送",

@@ -37,6 +37,15 @@ declare namespace BFChainGodEyes {
             /**mongodb端口号 */
             mongo: number;
         };
+        /**节点广播配置 */
+        broadcast: {
+            /**是否开启手动配置（默认关闭） */
+            manual: boolean;
+            /**受保护的节点数（外部无法访问的节点） */
+            protectNum: number;
+            /**广播分组数 */
+            groupNum: number;
+        };
         /**连接超时时间，毫秒 */
         timeout: number;
         /**isOpenLarkEmit */
@@ -142,6 +151,12 @@ declare namespace BFChainGodEyes {
         requestLimitCount?: number;
         flowRequestLimitCount?: number;
         pingTimeout?: number;
+        directBroadcast?: { block: string[]; tr: string[] };
+    };
+
+    /**节点广播列表信息 */
+    type BroadcastInfo = {
+        [ip: string]: string[];
     };
 }
 

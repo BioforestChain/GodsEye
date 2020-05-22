@@ -3,12 +3,12 @@ import { BaseApi } from "../baseApi";
 import { cryptoUtil } from "../../helpers/cryptoUtil";
 import { Injectable } from "@bfchain/util";
 import { utils } from "../../helpers/utils";
-import { API_PATH } from "../../helpers/common";
-import { ConfigHelper } from "../../helpers/config/configHelper";
+import { API_PATH } from "../../common";
+import { configHelper } from "../../helpers/config/configHelper";
 
 @Injectable()
 export class BindingAccountApi extends BaseApi implements BFChainGodEyes.ApiInterface {
-    constructor(private __ConfigHelper: ConfigHelper) {
+    constructor() {
         super();
     }
 
@@ -37,7 +37,7 @@ export class BindingAccountApi extends BaseApi implements BFChainGodEyes.ApiInte
             const socket = await this.getSocket(ip);
             let results: BFChainGodEyes.ApiReturnType[] = [];
             let apiPathSetSytemDelegate = API_PATH.SET_SYSTEM_DELEGATE_MULTI;
-            if (!this.__ConfigHelper.baseConfig.allowMultiDelegate) {
+            if (!configHelper.baseConfig.allowMultiDelegate) {
                 apiPathSetSytemDelegate = API_PATH.BINDING_ACCOUNT;
             }
 

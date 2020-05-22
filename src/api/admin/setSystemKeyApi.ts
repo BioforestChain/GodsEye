@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as crypto from "crypto";
 import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
-import { API_PATH } from "../../helpers/common";
+import { API_PATH } from "../../common";
 
 @Injectable()
 export class SetSystemKeyApi extends BaseApi implements BFChainGodEyes.ApiInterface {

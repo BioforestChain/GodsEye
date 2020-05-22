@@ -5,10 +5,9 @@ import * as os from "os";
 import mongoose from "mongoose";
 import { sleep } from "@bfchain/util";
 import { logger } from "./logger";
-import { ConfigHelper } from "./helpers/config/configHelper";
+import { configHelper } from "./helpers/config/configHelper";
 import { treeKill } from "./helpers/treeKill";
 import * as request from "request";
-const configHelper = new ConfigHelper();
 const { exec, spawn } = childProcess;
 const platform = os.platform();
 const i18n = {

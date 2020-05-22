@@ -2,24 +2,22 @@ import * as fs from "fs";
 import { Injectable, Inject } from "@bfchain/util";
 import { WsManager } from "../helpers/wsManager";
 import { utils } from "../helpers/utils";
-import { ConfigHelper } from "../helpers/config/configHelper";
+import { configHelper } from "../helpers/config/configHelper";
 import { logger } from "../logger";
 import { BaseUtil } from "../helpers/baseUtil";
 
 @Injectable()
 export class BaseApi {
-    @Inject(ConfigHelper)
-    protected configHelper!: ConfigHelper;
     @Inject(WsManager)
     protected __wsMgr!: WsManager;
     @Inject(BaseUtil)
     protected baseUtil!: BaseUtil;
     /**基础配置路径 */
-    protected _baseConfigPath: string = this.configHelper.baseConfigPath;
+    protected _baseConfigPath: string = configHelper.baseConfigPath;
     /**身份与ip配置路径 */
-    protected _delegateConfigPath: string = this.configHelper.ip_secret_ConfigPath;
+    protected _delegateConfigPath: string = configHelper.ip_secret_ConfigPath;
     /**基础配置 */
-    protected _baseConfig: BFChainGodEyes.BaseConfig = this.configHelper.baseConfig;
+    protected _baseConfig: BFChainGodEyes.BaseConfig = configHelper.baseConfig;
     /**身份与ip配置 */
     protected _delegateConf: BFChainGodEyes.DelegateIpConfig;
     constructor() {
@@ -86,7 +84,7 @@ export class BaseApi {
         returnArr.map(value => {
             if (value.success === true) {
                 succNum++;
-                succInfo.push(Object.assign(value.result, { ip: value.ip }));
+                succInfo.push(Object.assign({ ip: value.ip }, value.result));
                 if (slicen) {
                     logger.printLog(`${type}成功 `, value.result);
                 }

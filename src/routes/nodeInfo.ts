@@ -1,19 +1,19 @@
-import { wrapResult, wrapMessage } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { wrapResult } from "../helpers/wrapResult";
+import { STATUS_CODE } from "../common";
 import { Injectable } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
-import { ConfigHelper } from "../helpers/config/configHelper";
+import { configHelper } from "../helpers/config/configHelper";
 
 /**
  * 新增节点信息
  */
 @Injectable()
 export class InsertNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper, private _configHelper: ConfigHelper) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     execute = async (ctx: KoaContext) => {
         ctx.request.body.data.forEach((element: any) => {
-            element.netType = this._configHelper.netType;
+            element.netType = configHelper.netType;
         });
         await this._mongoHelper.insertData(
             this._mongoHelper.mongoDb.modNode,
@@ -29,14 +29,14 @@ export class InsertNodeInfo implements BFChainGodEyes.RouteInterface {
 
 @Injectable()
 export class UpdateNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper, private _configHelper: ConfigHelper) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     execute = async (ctx: KoaContext) => {
         const data = ctx.request.body;
         delete data.newInfo["netType"];
         const res: any = await this._mongoHelper.upsertByMyself(
             this._mongoHelper.mongoDb.modNode,
-            { ip: data.ip, netType: this._configHelper.netType },
+            { ip: data.ip, netType: configHelper.netType },
             data.newInfo,
         );
         if (res.nModified !== 1) throw "update fail, please check condition";
@@ -49,13 +49,13 @@ export class UpdateNodeInfo implements BFChainGodEyes.RouteInterface {
 
 @Injectable()
 export class QueryNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper, private _configHelper: ConfigHelper) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     execute = async (ctx: KoaContext) => {
         const query = Object.assign({}, ctx.request.query);
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10;
-        query.netType = this._configHelper.netType;
+        query.netType = configHelper.netType;
         const infos = await this._mongoHelper.getDataByOffsetAndLimit(
             this._mongoHelper.mongoDb.modNode,
             query,
@@ -75,11 +75,11 @@ export class QueryNodeInfo implements BFChainGodEyes.RouteInterface {
 
 @Injectable()
 export class DeleteNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper, private _configHelper: ConfigHelper) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     execute = async (ctx: KoaContext) => {
         const filters = Object.assign({}, ctx.request.body);
-        filters.netType = this._configHelper.netType;
+        filters.netType = configHelper.netType;
         const res = await this._mongoHelper.findOneAndDeleteAsync(
             this._mongoHelper.mongoDb.modNode,
             filters,

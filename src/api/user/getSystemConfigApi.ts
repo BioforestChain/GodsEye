@@ -1,9 +1,7 @@
 import * as crypto from "crypto";
 import { BaseApi } from "../baseApi";
-import { cryptoUtil } from "../../helpers/cryptoUtil";
 import { Injectable } from "@bfchain/util";
-import { utils } from "../../helpers/utils";
-import { API_PATH } from "../../helpers/common";
+import { API_PATH, SYSTEMVERIFYTYPE } from "../../common";
 
 @Injectable()
 export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInterface {
@@ -32,22 +30,6 @@ export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
     async getSystemConfig(ip: string): Promise<BFChainGodEyes.ApiReturnType> {
         try {
             const socket = await this.getSocket(ip);
-            // let results: BFChainGodEyes.ApiReturnType = [];
-            // 矿机管理校验类别
-            const SYSTEMVERIFYTYPE = {
-                /**
-                 * SYSTEM_OWNER: 矿机拥有者
-                 */
-                SYSTEM_OWNER: "001",
-                /**
-                 * SYSTEM_ADMIN: 矿机管理员
-                 */
-                SYSTEM_ADMIN: "002",
-                /**
-                 * SYSTEM_OTHER: 矿机其他人员
-                 */
-                SYSTEM_OTHER: "999",
-            };
 
             const systemKey = crypto
                 .createHash("sha256")

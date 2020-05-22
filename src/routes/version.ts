@@ -1,5 +1,5 @@
-import { wrapResult, wrapMessage } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { wrapResult } from "../helpers/wrapResult";
+import { STATUS_CODE } from "../common";
 import { GetVersionApi } from "../api/user/getVersionApi";
 import { Injectable } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";

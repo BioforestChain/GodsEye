@@ -1,9 +1,8 @@
-import { STATUS_CODE } from "../helpers/common";
+import { STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
 import { sign } from "../helpers/token";
 import { Injectable } from "@bfchain/util";
-import { ConfigHelper } from "../helpers/config/configHelper";
-import { LogOpHelper } from "../helpers/logOpHelper";
+import { logOpHelper } from "../helpers/logOpHelper";
 import { UserHelper } from "../helpers/userHelper";
 
 /**
@@ -11,18 +10,18 @@ import { UserHelper } from "../helpers/userHelper";
  */
 @Injectable()
 export class Login implements BFChainGodEyes.RouteInterface {
-    constructor(private __configHelper: ConfigHelper, private __logOpHelper: LogOpHelper, private __userHelper: UserHelper) {}
+    constructor(private __userHelper: UserHelper) {}
     execute = async (ctx: KoaContext) => {
         const body = ctx.request.body;
         const reqName: string = body.username;
         const reqPwd: string = body.password;
-        const user = await this.__userHelper.checkUser({user:reqName, password:reqPwd});
+        const user = await this.__userHelper.checkUser({ user: reqName, password: reqPwd });
         if (!user) {
             throw new Error("login fail");
         }
         const token = sign(user);
         ctx.cookies.set("jwt", token);
-        this.__logOpHelper.loginMessage(user.name);
+        logOpHelper.loginMessage(user.name);
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg: "login success",
