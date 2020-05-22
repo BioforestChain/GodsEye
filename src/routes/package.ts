@@ -1,5 +1,5 @@
-import { wrapResult, wrapMessage } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { wrapResult } from "../helpers/wrapResult";
+import { STATUS_CODE } from "../common";
 import { GetPackageApi } from "../api/user/getPackageApi";
 import { Injectable } from "@bfchain/util";
 import * as fs from "fs";

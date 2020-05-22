@@ -13,7 +13,7 @@ import {
     InsertWriteOpResult,
 } from "mongodb";
 import { MongoModel } from "../../models/mongoModel";
-import { ConfigHelper } from "../config/configHelper";
+import { configHelper } from "../config/configHelper";
 // (<any>mongoose).Promise = bluebird;
 
 // [
@@ -40,7 +40,7 @@ export class MongoHelper {
         return this._mongoDb;
     }
     private _mongoDb: MongoModel;
-    constructor(private _configHelper: ConfigHelper) {
+    constructor() {
         this._mongoDb = connection as any;
         this._mongoDb.on("error", err => {
             logger.error(err);
@@ -50,11 +50,11 @@ export class MongoHelper {
     }
 
     connect() {
-        const mongoDbUrl = this._configHelper.mongoDbPath;
+        const mongoDbUrl = configHelper.mongoDbPath;
         connect(mongoDbUrl, {
             poolSize: 200,
-            socketTimeoutMS: this._configHelper.baseConfig.mongoDb.timeout,
-            connectTimeoutMS: this._configHelper.baseConfig.mongoDb.timeout,
+            socketTimeoutMS: configHelper.baseConfig.mongoDb.timeout,
+            connectTimeoutMS: configHelper.baseConfig.mongoDb.timeout,
             useNewUrlParser: true,
             authSource: "admin",
             autoReconnect: true,
@@ -268,7 +268,7 @@ export class MongoHelper {
 
         // 每页数量为零表示不分页
         if (pageSize && pageSize > 0) {
-            const limitPerQuery: number = this._configHelper.baseConfig.mongoDb.limitPerQuery;
+            const limitPerQuery: number = configHelper.baseConfig.mongoDb.limitPerQuery;
             const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize;
             try {
                 return await tableSchema
@@ -463,7 +463,7 @@ export class MongoHelper {
         let page = 1;
         let isFinish = false;
         const results: T[] = [];
-        const limitPerQuery = this._configHelper.baseConfig.mongoDb.limitPerQuery;
+        const limitPerQuery = configHelper.baseConfig.mongoDb.limitPerQuery;
         do {
             try {
                 const rows = await this.getData(

@@ -8,7 +8,7 @@ import { GenResult } from "./middleware/genResult";
 import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
-import { ConfigHelper } from "./helpers/config/configHelper";
+import { configHelper } from "./helpers/config/configHelper";
 import { MongoHelper } from "./helpers/mongoHelpers/mongoHelper";
 import { UserHelper } from "./helpers/userhelper";
 import { logger } from "./logger";
@@ -22,7 +22,6 @@ export class BFChainGodEyes {
         private __genResult: GenResult,
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
-        private __configHelper: ConfigHelper,
         private __userHelper: UserHelper,
         private __mongoHelper: MongoHelper,
     ) {
@@ -51,7 +50,7 @@ export class BFChainGodEyes {
         const koaRouter = this.__router.getKoaRouter();
         app.use(koaRouter.routes());
         app.use(koaRouter.allowedMethods());
-        const port = this.__configHelper.baseConfig.ports.port;
+        const port = configHelper.baseConfig.ports.port;
         //把配置中的用户插入到数据库,重复的可能会报错,但是问题不大
         this.__userHelper
             .insertUserFromConfig()

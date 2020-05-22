@@ -1,4 +1,4 @@
-import { STATUS_CODE } from "../helpers/common";
+import { STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
 import { Injectable } from "@bfchain/util";
 import * as util from "util";

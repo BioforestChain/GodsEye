@@ -1,22 +1,17 @@
-import { wrapResult, wrapMessage } from "../helpers/wrapResult";
-import { STATUS_CODE } from "../helpers/common";
+import { wrapResult } from "../helpers/wrapResult";
+import { STATUS_CODE, API_PATH } from "../common";
 import * as crypto from "crypto";
 import { Injectable } from "@bfchain/util";
 import { BaseApi } from "../api/baseApi";
-import { ConfigHelper } from "../helpers/config/configHelper";
-import { API_PATH } from "../helpers/common";
-import { LogOpHelper } from "../helpers/logOpHelper";
+import { configHelper } from "../helpers/config/configHelper";
+import { logOpHelper } from "../helpers/logOpHelper";
 
 /**
  * 设置节点管理员
  */
 @Injectable()
 export class SetNodeAdmin implements BFChainGodEyes.RouteInterface {
-    constructor(
-        private _baseApi: BaseApi,
-        private _configHelper: ConfigHelper,
-        private _logOpHelper: LogOpHelper,
-    ) {}
+    constructor(private _baseApi: BaseApi) {}
 
     execute = async (ctx: KoaContext) => {
         const { data } = ctx.request.body;
@@ -25,7 +20,7 @@ export class SetNodeAdmin implements BFChainGodEyes.RouteInterface {
             const socket = await this._baseApi.getSocket(ip);
             const systemKey = crypto
                 .createHash("sha256")
-                .update(this._configHelper.baseConfig.systemKey, "utf8")
+                .update(configHelper.baseConfig.systemKey, "utf8")
                 .digest("hex");
             for (const addSecret of addSecrets) {
                 const data = {
@@ -48,7 +43,7 @@ export class SetNodeAdmin implements BFChainGodEyes.RouteInterface {
         }
         const returnArr = await Promise.all(promiseArr);
         const { respData } = this._baseApi.calcResult(returnArr, "设置管理员");
-        this._logOpHelper.logOp(ctx, "设置节点管理员", respData);
+        logOpHelper.logOp(ctx, "设置节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }
@@ -58,17 +53,13 @@ export class SetNodeAdmin implements BFChainGodEyes.RouteInterface {
  */
 @Injectable()
 export class GetNodeAdmin implements BFChainGodEyes.RouteInterface {
-    constructor(
-        private _baseApi: BaseApi,
-        private _configHelper: ConfigHelper,
-        private _logOpHelper: LogOpHelper,
-    ) {}
+    constructor(private _baseApi: BaseApi) {}
 
     execute = async (ctx: KoaContext) => {
         const { ips } = ctx.request.body;
         const systemKey = crypto
             .createHash("sha256")
-            .update(this._configHelper.baseConfig.systemKey, "utf8")
+            .update(configHelper.baseConfig.systemKey, "utf8")
             .digest("hex");
         const promiseArr = [];
         const data = {
@@ -88,7 +79,7 @@ export class GetNodeAdmin implements BFChainGodEyes.RouteInterface {
         }
         const returnArr = await Promise.all(promiseArr);
         const { respData } = this._baseApi.calcResult(returnArr, "获取管理员");
-        this._logOpHelper.logOp(ctx, "获取节点管理员", respData);
+        logOpHelper.logOp(ctx, "获取节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     };
 }
