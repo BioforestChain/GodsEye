@@ -18,13 +18,13 @@ export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
     async execute(
         body: BFChainGodEyes.BasicSetSystemConfigParam,
     ): Promise<BFChainGodEyes.ApiRetData> {
-        this.loadConfig();
         const promises = [];
-        for (const ip in this._delegateConf) {
+        const broadcastConfig = configHelper.broadcastConfig;
+        for (const ip in configHelper.delegateConf) {
             if (body.directBroadcast !== undefined) {
                 body.directBroadcast = {
-                    block: configHelper.broadcastConfig[ip],
-                    tr: configHelper.broadcastConfig[ip],
+                    block: broadcastConfig[ip],
+                    tr: broadcastConfig[ip],
                 };
             }
             promises.push(this.setSystemConfig(ip, body));

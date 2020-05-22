@@ -3,6 +3,7 @@ import * as crypto from "crypto";
 import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
 import { API_PATH } from "../../common";
+import { configHelper } from "../../helpers/config/configHelper";
 
 @Injectable()
 export class SetSystemKeyApi extends BaseApi implements BFChainGodEyes.ApiInterface {
@@ -18,7 +19,6 @@ export class SetSystemKeyApi extends BaseApi implements BFChainGodEyes.ApiInterf
      * @return ApiRetData
      */
     async execute(systemKey: string, systemKeyNew: string): Promise<BFChainGodEyes.ApiRetData> {
-        this.loadConfig();
         if (systemKey !== this._baseConfig.systemKey) {
             throw new Error(`旧密码错误`);
         }
@@ -26,7 +26,7 @@ export class SetSystemKeyApi extends BaseApi implements BFChainGodEyes.ApiInterf
             throw new Error(`新旧密码一致，无法设置密码`);
         }
         const promises = [];
-        for (const ip in this._delegateConf) {
+        for (const ip in configHelper.delegateConf) {
             promises.push(this.sendSystemKey(ip, systemKeyNew));
         }
         const returnArr = await Promise.all(promises);

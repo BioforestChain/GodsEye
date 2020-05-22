@@ -3,7 +3,7 @@ import { STATUS_CODE } from "../common";
 import { GetVersionApi } from "../api/user/getVersionApi";
 import { Injectable } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
-import { BaseUtil } from "../helpers/baseUtil";
+import { baseUtil } from "../helpers/baseUtil";
 import * as path from "path";
 
 /**
@@ -84,7 +84,7 @@ export class UpdateVersion implements BFChainGodEyes.RouteInterface {
 
 @Injectable()
 export class DeleteVersion implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper, private _baseUtil: BaseUtil) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     execute = async (ctx: KoaContext) => {
         const body = Object.assign({}, ctx.request.body);
@@ -95,7 +95,7 @@ export class DeleteVersion implements BFChainGodEyes.RouteInterface {
         if (!res) throw "delete fail, please check id";
         const useDir = res.use === 1 ? "bfchain" : "upgrade";
         const fileDir = path.join(process.cwd(), "packages", res.os, useDir, res.version);
-        this._baseUtil.deleteDir(fileDir);
+        baseUtil.deleteDir(fileDir);
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg: "delete version success",

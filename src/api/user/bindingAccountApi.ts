@@ -18,10 +18,10 @@ export class BindingAccountApi extends BaseApi implements BFChainGodEyes.ApiInte
      * @return ApiRetData
      */
     async execute(): Promise<BFChainGodEyes.ApiRetData> {
-        this.loadConfig();
         const promises = [];
-        for (const ip in this._delegateConf) {
-            promises.push(this.sendDelegates(ip, this._delegateConf[ip]));
+        const delegateConf = configHelper.delegateConf;
+        for (const ip in delegateConf) {
+            promises.push(this.sendDelegates(ip, delegateConf[ip]));
         }
         const result = await Promise.all(promises);
         let returnArr = utils.flatten<BFChainGodEyes.ApiReturnType>(result);

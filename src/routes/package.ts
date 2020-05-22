@@ -6,7 +6,6 @@ import * as fs from "fs";
 import * as path from "path";
 import { Version } from "../models/version";
 import { UpgradeUtil } from "../helpers/upgradeUtil";
-import { BaseUtil } from "../helpers/baseUtil";
 import { v1 as uuidv1 } from "uuid";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 
@@ -31,7 +30,7 @@ export class GetPackage implements BFChainGodEyes.RouteInterface {
  */
 @Injectable()
 export class PostPackage implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper, private _baseUtil: BaseUtil) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     execute = async (ctx: KoaContext) => {
         try {
