@@ -32,14 +32,13 @@ export class UserHelper {
         ) {
             throw "checkuser formal error";
         }
-        const hash = crypto.createHash("sha256");
-        hash.update(checkUser.password);
-        checkUser.password = hash.digest("hex");
         const userInDB = await this._mongoHelper.findOne(
             this._mongoHelper.mongoDb.modUser,
             checkUser,
         );
-        if (!userInDB) throw "user validation failed";
+        if (!userInDB) {
+            throw "user validation failed";
+        }
         return userInDB.toJSON();
     }
 }
