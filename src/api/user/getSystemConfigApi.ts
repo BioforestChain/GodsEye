@@ -2,6 +2,7 @@ import * as crypto from "crypto";
 import { BaseApi } from "../baseApi";
 import { Injectable } from "@bfchain/util";
 import { API_PATH, SYSTEMVERIFYTYPE } from "../../common";
+import { configHelper } from "../../helpers/config/configHelper";
 
 @Injectable()
 export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInterface {
@@ -15,10 +16,9 @@ export class GetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
      * @return ApiRetData
      */
     async execute(): Promise<BFChainGodEyes.ApiRetData> {
-        this.loadConfig();
         const promises = [];
 
-        for (const ip in this._delegateConf) {
+        for (const ip in configHelper.delegateConf) {
             promises.push(this.getSystemConfig(ip));
         }
         const returnArr = await Promise.all(promises);

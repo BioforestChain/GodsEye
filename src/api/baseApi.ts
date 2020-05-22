@@ -4,48 +4,16 @@ import { WsManager } from "../helpers/wsManager";
 import { utils } from "../helpers/utils";
 import { configHelper } from "../helpers/config/configHelper";
 import { logger } from "../logger";
-import { BaseUtil } from "../helpers/baseUtil";
 
 @Injectable()
 export class BaseApi {
     @Inject(WsManager)
     protected __wsMgr!: WsManager;
-    @Inject(BaseUtil)
-    protected baseUtil!: BaseUtil;
     /**基础配置路径 */
     protected _baseConfigPath: string = configHelper.baseConfigPath;
-    /**身份与ip配置路径 */
-    protected _delegateConfigPath: string = configHelper.ip_secret_ConfigPath;
     /**基础配置 */
     protected _baseConfig: BFChainGodEyes.BaseConfig = configHelper.baseConfig;
-    /**身份与ip配置 */
-    protected _delegateConf: BFChainGodEyes.DelegateIpConfig;
-    constructor() {
-        if (!fs.existsSync(this._delegateConfigPath)) {
-            throw new Error(`You don't have delegate config, ${this._delegateConfigPath}`);
-        }
-        this._delegateConf = require(this._delegateConfigPath);
-    }
-
-    /**
-     * 加载配置文件
-     *
-     * 在调用每个命令前调用，配置文件会随时被更改，保证内存与文件的一致
-     */
-    loadConfig() {
-        this.baseUtil.initIpAdnSecret();
-        if (!fs.existsSync(this._delegateConfigPath)) {
-            throw new Error(`Mining machine config not exist, ${this._delegateConfigPath}`);
-        }
-        const str = fs.readFileSync(this._delegateConfigPath).toString();
-        try {
-            const conf = JSON.parse(str);
-            this._delegateConf = conf;
-        } catch (error) {
-            logger.printLog(error);
-            throw new Error(`解析 ${this._delegateConfigPath} 文件时有误`);
-        }
-    }
+    constructor() {}
 
     /**
      * 获取 socket 连接

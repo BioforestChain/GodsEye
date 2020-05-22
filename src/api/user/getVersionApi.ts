@@ -16,8 +16,6 @@ export class GetVersionApi extends BaseApi implements BFChainGodEyes.ApiInterfac
      * @return ApiRetData
      */
     async execute(query: any): Promise<any> {
-        this.loadConfig();
-
         const result = await this.getVersion(query);
         return result;
     }
