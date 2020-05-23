@@ -1,19 +1,21 @@
+import * as crypto from "crypto";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE, API_PATH } from "../common";
-import * as crypto from "crypto";
 import { Injectable } from "@bfchain/util";
 import { BaseApi } from "../api/baseApi";
 import { configHelper } from "../helpers/config/configHelper";
-import { logOpHelper } from "../helpers/logOpHelper";
+import { LogOpHelper } from "../helpers/logOpHelper";
 
-/**
- * 设置节点管理员
- */
 @Injectable()
-export class SetNodeAdmin implements BFChainGodEyes.RouteInterface {
-    constructor(private _baseApi: BaseApi) {}
-
-    execute = async (ctx: KoaContext) => {
+export class NodeAdminManager {
+    constructor(
+        private _baseApi: BaseApi,
+        private __logOpHelper: LogOpHelper,
+    ) {}
+    /**
+     * 设置节点管理员
+     */
+    async setNodeAdmin(ctx: KoaContext) {
         const { data } = ctx.request.body;
         const promiseArr = [];
         for (const { addSecrets, delSecrets, ip } of data) {
@@ -43,19 +45,13 @@ export class SetNodeAdmin implements BFChainGodEyes.RouteInterface {
         }
         const returnArr = await Promise.all(promiseArr);
         const { respData } = this._baseApi.calcResult(returnArr, "设置管理员");
-        logOpHelper.logOp(ctx, "设置节点管理员", respData);
+        this.__logOpHelper.logOp(ctx, "设置节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
-    };
-}
-
-/**
- * 获取节点管理员
- */
-@Injectable()
-export class GetNodeAdmin implements BFChainGodEyes.RouteInterface {
-    constructor(private _baseApi: BaseApi) {}
-
-    execute = async (ctx: KoaContext) => {
+    }
+    /**
+     * 获取节点管理员
+     */
+    async getNodeAdmin(ctx: KoaContext) {
         const { ips } = ctx.request.body;
         const systemKey = crypto
             .createHash("sha256")
@@ -79,7 +75,7 @@ export class GetNodeAdmin implements BFChainGodEyes.RouteInterface {
         }
         const returnArr = await Promise.all(promiseArr);
         const { respData } = this._baseApi.calcResult(returnArr, "获取管理员");
-        logOpHelper.logOp(ctx, "获取节点管理员", respData);
+        this.__logOpHelper.logOp(ctx, "获取节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
-    };
+    }
 }

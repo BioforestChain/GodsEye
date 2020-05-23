@@ -1,7 +1,7 @@
 import { STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
 import { Injectable } from "@bfchain/util";
-import { logOpHelper } from "../helpers/logOpHelper";
+import { LogOpHelper } from "../helpers/logOpHelper";
 import { SystemCmd } from "../helpers/systemCmd";
 
 /**
@@ -9,10 +9,10 @@ import { SystemCmd } from "../helpers/systemCmd";
  */
 @Injectable()
 export class CancelShutDown implements BFChainGodEyes.RouteInterface {
-    constructor(private __systemCmd: SystemCmd) {}
+    constructor(private __systemCmd: SystemCmd, private __logOpHelper: LogOpHelper) {}
     execute = async (ctx: KoaContext) => {
         const msg = this.__systemCmd.cancelShutDown();
-        logOpHelper.logOp(ctx, "取消关闭上帝之眼");
+        this.__logOpHelper.logOp(ctx, "取消关闭上帝之眼");
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg,

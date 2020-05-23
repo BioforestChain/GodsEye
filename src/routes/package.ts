@@ -1,38 +1,33 @@
+import * as fs from "fs";
+import * as path from "path";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../common";
 import { GetPackageApi } from "../api/user/getPackageApi";
 import { Injectable } from "@bfchain/util";
-import * as fs from "fs";
-import * as path from "path";
 import { Version } from "../models/version";
 import { UpgradeUtil } from "../helpers/upgradeUtil";
 import { v1 as uuidv1 } from "uuid";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 
-/**
- * 下载更新包
- */
 @Injectable()
-export class GetPackage implements BFChainGodEyes.RouteInterface {
-    constructor(private __getPackage: GetPackageApi) {}
+export class Package implements BFChainGodEyes.RouteInterface {
+    constructor(private __getPackage: GetPackageApi, private _mongoHelper: MongoHelper) {}
 
-    execute = async (ctx: KoaContext) => {
+    /**
+     * 下载更新包
+     */
+    async getPackage(ctx: KoaContext) {
         const query = ctx.request.query;
         const respData = await this.__getPackage.execute(query);
         //send file
         ctx.type = "application/x-zip-compressed";
         ctx.body = fs.createReadStream(respData);
-    };
-}
+    }
+    /**
+     * 上传更新包
+     */
 
-/**
- * 上传更新包
- */
-@Injectable()
-export class PostPackage implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    async postPackage(ctx: KoaContext) {
         try {
             const body = ctx.request.body;
             const versionNumber = UpgradeUtil.versionToNumber(body.version) as number;
@@ -104,5 +99,5 @@ export class PostPackage implements BFChainGodEyes.RouteInterface {
             }
             throw e;
         }
-    };
+    }
 }

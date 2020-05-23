@@ -1,33 +1,28 @@
+import * as path from "path";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../common";
 import { GetVersionApi } from "../api/user/getVersionApi";
 import { Injectable } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 import { baseUtil } from "../helpers/baseUtil";
-import * as path from "path";
 
-/**
- * 获取版本信息
- */
 @Injectable()
-export class GetVersion implements BFChainGodEyes.RouteInterface {
-    constructor(private __getVersionApi: GetVersionApi) {}
+export class Version {
+    constructor(private __getVersionApi: GetVersionApi, private _mongoHelper: MongoHelper) {}
 
-    execute = async (ctx: KoaContext) => {
+    /**
+     * 获取版本信息
+     */
+    async getVersion(ctx: KoaContext) {
         const query = ctx.request.query;
         const respData = await this.__getVersionApi.execute(query);
 
         // const msg = `获取版本信息：${wrapMessage(respData)}`;
         // logger.printLog(msg);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
-    };
-}
+    }
 
-@Injectable()
-export class QueryVersion implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    async queryVersion(ctx: KoaContext) {
         const query = Object.assign({}, ctx.request.query);
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10;
@@ -50,14 +45,8 @@ export class QueryVersion implements BFChainGodEyes.RouteInterface {
             status: 1,
             msg: "query version success",
         });
-    };
-}
-
-@Injectable()
-export class UpdateVersion implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    }
+    async updateVersion(ctx: KoaContext) {
         const body = Object.assign({}, ctx.request.body);
         const updateData = {
             i18n: {
@@ -79,14 +68,8 @@ export class UpdateVersion implements BFChainGodEyes.RouteInterface {
             status: 1,
             msg: "update version success",
         });
-    };
-}
-
-@Injectable()
-export class DeleteVersion implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    }
+    async deleteVersion(ctx: KoaContext) {
         const body = Object.assign({}, ctx.request.body);
         const res = await this._mongoHelper.findOneAndDeleteAsync(
             this._mongoHelper.mongoDb.modVersion,
@@ -100,5 +83,5 @@ export class DeleteVersion implements BFChainGodEyes.RouteInterface {
             status: 1,
             msg: "delete version success",
         });
-    };
+    }
 }
