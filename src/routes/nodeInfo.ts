@@ -4,14 +4,14 @@ import { Injectable } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 import { configHelper } from "../helpers/config/configHelper";
 
-/**
- * 新增节点信息
- */
 @Injectable()
-export class InsertNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
+export class NodeInfo {
+    constructor(private _mongoHelper: MongoHelper ) {}
 
-    execute = async (ctx: KoaContext) => {
+    /**
+     * 新增节点信息
+     */
+    async insertNodeInfo(ctx: KoaContext) {
         ctx.request.body.data.forEach((element: any) => {
             element.netType = configHelper.netType;
         });
@@ -24,14 +24,8 @@ export class InsertNodeInfo implements BFChainGodEyes.RouteInterface {
             status: 1,
             msg: "insert nodeInfo success",
         });
-    };
-}
-
-@Injectable()
-export class UpdateNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    }
+    async updateNodeInfo(ctx: KoaContext) {
         const data = ctx.request.body;
         delete data.newInfo["netType"];
         const res: any = await this._mongoHelper.upsertByMyself(
@@ -44,14 +38,8 @@ export class UpdateNodeInfo implements BFChainGodEyes.RouteInterface {
             status: 1,
             msg: "update nodeInfo success",
         });
-    };
-}
-
-@Injectable()
-export class QueryNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    }
+    async queryNodeInfo(ctx: KoaContext) {
         const query = Object.assign({}, ctx.request.query);
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10;
@@ -70,14 +58,8 @@ export class QueryNodeInfo implements BFChainGodEyes.RouteInterface {
             msg: "query nodeInfo success",
             data: { infos, count },
         });
-    };
-}
-
-@Injectable()
-export class DeleteNodeInfo implements BFChainGodEyes.RouteInterface {
-    constructor(private _mongoHelper: MongoHelper) {}
-
-    execute = async (ctx: KoaContext) => {
+    }
+    async deleteNodeInfo(ctx: KoaContext) {
         const filters = Object.assign({}, ctx.request.body);
         filters.netType = configHelper.netType;
         const res = await this._mongoHelper.findOneAndDeleteAsync(
@@ -89,5 +71,5 @@ export class DeleteNodeInfo implements BFChainGodEyes.RouteInterface {
             status: 1,
             msg: "delete nodeInfo success",
         });
-    };
+    }
 }

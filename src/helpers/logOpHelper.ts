@@ -2,7 +2,7 @@ import { decodeByContext } from "./token";
 import { Injectable } from "@bfchain/util";
 import { configHelper } from "./config/configHelper";
 import { logger } from "../logger";
-import { larkHelper } from "./larkHelper";
+import { LarkHelper } from "./larkHelper";
 import { wrapMessage } from "./wrapResult";
 
 /**
@@ -10,7 +10,7 @@ import { wrapMessage } from "./wrapResult";
  */
 @Injectable()
 export class LogOpHelper {
-    constructor() {}
+    constructor(private __larkHelper: LarkHelper) {}
     preLog() {
         return `${configHelper.netType}: ${new Date().toLocaleString()}`;
     }
@@ -20,7 +20,7 @@ export class LogOpHelper {
     loginMessage(username: string) {
         let msg = `${this.preLog()} ${username} 登录了${configHelper.netType}网络`;
         logger.printLog(msg);
-        larkHelper.emit("sendMsg", msg);
+        this.__larkHelper.emit("sendMsg", msg);
     }
     /**
      * 根据操作类型，打印日志，并向飞书发送消息提醒
@@ -32,8 +32,6 @@ export class LogOpHelper {
             msg += ` ${wrapMessage(respData)}`;
         }
         logger.printLog(msg);
-        larkHelper.emit("sendMsg", msg);
+        this.__larkHelper.emit("sendMsg", msg);
     }
 }
-
-export const logOpHelper = new LogOpHelper();

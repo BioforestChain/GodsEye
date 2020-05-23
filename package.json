@@ -61,6 +61,7 @@
         "@angular/platform-browser": "^9.0.7",
         "@angular/platform-browser-dynamic": "^9.0.7",
         "@angular/router": "^9.0.7",
+        "@bfchain/coretools": "^1.4.25",
         "@bfchain/util": "^4.5.12",
         "@ngx-translate/core": "^12.1.2",
         "@ngx-translate/http-loader": "^4.0.0",

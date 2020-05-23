@@ -1,5 +1,5 @@
 import fetch from "node-fetch";
-import { EventEmitterPro } from "@bfchain/util";
+import { EventEmitterPro, Injectable } from "@bfchain/util";
 import { logger } from "../logger";
 import { configHelper } from "./config/configHelper";
 /**获取飞书机器人的access_token */
@@ -16,6 +16,7 @@ const APPSECRET = {
     app_secret: "EKi2p6wyXkLtOURrcuGTagOrezF4es7N",
 };
 
+@Injectable()
 export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> {
     accessToken!: string;
     /**过期时间 */
@@ -77,5 +78,3 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
         }
     }
 }
-
-export const larkHelper = new LarkHelper();

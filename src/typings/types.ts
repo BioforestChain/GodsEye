@@ -122,10 +122,12 @@ declare namespace BFChainGodEyes {
         middleware(ctx: KoaContext, next?: KoaNext): Promise<void>;
     }
 
-    /**路由接口 */
+    /**路由接口
+     * FIXME 这里实现的interface和没写没什么区别。
+     */
     interface RouteInterface {
         /**路由的执行 */
-        execute(ctx: KoaContext, next?: KoaNext): Promise<void>;
+        // execute(ctx: KoaContext, next?: KoaNext): Promise<void>;
     }
 
     /**api接口 */
@@ -151,6 +153,7 @@ declare namespace BFChainGodEyes {
         requestLimitCount?: number;
         flowRequestLimitCount?: number;
         pingTimeout?: number;
+        isDirectBroadcast?: boolean;
         directBroadcast?: { block: string[]; tr: string[] };
     };
 

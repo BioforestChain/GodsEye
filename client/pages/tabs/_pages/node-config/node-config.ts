@@ -63,6 +63,7 @@ export class NodeConfig implements OnInit {
     serverMarketEnable: new FormControl(''),
     requestLimitEnable: new FormControl(''),
     interceptIllegalRequestEnable: new FormControl(''),
+    isDirectBroadcast: new FormControl(''),
     minFeePerByte: new FormControl('', [Validators.required],
       (control) => {
         if (control.value < 0) return Promise.resolve({ positive: true })
@@ -150,6 +151,7 @@ export class NodeConfig implements OnInit {
         serverMarketEnable: a.serverMarketEnable,
         requestLimitEnable: a.requestLimitEnable,
         interceptIllegalRequestEnable: a.interceptIllegalRequestEnable,
+        isDirectBroadcast: a.isDirectBroadcast,
         minFeePerByte: a.minFeePerByte,
         pingTimeout: (a.pingTimeout / 1000).toFixed(0),
         requestLimitCount: a.requestLimitCount,
@@ -187,6 +189,7 @@ export class NodeConfig implements OnInit {
     config.serverMarketEnable = !!config.serverMarketEnable
     config.requestLimitEnable = !!config.requestLimitEnable
     config.interceptIllegalRequestEnable = !!config.interceptIllegalRequestEnable
+    config.isDirectBroadcast = !!config.isDirectBroadcast
     config.consoleLogLevel = Number(config.consoleLogLevel)
     config.flowRequestLimitCount = config.flowRequestLimitCount * 1024
     config.fileLogLimit = config.fileLogLimit * 1024 * 1024
