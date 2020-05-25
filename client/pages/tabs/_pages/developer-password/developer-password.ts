@@ -6,6 +6,7 @@ import { Router } from '@angular/router'
 import { MatDialog } from '@angular/material/dialog'
 import { slideInOutAnimation } from '@helpers/animations'
 import { Api } from '@app/app.api'
+import sha256 from 'crypto-js/sha256'
 
 import { base58 } from './devCodeGenerator'
 import { animate, state, style, transition, trigger } from '@angular/animations'
@@ -66,9 +67,12 @@ export class DeveloperPassword {
      setTimeout(async () => {
        try {
          const { address, baseCode } = this.passwordForm.value
-         const data = new TextEncoder().encode(baseCode + address)
-         const res = await crypto.subtle.digest('SHA-256', data)
-         this.code = base58.encode(new Uint8Array(res)).slice(0, 6)
+         // const data = new TextEncoder().encode(baseCode + address)
+         // const res = await crypto.subtle.digest('SHA-256', data)
+         // const ssss = base58.encode(new Uint8Array(res)).slice(0, 6)
+         const aaaa = sha256(baseCode + address).toString().match(/../g).map(a=>parseInt(a,16))
+         this.code = base58.encode(aaaa).slice(0, 6)
+         // console.log(this.code, ssss)
          this.setHistoryCode(address, baseCode)
          this.resetForm()
          this.succInfo = {

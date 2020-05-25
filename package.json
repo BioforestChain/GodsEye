@@ -66,6 +66,7 @@
         "@ngx-translate/core": "^12.1.2",
         "@ngx-translate/http-loader": "^4.0.0",
         "bignumber.js": "^9.0.0",
+        "crypto-js": "^4.0.0",
         "hammerjs": "^2.0.8",
         "inquirer": "^7.1.0",
         "jsonwebtoken": "^8.5.1",
