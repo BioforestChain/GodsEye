@@ -10,7 +10,7 @@ import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
 import { MongoHelper } from "./helpers/mongoHelpers/mongoHelper";
-import { UserHelper } from "./helpers/user/userhelper";
+import { UserHelper } from "./helpers/user/userHelper";
 import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
