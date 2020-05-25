@@ -1,4 +1,4 @@
-import { RegexHelper } from "../../helpers/regexHelper";
+import { RegexHelper } from "../../helpers/utils";
 import { Injectable, cacheGetter, bindThis } from "@bfchain/util";
 // import { BCF_NET_TYPE } from "../../models/dict";
 

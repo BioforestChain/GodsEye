@@ -3,11 +3,9 @@ import { wrapResult } from "../helpers/wrapResult";
 import { Injectable, bindThis } from "@bfchain/util";
 import { LogOpHelper } from "../helpers/logOpHelper";
 import { configHelper } from "../helpers/config/configHelper";
-import { utils } from "../helpers/utils";
-import { cryptoUtil } from "../helpers";
+import { cryptoUtil, baseUtil } from "../helpers/utils";
 import * as crypto from "crypto";
 import * as fs from "fs";
-import { baseUtil } from "../helpers/baseUtil";
 import { WsManager } from "../helpers/remote/wsManager";
 import { coreHelper } from "../helpers/coreFactory";
 import cloneDeep from "lodash.clonedeep";
@@ -68,7 +66,7 @@ export class RemoteOp {
             promises.push(_bindingAccount());
         }
         const result = await Promise.all(promises);
-        const returnArr = utils.flatten<BFChainGodEyes.ApiReturnType>(result);
+        const returnArr = baseUtil.flatten<BFChainGodEyes.ApiReturnType>(result);
         const { respData } = baseUtil.calcResult(returnArr, "身份绑定");
         this.__logOpHelper.logOp(ctx, "绑定身份", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
@@ -338,7 +336,7 @@ export class RemoteOp {
             promiseArr.push(_setNodeAdmin());
         }
         const result = await Promise.all(promiseArr);
-        const returnArr = utils.flatten<BFChainGodEyes.ApiReturnType>(result);
+        const returnArr = baseUtil.flatten<BFChainGodEyes.ApiReturnType>(result);
         const { respData } = baseUtil.calcResult(returnArr, "设置管理员");
         this.__logOpHelper.logOp(ctx, "设置节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);

@@ -1,18 +1,16 @@
 import { STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
-import { Injectable, CustomError, bindThis } from "@bfchain/util";
-import { LogOpHelper } from "../helpers/logOpHelper";
+import { Injectable, bindThis } from "@bfchain/util";
 import * as path from "path";
 import * as fs from "fs";
-import { baseUtil } from "../helpers/baseUtil";
+import { baseUtil, UpgradeUtil, RegexHelper } from "../helpers/utils";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 import { v1 as uuidv1 } from "uuid";
 import { VERSION_USE } from "../models/dict";
-import { UpgradeUtil } from "../helpers/upgradeUtil";
 import { logger } from "../logger";
 import { Version } from "../models/version";
 import { configHelper } from "../helpers/config/configHelper";
-import { RegexHelper } from "../helpers/regexHelper";
+import { CustomError } from "../helpers/moduleError/customError";
 
 @Injectable()
 export class LocalOp {
