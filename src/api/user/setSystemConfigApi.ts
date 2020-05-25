@@ -29,8 +29,8 @@ export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
         for (const ip in configHelper.delegateConf) {
             if (body.isDirectBroadcast === true) {
                 body.directBroadcast = {
-                    block: broadcastConfig[ip],
-                    tr: broadcastConfig[ip],
+                    block: broadcastConfig.blockEnable === true ? broadcastConfig.info[ip] : [],
+                    tr: broadcastConfig.trEnable === true ? broadcastConfig.info[ip] : [],
                 };
             }
             promises.push(this.setSystemConfig(ip, body));
@@ -67,14 +67,18 @@ export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
         for (let i = 0; i < groupNum; i++) {
             childGroups.push(ips.splice(0, groupLength));
         }
-        let results: BFChainGodEyes.BroadcastInfo = {};
+        let results: BFChainGodEyes.BroadcastInfo = {
+            blockEnable: broadcastCfg.blockEnable,
+            trEnable: broadcastCfg.trEnable,
+            info: {},
+        };
         //受保护的节点，广播列表为（所有组播父节点）
         for (let idx = 0; idx < protectNodes.length; idx++) {
-            results[protectNodes[idx]] = groupParentNodes;
+            results.info[protectNodes[idx]] = groupParentNodes;
         }
         //组播父节点，广播列表为（所有受保护的节点 + 其他组播父节点 + 自己组的子节点）
         for (let idx = 0; idx < groupParentNodes.length; idx++) {
-            results[groupParentNodes[idx]] = protectNodes
+            results.info[groupParentNodes[idx]] = protectNodes
                 .concat(
                     groupParentNodes.filter(node => {
                         if (groupParentNodes[idx] !== node) {
@@ -87,12 +91,12 @@ export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
         //组播子节点，广播列表为（所有组播父节点）
         childGroups.forEach(groupChildNodes => {
             groupChildNodes.forEach(childIp => {
-                results[childIp] = groupParentNodes;
+                results.info[childIp] = groupParentNodes;
             });
         });
         //替换list里的ip为secret
-        for (const ip in results) {
-            let list = results[ip];
+        for (const ip in results.info) {
+            let list = results.info[ip];
             const newList: string[] = [];
             for (const ip of list) {
                 const secret = delegateConf[ip][0];
@@ -101,7 +105,7 @@ export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
                 );
                 newList.push(address);
             }
-            results[ip] = newList;
+            results.info[ip] = newList;
         }
         configHelper.rewriteBroadcastList(JSON.stringify(results, null, 4));
     }

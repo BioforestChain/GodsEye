@@ -11,7 +11,11 @@
     "//broadcast": "节点广播配置",
     "broadcast": {
         "//manual": "是否开启手动配置（默认关闭）",
-        "manual": false,
+        "manual": true,
+        "//blockEnable": "区块是否启用",
+        "blockEnable": false,
+        "//trEnable": "事件是否启用",
+        "trEnable": true,
         "//protectNum": "受保护的节点数（外部无法访问的节点）",
         "protectNum": 1,
         "//groupNum": "广播分组数",

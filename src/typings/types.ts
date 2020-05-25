@@ -41,6 +41,10 @@ declare namespace BFChainGodEyes {
         broadcast: {
             /**是否开启手动配置（默认关闭） */
             manual: boolean;
+            /**区块是否启用 */
+            blockEnable: boolean;
+            /**事件是否启用 */
+            trEnable: boolean;
             /**受保护的节点数（外部无法访问的节点） */
             protectNum: number;
             /**广播分组数 */
@@ -159,7 +163,9 @@ declare namespace BFChainGodEyes {
 
     /**节点广播列表信息 */
     type BroadcastInfo = {
-        [ip: string]: string[];
+        blockEnable: boolean;
+        trEnable: boolean;
+        info: { [ip: string]: string[] };
     };
 }
 
