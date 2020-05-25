@@ -3,7 +3,7 @@ import * as path from "path";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../common";
 import { GetPackageApi } from "../api/user/getPackageApi";
-import { Injectable } from "@bfchain/util";
+import { Injectable, bindThis } from "@bfchain/util";
 import { Version } from "../models/version";
 import { UpgradeUtil } from "../helpers/upgradeUtil";
 import { v1 as uuidv1 } from "uuid";
@@ -16,6 +16,7 @@ export class Package implements BFChainGodEyes.RouteInterface {
     /**
      * 下载更新包
      */
+    @bindThis
     async getPackage(ctx: KoaContext) {
         const query = ctx.request.query;
         const respData = await this.__getPackage.execute(query);
@@ -27,6 +28,7 @@ export class Package implements BFChainGodEyes.RouteInterface {
      * 上传更新包
      */
 
+    @bindThis
     async postPackage(ctx: KoaContext) {
         try {
             const body = ctx.request.body;

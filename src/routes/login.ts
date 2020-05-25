@@ -4,6 +4,7 @@ import { sign } from "../helpers/token";
 import { Injectable } from "@bfchain/util";
 import { LogOpHelper } from "../helpers/logOpHelper";
 import { UserHelper } from "../helpers/userHelper";
+import { logger } from "../logger";
 
 /**
  * 登录
@@ -15,7 +16,12 @@ export class Login {
         const body = ctx.request.body;
         const reqName: string = body.username;
         const reqPwd: string = body.password;
-        const user = await this.__userHelper.checkUser({ user: reqName, password: reqPwd });
+        const user = await this.__userHelper
+            .checkUser({ user: reqName, password: reqPwd })
+            .catch(e => {
+                logger.info(e);
+                throw "user authentication failed";
+            });
         if (!user) {
             throw new Error("login fail");
         }
