@@ -6,12 +6,17 @@ import { GetPackageApi } from "../api/user/getPackageApi";
 import { Injectable, bindThis } from "@bfchain/util";
 import { Version } from "../models/version";
 import { UpgradeUtil } from "../helpers/upgradeUtil";
+import { RegexHelper } from "../helpers/regexHelper";
 import { v1 as uuidv1 } from "uuid";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 
 @Injectable()
 export class Package implements BFChainGodEyes.RouteInterface {
-    constructor(private __getPackage: GetPackageApi, private _mongoHelper: MongoHelper) {}
+    constructor(
+        private __getPackage: GetPackageApi,
+        private _mongoHelper: MongoHelper,
+        private _regexHelper: RegexHelper,
+    ) {}
 
     /**
      * 下载更新包
@@ -22,7 +27,11 @@ export class Package implements BFChainGodEyes.RouteInterface {
         const respData = await this.__getPackage.execute(query);
         //send file
         ctx.type = "application/x-zip-compressed";
-        ctx.body = fs.createReadStream(respData);
+
+        const startPos = this._regexHelper.getHttpRangeStart(ctx.headers.range);
+        ctx.body = fs.createReadStream(respData, {
+            start: startPos,
+        });
     }
     /**
      * 上传更新包
