@@ -11,6 +11,10 @@ import { coreHelper } from "../helpers/coreFactory";
 import cloneDeep from "lodash.clonedeep";
 
 const baseConfig = configHelper.baseConfig;
+const systemKey = crypto
+    .createHash("sha256")
+    .update(baseConfig.systemKey, "utf8")
+    .digest("hex");
 
 @Injectable()
 export class RemoteOp {
@@ -39,14 +43,9 @@ export class RemoteOp {
                             baseConfig.systemKey,
                             1,
                         );
-                        const cryptoSystemKey = crypto
-                            .createHash("sha256")
-                            .update(baseConfig.systemKey, "utf8")
-                            .digest("hex");
-
                         const data = {
                             cryptoSecret,
-                            systemKey: cryptoSystemKey,
+                            systemKey: systemKey,
                         };
 
                         results.push(
@@ -77,10 +76,6 @@ export class RemoteOp {
      */
     @bindThis
     async getSystemConfig(ctx: KoaContext) {
-        const systemKey = crypto
-            .createHash("sha256")
-            .update(baseConfig.systemKey, "utf8")
-            .digest("hex");
         const data = {
             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
             verifyKey: systemKey,
@@ -118,10 +113,6 @@ export class RemoteOp {
             msg += `\n ${param}: ${(body as any)[param]}`;
         }
 
-        const systemKey = crypto
-            .createHash("sha256")
-            .update(baseConfig.systemKey, "utf8")
-            .digest("hex");
         const baseData = {
             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
             verifyKey: systemKey,
@@ -243,21 +234,17 @@ export class RemoteOp {
     @bindThis
     async setSystemKey(ctx: KoaContext) {
         const body = ctx.request.body;
-        const systemKey: string = body.systemKey;
+        const systemKeyOld: string = body.systemKey;
         const systemKeyNew: string = body.systemKeyNew;
-        if (systemKey !== baseConfig.systemKey) {
+        if (systemKeyOld !== baseConfig.systemKey) {
             throw new Error(`旧密码错误`);
         }
-        if (systemKey === systemKeyNew) {
+        if (systemKeyOld === systemKeyNew) {
             throw new Error(`新旧密码一致，无法设置密码`);
         }
 
-        const systemKeyOld = crypto
-            .createHash("sha256")
-            .update(baseConfig.systemKey, "utf8")
-            .digest("hex");
         const data = {
-            systemKeyOld: systemKeyOld,
+            systemKeyOld: systemKey,
             systemKeyNew: systemKeyNew,
         };
         const promises = [];
@@ -290,10 +277,6 @@ export class RemoteOp {
     @bindThis
     async setNodeAdmin(ctx: KoaContext) {
         const { data } = ctx.request.body;
-        const systemKey = crypto
-            .createHash("sha256")
-            .update(configHelper.baseConfig.systemKey, "utf8")
-            .digest("hex");
         const promiseArr = [];
         for (const { addSecrets, delSecrets, ip } of data) {
             const _setNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType[]> => {
@@ -348,10 +331,6 @@ export class RemoteOp {
     @bindThis
     async getNodeAdmin(ctx: KoaContext) {
         const { ips } = ctx.request.body;
-        const systemKey = crypto
-            .createHash("sha256")
-            .update(configHelper.baseConfig.systemKey, "utf8")
-            .digest("hex");
         const promiseArr = [];
         const data = {
             systemKey,
