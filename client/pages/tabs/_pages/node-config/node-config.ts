@@ -4,6 +4,7 @@ import { Api } from '@app/app.api'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { animate, state, style, transition, trigger } from '@angular/animations'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import cloneDeep from 'lodash.clonedeep'
 import './node-config.scss'
 
 @Component({
@@ -174,7 +175,7 @@ export class NodeConfig implements OnInit {
     if (this.configForm.status === 'INVALID') {
       return
     }
-    const config = this.configForm.value
+    const config = cloneDeep(this.configForm.value)
     if (!config.consoleLogLevel) {
       return
     }
