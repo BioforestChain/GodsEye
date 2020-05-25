@@ -4,6 +4,7 @@ import { Injectable } from "@bfchain/util";
 import { API_PATH, SYSTEMVERIFYTYPE } from "../../common";
 import { configHelper } from "../../helpers/config/configHelper";
 import { coreHelper } from "../../helpers/coreFactory";
+import cloneDeep from "lodash.clonedeep";
 
 @Injectable()
 export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInterface {
@@ -27,13 +28,14 @@ export class SetSystemConfigApi extends BaseApi implements BFChainGodEyes.ApiInt
         }
         const broadcastConfig = configHelper.broadcastConfig;
         for (const ip in configHelper.delegateConf) {
-            if (body.isDirectBroadcast === true) {
-                body.directBroadcast = {
+            const _body = cloneDeep(body);
+            if (_body.isDirectBroadcast === true) {
+                _body.directBroadcast = {
                     block: broadcastConfig.blockEnable === true ? broadcastConfig.info[ip] : [],
                     tr: broadcastConfig.trEnable === true ? broadcastConfig.info[ip] : [],
                 };
             }
-            promises.push(this.setSystemConfig(ip, body));
+            promises.push(this.setSystemConfig(ip, _body));
         }
         const returnArr = await Promise.all(promises);
         const { respData } = this.calcResult(returnArr, "修改节点管理配置");
