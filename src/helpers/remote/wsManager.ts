@@ -1,8 +1,7 @@
 import * as io from "socket.io-client";
-import * as fs from "fs";
 import { Injectable } from "@bfchain/util";
-import { configHelper } from "./config/configHelper";
-import { logger } from "../logger";
+import { configHelper } from "../config/configHelper";
+import { logger } from "../../logger";
 
 /**Websocket管理器 */
 @Injectable()
