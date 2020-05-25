@@ -1,20 +1,18 @@
 import * as crypto from "crypto";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE, API_PATH } from "../common";
-import { Injectable } from "@bfchain/util";
+import { Injectable, bindThis } from "@bfchain/util";
 import { BaseApi } from "../api/baseApi";
 import { configHelper } from "../helpers/config/configHelper";
 import { LogOpHelper } from "../helpers/logOpHelper";
 
 @Injectable()
 export class NodeAdminManager {
-    constructor(
-        private _baseApi: BaseApi,
-        private __logOpHelper: LogOpHelper,
-    ) {}
+    constructor(private _baseApi: BaseApi, private __logOpHelper: LogOpHelper) {}
     /**
      * 设置节点管理员
      */
+    @bindThis
     async setNodeAdmin(ctx: KoaContext) {
         const { data } = ctx.request.body;
         const promiseArr = [];
@@ -51,6 +49,7 @@ export class NodeAdminManager {
     /**
      * 获取节点管理员
      */
+    @bindThis
     async getNodeAdmin(ctx: KoaContext) {
         const { ips } = ctx.request.body;
         const systemKey = crypto

@@ -32,12 +32,14 @@ export class UserHelper {
         ) {
             throw "checkuser formal error";
         }
-        const userInDB = await this._mongoHelper.findOne(
-            this._mongoHelper.mongoDb.modUser,
-            checkUser,
-        );
+        const userInDB = await this._mongoHelper.findOne(this._mongoHelper.mongoDb.modUser, {
+            user: checkUser.user,
+        });
         if (!userInDB) {
-            throw "user validation failed";
+            throw "have not this user";
+        }
+        if (userInDB.password !== checkUser.password) {
+            throw "password wrong";
         }
         return userInDB.toJSON();
     }

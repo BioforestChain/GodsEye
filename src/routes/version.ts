@@ -2,7 +2,7 @@ import * as path from "path";
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../common";
 import { GetVersionApi } from "../api/user/getVersionApi";
-import { Injectable } from "@bfchain/util";
+import { Injectable, bindThis } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 import { baseUtil } from "../helpers/baseUtil";
 
@@ -13,6 +13,7 @@ export class Version {
     /**
      * 获取版本信息
      */
+    @bindThis
     async getVersion(ctx: KoaContext) {
         const query = ctx.request.query;
         const respData = await this.__getVersionApi.execute(query);
@@ -22,6 +23,7 @@ export class Version {
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     }
 
+    @bindThis
     async queryVersion(ctx: KoaContext) {
         const query = Object.assign({}, ctx.request.query);
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
@@ -46,6 +48,7 @@ export class Version {
             msg: "query version success",
         });
     }
+    @bindThis
     async updateVersion(ctx: KoaContext) {
         const body = Object.assign({}, ctx.request.body);
         const updateData = {
@@ -69,6 +72,7 @@ export class Version {
             msg: "update version success",
         });
     }
+    @bindThis
     async deleteVersion(ctx: KoaContext) {
         const body = Object.assign({}, ctx.request.body);
         const res = await this._mongoHelper.findOneAndDeleteAsync(

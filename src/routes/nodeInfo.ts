@@ -1,16 +1,17 @@
 import { wrapResult } from "../helpers/wrapResult";
 import { STATUS_CODE } from "../common";
-import { Injectable } from "@bfchain/util";
+import { Injectable, bindThis } from "@bfchain/util";
 import { MongoHelper } from "../helpers/mongoHelpers/mongoHelper";
 import { configHelper } from "../helpers/config/configHelper";
 
 @Injectable()
 export class NodeInfo {
-    constructor(private _mongoHelper: MongoHelper ) {}
+    constructor(private _mongoHelper: MongoHelper) {}
 
     /**
      * 新增节点信息
      */
+    @bindThis
     async insertNodeInfo(ctx: KoaContext) {
         ctx.request.body.data.forEach((element: any) => {
             element.netType = configHelper.netType;
@@ -25,6 +26,7 @@ export class NodeInfo {
             msg: "insert nodeInfo success",
         });
     }
+    @bindThis
     async updateNodeInfo(ctx: KoaContext) {
         const data = ctx.request.body;
         delete data.newInfo["netType"];
@@ -39,6 +41,7 @@ export class NodeInfo {
             msg: "update nodeInfo success",
         });
     }
+    @bindThis
     async queryNodeInfo(ctx: KoaContext) {
         const query = Object.assign({}, ctx.request.query);
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
@@ -59,6 +62,7 @@ export class NodeInfo {
             data: { infos, count },
         });
     }
+    @bindThis
     async deleteNodeInfo(ctx: KoaContext) {
         const filters = Object.assign({}, ctx.request.body);
         filters.netType = configHelper.netType;
