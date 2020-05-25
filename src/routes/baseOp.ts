@@ -1,9 +1,9 @@
 import { STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
-import { sign, decodeByContext, decode } from "../helpers/token";
+import { sign, decodeByContext, decode } from "../helpers/user/token";
 import { Injectable, bindThis } from "@bfchain/util";
 import { LogOpHelper } from "../helpers/logOpHelper";
-import { UserHelper } from "../helpers/userHelper";
+import { UserHelper } from "../helpers/user/userHelper";
 import { SystemCmd } from "../helpers/systemCmd";
 import { configHelper } from "../helpers/config/configHelper";
 import * as path from "path";

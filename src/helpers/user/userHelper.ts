@@ -1,8 +1,7 @@
-import { MongoHelper } from "./mongoHelpers/mongoHelper";
+import { MongoHelper } from "../mongoHelpers/mongoHelper";
 import { Injectable } from "@bfchain/util";
-import { configHelper } from "./config/configHelper";
+import { configHelper } from "../config/configHelper";
 import crypto from "crypto";
-const DEFAULT_SECRET = "BfchainGodEyes";
 
 @Injectable()
 export class UserHelper {

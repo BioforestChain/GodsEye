@@ -126,12 +126,6 @@ declare namespace BFChainGodEyes {
         middleware(ctx: KoaContext, next?: KoaNext): Promise<void>;
     }
 
-    /**api接口 */
-    interface ApiInterface {
-        /**api的执行 */
-        execute(...data: any): Promise<ApiRetData>;
-    }
-
     // 配置参数
     type BasicSetSystemConfigParam = {
         autoVoteEnable?: boolean;

@@ -1,6 +1,4 @@
-import { STATUS_CODE } from "../common";
-import { wrapResult } from "../helpers/wrapResult";
-import { decode } from "../helpers/token";
+import { decode } from "../helpers/user/token";
 import { Injectable } from "@bfchain/util";
 
 /**

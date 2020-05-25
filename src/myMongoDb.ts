@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import { sleep } from "@bfchain/util";
 import { logger } from "./logger";
 import { configHelper } from "./helpers/config/configHelper";
-import { treeKill } from "./helpers/treeKill";
+import { treeKill } from "./helpers/utils";
 import * as request from "request";
 const { exec, spawn } = childProcess;
 const platform = os.platform();
