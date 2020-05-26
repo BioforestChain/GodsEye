@@ -38,10 +38,7 @@ export class RemoteOp {
                     }
                     for (const delegateSecret of delegateConf[ip]) {
                         const cryptoSecret = cryptoUtil.aes256Encrypt(delegateSecret, baseConfig.systemKey, 1);
-                        const data = {
-                            cryptoSecret,
-                            systemKey: systemKey,
-                        };
+                        const data = { cryptoSecret, systemKey: systemKey };
                         results.push(await this.__wsMgr.socketEmit(socket, apiPathSetSytemDelegate, data, ip));
                     }
                     return results;
@@ -63,10 +60,7 @@ export class RemoteOp {
      */
     @bindThis
     async getSystemConfig(ctx: KoaContext) {
-        const data = {
-            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-            verifyKey: systemKey,
-        };
+        const data = { verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER, verifyKey: systemKey };
         const promises = [];
         for (const ip in configHelper.delegateConf) {
             const _getSystemConfig = async (): Promise<BFChainGodEyes.ApiReturnType> => {
@@ -94,11 +88,7 @@ export class RemoteOp {
         for (const param in body) {
             msg += `\n ${param}: ${(body as any)[param]}`;
         }
-
-        const baseData = {
-            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-            verifyKey: systemKey,
-        };
+        const baseData = { verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER, verifyKey: systemKey };
         const promises = [];
         if (body.isDirectBroadcast === true) {
             if (!baseConfig.broadcast.manual) {
@@ -153,11 +143,7 @@ export class RemoteOp {
         for (let i = 0; i < groupNum; i++) {
             childGroups.push(ips.splice(0, groupLength));
         }
-        let results: BFChainGodEyes.BroadcastInfo = {
-            blockEnable: broadcastCfg.blockEnable,
-            trEnable: broadcastCfg.trEnable,
-            info: {},
-        };
+        let results: BFChainGodEyes.BroadcastInfo = { blockEnable: broadcastCfg.blockEnable, trEnable: broadcastCfg.trEnable, info: {} };
         //受保护的节点，广播列表为（所有组播父节点）
         for (let idx = 0; idx < protectNodes.length; idx++) {
             results.info[protectNodes[idx]] = groupParentNodes;
@@ -170,7 +156,7 @@ export class RemoteOp {
                         if (groupParentNodes[idx] !== node) {
                             return node;
                         }
-                    }),
+                    })
                 )
                 .concat(childGroups[idx]);
         }
@@ -212,10 +198,7 @@ export class RemoteOp {
             throw new Error(`新旧密码一致，无法设置密码`);
         }
 
-        const data = {
-            systemKeyOld: systemKey,
-            systemKeyNew: systemKeyNew,
-        };
+        const data = { systemKeyOld: systemKey, systemKeyNew: systemKeyNew };
         const promises = [];
         for (const ip in configHelper.delegateConf) {
             const _sendSystemKey = async (): Promise<BFChainGodEyes.ApiReturnType> => {
@@ -253,17 +236,11 @@ export class RemoteOp {
                     const socket = await this.__wsMgr.getSocket(ip);
                     let results: BFChainGodEyes.ApiReturnType[] = [];
                     for (const addSecret of addSecrets) {
-                        const data = {
-                            systemKey,
-                            systemAdminAddress: addSecret,
-                        };
+                        const data = { systemKey, systemAdminAddress: addSecret };
                         results.push(await this.__wsMgr.socketEmit(socket, API_PATH.ADD_SYSTEM_ADMIN, data, ip));
                     }
                     for (const delSecret of delSecrets) {
-                        const data = {
-                            systemKey,
-                            systemAdminAddress: delSecret,
-                        };
+                        const data = { systemKey, systemAdminAddress: delSecret };
                         results.push(await this.__wsMgr.socketEmit(socket, API_PATH.ADD_SYSTEM_ADMIN, data, ip));
                     }
                     return results;
@@ -287,9 +264,7 @@ export class RemoteOp {
     async getNodeAdmin(ctx: KoaContext) {
         const { ips } = ctx.request.body;
         const promiseArr = [];
-        const data = {
-            systemKey,
-        };
+        const data = { systemKey };
         for (const ip of ips) {
             const _getNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {

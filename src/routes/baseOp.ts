@@ -82,12 +82,7 @@ export class BaseOp {
         const token = sign(user);
         ctx.cookies.set("jwt", token);
         this.__logOpHelper.loginMessage(user.name);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "login success",
-            user: user.user,
-            authority: user.authority,
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "login success", user: user.user, authority: user.authority });
     }
 
     /**
@@ -104,10 +99,7 @@ export class BaseOp {
      */
     @bindThis
     getNetType(ctx: KoaContext) {
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            netType: configHelper.netType,
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, netType: configHelper.netType });
     }
 
     /**
@@ -115,10 +107,7 @@ export class BaseOp {
      */
     @bindThis
     help(ctx: KoaContext) {
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            allApi: configHelper.apiPath,
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, allApi: configHelper.apiPath });
     }
 
     /**
@@ -134,10 +123,7 @@ export class BaseOp {
         }
         const msg = this.__systemCmd.shutDown();
         this.__logOpHelper.logOp(ctx, "关闭上帝之眼");
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg,
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg });
     }
 
     /**
@@ -147,10 +133,7 @@ export class BaseOp {
     cancelShutDown(ctx: KoaContext) {
         const msg = this.__systemCmd.cancelShutDown();
         this.__logOpHelper.logOp(ctx, "取消关闭上帝之眼");
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg,
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg });
     }
 
     /**
@@ -160,10 +143,6 @@ export class BaseOp {
     userInfo(ctx: KoaContext) {
         const token = ctx.cookies.get("jwt");
         const userInfo = decode(token as string);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            user: userInfo.user,
-            authority: userInfo.authority,
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, user: userInfo.user, authority: userInfo.authority });
     }
 }

@@ -9,7 +9,6 @@ import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
-import { MongoHelper } from "./helpers/mongoHelpers/mongoHelper";
 import { UserHelper } from "./helpers/user/userHelper";
 import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
@@ -22,16 +21,10 @@ export class BFChainGodEyes {
         private __genResult: GenResult,
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
-        private __userHelper: UserHelper,
+        private __userHelper: UserHelper
     ) {
         const app = new Koa();
-        app.use(
-            compress({
-                filter: (content_type: any) => /text/i.test(content_type),
-                threshold: 2048,
-                flush: require("zlib").Z_SYNC_FLUSH,
-            }),
-        );
+        app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require("zlib").Z_SYNC_FLUSH }));
         app.use(async (ctx, next) => {
             ctx.compress = true;
             await next();

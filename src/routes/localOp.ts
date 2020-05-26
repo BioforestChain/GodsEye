@@ -64,32 +64,16 @@ export class LocalOp {
         delete query["limit"];
         const infos = await this.__mongoHelper.getDataByOffsetAndLimit(this.__mongoHelper.mongoDb.modVersion, query, { _id: 0 }, {}, offset, limit);
         const count = await this.__mongoHelper.countTable(this.__mongoHelper.mongoDb.modVersion, query);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            data: { count, infos },
-            status: 1,
-            msg: "query version success",
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { data: { count, infos }, status: 1, msg: "query version success" });
     }
 
     @bindThis
     async updateVersion(ctx: KoaContext) {
         const body = Object.assign({}, ctx.request.body);
-        const updateData = {
-            i18n: {
-                description: {
-                    "zh-Hans": body.description,
-                },
-                content: {
-                    "zh-Hans": body.content,
-                },
-            },
-        };
+        const updateData = { i18n: { description: { "zh-Hans": body.description }, content: { "zh-Hans": body.content } } };
         const res: any = await this.__mongoHelper.updateByMyself(this.__mongoHelper.mongoDb.modVersion, { id: body.id }, { $set: updateData });
         if (res.nModified !== 1) throw "update fail, please check id";
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "update version success",
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "update version success" });
     }
 
     @bindThis
@@ -100,10 +84,7 @@ export class LocalOp {
         const useDir = res.use === 1 ? "bfchain" : "upgrade";
         const fileDir = path.join(process.cwd(), "packages", res.os, useDir, res.version);
         baseUtil.deleteDir(fileDir);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "delete version success",
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "delete version success" });
     }
 
     /**
@@ -111,12 +92,7 @@ export class LocalOp {
      */
     @bindThis
     async getPackage(ctx: KoaContext) {
-        const data: {
-            use: VERSION_USE;
-            version: string;
-            fileName: string;
-            os: string;
-        } = ctx.request.query;
+        const data: { use: VERSION_USE; version: string; fileName: string; os: string } = ctx.request.query;
 
         const _getPackage = async () => {
             const use = Number(data.use) || VERSION_USE.BFCHAIN;
@@ -132,7 +108,7 @@ export class LocalOp {
 
             const filePath = path.join(
                 process.cwd(),
-                "/packages/" + data.os + "/" + String.prototype.toLocaleLowerCase.call(VERSION_USE[use]) + "/" + version.version + "/" + data.fileName,
+                "/packages/" + data.os + "/" + String.prototype.toLocaleLowerCase.call(VERSION_USE[use]) + "/" + version.version + "/" + data.fileName
             );
             if (!fs.existsSync(filePath)) {
                 logger.debug(`err requst filePath:${filePath}`);
@@ -145,9 +121,7 @@ export class LocalOp {
         //send file
         ctx.type = "application/x-zip-compressed";
         const startPos = this.__regexHelper.getHttpRangeStart(ctx.headers.range);
-        ctx.body = fs.createReadStream(respData, {
-            start: startPos,
-        });
+        ctx.body = fs.createReadStream(respData, { start: startPos });
     }
 
     /**
@@ -182,16 +156,7 @@ export class LocalOp {
             if (errorFiles.length) throw `${errorFiles.join(",")} not zip file`;
             const versionInfo: Version = {
                 id: uuidv1(),
-                i18n: {
-                    content: {
-                        // eng: body.content,
-                        "zh-Hans": body.content,
-                    },
-                    description: {
-                        // eng: body.description,
-                        "zh-Hans": body.description,
-                    },
-                },
+                i18n: { content: { "zh-Hans": body.content }, description: { "zh-Hans": body.description } },
                 os: body.os,
                 use: body.use,
                 type: body.type,
@@ -203,10 +168,7 @@ export class LocalOp {
             };
 
             await this.__mongoHelper.insertData(this.__mongoHelper.mongoDb.modVersion, [versionInfo], {});
-            ctx.body = wrapResult(STATUS_CODE.OK, "", {
-                status: 1,
-                msg: "upload package success",
-            });
+            ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "upload package success" });
         } catch (e) {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
@@ -227,10 +189,7 @@ export class LocalOp {
             element.netType = configHelper.netType;
         });
         await this.__mongoHelper.insertData(this.__mongoHelper.mongoDb.modNode, ctx.request.body.data, {});
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "insert nodeInfo success",
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "insert nodeInfo success" });
     }
 
     @bindThis
@@ -240,13 +199,10 @@ export class LocalOp {
         const res: any = await this.__mongoHelper.upsertByMyself(
             this.__mongoHelper.mongoDb.modNode,
             { ip: data.ip, netType: configHelper.netType },
-            data.newInfo,
+            data.newInfo
         );
         if (res.nModified !== 1) throw "update fail, please check condition";
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "update nodeInfo success",
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "update nodeInfo success" });
     }
 
     @bindThis
@@ -257,11 +213,7 @@ export class LocalOp {
         query.netType = configHelper.netType;
         const infos = await this.__mongoHelper.getDataByOffsetAndLimit(this.__mongoHelper.mongoDb.modNode, query, { _id: 0 }, {}, offset, limit);
         const count = await this.__mongoHelper.countTable(this.__mongoHelper.mongoDb.modNode, query);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "query nodeInfo success",
-            data: { infos, count },
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "query nodeInfo success", data: { infos, count } });
     }
 
     @bindThis
@@ -270,9 +222,6 @@ export class LocalOp {
         filters.netType = configHelper.netType;
         const res = await this.__mongoHelper.findOneAndDeleteAsync(this.__mongoHelper.mongoDb.modNode, filters);
         if (!res) throw "delete fail, please check condition";
-        ctx.body = wrapResult(STATUS_CODE.OK, "", {
-            status: 1,
-            msg: "delete nodeInfo success",
-        });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "delete nodeInfo success" });
     }
 }

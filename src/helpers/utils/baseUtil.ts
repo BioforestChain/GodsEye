@@ -119,12 +119,8 @@ export class BaseUtil {
     calcResult(
         returnArr: BFChainGodEyes.ApiReturnType[],
         type: string,
-        slicen = true,
-    ): {
-        success: number;
-        errorCount: number;
-        respData: BFChainGodEyes.ApiRetData;
-    } {
+        slicen = true
+    ): { success: number; errorCount: number; respData: BFChainGodEyes.ApiRetData } {
         let succNum = 0;
         let failNum = 0;
         let succInfo: any[] = [];
