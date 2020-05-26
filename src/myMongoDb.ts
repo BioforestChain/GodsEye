@@ -45,6 +45,8 @@ export class MyMongoDb {
     isRunningCmd = false;
     private mongoConnection: mongoose.Connection | undefined;
     private isStarting = false;
+    /**触发关闭信号后最多x秒就要关闭项目 */
+    private _closeRetryTimes: number = 5000;
     private _mongoProcess: childProcess.ChildProcess | undefined = undefined;
     /**mongo关闭后是否需要重启mongo,如果主程序退出运行则为false */
     private _isNeedRestartMongo: boolean = true;
@@ -142,6 +144,9 @@ export class MyMongoDb {
     async closeMongoAndProject(signal: string) {
         if (this.isEmitClose) return;
         this.isEmitClose = true;
+        setTimeout(() => {
+            process.exit(0);
+        }, this._closeRetryTimes);
         if (this._mongoProcess) {
             const pid = this._mongoProcess.pid;
             this._isNeedRestartMongo = false;
@@ -195,7 +200,7 @@ export class MyMongoDb {
                 i18n.__({
                     code: 333,
                     phrase: "Failed to get the result of test user password is correct",
-                }),
+                })
             );
         }
         if (result.includes("Authentication failed")) {
@@ -484,7 +489,7 @@ export class MyMongoDb {
                     code: 339,
                     phrase:
                         "Your system have already start mongo server, for your data security, please stop your mongo server, and specify a new database storage path, to avoid data loss",
-                }),
+                })
             );
         }
         await this.init();
