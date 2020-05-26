@@ -30,18 +30,11 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
         }
     }
     async getRequest(url: string, headers: any) {
-        const res = await fetch(url, {
-            method: "GET",
-            headers,
-        });
+        const res = await fetch(url, { method: "GET", headers });
         return await res.json();
     }
     async portRequest(url: string, headers: any, body: string) {
-        const res = await fetch(url, {
-            method: "POST",
-            body,
-            headers,
-        });
+        const res = await fetch(url, { method: "POST", body, headers });
         return await res.json();
     }
 
@@ -61,13 +54,7 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
         try {
             const authHeaders = { Authorization: `Bearer ${await this.getAccessToken()}` };
             /**msg为消息 */
-            const obj = {
-                chat_id: GROUPID,
-                msg_type: "text",
-                content: {
-                    text: msg,
-                },
-            };
+            const obj = { chat_id: GROUPID, msg_type: "text", content: { text: msg } };
             await this.portRequest(SENDMSG_URL, authHeaders, JSON.stringify(obj));
         } catch (err) {
             logger.printLog(`send ${msg} error `, err);
