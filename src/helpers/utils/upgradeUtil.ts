@@ -1,13 +1,12 @@
-import uuid from 'uuid';
+import uuid from "uuid";
 
 export class UpgradeUtil {
-
     /**
      * 获取UUID
      * @returns {string}
      */
     public static getUuid(): string {
-        return uuid.v4().replace(/-/g, '');
+        return uuid.v4().replace(/-/g, "");
     }
 
     /**
@@ -22,20 +21,19 @@ export class UpgradeUtil {
             return false;
         }
 
-        const vcode = version.toString().replace(/^v/i, '');
+        const vcode = version.toString().replace(/^v/i, "");
         if (format) return vcode;
 
         /* 一共分三位：
-        * 大版本号：*1000000
-        * 中版本号：*1000
-        * 小版本号：*1
-        */
-        const vcodeArr = vcode.split('.');
+         * 大版本号：*1000000
+         * 中版本号：*1000
+         * 小版本号：*1
+         */
+        const vcodeArr = vcode.split(".");
         let res = 0;
         res += (parseInt(vcodeArr[0]) || 0) * 1000000;
         res += (parseInt(vcodeArr[1]) || 0) * 1000;
         res += parseInt(vcodeArr[2]) || 0;
         return res;
     }
-
 }

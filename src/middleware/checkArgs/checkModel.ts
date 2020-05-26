@@ -77,8 +77,7 @@ class CheckRule {
      */
     @bindThis
     async osString(arg: any) {
-        if (arg !== "win32" && arg !== "darwin" && arg !== "linux")
-            throw "should be win32 or darwin or linux";
+        if (arg !== "win32" && arg !== "darwin" && arg !== "linux") throw "should be win32 or darwin or linux";
     }
 
     /**
@@ -105,8 +104,7 @@ class CheckRule {
      */
     @bindThis
     async notEmptyArray(arg: any) {
-        if (Object.prototype.toString.call(arg) !== "[object Array]" || arg.length < 1)
-            throw "should be an Array not empty";
+        if (Object.prototype.toString.call(arg) !== "[object Array]" || arg.length < 1) throw "should be an Array not empty";
     }
 
     /**
@@ -167,8 +165,7 @@ class CheckRule {
         } else {
             result = this._regexHelper.regexObject.version.test(arg);
         }
-        if (!result)
-            throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'";
+        if (!result) throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'";
     }
 
     /**

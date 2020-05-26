@@ -36,26 +36,13 @@ export class RemoteOp {
                     if (!baseConfig.allowMultiDelegate) {
                         apiPathSetSytemDelegate = API_PATH.BINDING_ACCOUNT;
                     }
-
                     for (const delegateSecret of delegateConf[ip]) {
-                        const cryptoSecret = cryptoUtil.aes256Encrypt(
-                            delegateSecret,
-                            baseConfig.systemKey,
-                            1,
-                        );
+                        const cryptoSecret = cryptoUtil.aes256Encrypt(delegateSecret, baseConfig.systemKey, 1);
                         const data = {
                             cryptoSecret,
                             systemKey: systemKey,
                         };
-
-                        results.push(
-                            await this.__wsMgr.socketEmit(
-                                socket,
-                                apiPathSetSytemDelegate,
-                                data,
-                                ip,
-                            ),
-                        );
+                        results.push(await this.__wsMgr.socketEmit(socket, apiPathSetSytemDelegate, data, ip));
                     }
                     return results;
                 } catch (e) {
@@ -85,12 +72,7 @@ export class RemoteOp {
             const _getSystemConfig = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
-                    return await this.__wsMgr.socketEmit(
-                        socket,
-                        API_PATH.GET_SYSTEM_CONFIG,
-                        data,
-                        ip,
-                    );
+                    return await this.__wsMgr.socketEmit(socket, API_PATH.GET_SYSTEM_CONFIG, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -131,20 +113,12 @@ export class RemoteOp {
                     const _body = cloneDeep(body);
                     if (_body.isDirectBroadcast === true) {
                         _body.directBroadcast = {
-                            block:
-                                broadcastConfig.blockEnable === true
-                                    ? broadcastConfig.info[ip]
-                                    : [],
+                            block: broadcastConfig.blockEnable === true ? broadcastConfig.info[ip] : [],
                             tr: broadcastConfig.trEnable === true ? broadcastConfig.info[ip] : [],
                         };
                     }
                     const data = Object.assign(baseData, _body);
-                    return await this.__wsMgr.socketEmit(
-                        socket,
-                        API_PATH.SET_SYSTEM_CONFIG,
-                        data,
-                        ip,
-                    );
+                    return await this.__wsMgr.socketEmit(socket, API_PATH.SET_SYSTEM_CONFIG, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -168,10 +142,7 @@ export class RemoteOp {
         const protectNum = broadcastCfg.protectNum;
         const groupNum = broadcastCfg.groupNum;
         if (ips.length < protectNum + groupNum) {
-            throw new Error(
-                `节点数量(${ips.length})少于保护节点数+广播分组数(${protectNum +
-                    groupNum})，请修改配置`,
-            );
+            throw new Error(`节点数量(${ips.length})少于保护节点数+广播分组数(${protectNum + groupNum})，请修改配置`);
         }
         //受保护的节点
         const protectNodes: string[] = ips.splice(0, protectNum);
@@ -215,9 +186,7 @@ export class RemoteOp {
             const newList: string[] = [];
             for (const ip of list) {
                 const secret = delegateConf[ip][0];
-                const address = await coreHelper.bfchainCore.accountBaseHelper.getAddressFromSecret(
-                    secret,
-                );
+                const address = await coreHelper.bfchainCore.accountBaseHelper.getAddressFromSecret(secret);
                 newList.push(address);
             }
             results.info[ip] = newList;
@@ -288,28 +257,14 @@ export class RemoteOp {
                             systemKey,
                             systemAdminAddress: addSecret,
                         };
-                        results.push(
-                            await this.__wsMgr.socketEmit(
-                                socket,
-                                API_PATH.ADD_SYSTEM_ADMIN,
-                                data,
-                                ip,
-                            ),
-                        );
+                        results.push(await this.__wsMgr.socketEmit(socket, API_PATH.ADD_SYSTEM_ADMIN, data, ip));
                     }
                     for (const delSecret of delSecrets) {
                         const data = {
                             systemKey,
                             systemAdminAddress: delSecret,
                         };
-                        results.push(
-                            await this.__wsMgr.socketEmit(
-                                socket,
-                                API_PATH.ADD_SYSTEM_ADMIN,
-                                data,
-                                ip,
-                            ),
-                        );
+                        results.push(await this.__wsMgr.socketEmit(socket, API_PATH.ADD_SYSTEM_ADMIN, data, ip));
                     }
                     return results;
                 } catch (e) {
@@ -339,12 +294,7 @@ export class RemoteOp {
             const _getNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
-                    return await this.__wsMgr.socketEmit(
-                        socket,
-                        API_PATH.GET_SYSTEM_ADMIN,
-                        data,
-                        ip,
-                    );
+                    return await this.__wsMgr.socketEmit(socket, API_PATH.GET_SYSTEM_ADMIN, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }

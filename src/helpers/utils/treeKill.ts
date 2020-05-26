@@ -67,13 +67,7 @@ function killPid(pid: any, signal: any) {
     }
 }
 
-function buildProcessTree(
-    parentPid: any,
-    tree: any,
-    pidsToProcess: any,
-    spawnChildProcessesList: any,
-    cb: any,
-) {
+function buildProcessTree(parentPid: any, tree: any, pidsToProcess: any, spawnChildProcessesList: any, cb: any) {
     var ps = spawnChildProcessesList(parentPid);
     var allData = "";
     ps.stdout.on("data", (data: any) => {

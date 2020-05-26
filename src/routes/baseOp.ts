@@ -52,11 +52,7 @@ if (serve) {
 
 @Injectable()
 export class BaseOp {
-    constructor(
-        private __userHelper: UserHelper,
-        private __systemCmd: SystemCmd,
-        private __logOpHelper: LogOpHelper,
-    ) {}
+    constructor(private __userHelper: UserHelper, private __systemCmd: SystemCmd, private __logOpHelper: LogOpHelper) {}
 
     /**
      * 返回默认页面
@@ -76,12 +72,10 @@ export class BaseOp {
         const body = ctx.request.body;
         const reqName: string = body.username;
         const reqPwd: string = body.password;
-        const user = await this.__userHelper
-            .checkUser({ user: reqName, password: reqPwd })
-            .catch(e => {
-                logger.info(e);
-                throw "user authentication failed";
-            });
+        const user = await this.__userHelper.checkUser({ user: reqName, password: reqPwd }).catch(e => {
+            logger.info(e);
+            throw "user authentication failed";
+        });
         if (!user) {
             throw new Error("login fail");
         }

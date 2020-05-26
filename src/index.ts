@@ -23,7 +23,6 @@ export class BFChainGodEyes {
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
         private __userHelper: UserHelper,
-        private __mongoHelper: MongoHelper,
     ) {
         const app = new Koa();
         app.use(

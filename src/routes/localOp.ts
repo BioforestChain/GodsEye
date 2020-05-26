@@ -28,22 +28,15 @@ export class LocalOp {
 
                 if (query.version) {
                     // 获取对应版本
-                    const version = await this.__mongoHelper.findOne(
-                        this.__mongoHelper.mongoDb.modVersion,
-                        {
-                            version: UpgradeUtil.versionToNumber(query.version, true),
-                            use: use,
-                        },
-                    );
+                    const version = await this.__mongoHelper.findOne(this.__mongoHelper.mongoDb.modVersion, {
+                        version: UpgradeUtil.versionToNumber(query.version, true),
+                        use: use,
+                    });
 
                     return { status: 1, upgrade: version };
                 } else {
                     // 获取最新版本
-                    const results = await this.__mongoHelper.commonQueryData(
-                        this.__mongoHelper.mongoDb.modVersion,
-                        { use: use },
-                        { versionNumber: -1 },
-                    );
+                    const results = await this.__mongoHelper.commonQueryData(this.__mongoHelper.mongoDb.modVersion, { use: use }, { versionNumber: -1 });
                     // TODO: 排序
 
                     if (results && results.length > 0) {
@@ -69,18 +62,8 @@ export class LocalOp {
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10;
         delete query["offset"];
         delete query["limit"];
-        const infos = await this.__mongoHelper.getDataByOffsetAndLimit(
-            this.__mongoHelper.mongoDb.modVersion,
-            query,
-            { _id: 0 },
-            {},
-            offset,
-            limit,
-        );
-        const count = await this.__mongoHelper.countTable(
-            this.__mongoHelper.mongoDb.modVersion,
-            query,
-        );
+        const infos = await this.__mongoHelper.getDataByOffsetAndLimit(this.__mongoHelper.mongoDb.modVersion, query, { _id: 0 }, {}, offset, limit);
+        const count = await this.__mongoHelper.countTable(this.__mongoHelper.mongoDb.modVersion, query);
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             data: { count, infos },
             status: 1,
@@ -101,11 +84,7 @@ export class LocalOp {
                 },
             },
         };
-        const res: any = await this.__mongoHelper.updateByMyself(
-            this.__mongoHelper.mongoDb.modVersion,
-            { id: body.id },
-            { $set: updateData },
-        );
+        const res: any = await this.__mongoHelper.updateByMyself(this.__mongoHelper.mongoDb.modVersion, { id: body.id }, { $set: updateData });
         if (res.nModified !== 1) throw "update fail, please check id";
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
@@ -116,10 +95,7 @@ export class LocalOp {
     @bindThis
     async deleteVersion(ctx: KoaContext) {
         const body = Object.assign({}, ctx.request.body);
-        const res = await this.__mongoHelper.findOneAndDeleteAsync(
-            this.__mongoHelper.mongoDb.modVersion,
-            { id: body.id },
-        );
+        const res = await this.__mongoHelper.findOneAndDeleteAsync(this.__mongoHelper.mongoDb.modVersion, { id: body.id });
         if (!res) throw "delete fail, please check id";
         const useDir = res.use === 1 ? "bfchain" : "upgrade";
         const fileDir = path.join(process.cwd(), "packages", res.os, useDir, res.version);
@@ -146,27 +122,17 @@ export class LocalOp {
             const use = Number(data.use) || VERSION_USE.BFCHAIN;
 
             // 获取对应版本
-            const version = await this.__mongoHelper.findOne(
-                this.__mongoHelper.mongoDb.modVersion,
-                {
-                    version: baseUtil.versionToNumber(data.version, true),
-                    use: use,
-                },
-            );
+            const version = await this.__mongoHelper.findOne(this.__mongoHelper.mongoDb.modVersion, {
+                version: baseUtil.versionToNumber(data.version, true),
+                use: use,
+            });
             if (!version) {
                 throw new CustomError("10101");
             }
 
             const filePath = path.join(
                 process.cwd(),
-                "/packages/" +
-                    data.os +
-                    "/" +
-                    String.prototype.toLocaleLowerCase.call(VERSION_USE[use]) +
-                    "/" +
-                    version.version +
-                    "/" +
-                    data.fileName,
+                "/packages/" + data.os + "/" + String.prototype.toLocaleLowerCase.call(VERSION_USE[use]) + "/" + version.version + "/" + data.fileName,
             );
             if (!fs.existsSync(filePath)) {
                 logger.debug(`err requst filePath:${filePath}`);
@@ -192,10 +158,7 @@ export class LocalOp {
         try {
             const body = ctx.request.body;
             const versionNumber = UpgradeUtil.versionToNumber(body.version) as number;
-            const isExistVersion = await this.__mongoHelper.findOne(
-                this.__mongoHelper.mongoDb.modVersion,
-                { versionNumber, use: body.use, os: body.os },
-            );
+            const isExistVersion = await this.__mongoHelper.findOne(this.__mongoHelper.mongoDb.modVersion, { versionNumber, use: body.use, os: body.os });
             if (isExistVersion) {
                 ctx.status = STATUS_CODE.BAD_REQUEST;
                 throw "this version already exist";
@@ -204,10 +167,7 @@ export class LocalOp {
             let totalSize: number = 0;
             const versionFormatStr = UpgradeUtil.versionToNumber(body.version, true) as string;
             const useDir = body.use === 1 ? "bfchain" : "upgrade";
-            const fileSavePath = path.join(
-                process.cwd(),
-                `/packages/${body.os}/${useDir}/${versionFormatStr}/`,
-            );
+            const fileSavePath = path.join(process.cwd(), `/packages/${body.os}/${useDir}/${versionFormatStr}/`);
             if (!fs.existsSync(fileSavePath)) {
                 fs.mkdirSync(fileSavePath, { recursive: true });
             }
@@ -242,11 +202,7 @@ export class LocalOp {
                 versionNumber,
             };
 
-            await this.__mongoHelper.insertData(
-                this.__mongoHelper.mongoDb.modVersion,
-                [versionInfo],
-                {},
-            );
+            await this.__mongoHelper.insertData(this.__mongoHelper.mongoDb.modVersion, [versionInfo], {});
             ctx.body = wrapResult(STATUS_CODE.OK, "", {
                 status: 1,
                 msg: "upload package success",
@@ -270,11 +226,7 @@ export class LocalOp {
         ctx.request.body.data.forEach((element: any) => {
             element.netType = configHelper.netType;
         });
-        await this.__mongoHelper.insertData(
-            this.__mongoHelper.mongoDb.modNode,
-            ctx.request.body.data,
-            {},
-        );
+        await this.__mongoHelper.insertData(this.__mongoHelper.mongoDb.modNode, ctx.request.body.data, {});
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg: "insert nodeInfo success",
@@ -303,18 +255,8 @@ export class LocalOp {
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10;
         query.netType = configHelper.netType;
-        const infos = await this.__mongoHelper.getDataByOffsetAndLimit(
-            this.__mongoHelper.mongoDb.modNode,
-            query,
-            { _id: 0 },
-            {},
-            offset,
-            limit,
-        );
-        const count = await this.__mongoHelper.countTable(
-            this.__mongoHelper.mongoDb.modNode,
-            query,
-        );
+        const infos = await this.__mongoHelper.getDataByOffsetAndLimit(this.__mongoHelper.mongoDb.modNode, query, { _id: 0 }, {}, offset, limit);
+        const count = await this.__mongoHelper.countTable(this.__mongoHelper.mongoDb.modNode, query);
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,
             msg: "query nodeInfo success",
@@ -326,10 +268,7 @@ export class LocalOp {
     async deleteNodeInfo(ctx: KoaContext) {
         const filters = Object.assign({}, ctx.request.body);
         filters.netType = configHelper.netType;
-        const res = await this.__mongoHelper.findOneAndDeleteAsync(
-            this.__mongoHelper.mongoDb.modNode,
-            filters,
-        );
+        const res = await this.__mongoHelper.findOneAndDeleteAsync(this.__mongoHelper.mongoDb.modNode, filters);
         if (!res) throw "delete fail, please check condition";
         ctx.body = wrapResult(STATUS_CODE.OK, "", {
             status: 1,

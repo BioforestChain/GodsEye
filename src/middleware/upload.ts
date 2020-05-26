@@ -11,7 +11,7 @@ const koaBodyOptions: body.IKoaBodyOptions = {
         maxFileSize: 1024 * 1024 * 1024,
         multiples: true,
         hash: "md5",
-    }, 
+    },
     onError: (e: Error, ctx: Context) => {
         //貌似不管用
         // if (ctx.request.files) {

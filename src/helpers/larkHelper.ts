@@ -49,11 +49,7 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
         const now = new Date().getTime();
         // 如果现在的时间大于过期的时间，则重新获取access_token
         if (now > this.expire) {
-            const result = await this.portRequest(
-                ACCESSTOKEN_URL,
-                { "Content-Type": "application/json" },
-                JSON.stringify(APPSECRET),
-            );
+            const result = await this.portRequest(ACCESSTOKEN_URL, { "Content-Type": "application/json" }, JSON.stringify(APPSECRET));
             // 更新过期时间与access_token
             this.expire = now + result.expire * 1000;
             this.accessToken = result.tenant_access_token;

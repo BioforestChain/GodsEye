@@ -24,11 +24,7 @@ export class UserHelper {
     }
 
     async checkUser(checkUser: { user: string; password: string }) {
-        if (
-            !checkUser ||
-            typeof checkUser.user !== "string" ||
-            typeof checkUser.password !== "string"
-        ) {
+        if (!checkUser || typeof checkUser.user !== "string" || typeof checkUser.password !== "string") {
             throw "checkuser formal error";
         }
         const userInDB = await this._mongoHelper.findOne(this._mongoHelper.mongoDb.modUser, {

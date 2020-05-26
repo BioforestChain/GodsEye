@@ -99,23 +99,17 @@ export class MyMongoDb {
                 this.mongoConfig.logPath = logPath.darwin;
                 break;
             default:
-                throw new Error(
-                    i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }),
-                );
+                throw new Error(i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }));
         }
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`);
         this.realLogPath = path.join(process.cwd(), `/${this.mongoConfig.logPath}`);
         this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}`;
-        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --auth --dbpath="${
-            this.realDbPath
-        }" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${
-            this.externalConnection ? "-bind_ip 0.0.0.0" : ""
-        } --logappend`;
-        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --dbpath="${
-            this.realDbPath
-        }" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${
-            this.externalConnection ? "-bind_ip 0.0.0.0" : ""
-        } --logappend`;
+        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --auth --dbpath="${this.realDbPath}" --logpath="${
+            this.realLogPath
+        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
+        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --dbpath="${this.realDbPath}" --logpath="${
+            this.realLogPath
+        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
         /**此命令不可在shell中执行,在exec(或者spawn加入shell:true的参数)中运行有错误(因为eval后的命令加了双引号) */
         this.shutdownMongoCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} admin -u ${this.mongoConfig.user.user} -p ${this.mongoConfig.user.pwd} --eval "db.shutdownServer()"`;
         this.getMongoVersionCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} --version`;
@@ -186,9 +180,7 @@ export class MyMongoDb {
     async verifyAccount() {
         const result = await this.runExec(this.accountExistCmd);
         if (!result) {
-            throw new Error(
-                i18n.__({ code: 332, phrase: "Failed to get the result of test user is exist" }),
-            );
+            throw new Error(i18n.__({ code: 332, phrase: "Failed to get the result of test user is exist" }));
         }
         if (result.includes(this.mongoConfig.user.user)) {
             return true;
@@ -267,9 +259,7 @@ export class MyMongoDb {
                     logger.info(i18n.__({ code: 319, phrase: "Start mongodb server success" }));
                 } else {
                     // mongo 服务启动失败，重新初始化
-                    throw new Error(
-                        i18n.__({ code: 335, phrase: "Failed to start mongo by auth" }),
-                    );
+                    throw new Error(i18n.__({ code: 335, phrase: "Failed to start mongo by auth" }));
                 }
             } else {
                 // 账户不存在，创建账户
@@ -288,9 +278,7 @@ export class MyMongoDb {
                     logger.info(i18n.__({ code: 319, phrase: "Start mongodb server success" }));
                 } else {
                     // mongo 服务启动失败，重新初始化
-                    throw new Error(
-                        i18n.__({ code: 335, phrase: "Failed to start mongo by auth" }),
-                    );
+                    throw new Error(i18n.__({ code: 335, phrase: "Failed to start mongo by auth" }));
                 }
             }
         } catch (e) {

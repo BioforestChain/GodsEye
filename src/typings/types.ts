@@ -102,9 +102,7 @@ declare namespace BFChainGodEyes {
     };
 
     /**api返回类型 */
-    type ApiReturnType =
-        | { success: true; ip: string; result: any }
-        | { success: false; ip: string; error: { code: string; uuid: string } | Error };
+    type ApiReturnType = { success: true; ip: string; result: any } | { success: false; ip: string; error: { code: string; uuid: string } | Error };
 
     /**错误信息类型 */
     type FailInfoType = { ip: string; message: string; code?: string; uuid?: string };

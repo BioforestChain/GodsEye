@@ -5,13 +5,7 @@ import { connection, Document, Model, connect, ModelOptions } from "mongoose";
 import { logger } from "../../logger";
 import { initDataBase } from "./mongoDatabase";
 import { Injectable } from "@bfchain/util";
-import {
-    CollectionBulkWriteOptions,
-    BulkWriteOpResultObject,
-    FilterQuery,
-    UpdateWriteOpResult,
-    InsertWriteOpResult,
-} from "mongodb";
+import { CollectionBulkWriteOptions, BulkWriteOpResultObject, FilterQuery, UpdateWriteOpResult, InsertWriteOpResult } from "mongodb";
 import { MongoModel } from "../../models/mongoModel";
 import { configHelper } from "../config/configHelper";
 // (<any>mongoose).Promise = bluebird;
@@ -127,11 +121,7 @@ export class MongoHelper {
      * @param {*} filter
      * @param {*} data
      */
-    async updateByMyself<T extends Document>(
-        tableSchema: Model<T>,
-        filter: FilterQuery<any>,
-        updateCondi: any,
-    ): Promise<UpdateWriteOpResult> {
+    async updateByMyself<T extends Document>(tableSchema: Model<T>, filter: FilterQuery<any>, updateCondi: any): Promise<UpdateWriteOpResult> {
         // try {
         if (filter) {
             // try {
@@ -158,11 +148,7 @@ export class MongoHelper {
      * @param {*} filter
      * @param {*} data
      */
-    async updateByMyselfWithMulti<T extends Document>(
-        tableSchema: Model<T>,
-        filter: FilterQuery<any>,
-        updateCondi: any,
-    ): Promise<void> {
+    async updateByMyselfWithMulti<T extends Document>(tableSchema: Model<T>, filter: FilterQuery<any>, updateCondi: any): Promise<void> {
         if (filter) {
             // try {
             // FIXME: 应该是 upsert ?
@@ -188,11 +174,7 @@ export class MongoHelper {
      * @param {*} filter
      * @param {*} data
      */
-    async upsertByMyself<T extends Document>(
-        tableSchema: Model<T>,
-        filter: FilterQuery<any>,
-        updateCondi: any,
-    ): Promise<UpdateWriteOpResult> {
+    async upsertByMyself<T extends Document>(tableSchema: Model<T>, filter: FilterQuery<any>, updateCondi: any): Promise<UpdateWriteOpResult> {
         // try {
         if (filter) {
             // try {
@@ -279,14 +261,7 @@ export class MongoHelper {
             } catch (err) {
                 if (this.__checkError(err)) {
                     await sleep(1000);
-                    return await this.getData(
-                        tableSchema,
-                        filterData,
-                        sortedData,
-                        page,
-                        _pageSize,
-                        projection,
-                    );
+                    return await this.getData(tableSchema, filterData, sortedData, page, _pageSize, projection);
                 } else {
                     throw err;
                 }
@@ -298,14 +273,7 @@ export class MongoHelper {
             } catch (err) {
                 if (this.__checkError(err)) {
                     await sleep(1000);
-                    return await this.getData(
-                        tableSchema,
-                        filterData,
-                        sortedData,
-                        page,
-                        pageSize,
-                        projection,
-                    );
+                    return await this.getData(tableSchema, filterData, sortedData, page, pageSize, projection);
                 } else {
                     throw err;
                 }
@@ -354,14 +322,7 @@ export class MongoHelper {
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000);
-                return await this.getDataByOffsetAndLimit(
-                    tableSchema,
-                    queryData,
-                    filterData,
-                    sortedData,
-                    offset,
-                    limit,
-                );
+                return await this.getDataByOffsetAndLimit(tableSchema, queryData, filterData, sortedData, offset, limit);
             } else {
                 throw err;
             }
@@ -377,10 +338,7 @@ export class MongoHelper {
      * @param filterData 查询条件 {a:1,b:2}
      * @param sortedData 排序条件 {a:1,b:-1}
      */
-    async findOne<T extends Document>(
-        tableSchema: Model<T>,
-        filterData: FilterQuery<any>,
-    ): Promise<T | null> {
+    async findOne<T extends Document>(tableSchema: Model<T>, filterData: FilterQuery<any>): Promise<T | null> {
         // let list = await this.getData(tableSchema, filterData, sortedData, 1, 1);
         try {
             const _data = await tableSchema.findOne(filterData);
@@ -415,10 +373,7 @@ export class MongoHelper {
         }
     }
 
-    async findOneAndDeleteAsync<T extends Document>(
-        tableSchema: Model<T>,
-        conditions: any,
-    ): Promise<any> {
+    async findOneAndDeleteAsync<T extends Document>(tableSchema: Model<T>, conditions: any): Promise<any> {
         try {
             return await tableSchema.findOneAndRemove(conditions);
         } catch (err) {
@@ -455,24 +410,14 @@ export class MongoHelper {
      * @param {*} queryCondition
      * @param {*} sortCondition
      */
-    async commonQueryData<T extends Document>(
-        tableSchema: Model<T>,
-        queryCondition: any,
-        sortCondition?: any,
-    ) {
+    async commonQueryData<T extends Document>(tableSchema: Model<T>, queryCondition: any, sortCondition?: any) {
         let page = 1;
         let isFinish = false;
         const results: T[] = [];
         const limitPerQuery = configHelper.baseConfig.mongoDb.limitPerQuery;
         do {
             try {
-                const rows = await this.getData(
-                    tableSchema,
-                    queryCondition,
-                    sortCondition,
-                    page,
-                    limitPerQuery,
-                );
+                const rows = await this.getData(tableSchema, queryCondition, sortCondition, page, limitPerQuery);
                 const len = rows.length;
 
                 if (len === 0) {

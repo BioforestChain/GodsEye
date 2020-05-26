@@ -15,8 +15,7 @@ class Logger {
         }
         console.log(_str);
         const now = new Date();
-        const month =
-            now.getMonth() + 1 >= 10 ? "" + (now.getMonth() + 1) : "0" + (now.getMonth() + 1);
+        const month = now.getMonth() + 1 >= 10 ? "" + (now.getMonth() + 1) : "0" + (now.getMonth() + 1);
         const dateString = `${now.getFullYear()}-${month}-${now.getDate()}`; /*  + new Date().toLocaleDateString().replace(/\//g, ""); */
         fs.writeFileSync(process.cwd() + `/logs/${dateString}.log`, _str + "\n", {
             flag: "as+",

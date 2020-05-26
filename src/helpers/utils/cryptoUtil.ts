@@ -32,11 +32,7 @@ class CryptoUtil {
                         .digest().buffer,
                 );
                 const encipher = crypto.createCipheriv("AES-256-CTR", pwd_uint8, iv);
-                return Buffer.concat([
-                    new Uint8Array([1]),
-                    iv,
-                    encipher.update(dataBuffer),
-                ]).toString("base64");
+                return Buffer.concat([new Uint8Array([1]), iv, encipher.update(dataBuffer)]).toString("base64");
             default:
                 return "";
         }
@@ -70,7 +66,6 @@ class CryptoUtil {
         hash.update(data);
         return hash.digest("hex");
     }
-
 }
 
 export const cryptoUtil = new CryptoUtil();
