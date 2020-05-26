@@ -75,12 +75,12 @@ export class Add implements OnInit {
     fd.append('os', this.uploadForm.controls['os'].value)
     this.showLoading = true
     const res = await this.api.downloadServiceManage(fd).finally(() => this.showLoading = false)
-    // if (res.status !== 1) {
-    //   this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
-    // } else {
-    //   this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
-    //   this.resetForm()
-    // }
+    if (res.status !== 1) {
+      this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
+    } else {
+      this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+      this.resetForm()
+    }
   }
   resetForm() {
     setTimeout(() => {
