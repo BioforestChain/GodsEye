@@ -25,6 +25,7 @@ import './tabs.components.scss'
         <a routerLinkActive="active" routerLink="batch-delegate">节点身份绑定</a>
         <a *ngIf="userInfo.authority === 'admin'" routerLinkActive="active" routerLink="batch-password">批量修改密码</a>
         <a routerLinkActive="active" routerLink="node-config">节点配置</a>
+        <a *ngIf="userInfo.authority === 'admin'" routerLinkActive="active" routerLink="node-manage">节点管理</a>
         <a routerLinkActive="active" routerLink="godeyes-switch">上帝之眼管理</a>
         <a routerLinkActive="active" routerLink="developer-password">开发者口令</a>
         <a *ngIf="userInfo.authority === 'admin'" routerLinkActive="active" routerLink="download-service">下载服务管理</a>

@@ -1,0 +1,33 @@
+node-manage-add {
+  margin: 10px 20px 30px;
+  display: block;
+  position: absolute;
+  .title {
+    padding: 20px 0 10px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+    mat-form-field {
+      margin-bottom: 10px;
+    }
+  }
+  .btn-group {
+    margin: 20px 0 10px;
+    button {
+      margin-right: 20px;
+    }
+  }
+  .secret-item {
+    display: flex;
+    mat-form-field {
+      flex: 1;
+    }
+    button {
+      float: right;
+      margin-top: 12px;
+      height: 36px;
+    }
+  }
+}

@@ -7,29 +7,26 @@ import { Router } from '@angular/router'
 export class Api {
 
   private ajax: Ajax
-  ajaxCallback = (res, resolve, reject) => {
+  ajaxCallback = (res) => {
     // 和后端规定的请求处理逻辑
     if (res === 'timeout') {
       this.snackBar.open('请求超时，请稍后重试...', '关闭', { duration: 2000 })
-      reject(res)
-      return
+      return Promise.reject(res)
     }
     if (res.code === 200) {
-      resolve(res.data)
-      return
+      return Promise.resolve(res.data)
     }
     if (res.code === 401) {
       this.snackBar.open('未登录...', '关闭', { duration: 2000 })
       this.router.navigate(['login'])
-      reject(res.error)
-      return
+      return Promise.reject(res.error)
     }
     try {
       this.snackBar.open(res.message, '关闭', { duration: 2000 })
     } catch (e) {
       this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 2000 })
     }
-    reject(res.error)
+    return Promise.reject(res.error)
   }
   constructor(private snackBar: MatSnackBar, private router: Router) {
     this.ajax = new Ajax(this.ajaxCallback)
@@ -78,5 +75,11 @@ export class Api {
   }
   putVersions(params: { id:string, description: string, content:string }) {
     return this.ajax.put('/api/admin/version', params)
+  }
+  getNodeInfo(params: { ip?: string, offset?: number, limit?: number }) {
+    return this.ajax.get('/api/admin/nodeInfo', params)
+  }
+  addNodeInfo(params: { ip: string, secrets: string[] }) {
+    return this.ajax.post('/api/admin/nodeInfo', { data: [params] })
   }
 }

@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core'
-import { DownloadServiceRoutingModule } from '@pages/tabs/_pages/download-service/download-service-routing.module'
+import { DownloadServiceRoutingModule } from './download-service-routing.module'
 
 @NgModule({
   declarations: [],

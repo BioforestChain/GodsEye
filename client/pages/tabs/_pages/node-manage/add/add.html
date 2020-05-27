@@ -1,0 +1,32 @@
+<div class="node-manage-add">
+  <div class="title">新增节点信息</div>
+  <form [formGroup]="form" #formDirective>
+    <mat-form-field>
+      <mat-label>IP</mat-label>
+      <input autocomplete="off" required type="text" matInput formControlName="ip" placeholder="IP" />
+      <mat-error *ngIf="this.form.controls['ip'].hasError('required')">
+        请输入<strong>IP</strong>
+      </mat-error>
+      <mat-error *ngIf="this.form.controls['ip'].hasError('format')">
+        IP<strong>格式不对</strong>
+      </mat-error>
+    </mat-form-field>
+    <div class="secret-item" *ngFor="let item of secretLabelList; let i = index">
+      <mat-form-field>
+        <input autocomplete="off" required type="text" matInput [formControlName]="item" placeholder="密码" />
+        <mat-error *ngIf="this.form.controls[item].hasError('required')">
+          请输入<strong>密码</strong>
+        </mat-error>
+      </mat-form-field>
+      <button *ngIf="secretLabelList.length > 1" mat-stroked-button (click)="deleteOne(i)">移除</button>
+    </div>
+    <button mat-stroked-button (click)="addSecret()">添加密码</button>
+    <span class="btn-group">
+      <button mat-stroked-button (click)="submit()">确认</button>
+      <button mat-stroked-button (click)="resetForm()">重置</button>
+    </span>
+  </form>
+</div>
+<div class="loading" *ngIf="showLoading">
+  <mat-spinner color="#000"></mat-spinner>
+</div>

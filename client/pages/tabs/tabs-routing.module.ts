@@ -24,6 +24,7 @@ const routes: Routes = [
       { path: 'node-config', loadChildren: () => import('./_pages/node-config/node-config.module').then(mod => mod.NodeConfigModule) },
       { path: 'developer-password', loadChildren: () => import('./_pages/developer-password/developer-password.module').then(mod => mod.DeveloperPasswordModule) },
       { path: 'download-service', loadChildren: () => import('./_pages/download-service/download-service.module').then(mod => mod.DownloadServiceModule) },
+      { path: 'node-manage', loadChildren: () => import('./_pages/node-manage/node-manage.module').then(mod => mod.NodeManageModule) },
     ],
   },
 ]
