@@ -210,6 +210,8 @@ export class LocalOp {
         const query = Object.assign({}, ctx.request.query);
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0;
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10;
+        delete query["offset"];
+        delete query["limit"];
         query.netType = configHelper.netType;
         const infos = await this.__mongoHelper.getDataByOffsetAndLimit(this.__mongoHelper.mongoDb.modNode, query, { _id: 0 }, {}, offset, limit);
         const count = await this.__mongoHelper.countTable(this.__mongoHelper.mongoDb.modNode, query);
