@@ -29,7 +29,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
         if (typeof username !== "string" || typeof password !== "string") {
             throw new Error(`checkUser username or password is not string`);
         }
-        const user = await this.getData({ username });
+        const user = await this.getOneData({ username });
         if (!user) {
             throw new Error(`can't find user. username:${username}`);
         }
