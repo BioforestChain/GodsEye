@@ -26,21 +26,23 @@ export class Ajax {
             try {
               const resJson = JSON.parse(resText)
               resJson.status = res.status
-              this.ajaxCallback(resJson, resolve, reject)
+              resolve(resJson)
             } catch (e) {
-              this.ajaxCallback(resText, resolve, reject)
+              resolve(resText)
             }
           })
         }).catch(err => {
-          this.ajaxCallback(err, resolve, reject)
+          resolve(err)
         })
       }),
-      new Promise<any>((resolve, reject) => {
+      new Promise<any>((resolve) => {
         setTimeout(() => {
-          this.ajaxCallback('timeout', resolve, reject)
+          resolve('timeout')
         }, timeout)
       }),
-    ])
+    ]).then(data => {
+      return this.ajaxCallback(data)
+    })
   }
 
   private send(method, url, params, options, timeout) {

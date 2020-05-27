@@ -104,7 +104,9 @@ export class Add implements OnInit {
       }))
     }
   }
-  uploadFile() {
+  uploadFile(event) {
+    event.preventDefault()
+    event.stopPropagation()
     this.fileInput.nativeElement.onchange = (v) => {
       const f: File = v.target.files[0]
       if (f) {

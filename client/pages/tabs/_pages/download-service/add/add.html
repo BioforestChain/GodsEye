@@ -1,13 +1,16 @@
 <div class="download-service">
   <div class="title">下载服务管理</div>
   <form [formGroup]="uploadForm" #uploadFormDirective class="upload-form">
-    <mat-form-field>
-      <mat-label>更新文件</mat-label>
-      <input autocomplete="off" required (click)="uploadFile()" type="text" matInput formControlName="file" placeholder="点击选择更新文件" />
-      <mat-error *ngIf="this.uploadForm.controls['file'].hasError('required')">
-        请选择<strong>更新文件</strong>
-      </mat-error>
-    </mat-form-field>
+    <div class="upload-field">
+      <div class="upload-cover" (click)="uploadFile($event)"></div>
+      <mat-form-field>
+        <mat-label>更新文件</mat-label>
+        <input autocomplete="off" required type="text" matInput formControlName="file" placeholder="点击选择更新文件" />
+        <mat-error *ngIf="this.uploadForm.controls['file'].hasError('required')">
+          请选择<strong>更新文件</strong>
+        </mat-error>
+      </mat-form-field>
+    </div>
     <mat-form-field>
       <mat-label>版本号</mat-label>
       <input autocomplete="off" required type="text" matInput formControlName="version" placeholder="版本号" />
