@@ -11,3 +11,4 @@ logs/*
 packages
 mongoComponents/
 dbdata/*
+token

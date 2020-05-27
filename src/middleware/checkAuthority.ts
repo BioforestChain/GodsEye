@@ -1,4 +1,4 @@
-import { decode } from "../helpers/user/token";
+import { decode } from "../helpers/jwtToken";
 import { Injectable } from "@bfchain/util";
 
 /**

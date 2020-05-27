@@ -1,7 +1,6 @@
 import { CheckModel } from "./CheckModel";
 import { Injectable } from "@bfchain/util";
-import { STATUS_CODE } from "../../common";
-import { VERSION_TYPE } from "../../models/dict";
+import { STATUS_CODE, VERSION_TYPE } from "../../common";
 import { ParameterizedContext, DefaultState, DefaultContext } from "koa";
 
 /**

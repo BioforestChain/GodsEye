@@ -8,7 +8,7 @@ declare namespace BFChainGodEyes {
 
     type UserInfo = {
         /**账号 */
-        user: string;
+        username: string;
         /**密码 */
         password: string;
         /**用户名称 */
@@ -105,7 +105,12 @@ declare namespace BFChainGodEyes {
     type ApiReturnType = { success: true; ip: string; result: any } | { success: false; ip: string; error: { code: string; uuid: string } | Error };
 
     /**错误信息类型 */
-    type FailInfoType = { ip: string; message: string; code?: string; uuid?: string };
+    type FailInfoType = {
+        ip: string;
+        message: string;
+        code?: string;
+        uuid?: string;
+    };
 
     /**api返回给客户端的数据 */
     type ApiRetData = {
@@ -149,7 +154,9 @@ declare namespace BFChainGodEyes {
     type BroadcastInfo = {
         blockEnable: boolean;
         trEnable: boolean;
-        info: { [ip: string]: string[] };
+        info: {
+            [ip: string]: string[];
+        };
     };
 }
 

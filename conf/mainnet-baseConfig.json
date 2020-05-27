@@ -28,13 +28,13 @@
     "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力,name为用户名称",
     "userInfo": [
         {
-            "user": "ysl",
+            "username": "ysl",
             "password": "123",
             "name": "杨税令",
             "authority": "admin"
         },
         {
-            "user": "wzx",
+            "username": "wzx",
             "password": "123",
             "name": "吴祖贤",
             "authority": "user"
