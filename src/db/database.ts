@@ -11,8 +11,8 @@ export abstract class Database<T extends Document> {
         this.__dbName = dbName;
     }
 
-    async getData(args: any) {
-        const docs = await mongoApi.getData(this.__tableSchema, { ...args });
+    async getOneData(filterData: any, sortedData?: any) {
+        const docs = await this.getDatas(filterData, sortedData);
         if (docs && docs[0]) {
             return docs[0];
         } else {
@@ -20,8 +20,8 @@ export abstract class Database<T extends Document> {
         }
     }
 
-    async getDataByCondition(queryCondition: any, sortCondition?: any) {
-        return await mongoApi.commonQueryData(this.__tableSchema, queryCondition, sortCondition);
+    async getDatas(filterData: any, sortedData?: any) {
+        return await mongoApi.commonQueryData(this.__tableSchema, filterData, sortedData);
     }
 
     async getDataByOffsetAndLimit(condition: any, filterData: any, sortedData: any, offset: number, limit: number) {

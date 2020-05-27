@@ -30,10 +30,10 @@ export class LocalOp {
                     return { status: 1, upgrade: version };
                 } else {
                     // 获取最新版本
-                    const results = await this.__versionDB.getDataByCondition({ use: use }, { versionNumber: -1 });
+                    const latest = await this.__versionDB.getLatestVersion(use);
                     // TODO: 排序
-                    if (results && results.length > 0) {
-                        return { status: 1, upgrade: results[0] };
+                    if (latest) {
+                        return { status: 1, upgrade: latest };
                     }
                     throw new Error("no version info in db");
                 }

@@ -39,6 +39,9 @@ function login() {
 }
 
 function mainPage() {
+    get(host + "/api/version", { headers: { cookie: token } }, (error: any, response: Response, body: any) => {
+        console.log(body);
+    });
     // post(
     //     host + "/api/admin/nodeInfo",
     //     { headers: { cookie: token }, form: { data: [{ ip: "192.168.0.2", secrets: ["aa2 fuckyou"] }] } },
