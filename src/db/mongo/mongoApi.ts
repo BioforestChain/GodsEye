@@ -4,10 +4,8 @@ import { sleep } from "@bfchain/util";
 import { connection, Document, Model, connect, ModelOptions } from "mongoose";
 import { logger } from "../../logger";
 import { initDataBase } from "./mongoDatabase";
-import { Injectable } from "@bfchain/util";
-import { CollectionBulkWriteOptions, BulkWriteOpResultObject, FilterQuery, UpdateWriteOpResult, InsertWriteOpResult } from "mongodb";
-import { MongoModel } from "../../models/mongoModel";
-import { configHelper } from "../config/configHelper";
+import { CollectionBulkWriteOptions, BulkWriteOpResultObject, FilterQuery, InsertWriteOpResult, UpdateWriteOpResult, DeleteWriteOpResultObject } from "mongodb";
+import { configHelper } from "../../helpers/config/configHelper";
 // (<any>mongoose).Promise = bluebird;
 
 // [
@@ -23,8 +21,8 @@ import { configHelper } from "../config/configHelper";
 //     {:code_name => 'NetworkTimeout', :code => 89},
 //     {:code_name => 'SocketException', :code => 9001},
 //   ].freeze
-@Injectable()
-export class MongoHelper {
+
+export class MongoApi {
     private _isConnect = false;
     get mongoDb() {
         if (!this._isConnect) {
@@ -57,9 +55,7 @@ export class MongoHelper {
         });
     }
 
-    readonly ERROR_CODE: {
-        [errorCode: string]: boolean;
-    } = {
+    readonly ERROR_CODE: { [errorCode: string]: boolean } = {
         11600: true,
         11602: true,
         10107: true,
@@ -81,8 +77,8 @@ export class MongoHelper {
     async insertData<T extends Document>(
         tableSchema: Model<T>,
         dataList: any[],
-        option: { ordered?: boolean; rawResult?: boolean } & ModelOptions,
-    ): Promise<T[] | undefined> {
+        option: { ordered?: boolean; rawResult?: boolean } & ModelOptions
+    ): Promise<InsertWriteOpResult<T> | undefined> {
         if (!(tableSchema && tableSchema.modelName)) {
             throw new Error(`必须传入一个已经存在的表的对象: ${tableSchema}`);
         }
@@ -92,7 +88,7 @@ export class MongoHelper {
                 return;
             }
             // try {
-            return await tableSchema.insertMany(dataList, option);
+            return await tableSchema.collection.insertMany(dataList, option);
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -125,7 +121,7 @@ export class MongoHelper {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.updateOne(filter, updateCondi, {});
+            return await tableSchema.collection.updateOne(filter, updateCondi, {});
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -135,7 +131,7 @@ export class MongoHelper {
             //     }
             // }
         } else {
-            throw "updateData need filter";
+            throw new Error("updateData need filter");
         }
         // } catch (err) {
         //     logger.error(err);
@@ -148,13 +144,12 @@ export class MongoHelper {
      * @param {*} filter
      * @param {*} data
      */
-    async updateByMyselfWithMulti<T extends Document>(tableSchema: Model<T>, filter: FilterQuery<any>, updateCondi: any): Promise<void> {
+    async updateByMyselfWithMulti<T extends Document>(tableSchema: Model<T>, filter: FilterQuery<any>, updateCondi: any): Promise<UpdateWriteOpResult> {
         if (filter) {
             // try {
-            // FIXME: 应该是 upsert ?
-            return await tableSchema.updateMany(filter, updateCondi, {
-                multi: true,
-            } as any);
+            return await tableSchema.collection.updateMany(filter, updateCondi, {
+                upsert: true,
+            });
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -178,7 +173,7 @@ export class MongoHelper {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.updateOne(filter, updateCondi, { upsert: true });
+            return await tableSchema.collection.updateOne(filter, updateCondi, { upsert: true });
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -200,10 +195,10 @@ export class MongoHelper {
      * @param tableSchema 表模型引用
      * @param filter 查询条件
      */
-    async deleteData<T extends Document>(tableSchema: Model<T>, filter: any): Promise<any> {
+    async deleteData<T extends Document>(tableSchema: Model<T>, filter: any): Promise<DeleteWriteOpResultObject> {
         if (tableSchema && filter) {
             try {
-                return await tableSchema.deleteMany(filter);
+                return await tableSchema.collection.deleteMany(filter);
             } catch (err) {
                 if (this.__checkError(err)) {
                     await sleep(1000);
@@ -230,7 +225,7 @@ export class MongoHelper {
         sortedData?: any,
         page?: number,
         pageSize?: number,
-        projection: object = {},
+        projection: object = {}
     ): Promise<T[]> {
         if (tableSchema) {
             if (!tableSchema.find) {
@@ -296,7 +291,7 @@ export class MongoHelper {
         filterData: any,
         sortedData: any,
         offset: number,
-        limit: number,
+        limit: number
     ): Promise<T[]> {
         // try {
         offset = offset < 0 ? 0 : offset;
@@ -338,11 +333,15 @@ export class MongoHelper {
      * @param filterData 查询条件 {a:1,b:2}
      * @param sortedData 排序条件 {a:1,b:-1}
      */
-    async findOne<T extends Document>(tableSchema: Model<T>, filterData: FilterQuery<any>): Promise<T | null> {
+    async findOne<T extends Document>(tableSchema: Model<T>, filterData: FilterQuery<any>): Promise<T> {
         // let list = await this.getData(tableSchema, filterData, sortedData, 1, 1);
         try {
-            const _data = await tableSchema.findOne(filterData);
-            return _data;
+            const _data = await tableSchema.collection.findOne(filterData);
+            if (!_data) {
+                throw "no find";
+            } else {
+                return _data;
+            }
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000);
@@ -389,7 +388,7 @@ export class MongoHelper {
     async bulkWriteAsync<T extends Document>(
         tableSchema: Model<T>,
         operations: object[],
-        options: CollectionBulkWriteOptions,
+        options: CollectionBulkWriteOptions
     ): Promise<BulkWriteOpResultObject> {
         // try {
         return await tableSchema.bulkWrite(operations, options);
@@ -437,3 +436,5 @@ export class MongoHelper {
         return results;
     }
 }
+
+export const mongoApi = new MongoApi();

@@ -1,14 +1,13 @@
 import { STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
-import { sign, decodeByContext, decode } from "../helpers/user/token";
+import { sign, decodeByContext, decode } from "../helpers/jwtToken";
 import { Injectable, bindThis } from "@bfchain/util";
 import { LogOpHelper } from "../helpers/logOpHelper";
-import { UserHelper } from "../helpers/user/userHelper";
 import { SystemCmd } from "../helpers/systemCmd";
 import { configHelper } from "../helpers/config/configHelper";
 import * as path from "path";
 import * as fs from "fs";
-import { logger } from "../logger";
+import { UserDB } from "../db/userDB";
 
 // 环境
 const args = process.argv.slice(1);
@@ -52,7 +51,7 @@ if (serve) {
 
 @Injectable()
 export class BaseOp {
-    constructor(private __userHelper: UserHelper, private __systemCmd: SystemCmd, private __logOpHelper: LogOpHelper) {}
+    constructor(private __userDB: UserDB, private __systemCmd: SystemCmd, private __logOpHelper: LogOpHelper) {}
 
     /**
      * 返回默认页面
@@ -70,19 +69,14 @@ export class BaseOp {
     @bindThis
     async login(ctx: KoaContext) {
         const body = ctx.request.body;
-        const reqName: string = body.username;
-        const reqPwd: string = body.password;
-        const user = await this.__userHelper.checkUser({ user: reqName, password: reqPwd }).catch(e => {
-            logger.info(e);
-            throw "user authentication failed";
-        });
+        const user = await this.__userDB.checkUser(body.username, body.password);
         if (!user) {
             throw new Error("login fail");
         }
-        const token = sign(user);
+        const token = sign(user.toJSON());
         ctx.cookies.set("jwt", token);
         this.__logOpHelper.loginMessage(user.name);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "login success", user: user.user, authority: user.authority });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "login success", username: user.username, authority: user.authority });
     }
 
     /**
@@ -143,6 +137,6 @@ export class BaseOp {
     userInfo(ctx: KoaContext) {
         const token = ctx.cookies.get("jwt");
         const userInfo = decode(token as string);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, user: userInfo.user, authority: userInfo.authority });
+        ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, username: userInfo.username, authority: userInfo.authority });
     }
 }

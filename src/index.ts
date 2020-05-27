@@ -9,10 +9,10 @@ import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
-import { UserHelper } from "./helpers/user/userHelper";
 import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
+import { UserDB } from "./db/userDB";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -21,7 +21,7 @@ export class BFChainGodEyes {
         private __genResult: GenResult,
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
-        private __userHelper: UserHelper
+        private __userDB: UserDB
     ) {
         const app = new Koa();
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require("zlib").Z_SYNC_FLUSH }));
@@ -44,8 +44,8 @@ export class BFChainGodEyes {
         app.use(koaRouter.allowedMethods());
         const port = configHelper.baseConfig.ports.port;
         //把配置中的用户插入到数据库,重复的可能会报错,但是问题不大
-        this.__userHelper
-            .insertUserFromConfig()
+        this.__userDB
+            .saveFromConfig()
             .then(() => {
                 app.listen(port, () => {
                     logger.printLog(`listening port: ${port}`);

@@ -1,5 +1,5 @@
 import koaJwt from "koa-jwt";
-import { secret } from "../helpers/user/token";
+import { secret } from "../helpers/jwtToken";
 import { Injectable } from "@bfchain/util";
 
 /**

@@ -1,10 +1,8 @@
 import { Schema } from "mongoose";
-import { MongoModel, VersionModel, UserModel, NodeModel } from "../../models/mongoModel";
-import { AUTHORITY, BCF_NET_TYPE } from "../../models/dict";
 
 function initDataBase(mongoDb: MongoModel) {
     // 版本信息表
-    const versionInfoSchema = new Schema<VersionModel>(
+    const versionInfoSchema = new Schema<BFChainGodEyesMongoModel.VersionInfoInsertModel>(
         {
             id: { type: String, unique: true },
             version: { type: String }, //版本号
@@ -13,71 +11,53 @@ function initDataBase(mongoDb: MongoModel) {
             type: { type: Number, default: 1 }, //版本类型（1.普通更新版本 2.强制更新版本）
             height: Number, //强制更新高度
             totalSize: Number, //总大小（B）
-            files: [
-                new Schema(
-                    {
-                        name: String,
-                        hash: String,
-                        size: Number,
-                    },
-                    { _id: false },
-                ),
-            ],
+            files: [new Schema({ name: String, hash: String, size: Number }, { _id: false })],
             os: String,
-            i18n: {
-                content: {
-                    "zh-Hans": String,
-                    eng: String,
-                },
-                description: {
-                    "zh-Hans": String,
-                    eng: String,
-                },
-            }, //国际化
+            i18n: { content: { "zh-Hans": String, eng: String }, description: { "zh-Hans": String, eng: String } }, //国际化
         },
         {
             _id: false,
             timestamps: true,
-        },
+        }
     );
 
     // versionInfoSchema.index({ id: "hashed" });
     versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true });
-    mongoDb.modVersion = mongoDb.model<VersionModel>("version", versionInfoSchema);
+    mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>("versions", versionInfoSchema);
 
     // 用户信息表
-    const userSchema = new Schema<UserModel>(
+    const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
         {
-            user: { type: String, unique: true },
+            username: { type: String, unique: true },
             password: { type: String, required: true },
             name: { type: String, required: true },
-            authority: { type: AUTHORITY, required: true },
+            authority: { type: String, required: true },
         },
         {
             _id: false,
             timestamps: true,
-        },
+        }
     );
 
     userSchema.index({ user: "hashed" }, { unique: true });
     userSchema.index({ user: 1, password: 1 });
-    mongoDb.modUser = mongoDb.model<UserModel>("user", userSchema);
+    mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>("users", userSchema);
 
     // 节点信息表
-    const nodeInfoSchema = new Schema<UserModel>(
+    const nodeInfoSchema = new Schema<BFChainGodEyesMongoModel.NodeInfoInsertModel>(
         {
             ip: { type: String, required: true },
-            netType: { type: BCF_NET_TYPE, required: true },
+            netType: { type: String, required: true },
             secrets: { type: Array, required: true },
         },
         {
             _id: false,
             timestamps: true,
-        },
+        }
     );
 
     nodeInfoSchema.index({ ip: 1, netType: 1 }, { unique: true });
-    mongoDb.modNode = mongoDb.model<NodeModel>("node", nodeInfoSchema);
+    mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>("nodes", nodeInfoSchema);
 
     return mongoDb;
 }

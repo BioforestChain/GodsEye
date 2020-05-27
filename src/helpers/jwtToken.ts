@@ -1,5 +1,5 @@
 import * as jwt from "jsonwebtoken";
-import { logger } from "../../logger";
+import { logger } from "../logger";
 export const secret = "godEyes";
 
 /**

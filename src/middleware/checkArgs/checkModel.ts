@@ -1,10 +1,9 @@
-import { RegexHelper } from "../../helpers/utils";
 import { Injectable, cacheGetter, bindThis } from "@bfchain/util";
-// import { BCF_NET_TYPE } from "../../models/dict";
+import { REGEX_OBJECT } from "../../common";
 
 @Injectable()
 class CheckRule {
-    constructor(private _regexHelper: RegexHelper) {}
+    constructor() {}
 
     /**
      * 节点信息新增
@@ -163,7 +162,7 @@ class CheckRule {
         if (typeof arg !== "string") {
             result = false;
         } else {
-            result = this._regexHelper.regexObject.version.test(arg);
+            result = REGEX_OBJECT.version.test(arg);
         }
         if (!result) throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'";
     }

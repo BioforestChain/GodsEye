@@ -1,4 +1,4 @@
-import { decodeByContext } from "./user/token";
+import { decodeByContext } from "./jwtToken";
 import { Injectable } from "@bfchain/util";
 import { configHelper } from "./config/configHelper";
 import { logger } from "../logger";

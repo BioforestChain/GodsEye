@@ -2,6 +2,8 @@ import * as fs from "fs";
 import path = require("path");
 import { logger } from "../../logger";
 import { errorCode } from "../moduleError/errorCode";
+import uuid from "uuid";
+import { REGEX_OBJECT } from "../../common";
 
 export class BaseUtil {
     constructor() {}
@@ -11,20 +13,35 @@ export class BaseUtil {
     }
 
     /**
+     * 获取UUID
+     * @returns {string}
+     */
+    getUuid(): string {
+        return uuid.v4().replace(/-/g, "");
+    }
+
+    /**
+     * 判断版本号的格式是否正确
+     * 返回版本号
+     * @param {string} version 1.1.0 or v1.1.0 or V1.1.0
+     * @returns
+     */
+    getVersion(version: string) {
+        if (/^v?\d(\d?){2}(\.\d(\d?){2}){2}$/i.test(version) === false) {
+            throw new Error(`version:${version} is invalid`);
+        }
+        const vcode = version.toString().replace(/^v/i, "");
+        return vcode;
+    }
+
+    /**
      * 判断版本号的格式是否正确
      * 计算版本值
      * @param {string} version 1.1.0 or v1.1.0 or V1.1.0
-     * @param {boolen} format true：返回版本号 false：返回版本值
      * @returns
      */
-    versionToNumber(version: string, format: boolean = false) {
-        if (!/^v?\d+(\.\d+){2}/i.test(version)) {
-            return false;
-        }
-
-        const vcode = version.toString().replace(/^v/i, "");
-        if (format) return vcode;
-
+    getVersionNumber(version: string) {
+        const vcode = this.getVersion(version);
         /* 一共分三位：
          * 大版本号：*1000000
          * 中版本号：*1000
@@ -161,6 +178,13 @@ export class BaseUtil {
                 failInfo: failInfo,
             },
         };
+    }
+
+    getHttpRangeStart(range: string | undefined) {
+        if (!range) return 0;
+        const regResult = REGEX_OBJECT.httpRange.exec(range);
+        const startPos = regResult && regResult[1] ? regResult[1] : 0;
+        return Number(startPos);
     }
 }
 
