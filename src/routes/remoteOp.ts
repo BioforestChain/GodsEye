@@ -143,40 +143,40 @@ export class RemoteOp {
         for (let i = 0; i < groupNum; i++) {
             childGroups.push(ips.splice(0, groupLength));
         }
-        let results: BFChainGodEyes.BroadcastInfo = { blockEnable: broadcastCfg.blockEnable, trEnable: broadcastCfg.trEnable, info: {} };
+
+        let lists: { [ip: string]: string[] } = {};
         //受保护的节点，广播列表为（所有组播父节点）
-        for (let idx = 0; idx < protectNodes.length; idx++) {
-            results.info[protectNodes[idx]] = groupParentNodes;
+        for (const ip of protectNodes) {
+            lists[ip] = groupParentNodes;
         }
         //组播父节点，广播列表为（所有受保护的节点 + 其他组播父节点 + 自己组的子节点）
-        for (let idx = 0; idx < groupParentNodes.length; idx++) {
-            results.info[groupParentNodes[idx]] = protectNodes
+        groupParentNodes.forEach((ip, idx) => {
+            lists[ip] = protectNodes
                 .concat(
-                    groupParentNodes.filter(node => {
-                        if (groupParentNodes[idx] !== node) {
-                            return node;
-                        }
+                    groupParentNodes.filter(nodeIp => {
+                        return ip !== nodeIp;
                     })
                 )
                 .concat(childGroups[idx]);
-        }
-        //组播子节点，广播列表为（所有组播父节点）
-        childGroups.forEach(groupChildNodes => {
-            groupChildNodes.forEach(childIp => {
-                results.info[childIp] = groupParentNodes;
-            });
         });
+        //组播子节点，广播列表为（所有组播父节点）
+        for (const groupChildNodes of childGroups) {
+            for (const childIp of groupChildNodes) {
+                lists[childIp] = groupParentNodes;
+            }
+        }
         //替换list里的ip为secret
-        for (const ip in results.info) {
-            let list = results.info[ip];
+        for (const ip in lists) {
+            let list = lists[ip];
             const newList: string[] = [];
-            for (const ip of list) {
-                const secret = delegateConf[ip][0];
+            for (const listIp of list) {
+                const secret = delegateConf[listIp][0];
                 const address = await coreHelper.bfchainCore.accountBaseHelper.getAddressFromSecret(secret);
                 newList.push(address);
             }
-            results.info[ip] = newList;
+            lists[ip] = newList;
         }
+        const results: BFChainGodEyes.BroadcastInfo = { blockEnable: broadcastCfg.blockEnable, trEnable: broadcastCfg.trEnable, info: lists };
         configHelper.rewriteBroadcastList(JSON.stringify(results, null, 4));
     }
 
