@@ -160,6 +160,7 @@ export class LocalOp {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
                     const file = ctx.request.files[filename];
+                    logger.info(`delete upload file ${file.path}`)
                     if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
                 }
             }
