@@ -13,6 +13,17 @@ node-manage-list {
     .operate {
       color: #0f55ff;
       cursor: pointer;
+      margin-right: 10px;
+      text-decoration: none;
     }
+  }
+  .mat-column-ip {
+    width: 150px;
+  }
+  .mat-column-operate {
+    width: 100px;
+  }
+  .mat-column-netType {
+    width: 100px;
   }
 }

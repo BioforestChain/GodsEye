@@ -1,0 +1,21 @@
+<div class="node-admin-add">
+  <div class="title">正在编辑 IP: {{ip}} 下的管理员</div>
+  <form [formGroup]="form" #formDirective>
+    <div class="secret-item" *ngFor="let item of labelList; let i = index">
+      <mat-form-field>
+        <input autocomplete="off" required type="text" matInput [formControlName]="item" placeholder="地址" />
+        <mat-error *ngIf="this.form.controls[item].hasError('required')">
+          请输入<strong>地址</strong>
+        </mat-error>
+      </mat-form-field>
+      <button mat-stroked-button (click)="deleteOne(i)">移除</button>
+    </div>
+    <button mat-stroked-button (click)="addSecret()">添加地址</button>
+    <span class="btn-group">
+      <button mat-stroked-button (click)="submit()">确认</button>
+    </span>
+  </form>
+</div>
+<div class="loading" *ngIf="showLoading">
+  <mat-spinner color="#000"></mat-spinner>
+</div>

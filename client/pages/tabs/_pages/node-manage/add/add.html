@@ -1,5 +1,5 @@
 <div class="node-manage-add">
-  <div class="title">新增节点信息</div>
+  <div class="title">{{ edit ? '正在编辑节点信息： 原始IP: ' + ip : '新增节点信息' }}</div>
   <form [formGroup]="form" #formDirective>
     <mat-form-field>
       <mat-label>IP</mat-label>
@@ -23,7 +23,8 @@
     <button mat-stroked-button (click)="addSecret()">添加密码</button>
     <span class="btn-group">
       <button mat-stroked-button (click)="submit()">确认</button>
-      <button mat-stroked-button (click)="resetForm()">重置</button>
+      <button *ngIf="!edit" mat-stroked-button (click)="resetForm()">重置</button>
+      <a *ngIf="edit" routerLink="../../list">返回</a>
     </span>
   </form>
 </div>

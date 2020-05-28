@@ -82,4 +82,16 @@ export class Api {
   addNodeInfo(params: { ip: string, secrets: string[] }) {
     return this.ajax.post('/api/admin/nodeInfo', { data: [params] })
   }
+  putNodeInfo(params: { ip: string, newInfo:{ secrets: string[], ip: string } }) {
+    return this.ajax.put('/api/admin/nodeInfo', params )
+  }
+  deleteNodeInfo(params: { ip: string }) {
+    return this.ajax.delete('/api/admin/nodeInfo', params )
+  }
+  getNodeAdmin(params: { ips: string[] }) {
+    return this.ajax.post('/api/admin/nodeAdmin', params)
+  }
+  addNodeAdmin(params: { ip: string, addresses: string[] }) {
+    return this.ajax.put('/api/admin/nodeAdmin', { data: [params] })
+  }
 }
