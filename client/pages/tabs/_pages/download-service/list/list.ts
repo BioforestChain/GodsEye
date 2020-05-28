@@ -45,7 +45,6 @@ export class List implements OnInit {
       limit: this.pageSize
     }
     this.api.queryVersions(params).then(res => {
-      console.log(res)
       this.length = res.data.count
       this.list = new MatTableDataSource(res.data.infos)
     })

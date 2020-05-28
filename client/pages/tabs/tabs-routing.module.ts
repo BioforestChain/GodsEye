@@ -25,6 +25,7 @@ const routes: Routes = [
       { path: 'developer-password', loadChildren: () => import('./_pages/developer-password/developer-password.module').then(mod => mod.DeveloperPasswordModule) },
       { path: 'download-service', loadChildren: () => import('./_pages/download-service/download-service.module').then(mod => mod.DownloadServiceModule) },
       { path: 'node-manage', loadChildren: () => import('./_pages/node-manage/node-manage.module').then(mod => mod.NodeManageModule) },
+      { path: 'node-admin/:ip', loadChildren: () => import('./_pages/node-admin/node-admin.module').then(mod => mod.NodeAdminModule) },
     ],
   },
 ]

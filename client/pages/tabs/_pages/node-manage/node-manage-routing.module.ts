@@ -30,6 +30,7 @@ const routes: Routes = [
       { path: '', redirectTo: 'list' },
       { path: 'list', component: List },
       { path: 'add', component: Add },
+      { path: 'edit/:ip', component: Add },
     ],
   },
 ]
