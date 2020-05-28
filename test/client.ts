@@ -39,9 +39,9 @@ function login() {
 }
 
 function mainPage() {
-    get(host + "/api/version", { headers: { cookie: token } }, (error: any, response: Response, body: any) => {
-        console.log(body);
-    });
+    // get(host + "/api/version", { headers: { cookie: token } }, (error: any, response: Response, body: any) => {
+    //     console.log(body);
+    // });
     // post(
     //     host + "/api/admin/nodeInfo",
     //     { headers: { cookie: token }, form: { data: [{ ip: "192.168.0.2", secrets: ["aa2 fuckyou"] }] } },
@@ -52,13 +52,13 @@ function mainPage() {
     // get(host + "/api/admin/nodeInfo", { headers: { cookie: token } }, (error: any, response: Response, body: any) => {
     //     console.log(body);
     // });
-    // put(
-    //     host + "/api/admin/nodeInfo",
-    //     { headers: { cookie: token }, form: { ip: "192.168.0.2", newInfo: { $set: { ip: "192.168.0.2", secrets: ["aaxxx fuckyou"] } } } },
-    //     (error: any, response: Response, body: any) => {
-    //         console.log(body);
-    //     }
-    // );
+    put(
+        host + "/api/admin/nodeInfo",
+        { headers: { cookie: token }, form: { ip: "192.168.0.2", newInfo: { ip: "192.168.0.2", secrets: ["aaxxx fuckyou"] } } },
+        (error: any, response: Response, body: any) => {
+            console.log(body);
+        }
+    );
     // del(host + "/api/admin/nodeInfo", { headers: { cookie: token }, form: { ip: "192.168.0.2" } }, (error: any, response: Response, body: any) => {
     //     console.log(body);
     // });

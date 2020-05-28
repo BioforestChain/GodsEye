@@ -160,7 +160,7 @@ export class LocalOp {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
                     const file = ctx.request.files[filename];
-                    logger.info(`delete upload file ${file.path}`)
+                    logger.info(`delete upload file ${file.path}`);
                     if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
                 }
             }
@@ -184,7 +184,7 @@ export class LocalOp {
     async updateNodeInfo(ctx: KoaContext) {
         const data = ctx.request.body;
         delete data.newInfo["netType"];
-        await this.__nodeDB.dbUpdate({ ip: data.ip, netType: configHelper.netType }, data.newInfo);
+        await this.__nodeDB.dbUpdate({ ip: data.ip, netType: configHelper.netType }, { $set: data.newInfo });
         ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "update nodeInfo success" });
     }
 
