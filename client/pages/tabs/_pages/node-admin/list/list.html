@@ -3,6 +3,10 @@
 <!--  <input autocomplete="off" placeholder="filter">-->
 <!--</mat-form-field>-->
 <div class="title">正在查看 IP: {{ip}} 下的管理员</div>
+<div class="upload-btn">
+  <button mat-stroked-button (click)="upload()">批量导入</button>
+  <input class="upload-input" #uploadInput type="file">
+</div>
 <div class="table-content">
   <table mat-table [dataSource]="list" class="mat-elevation-z8">
     <ng-container matColumnDef="adminAddress">
@@ -21,4 +25,7 @@
     <tr mat-header-row *matHeaderRowDef="columns"></tr>
     <tr mat-row *matRowDef="let row; columns: columns"></tr>
   </table>
+</div>
+<div class="loading" *ngIf="showLoading">
+  <mat-spinner color="#000"></mat-spinner>
 </div>

@@ -54,7 +54,6 @@ export class Add implements OnInit {
   public osList = osList
   private file: File
   constructor(private api: Api, private snackBar: MatSnackBar) {
-
   }
   ngOnInit() {
   }
