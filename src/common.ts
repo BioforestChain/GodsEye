@@ -14,8 +14,7 @@ export enum API_PATH {
     SET_SYSTEM_CONFIG = "post/api/system/setSystemConfig",
     GET_SYSTEM_CONFIG = "post/api/system/getSystemConfigInfo",
     GET_SYSTEM_ADMIN = "post/api/system/getSystemAdmin",
-    ADD_SYSTEM_ADMIN = "post/api/system/addSystemAdmin",
-    DEL_SYSTEM_ADMIN = "put/api/system/delSystemAdmin",
+    RESET_SYSTEM_ADMIN = "post/api/system/resetSystemAdmin",
 }
 
 export const SYSTEMVERIFYTYPE = {

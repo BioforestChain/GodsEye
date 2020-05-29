@@ -9,6 +9,8 @@ import * as fs from "fs";
 import { WsManager } from "../helpers/remote/wsManager";
 import { coreHelper } from "../helpers/coreFactory";
 import cloneDeep from "lodash.clonedeep";
+import { logger } from "../logger";
+import { CheckRule } from "../middleware/checkArgs/checkModel";
 
 const baseConfig = configHelper.baseConfig;
 const systemKey = crypto
@@ -18,7 +20,7 @@ const systemKey = crypto
 
 @Injectable()
 export class RemoteOp {
-    constructor(private __logOpHelper: LogOpHelper, private __wsMgr: WsManager) {}
+    constructor(private __logOpHelper: LogOpHelper, private __wsMgr: WsManager, private __checkRule: CheckRule) {}
 
     /**
      * 身份绑定
@@ -230,29 +232,20 @@ export class RemoteOp {
     async setNodeAdmin(ctx: KoaContext) {
         const { data } = ctx.request.body;
         const promiseArr = [];
-        for (const { addSecrets, delSecrets, ip } of data) {
-            const _setNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType[]> => {
+        for (const { addresses, ip } of data) {
+            const _setNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
-                    let results: BFChainGodEyes.ApiReturnType[] = [];
-                    for (const addSecret of addSecrets) {
-                        const data = { systemKey, systemAdminAddress: addSecret };
-                        results.push(await this.__wsMgr.socketEmit(socket, API_PATH.ADD_SYSTEM_ADMIN, data, ip));
-                    }
-                    for (const delSecret of delSecrets) {
-                        const data = { systemKey, systemAdminAddress: delSecret };
-                        results.push(await this.__wsMgr.socketEmit(socket, API_PATH.ADD_SYSTEM_ADMIN, data, ip));
-                    }
-                    return results;
+                    const data = { systemKey, systemAdminAddresses: addresses };
+                    return await this.__wsMgr.socketEmit(socket, API_PATH.RESET_SYSTEM_ADMIN, data, ip);
                 } catch (e) {
-                    return [{ success: false, ip: ip, error: e }];
+                    return { success: false, ip: ip, error: e };
                 }
             };
             promiseArr.push(_setNodeAdmin());
         }
-        const result = await Promise.all(promiseArr);
-        const returnArr = baseUtil.flatten<BFChainGodEyes.ApiReturnType>(result);
-        const { respData } = baseUtil.calcResult(returnArr, "设置管理员");
+        const resultArr = await Promise.all(promiseArr);
+        const { respData } = baseUtil.calcResult(resultArr, "设置管理员");
         this.__logOpHelper.logOp(ctx, "设置节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
     }
@@ -280,5 +273,55 @@ export class RemoteOp {
         const { respData } = baseUtil.calcResult(returnArr, "获取管理员");
         this.__logOpHelper.logOp(ctx, "获取节点管理员", respData);
         ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+    }
+
+    @bindThis
+    async uploadNodeAdmin(ctx: KoaContext) {
+        if (!ctx.request.files) throw "the uploaded file is empty";
+        try {
+            for (const filename in ctx.request.files) {
+                const file = ctx.request.files[filename];
+                const content = fs.readFileSync(file.path, "utf-8");
+                let data = [];
+                try {
+                    data = JSON.parse(content);
+                } catch {
+                    throw "the file content does not conform to json format";
+                }
+                await this.__checkRule.setNodeAdmin(data);
+                const promiseArr = [];
+                for (const { addresses, ip } of data) {
+                    const _setNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType> => {
+                        try {
+                            const socket = await this.__wsMgr.getSocket(ip);
+                            const data = { systemKey, systemAdminAddresses: addresses };
+                            return await this.__wsMgr.socketEmit(socket, API_PATH.RESET_SYSTEM_ADMIN, data, ip);
+                        } catch (e) {
+                            return { success: false, ip: ip, error: e };
+                        }
+                    };
+                    promiseArr.push(_setNodeAdmin());
+                }
+                const resultArr = await Promise.all(promiseArr);
+                const { respData } = baseUtil.calcResult(resultArr, "批量设置管理员");
+                this.__logOpHelper.logOp(ctx, "批量设置节点管理员", respData);
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename];
+                    logger.info(`uploadNodeAdmin:delete upload file ${file.path}`);
+                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+                }
+                ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+                break; //弱水三千,我只取一瓢
+            }
+        } catch (e) {
+            if (ctx.request.files) {
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename];
+                    logger.info(`uploadNodeAdmin:delete upload file ${file.path}`);
+                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+                }
+            }
+            throw e;
+        }
     }
 }
