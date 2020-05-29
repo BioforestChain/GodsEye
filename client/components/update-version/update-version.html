@@ -4,7 +4,17 @@
 <form [formGroup]="form" #formDirective>
   <mat-form-field>
     <mat-label>版本详情</mat-label>
-    <input autocomplete="off" required type="text" matInput formControlName="description" placeholder="版本详情" />
+<!--    <input autocomplete="off" required type="text" matInput formControlName="description" placeholder="版本详情" />-->
+    <textarea
+      required
+      matInput
+      cdkTextareaAutosize
+      cdkAutosizeMaxRows="5"
+      cdkAutosizeMinRows="1"
+      formControlName="description"
+      autocomplete="off"
+      placeholder="请输入版本详情"
+    ></textarea>
     <mat-error *ngIf="this.form.controls['description'].hasError('required')">
       请输入<strong>版本详情</strong>
     </mat-error>
