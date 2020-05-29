@@ -23,6 +23,7 @@ export class List implements OnInit {
   public pageIndex = 0
   public pageSize = 10
 
+  @ViewChild('uploadInput') uploadInput
   @ViewChild(MatPaginator) paginator: MatPaginator
   public columns = ['ip', 'secrets', 'netType',/* 'createdAt', 'updatedAt', */'operate']
   ngOnInit() {
@@ -55,6 +56,22 @@ export class List implements OnInit {
   pageEvent(event) {
     this.pageIndex = event.pageIndex
     this.query()
+  }
+  upload() {
+    this.uploadInput.nativeElement.onchange = async (v) => {
+      this.uploadInput.nativeElement.onchange = null
+      const fd = new FormData()
+      fd.append('file', v.target.files[0])
+      const res = await this.api.uploadNodeInfo(fd)
+      if (res.status !== 1) {
+        this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 5000 })
+      } else {
+        this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+        this.query()
+      }
+      this.uploadInput.nativeElement.value = ''
+    }
+    this.uploadInput.nativeElement.click()
   }
 }
 

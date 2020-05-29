@@ -51,7 +51,11 @@ export class Add implements OnInit {
     if (res.status !== 1) {
       this.snackBar.open(res.msg || '操作失败', '关闭', { duration: 2000 })
     } else {
-      this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+      if (res.failInfo && res.failInfo[0]) {
+        this.snackBar.open(res.failInfo[0].message || '操作失败', '关闭', { duration: 5000 })
+      } else {
+        this.snackBar.open(res.msg || '操作成功', '关闭', { duration: 2000 })
+      }
     }
   }
   resetForm() {

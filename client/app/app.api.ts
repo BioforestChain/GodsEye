@@ -88,10 +88,16 @@ export class Api {
   deleteNodeInfo(params: { ip: string }) {
     return this.ajax.delete('/api/admin/nodeInfo', params )
   }
+  uploadNodeInfo(params) {
+    return this.ajax.post('/api/admin/nodeInfo/upload', params)
+  }
   getNodeAdmin(params: { ips: string[] }) {
     return this.ajax.post('/api/admin/nodeAdmin', params)
   }
   addNodeAdmin(params: { ip: string, addresses: string[] }) {
     return this.ajax.put('/api/admin/nodeAdmin', { data: [params] })
+  }
+  uploadNodeAdmin(params) {
+    return this.ajax.post('/api/admin/nodeAdmin/upload', params)
   }
 }

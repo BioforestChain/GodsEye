@@ -2,6 +2,10 @@
 <!--  <mat-label>Filter</mat-label>-->
 <!--  <input autocomplete="off" placeholder="filter">-->
 <!--</mat-form-field>-->
+<div class="upload-btn">
+  <button mat-stroked-button (click)="upload()">批量导入</button>
+  <input class="upload-input" #uploadInput type="file">
+</div>
 
 <div class="table-content node-manage-list">
   <table mat-table [dataSource]="list" class="mat-elevation-z8">
@@ -39,5 +43,4 @@
     <tr mat-row *matRowDef="let row; columns: columns"></tr>
   </table>
 </div>
-
 <mat-paginator [length]="length" [pageSize]="pageSize" (page)="pageEvent($event)"></mat-paginator>

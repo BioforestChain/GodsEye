@@ -5,6 +5,13 @@ node-admin-list {
   .title {
     margin: 10px;
   }
+  .upload-btn {
+    margin: 10px;
+    .upload-input {
+      width: 0;
+      height: 0;
+    }
+  }
   .table-content {
     overflow: auto;
   }

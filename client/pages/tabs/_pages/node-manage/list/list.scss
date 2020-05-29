@@ -5,6 +5,13 @@ node-manage-list {
   .table-content {
     overflow: auto;
   }
+  .upload-btn {
+    margin: 10px;
+    .upload-input {
+      width: 0;
+      height: 0;
+    }
+  }
   table {
     width: 100%;
     min-width: 600px;
