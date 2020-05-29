@@ -2,7 +2,7 @@ import { Injectable, cacheGetter, bindThis } from "@bfchain/util";
 import { REGEX_OBJECT } from "../../common";
 
 @Injectable()
-class CheckRule {
+export class CheckRule {
     constructor() {}
 
     /**
@@ -192,11 +192,8 @@ class CheckRule {
             await this.stringOfLengthGT0(ele.ip).catch(e => {
                 throw `array element's attributes ip:${e}`;
             });
-            await this.array(ele.addSecrets).catch(e => {
-                throw `array element's attributes addSecrets:${e}`;
-            });
-            await this.array(ele.delSecrets).catch(e => {
-                throw `array element's attributes delSecrets:${e}`;
+            await this.array(ele.addresses).catch(e => {
+                throw `array element's attributes addresses:${e}`;
             });
         }
     }
@@ -257,9 +254,6 @@ export class CheckModel {
             },
             "PUT_/api/admin/nodeAdmin": {
                 data: { checkFunction: setNodeAdmin },
-                // ip: { checkFunction: stringOfLengthGT0 },
-                // addSecrets: { checkFunction: array, optional: true },
-                // delSecrets: { checkFunction: array, optional: true },
             },
             "POST_/api/admin/nodeAdmin": {
                 ips: { checkFunction: notEmptyStringArray },

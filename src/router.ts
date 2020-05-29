@@ -1,7 +1,7 @@
 // @ts-ignore
 import KoaRouter from "koa-router";
 import { Injectable } from "@bfchain/util";
-import { uploadMiddleware } from "./middleware/upload";
+import { packageUploadMiddleware, insertNodeInfosMiddleware, setNodesAdminsMiddleware } from "./middleware/upload";
 import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 import { BaseOp } from "./routes/baseOp";
 import { LocalOp } from "./routes/localOp";
@@ -26,17 +26,19 @@ export class Router {
             .delete("/api/admin/version", this.__checkArgs.middleware, this.__localOp.deleteVersion)
             .get("/api/version/query", this.__checkArgs.middleware, this.__localOp.queryVersion)
             .get("/api/package", this.__checkArgs.middleware, this.__localOp.getPackage)
-            .post("/api/admin/upload", uploadMiddleware, this.__checkArgs.middleware, this.__localOp.postPackage)
+            .post("/api/admin/upload", packageUploadMiddleware, this.__checkArgs.middleware, this.__localOp.postPackage)
             .post("/api/admin/nodeInfo", this.__checkArgs.middleware, this.__localOp.insertNodeInfo)
             .put("/api/admin/nodeInfo", this.__checkArgs.middleware, this.__localOp.updateNodeInfo)
             .get("/api/admin/nodeInfo", this.__checkArgs.middleware, this.__localOp.queryNodeInfo)
             .delete("/api/admin/nodeInfo", this.__checkArgs.middleware, this.__localOp.deleteNodeInfo)
+            .post("/api/admin/nodeInfo/upload", insertNodeInfosMiddleware, this.__checkArgs.middleware, this.__localOp.uploadNodeInfo)
             .post("/api/user/bindingAccount", this.__checkArgs.middleware, this.__remoteOp.bindingAccount)
             .post("/api/user/setSystemConfig", this.__checkArgs.middleware, this.__remoteOp.setSystemConfig)
             .post("/api/user/getSystemConfig", this.__checkArgs.middleware, this.__remoteOp.getSystemConfig)
             .post("/api/admin/setSystemKey", this.__checkArgs.middleware, this.__remoteOp.setSystemKey)
             .put("/api/admin/nodeAdmin", this.__checkArgs.middleware, this.__remoteOp.setNodeAdmin)
-            .post("/api/admin/nodeAdmin", this.__checkArgs.middleware, this.__remoteOp.getNodeAdmin);
+            .post("/api/admin/nodeAdmin", this.__checkArgs.middleware, this.__remoteOp.getNodeAdmin)
+            .post("/api/admin/nodeAdmin/upload", setNodesAdminsMiddleware, this.__checkArgs.middleware, this.__remoteOp.uploadNodeAdmin)
     }
 
     getKoaRouter() {

@@ -10,10 +10,11 @@ import { configHelper } from "../helpers/config/configHelper";
 import { CustomError } from "../helpers/moduleError/customError";
 import { VersionDB } from "../db/versionDB";
 import { NodeDB } from "../db/nodeDB";
+import { CheckRule } from "../middleware/checkArgs/checkModel";
 
 @Injectable()
 export class LocalOp {
-    constructor(private __versionDB: VersionDB, private __nodeDB: NodeDB) {}
+    constructor(private __versionDB: VersionDB, private __nodeDB: NodeDB, private __checkRule: CheckRule) {}
 
     /**
      * 获取版本信息
@@ -160,7 +161,7 @@ export class LocalOp {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
                     const file = ctx.request.files[filename];
-                    logger.info(`delete upload file ${file.path}`);
+                    logger.info(`postPackage:delete upload file ${file.path}`);
                     if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
                 }
             }
@@ -176,7 +177,7 @@ export class LocalOp {
         ctx.request.body.data.forEach((element: any) => {
             element.netType = configHelper.netType;
         });
-        await this.__nodeDB.dbSave(ctx.request.body.data);
+        await this.__nodeDB.dbSave(ctx.request.body.data, { ordered: false });
         ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "insert nodeInfo success" });
     }
 
@@ -207,5 +208,56 @@ export class LocalOp {
         filters.netType = configHelper.netType;
         await this.__nodeDB.dbDelete(filters);
         ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "delete nodeInfo success" });
+    }
+
+    @bindThis
+    async uploadNodeInfo(ctx: KoaContext) {
+        if (!ctx.request.files) throw "the uploaded file is empty";
+        try {
+            for (const filename in ctx.request.files) {
+                const file = ctx.request.files[filename];
+                const content = fs.readFileSync(file.path, "utf-8");
+                const failInfos: any[] = [];
+                let data = [];
+                try {
+                    data = JSON.parse(content);
+                } catch {
+                    throw "the file content does not conform to json format";
+                }
+                await this.__checkRule.nodeInsert(data);
+                data.forEach((element: any) => {
+                    element.netType = configHelper.netType;
+                });
+                try {
+                    await this.__nodeDB.dbSave(data, { ordered: false });
+                } catch (e) {
+                    if (e.code !== 11000) throw e;
+                    else {
+                        if (e.writeErrors && e.writeErrors.length) {
+                            e.writeErrors.forEach((we: any) => {
+                                failInfos.push(we.err.op.ip || we.err.errmsg);
+                            });
+                        }
+                    }
+                }
+                if (failInfos.length) throw `fail infos:${failInfos.join(",")}`;
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename];
+                    logger.info(`uploadNodeInfo:delete upload file ${file.path}`);
+                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+                }
+                ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "upload nodeInfo success" });
+                break; //弱水三千,我只取一瓢
+            }
+        } catch (e) {
+            if (ctx.request.files) {
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename];
+                    logger.info(`uploadNodeInfo:delete upload file ${file.path}`);
+                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+                }
+            }
+            throw e;
+        }
     }
 }

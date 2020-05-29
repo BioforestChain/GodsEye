@@ -2,9 +2,11 @@ import body from "koa-body";
 import * as path from "path";
 import { Context } from "koa";
 import * as fs from "fs";
-const fileSavePath = path.join(process.cwd(), "./packages");
+import { logger } from "../logger";
+import { STATUS_CODE } from "../common";
+const fileSavePath = path.join(process.cwd(), "./tmp");
 
-const koaBodyOptions: body.IKoaBodyOptions = {
+const packageOptions: body.IKoaBodyOptions = {
     multipart: true,
     formidable: {
         uploadDir: fileSavePath,
@@ -26,7 +28,43 @@ const koaBodyOptions: body.IKoaBodyOptions = {
         //         });
         //     }
         // }
+        logger.error(`upload err:${e}`);
+        // throw e;
+    },
+};
+
+const insertNodeInfosOptions: body.IKoaBodyOptions = {
+    multipart: true,
+    formidable: {
+        uploadDir: fileSavePath,
+        keepExtensions: true,
+        maxFileSize: 100 * 1024 * 1024,
+        multiples: false,
+        onFileBegin: () => {
+            if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
+        },
+    },
+    onError: (e: Error, ctx: Context) => {
         throw e;
     },
 };
-export const uploadMiddleware = body(koaBodyOptions);
+
+const setNodesAdminsOptions: body.IKoaBodyOptions = {
+    multipart: true,
+    formidable: {
+        uploadDir: fileSavePath,
+        keepExtensions: true,
+        maxFileSize: 100 * 1024 * 1024,
+        multiples: false,
+        onFileBegin: () => {
+            if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath);
+        },
+    },
+    onError: (e: Error, ctx: Context) => {
+        throw e;
+    },
+};
+
+export const packageUploadMiddleware = body(packageOptions);
+export const insertNodeInfosMiddleware = body(insertNodeInfosOptions);
+export const setNodesAdminsMiddleware = body(setNodesAdminsOptions);
