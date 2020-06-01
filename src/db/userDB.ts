@@ -3,6 +3,7 @@ import { configHelper } from "../helpers/config/configHelper";
 import crypto from "crypto";
 import { Database } from "./database";
 import { mongoApi } from "./mongo/mongoApi";
+import { logger } from "../logger";
 
 @Injectable()
 export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel> {
@@ -27,6 +28,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
 
     async checkUser(username: string, password: string) {
         if (typeof username !== "string" || typeof password !== "string") {
+            logger.debug(`user:${[...arguments]}`);
             throw new Error(`checkUser username or password is not string`);
         }
         const user = await this.getOneData({ username });

@@ -28,8 +28,7 @@ const packageOptions: body.IKoaBodyOptions = {
         //         });
         //     }
         // }
-        logger.error(`upload err:${e}`);
-        // throw e;
+        throw e;
     },
 };
 
