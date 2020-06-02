@@ -10,7 +10,6 @@ import { RemoteOp } from "./routes/remoteOp";
 export class Router {
     private __koaRouter: KoaRouter = new KoaRouter();
     constructor(private __baseOp: BaseOp, private __localOp: LocalOp, private __remoteOp: RemoteOp) {
-        //todo __checkArgs应该注册为全局中间件,但是又要在uploadMiddleware之后,暂时这么处理,以后优化
         this.__koaRouter
             .get(/^(?!\/api\/)/, this.__baseOp.default)
             .get("/api/help", this.__baseOp.help)
