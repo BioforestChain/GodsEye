@@ -7,6 +7,8 @@ import { Router } from "./router";
 import { GenResult } from "./middleware/genResult";
 import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
+import { uploadMiddlewareManager } from "./middleware/upload";
+import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
 import { logger } from "./logger";
@@ -21,7 +23,8 @@ export class BFChainGodEyes {
         private __genResult: GenResult,
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
-        private __userDB: UserDB
+        private __userDB: UserDB,
+        private __checkArgs: CheckArgs,
     ) {
         const app = new Koa();
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require("zlib").Z_SYNC_FLUSH }));
@@ -39,6 +42,8 @@ export class BFChainGodEyes {
 
         app.use(this.__checkToken.middleware);
         app.use(this.__checkAuthority.middleware);
+        app.use(uploadMiddlewareManager);
+        app.use(this.__checkArgs.middleware);
         const koaRouter = this.__router.getKoaRouter();
         app.use(koaRouter.routes());
         app.use(koaRouter.allowedMethods());
