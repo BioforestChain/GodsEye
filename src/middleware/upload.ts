@@ -64,6 +64,21 @@ const setNodesAdminsOptions: body.IKoaBodyOptions = {
     },
 };
 
-export const packageUploadMiddleware = body(packageOptions);
-export const insertNodeInfosMiddleware = body(insertNodeInfosOptions);
-export const setNodesAdminsMiddleware = body(setNodesAdminsOptions);
+const packageUploadMiddleware = body(packageOptions);
+const insertNodeInfosMiddleware = body(insertNodeInfosOptions);
+const setNodesAdminsMiddleware = body(setNodesAdminsOptions);
+
+export const uploadMiddlewareManager = async (ctx: KoaContext, next: KoaNext) => {
+    const targetUrl = ctx.originalUrl;
+    const method = ctx.method;
+    if (method === "POST") {
+        if (targetUrl === "/api/admin/upload") await packageUploadMiddleware(ctx, next);
+        else if (targetUrl === "/api/admin/nodeInfo/upload") await insertNodeInfosMiddleware(ctx, next);
+        else if (targetUrl === "/api/admin/nodeAdmin/upload") await setNodesAdminsMiddleware(ctx, next);
+        else {
+            await next();
+        }
+    } else {
+        await next();
+    }
+};
