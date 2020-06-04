@@ -186,6 +186,16 @@ export class BaseUtil {
         const startPos = regResult && regResult[1] ? regResult[1] : 0;
         return Number(startPos);
     }
+    slash(path: string) {
+        const isExtendedLengthPath = /^\\\\\?\\/.test(path);
+        const hasNonAscii = /[^\u0000-\u0080]+/.test(path); // eslint-disable-line no-control-regex
+
+        if (isExtendedLengthPath || hasNonAscii) {
+            return path;
+        }
+
+        return path.replace(/\\/g, '/');
+    }
 }
 
 export const baseUtil = new BaseUtil();

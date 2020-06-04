@@ -1,10 +1,13 @@
 import * as fs from "fs";
 import * as util from "util";
+import * as path from "path";
+import { baseUtil } from './helpers/utils'
+
 class Logger {
     constructor() {
-        const path = process.cwd() + "/logs";
-        if (!fs.existsSync(path)) {
-            fs.mkdirSync(path);
+        const logPath = baseUtil.slash(path.resolve(process.cwd() + "/logs"));
+        if (!fs.existsSync(logPath)) {
+            fs.mkdirSync(logPath);
         }
     }
 
