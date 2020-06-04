@@ -155,7 +155,7 @@ export class LocalOp {
                 files,
                 versionNumber: baseUtil.getVersionNumber(body.version),
             };
-            await this.__versionDB.dbSave([versionInfo]);
+            await this.__versionDB.dbInsert([versionInfo]);
             ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "upload package success" });
         } catch (e) {
             if (ctx.request.files) {
@@ -177,7 +177,7 @@ export class LocalOp {
         ctx.request.body.data.forEach((element: any) => {
             element.netType = configHelper.netType;
         });
-        await this.__nodeDB.dbSave(ctx.request.body.data, { ordered: false });
+        await this.__nodeDB.dbInsert(ctx.request.body.data, { ordered: false });
         ctx.body = wrapResult(STATUS_CODE.OK, "", { status: 1, msg: "insert nodeInfo success" });
     }
 
@@ -229,7 +229,7 @@ export class LocalOp {
                     element.netType = configHelper.netType;
                 });
                 try {
-                    await this.__nodeDB.dbSave(data, { ordered: false });
+                    await this.__nodeDB.dbInsert(data, { ordered: false });
                 } catch (e) {
                     if (e.code !== 11000) throw e;
                     else {

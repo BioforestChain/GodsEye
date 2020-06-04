@@ -22,7 +22,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
                 return x;
             });
             /**失败一个也不影响其他记录的保存 */
-            await this.dbSave(insertUsers, { ordered: false });
+            await this.dbInsert(insertUsers, { ordered: false });
         }
     }
 

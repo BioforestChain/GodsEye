@@ -214,18 +214,19 @@ export class MongoApi {
     /**
      * 查询数据
      * @param tableSchema 表模型引用
-     * @param filterData 查询条件 {a:1,b:2}
+     * @param queryData 查询条件 {a:1,b:2}
      * @param sortedData 排序条件 {a:1,b:-1}
      * @param page 第几页
      * @param pageSize 每页多少条，传入0时表示不分页
+     * @param filterData 过滤条件
      */
     async getData<T extends Document>(
         tableSchema: Model<T>,
-        filterData: any,
+        queryData: any,
         sortedData?: any,
         page?: number,
         pageSize?: number,
-        projection: object = {}
+        filterData: object = {}
     ): Promise<T[]> {
         if (tableSchema) {
             if (!tableSchema.find) {
@@ -249,26 +250,26 @@ export class MongoApi {
             const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize;
             try {
                 return await tableSchema
-                    .find(filterData, projection)
+                    .find(queryData, filterData)
                     .skip(_pageSize * (page - 1))
                     .limit(_pageSize)
                     .sort(sortedData);
             } catch (err) {
                 if (this.__checkError(err)) {
                     await sleep(1000);
-                    return await this.getData(tableSchema, filterData, sortedData, page, _pageSize, projection);
+                    return await this.getData(tableSchema, queryData, sortedData, page, _pageSize, filterData);
                 } else {
                     throw err;
                 }
             }
         } else {
             try {
-                const listOfData = await tableSchema.find(filterData, projection).sort(sortedData);
+                const listOfData = await tableSchema.find(queryData, filterData).sort(sortedData);
                 return listOfData;
             } catch (err) {
                 if (this.__checkError(err)) {
                     await sleep(1000);
-                    return await this.getData(tableSchema, filterData, sortedData, page, pageSize, projection);
+                    return await this.getData(tableSchema, queryData, sortedData, page, pageSize, filterData);
                 } else {
                     throw err;
                 }
@@ -330,13 +331,13 @@ export class MongoApi {
     /**
      * 查询一条数据
      * @param tableSchema 表模型引用
-     * @param filterData 查询条件 {a:1,b:2}
+     * @param queryData 查询条件 {a:1,b:2}
      * @param sortedData 排序条件 {a:1,b:-1}
      */
-    async findOne<T extends Document>(tableSchema: Model<T>, filterData: FilterQuery<any>): Promise<T> {
-        // let list = await this.getData(tableSchema, filterData, sortedData, 1, 1);
+    async findOne<T extends Document>(tableSchema: Model<T>, queryData: FilterQuery<any>): Promise<T> {
+        // let list = await this.getData(tableSchema, queryData, sortedData, 1, 1);
         try {
-            const _data = await tableSchema.collection.findOne(filterData);
+            const _data = await tableSchema.collection.findOne(queryData);
             if (!_data) {
                 throw "no find";
             } else {
@@ -345,7 +346,7 @@ export class MongoApi {
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000);
-                return await this.findOne(tableSchema, filterData);
+                return await this.findOne(tableSchema, queryData);
             } else {
                 throw err;
             }
