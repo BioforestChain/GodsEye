@@ -1,21 +1,22 @@
 import * as fs from "fs";
 import { BNID_TYPE } from "@bfchain/core";
 import { cacheGetter } from "@bfchain/util";
+import { baseUtil } from '../utils'
 
 class ConfigHelper {
-    netTypePath = `${process.cwd()}/conf/netType.json`;
+    netTypePath = baseUtil.slash(`${process.cwd()}/conf/netType.json`);
     /**基础配置路径 */
-    baseConfigPath = `${process.cwd()}/conf/${this.netType}-baseConfig.json`;
+    baseConfigPath = baseUtil.slash(`${process.cwd()}/conf/${this.netType}-baseConfig.json`);
     /**身份与ip配置路径 */
-    ip_secret_ConfigPath = `${process.cwd()}/conf/${this.netType}-ip-secret.json`;
+    ip_secret_ConfigPath = baseUtil.slash(`${process.cwd()}/conf/${this.netType}-ip-secret.json`);
     /**身份私钥配置路径 */
-    secretsPath = `${process.cwd()}/conf/${this.netType}-secrets.json`;
+    secretsPath = baseUtil.slash(`${process.cwd()}/conf/${this.netType}-secrets.json`);
     /**ip配置路径 */
-    ipsPath = `${process.cwd()}/conf/${this.netType}-ips.json`;
+    ipsPath = baseUtil.slash(`${process.cwd()}/conf/${this.netType}-ips.json`);
     /**api配置路径 */
-    apiPath = `${process.cwd()}/conf/api.json`;
+    apiPath = baseUtil.slash(`${process.cwd()}/conf/api.json`);
     /**节点广播配置路径 */
-    broadcastPath = `${process.cwd()}/conf/${this.netType}-broadcast.json`;
+    broadcastPath = baseUtil.slash(`${process.cwd()}/conf/${this.netType}-broadcast.json`);
     constructor() {}
 
     @cacheGetter
@@ -23,7 +24,7 @@ class ConfigHelper {
         if (!fs.existsSync(this.baseConfigPath)) {
             throw new Error(`${this.baseConfigPath} is not exist`);
         }
-        const baseConfig: BFChainGodEyes.BaseConfig = require(this.baseConfigPath);
+        const baseConfig: BFChainGodEyes.BaseConfig = JSON.parse(fs.readFileSync(this.baseConfigPath).toString());
         if (this.netType === "testnet") {
             baseConfig.ports.blockChainPort = 19003;
         } else if (this.netType === "mainnet") {
@@ -39,7 +40,7 @@ class ConfigHelper {
         if (!fs.existsSync(this.netTypePath)) {
             throw new Error(`${this.netTypePath} is not exist`);
         }
-        const netTypeConfig: BFChainGodEyes.NetTypeConfig = require(this.netTypePath);
+        const netTypeConfig: BFChainGodEyes.NetTypeConfig = JSON.parse(fs.readFileSync(this.netTypePath).toString());
         return netTypeConfig.netType;
     }
     @cacheGetter
@@ -99,7 +100,7 @@ class ConfigHelper {
                 throw new Error(`Mining machine config not exist, ${ip_secret_ConfigPath}`);
             }
 
-            let delegateConf: BFChainGodEyes.DelegateIpConfig = require(ip_secret_ConfigPath);
+            let delegateConf: BFChainGodEyes.DelegateIpConfig = JSON.parse(fs.readFileSync(this.ip_secret_ConfigPath).toString());
 
             delegateConf = ipAndSecrets;
             fs.writeFileSync(ip_secret_ConfigPath, JSON.stringify(delegateConf, null, 4));
@@ -120,7 +121,7 @@ class ConfigHelper {
         if (!fs.existsSync(this.broadcastPath)) {
             throw new Error(`You don't have broadcast config, ${this.broadcastPath}`);
         }
-        const broadcastConfig: BFChainGodEyes.BroadcastInfo = require(this.broadcastPath);
+        const broadcastConfig: BFChainGodEyes.BroadcastInfo = JSON.parse(fs.readFileSync(this.broadcastPath).toString());
         return broadcastConfig;
     }
 

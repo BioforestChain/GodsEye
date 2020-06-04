@@ -8,6 +8,7 @@ import { logger } from "./logger";
 import { configHelper } from "./helpers/config/configHelper";
 import { treeKill } from "./helpers/utils";
 import * as request from "request";
+import { baseUtil } from "./helpers/utils";
 const { exec, spawn } = childProcess;
 const platform = os.platform();
 const i18n = {
@@ -70,7 +71,7 @@ export class MyMongoDb {
             logger.debug("SIGHUP ......");
             await this.closeMongoAndProject("SIGHUP");
         });
-        const mongoRootPath = process.cwd() + "/mongoComponents";
+        const mongoRootPath = `${process.cwd()}/mongoComponents`;
         const appConfig = configHelper.baseConfig;
         const appMongoConfig = appConfig.mongoDb;
         this.mongoConfig = {
@@ -86,39 +87,36 @@ export class MyMongoDb {
         const { dbPath, logPath } = appMongoConfig;
         switch (platform) {
             case "win32":
-                this.mongoConfig.mongoPath = `${mongoRootPath}\\win\\`;
+                this.mongoConfig.mongoPath = baseUtil.slash(`${mongoRootPath}/win`);
                 this.mongoConfig.dbPath = dbPath.win32;
                 this.mongoConfig.logPath = logPath.win32;
                 break;
             case "linux":
-                this.mongoConfig.mongoPath = `${mongoRootPath}/linux/`;
+                this.mongoConfig.mongoPath = `${mongoRootPath}/linux`;
                 this.mongoConfig.dbPath = dbPath.linux;
                 this.mongoConfig.logPath = logPath.linux;
                 break;
             case "darwin":
-                this.mongoConfig.mongoPath = `${mongoRootPath}/darwin/`;
+                this.mongoConfig.mongoPath = `${mongoRootPath}/darwin`;
                 this.mongoConfig.dbPath = dbPath.darwin;
                 this.mongoConfig.logPath = logPath.darwin;
                 break;
             default:
                 throw new Error(i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }));
         }
+        logger.debug(this.mongoConfig.mongoPath)
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`);
         this.realLogPath = path.join(process.cwd(), `/${this.mongoConfig.logPath}`);
         this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}`;
-        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --auth --dbpath="${this.realDbPath}" --logpath="${
-            this.realLogPath
-        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
-        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}mongod" --dbpath="${this.realDbPath}" --logpath="${
-            this.realLogPath
-        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
+        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --auth --dbpath="${this.realDbPath}" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
+        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --dbpath="${this.realDbPath}" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
         /**此命令不可在shell中执行,在exec(或者spawn加入shell:true的参数)中运行有错误(因为eval后的命令加了双引号) */
-        this.shutdownMongoCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} admin -u ${this.mongoConfig.user.user} -p ${this.mongoConfig.user.pwd} --eval "db.shutdownServer()"`;
-        this.getMongoVersionCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} --version`;
+        this.shutdownMongoCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} admin -u ${this.mongoConfig.user.user} -p ${this.mongoConfig.user.pwd} --eval "db.shutdownServer()"`;
+        this.getMongoVersionCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --version`;
 
-        this.accountExistCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').system.users.find()"`;
-        this.rightPasswordCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').auth('${this.mongoConfig.user.user}', '${this.mongoConfig.user.pwd}')"`;
-        this.createUserCmd = `"${this.mongoConfig.mongoPath}mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').createUser({user:'${this.mongoConfig.user.user}',pwd:'${this.mongoConfig.user.pwd}',roles:[{role:'root',db:'admin'}]})"`;
+        this.accountExistCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').system.users.find()"`;
+        this.rightPasswordCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').auth('${this.mongoConfig.user.user}', '${this.mongoConfig.user.pwd}')"`;
+        this.createUserCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').createUser({user:'${this.mongoConfig.user.user}',pwd:'${this.mongoConfig.user.pwd}',roles:[{role:'root',db:'admin'}]})"`;
 
         if (!fs.existsSync(this.mongoConfig.mongoPath)) {
             fs.mkdirSync(this.mongoConfig.mongoPath, { recursive: true });

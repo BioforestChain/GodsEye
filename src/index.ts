@@ -15,6 +15,7 @@ import { logger } from "./logger";
 import { MyMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
 import { UserDB } from "./db/userDB";
+import { baseUtil } from "./helpers/utils";
 
 @Injectable()
 export class BFChainGodEyes {
@@ -35,7 +36,7 @@ export class BFChainGodEyes {
         const args = process.argv.slice(1);
         const isServe = args.some(val => val === "--serve");
         if (!isServe) {
-            app.use(serve(path.resolve(__dirname, "../client")));
+            app.use(serve(baseUtil.slash(path.resolve(process.cwd(), "./client"))));
         }
         app.use(this.__genResult.middleware);
         app.use(bodyparser());
