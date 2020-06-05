@@ -45,7 +45,7 @@ if (serve) {
         </html>
     `;
 } else {
-    const indexHtmlPath = path.join(process.cwd(), "../client/index.html");
+    const indexHtmlPath = path.join(process.cwd(), "client/index.html");
     indexHtml = fs.readFileSync(indexHtmlPath).toString();
 }
 
