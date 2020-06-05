@@ -1,3 +1,5 @@
+import * as path from "path";
+
 export enum STATUS_CODE {
     OK = 200,
     BAD_REQUEST = 400,
@@ -66,4 +68,12 @@ export enum BCF_NET_TYPE {
 export const REGEX_OBJECT = {
     version: /^v?\d(\d?){2}(\.\d(\d?){2}){2}$/i,
     httpRange: /^bytes=([0-9]+)-/,
+};
+
+/**
+ * 页面路径
+ */
+export const CLIENT_PATH = {
+    html: path.join(__dirname, "../client/index.html"),
+    assets: path.join(__dirname, "../client"),
 };

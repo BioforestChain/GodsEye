@@ -1,4 +1,4 @@
-import { STATUS_CODE } from "../common";
+import { CLIENT_PATH, STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
 import { sign, decodeByContext, decode } from "../helpers/jwtToken";
 import { Injectable, bindThis } from "@bfchain/util";
@@ -8,6 +8,8 @@ import { configHelper } from "../helpers/config/configHelper";
 import * as path from "path";
 import * as fs from "fs";
 import { UserDB } from "../db/userDB";
+import { baseUtil } from "../helpers/utils";
+import { logger } from "../logger";
 
 // 环境
 const args = process.argv.slice(1);
@@ -45,7 +47,8 @@ if (serve) {
         </html>
     `;
 } else {
-    const indexHtmlPath = path.join(process.cwd(), "client/index.html");
+    const indexHtmlPath = baseUtil.slash(CLIENT_PATH.html);
+    // logger.info(baseUtil.slash(CLIENT_PATH.html));
     indexHtml = fs.readFileSync(indexHtmlPath).toString();
 }
 
