@@ -45,7 +45,8 @@ export class MyMongoDb {
     isShutdowning = false;
     isRunningCmd = false;
     private mongoConnection: mongoose.Connection | undefined;
-    private isStarting = false;
+    /**是否拒绝执行 startMongoServer (比如已有mongoserver在运行) */
+    private _isRefuseExecStart = false;
     /**触发关闭信号后最多x秒就要关闭项目 */
     private _closeRetryTimes: number = 5000;
     private _mongoProcess: childProcess.ChildProcess | undefined = undefined;
@@ -104,12 +105,16 @@ export class MyMongoDb {
             default:
                 throw new Error(i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }));
         }
-        logger.debug(this.mongoConfig.mongoPath)
+        logger.debug(this.mongoConfig.mongoPath);
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`);
         this.realLogPath = path.join(process.cwd(), `/${this.mongoConfig.logPath}`);
         this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}`;
-        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --auth --dbpath="${this.realDbPath}" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
-        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --dbpath="${this.realDbPath}" --logpath="${this.realLogPath}/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
+        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --auth --dbpath="${this.realDbPath}" --logpath="${
+            this.realLogPath
+        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
+        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --dbpath="${this.realDbPath}" --logpath="${
+            this.realLogPath
+        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? "-bind_ip 0.0.0.0" : ""} --logappend`;
         /**此命令不可在shell中执行,在exec(或者spawn加入shell:true的参数)中运行有错误(因为eval后的命令加了双引号) */
         this.shutdownMongoCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} admin -u ${this.mongoConfig.user.user} -p ${this.mongoConfig.user.pwd} --eval "db.shutdownServer()"`;
         this.getMongoVersionCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --version`;
@@ -146,7 +151,6 @@ export class MyMongoDb {
             process.exit(0);
         }, this._closeRetryTimes);
         if (this._mongoProcess) {
-            const pid = this._mongoProcess.pid;
             this._isNeedRestartMongo = false;
             this._mongoProcess &&
                 this._mongoProcess.on("exit", () => {
@@ -339,6 +343,7 @@ export class MyMongoDb {
             return;
         }
         this.isShutdowning = true;
+        this._isNeedRestartMongo = false;
         this.mongoConnection &&
             this.mongoConnection.off("disconnected", () => {
                 logger.debug(`off disconnected`);
@@ -389,11 +394,12 @@ export class MyMongoDb {
      */
     startMongoServer(cmd: string) {
         return new Promise<string | Buffer>(async (resolve, reject) => {
-            if (this.isStarting) {
+            if (this._isRefuseExecStart) {
                 return;
             } else {
-                this.isStarting = true;
+                this._isRefuseExecStart = true;
             }
+            this._isNeedRestartMongo = true;
             const { command, argArr } = this._cmdToSpawnArgs(cmd);
             this._mongoProcess = spawn(command, argArr, {
                 windowsVerbatimArguments: true,
@@ -404,9 +410,18 @@ export class MyMongoDb {
             logger.debug(`start mongodb with pid: ${pid} `);
             this._mongoProcess.unref();
             this._mongoProcess.on("exit", () => {
-                this.isStarting = false;
+                this._isRefuseExecStart = false;
                 logger.debug(` set mongo process undefined`);
                 this._mongoProcess = undefined;
+                if (this._isNeedRestartMongo) {
+                    try {
+                        logger.debug(`disconnected --------- restart mongo`);
+                        this.startMongoServer(this.startMongoWithAuthCmd);
+                        logger.debug(`restart mongo success`);
+                    } catch (err) {
+                        logger.error(err);
+                    }
+                }
             });
             this._mongoProcess.on("error", e => {
                 this._isNeedRestartMongo = false;
@@ -437,12 +452,10 @@ export class MyMongoDb {
             this.mongoConnection.once("disconnected", async () => {
                 try {
                     if (this._isNeedRestartMongo) {
-                        logger.debug(`disconnected --------- restart mongo`);
-                        this.startMongoServer(this.startMongoWithAuthCmd);
                         const result = await this.checkMongoServer();
                         logger.debug(`checkMongoServer: ${result}`);
                         await this.listeningDisconnected();
-                        logger.debug(`restart mongo success`);
+                        logger.debug(`reconnect mongo success`);
                     }
                 } catch (err) {
                     logger.error(err);
