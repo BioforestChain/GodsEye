@@ -1,59 +1,12 @@
 // import * as mongoose from "mongoose";
 // import * as bluebird from "bluebird";
 import { sleep } from "@bfchain/util";
-import { connection, Document, Model, connect, ModelOptions } from "mongoose";
-import { logger } from "../../logger";
-import { initDataBase } from "./mongoDatabase";
+import { Document, Model, ModelOptions } from "mongoose";
 import { CollectionBulkWriteOptions, BulkWriteOpResultObject, FilterQuery, InsertWriteOpResult, UpdateWriteOpResult, DeleteWriteOpResultObject } from "mongodb";
 import { configHelper } from "../../helpers/config/configHelper";
-// (<any>mongoose).Promise = bluebird;
-
-// [
-//     {:code_name => 'InterruptedAtShutdown', :code => 11600},
-//     {:code_name => 'InterruptedDueToReplStateChange', :code => 11602},
-//     {:code_name => 'NotMaster', :code => 10107},
-//     {:code_name => 'NotMasterNoSlaveOk', :code => 13435},
-//     {:code_name => 'NotMasterOrSecondary', :code => 13436},
-//     {:code_name => 'PrimarySteppedDown', :code => 189},
-//     {:code_name => 'ShutdownInProgress', :code => 91},
-//     {:code_name => 'HostNotFound', :code => 7},
-//     {:code_name => 'HostUnreachable', :code => 6},
-//     {:code_name => 'NetworkTimeout', :code => 89},
-//     {:code_name => 'SocketException', :code => 9001},
-//   ].freeze
 
 export class MongoApi {
-    private _isConnect = false;
-    get mongoDb() {
-        if (!this._isConnect) {
-            this.connect();
-            this._isConnect = true;
-        }
-        return this._mongoDb;
-    }
-    private _mongoDb: MongoModel;
-    constructor() {
-        this._mongoDb = connection as any;
-        this._mongoDb.on("error", err => {
-            logger.error(err);
-            throw err;
-        });
-        initDataBase(this._mongoDb);
-    }
-
-    connect() {
-        const mongoDbUrl = configHelper.mongoDbPath;
-        connect(mongoDbUrl, {
-            poolSize: 200,
-            socketTimeoutMS: configHelper.baseConfig.mongoDb.timeout,
-            connectTimeoutMS: configHelper.baseConfig.mongoDb.timeout,
-            useNewUrlParser: true,
-            authSource: "admin",
-            autoReconnect: true,
-            useFindAndModify: false,
-            // useMongoClient: true // not required for mongoose > v5.0.2
-        });
-    }
+    constructor() {}
 
     readonly ERROR_CODE: { [errorCode: string]: boolean } = {
         11600: true,

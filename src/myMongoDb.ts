@@ -3,12 +3,13 @@ import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
 import mongoose from "mongoose";
-import { sleep } from "@bfchain/util";
+import { sleep, cacheGetter } from "@bfchain/util";
 import { logger } from "./logger";
 import { configHelper } from "./helpers/config/configHelper";
 import { treeKill } from "./helpers/utils";
 import * as request from "request";
 import { baseUtil } from "./helpers/utils";
+import { initDataBase } from "./db/mongo/mongoDatabase";
 const { exec, spawn } = childProcess;
 const platform = os.platform();
 const i18n = {
@@ -53,6 +54,8 @@ export class MyMongoDb {
     /**mongo关闭后是否需要重启mongo,如果主程序退出运行则为false */
     private _isNeedRestartMongo: boolean = true;
     private isEmitClose: boolean = false;
+    private _mainDb!: MongoModel;
+
     constructor(private retryTimes: number = Infinity, private delayTime: number = 2) {
         process.on("exit", async () => {
             logger.debug("exit ......");
@@ -126,6 +129,19 @@ export class MyMongoDb {
         if (!fs.existsSync(this.mongoConfig.mongoPath)) {
             fs.mkdirSync(this.mongoConfig.mongoPath, { recursive: true });
         }
+    }
+
+    get mainDb() {
+        return this._mainDb;
+    }
+
+    initMainDb() {
+        this._mainDb = this.mongoConnection as any;
+        this._mainDb.on("error", err => {
+            logger.error(err);
+            throw err;
+        });
+        initDataBase(this._mainDb);
     }
 
     closeMongoProcess() {
@@ -461,6 +477,7 @@ export class MyMongoDb {
                     logger.error(err);
                 }
             });
+            this.initMainDb();
         } catch (error) {
             logger.error(error);
         }
@@ -509,3 +526,5 @@ export class MyMongoDb {
         return version;
     }
 }
+
+export const myMongoDb = new MyMongoDb();

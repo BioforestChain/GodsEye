@@ -2,13 +2,13 @@ import { Injectable } from "@bfchain/util";
 import { configHelper } from "../helpers/config/configHelper";
 import crypto from "crypto";
 import { Database } from "./database";
-import { mongoApi } from "./mongo/mongoApi";
 import { logger } from "../logger";
+import { myMongoDb } from "../myMongoDb";
 
 @Injectable()
 export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel> {
     constructor() {
-        super(mongoApi.mongoDb.modUser, "UserDB");
+        super(myMongoDb.mainDb.modUser, "UserDB");
     }
 
     /**把配置中的用户插入到数据库,重复的可能会报错,但是问题不大 */
