@@ -12,7 +12,7 @@ import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
 import { logger } from "./logger";
-import { MyMongoDb } from "./myMongoDb";
+import { myMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
 import { UserDB } from "./db/userDB";
 import { baseUtil } from "./helpers/utils";
@@ -26,7 +26,7 @@ export class BFChainGodEyes {
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
         private __userDB: UserDB,
-        private __checkArgs: CheckArgs,
+        private __checkArgs: CheckArgs
     ) {
         const app = new Koa();
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require("zlib").Z_SYNC_FLUSH }));
@@ -69,7 +69,6 @@ export class BFChainGodEyes {
 }
 
 export const BFChainGodEyesBuilder = async () => {
-    const myMongoDb = new MyMongoDb();
     await myMongoDb.bootstrap().catch(err => {
         logger.error(err);
     });

@@ -57,6 +57,8 @@ export enum AUTHORITY {
     USER = "user",
 }
 
+export const MAIN_DB_NAME = "god_eyes";
+
 /**
  * bcf网络类型
  */

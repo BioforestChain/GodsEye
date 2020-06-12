@@ -1,7 +1,8 @@
 import * as fs from "fs";
 import { BNID_TYPE } from "@bfchain/core";
 import { cacheGetter } from "@bfchain/util";
-import { baseUtil } from '../utils'
+import { baseUtil } from "../utils";
+import { MAIN_DB_NAME } from "../../common";
 
 class ConfigHelper {
     netTypePath = baseUtil.slash(`${process.cwd()}/conf/netType.json`);
@@ -69,7 +70,7 @@ class ConfigHelper {
 
     @cacheGetter
     get mongoDatabaseName() {
-        return `god_eyes`; //todo 放到配置里
+        return MAIN_DB_NAME;
     }
 
     initIpAndSecret() {
