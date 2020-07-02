@@ -6,6 +6,19 @@ declare namespace BFChainGodEyes {
         [ip: string]: string[];
     };
 
+    /**
+     * 返回data的状态码
+     */
+    enum RESPONSE_DATA_STATUS {
+        ERROR = 0,//异常数据
+        NORMAL = 1,//正常数据
+    }
+
+    type ResponseData = {
+        status: RESPONSE_DATA_STATUS;
+        [key: string]: any;
+    };
+
     type UserInfo = {
         /**账号 */
         username: string;

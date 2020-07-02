@@ -1,8 +1,9 @@
+import { STATUS_CODE } from "../common";
 class Result {
-    code: number;
-    message?: string;
-    data?: any;
-    constructor(code: number, message?: string, data?: any) {
+    code: STATUS_CODE;
+    message: string;
+    data?: BFChainGodEyes.ResponseData;
+    constructor(code: STATUS_CODE, message: string, data?: BFChainGodEyes.ResponseData) {
         this.code = code;
         this.message = message;
         this.data = data;
@@ -17,7 +18,7 @@ class Result {
  * @param data 正确时给客户端的数据
  * @return code,message,data
  */
-export const wrapResult = (code: number, message?: string, data?: any) => {
+export const wrapResult = (code: STATUS_CODE, message: string, data?: BFChainGodEyes.ResponseData) => {
     return new Result(code, message, data);
 };
 
