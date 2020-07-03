@@ -26,7 +26,7 @@ module.exports = function({ env }) {
     resolve: {
       mainFields: ['es2015', 'browser', 'module', 'main'],
       extensions: ['.ts', '.js', '.json', 'scss'],
-      modules: [`${baseDir}/src`, `${baseDir}/node_modules`],
+      modules: [`${baseDir}/server`, `${baseDir}/node_modules`],
       alias: {
         '@assets': `${baseDir}/client/assets`,
       }

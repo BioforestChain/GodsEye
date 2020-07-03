@@ -2,9 +2,9 @@
     "extends": "../tsconfig-base",
     "compilerOptions": {
         "rootDir": "./",
-        "outDir": "../build/test"
+        "outDir": "../dist/test"
     },
-    "files": [
-        "client.ts",
+    "include":[
+        "./**/*.ts"
     ]
 }

@@ -9,10 +9,10 @@ module.exports = {
   mode: 'development',
   devtool: 'source-map',
   entry: {
-    lib: `${baseDir}/src/lib.ts`
+    lib: `${baseDir}/server/lib.ts`
   },
   output: {
-    path: `${baseDir}/build/src`,
+    path: `${baseDir}/dist/server`,
     filename: '[name].js',
     libraryTarget: 'commonjs'
   },

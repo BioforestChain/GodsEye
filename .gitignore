@@ -7,9 +7,12 @@ build
 .idea/
 godeyes
 godeyes.exe
-logs/*
+logs/
 packages
 mongoComponents/
-dbdata/*
+dbdata/
 token
 dist/
+
+*.log
+/mongoComponents.rar
