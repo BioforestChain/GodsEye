@@ -7,7 +7,6 @@ import { baseUtil } from "../helpers/utils";
 import { v1 as uuidv1 } from "uuid";
 import { logger } from "../logger";
 import { configHelper } from "../helpers/config/configHelper";
-import { CustomError } from "../helpers/moduleError/customError";
 import { VersionDB } from "../db/versionDB";
 import { NodeDB } from "../db/nodeDB";
 import { CheckRule } from "../middleware/checkArgs/checkModel";
@@ -22,7 +21,7 @@ export class LocalOp {
     @bindThis
     async getVersion(ctx: KoaContext) {
         const query = ctx.request.query;
-        const _getVersion = async (): Promise<any> => {
+        const _getVersion = async (): Promise<BFChainGodEyes.ResponseData> => {
             try {
                 const use: number = query.use || VERSION_USE.BFCHAIN;
                 if (query.version) {
@@ -92,7 +91,7 @@ export class LocalOp {
             // 获取对应版本
             const version = await this.__versionDB.getVersion(data.version, use);
             if (!version) {
-                throw new CustomError("10101");
+                throw `not have this version`;
             }
             const filePath = path.join(
                 process.cwd(),
@@ -100,7 +99,7 @@ export class LocalOp {
             );
             if (!fs.existsSync(filePath)) {
                 logger.error(`err requst filePath:${filePath}`);
-                throw new CustomError("10110");
+                throw `files not exist`;
             }
             return path.resolve(filePath);
         };
