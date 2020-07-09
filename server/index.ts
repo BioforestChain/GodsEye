@@ -1,6 +1,4 @@
-import * as path from "path";
 import Koa from "koa";
-import serve from "koa-static";
 import bodyparser from "koa-bodyparser";
 import { helper } from "./helpers/moduleMap";
 import { Router } from "./router";
@@ -15,7 +13,6 @@ import { logger } from "./logger";
 import { myMongoDb } from "./myMongoDb";
 import compress from "koa-compress";
 import { UserDB } from "./db/userDB";
-import { baseUtil } from "./helpers/utils";
 import cors from "@koa/cors";
 
 @Injectable()
