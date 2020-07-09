@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const sp = process.env.sp || "src";
+const sp = process.env.sp || "server";
 
 const js = process.env.js === "true" ? true : false;
 

@@ -6,13 +6,13 @@
     ],
     "pkg": {
         "scripts": [
-            "build/src/**/*.js"
+            "dist/server/**/*.js"
         ],
         "assets": [
-            "build/client/**/*"
+            "dist/client/**/*"
         ]
     },
-    "bin": "index.js",
+    "bin": "dist/server/index.js",
     "version": "0.0.0",
     "description": "system tools",
     "bdkMono": {
@@ -37,8 +37,12 @@
         "format": "bdk-format -m all",
         "clear": "bdk-clear --path ./build",
         "dev": "bdk-tsc --build -w",
-        "build:src": "bdk-tsc --build",
-        "build": "npm run clear & npm run build:src && npm run build:client",
+        "serve": "npm run clear && npm run build:server && node index.js",
+        "test:server": "npm run build:test && npx mocha dist/test/server",
+        "build:test": "bdk-tsc --build test",
+        "build:server": "bdk-tsc --build server",
+        "pack:server": "node scripts/packServer.js",
+        "build": "npm run clear & npm run build:server && npm run build:client",
         "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
         "build:client": "npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color",
         "watch": "concurrently \"nodemon index.js --serve\" \"npm run dev\" \"npm run start:client\"",
@@ -62,6 +66,7 @@
         "@angular/platform-browser-dynamic": "^9.0.7",
         "@angular/router": "^9.0.7",
         "@bfchain/coretools": "^1.4.25",
+        "@koa/cors": "^3.1.0",
         "@ngx-translate/core": "^12.1.2",
         "@ngx-translate/http-loader": "^4.0.0",
         "bignumber.js": "^9.0.0",
@@ -103,8 +108,10 @@
         "@types/koa-jwt": "^3.3.0",
         "@types/koa-router": "^7.4.0",
         "@types/koa-static": "^4.0.1",
+        "@types/koa__cors": "^3.0.1",
         "@types/lodash.clonedeep": "^4.5.6",
         "@types/md5": "^2.2.0",
+        "@types/mocha": "^7.0.2",
         "@types/mongoose": "^5.7.21",
         "@types/node": "^13.9.1",
         "@types/node-fetch": "^2.5.5",
@@ -112,6 +119,7 @@
         "@types/socket.io-client": "^1.4.32",
         "@types/supertest": "^2.0.8",
         "@types/uuid": "^7.0.2",
+        "axios": "^0.19.2",
         "concurrently": "^5.1.0",
         "copy-webpack-plugin": "^5.1.1",
         "copyfiles": "^2.2.0",
@@ -119,8 +127,10 @@
         "file-loader": "^6.0.0",
         "html-webpack-plugin": "^3.2.0",
         "mini-css-extract-plugin": "^0.9.0",
-        "node-sass": "^4.13.1",
+        "mocha": "^8.0.1",
+        "node-sass": "^4.14.1",
         "nodemon": "^2.0.2",
+        "pkg": "^4.4.9",
         "prettier": "^1.19.1",
         "raw-loader": "^4.0.0",
         "sass-loader": "^8.0.2",
