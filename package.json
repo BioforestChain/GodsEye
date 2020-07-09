@@ -5,7 +5,7 @@
     "description": "system tools",
     "scripts": {
         "dev": "npm run start",
-        "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon index.js --serve\"",
+        "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon dist/server/index.js\"",
         "start:server": "bdk-tsc -p server/tsconfig.json -w",
         "build:server": "bdk-tsc -p server/tsconfig.json",
         "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
