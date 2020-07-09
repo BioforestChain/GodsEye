@@ -1,70 +1,30 @@
 {
     "name": "@bfchain/godeyes",
     "private": true,
-    "workspaces": [
-        "packages/*"
-    ],
-    "pkg": {
-        "scripts": [
-            "dist/server/**/*.js"
-        ],
-        "assets": [
-            "dist/client/**/*"
-        ]
-    },
-    "bin": "dist/server/index.js",
-    "version": "0.0.0",
+    "version": "0.0.1",
     "description": "system tools",
-    "bdkMono": {
-        "generateConfigFiles": [
-            {
-                "packages": "*",
-                "type": "mergejson",
-                "from": "$ROOT_PROJECT/config/tsconfig_template/tsconfig.cjs.json",
-                "to": "$PACKAGE/tsconfig.json"
-            },
-            {
-                "packages": "*,-test",
-                "type": "mergejson",
-                "from": "$ROOT_PROJECT/config/tsconfig_template/tsconfig.esm.json",
-                "to": "$PACKAGE/tsconfig.esm.json"
-            }
-        ]
-    },
-    "optionalDependencies": {},
     "scripts": {
-        "lsts": "node scripts/listAllFile.js",
-        "format": "bdk-format -m all",
-        "clear": "bdk-clear --path ./build",
-        "dev": "bdk-tsc --build -w",
-        "serve": "npm run clear && npm run build:server && node index.js",
-        "test:server": "npm run build:test && npx mocha dist/test/server",
-        "build:test": "bdk-tsc --build test",
-        "build:server": "bdk-tsc --build server",
-        "pack:server": "node scripts/packServer.js",
-        "build": "npm run clear & npm run build:server && npm run build:client",
+        "dev": "npm run start",
+        "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon index.js --serve\"",
+        "start:server": "bdk-tsc -p server/tsconfig.json -w",
+        "build:server": "bdk-tsc -p server/tsconfig.json",
         "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
         "build:client": "npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color",
-        "watch": "concurrently \"nodemon index.js --serve\" \"npm run dev\" \"npm run start:client\"",
         "webpack-dev-server": "node --max_old_space_size=8192 node_modules/webpack-dev-server/bin/webpack-dev-server.js",
         "webpack": "node --max_old_space_size=8192 node_modules/webpack/bin/webpack.js"
-    },
-    "repository": {
-        "type": "git",
-        "url": ""
     },
     "author": "BFChain Team",
     "license": "ISC",
     "dependencies": {
-        "@angular/animations": "^9.0.7",
-        "@angular/cdk": "^9.1.3",
-        "@angular/common": "^9.0.7",
-        "@angular/core": "^9.0.7",
-        "@angular/forms": "^9.0.7",
-        "@angular/material": "^9.1.3",
-        "@angular/platform-browser": "^9.0.7",
-        "@angular/platform-browser-dynamic": "^9.0.7",
-        "@angular/router": "^9.0.7",
+        "@angular/animations": "^9.1.6",
+        "@angular/cdk": "^9.1.6",
+        "@angular/common": "^9.1.6",
+        "@angular/core": "^9.1.6",
+        "@angular/forms": "^9.1.6",
+        "@angular/material": "^9.1.6",
+        "@angular/platform-browser": "^9.1.6",
+        "@angular/platform-browser-dynamic": "^9.1.6",
+        "@angular/router": "^9.1.6",
         "@bfchain/coretools": "^1.4.25",
         "@koa/cors": "^3.1.0",
         "@ngx-translate/core": "^12.1.2",
@@ -80,9 +40,7 @@
         "koa-compress": "^3.1.0",
         "koa-jwt": "^3.6.0",
         "koa-router": "^8.0.8",
-        "koa-static": "^5.0.0",
         "lodash.clonedeep": "^4.5.0",
-        "md5": "^2.2.1",
         "mongoose": "^5.9.7",
         "node-fetch": "^2.6.0",
         "request": "^2.88.2",
@@ -93,12 +51,12 @@
         "zone.js": "^0.10.3"
     },
     "devDependencies": {
-        "@angular-devkit/build-optimizer": "^0.900.7",
-        "@angular-devkit/build-webpack": "^0.900.7",
-        "@angular/compiler": "^9.0.7",
-        "@angular/compiler-cli": "^9.0.7",
+        "@angular-devkit/build-optimizer": "^0.901.6",
+        "@angular-devkit/build-webpack": "^0.901.6",
+        "@angular/compiler": "^9.1.6",
+        "@angular/compiler-cli": "^9.1.6",
         "@bfchain/devkit": "^0.7.26",
-        "@ngtools/webpack": "^9.0.7",
+        "@ngtools/webpack": "^9.1.6",
         "@types/fs-extra": "^8.1.0",
         "@types/html-minifier": "^3.5.3",
         "@types/jsonwebtoken": "^8.3.8",
@@ -107,11 +65,8 @@
         "@types/koa-compress": "^2.0.9",
         "@types/koa-jwt": "^3.3.0",
         "@types/koa-router": "^7.4.0",
-        "@types/koa-static": "^4.0.1",
         "@types/koa__cors": "^3.0.1",
         "@types/lodash.clonedeep": "^4.5.6",
-        "@types/md5": "^2.2.0",
-        "@types/mocha": "^7.0.2",
         "@types/mongoose": "^5.7.21",
         "@types/node": "^13.9.1",
         "@types/node-fetch": "^2.5.5",
@@ -119,7 +74,6 @@
         "@types/socket.io-client": "^1.4.32",
         "@types/supertest": "^2.0.8",
         "@types/uuid": "^7.0.2",
-        "axios": "^0.19.2",
         "concurrently": "^5.1.0",
         "copy-webpack-plugin": "^5.1.1",
         "copyfiles": "^2.2.0",
@@ -127,7 +81,6 @@
         "file-loader": "^6.0.0",
         "html-webpack-plugin": "^3.2.0",
         "mini-css-extract-plugin": "^0.9.0",
-        "mocha": "^8.0.1",
         "node-sass": "^4.14.1",
         "nodemon": "^2.0.2",
         "pkg": "^4.4.9",
@@ -143,13 +96,18 @@
         "webpack-dev-server": "^3.10.3",
         "webpack-merge": "^4.2.2"
     },
+    "pkg": {
+        "scripts": [
+            "dist/server/**/*.js"
+        ]
+    },
     "nodemonConfig": {
         "watch": [
-            "build/"
+            "dist/server/*"
         ],
         "ignore": [
-            "build/test/*",
-            "build/client/*"
+            "dist/test/*",
+            "dist/client/*"
         ]
     }
 }
