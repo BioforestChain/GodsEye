@@ -29,7 +29,7 @@ declare namespace BFChainGodEyesMongoModel {
         username: string;
         password: string;
         name: string;
-        authority: string;
+        role: string;
     };
 
     type UserInfoMongoModel = UserInfoInsertModel & MongooseDocument;

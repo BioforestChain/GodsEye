@@ -182,7 +182,7 @@ export class BaseUtil {
 
     getHttpRangeStart(range: string | undefined) {
         if (!range) return 0;
-        const regResult = REGEX_OBJECT.httpRange.exec(range);
+        const regResult = REGEX_OBJECT.HTTP_RANGE.exec(range);
         const startPos = regResult && regResult[1] ? regResult[1] : 0;
         return Number(startPos);
     }

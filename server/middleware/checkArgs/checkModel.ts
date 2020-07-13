@@ -1,5 +1,6 @@
-import { Injectable, cacheGetter, bindThis } from "@bfchain/util";
-import { REGEX_OBJECT } from "../../common";
+import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
+import { REGEX_OBJECT, ROLE } from '../../common'
+import * as fs from 'fs'
 
 @Injectable()
 export class CheckRule {
@@ -11,20 +12,20 @@ export class CheckRule {
      */
     @bindThis
     async nodeInsert(arg: any) {
-        await this.notEmptyArray(arg);
+        await this.notEmptyArray(arg)
         for (const nodeInfo of arg) {
             await this.object(nodeInfo).catch(e => {
-                throw `array element ${e}`;
-            });
+                throw `array element ${e}`
+            })
             await this.stringOfLengthGT0(nodeInfo.ip).catch(e => {
-                throw `array element's attributes ip:${e}`;
-            });
+                throw `array element's attributes ip:${e}`
+            })
             // await this.node_netType(nodeInfo.netType).catch(e => {
             //     throw `array element's attributes netType:${e}`;
             // });
             await this.notEmptyStringArray(nodeInfo.secrets).catch(e => {
-                throw `array element's attributes secrets:${e}`;
-            });
+                throw `array element's attributes secrets:${e}`
+            })
         }
     }
 
@@ -34,21 +35,21 @@ export class CheckRule {
      */
     @bindThis
     async nodeUpdate_newInfo(arg: any) {
-        await this.object(arg);
-        if (Object.hasOwnProperty.call(arg, "ip")) {
+        await this.object(arg)
+        if (Object.hasOwnProperty.call(arg, 'ip')) {
             await this.stringOfLengthGT0(arg.ip).catch(e => {
-                throw `attributes ip:${e}`;
-            });
+                throw `attributes ip:${e}`
+            })
         }
         // if (Object.hasOwnProperty.call(arg, "netType")) {
         //     await this.node_netType(arg.netType).catch(e => {
         //         throw `attributes netType:${e}`;
         //     });
         // }
-        if (Object.hasOwnProperty.call(arg, "secrets")) {
+        if (Object.hasOwnProperty.call(arg, 'secrets')) {
             await this.notEmptyStringArray(arg.secrets).catch(e => {
-                throw `attributes secrets:${e}`;
-            });
+                throw `attributes secrets:${e}`
+            })
         }
     }
 
@@ -63,11 +64,11 @@ export class CheckRule {
      */
     @bindThis
     async notEmptyStringArray(arg: any) {
-        await this.notEmptyArray(arg);
+        await this.notEmptyArray(arg)
         for (const secret of arg) {
             await this.stringOfLengthGT0(secret).catch(e => {
-                throw `element:${e}`;
-            });
+                throw `element:${e}`
+            })
         }
     }
     /**
@@ -76,7 +77,7 @@ export class CheckRule {
      */
     @bindThis
     async osString(arg: any) {
-        if (arg !== "win32" && arg !== "darwin" && arg !== "linux") throw "should be win32 or darwin or linux";
+        if (arg !== 'win32' && arg !== 'darwin' && arg !== 'linux') throw 'should be win32 or darwin or linux'
     }
 
     /**
@@ -85,7 +86,7 @@ export class CheckRule {
      */
     @bindThis
     async object(arg: any) {
-        if (Object.prototype.toString.call(arg) !== "[object Object]") throw "should be an object";
+        if (Object.prototype.toString.call(arg) !== '[object Object]') throw 'should be an object'
     }
 
     /**
@@ -94,7 +95,7 @@ export class CheckRule {
      */
     @bindThis
     async array(arg: any) {
-        if (Object.prototype.toString.call(arg) !== "[object Array]") throw "should be an Array";
+        if (Object.prototype.toString.call(arg) !== '[object Array]') throw 'should be an Array'
     }
 
     /**
@@ -103,7 +104,7 @@ export class CheckRule {
      */
     @bindThis
     async notEmptyArray(arg: any) {
-        if (Object.prototype.toString.call(arg) !== "[object Array]" || arg.length < 1) throw "should be an Array not empty";
+        if (Object.prototype.toString.call(arg) !== '[object Array]' || arg.length < 1) throw 'should be an Array not empty'
     }
 
     /**
@@ -112,8 +113,8 @@ export class CheckRule {
      */
     @bindThis
     async stringOfLengthGT0(arg: any) {
-        let result = typeof arg === "string" && arg.length > 0;
-        if (!result) throw "should be a string of length greater than 0";
+        let result = typeof arg === 'string' && arg.length > 0
+        if (!result) throw 'should be a string of length greater than 0'
     }
 
     /**
@@ -122,12 +123,12 @@ export class CheckRule {
      */
     @bindThis
     async numbergte0(arg: any) {
-        let result = true;
-        if (typeof arg !== "number") result = false;
+        let result = true
+        if (typeof arg !== 'number') result = false
         else {
-            result = arg >= 0;
+            result = arg >= 0
         }
-        if (!result) throw "should be a number equal or greater than 0";
+        if (!result) throw 'should be a number equal or greater than 0'
     }
 
     /**
@@ -136,8 +137,8 @@ export class CheckRule {
      */
     @bindThis
     async text(arg: any) {
-        let result = typeof arg === "string";
-        if (!result) throw "should be a string";
+        let result = typeof arg === 'string'
+        if (!result) throw 'should be a string'
     }
 
     /**
@@ -147,9 +148,9 @@ export class CheckRule {
     @bindThis
     async i18n(arg: any) {
         //todo i18n翻译
-        await this.object(arg);
-        if (typeof arg["zh-Hans"] !== "string") throw "zh-Hans should be a string";
-        if (typeof arg["eng"] !== "string") throw "eng should be a string";
+        await this.object(arg)
+        if (typeof arg['zh-Hans'] !== 'string') throw 'zh-Hans should be a string'
+        if (typeof arg['eng'] !== 'string') throw 'eng should be a string'
     }
 
     /**
@@ -158,13 +159,13 @@ export class CheckRule {
      */
     @bindThis
     async version(arg: any) {
-        let result = true;
-        if (typeof arg !== "string") {
-            result = false;
+        let result = true
+        if (typeof arg !== 'string') {
+            result = false
         } else {
-            result = REGEX_OBJECT.version.test(arg);
+            result = REGEX_OBJECT.VERSION.test(arg)
         }
-        if (!result) throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'";
+        if (!result) throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'"
     }
 
     /**
@@ -173,30 +174,69 @@ export class CheckRule {
      */
     @bindThis
     async number1_2(arg: any) {
-        let result = true;
-        if (typeof arg !== "number") {
-            result = false;
+        let result = true
+        if (typeof arg !== 'number') {
+            result = false
         } else {
-            result = arg === 1 || arg === 2;
+            result = arg === 1 || arg === 2
         }
-        if (!result) throw "should be a number between 1 and 2";
+        if (!result) throw 'should be a number between 1 and 2'
     }
 
     @bindThis
     async setNodeAdmin(arg: any) {
-        await this.notEmptyArray(arg);
+        await this.notEmptyArray(arg)
         for (const ele of arg) {
             await this.object(ele).catch(e => {
-                throw `array element ${e}`;
-            });
+                throw `array element ${e}`
+            })
             await this.stringOfLengthGT0(ele.ip).catch(e => {
-                throw `array element's attributes ip:${e}`;
-            });
+                throw `array element's attributes ip:${e}`
+            })
             await this.array(ele.addresses).catch(e => {
-                throw `array element's attributes addresses:${e}`;
-            });
+                throw `array element's attributes addresses:${e}`
+            })
         }
     }
+
+    /**
+     * 手机号
+     * @param arg
+     */
+    @bindThis
+    async phoneNumberString(arg: any) {
+        const result = REGEX_OBJECT.PHONE_NUMBER_STRING.test(arg)
+        if (!result) throw 'should be a phone number'
+    }
+
+    /**
+     * 包含大小写字母和数字,长度在8~16的字符串
+     * @param arg
+     */
+    @bindThis
+    async userPassword(arg: any) {
+        const result = REGEX_OBJECT.USER_PASSWORD.test(arg)
+        if (!result) throw 'should be a string containing uppercase letters lowercase letters and Numbers,length 8~16'
+    }
+
+    /**
+     * admin或者user
+     * @param arg
+     */
+    @bindThis
+    async addUserRole(arg: any) {
+        const result = arg === ROLE.ADMIN || arg === ROLE.USER
+        if (!result) throw 'should be user or admin'
+    }
+
+    @bindThis
+    async file(arg: any) {
+        if (!arg || !fs.existsSync(arg.path)) throw 'should be a file'
+    }
+}
+
+type RuleOption = {
+    [key: string]: [(arg: any) => Promise<void>, boolean?] | RuleOption
 }
 
 @Injectable()
@@ -217,48 +257,65 @@ export class CheckModel {
             nodeUpdate_newInfo,
             notEmptyStringArray,
             setNodeAdmin,
-        } = this._checkRule;
-        const ruleConfigs: {
-            [model: string]: {
-                [key: string]: { optional?: boolean; checkFunction: (arg: any) => Promise<void> };
-            };
-        } = {
-            "POST_/api/admin/upload": {
-                version: { checkFunction: version },
-                description: { checkFunction: text },
-                content: { checkFunction: text },
-                height: { checkFunction: numbergte0 },
-                type: { checkFunction: number1_2 },
-                use: { checkFunction: number1_2 },
-                os: { checkFunction: osString },
+            phoneNumberString,
+            userPassword,
+            addUserRole,
+            file,
+        } = this._checkRule
+        const ruleConfigs: { [apiTag: string]: RuleOption } = {
+            LOGIN: {
+                username: [stringOfLengthGT0],
+                password: [stringOfLengthGT0],
             },
-            "PUT_/api/admin/version": {
-                id: { checkFunction: text },
-                description: { checkFunction: text, optional: true },
-                content: { checkFunction: text, optional: true },
+            LOGOUT: {},
+            SHUTDOWN: {
+                password: [stringOfLengthGT0],
             },
-            "DELETE_/api/admin/version": {
-                id: { checkFunction: text },
+            ADD_USER: {
+                username: [phoneNumberString],
+                password: [userPassword],
+                role: [addUserRole],
             },
-            "POST_/api/admin/nodeInfo": {
-                data: { checkFunction: nodeInsert },
+            ADD_CHAIN: {
+                genesisBlock: [file],
+                license: [file],
             },
-            "PUT_/api/admin/nodeInfo": {
-                ip: { checkFunction: stringOfLengthGT0 },
-                // netType: { checkFunction: node_netType },
-                newInfo: { checkFunction: nodeUpdate_newInfo },
-            },
-            "DELETE_/api/admin/nodeInfo": {
-                ip: { checkFunction: stringOfLengthGT0 },
-                // netType: { checkFunction: node_netType },
-            },
-            "PUT_/api/admin/nodeAdmin": {
-                data: { checkFunction: setNodeAdmin },
-            },
-            "POST_/api/admin/nodeAdmin": {
-                ips: { checkFunction: notEmptyStringArray },
-            },
-        };
-        return ruleConfigs;
+            // "POST_/api/admin/upload": {
+            //     version: { checkFunction: version },
+            //     description: { checkFunction: text },
+            //     content: { checkFunction: text },
+            //     height: { checkFunction: numbergte0 },
+            //     type: { checkFunction: number1_2 },
+            //     use: { checkFunction: number1_2 },
+            //     os: { checkFunction: osString },
+            // },
+            // "PUT_/api/admin/version": {
+            //     id: { checkFunction: text },
+            //     description: { checkFunction: text, optional: true },
+            //     content: { checkFunction: text, optional: true },
+            // },
+            // "DELETE_/api/admin/version": {
+            //     id: { checkFunction: text },
+            // },
+            // "POST_/api/admin/nodeInfo": {
+            //     data: { checkFunction: nodeInsert },
+            // },
+            // "PUT_/api/admin/nodeInfo": {
+            //     ip: { checkFunction: stringOfLengthGT0 },
+            //     // netType: { checkFunction: node_netType },
+            //     newInfo: { checkFunction: nodeUpdate_newInfo },
+            // },
+            // "DELETE_/api/admin/nodeInfo": {
+            //     ip: { checkFunction: stringOfLengthGT0 },
+            //     // netType: { checkFunction: node_netType },
+            // },
+            // "PUT_/api/admin/nodeAdmin": {
+            //     data: { checkFunction: setNodeAdmin },
+            // },
+            // "POST_/api/admin/nodeAdmin": {
+            //     ips: { checkFunction: notEmptyStringArray },
+            // },
+        }
+        return ruleConfigs
     }
 }

@@ -1,4 +1,4 @@
-import { STATUS_CODE } from "../common";
+import { HTTP_STATUS_CODE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
 import { Injectable } from "@bfchain/util";
 import * as util from "util";
@@ -14,7 +14,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         try {
             await next();
-            if (ctx.status !== STATUS_CODE.OK && !ctx.body) {
+            if (ctx.status !== HTTP_STATUS_CODE.OK && !ctx.body) {
                 ctx.body = wrapResult(ctx.status, ctx.message);
             }
         } catch (e) {
@@ -24,7 +24,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
                 ctx.status = e.status;
                 ctx.body = wrapResult(ctx.status, e.message || e);
             } else {
-                ctx.body = wrapResult(STATUS_CODE.OK, "", {
+                ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", {
                     status: 0,
                     msg: util.format(e.message || e),
                 });

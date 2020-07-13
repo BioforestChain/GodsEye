@@ -1,4 +1,4 @@
-import { STATUS_CODE, API_PATH, SYSTEMVERIFYTYPE } from "../common";
+import { HTTP_STATUS_CODE, CHAIN_API_PATH, SYSTEMVERIFYTYPE } from "../common";
 import { wrapResult } from "../helpers/wrapResult";
 import { Injectable, bindThis } from "@bfchain/util";
 import { LogOpHelper } from "../helpers/logOpHelper";
@@ -34,9 +34,9 @@ export class RemoteOp {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
                     let results: BFChainGodEyes.ApiReturnType[] = [];
-                    let apiPathSetSytemDelegate = API_PATH.SET_SYSTEM_DELEGATE_MULTI;
+                    let apiPathSetSytemDelegate = CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI;
                     if (!baseConfig.allowMultiDelegate) {
-                        apiPathSetSytemDelegate = API_PATH.BINDING_ACCOUNT;
+                        apiPathSetSytemDelegate = CHAIN_API_PATH.BINDING_ACCOUNT;
                     }
                     for (const delegateSecret of delegateConf[ip]) {
                         const cryptoSecret = cryptoUtil.aes256Encrypt(delegateSecret, baseConfig.systemKey, 1);
@@ -54,7 +54,7 @@ export class RemoteOp {
         const returnArr = baseUtil.flatten<BFChainGodEyes.ApiReturnType>(result);
         const { respData } = baseUtil.calcResult(returnArr, "身份绑定");
         this.__logOpHelper.logOp(ctx, "绑定身份", respData);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+        ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
     }
 
     /**
@@ -68,7 +68,7 @@ export class RemoteOp {
             const _getSystemConfig = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
-                    return await this.__wsMgr.socketEmit(socket, API_PATH.GET_SYSTEM_CONFIG, data, ip);
+                    return await this.__wsMgr.socketEmit(socket, CHAIN_API_PATH.GET_SYSTEM_CONFIG, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -77,7 +77,7 @@ export class RemoteOp {
         }
         const returnArr = await Promise.all(promises);
         const { respData } = baseUtil.calcResult(returnArr, "查询节点管理配置");
-        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+        ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
     }
 
     /**
@@ -110,7 +110,7 @@ export class RemoteOp {
                         };
                     }
                     const data = Object.assign(baseData, _body);
-                    return await this.__wsMgr.socketEmit(socket, API_PATH.SET_SYSTEM_CONFIG, data, ip);
+                    return await this.__wsMgr.socketEmit(socket, CHAIN_API_PATH.SET_SYSTEM_CONFIG, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -120,7 +120,7 @@ export class RemoteOp {
         const returnArr = await Promise.all(promises);
         const { respData } = baseUtil.calcResult(returnArr, "修改节点管理配置");
         this.__logOpHelper.logOp(ctx, msg, respData);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+        ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
     }
 
     /**
@@ -206,7 +206,7 @@ export class RemoteOp {
             const _sendSystemKey = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
-                    return await this.__wsMgr.socketEmit(socket, API_PATH.SET_SYSTEM_KEY, data, ip);
+                    return await this.__wsMgr.socketEmit(socket, CHAIN_API_PATH.SET_SYSTEM_KEY, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -222,7 +222,7 @@ export class RemoteOp {
             fs.writeFileSync(configHelper.baseConfigPath, JSON.stringify(baseConfig, null, 4));
         }
         this.__logOpHelper.logOp(ctx, "设置节点密码", respData);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+        ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
     }
 
     /**
@@ -237,7 +237,7 @@ export class RemoteOp {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
                     const data = { systemKey, systemAdminAddresses: addresses };
-                    return await this.__wsMgr.socketEmit(socket, API_PATH.RESET_SYSTEM_ADMIN, data, ip);
+                    return await this.__wsMgr.socketEmit(socket, CHAIN_API_PATH.RESET_SYSTEM_ADMIN, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -247,7 +247,7 @@ export class RemoteOp {
         const resultArr = await Promise.all(promiseArr);
         const { respData } = baseUtil.calcResult(resultArr, "设置管理员");
         this.__logOpHelper.logOp(ctx, "设置节点管理员", respData);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+        ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
     }
 
     /**
@@ -262,7 +262,7 @@ export class RemoteOp {
             const _getNodeAdmin = async (): Promise<BFChainGodEyes.ApiReturnType> => {
                 try {
                     const socket = await this.__wsMgr.getSocket(ip);
-                    return await this.__wsMgr.socketEmit(socket, API_PATH.GET_SYSTEM_ADMIN, data, ip);
+                    return await this.__wsMgr.socketEmit(socket, CHAIN_API_PATH.GET_SYSTEM_ADMIN, data, ip);
                 } catch (e) {
                     return { success: false, ip: ip, error: e };
                 }
@@ -272,7 +272,7 @@ export class RemoteOp {
         const returnArr = await Promise.all(promiseArr);
         const { respData } = baseUtil.calcResult(returnArr, "获取管理员");
         this.__logOpHelper.logOp(ctx, "获取节点管理员", respData);
-        ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+        ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
     }
 
     @bindThis
@@ -295,7 +295,7 @@ export class RemoteOp {
                         try {
                             const socket = await this.__wsMgr.getSocket(ip);
                             const data = { systemKey, systemAdminAddresses: addresses };
-                            return await this.__wsMgr.socketEmit(socket, API_PATH.RESET_SYSTEM_ADMIN, data, ip);
+                            return await this.__wsMgr.socketEmit(socket, CHAIN_API_PATH.RESET_SYSTEM_ADMIN, data, ip);
                         } catch (e) {
                             return { success: false, ip: ip, error: e };
                         }
@@ -310,7 +310,7 @@ export class RemoteOp {
                     logger.info(`uploadNodeAdmin:delete upload file ${file.path}`);
                     if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
                 }
-                ctx.body = wrapResult(STATUS_CODE.OK, "", respData);
+                ctx.body = wrapResult(HTTP_STATUS_CODE.OK, "", respData);
                 break; //弱水三千,我只取一瓢
             }
         } catch (e) {
