@@ -9,7 +9,7 @@ export class GetApiTag implements BFChainGodEyes.MiddlewareInterface {
     constructor() {}
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
-        const originalUrl = ctx.originalUrl
+        const originalUrl = ctx.path
         const method = ctx.method
         for (let key in API_OPTION) {
             const urlOption = API_OPTION[key]

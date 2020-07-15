@@ -20,6 +20,7 @@ export class CheckAuthority implements BFChainGodEyes.MiddlewareInterface {
                 throw new Error('permission denied')
             }
         }
+        ctx.userInfo = userInfo
         await next()
     }
 }

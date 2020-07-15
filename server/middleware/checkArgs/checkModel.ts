@@ -1,29 +1,31 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
-import { REGEX_OBJECT, ROLE } from '../../common'
+import { REGEX_OBJECT, ROLE, RESPONSE_CODE } from '../../common'
+import { RuleCheckOption } from './ruleCheckOption'
+import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
 
 @Injectable()
 export class CheckRule {
-    constructor() {}
+    constructor(private _userDB: UserDB) {}
 
     /**
      * 节点信息新增
      * @param arg
      */
     @bindThis
-    async nodeInsert(arg: any) {
-        await this.notEmptyArray(arg)
+    async nodeInsert(arg: any, ctx: KoaContext) {
+        await this.notEmptyArray(arg, ctx)
         for (const nodeInfo of arg) {
-            await this.object(nodeInfo).catch(e => {
+            await this.object(nodeInfo, ctx).catch(e => {
                 throw `array element ${e}`
             })
-            await this.stringOfLengthGT0(nodeInfo.ip).catch(e => {
+            await this.stringOfLengthGT0(nodeInfo.ip, ctx).catch(e => {
                 throw `array element's attributes ip:${e}`
             })
             // await this.node_netType(nodeInfo.netType).catch(e => {
             //     throw `array element's attributes netType:${e}`;
             // });
-            await this.notEmptyStringArray(nodeInfo.secrets).catch(e => {
+            await this.notEmptyStringArray(nodeInfo.secrets, ctx).catch(e => {
                 throw `array element's attributes secrets:${e}`
             })
         }
@@ -34,10 +36,10 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async nodeUpdate_newInfo(arg: any) {
-        await this.object(arg)
+    async nodeUpdate_newInfo(arg: any, ctx: KoaContext) {
+        await this.object(arg, ctx)
         if (Object.hasOwnProperty.call(arg, 'ip')) {
-            await this.stringOfLengthGT0(arg.ip).catch(e => {
+            await this.stringOfLengthGT0(arg.ip, ctx).catch(e => {
                 throw `attributes ip:${e}`
             })
         }
@@ -47,13 +49,13 @@ export class CheckRule {
         //     });
         // }
         if (Object.hasOwnProperty.call(arg, 'secrets')) {
-            await this.notEmptyStringArray(arg.secrets).catch(e => {
+            await this.notEmptyStringArray(arg.secrets, ctx).catch(e => {
                 throw `attributes secrets:${e}`
             })
         }
     }
 
-    // async node_netType(arg: any) {
+    // async node_netType(arg: any,ctx:KoaContext) {
     //     if (arg !== BCF_NET_TYPE.MAIN && arg !== BCF_NET_TYPE.TEST)
     //         throw `should be ${BCF_NET_TYPE.MAIN} or ${BCF_NET_TYPE.TEST}`;
     // }
@@ -63,10 +65,10 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async notEmptyStringArray(arg: any) {
-        await this.notEmptyArray(arg)
+    async notEmptyStringArray(arg: any, ctx: KoaContext) {
+        await this.notEmptyArray(arg, ctx)
         for (const secret of arg) {
-            await this.stringOfLengthGT0(secret).catch(e => {
+            await this.stringOfLengthGT0(secret, ctx).catch(e => {
                 throw `element:${e}`
             })
         }
@@ -76,7 +78,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async osString(arg: any) {
+    async osString(arg: any, ctx: KoaContext) {
         if (arg !== 'win32' && arg !== 'darwin' && arg !== 'linux') throw 'should be win32 or darwin or linux'
     }
 
@@ -85,7 +87,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async object(arg: any) {
+    async object(arg: any, ctx: KoaContext) {
         if (Object.prototype.toString.call(arg) !== '[object Object]') throw 'should be an object'
     }
 
@@ -94,7 +96,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async array(arg: any) {
+    async array(arg: any, ctx: KoaContext) {
         if (Object.prototype.toString.call(arg) !== '[object Array]') throw 'should be an Array'
     }
 
@@ -103,7 +105,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async notEmptyArray(arg: any) {
+    async notEmptyArray(arg: any, ctx: KoaContext) {
         if (Object.prototype.toString.call(arg) !== '[object Array]' || arg.length < 1) throw 'should be an Array not empty'
     }
 
@@ -112,7 +114,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async stringOfLengthGT0(arg: any) {
+    async stringOfLengthGT0(arg: any, ctx: KoaContext) {
         let result = typeof arg === 'string' && arg.length > 0
         if (!result) throw 'should be a string of length greater than 0'
     }
@@ -122,7 +124,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async numbergte0(arg: any) {
+    async numbergte0(arg: any, ctx: KoaContext) {
         let result = true
         if (typeof arg !== 'number') result = false
         else {
@@ -132,11 +134,24 @@ export class CheckRule {
     }
 
     /**
+     * 大于0的整数
+     * @param arg
+     * @param ctx
+     */
+    @bindThis
+    async integerGte0(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (arg < 0) result = false
+        if (!result) throw 'should be a integer equal or greater than 0'
+    }
+
+    /**
      * 文本:字符串
      * @param arg
      */
     @bindThis
-    async text(arg: any) {
+    async text(arg: any, ctx: KoaContext) {
         let result = typeof arg === 'string'
         if (!result) throw 'should be a string'
     }
@@ -146,9 +161,9 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async i18n(arg: any) {
+    async i18n(arg: any, ctx: KoaContext) {
         //todo i18n翻译
-        await this.object(arg)
+        await this.object(arg, ctx)
         if (typeof arg['zh-Hans'] !== 'string') throw 'zh-Hans should be a string'
         if (typeof arg['eng'] !== 'string') throw 'eng should be a string'
     }
@@ -158,7 +173,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async version(arg: any) {
+    async version(arg: any, ctx: KoaContext) {
         let result = true
         if (typeof arg !== 'string') {
             result = false
@@ -173,7 +188,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async number1_2(arg: any) {
+    async number1_2(arg: any, ctx: KoaContext) {
         let result = true
         if (typeof arg !== 'number') {
             result = false
@@ -184,16 +199,16 @@ export class CheckRule {
     }
 
     @bindThis
-    async setNodeAdmin(arg: any) {
-        await this.notEmptyArray(arg)
+    async setNodeAdmin(arg: any, ctx: KoaContext) {
+        await this.notEmptyArray(arg, ctx)
         for (const ele of arg) {
-            await this.object(ele).catch(e => {
+            await this.object(ele, ctx).catch(e => {
                 throw `array element ${e}`
             })
-            await this.stringOfLengthGT0(ele.ip).catch(e => {
+            await this.stringOfLengthGT0(ele.ip, ctx).catch(e => {
                 throw `array element's attributes ip:${e}`
             })
-            await this.array(ele.addresses).catch(e => {
+            await this.array(ele.addresses, ctx).catch(e => {
                 throw `array element's attributes addresses:${e}`
             })
         }
@@ -204,7 +219,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async phoneNumberString(arg: any) {
+    async phoneNumberString(arg: any, ctx: KoaContext) {
         const result = REGEX_OBJECT.PHONE_NUMBER_STRING.test(arg)
         if (!result) throw 'should be a phone number'
     }
@@ -214,7 +229,7 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async userPassword(arg: any) {
+    async userPassword(arg: any, ctx: KoaContext) {
         const result = REGEX_OBJECT.USER_PASSWORD.test(arg)
         if (!result) throw 'should be a string containing uppercase letters lowercase letters and Numbers,length 8~16'
     }
@@ -224,24 +239,47 @@ export class CheckRule {
      * @param arg
      */
     @bindThis
-    async addUserRole(arg: any) {
-        const result = arg === ROLE.ADMIN || arg === ROLE.USER
-        if (!result) throw 'should be user or admin'
+    async addUserRole(arg: any, ctx: KoaContext) {
+        const myRole = ctx.userInfo.role
+        const newUserRole = arg
+        if (myRole === ROLE.SUPER_ADMIN) {
+            if (newUserRole !== ROLE.USER && newUserRole !== ROLE.ADMIN) throw 'should be user or admin'
+        } else if (myRole === 1) {
+            if (newUserRole !== ROLE.USER) throw 'should be user'
+        }
     }
 
     @bindThis
-    async file(arg: any) {
+    async file(arg: any, ctx: KoaContext) {
         if (!arg || !fs.existsSync(arg.path)) throw 'should be a file'
     }
-}
 
-type RuleOption = {
-    [key: string]: [(arg: any) => Promise<void>, boolean?] | RuleOption
+    @bindThis
+    async stringOfLength4_12(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string' && arg.length >= 4 && arg.length <= 12
+        if (!result) throw 'should be a string of length greater than 0'
+    }
+
+    @bindThis
+    async uniqueUserName(arg: any, ctx: KoaContext) {
+        const count = await this._userDB.getCounts({ name: arg })
+        if (count > 0) throw `${arg} already registered`
+    }
+
+    @bindThis
+    async uniqueUserAccount(arg: any, ctx: KoaContext) {
+        const count = await this._userDB.getCounts({ account: arg })
+        if (count > 0) throw `${arg} already registered`
+    }
 }
 
 @Injectable()
 export class CheckModel {
     constructor(private _checkRule: CheckRule) {}
+
+    private __createRuleCheckOption(checkFunctionArray: ((arg: any, ctx: KoaContext) => Promise<void>)[], errCodeArray?: RESPONSE_CODE[], optional?: boolean) {
+        return new RuleCheckOption(checkFunctionArray, errCodeArray, optional)
+    }
 
     @cacheGetter
     get model() {
@@ -261,24 +299,42 @@ export class CheckModel {
             userPassword,
             addUserRole,
             file,
+            stringOfLength4_12,
+            uniqueUserName,
+            uniqueUserAccount,
+            integerGte0,
         } = this._checkRule
-        const ruleConfigs: { [apiTag: string]: RuleOption } = {
+
+        const crco = this.__createRuleCheckOption
+        /**规则数组 [检测用的函数,检测不通过时返回的错误码(可选),该参数是否选填(默认false,即必填)] */
+        const ruleConfigs: { [apiTag: string]: BFChainGodEyes.RuleOption } = {
             LOGIN: {
-                username: [stringOfLengthGT0],
-                password: [stringOfLengthGT0],
+                account: crco([stringOfLengthGT0]),
+                password: crco([stringOfLengthGT0]),
             },
             LOGOUT: {},
             SHUTDOWN: {
-                password: [stringOfLengthGT0],
+                password: crco([stringOfLengthGT0]),
             },
             ADD_USER: {
-                username: [phoneNumberString],
-                password: [userPassword],
-                role: [addUserRole],
+                account: crco([phoneNumberString, uniqueUserAccount], [RESPONSE_CODE.UNQUALIFIED_USER_ACCOUNT, RESPONSE_CODE.USER_ACCOUNT_ALREADY_EXIST]),
+                name: crco([stringOfLength4_12, uniqueUserName], [RESPONSE_CODE.UNQUALIFIED_USER_NAME, RESPONSE_CODE.USER_NAME_ALREADY_EXIST]),
+                password: crco([userPassword], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
+                role: crco([addUserRole], [RESPONSE_CODE.SET_ROLE_WRONG]),
             },
             ADD_CHAIN: {
-                genesisBlock: [file],
-                license: [file],
+                genesisBlock: crco([file]),
+                license: crco([file]),
+            },
+            GET_CHAIN_LIST: {
+                limit: crco([integerGte0]),
+                offset: crco([integerGte0]),
+            },
+            GET_CHAIN: {
+                magic: crco([stringOfLengthGT0]),
+            },
+            DELETE_CHAIN: {
+                magic: crco([stringOfLengthGT0]),
             },
             // "POST_/api/admin/upload": {
             //     version: { checkFunction: version },

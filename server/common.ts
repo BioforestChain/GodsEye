@@ -16,6 +16,32 @@ export enum ROLE {
     USER = 0,
 }
 
+/**
+ * 返回data的状态码
+ */
+export enum RESPONSE_CODE {
+    /**正常 */
+    NORMAL = 0,
+    /**通用报错 */
+    ERROR = 1,
+    /**通用请求参数不合规 */
+    COMMON_REQUEST_ARGS_UNQUALIFIED = 10001,
+    /**密码错误 */
+    PASSWORD_WRONG = 10002,
+    /**设置的权限错误 */
+    SET_ROLE_WRONG = 10010,
+    /**用户名不符合要求 */
+    UNQUALIFIED_USER_NAME = 10011,
+    /**账号不符合要求 */
+    UNQUALIFIED_USER_ACCOUNT = 10012,
+    /**密码不符合要求 */
+    UNQUALIFIED_USER_PASSWORD = 10013,
+    /**账号已存在 */
+    USER_ACCOUNT_ALREADY_EXIST = 10014,
+    /**用户名已存在 */
+    USER_NAME_ALREADY_EXIST = 10015,
+}
+
 export enum HTTP_METHODS {
     PUT = 'PUT',
     POST = 'POST',
@@ -34,6 +60,12 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 2 },
     /**添加链 */
     ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 2 },
+    /**查看链列表 */
+    GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: '/chain/list', auth: 0 },
+    /**查看链 */
+    GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 0 },
+    /**删除链 */
+    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -90,7 +122,7 @@ export const REGEX_OBJECT = {
     VERSION: /^v?\d(\d?){2}(\.\d(\d?){2}){2}$/i,
     HTTP_RANGE: /^bytes=([0-9]+)-/,
     PHONE_NUMBER_STRING: /^1([38][0-9]|4[5-9]|5[0-3,5-9]|66|7[0-8]|9[89])[0-9]{8}$/,
-    USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{8,16}$/,
+    USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{6,12}$/,
 }
 
 /**

@@ -28,22 +28,22 @@
     "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力,name为用户名称",
     "userInfo": [
         {
-            "username": "ysl",
+            "account": "ysl",
             "password": "123",
             "name": "杨税令",
-            "role": "3"
+            "role": 3
         },
         {
-            "username": "wzx",
+            "account": "wzx",
             "password": "123",
             "name": "吴祖贤",
-            "role": "1"
+            "role": 1
         },
         {
-            "username": "huangchao",
+            "account": "huangchao",
             "password": "123",
             "name": "黄超",
-            "role": "1"
+            "role": 1
         }
     ],
     "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",

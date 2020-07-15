@@ -1,6 +1,8 @@
 import { CheckModel } from './CheckModel'
 import { Injectable } from '@bfchain/util'
-import { HTTP_STATUS_CODE, VERSION_TYPE } from '../../common'
+import { CustomError } from '../../helpers/moduleError/customError'
+import { HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'
+import { RuleCheckOption } from './ruleCheckOption'
 import * as fs from 'fs'
 import { logger } from '../../logger'
 
@@ -27,29 +29,37 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         await next()
     }
 
-    private async _check(ruleConfig: any, args: { [key: string]: any }, parentKey: string = '') {
+    private async _check(ruleConfig: BFChainGodEyes.RuleOption, args: { [key: string]: any }, parentKey: string = '', ctx: KoaContext) {
         for (const key in ruleConfig) {
             const subRuleConfig = ruleConfig[key]
             const argValue = args[key]
             const newParentKey = parentKey ? parentKey + '.' : parentKey
-            if (Object.prototype.toString.call(subRuleConfig) === '[object Array]') {
-                const [_checkFunction, optional] = subRuleConfig
+            if (subRuleConfig instanceof RuleCheckOption) {
+                const { checkFunctionArray, errCodeArray, optional } = subRuleConfig as BFChainGodEyes.RuleCheckOption
                 //如果是最低级
                 if (argValue === undefined && optional !== true) {
-                    throw `${newParentKey}${key}: is necessary`
+                    const errorMessgae = `${newParentKey}${key}: is necessary`
+                    if (errCodeArray && errCodeArray.length) throw new CustomError(errCodeArray[0], errorMessgae)
+                    throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, errorMessgae)
                 }
+                let i = 0
                 try {
-                    await _checkFunction(argValue)
+                    for (; i < checkFunctionArray.length; i++) {
+                        const checkFunction = checkFunctionArray[i]
+                        await checkFunction(argValue, ctx)
+                    }
                 } catch (e) {
                     if (typeof e === 'string') {
-                        throw `${newParentKey}${key} ${e}`
+                        const errorMessgae = `${newParentKey}${key} ${e}`
+                        if (errCodeArray && errCodeArray.length) throw new CustomError(errCodeArray[i], errorMessgae)
+                        throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, errorMessgae)
                     } else {
                         throw e
                     }
                 }
             } else {
                 //如果还有低层,递归之
-                await this._check(subRuleConfig, argValue, newParentKey + key)
+                await this._check(subRuleConfig as BFChainGodEyes.RuleOption, argValue, newParentKey + key, ctx)
             }
         }
     }
@@ -58,12 +68,12 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         const ruleConfig = this._checkModel.model[model]
         if (!ruleConfig) return
         try {
-            await this._check(ruleConfig, args, '')
+            await this._check(ruleConfig, args, '', ctx)
         } catch (e) {
             if (this._specialErrorHandleApi[model]) {
                 await this._specialErrorHandleApi[model](ctx, e)
             }
-            if (typeof e !== 'string') {
+            if (e instanceof CustomError === false) {
                 ctx.status = HTTP_STATUS_CODE.SERVER_ERR
                 throw e
             }
@@ -77,6 +87,12 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
     } = {
         ADD_CHAIN: async (ctx: KoaContext) => {
             return ctx.request.files || {}
+        },
+        GET_CHAIN_LIST: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.limit = Number(args.limit)
+            args.offset = Number(args.offset)
+            return args
         },
         // 'POST_/api/admin/upload': async (ctx: KoaContext) => {
         //     const args = ctx.request.body || {}

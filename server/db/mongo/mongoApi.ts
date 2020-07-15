@@ -1,10 +1,20 @@
 // import * as mongoose from "mongoose";
 // import * as bluebird from "bluebird";
-import { sleep } from "@bfchain/util";
-import { Document, Model, ModelOptions } from "mongoose";
-import { CollectionBulkWriteOptions, BulkWriteOpResultObject, FilterQuery, InsertWriteOpResult, UpdateWriteOpResult, DeleteWriteOpResultObject } from "mongodb";
-import { configHelper } from "../../helpers/config/configHelper";
+import { sleep } from '@bfchain/util'
+import { Document, Model, ModelOptions } from 'mongoose'
+import {
+    CollectionBulkWriteOptions,
+    BulkWriteOpResultObject,
+    FilterQuery,
+    InsertWriteOpResult,
+    UpdateWriteOpResult,
+    DeleteWriteOpResultObject,
+    CollectionInsertManyOptions,
+    BulkWriteOperation,
+} from 'mongodb'
+import { configHelper } from '../../helpers/config/configHelper'
 
+type DocumentDefinition<T> = Omit<T, Exclude<keyof Document, '_id'>>
 export class MongoApi {
     constructor() {}
 
@@ -20,7 +30,7 @@ export class MongoApi {
         6: true,
         89: true,
         9001: true,
-    };
+    }
 
     /**
      * 向mongodb数据库插入数据
@@ -30,18 +40,18 @@ export class MongoApi {
     async insertData<T extends Document>(
         tableSchema: Model<T>,
         dataList: any[],
-        option: { ordered?: boolean; rawResult?: boolean } & ModelOptions
+        option?: CollectionInsertManyOptions /* { ordered?: boolean; rawResult?: boolean } & ModelOptions */
     ): Promise<InsertWriteOpResult<T> | undefined> {
         if (!(tableSchema && tableSchema.modelName)) {
-            throw new Error(`必须传入一个已经存在的表的对象: ${tableSchema}`);
+            throw new Error(`必须传入一个已经存在的表的对象: ${tableSchema}`)
         }
         if (dataList && dataList instanceof Array) {
             // FIXME: 直接报错 ?
             if (dataList.length === 0) {
-                return;
+                return
             }
             // try {
-            return await tableSchema.collection.insertMany(dataList, option);
+            return await tableSchema.collection.insertMany(dataList, option)
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -51,16 +61,16 @@ export class MongoApi {
             //     }
             // }
         } else {
-            throw new Error("插入数据时需要提供数组对象");
+            throw new Error('插入数据时需要提供数组对象')
         }
     }
 
     private __checkError(err: any) {
-        const code: string | undefined = err ? err.code : undefined;
-        if (err.name === "MongoNetworkError" || (code && this.ERROR_CODE[code])) {
-            return true;
+        const code: string | undefined = err ? err.code : undefined
+        if (err.name === 'MongoNetworkError' || (code && this.ERROR_CODE[code])) {
+            return true
         } else {
-            return false;
+            return false
         }
     }
 
@@ -74,7 +84,7 @@ export class MongoApi {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateOne(filter, updateCondi, {});
+            return await tableSchema.collection.updateOne(filter, updateCondi, {})
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -84,7 +94,7 @@ export class MongoApi {
             //     }
             // }
         } else {
-            throw new Error("updateData need filter");
+            throw new Error('updateData need filter')
         }
         // } catch (err) {
         //     logger.error(err);
@@ -102,7 +112,7 @@ export class MongoApi {
             // try {
             return await tableSchema.collection.updateMany(filter, updateCondi, {
                 upsert: true,
-            });
+            })
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -112,7 +122,7 @@ export class MongoApi {
             //     }
             // }
         } else {
-            throw "updateData need filter";
+            throw 'updateData need filter'
         }
     }
 
@@ -126,7 +136,7 @@ export class MongoApi {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateOne(filter, updateCondi, { upsert: true });
+            return await tableSchema.collection.updateOne(filter, updateCondi, { upsert: true })
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -136,7 +146,7 @@ export class MongoApi {
             //     }
             // }
         } else {
-            throw "updateData need filter";
+            throw 'updateData need filter'
         }
         // } catch (err) {
         //     logger.error(err);
@@ -151,17 +161,17 @@ export class MongoApi {
     async deleteData<T extends Document>(tableSchema: Model<T>, filter: any): Promise<DeleteWriteOpResultObject> {
         if (tableSchema && filter) {
             try {
-                return await tableSchema.collection.deleteMany(filter);
+                return await tableSchema.collection.deleteMany(filter)
             } catch (err) {
                 if (this.__checkError(err)) {
-                    await sleep(1000);
-                    return await this.deleteData(tableSchema, filter);
+                    await sleep(1000)
+                    return await this.deleteData(tableSchema, filter)
                 } else {
-                    throw err;
+                    throw err
                 }
             }
         } else {
-            throw "deleteData need filter";
+            throw 'deleteData need filter'
         }
     }
     /**
@@ -183,48 +193,49 @@ export class MongoApi {
     ): Promise<T[]> {
         if (tableSchema) {
             if (!tableSchema.find) {
-                throw "请提供一个有效的表模型";
+                throw '请提供一个有效的表模型'
             }
         } else {
-            throw "需要提供有一个有效的表";
+            throw '需要提供有一个有效的表'
         }
         if (!page) {
-            page = 1;
+            page = 1
         }
-        page = page <= 0 ? 1 : page;
+        page = page <= 0 ? 1 : page
 
         if (!sortedData) {
-            sortedData = { _id: 1 };
+            sortedData = { _id: 1 }
         }
 
         // 每页数量为零表示不分页
         if (pageSize && pageSize > 0) {
-            const limitPerQuery: number = configHelper.baseConfig.mongoDb.limitPerQuery;
-            const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize;
+            const limitPerQuery: number = configHelper.baseConfig.mongoDb.limitPerQuery
+            const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize
             try {
                 return await tableSchema
                     .find(queryData, filterData)
                     .skip(_pageSize * (page - 1))
                     .limit(_pageSize)
-                    .sort(sortedData);
+                    .sort(sortedData)
+                    .lean()
             } catch (err) {
                 if (this.__checkError(err)) {
-                    await sleep(1000);
-                    return await this.getData(tableSchema, queryData, sortedData, page, _pageSize, filterData);
+                    await sleep(1000)
+                    return await this.getData(tableSchema, queryData, sortedData, page, _pageSize, filterData)
                 } else {
-                    throw err;
+                    throw err
                 }
             }
         } else {
             try {
-                const listOfData = await tableSchema.find(queryData, filterData).sort(sortedData);
-                return listOfData;
+                const listOfData = await tableSchema.find(queryData, filterData).sort(sortedData)
+                return listOfData
             } catch (err) {
                 if (this.__checkError(err)) {
-                    await sleep(1000);
-                    return await this.getData(tableSchema, queryData, sortedData, page, pageSize, filterData);
+                    await sleep(1000)
+                    return await this.getData(tableSchema, queryData, sortedData, page, pageSize, filterData)
                 } else {
-                    throw err;
+                    throw err
                 }
             }
         }
@@ -246,34 +257,35 @@ export class MongoApi {
         sortedData: any,
         offset: number,
         limit: number
-    ): Promise<T[]> {
+    ): Promise<DocumentDefinition<T>[]> {
         // try {
-        offset = offset < 0 ? 0 : offset;
+        offset = offset < 0 ? 0 : offset
         // 内部调用不做限制 by zhongting
         // limit = limit > 100 ? 100 : limit;
 
         if (!sortedData) {
-            sortedData = { _id: 1 };
+            sortedData = { _id: 1 }
         }
         if (!filterData) {
-            filterData = {};
+            filterData = {}
         }
         try {
             const listOfData = await tableSchema
                 .find(queryData, filterData)
                 .skip(offset)
                 .limit(limit)
-                .sort(sortedData);
+                .sort(sortedData)
+                .lean()
             if (!listOfData) {
-                throw new Error(`Failed to get data`);
+                throw new Error(`Failed to get data`)
             }
-            return listOfData;
+            return listOfData
         } catch (err) {
             if (this.__checkError(err)) {
-                await sleep(1000);
-                return await this.getDataByOffsetAndLimit(tableSchema, queryData, filterData, sortedData, offset, limit);
+                await sleep(1000)
+                return await this.getDataByOffsetAndLimit(tableSchema, queryData, filterData, sortedData, offset, limit)
             } else {
-                throw err;
+                throw err
             }
         }
         // } catch (err) {
@@ -290,18 +302,18 @@ export class MongoApi {
     async findOne<T extends Document>(tableSchema: Model<T>, queryData: FilterQuery<any>): Promise<T> {
         // let list = await this.getData(tableSchema, queryData, sortedData, 1, 1);
         try {
-            const _data = await tableSchema.collection.findOne(queryData);
+            const _data = await tableSchema.collection.findOne(queryData)
             if (!_data) {
-                throw "no find";
+                throw 'no find'
             } else {
-                return _data;
+                return _data
             }
         } catch (err) {
             if (this.__checkError(err)) {
-                await sleep(1000);
-                return await this.findOne(tableSchema, queryData);
+                await sleep(1000)
+                return await this.findOne(tableSchema, queryData)
             } else {
-                throw err;
+                throw err
             }
         }
     }
@@ -312,40 +324,40 @@ export class MongoApi {
      * @param filterData
      */
     async countTable<T extends Document>(tableSchema: Model<T>, filterData: any): Promise<number> {
-        if (!tableSchema) throw "no tableSchema";
+        if (!tableSchema) throw 'no tableSchema'
         try {
-            const count = await tableSchema.countDocuments(filterData);
-            return count;
+            const count = await tableSchema.collection.countDocuments(filterData, undefined)
+            return count
         } catch (err) {
             if (this.__checkError(err)) {
-                await sleep(1000);
-                return await this.countTable(tableSchema, filterData);
+                await sleep(1000)
+                return await this.countTable(tableSchema, filterData)
             } else {
-                throw err;
+                throw err
             }
         }
     }
 
     async findOneAndDeleteAsync<T extends Document>(tableSchema: Model<T>, conditions: any): Promise<any> {
         try {
-            return await tableSchema.findOneAndRemove(conditions);
+            return await tableSchema.findOneAndRemove(conditions)
         } catch (err) {
             if (this.__checkError(err)) {
-                await sleep(1000);
-                return await this.findOneAndDeleteAsync(tableSchema, conditions);
+                await sleep(1000)
+                return await this.findOneAndDeleteAsync(tableSchema, conditions)
             } else {
-                throw err;
+                throw err
             }
         }
     }
 
     async bulkWriteAsync<T extends Document>(
         tableSchema: Model<T>,
-        operations: object[],
+        operations: BulkWriteOperation<any>[],
         options: CollectionBulkWriteOptions
     ): Promise<BulkWriteOpResultObject> {
         // try {
-        return await tableSchema.bulkWrite(operations, options);
+        return await tableSchema.collection.bulkWrite(operations, options)
         // } catch (err) {
         //     if (this.__checkError(err)) {
         //         await sleep(1000);
@@ -364,31 +376,31 @@ export class MongoApi {
      * @param {*} sortCondition
      */
     async commonQueryData<T extends Document>(tableSchema: Model<T>, queryCondition: any, sortCondition?: any) {
-        let page = 1;
-        let isFinish = false;
-        const results: T[] = [];
-        const limitPerQuery = configHelper.baseConfig.mongoDb.limitPerQuery;
+        let page = 1
+        let isFinish = false
+        const results: T[] = []
+        const limitPerQuery = configHelper.baseConfig.mongoDb.limitPerQuery
         do {
             try {
-                const rows = await this.getData(tableSchema, queryCondition, sortCondition, page, limitPerQuery);
-                const len = rows.length;
+                const rows = await this.getData(tableSchema, queryCondition, sortCondition, page, limitPerQuery)
+                const len = rows.length
 
                 if (len === 0) {
-                    isFinish = !isFinish;
-                    break;
+                    isFinish = !isFinish
+                    break
                 }
                 for (let i = 0; i < len; i++) {
-                    results[results.length] = rows[i];
+                    results[results.length] = rows[i]
                 }
-                page++;
+                page++
             } catch (e) {
-                isFinish = !isFinish;
-                throw e;
+                isFinish = !isFinish
+                throw e
             }
-        } while (!isFinish);
+        } while (!isFinish)
 
-        return results;
+        return results
     }
 }
 
-export const mongoApi = new MongoApi();
+export const mongoApi = new MongoApi()

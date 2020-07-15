@@ -23,6 +23,9 @@ export class Router {
             { urlOption: API_OPTION.SHUTDOWN, handler: this.__baseOp.shutDown },
             { urlOption: API_OPTION.ADD_USER, handler: this.__baseOp.addUser },
             { urlOption: API_OPTION.ADD_CHAIN, handler: this.__localOp.addChain },
+            { urlOption: API_OPTION.GET_CHAIN_LIST, handler: this.__localOp.getChainList },
+            { urlOption: API_OPTION.GET_CHAIN, handler: this.__localOp.getChain },
+            { urlOption: API_OPTION.DELETE_CHAIN, handler: this.__localOp.deleteChain },
 
             // { method: 'get', path: '/help', handler: this.__baseOp.help },
             // { method: 'get', path: '/userInfo', handler: this.__baseOp.userInfo },

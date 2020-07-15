@@ -6,16 +6,9 @@ declare namespace BFChainGodEyes {
         [ip: string]: string[]
     }
 
-    /**
-     * 返回data的状态码
-     */
-    enum RESPONSE_DATA_STATUS {
-        ERROR = 0, //异常数据
-        NORMAL = 1, //正常数据
-    }
+    type RESPONSE_CODE = import('../common').RESPONSE_CODE
 
     type ResponseData = {
-        status: RESPONSE_DATA_STATUS
         [key: string]: any
     }
 
@@ -23,11 +16,11 @@ declare namespace BFChainGodEyes {
 
     type UserInfo = {
         /**账号 */
-        username: string
+        account: string
+        /**用户名 */
+        name: string
         /**密码 */
         password: string
-        /**用户名称 */
-        name: string
         /**角色 */
         role: import('../common').ROLE
     }
@@ -129,8 +122,8 @@ declare namespace BFChainGodEyes {
 
     /**api返回给客户端的数据 */
     type ApiRetData = {
-        /**状态码，1成功 0失败 */
-        status: number
+        /**状态码 */
+        code: RESPONSE_CODE
         /**自定义的消息 */
         msg: string
         /**api调用成功后，节点返回的信息 */
@@ -142,6 +135,15 @@ declare namespace BFChainGodEyes {
     interface MiddlewareInterface {
         /**返回中间件 */
         middleware(ctx: KoaContext, next?: KoaNext): Promise<void>
+    }
+
+    /**检查参数配置 */
+    type RuleCheckOption = import('../middleware/checkArgs/ruleCheckOption').RuleCheckOption
+    //  { checkFunctionArray: [(arg: any, ctx: KoaContext) => Promise<void>]; errCode?: RESPONSE_CODE; optional?: boolean }
+
+    /**检查参数配置包装 */
+    type RuleOption = {
+        [key: string]: RuleCheckOption | RuleOption
     }
 
     // 配置参数
@@ -212,5 +214,5 @@ declare namespace Upgrade {
     }
 }
 
-type KoaContext = import('koa').ParameterizedContext & { apiTag: string }
+type KoaContext = import('koa').ParameterizedContext & { apiTag: string } & { userInfo: BFChainGodEyes.UserInfo }
 type KoaNext = import('koa').Next

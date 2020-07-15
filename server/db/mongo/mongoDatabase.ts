@@ -1,4 +1,4 @@
-import { Schema } from "mongoose";
+import { Schema } from 'mongoose'
 
 function initDataBase(mongoDb: MongoModel) {
     // 版本信息表
@@ -13,35 +13,35 @@ function initDataBase(mongoDb: MongoModel) {
             totalSize: Number, //总大小（B）
             files: [new Schema({ name: String, hash: String, size: Number }, { _id: false })],
             os: String,
-            i18n: { content: { "zh-Hans": String, eng: String }, description: { "zh-Hans": String, eng: String } }, //国际化
+            i18n: { content: { 'zh-Hans': String, eng: String }, description: { 'zh-Hans': String, eng: String } }, //国际化
         },
         {
             _id: false,
             timestamps: true,
         }
-    );
+    )
 
     // versionInfoSchema.index({ id: "hashed" });
-    versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true });
-    mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>("versions", versionInfoSchema);
+    versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true })
+    mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
 
     // 用户信息表
     const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
         {
-            username: { type: String, unique: true },
+            account: { type: String, unique: true },
             password: { type: String, required: true },
-            name: { type: String, required: true },
-            authority: { type: String, required: true },
+            name: { type: String, unique: true },
+            role: { type: Number, required: true },
         },
         {
             _id: false,
             timestamps: true,
         }
-    );
+    )
 
-    userSchema.index({ user: "hashed" }, { unique: true });
-    userSchema.index({ user: 1, password: 1 });
-    mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>("users", userSchema);
+    userSchema.index({ user: 'hashed' }, { unique: true })
+    userSchema.index({ user: 1, password: 1 })
+    mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
 
     // 节点信息表
     const nodeInfoSchema = new Schema<BFChainGodEyesMongoModel.NodeInfoInsertModel>(
@@ -54,11 +54,81 @@ function initDataBase(mongoDb: MongoModel) {
             _id: false,
             timestamps: true,
         }
-    );
+    )
 
-    nodeInfoSchema.index({ ip: 1, netType: 1 }, { unique: true });
-    mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>("nodes", nodeInfoSchema);
+    nodeInfoSchema.index({ ip: 1, netType: 1 }, { unique: true })
+    mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
 
-    return mongoDb;
+    // 区块信息表
+    const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel<BFChainGodEyesMongoModel.BlockRemarkModel>>(
+        {
+            version: { type: Number, required: true }, // 区块版本号
+            height: { type: Number, required: true, unique: true, index: true }, // 区块高度
+            blockSize: { type: Number, required: true }, // 区块大小，包含交易
+            signature: { type: String, required: true, index: true }, // 区块签名
+            generatorPublicKey: { type: String, required: true }, // 区块锻造者公钥
+            numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
+            payloadHash: { type: String, required: true }, // 区块处理交易 hash
+            payloadLength: { type: Number, required: true }, // 区块处理的交易 hash 长度
+            previousBlockSignature: { type: String, required: false, default: '' }, // 上一个区块的 signature
+            timestamp: { type: Number, required: true }, // 区块锻造的时间戳
+            totalAmount: { type: String, required: true, default: '0' }, // 区块内流通的资产数量
+            totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
+            reward: { type: String, required: true, default: '0' }, // 区块的锻造奖励
+            magic: { type: String, required: true }, // 区块所属的网络标识符
+            remark: { type: Object, required: false }, // 区块的备注信息
+            statisticInfo: { type: Object, required: true, default: {} },
+            roundOfflineGeneratersHashMap: { type: Object, required: true, default: {} },
+            // dateCreated: { type: Number, required: true, default: 0 }, // 文档的保存时间 // 文档的保存时间
+        },
+        {
+            toObject: {
+                transform: (doc, ret) => {
+                    ret.remark = ret.remark || {}
+                    ret.transactions = []
+                },
+            },
+            _id: false,
+        }
+    )
+
+    blockMongoSchema.index({ magic: 1 }, { unique: true })
+
+    const licenseSchema = new Schema<BFChainGodEyesMongoModel.LicenseMongoModel>(
+        {
+            companyName: { type: String, required: true },
+            creditNum: { type: String, required: true },
+            companyLocation: { type: String, required: true },
+            licenseExpiredHeight: { type: String, required: true },
+            maxPeerNum: { type: String, required: true },
+            maxTPS: { type: String, required: true },
+            transactionRange: { type: Array, required: true },
+            genesisBlockHash: { type: String, required: true },
+            genesisBlockMagic: { type: String, required: true },
+            publicKey: { type: String, required: true },
+            signature: { type: String, required: true },
+        },
+        {
+            _id: false,
+        }
+    )
+
+    const gensisBlockInfoSchema = new Schema<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>(
+        {
+            license: { type: licenseSchema, required: true },
+            gensisBlock: { type: blockMongoSchema, required: true },
+            createdAt: Number,
+            updatedAt: Number,
+        },
+        {
+            timestamps: {
+                currentTime: () => Date.now(),
+            },
+            versionKey: false,
+        }
+    )
+    mongoDb.modGensisBlockInfo = mongoDb.model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>('gensisBlockInfo', gensisBlockInfoSchema)
+
+    return mongoDb
 }
-export { initDataBase };
+export { initDataBase }
