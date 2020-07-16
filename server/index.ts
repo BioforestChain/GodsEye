@@ -6,6 +6,7 @@ import { GenResult } from "./middleware/genResult";
 import { CheckAuthority } from "./middleware/checkAuthority";
 import { CheckToken } from "./middleware/checkToken";
 import { uploadMiddlewareManager } from "./middleware/upload";
+import { GetApiTag } from "./middleware/getApiOption";
 import { CheckArgs } from "./middleware/checkArgs/checkArgs";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
@@ -22,6 +23,7 @@ export class BFChainGodEyes {
         private __genResult: GenResult,
         private __checkToken: CheckToken,
         private __checkAuthority: CheckAuthority,
+        private __getApiTag: GetApiTag,
         private __userDB: UserDB,
         private __checkArgs: CheckArgs
     ) {
@@ -37,6 +39,7 @@ export class BFChainGodEyes {
             })
         );
         app.use(this.__genResult.middleware);
+        app.use(this.__getApiTag.middleware);
         app.use(bodyparser());
 
         app.use(this.__checkToken.middleware);

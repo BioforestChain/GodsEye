@@ -1,214 +1,218 @@
 declare namespace BFChainGodEyes {
-    type LarkHelperEvent = { sendMsg: [string] };
+    type LarkHelperEvent = { sendMsg: [string] }
 
     /** /conf/ip-delegate.json */
     type DelegateIpConfig = {
-        [ip: string]: string[];
-    };
-
-    /**
-     * 返回data的状态码
-     */
-    enum RESPONSE_DATA_STATUS {
-        ERROR = 0,//异常数据
-        NORMAL = 1,//正常数据
+        [ip: string]: string[]
     }
 
+    type RESPONSE_CODE = import('../common').RESPONSE_CODE
+
     type ResponseData = {
-        status: RESPONSE_DATA_STATUS;
-        [key: string]: any;
-    };
+        [key: string]: any
+    }
+
+    type ApiOption = { method: import('../common').HTTP_METHODS; path: string; auth: number }
 
     type UserInfo = {
         /**账号 */
-        username: string;
+        account: string
+        /**用户名 */
+        name: string
         /**密码 */
-        password: string;
-        /**用户名称 */
-        name: string;
-        /**权限 分user和admin */
-        authority: string;
-    };
+        password: string
+        /**角色 */
+        role: import('../common').ROLE
+    }
     type NetTypeConfig = {
         /**网络类型 */
-        netType: "testnet" | "mainnet";
-    };
+        netType: 'testnet' | 'mainnet'
+    }
     /** /conf/baseConfig.json */
     type BaseConfig = {
         /**节点管理密码 */
-        systemKey: string;
+        systemKey: string
         /**允许一个节点绑定多个身份 */
-        allowMultiDelegate: boolean;
+        allowMultiDelegate: boolean
         /**用户信息 */
-        userInfo: UserInfo[];
+        userInfo: UserInfo[]
         /**端口号 */
         ports: {
             /**上帝之眼的端口号 */
-            port: number;
+            port: number
             /**用于管理的链的端口号 */
-            blockChainPort: number;
+            blockChainPort: number
             /**mongodb端口号 */
-            mongo: number;
-        };
+            mongo: number
+        }
         /**节点广播配置 */
         broadcast: {
             /**是否开启手动配置（默认关闭） */
-            manual: boolean;
+            manual: boolean
             /**区块是否启用 */
-            blockEnable: boolean;
+            blockEnable: boolean
             /**事件是否启用 */
-            trEnable: boolean;
+            trEnable: boolean
             /**受保护的节点数（外部无法访问的节点） */
-            protectNum: number;
+            protectNum: number
             /**广播分组数 */
-            groupNum: number;
-        };
+            groupNum: number
+        }
         /**连接超时时间，毫秒 */
-        timeout: number;
+        timeout: number
         /**isOpenLarkEmit */
-        isOpenLarkEmit: boolean;
+        isOpenLarkEmit: boolean
         mongoDb: {
             /**是否允许外部连接 */
-            externalConnection: true;
+            externalConnection: true
             user: {
                 /**用户名 */
-                user: string;
+                user: string
                 /**密码 */
-                pwd: string;
-            };
+                pwd: string
+            }
             /**分页查询一次性最大查询条数 */
-            limitPerQuery: number;
+            limitPerQuery: number
             /**命令行分页查询一次性最大查询条数 */
-            cmdLimitPerQuery: number;
+            cmdLimitPerQuery: number
             /**分页插入一次性最大插入条数 */
-            limitPerInsert: number;
+            limitPerInsert: number
             /**数据路径 */
             dbPath: {
-                win32: string;
-                linux: string;
-                darwin: string;
-                freebsd: string;
-                aix: string;
-            };
+                win32: string
+                linux: string
+                darwin: string
+                freebsd: string
+                aix: string
+            }
             /**日志路径 */
             logPath: {
-                win32: string;
-                linux: string;
-                darwin: string;
-                freebsd: string;
-                aix: string;
-            };
+                win32: string
+                linux: string
+                darwin: string
+                freebsd: string
+                aix: string
+            }
             /**超时时间 */
-            timeout: number;
-        };
-    };
+            timeout: number
+        }
+    }
 
     type MongoConfigModel = {
-        port: number;
+        port: number
         user: {
-            user: string;
-            pwd: string;
-        };
-        mongoPath: string;
-        dbPath: string;
-        logPath: string;
-    };
+            user: string
+            pwd: string
+        }
+        mongoPath: string
+        dbPath: string
+        logPath: string
+    }
 
     /**api返回类型 */
-    type ApiReturnType = { success: true; ip: string; result: any } | { success: false; ip: string; error: { code: string; uuid: string } | Error };
+    type ApiReturnType = { success: true; ip: string; result: any } | { success: false; ip: string; error: { code: string; uuid: string } | Error }
 
     /**错误信息类型 */
     type FailInfoType = {
-        ip: string;
-        message: string;
-        code?: string;
-        uuid?: string;
-    };
+        ip: string
+        message: string
+        code?: string
+        uuid?: string
+    }
 
     /**api返回给客户端的数据 */
     type ApiRetData = {
-        /**状态码，1成功 0失败 */
-        status: number;
+        /**状态码 */
+        code: RESPONSE_CODE
         /**自定义的消息 */
-        msg: string;
+        msg: string
         /**api调用成功后，节点返回的信息 */
-        succInfo?: any[];
+        succInfo?: any[]
         /**api调用失败后，节点返回的信息 */
-        failInfo?: FailInfoType[];
-    };
+        failInfo?: FailInfoType[]
+    }
     /**中间件接口 */
     interface MiddlewareInterface {
         /**返回中间件 */
-        middleware(ctx: KoaContext, next?: KoaNext): Promise<void>;
+        middleware(ctx: KoaContext, next?: KoaNext): Promise<void>
+    }
+
+    /**检查参数配置 */
+    type RuleCheckOption = import('../middleware/checkArgs/ruleCheckOption').RuleCheckOption
+    //  { checkFunctionArray: [(arg: any, ctx: KoaContext) => Promise<void>]; errCode?: RESPONSE_CODE; optional?: boolean }
+
+    /**检查参数配置包装 */
+    type RuleOption = {
+        [key: string]: RuleCheckOption | RuleOption
     }
 
     // 配置参数
     type BasicSetSystemConfigParam = {
-        autoVoteEnable?: boolean;
-        autoVoteNumberOfcheckTrsBlock?: number;
-        receiveVoteEnable?: boolean;
-        serverMarketEnable?: boolean;
-        interceptIllegalRequestEnable?: boolean;
-        untrestedTranEnable?: boolean;
-        fileLogLimit?: number;
-        minFeePerByte?: number;
-        remark?: string;
-        tradeLimitCount?: number;
-        consoleLogLevel?: number;
-        requestLimitEnable?: boolean;
-        requestLimitCount?: number;
-        flowRequestLimitCount?: number;
-        pingTimeout?: number;
-        isDirectBroadcast?: boolean;
-        directBroadcast?: { block: string[]; tr: string[] };
-    };
+        autoVoteEnable?: boolean
+        autoVoteNumberOfcheckTrsBlock?: number
+        receiveVoteEnable?: boolean
+        serverMarketEnable?: boolean
+        interceptIllegalRequestEnable?: boolean
+        untrestedTranEnable?: boolean
+        fileLogLimit?: number
+        minFeePerByte?: number
+        remark?: string
+        tradeLimitCount?: number
+        consoleLogLevel?: number
+        requestLimitEnable?: boolean
+        requestLimitCount?: number
+        flowRequestLimitCount?: number
+        pingTimeout?: number
+        isDirectBroadcast?: boolean
+        directBroadcast?: { block: string[]; tr: string[] }
+    }
 
     /**节点广播列表信息 */
     type BroadcastInfo = {
-        blockEnable: boolean;
-        trEnable: boolean;
+        blockEnable: boolean
+        trEnable: boolean
         info: {
-            [ip: string]: string[];
-        };
-    };
+            [ip: string]: string[]
+        }
+    }
 }
 
 declare namespace Upgrade {
     /** 版本信息 */
     type Version = {
-        ip: string;
-        version: string;
-        versionNumber: number;
-        use: number;
-        type: number;
-        height: string;
-        totalSize: string;
-        incSize: string;
-        downloaded: boolean;
-        install: number;
-        upgradeMode: number;
-        upgrading: boolean;
-        files: PackageFile[];
-        i18n: I18n;
-    };
+        ip: string
+        version: string
+        versionNumber: number
+        use: number
+        type: number
+        height: string
+        totalSize: string
+        incSize: string
+        downloaded: boolean
+        install: number
+        upgradeMode: number
+        upgrading: boolean
+        files: PackageFile[]
+        i18n: I18n
+    }
 
     type I18n = {
         content: {
-            "zh-Hans": string;
-            eng?: string;
-        };
+            'zh-Hans': string
+            eng?: string
+        }
         description: {
-            "zh-Hans": string;
-            eng?: string;
-        };
-    };
+            'zh-Hans': string
+            eng?: string
+        }
+    }
 
     type PackageFile = {
-        name: string;
-        hash: string;
-        size: number;
-    };
+        name: string
+        hash: string
+        size: number
+    }
 }
 
-type KoaContext = import("koa").ParameterizedContext;
-type KoaNext = import("koa").Next;
+type KoaContext = import('koa').ParameterizedContext & { apiTag: string } & { userInfo: BFChainGodEyes.UserInfo }
+type KoaNext = import('koa').Next

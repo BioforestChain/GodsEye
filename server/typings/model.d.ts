@@ -1,45 +1,67 @@
-type MongooseDocument = import("mongoose").Document;
-type DocumentToObjectOptions = import("mongoose").DocumentToObjectOptions;
+type MongooseDocument = import('mongoose').Document
+type DocumentToObjectOptions = import('mongoose').DocumentToObjectOptions
 
-declare type MongoModel = import("mongoose").Connection & {
-    modVersion: import("mongoose").Model<BFChainGodEyesMongoModel.VersionInfoMongoModel>;
-    modUser: import("mongoose").Model<BFChainGodEyesMongoModel.UserInfoMongoModel>;
-    modNode: import("mongoose").Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>;
-};
+declare type MongoModel = import('mongoose').Connection & {
+    modVersion: import('mongoose').Model<BFChainGodEyesMongoModel.VersionInfoMongoModel>
+    modUser: import('mongoose').Model<BFChainGodEyesMongoModel.UserInfoMongoModel>
+    modNode: import('mongoose').Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>
+    modGensisBlockInfo: import('mongoose').Model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>
+}
 
 declare namespace BFChainGodEyesMongoModel {
     //版本信息
     type VersionInfoInsertModel = {
-        id: string;
-        version: string;
-        versionNumber: number;
-        use: number;
-        type: number;
-        height: number;
-        os: string;
-        totalSize: number;
-        files: Upgrade.PackageFile[];
-        i18n: Upgrade.I18n;
-    };
+        id: string
+        version: string
+        versionNumber: number
+        use: number
+        type: number
+        height: number
+        os: string
+        totalSize: number
+        files: Upgrade.PackageFile[]
+        i18n: Upgrade.I18n
+    }
 
-    type VersionInfoMongoModel = VersionInfoInsertModel & MongooseDocument;
+    type VersionInfoMongoModel = VersionInfoInsertModel & MongooseDocument
 
     //用户信息
     type UserInfoInsertModel = {
-        username: string;
-        password: string;
-        name: string;
-        authority: string;
-    };
+        account: string
+        password: string
+        name: string
+        role: number
+    }
 
-    type UserInfoMongoModel = UserInfoInsertModel & MongooseDocument;
+    type UserInfoMongoModel = UserInfoInsertModel & MongooseDocument
 
     //节点信息
     type NodeInfoInsertModel = {
-        ip: string;
-        secrets: string[];
-        netType: string;
-    };
+        ip: string
+        secrets: string[]
+        netType: string
+    }
 
-    type NodeInfoMongoModel = NodeInfoInsertModel & MongooseDocument;
+    type NodeInfoMongoModel = NodeInfoInsertModel & MongooseDocument
+
+    //区块
+    type BlockRemarkJSON = BFChainCore.CommonBlockRemarkJSON & BFChainCore.RoundLastBlockRemarkJSON & BFChainCore.GenesisBlockRemarkJSON
+    interface BlockRemarkModel extends BlockRemarkJSON {
+        rate: string
+    }
+
+    interface BlocksInsertModel<BlockRemarkModel> extends BFChainCore.BlockJSON<BlockRemarkModel> {
+        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON<BlockRemarkJSON>
+    }
+    type BlocksMongoModel<BlockRemarkModel> = BlocksInsertModel<BlockRemarkModel> & MongooseDocument
+
+    //授权文件
+    type LicenseJSON = BFChainLicense.LicenseJSON
+    type LicenseMongoModel = LicenseJSON & MongooseDocument
+
+    //创世块和授权文件
+    type GensisBlockAndLicenseMongoModel = {
+        license: LicenseMongoModel
+        gensisBlock: BlocksMongoModel
+    } & MongooseDocument
 }

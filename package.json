@@ -8,6 +8,7 @@
         "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon dist/server/index.js\"",
         "start:server": "bdk-tsc -p server/tsconfig.json -w",
         "build:server": "bdk-tsc -p server/tsconfig.json",
+        "server": "node dist/server/index.js",
         "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
         "build:client": "npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color",
         "webpack-dev-server": "node --max_old_space_size=8192 node_modules/webpack-dev-server/bin/webpack-dev-server.js",
@@ -51,6 +52,7 @@
         "zone.js": "^0.10.3"
     },
     "devDependencies": {
+        "@bfchain/license-typings": "^2.1.1",
         "@angular-devkit/build-optimizer": "^0.901.6",
         "@angular-devkit/build-webpack": "^0.901.6",
         "@angular/compiler": "^9.1.6",
