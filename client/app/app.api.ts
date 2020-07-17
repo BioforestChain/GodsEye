@@ -5,7 +5,6 @@ import { Router } from '@angular/router'
 
 @Injectable()
 export class Api {
-
   private ajax: Ajax
   ajaxCallback = (res) => {
     // 和后端规定的请求处理逻辑

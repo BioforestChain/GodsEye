@@ -46,6 +46,7 @@ module.exports = function({ env }) {
               loader: MiniCssExtractPlugin.loader
             }] : [{
               loader: 'style-loader',
+              options: { insert: 'body' }
             }],
             {
               loader: 'css-loader',
@@ -60,6 +61,7 @@ module.exports = function({ env }) {
               loader: MiniCssExtractPlugin.loader
             }] : [{
               loader: 'style-loader',
+              options: { insert: 'body' }
             }],
             {
               loader: 'css-loader',

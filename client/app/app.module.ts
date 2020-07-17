@@ -10,11 +10,11 @@ import 'hammerjs'
 // i18n 相关
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core'
 import { TranslateHttpLoader } from '@ngx-translate/http-loader'
+import { env, port } from '@helpers/constants'
 
 import { AppRoutingModule } from './app-routing.module'
 import { AppComponent } from './app.component'
 
-import { env, port } from '../helpers/constants'
 // import { Observable, from } from 'rxjs'
 
 // export class WebpackTranslateLoader implements TranslateLoader {
