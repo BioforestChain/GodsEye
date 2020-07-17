@@ -17,6 +17,8 @@ import { PipesModule } from '@pipes/pipes.module'
 import { Api } from './app.api'
 import { AppService } from './app.service'
 
+import { AddServer } from '@pages/add-server/add-server'
+
 // Material 组件
 
 @Injectable({ providedIn: 'root' })
@@ -30,8 +32,8 @@ export class checkLoginMachine implements CanActivate {
 
 const routes: Routes = [
   // { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
-  // { path: 'login', component: Login },
-  // { path: '**', redirectTo: 'tabs' },
+  { path: 'add-server', component: AddServer },
+  { path: '**', redirectTo: 'add-server' },
   // {
   //   path: 'login',
   //   component: Login,
@@ -46,7 +48,7 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  declarations: [],
+  declarations: [AddServer],
   imports: [
     CommonModule,
     ComponentsModule,
