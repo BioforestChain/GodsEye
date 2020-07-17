@@ -8,7 +8,6 @@ import { MatInputModule } from '@angular/material/input'
 import { MatButtonModule } from '@angular/material/button'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
-import { MatCardModule } from '@angular/material/card'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { MatIconModule } from '@angular/material/icon'
 
@@ -18,7 +17,6 @@ import { PipesModule } from '@pipes/pipes.module'
 import { Api } from './app.api'
 import { AppService } from './app.service'
 
-import { Login } from '@pages/login/login'
 // Material 组件
 
 @Injectable({ providedIn: 'root' })
@@ -31,9 +29,9 @@ export class checkLoginMachine implements CanActivate {
 }
 
 const routes: Routes = [
-  { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
-  { path: 'login', component: Login },
-  { path: '**', redirectTo: 'tabs' },
+  // { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
+  // { path: 'login', component: Login },
+  // { path: '**', redirectTo: 'tabs' },
   // {
   //   path: 'login',
   //   component: Login,
@@ -48,7 +46,7 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  declarations: [Login],
+  declarations: [],
   imports: [
     CommonModule,
     ComponentsModule,
