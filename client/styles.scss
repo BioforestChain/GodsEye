@@ -18,7 +18,7 @@ article, aside, details, figcaption, figure, footer, header, hgroup, main, menu,
 
 /* HTML5 hidden-attribute fix for newer browsers */
 *[hidden] {
-  display: none;
+  display: none
 }
 
 menu, ol, ul {
@@ -70,6 +70,8 @@ $candy-app-theme: mat-light-theme($candy-app-primary, $candy-app-accent, $candy-
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 @include angular-material-theme($candy-app-theme);
+$underline-color-warn: $color-warning;
+
 
 @font-face {
   font-family: 'Material Icons';

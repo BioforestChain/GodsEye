@@ -1,2 +1,32 @@
-$client-width: 12rem;
+// rem 快捷计算
+$r: 12;
+
+// color
+$color-main: #364AFE;     // 主色
+$color-sub: #28B4FF;      // 辅助色
+$color-main-gradient: 90deg $color-sub 0%, $color-main 100%; // 主色渐变
+$color-success: #67C23A;  // 成功
+$color-warning: #A6A23C;  // 警告
+$color-danger: #F56C6C;   // 危险
+$color-gb: #F6F8FF;       // 背景;
+$color-invalid: #C8CCD3;  //失效
+
+// font
+$semi-regular: 400;
+$semi-median: 500;
+$semi-bold: 600; // 待确定，有可能是700
+
+// size
+$size-12: 1rem;
+$size-16: 1.333333rem;
+$size-20: 1.666667rem;
+$size-24: 2rem;
+$size-28: 2.333333rem;
+$size-32: 2.666667rem;
+$size-36: 3rem;
+$size-40: 3.333333rem;
+$size-44: 3.666667rem;
+$size-48: 4rem;
+
+$size-100: 31.25rem;
 
