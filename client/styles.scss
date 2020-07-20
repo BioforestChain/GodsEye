@@ -5,8 +5,8 @@ html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockq
   margin: 0;
   padding: 0;
   border: 0;
-  font-size: 100%;
-  font: inherit;
+  //font-size: 100%;
+  //font: inherit;
   //vertical-align: baseline;
   box-sizing: border-box;
 }
@@ -47,3 +47,27 @@ html, body {
 
 
 @import "./styles/material-custom";
+@import "./styles/ionic-custom";
+
+
+// 字体图标
+// https://material.io/resources/icon/?style=baseline
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/icon/mat.woff2") format('woff2');
+}
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
