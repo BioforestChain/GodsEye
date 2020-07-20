@@ -1,4 +1,54 @@
 <div>
-  bind-server
-  <div class="test"></div>
+    <div class="welcome-text">{{ 'hello' | fanyi }}<br />{{ 'welcomeText' | fanyi }}</div>
+    <div class="bind-your-server">{{ 'bindYourServer' | fanyi }}</div>
+    <form>
+        <mat-form-field>
+            <label>{{ 'serverName' | fanyi }}</label>
+            <mat-label></mat-label>
+            <input
+                matInput
+                [formControl]="serverNameFormControl"
+                (change)="updateServerName($event)"
+                [placeholder]="'inputYourServerName' | fanyi"
+                [value]="serverName"
+            />
+            <button mat-button *ngIf="serverName" matSuffix mat-icon-button (click)="serverName = ''">
+                <mat-icon>close</mat-icon>
+            </button>
+            <mat-error *ngIf="serverNameFormControl.hasError('required')">
+                {{ 'errServerNameRequired' | fanyi }}
+            </mat-error>
+            <mat-error *ngIf="serverNameFormControl.hasError('exists')">
+                {{ 'errServerNameAlreadyExists' | fanyi }}
+            </mat-error>
+            <mat-error *ngIf="serverNameFormControl.hasError('length')">
+                {{ 'errServerNameInvalid' | fanyi }}
+            </mat-error>
+        </mat-form-field>
+        <mat-form-field class="input-ip-address">
+            <label>{{ 'ipAddress' | fanyi }}</label>
+            <mat-label></mat-label>
+            <input
+                type="text"
+                matInput
+                [formControl]="serverIpFormControl"
+                (change)="updateServerIp($event)"
+                [placeholder]="'inputYourIpAddress' | fanyi"
+                [value]="serverIp"
+            />
+            <button mat-button *ngIf="serverIp" matSuffix mat-icon-button (click)="serverIp = ''">
+                <mat-icon>close</mat-icon>
+            </button>
+            <mat-error *ngIf="serverIpFormControl.hasError('required')">
+                {{ 'errServerIpRequired' | fanyi }}
+            </mat-error>
+            <mat-error *ngIf="serverIpFormControl.hasError('invalid')">
+                {{ 'errServerIpInvalid' | fanyi }}
+            </mat-error>
+            <mat-error *ngIf="serverIpFormControl.hasError('exists')">
+                {{ 'errServerIpAlreadyExists' | fanyi }}
+            </mat-error>
+        </mat-form-field>
+        <button mat-stroked-button color="primary" [disabled]="!canSubmit">{{ 'bind' | fanyi }}</button>
+    </form>
 </div>

@@ -18,6 +18,7 @@ import { Api } from './app.api'
 import { AppService } from './app.service'
 
 import { AddServer } from '@pages/add-server/add-server'
+import { ServerService } from '../services/ServerService'
 
 // Material 组件
 
@@ -64,7 +65,7 @@ const routes: Routes = [
     MatProgressSpinnerModule,
     RouterModule.forRoot(routes),
   ],
-  providers: [Api, AppService],
+  providers: [Api, AppService,ServerService],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}
