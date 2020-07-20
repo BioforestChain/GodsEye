@@ -13,6 +13,7 @@ import { env, port } from '@helpers/constants'
 
 import { AppRoutingModule } from './app-routing.module'
 import { AppComponent } from './app.component'
+import { IonicModule } from '@ionic/angular'
 
 // import { Observable, from } from 'rxjs'
 

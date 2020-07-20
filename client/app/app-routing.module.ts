@@ -18,6 +18,8 @@ import { Api } from './app.api'
 import { AppService } from './app.service'
 
 import { AddServer } from '@pages/add-server/add-server'
+import { LoginAccount } from '@pages/login-account/login-account'
+import { IonicModule } from '@ionic/angular'
 
 // Material 组件
 
@@ -33,6 +35,7 @@ export class checkLoginMachine implements CanActivate {
 const routes: Routes = [
   // { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
   { path: 'add-server', component: AddServer },
+  { path: 'login-account', component: LoginAccount },
   { path: '**', redirectTo: 'add-server' },
   // {
   //   path: 'login',
@@ -48,7 +51,7 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  declarations: [AddServer],
+  declarations: [AddServer, LoginAccount],
   imports: [
     CommonModule,
     ComponentsModule,
@@ -62,6 +65,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    IonicModule,
     RouterModule.forRoot(routes),
   ],
   providers: [Api, AppService],
