@@ -20,6 +20,7 @@ import { AppService } from './app.service'
 import { AddServer } from '@pages/add-server/add-server'
 import { LoginAccount } from '@pages/login-account/login-account'
 import { IonicModule } from '@ionic/angular'
+import { ServerService } from '@app/server.service'
 
 // Material 组件
 
@@ -68,7 +69,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forRoot(routes),
   ],
-  providers: [Api, AppService],
+  providers: [Api, AppService,ServerService],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}
