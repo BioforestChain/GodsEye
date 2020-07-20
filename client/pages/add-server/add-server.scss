@@ -44,9 +44,9 @@ add-server {
       }
 
       .mat-input-element {
-        margin-top: 0.92rem;
-        padding-bottom: 0.69rem;
-        padding-top: 0.69rem;
+        margin-top: .92rem;
+        padding-bottom: .69rem;
+        padding-top: .69rem;
         font-size: 1.33rem;
       }
 
@@ -71,15 +71,15 @@ add-server {
     & > button.mat-stroked-button {
       border: none;
       width: 27rem;
-      height: 4rem;
+      height: $size-48;
       margin-top: 2.5rem;
       border-radius: 0.33rem;
       font-size: 1.5rem;
-      background: linear-gradient(90deg, #28b4ff, #364afe);
+      background: $color-main-gradient;
       box-shadow: 0 12px 8px -5px rgba(22, 43, 230, 0.2);
 
       & span {
-        color: #ffffff;
+        color: #fff;
       }
 
       &[disabled] {
@@ -87,7 +87,7 @@ add-server {
         width: 25.25rem;
         height: 4.17rem;
         margin-top: 2.67rem;
-        background: #cccccc;
+        background: #ccc;
       }
     }
 
