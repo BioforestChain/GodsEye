@@ -1,11 +1,5 @@
 add-server {
-  .test {
-    background-color: #000;
-    display: inline-block;
-    height: 2rem;
-    width: 31.25rem;
-  }
-
+  font-weight: $semi-regular;
   & > div {
     color: #15161a;
   }
@@ -16,7 +10,7 @@ add-server {
     margin-left: 2.75rem;
     margin-top: 10.5rem;
     font-size: 2.67rem;
-    font-weight: 600;
+    font-weight: $semi-bold;
     line-height: 3rem;
     margin-bottom: 0.67rem;
   }
@@ -31,37 +25,26 @@ add-server {
     padding-top: 5rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    & > mat-form-field {
+    justify-content: center;
+
+    & > .form-field {
+      display: flex;
+      flex-direction: column;
       width: 25.25rem;
-      .input-wrapper{
-        display:flex;
-        flex-direction:row;
-        margin-top: 0.92rem;
-        padding-bottom: 0.69rem;
-        padding-top: 0.69rem;
-        font-size: 1.33rem;
-        padding-right:0.3rem;
-        mat-icon{
-          width:1.03rem;
-          height:0.98rem;
-        }
-        .material-icons{
-          width:1.03rem;
-          height:0.98rem;
-        }
+      .mat-input-element {
+        font-size: $size-16;
+        font-weight: $semi-bold;
       }
 
       label {
         font-size: 1.17rem;
       }
-    
+
       .mat-error {
-        font-size: 1rem;
+        font-size: $size-12;
       }
       // 调整文本框清空按钮位置
-      
     }
     & > button.mat-stroked-button {
       border: none;
@@ -70,7 +53,7 @@ add-server {
       margin-top: 2.5rem;
       border-radius: 0.33rem;
       font-size: 1.5rem;
-      background: linear-gradient(90deg, #28b4ff, #364afe);
+      background: $color-main-gradient;
       box-shadow: 0 12px 8px -5px rgba(22, 43, 230, 0.2);
       & span {
         color: #ffffff;
@@ -85,7 +68,7 @@ add-server {
     }
 
     .input-ip-address {
-      margin-top: 2rem;
+      margin-top: 3.5rem;
     }
   }
 }
