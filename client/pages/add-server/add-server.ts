@@ -17,8 +17,8 @@ import { ServerService } from '@app/server.service'
 import { isIpAddress } from '@helpers/utils'
 
 @Component({
-  selector: 'add-server',
-  templateUrl: 'add-server.html',
+    selector: 'add-server',
+    templateUrl: 'add-server.html',
 })
 export class AddServer {
   constructor(private api: Api, private router: Router, private serverService: ServerService) {
