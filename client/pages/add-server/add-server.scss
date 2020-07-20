@@ -51,9 +51,9 @@ add-server {
       width: 27rem;
       height: 4rem;
       margin-top: 2.5rem;
-      border-radius: 0.33rem;
+      border-radius: 4px;
       font-size: 1.5rem;
-      background: $color-main-gradient;
+      background: linear-gradient($color-main-gradient);
       box-shadow: 0 12px 8px -5px rgba(22, 43, 230, 0.2);
       & span {
         color: #ffffff;
