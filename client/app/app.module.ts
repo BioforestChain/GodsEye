@@ -5,8 +5,7 @@ import { BrowserModule } from '@angular/platform-browser'
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { NgModule } from '@angular/core'
 import { HttpClient, HttpClientModule } from '@angular/common/http'
-// 引入hammerjs，修复MatSlider等不能拖动问题
-import 'hammerjs'
+
 // i18n 相关
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core'
 import { TranslateHttpLoader } from '@ngx-translate/http-loader'

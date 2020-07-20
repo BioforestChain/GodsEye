@@ -1,0 +1,69 @@
+/**
+ * material-theming
+ */
+@import '../../node_modules/@angular/material/theming';
+
+$custom-typography: mat-typography-config(
+        $font-family: '-apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Roboto", "bft-app-icon", sans-serif'
+);
+// Plus imports for other components in your app.
+// Include the common styles for Angular Material. We include this here so that you only
+// have to load a single css file for Angular Material in your app.
+// Be sure that you only ever include this mixin once!
+@include mat-core($custom-typography);
+// Define the palettes for your theme using the Material Design palettes available in palette.scss
+// (imported above). For each palette, you can optionally specify a default, lighter, and darker
+// hue. Available color palettes: https://material.io/design/color/
+$candy-app-primary: mat-palette($mat-cyan, A400);
+$candy-app-accent: mat-palette($mat-grey, 500);
+// The warn palette is optional (defaults to red).
+$candy-app-warn: mat-palette($mat-red);
+// Create the theme object (a Sass map containing all of the palettes).
+$candy-app-theme: mat-light-theme($candy-app-primary, $candy-app-accent, $candy-app-warn);
+// Include theme styles for core and each component used in your app.
+// Alternatively, you can import and @include the theme mixins for each component
+// that you are using.
+@include angular-material-theme($candy-app-theme);
+
+
+// 表单相关
+// 不支持输入框的下划线 = =
+//@include mat-form-field-color($candy-app-theme)
+$underline-color-warn: $color-warning;
+$underline-focused-color: #30DA51;
+.mat-form-field.mat-focused {
+  .mat-form-field-ripple {
+    background-color: $underline-focused-color;
+
+    //&.mat-accent {
+    //  background-color: #77869E;
+    //}
+
+    &.mat-warn {
+      background-color: $underline-color-warn;
+    }
+  }
+}
+.mat-input-element {
+  caret-color: #77869E;
+}
+// 字体图标
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  src: url("assets/icon/mat.woff2") format('woff2');
+}
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
