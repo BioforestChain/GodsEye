@@ -1,85 +1,98 @@
 add-server {
-    .test {
-        background-color: #000;
-        display: inline-block;
-        height: 2rem;
-        width: 31.25rem;
-    }
-    & > div {
-        color: #15161a;
-    }
-    .welcome-text {
-        //width: 21.33rem;
-        //height: 6rem;
-        margin-left: 2.75rem;
-        margin-top: 10.5rem;
-        font-size: 2.67rem;
-        font-weight: 600;
-        line-height: 3rem;
-        margin-bottom: 0.67rem;
-    }
-    .bind-your-server {
-        //width: 10.5rem;
-        //height: 1.17rem;
-        margin-left: 2.75rem;
+  .test {
+    background-color: #000;
+    display: inline-block;
+    height: 2rem;
+    width: 31.25rem;
+  }
+
+  & > div {
+    color: #15161a;
+  }
+
+  .welcome-text {
+    //width: 21.33rem;
+    //height: 6rem;
+    margin-left: 2.75rem;
+    margin-top: 10.5rem;
+    font-size: 2.67rem;
+    font-weight: 600;
+    line-height: 3rem;
+    margin-bottom: 0.67rem;
+  }
+
+  .bind-your-server {
+    //width: 10.5rem;
+    //height: 1.17rem;
+    margin-left: 2.75rem;
+    font-size: 1.17rem;
+    line-height: 1.17rem;
+  }
+
+  form {
+    padding-top: 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    & > mat-form-field {
+      width: 25.25rem;
+
+      label {
         font-size: 1.17rem;
-        line-height: 1.17rem;
-    }
-    form {
-        padding-top: 5rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        & > mat-form-field {
-            width: 25.25rem;
+      }
 
-            label {
-                font-size: 1.17rem;
-            }
-            .mat-input-element {
-                margin-top: 0.92rem;
-                padding-bottom: 0.69rem;
-                padding-top: 0.69rem;
-                font-size: 1.33rem;
-            }
-            .mat-error {
-                font-size: 1rem;
-            }
-            // 调整文本框清空按钮位置
-            .mat-form-field-flex {
-                align-items: end;
-                button {
-                    &>span.mat-button-wrapper {
-                        font-size: 1.5rem;
-                    }
-                    margin-bottom: 1.2rem;
-                }
-            }
-        }
-        & > button.mat-stroked-button {
-            border: none;
-            width: 27rem;
-            height: 4rem;
-            margin-top: 2.5rem;
-            border-radius: 0.33rem;
+      .mat-input-element {
+        margin-top: 0.92rem;
+        padding-bottom: 0.69rem;
+        padding-top: 0.69rem;
+        font-size: 1.33rem;
+      }
+
+      .mat-error {
+        font-size: 1rem;
+      }
+
+      // 调整文本框清空按钮位置
+      .mat-form-field-flex {
+        align-items: end;
+
+        button {
+          & > span.mat-button-wrapper {
             font-size: 1.5rem;
-            background: linear-gradient(90deg, #28b4ff, #364afe);
-            box-shadow: 0 12px 8px -5px rgba(22, 43, 230, 0.2);
-            & span {
-                color: #ffffff;
-            }
-            &[disabled] {
-                box-shadow: none;
-                width: 25.25rem;
-                height: 4.17rem;
-                margin-top: 2.67rem;
-                background: #cccccc;
-            }
-        }
+          }
 
-        .input-ip-address {
-            margin-top: 2rem;
+          margin-bottom: 1.2rem;
         }
+      }
     }
+
+    & > button.mat-stroked-button {
+      border: none;
+      width: 27rem;
+      height: 4rem;
+      margin-top: 2.5rem;
+      border-radius: 0.33rem;
+      font-size: 1.5rem;
+      background: linear-gradient(90deg, #28b4ff, #364afe);
+      box-shadow: 0 12px 8px -5px rgba(22, 43, 230, 0.2);
+
+      & span {
+        color: #ffffff;
+      }
+
+      &[disabled] {
+        box-shadow: none;
+        width: 25.25rem;
+        height: 4.17rem;
+        margin-top: 2.67rem;
+        background: #cccccc;
+      }
+    }
+
+    .input-ip-address {
+      margin-top: 2rem;
+    }
+  }
 }
