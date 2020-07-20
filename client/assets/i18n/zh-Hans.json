@@ -1,2 +1,18 @@
 {
+    "test": "测试",
+    "hello":"你好，",
+    "welcomeText":"欢迎使用上帝之眼",
+    "serverName":"服务器名称",
+    "bindYourServer":"绑定您的服务器地址",
+    "ipAddress":"IP地址",
+    "bind":"绑定",
+    "inputYourServerName":"请输入服务器名称(4-12字符)",
+    "inputYourIpAddress":"请输入服务器IP地址",
+    "errServerNameRequired":"服务器名称必须要填",
+    "errServerNameAlreadyExists":"服务器名称已存在",
+    "errServerNameInvalid":"服务器名称不符合要求",
+    "errServerIpInvalid":"IP地址不符合要求",
+    "errServerIpRequired":"IP地址必须要填",
+    "errServerIpAlreadyExists":"IP地址已存在"
+
 }
