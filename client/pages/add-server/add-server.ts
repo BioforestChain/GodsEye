@@ -5,7 +5,7 @@ import { Api } from '@app/app.api'
 import './add-server.scss'
 import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
 import { ServerService } from '@app/server.service'
-import { isIpAddress } from '@helpers/utils'
+import { ipReg } from '@helpers/utils'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -59,7 +59,7 @@ export class AddServer {
         resolve({ invalid: true })
       }
 
-      if (!isIpAddress(parts[0])) {
+      if (!ipReg.test(parts[0])) {
         resolve({ invalid: true })
       }
       this.serverService.getServers().then(list => {
