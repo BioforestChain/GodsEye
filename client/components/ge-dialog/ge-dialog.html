@@ -1,0 +1,14 @@
+<div class="wrapper">
+  <div mat-dialog-title *ngIf="data.title">
+    <span>{{ data.title | fanyi }} </span>
+  </div>
+  <div mat-dialog-content>
+    <p>{{ data.content | fanyi }}</p>
+  </div>
+  <div class="actions">
+    <button mat-button *ngFor="let a of data.actions" (click)="a.action()">{{ a.text | fanyi }}</button>
+  </div>
+</div>
+<div class="close-button" mat-dialog-close>
+  <mat-icon>close</mat-icon>
+</div>
