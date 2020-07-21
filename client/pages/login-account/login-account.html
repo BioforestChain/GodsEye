@@ -1,9 +1,38 @@
 <ion-app>
   <ion-header>
-    <mat-icon>arrow_back_ios</mat-icon>
+    <ion-toolbar>
+      <ion-title>
+        <mat-icon>arrow_back_ios</mat-icon>
+      </ion-title>
+    </ion-toolbar>
   </ion-header>
 </ion-app>
 <ion-content>
-  <div>login-account</div><mat-icon>sorts</mat-icon>
+  <div class="title">账户登录</div>
+  <form class="common" #formDirective [formGroup]="form">
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'username' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input
+        type="text"
+        formControlName="username"
+        autocomplete="off"
+        matInput
+        placeholder="{{ 'require#key#' | fanyi: { key: 'username' | fanyi } }}"
+      />
+    </mat-form-field>
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'password' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input
+        type="password"
+        formControlName="password"
+        autocomplete="off"
+        matInput
+        placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}"/>
+    </mat-form-field>
+    <button (click)="submit()" class="normal disabled" mat-button>{{ 'login' | fanyi }}</button>
+    <div class="forget">{{ 'forgetPassword' | fanyi }}</div>
+  </form>
 </ion-content>
 

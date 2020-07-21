@@ -7,6 +7,7 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const baseDir = helpers.baseDir;
 
+
 module.exports = function({ env }) {
   const isProd = env === 'production';
   return {
@@ -46,7 +47,10 @@ module.exports = function({ env }) {
               loader: MiniCssExtractPlugin.loader
             }] : [{
               loader: 'style-loader',
-              options: { insert: 'body' }
+              options: { insert: function insertAtBodyTop(element) {
+                  const app = document.querySelector('app')
+                  document.body.insertBefore(element, app)
+                } }
             }],
             {
               loader: 'css-loader',
@@ -61,7 +65,10 @@ module.exports = function({ env }) {
               loader: MiniCssExtractPlugin.loader
             }] : [{
               loader: 'style-loader',
-              options: { insert: 'body' }
+              options: { insert: function insertAtBodyTop(element) {
+                  const app = document.querySelector('app')
+                  document.body.insertBefore(element, app)
+                } }
             }],
             {
               loader: 'css-loader',

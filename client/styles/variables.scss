@@ -4,11 +4,11 @@ $r: 12;
 // color
 $color-main: #364AFE;     // 主色
 $color-sub: #28B4FF;      // 辅助色
-$color-main-gradient: 90deg $color-sub 0%, $color-main 100%; // 主色渐变
+$color-main-gradient: 90deg, $color-sub 0%, $color-main 100%; // 主色渐变
 $color-success: #67C23A;  // 成功
 $color-warning: #A6A23C;  // 警告
 $color-danger: #F56C6C;   // 危险
-$color-gb: #F6F8FF;       // 背景;
+$color-gb: #F6F8FF;       // 背景
 $color-invalid: #C8CCD3;  // 失效
 
 // font
@@ -17,6 +17,8 @@ $semi-median: 500;
 $semi-bold: 600; // 待确定，有可能是700
 
 // size
+$size-4: .3333333rem;
+$size-8: .6666667rem;
 $size-12: 1rem;
 $size-16: 1.333333rem;
 $size-20: 1.666667rem;

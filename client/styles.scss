@@ -58,11 +58,14 @@ html, body {
   font-weight: 400;
   src: url("assets/icon/mat.woff2") format('woff2');
 }
+
 .material-icons {
   font-family: 'Material Icons';
   font-weight: normal;
   font-style: normal;
   font-size: 24px;
+  width: unset;
+  height: unset;
   letter-spacing: normal;
   text-transform: none;
   display: inline-block;
@@ -70,4 +73,47 @@ html, body {
   direction: ltr;
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
+}
+
+.title {
+  font-size: $size-20;
+  line-height: $size-20;
+  margin-top: $size-20;
+  padding-left: $size-12;
+  border-left: $size-4 solid $color-main;
+  font-weight: $semi-bold;
+}
+
+button.normal {
+  background-image: linear-gradient($color-main-gradient);
+  box-shadow: 0 12px 8px -5px rgba(54, 74, 254, 0.20);
+  border-radius: $size-4;
+  height: 4.17rem;
+  font-size: 1.5rem;
+  width: 100%;
+  span {
+    color: #fff;
+  }
+  &.disabled {
+    background: $color-invalid;
+    box-shadow: unset;
+  }
+}
+
+form.common {
+  mat-form-field {
+    margin-bottom: 1.9rem;
+    &:last-child {
+      margin-bottom: 1.1rem;
+    }
+    input {
+      font-size: $size-16;
+      margin-bottom: .4rem;
+    }
+    .label {
+      margin-bottom: 1rem;
+      color: #333;
+      font-size: 1.17rem;
+    }
+  }
 }
