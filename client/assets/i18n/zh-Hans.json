@@ -13,6 +13,16 @@
     "errServerNameInvalid":"服务器名称不符合要求",
     "errServerIpInvalid":"IP地址不符合要求",
     "errServerIpRequired":"IP地址必须要填",
-    "errServerIpAlreadyExists":"IP地址已存在"
+    "errServerIpAlreadyExists":"IP地址已存在",
 
+    "//": "表单相关",
+    "require#key#": "请输入{{key}}",
+    "repeat#key#": "{{key}}已存在",
+    "format#key#": "{{key}}格式错误",
+
+    "//": "登录账户",
+    "username": "账号名称",
+    "password": "密码",
+    "login": "登录",
+    "forgetPassword": "忘记密码？"
 }
