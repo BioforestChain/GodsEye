@@ -3,32 +3,17 @@ import { Router } from '@angular/router'
 import { Api } from '@app/app.api'
 
 import './add-server.scss'
-import {
-  FormControl,
-  Validators,
-  FormGroupDirective,
-  NgForm,
-  RequiredValidator,
-  Validator,
-  AbstractControl,
-  ValidationErrors,
-} from '@angular/forms'
+import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
 import { ServerService } from '@app/server.service'
 import { isIpAddress } from '@helpers/utils'
 
 @Component({
-    selector: 'add-server',
-    templateUrl: 'add-server.html',
+  selector: 'add-server',
+  templateUrl: 'add-server.html',
 })
 export class AddServer {
-  constructor(private api: Api, private router: Router, private serverService: ServerService) {
-    this.serverNameFormControl.setAsyncValidators(this.validateName)
-    this.serverIpFormControl.setAsyncValidators(this.validateIp)
-    this.serverIpFormControl.updateValueAndValidity()
-    this.serverNameFormControl.updateValueAndValidity()
-  }
-  serverIp = ''
-  serverName = ''
+  constructor(private api: Api, private router: Router, private serverService: ServerService) {}
+
   validateName = async (control: AbstractControl): Promise<ValidationErrors | null> => {
     return new Promise((resolve, reject) => {
       const v = control.value
@@ -77,23 +62,25 @@ export class AddServer {
       })
     })
   }
-  serverNameFormControl = new FormControl('')
-  serverIpFormControl = new FormControl('')
-  updateServerIp(e: any) {
-    this.serverIp = e.target.value
-  }
-  updateServerName(e: any) {
-    this.serverName = e.target.value
-  }
+  addServerForm = new FormGroup({
+    serverName: new FormControl('', null, this.validateName),
+    serverIp: new FormControl('', null, this.validateIp),
+  })
+
   get canSubmit() {
-    return this.serverIpFormControl.status === 'VALID' && this.serverNameFormControl.status === 'VALID'
+    return this.addServerForm.status === 'VALID'
+  }
+  reset(opts:any) {
+    this.addServerForm.reset(opts)
   }
   async handleSubmit() {
     try {
-      const parts: string[] = this.serverIp.split(':')
-      this.serverService.addServer({ name: this.serverName, ip: parts[0], port: Number.parseInt(parts[1]) })
-      this.serverIp = ''
-      this.serverName = ''
+      const { serverName, serverIp } = this.addServerForm.value
+
+      const parts: string[] = serverIp.split(':')
+      this.serverService.addServer({ name: serverName, ip: parts[0], port: Number.parseInt(parts[1]) })
+
+      this.addServerForm.reset()
     } catch (e) {
       console.log(e)
     }
