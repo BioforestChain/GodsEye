@@ -1,6 +1,7 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
 import { REGEX_OBJECT, ROLE, RESPONSE_CODE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
+import { baseUtil } from '../../helpers/utils/baseUtil'
 import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
 
@@ -231,7 +232,7 @@ export class CheckRule {
     @bindThis
     async userPassword(arg: any, ctx: KoaContext) {
         const result = REGEX_OBJECT.USER_PASSWORD.test(arg)
-        if (!result) throw 'should be a string containing uppercase letters lowercase letters and Numbers,length 8~16'
+        if (!result) throw 'should be a string containing uppercase letters lowercase letters and Numbers,length 6~12'
     }
 
     /**
@@ -240,12 +241,14 @@ export class CheckRule {
      */
     @bindThis
     async addUserRole(arg: any, ctx: KoaContext) {
-        const myRole = ctx.userInfo.role
+        const myRole = ctx.userInfo!.role
         const newUserRole = arg
         if (myRole === ROLE.SUPER_ADMIN) {
             if (newUserRole !== ROLE.USER && newUserRole !== ROLE.ADMIN) throw 'should be user or admin'
-        } else if (myRole === 1) {
+        } else if (myRole === ROLE.ADMIN) {
             if (newUserRole !== ROLE.USER) throw 'should be user'
+        } else {
+            throw `your role wrong`
         }
     }
 
@@ -255,8 +258,8 @@ export class CheckRule {
     }
 
     @bindThis
-    async stringOfLength4_12(arg: any, ctx: KoaContext) {
-        let result = typeof arg === 'string' && arg.length >= 4 && arg.length <= 12
+    async stringOfLength2_12(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string' && arg.length >= 2 && arg.length <= 12
         if (!result) throw 'should be a string of length greater than 0'
     }
 
@@ -270,6 +273,13 @@ export class CheckRule {
     async uniqueUserAccount(arg: any, ctx: KoaContext) {
         const count = await this._userDB.getCounts({ account: arg })
         if (count > 0) throw `${arg} already registered`
+    }
+
+    @bindThis
+    async email(arg: any, ctx: KoaContext) {
+        const result = REGEX_OBJECT.EMAIL.test(arg)
+        if (arg && arg.length > 320) throw 'too long'
+        if (!result) throw 'should be a email'
     }
 }
 
@@ -299,17 +309,18 @@ export class CheckModel {
             userPassword,
             addUserRole,
             file,
-            stringOfLength4_12,
+            stringOfLength2_12,
             uniqueUserName,
             uniqueUserAccount,
             integerGte0,
+            email,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
         /**规则数组 [检测用的函数,检测不通过时返回的错误码(可选),该参数是否选填(默认false,即必填)] */
         const ruleConfigs: { [apiTag: string]: BFChainGodEyes.RuleOption } = {
             LOGIN: {
-                account: crco([stringOfLengthGT0]),
+                email: crco([stringOfLengthGT0]),
                 password: crco([stringOfLengthGT0]),
             },
             LOGOUT: {},
@@ -317,9 +328,9 @@ export class CheckModel {
                 password: crco([stringOfLengthGT0]),
             },
             ADD_USER: {
-                account: crco([phoneNumberString, uniqueUserAccount], [RESPONSE_CODE.UNQUALIFIED_USER_ACCOUNT, RESPONSE_CODE.USER_ACCOUNT_ALREADY_EXIST]),
-                name: crco([stringOfLength4_12, uniqueUserName], [RESPONSE_CODE.UNQUALIFIED_USER_NAME, RESPONSE_CODE.USER_NAME_ALREADY_EXIST]),
-                password: crco([userPassword], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
+                email: crco([email, uniqueUserAccount], [RESPONSE_CODE.UNQUALIFIED_USER_EMAIL, RESPONSE_CODE.USER_EMAIL_ALREADY_EXIST]),
+                name: crco([stringOfLength2_12, uniqueUserName], [RESPONSE_CODE.UNQUALIFIED_USER_NAME, RESPONSE_CODE.USER_NAME_ALREADY_EXIST]),
+                // password: crco([userPassword], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
                 role: crco([addUserRole], [RESPONSE_CODE.SET_ROLE_WRONG]),
             },
             ADD_CHAIN: {
@@ -335,6 +346,22 @@ export class CheckModel {
             },
             DELETE_CHAIN: {
                 magic: crco([stringOfLengthGT0]),
+            },
+            GET_VERIFICATION_CODE: {
+                email: crco([email], [RESPONSE_CODE.UNQUALIFIED_USER_EMAIL], true),
+            },
+            RESET_USER_PASSWORD: {
+                email: crco([stringOfLengthGT0]),
+                code: crco([stringOfLengthGT0]),
+                newPassword: crco([stringOfLengthGT0], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
+            },
+            DELETE_USER: {
+                email: crco([stringOfLengthGT0]),
+            },
+            GET_USER_LIST: {},
+            CHANGE_USER_PASSWORD: {
+                oldPassword: crco([stringOfLengthGT0]),
+                newPassword: crco([stringOfLengthGT0], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
             },
             // "POST_/api/admin/upload": {
             //     version: { checkFunction: version },

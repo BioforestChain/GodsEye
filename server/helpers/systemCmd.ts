@@ -20,10 +20,10 @@ export class SystemCmd {
             try {
                 switch (platform) {
                     case "win32":
-                        child_process.execSync(`shutdown -s -t 60`);
+                        child_process.execSync(`shutdown -s`);
                         break;
                     case "linux":
-                        child_process.execSync(`shutdown -h 1`);
+                        child_process.execSync(`shutdown -h`);
                         break;
                     default:
                         throw new Error(`Unsupport platform ${platform}`);

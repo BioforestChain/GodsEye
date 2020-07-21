@@ -45,11 +45,12 @@
     "lodash.clonedeep": "^4.5.0",
     "mongoose": "^5.9.7",
     "node-fetch": "^2.6.0",
+    "nodemailer": "^6.4.10",
     "request": "^2.88.2",
     "socket.io": "^2.3.0",
     "socket.io-client": "^2.3.0",
     "supertest": "^4.0.2",
-    "uuid": "^7.0.3",
+    "uuid": "^8.2.0",
     "zone.js": "^0.10.3"
   },
   "devDependencies": {
@@ -73,6 +74,7 @@
     "@types/mongoose": "^5.7.21",
     "@types/node": "^13.9.1",
     "@types/node-fetch": "^2.5.5",
+    "@types/nodemailer": "^6.4.0",
     "@types/request": "^2.48.4",
     "@types/socket.io-client": "^1.4.32",
     "@types/supertest": "^2.0.8",

@@ -13,6 +13,7 @@ import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { CheckRule } from '../middleware/checkArgs/CheckModel'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
 import { RESPONSE_CODE } from '../common'
+import { CustomError } from '../helpers/moduleError/customError'
 
 @Injectable()
 export class LocalOp {
@@ -40,6 +41,10 @@ export class LocalOp {
         } catch (e) {
             throw `license not a json`
         }
+        if (genesisBlockJson.magic) {
+            const count = await this.__gensisBlockInfoDB.getCounts({ 'gensisBlock.magic': genesisBlockJson.magic })
+            if (count > 0) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
+        }
         const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
         const genesisBlock = await bfchainCore.block.recombineBlock(genesisBlockJson)
 
@@ -48,7 +53,8 @@ export class LocalOp {
         licenseHelper.verify(licenseJson, bfchainCore.keypairHelper)
         licenseHelper.isMatch(licenseJson, genesisBlockJson)
 
-        const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson })
+        const uid = ctx.userInfo!.uid
+        const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
         await doc.save()
 
         //存到数据库,然后删除
@@ -89,7 +95,7 @@ export class LocalOp {
 
     /**
      * 删除链
-     * @param ctx 
+     * @param ctx
      */
     @bindThis
     async deleteChain(ctx: KoaContext) {

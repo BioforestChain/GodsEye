@@ -35,26 +35,29 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             const argValue = args[key]
             const newParentKey = parentKey ? parentKey + '.' : parentKey
             if (subRuleConfig instanceof RuleCheckOption) {
-                const { checkFunctionArray, errCodeArray, optional } = subRuleConfig as BFChainGodEyes.RuleCheckOption
                 //如果是最低级
-                if (argValue === undefined && optional !== true) {
+                const { checkFunctionArray, errCodeArray, optional } = subRuleConfig as BFChainGodEyes.RuleCheckOption
+                if (argValue === undefined) {
+                    //如果该参数没传值
+                    if (optional === true) continue //为可选,则跳过
+                    //不为可选,则报错
                     const errorMessgae = `${newParentKey}${key}: is necessary`
                     if (errCodeArray && errCodeArray.length) throw new CustomError(errCodeArray[0], errorMessgae)
                     throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, errorMessgae)
-                }
-                let i = 0
-                try {
-                    for (; i < checkFunctionArray.length; i++) {
-                        const checkFunction = checkFunctionArray[i]
-                        await checkFunction(argValue, ctx)
-                    }
-                } catch (e) {
-                    if (typeof e === 'string') {
+                } else {
+                    let i = 0
+                    try {
+                        for (; i < checkFunctionArray.length; i++) {
+                            const checkFunction = checkFunctionArray[i]
+                            await checkFunction(argValue, ctx)
+                        }
+                    } catch (e) {
+                        //string类型的错误是检查参数的流程错误
+                        //不是检查参数的流程报错的话,直接抛给外层
+                        if (typeof e !== 'string') throw e
                         const errorMessgae = `${newParentKey}${key} ${e}`
                         if (errCodeArray && errCodeArray.length) throw new CustomError(errCodeArray[i], errorMessgae)
                         throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, errorMessgae)
-                    } else {
-                        throw e
                     }
                 }
             } else {

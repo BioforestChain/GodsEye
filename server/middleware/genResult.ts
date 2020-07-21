@@ -30,7 +30,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
             //     ctx.body = wrapResult(code, e.message || e)
             // } else {
             //     ctx.status = HTTP_STATUS_CODE.SERVER_ERR
-            ctx.body = wrapResult(code, util.format(e.message || e))
+            ctx.body = wrapResult(code, util.format(e.message))
             // }
         }
     }

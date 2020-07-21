@@ -6,6 +6,7 @@ declare type MongoModel = import('mongoose').Connection & {
     modUser: import('mongoose').Model<BFChainGodEyesMongoModel.UserInfoMongoModel>
     modNode: import('mongoose').Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>
     modGensisBlockInfo: import('mongoose').Model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>
+    modVerificationCode: import('mongoose').Model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>
 }
 
 declare namespace BFChainGodEyesMongoModel {
@@ -24,15 +25,12 @@ declare namespace BFChainGodEyesMongoModel {
     }
 
     type VersionInfoMongoModel = VersionInfoInsertModel & MongooseDocument
+    //验证码信息
+    type VerificationInfoInsertModel = BFChainGodEyes.VerificationCodeInfo
+    type VerificationInfoMongoModel = VerificationInfoInsertModel & MongooseDocument
 
     //用户信息
-    type UserInfoInsertModel = {
-        account: string
-        password: string
-        name: string
-        role: number
-    }
-
+    type UserInfoInsertModel = BFChainGodEyes.UserInfo
     type UserInfoMongoModel = UserInfoInsertModel & MongooseDocument
 
     //节点信息
@@ -63,5 +61,6 @@ declare namespace BFChainGodEyesMongoModel {
     type GensisBlockAndLicenseMongoModel = {
         license: LicenseMongoModel
         gensisBlock: BlocksMongoModel
+        creator:string
     } & MongooseDocument
 }

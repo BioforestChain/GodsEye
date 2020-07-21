@@ -28,24 +28,20 @@
     "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力,name为用户名称",
     "userInfo": [
         {
-            "account": "ysl",
+            "email": "ysl@bnqkl.dev",
             "password": "123",
             "name": "杨税令",
-            "role": 3
-        },
-        {
-            "account": "wzx",
-            "password": "123",
-            "name": "吴祖贤",
-            "role": 1
-        },
-        {
-            "account": "huangchao",
-            "password": "123",
-            "name": "黄超",
-            "role": 1
+            "role": 3,
+            "status": 0
         }
     ],
+    "//mail": "发邮件的邮箱配置",
+    "mail": {
+        "host": "xmn-mail-vps01.bnqkl.net",
+        "port": 587,
+        "user": "godeyes-service@bnqkl.net",
+        "pass": "Abc12345"
+    },
     "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",
     "mongoDb": {
         "externalConnection": true,
