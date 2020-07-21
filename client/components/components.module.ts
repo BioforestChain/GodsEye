@@ -6,14 +6,17 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { RouterModule } from '@angular/router'
 import { MatButtonModule } from '@angular/material/button'
 import { MatDialogModule } from '@angular/material/dialog'
-
-import { SimpleDialog } from './simple-dialog/simple-dialog'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { PipesModule } from '@pipes/pipes.module'
 
+import { SimpleDialog } from './simple-dialog/simple-dialog'
+import { SliderVerify } from './slider-verify/slider-verify'
+import { MatIconModule } from '@angular/material/icon'
+
 const components = [
   SimpleDialog,
+  SliderVerify
 ]
 @NgModule({
   declarations: [...components],
@@ -26,6 +29,7 @@ const components = [
     MatDialogModule,
     MatInputModule,
     MatFormFieldModule,
+    MatIconModule,
     TranslateModule,
     RouterModule
   ],

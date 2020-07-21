@@ -6,6 +6,7 @@
     "bindYourServer":"绑定您的服务器地址",
     "ipAddress":"IP地址",
     "bind":"绑定",
+    "email": "邮箱地址",
     "inputYourServerName":"请输入服务器名称(4-12字符)",
     "inputYourIpAddress":"请输入服务器IP地址",
     "errServerNameRequired":"服务器名称必须要填",
@@ -20,9 +21,16 @@
     "repeat#key#": "{{key}}已存在",
     "format#key#": "{{key}}格式错误",
 
+    "//": "登录",
     "//": "登录账户",
     "username": "账号名称",
     "password": "密码",
     "login": "登录",
-    "forgetPassword": "忘记密码？"
+    "forgetPassword": "忘记密码？",
+    "//": "忘记密码",
+    "resetPassword": "重置密码",
+
+    "//": "slider-verify",
+    "sliderRight": "向右滑动验证",
+    "sliderSuccess": "验证成功"
 }

@@ -32,7 +32,7 @@
         placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}"/>
     </mat-form-field>
     <button (click)="submit()" class="normal disabled" mat-button>{{ 'login' | fanyi }}</button>
-    <div class="forget">{{ 'forgetPassword' | fanyi }}</div>
+    <a class="forget" routerLink="../forget">{{ 'forgetPassword' | fanyi }}</a>
   </form>
 </ion-content>
 
