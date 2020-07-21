@@ -21,6 +21,7 @@ import { AddServer } from '@pages/add-server/add-server'
 
 import { IonicModule } from '@ionic/angular'
 import { ServerService } from '@app/server.service'
+import { Snackbar } from '@components/snackbar/snackbar'
 
 // Material 组件
 
@@ -68,7 +69,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forRoot(routes),
   ],
-  providers: [Api, AppService,ServerService],
+  providers: [Api, AppService,ServerService,Snackbar],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}
