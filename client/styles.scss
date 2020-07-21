@@ -44,7 +44,9 @@ html, body {
   font-size: 3.2vw;
 }
 
-
+a {
+  text-decoration: none;
+}
 
 @import "./styles/material-custom";
 @import "./styles/ionic-custom";

@@ -1,0 +1,27 @@
+<ion-app>
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>
+        <mat-icon>arrow_back_ios</mat-icon>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+</ion-app>
+<ion-content>
+  <div class="title">{{ 'resetPassword' | fanyi }}</div>
+  <form class="common" #formDirective [formGroup]="form">
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'password' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input
+        type="text"
+        formControlName="email"
+        autocomplete="off"
+        matInput
+        placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}"
+      />
+    </mat-form-field>
+    <slider-verify></slider-verify>
+  </form>
+</ion-content>
+

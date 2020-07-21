@@ -1,0 +1,13 @@
+<div
+  class="verify-warp"
+  #verifyWarp
+  [ngClass]="{'sliding': moveIng, 'slided': isVerify}"
+  [ngStyle]="{'width': width, 'height': height}"
+>
+  <p class="toRight">{{ 'sliderRight' | fanyi }}</p>
+  <div id="slider" [ngStyle]="{'right': right + 'px'}">
+    <p class="success">{{ 'sliderSuccess' | fanyi }}</p>
+    <div id="slider-btn" [ngStyle]="{'width': btnWidth + 'px'}">
+    </div>
+  </div>
+</div>
