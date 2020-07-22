@@ -129,16 +129,24 @@ mat-icon.back-icon {
   line-height: 3.6rem;
   margin-left: 1.58rem;
 }
+
 // 这个是为了去除MatDialog的边框
 // 因为要在对话框地下创建一个关闭按钮
 .mat-dialog-container {
   background: transparent;
   box-shadow: none;
 }
+
+// 这个是为了去除MatSnackBar的边框
+// 以及让他居中
+.cdk-overlay-pane.mat-snack-bar-handset{
+  height:100%;
+}
 .mat-snack-bar-container {
   box-shadow: none;
   background: transparent;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
 }

@@ -1,14 +1,21 @@
 ge-snackbar {
   position: absolute;
   background: #111;
-  width: 10rem;
-  height: 10rem;
-  border-radius: 4px;
-  margin-top: 40vh;
+  color:#fff;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 5px;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   .icon {
+    .mat-icon {
+      font-size: 5rem;
+    }
+  }
+  .message {
+    font-size: 1.3rem;
   }
 }
