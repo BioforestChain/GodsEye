@@ -1,0 +1,53 @@
+import { NgModule } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { Routes, RouterModule } from '@angular/router'
+
+import { PipesModule } from '@pipes/pipes.module'
+import { ComponentsModule } from '@components/components.module'
+
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { MatButtonModule } from '@angular/material/button'
+import { MatDialogModule } from '@angular/material/dialog'
+import { MatInputModule } from '@angular/material/input'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatIconModule } from '@angular/material/icon'
+import { MatSnackBarModule } from '@angular/material/snack-bar'
+import { MatToolbarModule } from '@angular/material/toolbar'
+import { IonicModule } from '@ionic/angular'
+
+import { ServerComponents } from './server.components'
+import { ServerList } from './server-list/server-list'
+import { StatItem } from './components/stat-item/stat-item'
+
+const routes: Routes = [
+  {
+    path: '',
+    component: ServerComponents,
+    children: [{ path: 'list', component: ServerList }],
+  },
+]
+
+@NgModule({
+  entryComponents: [],
+  declarations: [ServerComponents, ServerList, StatItem],
+  imports: [
+    CommonModule,
+    ComponentsModule,
+    PipesModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatSnackBarModule,
+    MatDialogModule,
+    MatInputModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatToolbarModule,
+    IonicModule,
+    RouterModule.forChild(routes),
+  ],
+  providers: [],
+})
+export class ServerRoutingModule {
+  constructor() {}
+}

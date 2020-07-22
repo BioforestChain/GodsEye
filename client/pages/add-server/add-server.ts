@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core'
+import { Location } from '@angular/common'
 import { Router, ActivatedRoute } from '@angular/router'
-import { Api } from '@app/app.api'
+import { FormControl, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
 
 import './add-server.scss'
-import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
+import { Api } from '@app/app.api'
 import { ServerService } from '@app/server.service'
 import { ipReg } from '@helpers/utils'
 import { Snackbar } from '@components/snackbar/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
-import { Location } from '@angular/common'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -103,7 +103,7 @@ export class AddServer implements OnInit {
       if (this.usingMode === 'add') {
         this.location.back()
       } else if (this.usingMode === 'bind') {
-        this.router.navigateByUrl('/servers')
+        this.router.navigateByUrl('/server/list')
       }
     } catch (e) {
       let action = 'bind'

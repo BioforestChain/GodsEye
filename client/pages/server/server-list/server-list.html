@@ -1,0 +1,32 @@
+<ion-header>
+  <mat-toolbar>
+    <span class="header-title">{{ 'serverManagement' | fanyi }}</span>
+    <span class="spacer"></span>
+    <mat-icon>notifications_none</mat-icon>
+  </mat-toolbar>
+</ion-header>
+
+<ion-content>
+  <div slot="fixed" class="fab">
+    <button mat-icon-button [disableRipple]="true" (click)="handleAddServer()"></button>
+  </div>
+  <div [ngClass]="['card', s.status === 'off' ? 'disabled' : '']" *ngFor="let s of servers">
+    <div class="corner">
+
+    </div>
+    <div class="header">
+      <div class="name">{{ s.name }}</div>
+      <div [ngClass]="['status',s.status==='on'?'is-active':'']">
+        <span *ngIf="s.status==='on'">{{ 'poweron' | fanyi }}</span>
+        <span *ngIf="s.status==='off'">{{ 'poweroff' | fanyi }}</span>
+      </div>
+      
+    </div>
+    <div class="ip">IP:{{ s.ip }}</div>
+    <div class="stat">
+      <stat-item [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+      <stat-item [count]="s.adminCount" [name]="'admin' | fanyi"></stat-item>
+      <stat-item [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
+    </div>
+  </div>
+</ion-content>
