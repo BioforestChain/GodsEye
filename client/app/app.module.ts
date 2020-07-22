@@ -13,7 +13,8 @@ import { env, port } from '@helpers/constants'
 
 import { AppRoutingModule } from './app-routing.module'
 import { AppComponent } from './app.component'
-import { IonicModule } from '@ionic/angular'
+import { IonicModule, IonicRouteStrategy } from '@ionic/angular'
+import { RouteReuseStrategy } from '@angular/router'
 
 // import { Observable, from } from 'rxjs'
 
@@ -34,6 +35,7 @@ export function createTranslateLoader(http: HttpClient) {
   ],
   imports: [
     BrowserModule,
+    IonicModule.forRoot({}),
     BrowserAnimationsModule,
     TranslateModule.forRoot({
       loader: {
@@ -44,8 +46,9 @@ export function createTranslateLoader(http: HttpClient) {
       },
     }),
     HttpClientModule,
-    AppRoutingModule,
+    AppRoutingModule
   ],
+  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
   bootstrap: [AppComponent],
 })
 export class AppModule {

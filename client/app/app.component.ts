@@ -5,7 +5,9 @@ import { TranslateService } from '@ngx-translate/core'
 @Component({
   selector: 'app',
   template: `
-    <router-outlet></router-outlet>
+    <ion-app>
+      <ion-router-outlet></ion-router-outlet>
+    </ion-app>
   `,
 })
 export class AppComponent {

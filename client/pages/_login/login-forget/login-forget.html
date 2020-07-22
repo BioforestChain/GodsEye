@@ -1,13 +1,10 @@
-<ion-app>
-  <ion-header>
-    <ion-toolbar>
-      <ion-title>
-        <mat-icon>arrow_back_ios</mat-icon>
-      </ion-title>
-    </ion-toolbar>
-  </ion-header>
-</ion-app>
-<ion-content>
+<ion-header>
+  <ion-toolbar>
+    <mat-icon class="back-icon">arrow_back_ios</mat-icon>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bg1">
   <div class="title">{{ 'resetPassword' | fanyi }}</div>
   <form class="common" #formDirective [formGroup]="form">
     <mat-form-field [floatLabel]="'always'">

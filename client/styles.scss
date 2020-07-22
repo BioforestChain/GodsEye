@@ -1,89 +1,7 @@
 /**
  * css-reset
  */
-html,
-body,
-div,
-span,
-applet,
-object,
-iframe,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-pre,
-a,
-abbr,
-acronym,
-address,
-big,
-cite,
-code,
-del,
-dfn,
-em,
-img,
-ins,
-kbd,
-q,
-s,
-samp,
-small,
-strike,
-strong,
-sub,
-sup,
-tt,
-var,
-b,
-u,
-i,
-center,
-dl,
-dt,
-dd,
-menu,
-ol,
-ul,
-li,
-fieldset,
-form,
-label,
-legend,
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td,
-article,
-aside,
-canvas,
-details,
-embed,
-figure,
-figcaption,
-footer,
-header,
-hgroup,
-main,
-menu,
-nav,
-output,
-ruby,
-section,
-summary,
-time,
-mark,
-audio,
-video {
+html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code, del, dfn, em, img, ins, kbd, q, s, samp, small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, menu, ol, ul, li, fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, main, menu, nav, output, ruby, section, summary, time, mark, audio, video {
   margin: 0;
   padding: 0;
   border: 0;
@@ -94,41 +12,24 @@ video {
 }
 
 /* HTML5 display-role reset for older browsers */
-article,
-aside,
-details,
-figcaption,
-figure,
-footer,
-header,
-hgroup,
-main,
-menu,
-nav,
-section {
+article, aside, details, figcaption, figure, footer, header, hgroup, main, menu, nav, section {
   display: block;
 }
 
 /* HTML5 hidden-attribute fix for newer browsers */
 *[hidden] {
-  display: none;
+  display: none
 }
 
-menu,
-ol,
-ul {
+menu, ol, ul {
   list-style: none;
 }
 
-blockquote,
-q {
+blockquote, q {
   quotes: none;
 }
 
-blockquote:before,
-blockquote:after,
-q:before,
-q:after {
+blockquote:before, blockquote:after, q:before, q:after {
   content: '';
   content: none;
 }
@@ -138,8 +39,7 @@ table {
   border-spacing: 0;
 }
 
-html,
-body {
+html, body {
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Roboto', sans-serif;
   font-size: 3.2vw;
 }
@@ -158,7 +58,7 @@ a {
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
-  src: url('assets/icon/mat.woff2') format('woff2');
+  src: url("assets/icon/mat.woff2") format('woff2');
 }
 
 .material-icons {
@@ -188,7 +88,7 @@ a {
 
 button.normal {
   background-image: linear-gradient($color-main-gradient);
-  box-shadow: 0 12px 8px -5px rgba(54, 74, 254, 0.2);
+  box-shadow: 0 12px 8px -5px rgba(54, 74, 254, 0.20);
   border-radius: $size-4;
   height: 4.17rem;
   font-size: 1.5rem;
@@ -210,7 +110,7 @@ form.common {
     }
     input {
       font-size: $size-16;
-      margin-bottom: 0.4rem;
+      margin-bottom: .4rem;
     }
     .label {
       margin-bottom: 1rem;
@@ -218,6 +118,16 @@ form.common {
       font-size: 1.17rem;
     }
   }
+}
+ion-content.bg1 {
+  --background: url(~@assets/imgs/bg.png) no-repeat 100% 100%;
+  --background-image: image-set(url(~@assets/imgs/bg.png) 1x, url(~@assets/imgs/bg@2x.png) 2x, url(~@assets/imgs/bg@3x.png) 3x);
+  --background-size: 29.58rem 21.25rem;
+}
+mat-icon.back-icon {
+  font-size: 1.5rem;
+  line-height: 3.6rem;
+  margin-left: 1.58rem;
 }
 // 这个是为了去除MatDialog的边框
 // 因为要在对话框地下创建一个关闭按钮

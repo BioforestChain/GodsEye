@@ -8,7 +8,6 @@ import { MatInputModule } from '@angular/material/input'
 import { MatButtonModule } from '@angular/material/button'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { MatIconModule } from '@angular/material/icon'
 
 import { ComponentsModule } from '@components/components.module'
@@ -22,8 +21,6 @@ import { AddServer } from '@pages/add-server/add-server'
 import { IonicModule } from '@ionic/angular'
 import { ServerService } from '@app/server.service'
 import { Snackbar } from '@components/snackbar/snackbar'
-
-// Material 组件
 
 @Injectable({ providedIn: 'root' })
 export class checkLoginMachine implements CanActivate {
@@ -67,7 +64,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     IonicModule,
-    RouterModule.forRoot(routes),
+    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
   providers: [Api, AppService,ServerService,Snackbar],
   exports: [RouterModule],

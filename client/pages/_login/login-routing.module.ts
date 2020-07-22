@@ -30,7 +30,8 @@ const routes: Routes = [
       { path: 'account', component: LoginAccount },
       { path: 'forget', component: LoginForget },
       { path: 'verify', component: LoginVerify },
-      { path: 'reset', component: LoginReset }
+      { path: 'reset', component: LoginReset },
+      { path: '**', redirectTo: 'account' }
     ],
   },
 ]
@@ -39,6 +40,7 @@ const routes: Routes = [
   entryComponents: [],
   declarations: [LoginComponents, LoginAccount, LoginForget, LoginVerify, LoginReset],
   imports: [
+    IonicModule,
     CommonModule,
     ComponentsModule,
     PipesModule,
@@ -50,7 +52,6 @@ const routes: Routes = [
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
-    IonicModule,
     RouterModule.forChild(routes),
   ],
   providers: [],
