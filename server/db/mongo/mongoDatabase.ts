@@ -1,4 +1,5 @@
 import { Schema } from 'mongoose'
+import { VERIFICATION_CODE_VALID_TIME } from '../../common'
 
 function initDataBase(mongoDb: MongoModel) {
     // 版本信息表
@@ -25,22 +26,51 @@ function initDataBase(mongoDb: MongoModel) {
     versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true })
     mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
 
-    // 用户信息表
-    const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
+    /**验证码信息表 */
+    const verificationCodeSchema = new Schema<BFChainGodEyesMongoModel.VerificationInfoInsertModel>(
         {
-            account: { type: String, unique: true },
-            password: { type: String, required: true },
-            name: { type: String, unique: true },
-            role: { type: Number, required: true },
+            /**邮箱 */
+            email: { type: String },
+            /**代码 */
+            code: { type: String, required: true },
+            /**过期时间戳 */
+            createAt: { type: Date, required: true },
         },
         {
             _id: false,
+            versionKey: false,
+        }
+    )
+    verificationCodeSchema.index({ email: 'hashed' }, { unique: true })
+    verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` })
+    mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>('verificationCodes', verificationCodeSchema)
+    // 用户信息表
+    const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
+        {
+            email: { type: String, required: true },
+            password: { type: String, required: true },
+            uid: { type: String, required: true },
+            name: { type: String },
+            role: { type: Number, required: true }, //角色
+            status: { type: Number }, //账户状态
+            // createdAt: Number,
+            // updatedAt: Number,
+            // verificationCode: { type: verificationCodeSchema, required: false },
+        },
+        {
+            versionKey: false,
+            _id: false,
             timestamps: true,
+            // {
+            //     currentTime: () => Date.now(),
+            // },
         }
     )
 
-    userSchema.index({ user: 'hashed' }, { unique: true })
-    userSchema.index({ user: 1, password: 1 })
+    userSchema.index({ email: 'hashed' }, { unique: true })
+    userSchema.index({ name: 'hashed' }, { unique: true })
+    userSchema.index({ uid: 'hashed' }, { unique: true })
+    userSchema.index({ email: 1, password: 1 })
     mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
 
     // 节点信息表
@@ -117,14 +147,14 @@ function initDataBase(mongoDb: MongoModel) {
         {
             license: { type: licenseSchema, required: true },
             gensisBlock: { type: blockMongoSchema, required: true },
-            createdAt: Number,
-            updatedAt: Number,
+            creator: String,
         },
         {
-            timestamps: {
-                currentTime: () => Date.now(),
-            },
+            // timestamps: {
+            //     currentTime: () => Date.now(),
+            // },
             versionKey: false,
+            timestamps: true,
         }
     )
     mongoDb.modGensisBlockInfo = mongoDb.model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>('gensisBlockInfo', gensisBlockInfoSchema)

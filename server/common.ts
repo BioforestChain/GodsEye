@@ -11,9 +11,19 @@ export enum HTTP_STATUS_CODE {
 }
 
 export enum ROLE {
+    /**超级管理员 */
     SUPER_ADMIN = 3,
+    /**管理员 */
     ADMIN = 1,
+    /**用户 */
     USER = 0,
+}
+
+export enum USER_STATUS {
+    /**正常 */
+    NORMAL = 0,
+    /**未激活 */
+    UNACTICATED = 1,
 }
 
 /**
@@ -26,20 +36,36 @@ export enum RESPONSE_CODE {
     ERROR = 1,
     /**通用请求参数不合规 */
     COMMON_REQUEST_ARGS_UNQUALIFIED = 10001,
+    /**用户未激活 */
+    USER_STATUS_IS_UNACTICATED = 10002,
+    /**用户未登录 */
+    NOT_LOG_IN = 10003,
+    /**权限不足 */
+    PERMISSION_DINIED = 10004,
+    /**登录校验不通过 */
+    LOGIN_CHECK_FAIL = 10102,
     /**密码错误 */
-    PASSWORD_WRONG = 10002,
+    PASSWORD_WRONG = 10103,
     /**设置的权限错误 */
-    SET_ROLE_WRONG = 10010,
+    SET_ROLE_WRONG = 10110,
     /**用户名不符合要求 */
-    UNQUALIFIED_USER_NAME = 10011,
-    /**账号不符合要求 */
-    UNQUALIFIED_USER_ACCOUNT = 10012,
+    UNQUALIFIED_USER_NAME = 10111,
+    /**邮箱不符合要求 */
+    UNQUALIFIED_USER_EMAIL = 10112,
     /**密码不符合要求 */
-    UNQUALIFIED_USER_PASSWORD = 10013,
-    /**账号已存在 */
-    USER_ACCOUNT_ALREADY_EXIST = 10014,
+    UNQUALIFIED_USER_PASSWORD = 10113,
+    /**邮箱已存在 */
+    USER_EMAIL_ALREADY_EXIST = 10114,
     /**用户名已存在 */
-    USER_NAME_ALREADY_EXIST = 10015,
+    USER_NAME_ALREADY_EXIST = 10115,
+    /**未达到再次请求的时间 */
+    TIME_NOT_REACHED_FOR_REREQUEST = 10116,
+    /**验证码无效或已过期 */
+    VERIFICATION_CODE_INCALID_OR_EXPIRED = 10117,
+    /**链已存在 */
+    CHAIN_ALREADY_EXIST = 10118,
+    /**用户不存在 */
+    USER_NOT_EXIST = 10119,
 }
 
 export enum HTTP_METHODS {
@@ -55,17 +81,29 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**注销 */
     LOGOUT: { method: HTTP_METHODS.GET, path: '/logout', auth: 0 },
     /**关机 */
-    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 2 },
+    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 1 },
     /**添加用户 */
-    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 2 },
+    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 1 },
     /**添加链 */
-    ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 2 },
+    ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 1 },
     /**查看链列表 */
     GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: '/chain/list', auth: 0 },
     /**查看链 */
     GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 0 },
     /**删除链 */
-    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 2 },
+    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 1 },
+    /**获取验证码 */
+    GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: '/verificationCode', auth: 0 },
+    /**重置用户密码 */
+    RESET_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: '/user/resetPassword', auth: 0 },
+    /**删除用户 */
+    DELETE_USER: { method: HTTP_METHODS.DELETE, path: '/user', auth: 1 },
+    /**获取用户列表 */
+    GET_USER_LIST: { method: HTTP_METHODS.GET, path: '/user/list', auth: 0 },
+    /**修改用户密码 */
+    CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: '/user/changePassword', auth: 0 },
+    /**获取服务器基础信息 */
+    GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: '/serverInfo', auth: 0 },
 }
 
 export enum CHAIN_API_PATH {
@@ -123,7 +161,17 @@ export const REGEX_OBJECT = {
     HTTP_RANGE: /^bytes=([0-9]+)-/,
     PHONE_NUMBER_STRING: /^1([38][0-9]|4[5-9]|5[0-3,5-9]|66|7[0-8]|9[89])[0-9]{8}$/,
     USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{6,12}$/,
+    EMAIL: /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*\.[A-Za-z0-9]+\s*$/,
 }
+
+/**验证码有效时间 */
+export const VERIFICATION_CODE_VALID_TIME = 5 * 60 * 1000
+/**验证码获取间隔 */
+export const GET_VERIFICATION_CODE_INTERCAL_TIME = 60 * 1000
+/**服务器基础信息持续时间 */
+export const SERVER_INFO_CACHE_DURATION_TIME = 60 * 1000
+/**token有效时间 单位秒 */
+export const TOKEN_EXPIRES = 60 * 60
 
 /**
  * 页面路径

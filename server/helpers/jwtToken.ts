@@ -1,6 +1,7 @@
-import * as jwt from "jsonwebtoken";
-import { logger } from "../logger";
-export const secret = "godEyes";
+import * as jwt from 'jsonwebtoken'
+import { logger } from '../logger'
+import {TOKEN_EXPIRES}from '../common'
+export const secret = 'godEyes'
 
 /**
  * jwt生成token
@@ -9,9 +10,9 @@ export const secret = "godEyes";
  * @return token
  */
 export const sign = (payLoad: BFChainGodEyes.UserInfo) => {
-    const token = jwt.sign(payLoad, secret, { expiresIn: 3600 });
-    return token;
-};
+    const token = jwt.sign(payLoad, secret, { expiresIn: TOKEN_EXPIRES })
+    return token
+}
 
 /**
  * jwt解码获得用户信息
@@ -20,9 +21,9 @@ export const sign = (payLoad: BFChainGodEyes.UserInfo) => {
  * @return 用户信息
  */
 export const decode = (token: string) => {
-    const payLoad = jwt.decode(token);
-    return payLoad as BFChainGodEyes.UserInfo;
-};
+    const payLoad = jwt.decode(token)
+    return payLoad as BFChainGodEyes.UserInfo
+}
 
 /**
  * 根据上下文获取用户信息
@@ -32,11 +33,11 @@ export const decode = (token: string) => {
  */
 export const decodeByContext = (ctx: KoaContext) => {
     try {
-        const token = ctx.cookies.get("jwt");
-        const userInfo = decode(token as string);
-        return userInfo as BFChainGodEyes.UserInfo;
+        const token = ctx.cookies.get('jwt')
+        const userInfo = decode(token as string)
+        return userInfo as BFChainGodEyes.UserInfo
     } catch (err) {
-        logger.printLog(`获取用户信息失败`);
-        throw err;
+        logger.printLog(`获取用户信息失败`)
+        throw err
     }
-};
+}

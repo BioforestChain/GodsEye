@@ -1,27 +1,28 @@
 // @ts-ignore
 import KoaRouter from 'koa-router'
 import { Injectable } from '@bfchain/util'
-import { CheckArgs } from './middleware/checkArgs/checkArgs'
 import { BaseOp } from './routes/baseOp'
 import { LocalOp } from './routes/localOp'
 import { RemoteOp } from './routes/remoteOp'
 import { API_OPTION, HTTP_METHODS } from './common'
 
-interface IAPIRouteEntry {
-    urlOption: { method: HTTP_METHODS; path: string }
-    handler: any
-    version?: string
-}
 @Injectable()
 export class Router {
     private __koaRouter: KoaRouter = new KoaRouter()
 
     constructor(private __baseOp: BaseOp, private __localOp: LocalOp, private __remoteOp: RemoteOp) {
-        const apiEntries: IAPIRouteEntry[] = [
+        const apiEntries: BFChainGodEyes.IAPIRouteEntry[] = [
             { urlOption: API_OPTION.LOGIN, handler: this.__baseOp.login },
             { urlOption: API_OPTION.LOGOUT, handler: this.__baseOp.logout },
             { urlOption: API_OPTION.SHUTDOWN, handler: this.__baseOp.shutDown },
             { urlOption: API_OPTION.ADD_USER, handler: this.__baseOp.addUser },
+            { urlOption: API_OPTION.GET_VERIFICATION_CODE, handler: this.__baseOp.getVerificationCode },
+            { urlOption: API_OPTION.RESET_USER_PASSWORD, handler: this.__baseOp.resetUserPassword },
+            { urlOption: API_OPTION.DELETE_USER, handler: this.__baseOp.deleteUser },
+            { urlOption: API_OPTION.GET_USER_LIST, handler: this.__baseOp.getUserList },
+            { urlOption: API_OPTION.CHANGE_USER_PASSWORD, handler: this.__baseOp.changeUserPassword },
+            { urlOption: API_OPTION.GET_SERVER_BASE_INFO, handler: this.__baseOp.getServerBaseInfo },
+
             { urlOption: API_OPTION.ADD_CHAIN, handler: this.__localOp.addChain },
             { urlOption: API_OPTION.GET_CHAIN_LIST, handler: this.__localOp.getChainList },
             { urlOption: API_OPTION.GET_CHAIN, handler: this.__localOp.getChain },

@@ -196,6 +196,24 @@ export class BaseUtil {
 
         return path.replace(/\\/g, '/')
     }
+
+    /**
+     * 计算包含汉字的字符串长度,一个汉字长度=2
+     * @param str
+     */
+    calcStringContainingChineseLength(str: string) {
+        if (typeof str !== 'string') throw `calcStringContainingChineseLength: not a string`
+        let totalCount = 0
+        for (let i = 0; i < str.length; i++) {
+            const c = str.charCodeAt(i)
+            if ((c >= 0x0001 && c <= 0x007e) || (0xff60 <= c && c <= 0xff9f)) {
+                totalCount++
+            } else {
+                totalCount += 2
+            }
+        }
+        return totalCount
+    }
 }
 
 export const baseUtil = new BaseUtil()

@@ -1,0 +1,115 @@
+import * as nodemailer from 'nodemailer'
+import { Injectable } from '@bfchain/util'
+import { configHelper } from './config/configHelper'
+import { logger } from '../logger'
+// import { configHelper } from '../configHelper/configHelper';
+// import { CustomError } from '../common/customError';
+// import { TemplateType, Template } from '../models/dict/MailTemplate';
+
+@Injectable()
+export class MailHelper {
+    private _transporter = nodemailer.createTransport({
+        host: configHelper.mail.host,
+        port: configHelper.mail.port,
+        secure: false,
+        auth: {
+            user: configHelper.mail.user,
+            pass: configHelper.mail.pass,
+        },
+        tls: {
+            rejectUnauthorized: false,
+        },
+    })
+
+    /**
+     * 发送验证码邮件
+     * @param to 
+     * @param code 
+     * @param expirationTime 
+     */
+    async sendVerificationCodeMail(to: string, code: string, expirationTime: string) {
+        const subject = `上帝之眼验证码`
+        const text = `以下是您的验证码信息:验证码${code},过期时间:${expirationTime}`
+        return await this.sendTextMail(to, subject, text)
+    }
+
+    /**
+     * 发送新增用户时的邮件
+     * @param to
+     * @param password
+     */
+    async sendAddUserMail(to: string, password: string) {
+        const subject = `欢迎使用上帝之眼`
+        const text = `以下是您的初始账号信息:账号即您的邮箱地址:${to},密码:${password}`
+        return await this.sendTextMail(to, subject, text)
+    }
+
+    /**
+     * 发送文本格式的邮件
+     * @param {string} to
+     * @param {string} subject
+     * @param {string} text
+     */
+    public async sendTextMail(to: string, subject: string, text: string) {
+        const info = await this._transporter.sendMail({
+            from: configHelper.mail.user,
+            to,
+            subject,
+            text,
+        })
+
+        logger.info(`Message sent: ${info.messageId}`)
+        return info
+    }
+
+    /**
+     * 发送HTML格式的邮件
+     * @param {string} to
+     * @param {string} subject
+     * @param {string} html
+     */
+    public async sendHtmlMail(to: string, subject: string, html: string) {
+        const info = await this._transporter.sendMail({
+            from: configHelper.mail.user,
+            to,
+            subject,
+            html,
+        })
+
+        logger.info(`Message sent: ${info.messageId}`)
+        return info
+        // } catch (err) {
+        //     logger.error('Failed to send email')
+        // throw new CustomError('failed to send email', err.message)
+        // }
+    }
+
+    // /**
+    //  * 发送模板邮件
+    //  * @param {string} to
+    //  * @param {string} templateType
+    //  * @param {object} params
+    //  */
+    // public static async sendTemplateMail(to: string, templateType: string, params: object) {
+    //     const subject = this.parseString(Template[templateType].subject, params)
+    //     const content = this.parseString(Template[templateType].content, params)
+
+    //     // 发送邮件
+    //     return await this.sendHtmlMail(to, subject, content)
+    // }
+
+    // /**
+    //  * 格式化内容
+    //  * @param {string} str
+    //  * @param {object} params
+    //  */
+    // private static parseString(str: string, params: object) {
+    //     Object.keys(params).forEach(key => {
+    //         str = str.replace(new RegExp(`{{${key}}}`, 'g'), params[key])
+    //     })
+
+    //     return str
+    // }
+}
+
+// export { TemplateType }

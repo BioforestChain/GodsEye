@@ -3,44 +3,62 @@ import { configHelper } from '../helpers/config/configHelper'
 import crypto from 'crypto'
 import { Database } from './database'
 import { logger } from '../logger'
+import { ROLE, USER_STATUS } from '../common'
 import { myMongoDb } from '../myMongoDb'
+import { RandomStringHelper } from '../helpers/randomStringHelper'
 
 @Injectable()
 export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel> {
-    constructor() {
+    constructor(private _randomStringHelper: RandomStringHelper) {
         super(myMongoDb.mainDb.modUser, 'UserDB')
+    }
+
+    static encryptPassword(password: string): string {
+        return crypto
+            .createHash('sha256')
+            .update(password)
+            .digest('hex')
     }
 
     /**把配置中的用户插入到数据库,重复的可能会报错,但是问题不大 */
     async saveFromConfig() {
         const configUsers = configHelper.baseConfig.userInfo
         if (configUsers && configUsers instanceof Array && configUsers.length) {
-            const insertUsers = configUsers.map(x => {
-                const hash = crypto.createHash('sha256')
-                hash.update(x.password)
-                x.password = hash.digest('hex')
-                return x
+            const insertUsers = configUsers.map(async u => {
+                // const hash = crypto.createHash('sha256')
+                // hash.update(u.password)
+                // u.password = hash.digest('hex')
+                u.password = UserDB.encryptPassword(u.password)
+                u.uid = this._randomStringHelper.generateUidByEmail(u.email)
+                await this.model.updateOne({ email: u.email }, u, { upsert: true })
+                return u
             })
             /**失败一个也不影响其他记录的保存 */
-            await this.dbInsert(insertUsers, { ordered: false })
         }
     }
 
-    async checkUser(account: string, password: string) {
-        if (typeof account !== 'string' || typeof password !== 'string') {
+    async checkUser(email: string, password: string) {
+        if (typeof email !== 'string' || typeof password !== 'string') {
             logger.debug(`user:${[...arguments]}`)
-            throw new Error(`checkUser account or password is not string`)
+            throw new Error(`checkUser email or password is not string`)
         }
         const user = await this.model
-            .findOne({ account })
+            .findOne({ email })
             .select({ _id: 0 })
             .lean()
         if (!user) {
-            throw new Error(`can't find user. account:${account}`)
+            throw new Error(`can't find user. email:${email}`)
         }
         if (user.password !== password) {
-            throw new Error(`password wrong. account:${account}, password:${password}`)
+            throw new Error(`password wrong. email:${email}, password:${password}`)
         }
         return user
+    }
+
+    async addUser(insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS }) {
+        const uid = this._randomStringHelper.generateUidByEmail(insertUser.email)
+        const user = Object.assign(insertUser, { uid })
+        user.password = UserDB.encryptPassword(user.password)
+        await this.model.insertMany([user])
     }
 }

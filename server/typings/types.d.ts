@@ -12,18 +12,40 @@ declare namespace BFChainGodEyes {
         [key: string]: any
     }
 
-    type ApiOption = { method: import('../common').HTTP_METHODS; path: string; auth: number }
+    type HTTP_METHODS = import('../common').HTTP_METHODS
+    interface IAPIRouteEntry {
+        urlOption: { method: HTTP_METHODS; path: string }
+        handler: any
+        version?: string
+    }
+
+    type ApiOption = { method: HTTP_METHODS; path: string; auth: number }
 
     type UserInfo = {
-        /**账号 */
-        account: string
-        /**用户名 */
-        name: string
+        /**邮箱 */
+        email: string
         /**密码 */
         password: string
+        /**名称 */
+        name: string
         /**角色 */
         role: import('../common').ROLE
+        /**状态 */
+        status: import('../common').USER_STATUS
+        /**uid */
+        uid: string
     }
+
+    /**激活码信息 */
+    type VerificationCodeInfo = {
+        /**邮箱 */
+        email:string
+        /**代码 */
+        code: string
+        /**创建时间 */
+        createAt: Date
+    }
+
     type NetTypeConfig = {
         /**网络类型 */
         netType: 'testnet' | 'mainnet'
@@ -36,6 +58,13 @@ declare namespace BFChainGodEyes {
         allowMultiDelegate: boolean
         /**用户信息 */
         userInfo: UserInfo[]
+        /**发邮件的配置 */
+        mail: {
+            host: string
+            port: number
+            user: string
+            pass: string
+        }
         /**端口号 */
         ports: {
             /**上帝之眼的端口号 */
@@ -214,5 +243,5 @@ declare namespace Upgrade {
     }
 }
 
-type KoaContext = import('koa').ParameterizedContext & { apiTag: string } & { userInfo: BFChainGodEyes.UserInfo }
+type KoaContext = import('koa').ParameterizedContext & { apiTag: string } & { userInfo?: BFChainGodEyes.UserInfo }
 type KoaNext = import('koa').Next

@@ -1,41 +1,112 @@
-import { HTTP_STATUS_CODE, RESPONSE_CODE } from '../common'
+import {
+    HTTP_STATUS_CODE,
+    RESPONSE_CODE,
+    USER_STATUS,
+    ROLE,
+    VERIFICATION_CODE_VALID_TIME,
+    GET_VERIFICATION_CODE_INTERCAL_TIME,
+    SERVER_INFO_CACHE_DURATION_TIME,
+    TOKEN_EXPIRES,
+} from '../common'
 import { wrapResult } from '../helpers/wrapResult'
-import { sign, decodeByContext, decode } from '../helpers/jwtToken'
+import { sign } from '../helpers/jwtToken'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
 import { SystemCmd } from '../helpers/systemCmd'
+import { RandomStringHelper } from '../helpers/randomStringHelper'
+import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
+import { MailHelper } from '../helpers/mailHelper'
+import { UserDB } from '../db/userDB'
+import { VerificationDB } from '../db/VerificationDB'
+import { CustomError } from '../helpers/moduleError/customError'
+import { CacheHelper } from '../helpers/cacheHelper'
 import { configHelper } from '../helpers/config/configHelper'
 import * as path from 'path'
 import * as fs from 'fs'
-import { UserDB } from '../db/userDB'
 import { baseUtil } from '../helpers/utils'
 import { logger } from '../logger'
 
+// const serverBaseInfoCache = new CacheHelper()
+
 @Injectable()
 export class BaseOp {
-    constructor(private __userDB: UserDB, private __systemCmd: SystemCmd, private __logOpHelper: LogOpHelper) {}
+    constructor(
+        private __randomStringHelper: RandomStringHelper,
+        private __userDB: UserDB,
+        private __systemCmd: SystemCmd,
+        private __logOpHelper: LogOpHelper,
+        private __mailHelper: MailHelper,
+        private __verificationDB: VerificationDB,
+        private __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __cacheHelper: CacheHelper
+    ) {}
     /**
      * 登录
      */
     @bindThis
     async login(ctx: KoaContext) {
         const body = ctx.request.body
-        const user = await this.__userDB.checkUser(body.account, body.password)
-        if (!user) {
-            throw new Error('login fail')
-        }
+        const user = await this.__userDB.checkUser(body.email, body.password).catch(e => {
+            logger.error(e)
+            throw new CustomError(RESPONSE_CODE.LOGIN_CHECK_FAIL)
+        })
         const token = sign(user)
         ctx.cookies.set('jwt', token)
+        //将用户从失效名单中移除
+        let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+        if (invalidUserMap) invalidUserMap.delete(user.uid)
         // this.__logOpHelper.loginMessage(user.name)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role, status: user.status })
     }
 
     /**
      * 登出
      */
     @bindThis
-    logout(ctx: KoaContext) {
+    async logout(ctx: KoaContext) {
         ctx.cookies.set('jwt')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取,发送验证码
+     */
+    @bindThis
+    async getVerificationCode(ctx: KoaContext) {
+        let email
+        const user = ctx.userInfo
+        if (user) email = user.email
+        //优先使用传进来的邮箱号
+        if (ctx.request.query.email) email = ctx.request.query.email
+        if (!email) {
+            ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
+            throw new CustomError(RESPONSE_CODE.UNQUALIFIED_USER_EMAIL)
+        }
+        const codeInfo = await this.__verificationDB.getByEmail(email)
+        if (codeInfo) {
+            //还没达到再次请求的时间
+            if (new Date(codeInfo.createAt.getTime() + GET_VERIFICATION_CODE_INTERCAL_TIME) < new Date())
+                throw new CustomError(RESPONSE_CODE.TIME_NOT_REACHED_FOR_REREQUEST)
+        }
+        const code = this.__randomStringHelper.generateVerificationCode()
+        const createAt = new Date()
+        await this.__mailHelper.sendVerificationCodeMail(email, code, new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME).toLocaleString())
+        await this.__verificationDB.insertOrUpdate({ code, createAt, email })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 重置密码
+     */
+    @bindThis
+    async resetUserPassword(ctx: KoaContext) {
+        const { email, code, newPassword } = ctx.request.body
+        const codeInfo = await this.__verificationDB.getByEmail(email)
+        //验证码无效或已过期
+        if (!codeInfo || codeInfo.createAt > new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME) || code !== codeInfo.code)
+            throw new CustomError(RESPONSE_CODE.VERIFICATION_CODE_INCALID_OR_EXPIRED)
+        await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
+        ctx.cookies.set('jwt') //如果登录了
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -59,15 +130,14 @@ export class BaseOp {
      * 关机
      */
     @bindThis
-    shutDown(ctx: KoaContext) {
-        const body = ctx.request.body
-        const password: string = body.password
-        const userInfo = decodeByContext(ctx)
-        if (userInfo.password !== password) {
-            throw new Error('wrong password')
+    async shutDown(ctx: KoaContext) {
+        const { password } = ctx.request.body
+        const myPassword = ctx.userInfo!.password
+        if (myPassword !== password) {
+            throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
         }
         const msg = this.__systemCmd.shutDown()
-        this.__logOpHelper.logOp(ctx, '关闭上帝之眼')
+        // this.__logOpHelper.logOp(ctx, '关闭上帝之眼')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -92,11 +162,113 @@ export class BaseOp {
     // }
 
     /**
-     * 获取用户信息
+     * 添加用户
      */
     @bindThis
     async addUser(ctx: KoaContext) {
-        await this.__userDB.dbInsert([ctx.request.body])
+        const args = ctx.request.body
+        const password = this.__randomStringHelper.generateRandomPassword(8)
+        const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
+            password,
+            email: args.email,
+            name: args.name,
+            role: args.role,
+            status: USER_STATUS.UNACTICATED,
+        }
+        await this.__userDB.addUser(insertUser)
+        await this.__mailHelper.sendAddUserMail(insertUser.email, password)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 删除用户
+     */
+    @bindThis
+    async deleteUser(ctx: KoaContext) {
+        const email = ctx.request.body.email
+        const { role } = ctx.userInfo!
+        const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
+        if (!targetUser) {
+            ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
+            throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+        }
+        try {
+            //森严的阶级制度!
+            if (role === ROLE.SUPER_ADMIN) {
+                if (targetUser.role !== ROLE.USER && targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+            } else if (role === ROLE.ADMIN) {
+                if (targetUser.role !== ROLE.USER) throw 'should be user'
+            } else {
+                throw `your role wrong`
+            }
+        } catch (e) {
+            ctx.status = HTTP_STATUS_CODE.PERMISSION_DINIED
+            throw new CustomError(RESPONSE_CODE.PERMISSION_DINIED, e)
+        }
+        await this.__userDB.dbDelete({ email })
+        //把用户加入token失效名单!
+        let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+        if (!invalidUserMap) invalidUserMap = new Map()
+        const now = new Date()
+        //删除超过token有效时间的,既然token有效时间已过,也没必要记录该token是否失效了
+        invalidUserMap.forEach((v, k, m) => {
+            if (v < new Date(now.getTime() - TOKEN_EXPIRES)) m.delete(k)
+        })
+        invalidUserMap.set(targetUser.uid, now)
+        //todo 这个map可能要存数据库,读取时 先缓存后数据库.登录时也记得保存
+        this.__cacheHelper.setCache('invalidUserMap', invalidUserMap)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取用户管理列表
+     */
+    @bindThis
+    async getUserList(ctx: KoaContext) {
+        const { role, email } = ctx.userInfo!
+        const project = { _id: 0, name: 1, email: 1, role: 1 }
+        const me = await this.__userDB.getOneData({ email }, {}, project)
+        let otherList: any[] = []
+        if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
+            const queryConditions: any = { email: { $ne: email } }
+            if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
+            otherList = await this.__userDB.getDataByOffsetAndLimit(queryConditions, project, {}, 0, Number.MAX_SAFE_INTEGER)
+        }
+        const returnData = { me, otherList }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData)
+    }
+
+    /**
+     * 修改密码
+     * @param ctx
+     */
+    @bindThis
+    async changeUserPassword(ctx: KoaContext) {
+        const { oldPassword, newPassword } = ctx.request.body
+        const { email, password } = ctx.userInfo!
+        if (oldPassword !== password) throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
+        await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
+        //修改成功后注销用户
+        ctx.cookies.set('jwt')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取服务器基础信息
+     * @param ctx
+     */
+    @bindThis
+    async getServerBaseInfo(ctx: KoaContext) {
+        let data
+        const cacheName = 'serverBaseInfo'
+        if (this.__cacheHelper.getData(cacheName)) data = this.__cacheHelper.getData(cacheName)
+        else {
+            const chainCount = await this.__gensisBlockInfoDB.getCounts({})
+            const managerCount = await this.__userDB.getCounts({ role: { $gte: ROLE.ADMIN } })
+            const userCount = await this.__userDB.getCounts({ role: ROLE.USER })
+            data = { chainCount, managerCount, userCount }
+            this.__cacheHelper.setCache(cacheName, data, SERVER_INFO_CACHE_DURATION_TIME)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data)
     }
 }
