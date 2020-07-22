@@ -29,8 +29,8 @@ const routes: Routes = [
     children: [
       { path: 'account', component: LoginAccount },
       { path: 'forget', component: LoginForget },
-      { path: 'verify', component: LoginVerify },
-      { path: 'reset', component: LoginReset },
+      { path: 'verify/:email', component: LoginVerify },
+      { path: 'reset/:flag', component: LoginReset },
       { path: '**', redirectTo: 'account' }
     ],
   },

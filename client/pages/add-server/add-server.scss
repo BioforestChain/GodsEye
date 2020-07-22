@@ -6,9 +6,9 @@ add-server {
   background: url(~@assets/imgs/login_bg.png) no-repeat 100% 100%;
   background-image: image-set(url(~@assets/imgs/login_bg.png) 1x, url(~@assets/imgs/login_bg@2x.png) 2x, url(~@assets/imgs/login_bg@3x.png) 3x);
   font-weight: $semi-regular;
- 
+
   & > div {
-    color: #15161a;
+    color: $color-dark;
   }
 
   .welcome-text {

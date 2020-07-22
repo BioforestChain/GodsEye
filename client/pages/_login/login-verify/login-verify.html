@@ -6,19 +6,25 @@
 
 <ion-content class="bg1">
   <div class="title">{{ 'resetPassword' | fanyi }}</div>
-  <form class="common" #formDirective [formGroup]="form">
-    <mat-form-field [floatLabel]="'always'">
-      <div class="label">{{ 'code' | fanyi }}</div>
-      <mat-label></mat-label>
-      <input
-        type="text"
-        formControlName="email"
-        autocomplete="off"
-        matInput
-        placeholder="{{ 'require#key#' | fanyi: { key: 'code' | fanyi } }}"
-      />
-    </mat-form-field>
-    <slider-verify></slider-verify>
-  </form>
+  <div class="content">
+    <p>输入验证码</p>
+    <p>已将验证码发送至邮箱</p>
+    <p>{{ email }} <span (click)="back()">修改></span></p>
+    <div class="code" (click)="focusInput()">
+      <div class="code-input">
+        <span>{{ (this.code && this.code.toString()[0]) || '' }}</span>
+        <span>{{ (this.code && this.code.toString()[1]) || '' }}</span>
+        <span>{{ (this.code && this.code.toString()[2]) || '' }}</span>
+        <span>{{ (this.code && this.code.toString()[3]) || '' }}</span>
+        <span>{{ (this.code && this.code.toString()[4]) || '' }}</span>
+        <span>{{ (this.code && this.code.toString()[5]) || '' }}</span>
+      </div>
+      <mat-error *ngIf="codeError">验证码错误</mat-error>
+    </div>
+    <button mat-button class="normal" [class.disabled]="waitingReSend > 0" (click)="getCode()">
+      {{ waitingReSend > 0 ? waitingReSend + 's 后可重新获取' : '重修获取' }}
+    </button>
+  </div>
+  <input type="number" #input (keyup)="inputChange($event)">
 </ion-content>
 

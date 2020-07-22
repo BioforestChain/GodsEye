@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content class="bg1">
-  <div class="title">账户登录</div>
+  <div class="title">{{ 'loginAccount' | fanyi }}</div>
   <form class="common" #formDirective [formGroup]="form">
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'username' | fanyi }}</div>
@@ -17,18 +17,31 @@
         matInput
         placeholder="{{ 'require#key#' | fanyi: { key: 'username' | fanyi } }}"
       />
+      <button mat-button *ngIf="form.controls['username'].value" matSuffix mat-icon-button aria-label="Clear" (click)="form.controls['username'].setValue('')">
+        <mat-icon>close</mat-icon>
+      </button>
+      <mat-error *ngIf="form.controls['username'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'username' | fanyi } }}
+      </mat-error>
     </mat-form-field>
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'password' | fanyi }}</div>
       <mat-label></mat-label>
       <input
-        type="password"
+        [type]="isShowPassword ? 'text' : 'password'"
         formControlName="password"
         autocomplete="off"
         matInput
-        placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}"/>
+        placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}"
+      />
+      <button mat-button matSuffix mat-icon-button aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+        <mat-icon>{{ isShowPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      <mat-error *ngIf="form.controls['password'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}
+      </mat-error>
     </mat-form-field>
-    <button (click)="submit()" class="normal disabled" mat-button>{{ 'login' | fanyi }}</button>
+    <button (click)="submit()" class="normal" [class.disabled]="form.status === 'INVALID'"  mat-button>{{ 'login' | fanyi }}</button>
     <a class="forget" routerLink="../forget">{{ 'forgetPassword' | fanyi }}</a>
   </form>
 </ion-content>
