@@ -31,5 +31,13 @@
 
     "//": "slider-verify",
     "sliderRight": "向右滑动验证",
-    "sliderSuccess": "验证成功"
+    "sliderSuccess": "验证成功",
+
+    "//":"服务器管理",
+    "serverManagement":"服务器管理",
+    "poweron":"开机",
+    "poweroff":"关机",
+    "chainCount":"链数",
+    "admin":"管理员",
+    "userCount":"用户数"
 }

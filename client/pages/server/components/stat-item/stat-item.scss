@@ -1,0 +1,32 @@
+stat-item {
+  max-width: 8rem;
+  display: flex;
+  flex-direction: row;
+  .icon-part {
+    width: 2.19rem;
+    height: 2.19rem;
+    mat-icon {
+      font-size: 2rem;
+    }
+  }
+  .stat-part {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: flex-start;
+    .count {
+      max-width: 4.25rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      font-size: 1.17rem;
+      font-weight: $semi-bold;
+      margin-bottom: 0.33rem;
+    }
+    .name {
+      color: #8f939a;
+      font-weight: $semi-regular;
+      font-size: 0.83rem;
+    }
+  }
+}
