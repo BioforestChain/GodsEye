@@ -15,8 +15,8 @@ export class GetUserFromToken implements BFChainGodEyes.MiddlewareInterface {
         const token = ctx.cookies.get('jwt')
         const userInfo = decode(token as string)
         if (userInfo) {
-            let invalidUserSet: Set<string> | undefined = this.__cacheHelper.getData('invalidUserSet')
-            if (invalidUserSet && invalidUserSet.has(userInfo.uid)) {
+            let invalidUserMap: Map<string,Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+            if (invalidUserMap && invalidUserMap.has(userInfo.uid)) {
                 //如果用户在失效名单中
                 ctx.cookies.set('jwt')
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR
