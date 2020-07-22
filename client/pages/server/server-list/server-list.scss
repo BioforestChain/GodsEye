@@ -1,9 +1,114 @@
 server-list {
-  background: $color-bg;
   .mat-toolbar {
     background: #fff;
+    font-size: 1.5rem;
+    font-weight: $semi-regular;
+
     .spacer {
       flex: 1 1 auto;
+    }
+    mat-icon {
+      font-size: 1.5rem;
+      font-weight: $semi-regular;
+    }
+  }
+  .header-md::after {
+    background-image: none;
+  }
+  .fab {
+    left: auto;
+    right: 1.39rem;
+    top: auto;
+    bottom: 5.2rem;
+    width: 7rem;
+    height: 7rem;
+    button.mat-icon-button {
+      width: 100%;
+      height: 100%;
+      border-radius: 0rem;
+      border: none;
+      background-image: url(~@assets/imgs/btn_add.png);
+
+      background-repeat: no-repeat;
+      background-image: image-set(url(~@assets/imgs/btn_add.png) 1x, url(~@assets/imgs/btn_add@2x.png) 2x, url(~@assets/imgs/btn_add@3x.png) 3x);
+    }
+  }
+  ion-content::part(background) {
+    background-color: #f5f8ff;
+    background-image: url(~@assets/imgs/bg.png);
+    background-position: 100% 100%;
+    background-repeat: no-repeat;
+    background-image: image-set(url(~@assets/imgs/bg.png) 1x, url(~@assets/imgs/bg@2x.png) 2x, url(~@assets/imgs/bg@3x.png) 3x);
+  }
+  .card {
+    margin: 1.33rem;
+    margin-bottom: 0rem;
+    background: #fff;
+    padding: 1.33rem;
+    overflow: hidden;
+    &.disabled {
+      color: #c8ccd3;
+      .ip {
+        opacity: 0.5;
+      }
+      .status {
+        & > span {
+          opacity: 0.8;
+          color: #bfc4cd;
+        }
+        background-color: #c8ccd320;
+      }
+    }
+    .corner {
+      background-color: #f5f8ff;
+      width: 3rem;
+      height: 5rem;
+      transform: rotate(120deg);
+      margin-left: auto;
+      position: relative;
+      margin-top: -4rem;
+      margin-right: -2rem;
+      margin-bottom: auto;
+    }
+    .header {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-start;
+      .name {
+        font-size: 1.5rem;
+        font-weight: $semi-median;
+        margin-right: 0.67rem;
+      }
+      .status {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.83rem;
+        font-weight: $semi-regular;
+        background-color: #c8ccd320;
+        border-radius: 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .status.is-active {
+        background-color: #364afe20;
+        & > span {
+          color: #364afe;
+          opacity: 0.8;
+        }
+      }
+    }
+
+    .ip {
+      font-size: 1rem;
+      font-weight: $semi-regular;
+      color: #606266;
+      margin-top: 0.67rem;
+    }
+    .stat {
+      margin-top: 1.16rem;
+      display: flex;
+      justify-content: space-between;
     }
   }
 }

@@ -3,7 +3,7 @@ import { slideInOutAnimation } from '@helpers/animations'
 @Component({
   selector: 'server',
   template: `
-    <router-outlet></router-outlet>
+    <ion-router-outlet></ion-router-outlet>
   `,
   animations: [slideInOutAnimation]
 })
