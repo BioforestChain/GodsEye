@@ -32,21 +32,16 @@ export class checkLoginMachine implements CanActivate {
 }
 
 const routes: Routes = [
-  // { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
   { path: 'add-server/:mode', component: AddServer },
   { path: 'login', loadChildren: () => import('../pages/_login/login.module').then(mod => mod.LoginModule) },
+  { path: 'nodes', loadChildren: () => import('../pages/_nodes/nodes.module').then(mod => mod.NodesModule) },
   { path: '**', redirectTo: 'add-server/bind' },
   // {
   //   path: 'login',
   //   component: Login,
-  //   // canActivate: [checkLoginMachine],
-  // },
-  // 懒加载
-  // {
-  //   path: 'xxx',
   //   canActivate: [checkLoginMachine],
-  //   loadChildren: () => import('../pages/xxx.module').then(mod => mod.xxx),
   // },
+
 ]
 
 @NgModule({
