@@ -1,18 +1,52 @@
 login-verify {
   ion-content {
-    form {
+    .content {
       width: 25.25rem;
-      margin: 5.08rem auto 0;
-      mat-form-field {
+      margin: $size-20 auto 0;
+      p {
+        color: $color-gray;
+        font-size: 14px;
+        margin-top: $size-8;
+        &:first-child {
+          font-size: $size-16;
+          color: $color-dark;
+          font-weight: $semi-bold;
+          margin-bottom: $size-8;
+        }
+        span {
+          margin-left: $size-8;
+          color: #364afe;
+        }
+      }
+      .code {
+        padding-top: $size-20;
+        height: 10.67rem;
+        .code-input {
+          display: flex;
+          justify-content: space-between;
+          span {
+            width: 3.58rem;
+            height: 3rem;
+            border-bottom: 1px solid $color-main;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: $size-24;
+            color: $color-dark;
+          }
+        }
+        mat-error {
+          margin-top: $size-8;
+          display: block;
+        }
+      }
+      button.normal {
         width: 100%;
       }
-      .forget {
-        float: right;
-        margin-top: 1rem;
-        font-size: 1.17rem;
-        color: #8F939A;
-        cursor: pointer;
-      }
+    }
+    input {
+      position: fixed;
+      top: -50px;
     }
   }
 }

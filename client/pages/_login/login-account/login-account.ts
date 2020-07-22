@@ -16,7 +16,7 @@ export class LoginAccount {
 
   constructor(private api: Api, private router: Router, private appService: AppService) {
   }
-
+  public isShowPassword = false
   public form = new FormGroup({
     username: new FormControl('', [Validators.required],
       (control) => {
@@ -33,5 +33,7 @@ export class LoginAccount {
   submit() {
     if (this.form.status === 'INVALID') return
     const value = this.form.value
+    console.log(value)
+    // this.router.navigate(['../'])
   }
 }
