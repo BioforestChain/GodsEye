@@ -1,0 +1,9 @@
+server-list {
+  background: $color-bg;
+  .mat-toolbar {
+    background: #fff;
+    .spacer {
+      flex: 1 1 auto;
+    }
+  }
+}
