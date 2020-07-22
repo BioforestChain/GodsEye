@@ -353,7 +353,7 @@ export class CheckModel {
             RESET_USER_PASSWORD: {
                 email: crco([stringOfLengthGT0]),
                 code: crco([stringOfLengthGT0]),
-                newPassword: crco([stringOfLengthGT0], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
+                newPassword: crco([stringOfLengthGT0] /* , [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD] */),
             },
             DELETE_USER: {
                 email: crco([stringOfLengthGT0]),
@@ -361,8 +361,9 @@ export class CheckModel {
             GET_USER_LIST: {},
             CHANGE_USER_PASSWORD: {
                 oldPassword: crco([stringOfLengthGT0]),
-                newPassword: crco([stringOfLengthGT0], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
+                newPassword: crco([stringOfLengthGT0] /* , [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD] */),
             },
+            GET_SERVER_BASE_INFO: {},
             // "POST_/api/admin/upload": {
             //     version: { checkFunction: version },
             //     description: { checkFunction: text },

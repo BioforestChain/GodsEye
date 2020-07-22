@@ -1,5 +1,5 @@
 import koaJwt from 'koa-jwt'
-import { secret, decode } from '../helpers/jwtToken'
+import { secret } from '../helpers/jwtToken'
 import { Injectable } from '@bfchain/util'
 import { CustomError } from '../helpers/moduleError/customError'
 import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'

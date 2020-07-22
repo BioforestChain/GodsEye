@@ -11,8 +11,11 @@ export enum HTTP_STATUS_CODE {
 }
 
 export enum ROLE {
+    /**超级管理员 */
     SUPER_ADMIN = 3,
+    /**管理员 */
     ADMIN = 1,
+    /**用户 */
     USER = 0,
 }
 
@@ -39,6 +42,8 @@ export enum RESPONSE_CODE {
     NOT_LOG_IN = 10003,
     /**权限不足 */
     PERMISSION_DINIED = 10004,
+    /**登录校验不通过 */
+    LOGIN_CHECK_FAIL = 10102,
     /**密码错误 */
     PASSWORD_WRONG = 10103,
     /**设置的权限错误 */
@@ -60,7 +65,7 @@ export enum RESPONSE_CODE {
     /**链已存在 */
     CHAIN_ALREADY_EXIST = 10118,
     /**用户不存在 */
-    USER_NOT_EXIST = 10119
+    USER_NOT_EXIST = 10119,
 }
 
 export enum HTTP_METHODS {
@@ -165,6 +170,8 @@ export const VERIFICATION_CODE_VALID_TIME = 5 * 60 * 1000
 export const GET_VERIFICATION_CODE_INTERCAL_TIME = 60 * 1000
 /**服务器基础信息持续时间 */
 export const SERVER_INFO_CACHE_DURATION_TIME = 60 * 1000
+/**token有效时间 单位秒 */
+export const TOKEN_EXPIRES = 60 * 60
 
 /**
  * 页面路径

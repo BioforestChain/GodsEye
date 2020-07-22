@@ -1,5 +1,6 @@
 import * as jwt from 'jsonwebtoken'
 import { logger } from '../logger'
+import {TOKEN_EXPIRES}from '../common'
 export const secret = 'godEyes'
 
 /**
@@ -9,7 +10,7 @@ export const secret = 'godEyes'
  * @return token
  */
 export const sign = (payLoad: BFChainGodEyes.UserInfo) => {
-    const token = jwt.sign(payLoad, secret, { expiresIn: 3600 })
+    const token = jwt.sign(payLoad, secret, { expiresIn: TOKEN_EXPIRES })
     return token
 }
 
@@ -21,7 +22,7 @@ export const sign = (payLoad: BFChainGodEyes.UserInfo) => {
  */
 export const decode = (token: string) => {
     const payLoad = jwt.decode(token)
-    return payLoad as BFChainGodEyes.UserInfo | null
+    return payLoad as BFChainGodEyes.UserInfo
 }
 
 /**

@@ -1,5 +1,6 @@
-export class CacheHelper {
-    private _data: any
+import { Injectable } from '@bfchain/util'
+class CachePoint {
+    private _data: any | undefined
     private _expirationTime: Date | undefined
     constructor() {}
 
@@ -26,5 +27,30 @@ export class CacheHelper {
     init(data: any, durationTime?: number) {
         this._data = data
         if (durationTime) this._expirationTime = new Date(new Date().getTime() + durationTime)
+    }
+}
+
+@Injectable({ singleton: true })
+export class CacheHelper {
+    private _cachePool: Map<string | symbol, CachePoint> = new Map()
+
+    setCache(name: string | symbol, data: any, durationTime?: number) {
+        let cachePoint = this.getCache(name)
+        cachePoint.init(data, durationTime)
+        this._cachePool.set(name, cachePoint)
+    }
+
+    getCache(name: string | symbol) {
+        let cachePoint = this._cachePool.get(name)
+        if (!cachePoint) cachePoint = new CachePoint()
+        return cachePoint
+    }
+
+    getData(name: string | symbol) {
+        return this.getCache(name).data
+    }
+
+    delCache(name: string | symbol) {
+        this._cachePool.delete(name)
     }
 }

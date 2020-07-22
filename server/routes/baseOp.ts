@@ -6,9 +6,10 @@ import {
     VERIFICATION_CODE_VALID_TIME,
     GET_VERIFICATION_CODE_INTERCAL_TIME,
     SERVER_INFO_CACHE_DURATION_TIME,
+    TOKEN_EXPIRES,
 } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
-import { sign, decodeByContext, decode } from '../helpers/jwtToken'
+import { sign } from '../helpers/jwtToken'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
 import { SystemCmd } from '../helpers/systemCmd'
@@ -25,7 +26,7 @@ import * as fs from 'fs'
 import { baseUtil } from '../helpers/utils'
 import { logger } from '../logger'
 
-const serverBaseInfoCache = new CacheHelper()
+// const serverBaseInfoCache = new CacheHelper()
 
 @Injectable()
 export class BaseOp {
@@ -36,7 +37,8 @@ export class BaseOp {
         private __logOpHelper: LogOpHelper,
         private __mailHelper: MailHelper,
         private __verificationDB: VerificationDB,
-        private __gensisBlockInfoDB: GensisBlockInfoDB
+        private __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __cacheHelper: CacheHelper
     ) {}
     /**
      * 登录
@@ -44,12 +46,15 @@ export class BaseOp {
     @bindThis
     async login(ctx: KoaContext) {
         const body = ctx.request.body
-        const user = await this.__userDB.checkUser(body.email, body.password)
-        if (!user) {
-            throw new Error('login fail')
-        }
+        const user = await this.__userDB.checkUser(body.email, body.password).catch(e => {
+            logger.error(e)
+            throw new CustomError(RESPONSE_CODE.LOGIN_CHECK_FAIL)
+        })
         const token = sign(user)
         ctx.cookies.set('jwt', token)
+        //将用户从失效名单中移除
+        let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+        if (invalidUserMap) invalidUserMap.delete(user.uid)
         // this.__logOpHelper.loginMessage(user.name)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role, status: user.status })
     }
@@ -101,6 +106,7 @@ export class BaseOp {
         if (!codeInfo || codeInfo.createAt > new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME) || code !== codeInfo.code)
             throw new CustomError(RESPONSE_CODE.VERIFICATION_CODE_INCALID_OR_EXPIRED)
         await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
+        ctx.cookies.set('jwt') //如果登录了
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -179,10 +185,9 @@ export class BaseOp {
      */
     @bindThis
     async deleteUser(ctx: KoaContext) {
-        //明天最好测试一下!
         const email = ctx.request.body.email
         const { role } = ctx.userInfo!
-        const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1 })
+        const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
         if (!targetUser) {
             ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
             throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
@@ -201,7 +206,17 @@ export class BaseOp {
             throw new CustomError(RESPONSE_CODE.PERMISSION_DINIED, e)
         }
         await this.__userDB.dbDelete({ email })
-        //是否要删除修改用户的token?
+        //把用户加入token失效名单!
+        let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+        if (!invalidUserMap) invalidUserMap = new Map()
+        const now = new Date()
+        //删除超过token有效时间的,既然token有效时间已过,也没必要记录该token是否失效了
+        invalidUserMap.forEach((v, k, m) => {
+            if (v < new Date(now.getTime() - TOKEN_EXPIRES)) m.delete(k)
+        })
+        invalidUserMap.set(targetUser.uid, now)
+        //todo 这个map可能要存数据库,读取时 先缓存后数据库.登录时也记得保存
+        this.__cacheHelper.setCache('invalidUserMap', invalidUserMap)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -245,13 +260,14 @@ export class BaseOp {
     @bindThis
     async getServerBaseInfo(ctx: KoaContext) {
         let data
-        if (serverBaseInfoCache.data) data = serverBaseInfoCache.data
+        const cacheName = 'serverBaseInfo'
+        if (this.__cacheHelper.getData(cacheName)) data = this.__cacheHelper.getData(cacheName)
         else {
             const chainCount = await this.__gensisBlockInfoDB.getCounts({})
             const managerCount = await this.__userDB.getCounts({ role: { $gte: ROLE.ADMIN } })
             const userCount = await this.__userDB.getCounts({ role: ROLE.USER })
             data = { chainCount, managerCount, userCount }
-            serverBaseInfoCache.init(data, SERVER_INFO_CACHE_DURATION_TIME)
+            this.__cacheHelper.setCache(cacheName, data, SERVER_INFO_CACHE_DURATION_TIME)
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data)
     }
