@@ -45,13 +45,17 @@ export class LocalOp {
             const count = await this.__gensisBlockInfoDB.getCounts({ 'gensisBlock.magic': genesisBlockJson.magic })
             if (count > 0) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
         }
-        const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
-        const genesisBlock = await bfchainCore.block.recombineBlock(genesisBlockJson)
+        try {
+            const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
+            const genesisBlock = await bfchainCore.block.recombineBlock(genesisBlockJson)
 
-        const factory = bfchainCore.block.getBlockFactoryFromHeight(genesisBlock.height)
-        await factory.verify(genesisBlock)
-        licenseHelper.verify(licenseJson, bfchainCore.keypairHelper)
-        licenseHelper.isMatch(licenseJson, genesisBlockJson)
+            const factory = bfchainCore.block.getBlockFactoryFromHeight(genesisBlock.height)
+            await factory.verify(genesisBlock)
+            licenseHelper.verify(licenseJson, bfchainCore.keypairHelper)
+            licenseHelper.isMatch(licenseJson, genesisBlockJson)
+        } catch (e) {
+            throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
+        }
 
         const uid = ctx.userInfo!.uid
         const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
