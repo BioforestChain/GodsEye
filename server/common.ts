@@ -66,6 +66,8 @@ export enum RESPONSE_CODE {
     CHAIN_ALREADY_EXIST = 10118,
     /**用户不存在 */
     USER_NOT_EXIST = 10119,
+    /**创世块或授权文件校验失败 */
+    CHAIN_CHECK_FAIL = 10120,
 }
 
 export enum HTTP_METHODS {

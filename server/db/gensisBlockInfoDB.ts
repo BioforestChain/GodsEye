@@ -12,7 +12,7 @@ export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisB
         return await this.model.aggregate([
             { $match: query },
             { $sort: sort },
-            { $project: { magic: '$gensisBlock.magic', createdAt: 1, _id: 0 } },
+            { $project: { magic: '$gensisBlock.magic', bnid: '$gensisBlock.remark.bnid', createdAt: 1, _id: 0 } },
             { $limit: limit },
             { $skip: offset },
         ])
