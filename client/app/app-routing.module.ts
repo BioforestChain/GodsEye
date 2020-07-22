@@ -36,9 +36,9 @@ export class checkLoginMachine implements CanActivate {
 
 const routes: Routes = [
   // { path: 'tabs', loadChildren: () => import('../pages/tabs/tabs.module').then(mod => mod.TabsModule) },
-  { path: 'add-server', component: AddServer },
+  { path: 'add-server/:mode', component: AddServer },
   { path: 'login', loadChildren: () => import('../pages/_login/login.module').then(mod => mod.LoginModule) },
-  { path: '**', redirectTo: 'add-server' },
+  { path: '**', redirectTo: 'add-server/bind' },
   // {
   //   path: 'login',
   //   component: Login,

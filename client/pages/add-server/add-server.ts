@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { Component, OnInit } from '@angular/core'
 import { Router, ActivatedRoute } from '@angular/router'
 import { Api } from '@app/app.api'
 
@@ -6,6 +6,9 @@ import './add-server.scss'
 import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
 import { ServerService } from '@app/server.service'
 import { ipReg } from '@helpers/utils'
+import { Snackbar } from '@components/snackbar/snackbar'
+import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { Location } from '@angular/common'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -13,8 +16,15 @@ type Mode = 'add' | 'bind' | 'edit' //页面使用模式
   selector: 'add-server',
   templateUrl: 'add-server.html',
 })
-export class AddServer {
-  constructor(private api: Api, private router: Router, private route: ActivatedRoute, private serverService: ServerService) {}
+export class AddServer implements OnInit {
+  constructor(
+    private api: Api,
+    private router: Router,
+    private route: ActivatedRoute,
+    private serverService: ServerService,
+    private snackBar: Snackbar,
+    private location: Location
+  ) {}
   usingMode: Mode = 'bind'
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -80,18 +90,28 @@ export class AddServer {
   get canSubmit() {
     return this.addServerForm.status === 'VALID'
   }
-  reset(opts: any) {
-    this.addServerForm.reset(opts)
+  reset(field: string) {
+    this.addServerForm.controls[field].reset('')
   }
   async handleSubmit() {
     try {
       const { serverName, serverIp } = this.addServerForm.value
 
       const parts: string[] = serverIp.split(':')
-      this.serverService.addServer({ name: serverName, ip: parts[0], port: Number.parseInt(parts[1]) })
-
+      await this.serverService.addServer({ name: serverName, ip: parts[0], port: Number.parseInt(parts[1]) })
       this.addServerForm.reset()
+      if (this.usingMode === 'add') {
+        this.location.back()
+      } else if (this.usingMode === 'bind') {
+        this.router.navigateByUrl('/servers')
+      }
     } catch (e) {
+      let action = 'bind'
+      if (this.usingMode === 'add') {
+        action = 'add'
+      }
+      const msg = `${FanyiPipe.transform(action)}${FanyiPipe.transform('failed')}`
+      this.snackBar.show(msg, 'close')
       console.log(e)
     }
   }
