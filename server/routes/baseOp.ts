@@ -6,10 +6,10 @@ import {
     VERIFICATION_CODE_VALID_TIME,
     GET_VERIFICATION_CODE_INTERCAL_TIME,
     SERVER_INFO_CACHE_DURATION_TIME,
-    TOKEN_EXPIRES,
+    VERIFICATION_CODE_STATUS,
 } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
-import { sign } from '../helpers/jwtToken'
+import { sign, InvalidTokenHelper } from '../helpers/jwtToken'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
 import { SystemCmd } from '../helpers/systemCmd'
@@ -38,7 +38,8 @@ export class BaseOp {
         private __mailHelper: MailHelper,
         private __verificationDB: VerificationDB,
         private __gensisBlockInfoDB: GensisBlockInfoDB,
-        private __cacheHelper: CacheHelper
+        private __cacheHelper: CacheHelper,
+        private __invalidTokenHelper: InvalidTokenHelper
     ) {}
     /**
      * 登录
@@ -53,8 +54,9 @@ export class BaseOp {
         const token = sign(user)
         ctx.cookies.set('jwt', token)
         //将用户从失效名单中移除
-        let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
-        if (invalidUserMap) invalidUserMap.delete(user.uid)
+        await this.__invalidTokenHelper.del(user.uid)
+        // let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+        // if (invalidUserMap) invalidUserMap.delete(user.uid)
         // this.__logOpHelper.loginMessage(user.name)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role, status: user.status })
     }
@@ -91,7 +93,27 @@ export class BaseOp {
         const code = this.__randomStringHelper.generateVerificationCode()
         const createAt = new Date()
         await this.__mailHelper.sendVerificationCodeMail(email, code, new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME).toLocaleString())
-        await this.__verificationDB.insertOrUpdate({ code, createAt, email })
+        await this.__verificationDB.insertOrUpdate({ code, createAt, email, status: VERIFICATION_CODE_STATUS.UNACTICATED })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 验证验证码
+     */
+    @bindThis
+    async verifyCode(ctx: KoaContext) {
+        const { email, code } = ctx.request.body
+        const codeInfo = await this.__verificationDB.getByEmail(email)
+        if (codeInfo && codeInfo.status === VERIFICATION_CODE_STATUS.ACTICATED) {
+            //如果验证码已激活,直接返回
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            return
+        }
+        //验证码无效或已过期
+        if (!codeInfo || codeInfo.createAt > new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME) || code !== codeInfo.code)
+            throw new CustomError(RESPONSE_CODE.VERIFICATION_CODE_INCALID_OR_EXPIRED)
+        //修改验证码状态为已激活
+        await this.__verificationDB.dbUpdate({ email }, { $set: { status: VERIFICATION_CODE_STATUS.ACTICATED } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -100,12 +122,13 @@ export class BaseOp {
      */
     @bindThis
     async resetUserPassword(ctx: KoaContext) {
-        const { email, code, newPassword } = ctx.request.body
+        const { email, newPassword } = ctx.request.body
         const codeInfo = await this.__verificationDB.getByEmail(email)
-        //验证码无效或已过期
-        if (!codeInfo || codeInfo.createAt > new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME) || code !== codeInfo.code)
-            throw new CustomError(RESPONSE_CODE.VERIFICATION_CODE_INCALID_OR_EXPIRED)
+        //未获取验证码或验证码未激活
+        if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) throw new CustomError(RESPONSE_CODE.VERIFICATION_STATUS_WRONG)
         await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
+        // //验证的时候不删除,这里删除(不删除,mongodb会自动删除,而且留着可以限制验证码发送间隔)
+        // await this.__verificationDB.dbDelete({ email })
         ctx.cookies.set('jwt') //如果登录了
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
@@ -207,16 +230,17 @@ export class BaseOp {
         }
         await this.__userDB.dbDelete({ email })
         //把用户加入token失效名单!
-        let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
-        if (!invalidUserMap) invalidUserMap = new Map()
-        const now = new Date()
-        //删除超过token有效时间的,既然token有效时间已过,也没必要记录该token是否失效了
-        invalidUserMap.forEach((v, k, m) => {
-            if (v < new Date(now.getTime() - TOKEN_EXPIRES)) m.delete(k)
-        })
-        invalidUserMap.set(targetUser.uid, now)
-        //todo 这个map可能要存数据库,读取时 先缓存后数据库.登录时也记得保存
-        this.__cacheHelper.setCache('invalidUserMap', invalidUserMap)
+        await this.__invalidTokenHelper.set(targetUser.uid)
+        // let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+        // if (!invalidUserMap) invalidUserMap = new Map()
+        // const now = new Date()
+        // //删除超过token有效时间的,既然token有效时间已过,也没必要记录该token是否失效了
+        // invalidUserMap.forEach((v, k, m) => {
+        //     if (v < new Date(now.getTime() - TOKEN_EXPIRES)) m.delete(k)
+        // })
+        // invalidUserMap.set(targetUser.uid, now)
+        // //todo 这个map可能要存数据库,读取时 先缓存后数据库.登录时也记得保存
+        // this.__cacheHelper.setCache('invalidUserMap', invalidUserMap)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -260,7 +284,7 @@ export class BaseOp {
     @bindThis
     async getServerBaseInfo(ctx: KoaContext) {
         let data
-        const cacheName = 'serverBaseInfo'
+        const cacheName = CacheHelper.NAMES.SERVER_BASE_INFO
         if (this.__cacheHelper.getData(cacheName)) data = this.__cacheHelper.getData(cacheName)
         else {
             const chainCount = await this.__gensisBlockInfoDB.getCounts({})

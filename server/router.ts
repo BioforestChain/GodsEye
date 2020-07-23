@@ -17,6 +17,7 @@ export class Router {
             { urlOption: API_OPTION.SHUTDOWN, handler: this.__baseOp.shutDown },
             { urlOption: API_OPTION.ADD_USER, handler: this.__baseOp.addUser },
             { urlOption: API_OPTION.GET_VERIFICATION_CODE, handler: this.__baseOp.getVerificationCode },
+            { urlOption: API_OPTION.VERIFY_VERIFICATION_CODE, handler: this.__baseOp.verifyCode },
             { urlOption: API_OPTION.RESET_USER_PASSWORD, handler: this.__baseOp.resetUserPassword },
             { urlOption: API_OPTION.DELETE_USER, handler: this.__baseOp.deleteUser },
             { urlOption: API_OPTION.GET_USER_LIST, handler: this.__baseOp.getUserList },

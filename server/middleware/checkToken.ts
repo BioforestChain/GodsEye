@@ -15,7 +15,7 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
         try {
             await koaJwt({ secret: secret, cookie: 'jwt' }).unless({
                 // path: [/^(?!\/api\/)/, /^\/api\/help/, /^\/api\/login/, /^\/api\/getNetType/, /^\/api\/version/, /^\/api\/package/],
-                path: [/^\/login/, /^\/logout/, /^\/verificationCode/, /^\/user\/resetPassword/, /^\/serverInfo/],
+                path: [/^\/login/, /^\/logout/, /^\/verificationCode/, /^\/user\/resetPassword/, /^\/serverInfo/, /^\/verify\/verificationCode/],
                 // path: [],
             })(ctx, next)
         } catch (e) {

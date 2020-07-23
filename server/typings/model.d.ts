@@ -7,6 +7,7 @@ declare type MongoModel = import('mongoose').Connection & {
     modNode: import('mongoose').Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>
     modGensisBlockInfo: import('mongoose').Model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>
     modVerificationCode: import('mongoose').Model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>
+    modCachePersistence: import('mongoose').Model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>
 }
 
 declare namespace BFChainGodEyesMongoModel {
@@ -42,6 +43,10 @@ declare namespace BFChainGodEyesMongoModel {
 
     type NodeInfoMongoModel = NodeInfoInsertModel & MongooseDocument
 
+    //缓存持久化
+    type CachePersistenceInsertModel = { key: string; data: object }
+    type CachePersistenceMongoModel = CachePersistenceInsertModel & MongooseDocument
+
     //区块
     type BlockRemarkJSON = BFChainCore.CommonBlockRemarkJSON & BFChainCore.RoundLastBlockRemarkJSON & BFChainCore.GenesisBlockRemarkJSON
     interface BlockRemarkModel extends BlockRemarkJSON {
@@ -61,6 +66,6 @@ declare namespace BFChainGodEyesMongoModel {
     type GensisBlockAndLicenseMongoModel = {
         license: LicenseMongoModel
         gensisBlock: BlocksMongoModel
-        creator:string
+        creator: string
     } & MongooseDocument
 }
