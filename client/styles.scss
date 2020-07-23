@@ -153,14 +153,13 @@ mat-icon.back-icon {
 
 // 这个是为了去除MatSnackBar的边框
 // 以及让他居中
-//.cdk-overlay-pane.mat-snack-bar-handset{
-//  height:100%;
-//}
-//.mat-snack-bar-container {
-//  box-shadow: none;
-//  background: transparent;
-//  display: flex;
-//  flex-direction: column;
-//  justify-content: center;
-//  align-items: center;
-//}
+.mat-snackbar-container-customized{
+  top:45vh;
+  position:absolute;
+  box-shadow: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}

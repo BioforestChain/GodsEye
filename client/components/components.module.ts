@@ -18,16 +18,14 @@ import { PipesModule } from '@pipes/pipes.module'
 import { SimpleDialog } from './simple-dialog/simple-dialog'
 import { SliderVerify } from './slider-verify/slider-verify'
 import { GeDialog } from './ge-dialog/ge-dialog'
-import { GeSnackbar } from './ge-snackbar/ge-snackbar'
-import { Snackbar } from './snackbar/snackbar'
+import { ISnackBar } from './i-snackbar/i-snackbar'
 
 
 const components = [
   SimpleDialog,
   SliderVerify,
   GeDialog,
-  GeSnackbar,
-  Snackbar
+  ISnackBar
 ]
 @NgModule({
   declarations: [...components],

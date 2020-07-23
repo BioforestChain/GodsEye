@@ -20,7 +20,7 @@ import { AddServer } from '@pages/add-server/add-server'
 
 import { IonicModule } from '@ionic/angular'
 import { ServerService } from '@app/server.service'
-import { Snackbar } from '@components/snackbar/snackbar'
+import { SnackBar } from '@helpers/snackbar'
 
 @Injectable({ providedIn: 'root' })
 export class checkLoginMachine implements CanActivate {
@@ -62,7 +62,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
-  providers: [Api, AppService,ServerService,Snackbar],
+  providers: [Api, AppService,ServerService,SnackBar],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

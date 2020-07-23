@@ -7,7 +7,7 @@ import './server-list.scss'
 
 import { ServerService, Server } from '@app/server.service'
 import { ipReg } from '@helpers/utils'
-import { Snackbar } from '@components/snackbar/snackbar'
+import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { Api } from '@app/app.api'
 
@@ -24,7 +24,7 @@ interface ServerInfo extends Server {
   templateUrl: 'server-list.html',
 })
 export class ServerList implements OnInit {
-  constructor(private router: Router, private snackBar: Snackbar, private serverService: ServerService) {}
+  constructor(private router: Router, private snackBar: SnackBar, private serverService: ServerService) {}
   servers: ServerInfo[] = []
   ngOnInit(): void {
     this.servers = this.servers.sort((a, b) => a.status.length - b.status.length)
@@ -38,7 +38,7 @@ export class ServerList implements OnInit {
       }
     } catch (e) {
       const msg = `${FanyiPipe.transform('add')}${FanyiPipe.transform('failed')}`
-      this.snackBar.show(msg, 'close')
+      this.snackBar.open(msg, 'close')
     }
   }
 }
