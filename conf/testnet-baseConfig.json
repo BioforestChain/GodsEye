@@ -33,6 +33,13 @@
             "name": "杨税令",
             "role": 3,
             "status": 0
+        },
+        {
+            "email": "zengpeilin@bnqkl.dev",
+            "password": "123",
+            "name": "曾培林",
+            "role": 1,
+            "status": 0
         }
     ],
     "//mail": "发邮件的邮箱配置",
