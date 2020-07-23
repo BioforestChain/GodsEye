@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core'
 import { Location } from '@angular/common'
 import { Router, ActivatedRoute } from '@angular/router'
 import { FormControl, AbstractControl, ValidationErrors, FormGroup, Validators } from '@angular/forms'
+import { LoadingController } from '@ionic/angular'
 
 import './add-server.scss'
 import { Api } from '@app/app.api'
@@ -23,7 +24,8 @@ export class AddServer implements OnInit {
     private route: ActivatedRoute,
     private serverService: ServerService,
     private snackBar: Snackbar,
-    private location: Location
+    private location: Location,
+    private loadingController:LoadingController
   ) {}
   usingMode: Mode = 'bind'
   ngOnInit() {
@@ -126,7 +128,9 @@ export class AddServer implements OnInit {
     this.location.back()
   }
   async handleSubmit() {
+    const loading =this.loadingController.create()
     try {
+      (await loading).present()
       const s = await this.validateAndGetServer()
       if (s) {
         await this.serverService.addServer(s)
@@ -138,6 +142,7 @@ export class AddServer implements OnInit {
         }
       }
     } catch (e) {
+      (await loading).dismiss()
       let action = 'bind'
       if (this.usingMode === 'add') {
         action = 'add'
@@ -145,6 +150,8 @@ export class AddServer implements OnInit {
       const msg = `${FanyiPipe.transform(action)}${FanyiPipe.transform('failed')}`
       this.snackBar.show(msg, 'close')
       console.log(e)
+    }finally{
+      (await loading).dismiss()
     }
   }
 }
