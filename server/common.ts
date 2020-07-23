@@ -19,6 +19,13 @@ export enum ROLE {
     USER = 0,
 }
 
+export enum VERIFICATION_CODE_STATUS {
+    /**未激活 */
+    UNACTICATED = 0,
+    /**已激活 */
+    ACTICATED = 1,
+}
+
 export enum USER_STATUS {
     /**正常 */
     NORMAL = 0,
@@ -68,6 +75,8 @@ export enum RESPONSE_CODE {
     USER_NOT_EXIST = 10119,
     /**创世块或授权文件校验失败 */
     CHAIN_CHECK_FAIL = 10120,
+    /**验证码状态错误 */
+    VERIFICATION_STATUS_WRONG = 10121,
 }
 
 export enum HTTP_METHODS {
@@ -96,6 +105,8 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 1 },
     /**获取验证码 */
     GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: '/verificationCode', auth: 0 },
+    /**验证验证码 */
+    VERIFY_VERIFICATION_CODE: { method: HTTP_METHODS.PUT, path: '/verify/verificationCode', auth: 0 },
     /**重置用户密码 */
     RESET_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: '/user/resetPassword', auth: 0 },
     /**删除用户 */

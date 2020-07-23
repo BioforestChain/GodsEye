@@ -350,9 +350,13 @@ export class CheckModel {
             GET_VERIFICATION_CODE: {
                 email: crco([email], [RESPONSE_CODE.UNQUALIFIED_USER_EMAIL], true),
             },
-            RESET_USER_PASSWORD: {
+            VERIFY_VERIFICATION_CODE: {
                 email: crco([stringOfLengthGT0]),
                 code: crco([stringOfLengthGT0]),
+            },
+            RESET_USER_PASSWORD: {
+                email: crco([stringOfLengthGT0]),
+                // code: crco([stringOfLengthGT0]),
                 newPassword: crco([stringOfLengthGT0] /* , [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD] */),
             },
             DELETE_USER: {

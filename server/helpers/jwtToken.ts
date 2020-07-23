@@ -1,6 +1,9 @@
 import * as jwt from 'jsonwebtoken'
 import { logger } from '../logger'
-import {TOKEN_EXPIRES}from '../common'
+import { TOKEN_EXPIRES } from '../common'
+import { Injectable } from '@bfchain/util'
+import { CacheHelper } from './cacheHelper'
+import { CachePersistenceDB } from '../db/cachePersistenceDB'
 export const secret = 'godEyes'
 
 /**
@@ -39,5 +42,40 @@ export const decodeByContext = (ctx: KoaContext) => {
     } catch (err) {
         logger.printLog(`获取用户信息失败`)
         throw err
+    }
+}
+
+@Injectable()
+export class InvalidTokenHelper {
+    private _cacheName = CacheHelper.NAMES.INVALID_USERS_TOKEN
+    constructor(private _cacheHelper: CacheHelper, private _cachePersistenceDB: CachePersistenceDB) {}
+
+    async get() {
+        let data = this._cacheHelper.getData(this._cacheName)
+        if (!data) {
+            data = (await this._cachePersistenceDB.getInvalidTokensUids()) || {}
+            this._cacheHelper.setCache(this._cacheName, {}) //下次就不会从db取了
+        }
+        return data
+    }
+
+    async set(uid: string) {
+        const data = await this.get()
+        const now = new Date()
+        //删除超过token有效时间的,既然token有效时间已过,也没必要记录该token是否失效了
+        for (let uid in data) {
+            const setTime = data[uid]
+            if (setTime < new Date(now.getTime() - TOKEN_EXPIRES)) delete data[uid]
+        }
+        data[uid] = now
+        this._cacheHelper.setCache(this._cacheName, data)
+        await this._cachePersistenceDB.saveInvalidTokensUids(data)
+    }
+
+    async del(uid: string) {
+        const data = await this.get()
+        delete data[uid]
+        this._cacheHelper.setCache(this._cacheName, data)
+        await this._cachePersistenceDB.saveInvalidTokensUids(data)
     }
 }

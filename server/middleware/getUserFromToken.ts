@@ -1,6 +1,5 @@
-import { decode } from '../helpers/jwtToken'
+import { decode, InvalidTokenHelper } from '../helpers/jwtToken'
 import { Injectable } from '@bfchain/util'
-import { CacheHelper } from '../helpers/cacheHelper'
 import { CustomError } from '../helpers/moduleError/customError'
 import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'
 
@@ -9,14 +8,16 @@ import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'
  */
 @Injectable()
 export class GetUserFromToken implements BFChainGodEyes.MiddlewareInterface {
-    constructor(private __cacheHelper: CacheHelper) {}
+    constructor(private __invalidTokenHelper: InvalidTokenHelper) {}
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         const token = ctx.cookies.get('jwt')
         const userInfo = decode(token as string)
         if (userInfo) {
-            let invalidUserMap: Map<string,Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
-            if (invalidUserMap && invalidUserMap.has(userInfo.uid)) {
+            const invalidTokensUids = await this.__invalidTokenHelper.get()
+            if (invalidTokensUids[userInfo.uid]) {
+                // let invalidUserMap: Map<string,Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
+                // if (invalidUserMap && invalidUserMap.has(userInfo.uid)) {
                 //如果用户在失效名单中
                 ctx.cookies.set('jwt')
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR

@@ -36,15 +36,20 @@ declare namespace BFChainGodEyes {
         uid: string
     }
 
-    /**激活码信息 */
+    /**验证码信息 */
     type VerificationCodeInfo = {
         /**邮箱 */
-        email:string
+        email: string
         /**代码 */
         code: string
         /**创建时间 */
         createAt: Date
+        /**验证码状态 */
+        status: import('../common').VERIFICATION_CODE_STATUS
     }
+
+    /**失效token */
+    type InvalidUsersToken = { [uid: string]: Date }
 
     type NetTypeConfig = {
         /**网络类型 */
@@ -138,10 +143,10 @@ declare namespace BFChainGodEyes {
         logPath: string
     }
 
-    /**api返回类型 */
+    /**矿机api返回类型 */
     type ApiReturnType = { success: true; ip: string; result: any } | { success: false; ip: string; error: { code: string; uuid: string } | Error }
 
-    /**错误信息类型 */
+    /**矿机错误信息类型 */
     type FailInfoType = {
         ip: string
         message: string
@@ -149,7 +154,7 @@ declare namespace BFChainGodEyes {
         uuid?: string
     }
 
-    /**api返回给客户端的数据 */
+    /**矿机api返回给客户端的数据 */
     type ApiRetData = {
         /**状态码 */
         code: RESPONSE_CODE

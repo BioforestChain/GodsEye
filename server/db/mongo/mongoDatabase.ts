@@ -35,6 +35,8 @@ function initDataBase(mongoDb: MongoModel) {
             code: { type: String, required: true },
             /**过期时间戳 */
             createAt: { type: Date, required: true },
+            /**验证码状态 */
+            status: { type: Number, required: true },
         },
         {
             _id: false,
@@ -42,6 +44,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
     verificationCodeSchema.index({ email: 'hashed' }, { unique: true })
+    verificationCodeSchema.index({ email: 'hashed', status: 1 })
     verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` })
     mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>('verificationCodes', verificationCodeSchema)
     // 用户信息表
@@ -89,7 +92,7 @@ function initDataBase(mongoDb: MongoModel) {
     nodeInfoSchema.index({ ip: 1, netType: 1 }, { unique: true })
     mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
 
-    // 区块信息表
+    // 区块信息
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel<BFChainGodEyesMongoModel.BlockRemarkModel>>(
         {
             version: { type: Number, required: true }, // 区块版本号
@@ -124,6 +127,7 @@ function initDataBase(mongoDb: MongoModel) {
 
     blockMongoSchema.index({ magic: 1 }, { unique: true })
 
+    /**授权文件 */
     const licenseSchema = new Schema<BFChainGodEyesMongoModel.LicenseMongoModel>(
         {
             companyName: { type: String, required: true },
@@ -143,6 +147,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
+    /**链信息表 */
     const gensisBlockInfoSchema = new Schema<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>(
         {
             license: { type: licenseSchema, required: true },
@@ -158,6 +163,20 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
     mongoDb.modGensisBlockInfo = mongoDb.model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>('gensisBlockInfo', gensisBlockInfoSchema)
+
+    /**缓存持久化表 */
+    const cachePersistenceSchema = new Schema<BFChainGodEyesMongoModel.CachePersistenceMongoModel>(
+        {
+            key: String,
+            data: Object,
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    cachePersistenceSchema.index({ key: 1 }, { unique: true })
+    mongoDb.modCachePersistence = mongoDb.model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>('cachePersistence', cachePersistenceSchema)
 
     return mongoDb
 }
