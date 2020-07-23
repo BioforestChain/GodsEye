@@ -2,9 +2,11 @@ import { fetchUrl, env } from './constants'
 
 const DEFAULT_OPTIONS = {
   method: 'GET',
+  // mode: 'cors',
   headers: {
     'Cache-Control': 'no-cache',
-    'Content-type': 'application/json'
+    'Content-type': 'application/json',
+    'Access-Control-Allow-Origin': '*'
   },
 }
 const DEFAULT_TIMEOUT = 300 * 1000
@@ -13,9 +15,13 @@ function transform(params) {
   return Object.keys(params).map(key => `${key}=${params[key]}`)
 }
 export class Ajax {
+  private serverIp = fetchUrl
   readonly ajaxCallback
   constructor(defaultAjaxCallback) {
     this.ajaxCallback = defaultAjaxCallback
+  }
+  setServerIp(ip) {
+    this.serverIp = ip
   }
   private advanceFetch(apiUrl, options, timeout) {
     return Promise.race([
@@ -25,28 +31,27 @@ export class Ajax {
           return res.text().then(resText => {
             try {
               const resJson = JSON.parse(resText)
-              resJson.status = res.status
-              resolve(resJson)
+              resolve({ data: resJson, statusCode: res.status })
             } catch (e) {
-              resolve(resText)
+              resolve({ data: resText, statusCode: res.status })
             }
           })
         }).catch(err => {
-          resolve(err)
+          resolve({ data: err, statusCode: 500 })
         })
       }),
       new Promise<any>((resolve) => {
         setTimeout(() => {
-          resolve('timeout')
+          resolve({ data: {}, statusCode: 504 })
         }, timeout)
       }),
     ]).then(data => {
-      return this.ajaxCallback(data)
+      return this.ajaxCallback(data.data, data.statusCode)
     })
   }
 
   private send(method, url, params, options, timeout) {
-    let apiUrl = /^https?:\/\//i.test(url) ? url : fetchUrl + url
+    let apiUrl = /^https?:\/\//i.test(url) ? url : this.serverIp + url
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
     if (method === 'GET') {
       apiUrl += `${apiUrl.indexOf('?') === -1 ? '?' : ''}${transform(params).join('&')}`

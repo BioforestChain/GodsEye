@@ -1,3 +1,5 @@
+import sha256 from 'crypto-js/sha256'
+
 export function guid() {
     function S4() {
         return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1)
@@ -15,4 +17,8 @@ export function isMobile() {
       || navigator.userAgent.match(/iPod/i)
       || navigator.userAgent.match(/BlackBerry/i)
       || navigator.userAgent.match(/Windows Phone/i)))
+}
+
+export function cryptoSha256(value) {
+    return sha256(value).toString()
 }
