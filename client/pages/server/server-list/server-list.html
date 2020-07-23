@@ -24,9 +24,9 @@
     </div>
     <div class="ip">IP:{{ s.ip }}</div>
     <div class="stat">
-      <stat-item [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-      <stat-item [count]="s.adminCount" [name]="'admin' | fanyi"></stat-item>
-      <stat-item [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
+      <stat-item icon='close' [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+      <stat-item icon='close' [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
+      <stat-item icon='close' [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
     </div>
   </div>
 </ion-content>
