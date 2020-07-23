@@ -1,4 +1,4 @@
-ge-dialog {
+confirm-dialog {
   width: 22.08rem;
   background: transparent;
   display: flex;
@@ -9,38 +9,49 @@ ge-dialog {
     flex-direction: column;
     align-items: center;
     border-radius: 2px;
-    &>*{
-      display:flex;
+    & > * {
+      display: flex;
       justify-content: center;
-      width:100%;
+      width: 100%;
     }
     .mat-dialog-title {
       font-size: $size-16;
       font-weight: $semi-bold;
       margin-bottom: 2rem;
-      margin-top:2.67rem;
+      margin-top: 2.67rem;
     }
     .mat-dialog-content {
       font-size: 1.17rem;
       font-weight: $semi-regular;
-      padding-bottom:3.33rem;
+      padding-bottom: 3.33rem;
       border-bottom: 1px solid #f5f8ff;
     }
     .actions {
       margin: 2rem 0rem;
-      
-      display:flex;
+
+      display: flex;
       flex-direction: row;
       justify-content: space-evenly;
 
       button.mat-button {
-        min-width:5.54rem;
+        min-width: 5.54rem;
         border: none;
         height: 3.67rem;
         border-radius: 2px;
         font-size: 1.5rem;
         background: linear-gradient($color-main-gradient);
         color: white;
+        // focus的按钮样式不要，但保留focus的功能
+        .mat-button-focus-overlay {
+          opacity: 1;
+          background: transparent;
+        }
+      }
+      &.single-action {
+        button.mat-button {
+          width: 14.58rem;
+          height: 3.67rem;
+        }
       }
     }
   }
