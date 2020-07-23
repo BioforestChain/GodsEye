@@ -5,31 +5,45 @@
 </ion-header>
 
 <ion-content class="bg1">
-  <div class="title">{{ 'resetPassword' | fanyi }}</div>
-  <form class="common">
-    <form class="common" #formDirective [formGroup]="form">
-      <mat-form-field [floatLabel]="'always'">
-        <div class="label">{{ 'email' | fanyi }}</div>
-        <mat-label></mat-label>
-        <input
-          type="text"
-          formControlName="email"
-          autocomplete="off"
-          matInput
-          placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}"
-        />
-        <button mat-button *ngIf="form.controls['email'].value" matSuffix mat-icon-button aria-label="Clear" (click)="form.controls['email'].setValue('')">
-          <mat-icon>close</mat-icon>
-        </button>
-        <mat-error *ngIf="form.controls['email'].hasError('required')">
-          {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
-        </mat-error>
-        <mat-error *ngIf="form.controls['email'].hasError('email')">
-          {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
-        </mat-error>
-      </mat-form-field>
-      <slider-verify #sliderVerify></slider-verify>
-    </form>
+  <div class="title">{{ (email === 'null' ? 'modifyPassword' : 'resetPassword') | fanyi }}</div>
+  <form class="common" #formDirective [formGroup]="form">
+    <mat-form-field [floatLabel]="'always'" *ngIf="form.controls['oldPassword']">
+      <div class="label">{{ 'oldPassword' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input cdkFocusInitial type="password" formControlName="oldPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'oldPassword' | fanyi } }}" />
+      <div *ngIf="form.controls['oldPassword'].value" matSuffix aria-label="Clear" (click)="form.controls['oldPassword'].setValue('')">
+        <mat-icon>close</mat-icon>
+      </div>
+      <mat-error *ngIf="form.controls['oldPassword'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'oldPassword' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'newPassword' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input cdkFocusInitial type="password" formControlName="newPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}" />
+      <div *ngIf="form.controls['newPassword'].value" matSuffix aria-label="Clear" (click)="form.controls['newPassword'].setValue('')">
+        <mat-icon>close</mat-icon>
+      </div>
+      <mat-error *ngIf="form.controls['newPassword'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'newPassword2' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input [type]="isShowPassword ? 'text' : 'password'" formControlName="newPassword2" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'newPassword2' | fanyi } }}" />
+      <div *ngIf="form.controls['newPassword2'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+        <mat-icon>{{ !isShowPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </div>
+      <mat-error *ngIf="form.controls['newPassword2'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'newPassword2' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['newPassword2'].hasError('same')">
+        {{ 'passwordNoSame' | fanyi }}
+      </mat-error>
+    </mat-form-field>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'save' | fanyi }}</button>
   </form>
 </ion-content>
 

@@ -1,5 +1,11 @@
-login-verify {
+login-reset {
   ion-content {
-
+    form {
+      width: 25.25rem;
+      margin: 5.08rem auto 0;
+      mat-form-field {
+        width: 100%;
+      }
+    }
   }
 }

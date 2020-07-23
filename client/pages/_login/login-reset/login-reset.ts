@@ -5,6 +5,8 @@ import { Api } from '@app/app.api'
 
 import { AppService } from '@app/app.service'
 import './login-reset.scss'
+import { cryptoSha256 } from '@helpers/utils'
+import { MatSnackBar } from '@angular/material/snack-bar'
 
 
 @Component({
@@ -13,26 +15,46 @@ import './login-reset.scss'
 })
 export class LoginReset {
   @ViewChild(FormGroupDirective) formDirective
+  public form = new FormGroup({
+    newPassword: new FormControl('', [Validators.required]),
+    newPassword2: new FormControl(
+     '',
+     [Validators.required],
+     (control) => {
+       if (control.value !== this.form.controls['newPassword'].value) {
+         return Promise.resolve({ same: true })
+       }
+       return Promise.resolve(null)
+      }
+    )
+  })
+  public isShowPassword = false
   public email
-  constructor(private api: Api, private router: Router, private route: ActivatedRoute) {
+  constructor(private api: Api, private router: Router, private route: ActivatedRoute, private snackBar: MatSnackBar) {
     this.email = this.route.snapshot.paramMap.get('email')
+    if (this.email === 'null') {
+      this.form.addControl('oldPassword', new FormControl('', [Validators.required]),)
+    }
   }
 
-  public form = new FormGroup({
-    username: new FormControl('', [Validators.required],
-      (control) => {
-        return Promise.resolve(null)
-      },
-    ),
-    password: new FormControl('', [Validators.required],
-      (control) => {
-        return Promise.resolve(null)
-      },
-    ),
-  })
-
-  submit() {
+  async submit() {
     if (this.form.status === 'INVALID') return
-    const value = this.form.value
+    if (this.email === 'null') {
+      const { oldPassword, newPassword } = this.form.value
+      const res = await this.api.changePassword({ oldPassword: cryptoSha256(oldPassword), newPassword: cryptoSha256(newPassword) })
+      if (res.code === 1) {
+        this.router.navigate(['nodes'])
+      } else {
+        this.snackBar.open(res.code, '关闭', { duration: 1000 })
+      }
+    } else {
+      const { newPassword } = this.form.value
+      const res = await this.api.resetPassword({ email: this.email,  newPassword: cryptoSha256(newPassword) })
+      if (res.code === 1) {
+        this.router.navigate(['nodes'])
+      } else {
+        this.snackBar.open(res.code, '关闭', { duration: 1000 })
+      }
+    }
   }
 }

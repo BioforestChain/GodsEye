@@ -11,21 +11,21 @@ export class Api {
   ajaxCallback = (res, statusCode) => {
     // 和后端规定的请求处理逻辑
     if (statusCode === 504) {
-      this.snackBar.open('请求超时，请稍后重试...', '关闭', { duration: 100000 })
+      this.snackBar.open('请求超时，请稍后重试...', '关闭', { duration: 1000 })
       return Promise.reject(res)
     }
     if (statusCode === 200) {
       return Promise.resolve(res)
     }
     if (statusCode === 401) {
-      this.snackBar.open('未登录...', '关闭', { duration: 1001000 })
+      this.snackBar.open('未登录...', '关闭', { duration: 1000 })
       // this.router.navigate(['login'])
       return Promise.reject(res)
     }
     try {
       this.snackBar.open(res.code, '关闭', { duration: 2000 })
     } catch (e) {
-      this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 100000 })
+      this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 1000 })
     }
     return Promise.reject(res)
   }
@@ -36,11 +36,22 @@ export class Api {
   setServerIp(serverIp) {
     this.ajax.setServerIp(serverIp)
   }
-  getUserInfo() {
-    return this.ajax.get('/userInfo')
-  }
   login(params: { email: string, password: string }) {
     return this.ajax.post('/login', params)
+  }
+  changePassword(params: { oldPassword: string, newPassword: string }) {
+    return this.ajax.post('/user/changePassword', params)
+  }
+  resetPassword(params: { email: string, newPassword: string }) {
+    return this.ajax.post('/user/resetPassword', params)
+  }
+  getVerificationCode(params: { email: string }) {
+    return this.ajax.get('/verificationCode', params)
+  }
+
+  // -----------------------旧接口，放到上面使用，后续删除----------------------------------
+  getUserInfo() {
+    return this.ajax.get('/userInfo')
   }
   logout() {
     return this.ajax.get('/logout')

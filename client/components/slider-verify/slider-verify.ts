@@ -11,6 +11,7 @@ export class SliderVerify implements AfterViewInit {
   @Input() width = 303
   @Input() height = 50
   @Input() btnWidth = 48
+  @Input() disabled = true
   @Output() verify = new EventEmitter()
   @ViewChild('verifyWarp', { static: true }) verifyWarp
   public slider
@@ -59,6 +60,7 @@ export class SliderVerify implements AfterViewInit {
   }
 
   mouseDown(e) {
+    if (this.disabled) return
     if (!this.isVerify) {
       this.moveIng = true
       const ev = isMobile() ? e.targetTouches[0] : e
@@ -67,6 +69,7 @@ export class SliderVerify implements AfterViewInit {
   }
 
   mouseMove(e) {
+    if (this.disabled) return
     if (this.moveIng) {
       const ev = isMobile() ? e.targetTouches[0] : e
       const moveX = ev.clientX - this.tLeft
@@ -85,6 +88,7 @@ export class SliderVerify implements AfterViewInit {
   }
 
   mouseUp() {
+    if (this.disabled) return
     if (!this.isVerify) {
       this.initFirstRight()
     }
