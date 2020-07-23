@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, OnInit, AfterViewChecked } from '@angular/core'
 import { Router, ActivatedRoute } from '@angular/router'
 import { Location } from '@angular/common'
 import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
+import { LoadingController } from '@ionic/angular'
 
 import './server-list.scss'
 
@@ -15,9 +16,6 @@ import { Confirm } from '@helpers/confirm'
 type ServerStatus = 'on' | 'off'
 
 interface ServerInfo extends Server {
-  chainCount: number
-  adminCount: number
-  userCount: number
   status: ServerStatus
 }
 @Component({
@@ -25,28 +23,29 @@ interface ServerInfo extends Server {
   templateUrl: 'server-list.html',
 })
 export class ServerList implements OnInit {
-  constructor(private router: Router, private snackBar: SnackBar, private serverService: ServerService, private confirm: Confirm) {}
+  constructor(
+    private router: Router,
+    private snackBar: SnackBar,
+    private loadingController: LoadingController,
+    private serverService: ServerService,
+    private confirm: Confirm
+  ) {}
   servers: ServerInfo[] = []
   ngOnInit(): void {
-    this.servers = this.servers.sort((a, b) => a.status.length - b.status.length)
+    const loading = this.loadingController.create()
+    loading.then(x => {
+      x.present()
+      this.serverService.getServers().then(x => {
+        const infos = x.map(s => {
+          return { ...s, status: 'on' } as ServerInfo
+        })
+        this.servers = infos.sort((a, b) => a.status.length - b.status.length)
+      })
+      x.dismiss()
+    })
   }
 
   async handleAddServer() {
-    const d = this.confirm.open({
-      title: 'hello',
-      content: '非常长的字符的覅上课了地方哈水立方的哈桑发哦司法爱上的浪费哈斯杜甫hi阿US噢东方红 ',
-      
-      actions: [
-       
-        {
-          text: '卧槽',
-          action: () => {
-            d.close()
-          },
-        },
-      ],
-    })
-    return
     try {
       const success = await this.router.navigateByUrl('/add-server/add')
       if (!success) {

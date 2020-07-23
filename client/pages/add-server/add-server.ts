@@ -6,7 +6,7 @@ import { LoadingController } from '@ionic/angular'
 
 import './add-server.scss'
 import { Api } from '@app/app.api'
-import { ServerService } from '@app/server.service'
+import { ServerService, Server } from '@app/server.service'
 import { ipReg, ipPortReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
@@ -109,8 +109,8 @@ export class AddServer implements OnInit {
         throw { control: 'serverIp', error: { port: true } }
       }
 
-      const s = { name: serverName, ip: parts[0], port }
-      if ( await this.serverService.nameExists(s.name)) {
+      const s = { name: serverName, ip: parts[0], port, createTime: Date.now(), userCount: 0, managerCount: 0, chainCount: 0 } as Server
+      if (await this.serverService.nameExists(s.name)) {
         throw { control: 'serverName', error: { exists: true } }
       } else if (await this.serverService.hostExists(s.ip, s.port)) {
         throw { control: 'serverIp', error: { exists: true } }
@@ -127,7 +127,7 @@ export class AddServer implements OnInit {
   async handleSubmit() {
     const loading = this.loadingController.create()
     try {
-      (await loading).present()
+      ;(await loading).present()
       const s = await this.validateAndGetServer()
       if (s) {
         await this.serverService.addServer(s)
@@ -139,7 +139,7 @@ export class AddServer implements OnInit {
         }
       }
     } catch (e) {
-      (await loading).dismiss()
+      ;(await loading).dismiss()
       let action = 'bind'
       if (this.usingMode === 'add') {
         action = 'add'
@@ -148,7 +148,7 @@ export class AddServer implements OnInit {
       this.snackBar.open(msg, 'close')
       console.log(e)
     } finally {
-      (await loading).dismiss()
+      ;(await loading).dismiss()
     }
   }
 }

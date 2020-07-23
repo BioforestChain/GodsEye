@@ -5,11 +5,15 @@ export interface Server {
   name: string
   ip: string
   port: number
+  createTime: number
+  chainCount: number
+  managerCount: number
+  userCount: number
 }
 
 const db = new Dexie('godeyes')
 db.version(1).stores({
-  servers: `name`,
+  servers: `name,createTime`,
 })
 
 function serverTable() {
@@ -18,7 +22,7 @@ function serverTable() {
 @Injectable()
 export class ServerService {
   async addServer(s: Server) {
-    return await serverTable().put(s,s.name)
+    return await serverTable().put(s, s.name)
   }
   async getServers() {
     const servers: Server[] = []
