@@ -9,6 +9,8 @@
     "serverName":"服务器名称",
     "serverNameHint":"(4-12字符)",
     "ipAddress":"IP地址",
+    "ipAddressOrPort":"IP地址或端口",
+    "port":"端口",
     "ipAddressHint":"(12位数字)",
     "bind":"绑定",
     "email": "邮箱地址",

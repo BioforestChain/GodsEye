@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core'
 import { Location } from '@angular/common'
 import { Router, ActivatedRoute } from '@angular/router'
-import { FormControl, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
+import { FormControl, AbstractControl, ValidationErrors, FormGroup, Validators } from '@angular/forms'
 
 import './add-server.scss'
 import { Api } from '@app/app.api'
 import { ServerService } from '@app/server.service'
-import { ipReg } from '@helpers/utils'
+import { ipReg, ipPortReg } from '@helpers/utils'
 import { Snackbar } from '@components/snackbar/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 
@@ -83,8 +83,8 @@ export class AddServer implements OnInit {
     })
   }
   addServerForm = new FormGroup({
-    serverName: new FormControl('', null, this.validateName),
-    serverIp: new FormControl('', null, this.validateIp),
+    serverName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(4)]),
+    serverIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
   })
 
   get canSubmit() {
@@ -93,17 +93,49 @@ export class AddServer implements OnInit {
   reset(field: string) {
     this.addServerForm.controls[field].reset('')
   }
-  async handleSubmit() {
+  async validateAndGetServer() {
     try {
       const { serverName, serverIp } = this.addServerForm.value
 
       const parts: string[] = serverIp.split(':')
-      await this.serverService.addServer({ name: serverName, ip: parts[0], port: Number.parseInt(parts[1]) })
-      this.addServerForm.reset()
-      if (this.usingMode === 'add') {
-        this.location.back()
-      } else if (this.usingMode === 'bind') {
-        this.router.navigateByUrl('/server/list')
+      if (parts.length < 2) {
+        throw { control: 'serverIp', error: { port: true } }
+      }
+      const port = Number.parseInt(parts[1])
+
+      if (Number.isNaN(port) || port <= 0 || port > 65535) {
+        throw { control: 'serverIp', error: { port: true } }
+      }
+
+      const s = { name: serverName, ip: parts[0], port }
+
+      const list = await this.serverService.getServers()
+      const ipPredicate = x => x.ip === s.ip && x.port === s.port
+      const namePredicate = x => x.name === s.name
+      if (list.some(ipPredicate)) {
+        throw { control: 'serverIp', error: { exists: true } }
+      } else if (list.some(namePredicate)) {
+        throw { control: 'serverName', error: { exists: true } }
+      }
+      return s
+    } catch (e) {
+      this.addServerForm.controls[e.control].setErrors(e.error)
+    }
+  }
+  handleClose() {
+    this.location.back()
+  }
+  async handleSubmit() {
+    try {
+      const s = await this.validateAndGetServer()
+      if (s) {
+        await this.serverService.addServer(s)
+        this.addServerForm.reset()
+        if (this.usingMode === 'add') {
+          this.location.back()
+        } else if (this.usingMode === 'bind') {
+          this.router.navigateByUrl('/server/list')
+        }
       }
     } catch (e) {
       let action = 'bind'
