@@ -1,15 +1,17 @@
 import { Component, Inject } from '@angular/core'
 
-import './ge-snackbar.scss'
+import './i-snackbar.scss'
 import { MAT_SNACK_BAR_DATA } from '@angular/material/snack-bar'
 
 @Component({
-  selector: 'ge-snackbar',
-  templateUrl: 'ge-snackbar.html',
+  selector: 'i-snackbar',
+  templateUrl: 'i-snackbar.html',
 })
-export class GeSnackbar {
+export class ISnackBar {
+  defaultIcon = 'done'
+  defaultMessage = ''
   constructor(
-      @Inject(MAT_SNACK_BAR_DATA)
+    @Inject(MAT_SNACK_BAR_DATA)
     public data: {
       icon: string
       message: string

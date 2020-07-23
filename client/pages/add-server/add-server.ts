@@ -8,7 +8,7 @@ import './add-server.scss'
 import { Api } from '@app/app.api'
 import { ServerService } from '@app/server.service'
 import { ipReg, ipPortReg } from '@helpers/utils'
-import { Snackbar } from '@components/snackbar/snackbar'
+import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
@@ -23,7 +23,7 @@ export class AddServer implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private serverService: ServerService,
-    private snackBar: Snackbar,
+    private snackBar: SnackBar,
     private location: Location,
     private loadingController:LoadingController
   ) {}
@@ -148,7 +148,7 @@ export class AddServer implements OnInit {
         action = 'add'
       }
       const msg = `${FanyiPipe.transform(action)}${FanyiPipe.transform('failed')}`
-      this.snackBar.show(msg, 'close')
+      this.snackBar.open(msg, 'close')
       console.log(e)
     }finally{
       (await loading).dismiss()
