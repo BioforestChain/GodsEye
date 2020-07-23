@@ -7,6 +7,8 @@ import { AppService } from '@app/app.service'
 import './login-account.scss'
 import { cryptoSha256 } from '@helpers/utils'
 import { MatSnackBar } from '@angular/material/snack-bar'
+import { MatDialog } from '@angular/material/dialog'
+import { SimpleDialog } from '@components/simple-dialog/simple-dialog'
 
 
 @Component({
@@ -16,7 +18,7 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 export class LoginAccount {
   @ViewChild(FormGroupDirective) formDirective
 
-  constructor(private api: Api, private router: Router, private snackBar: MatSnackBar) {
+  constructor(private api: Api, private router: Router, private snackBar: MatSnackBar, private dialog: MatDialog) {
   }
   public isShowPassword = false
   public form = new FormGroup({
@@ -35,7 +37,22 @@ export class LoginAccount {
     if (this.form.status === 'INVALID') return
     const { email, password } = this.form.value
     const res = await this.api.login({ email, password: cryptoSha256(password) })
-    this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 100000, panelClass: 'aa' })
+    if (res.code === 0) {
+      this.snackBar.open('登录成功', '关闭', { duration: 1000 })
+      if (res.data.role === 1) {
+        // 第一次登录，需要修改密码
+        const sub = this.dialog.open(SimpleDialog, { data: { content: 'loginFirstTime', btn1: 'toModify' } }).afterClosed().subscribe(async confirm => {
+          sub.unsubscribe()
+          if (confirm) {
+            this.router.navigate(['login', 'reset', 'null'])
+          }
+        })
+      } else {
+        this.router.navigate(['nodes', 'chain-list'])
+      }
+    } else {
+      this.snackBar.open(res.code, '关闭', { duration: 1000 })
+    }
     // this.router.navigate(['../'])
   }
 }

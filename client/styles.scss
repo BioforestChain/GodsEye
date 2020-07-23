@@ -124,11 +124,13 @@ form.common {
       margin-top: .33rem;
     }
     .mat-form-field-flex {
-      .mat-icon-button {
-        position: absolute;
-        right: -.6rem;
-        top: .8rem;
-        font-size: 1.67rem;
+      .mat-form-field-suffix {
+        > div {
+          position: absolute;
+          right: -.6rem;
+          top: .8rem;
+          font-size: 1.67rem;
+        }
       }
     }
   }

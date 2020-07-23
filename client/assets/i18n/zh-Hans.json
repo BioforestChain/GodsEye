@@ -15,6 +15,7 @@
     "bind":"绑定",
     "email": "邮箱地址",
     "failed":"失败",
+    "save": "保存",
 
     "//": "表单相关",
     "require#key#": "请输入{{key}}",
@@ -48,15 +49,22 @@
     "Res10119": "用户不存在",
     "Res10120": "创世块或授权文件校验失败",
 
-    "//": "登录",
     "//": "登录账户",
     "loginAccount": "账户登录",
     "username": "账号名称",
     "password": "密码",
     "login": "登录",
     "forgetPassword": "忘记密码？",
-    "//": "忘记密码",
+    "loginFirstTime": "首次登录需修改密码",
+    "toModify": "去修改",
+    "passwordNoSame": "两次密码不一致",
+
+    "//": "密码",
     "resetPassword": "重置密码",
+    "modifyPassword": "修改密码",
+    "oldPassword": "旧密码",
+    "newPassword": "新密码",
+    "newPassword2": "确认密码",
 
     "//": "slider-verify",
     "sliderRight": "向右滑动验证",
