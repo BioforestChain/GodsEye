@@ -4,18 +4,25 @@ add-server {
   width: 100%;
   height: 100%;
   background: url(~@assets/imgs/login_bg.png) no-repeat 100% 100%;
+  background-size: 100% 100%;
   background-image: image-set(url(~@assets/imgs/login_bg.png) 1x, url(~@assets/imgs/login_bg@2x.png) 2x, url(~@assets/imgs/login_bg@3x.png) 3x);
   font-weight: $semi-regular;
 
   & > div {
     color: $color-dark;
   }
+  .close {
+    height: 3.67rem;
+    display: flex;
+    flex-direction: row-reverse;
+    padding: 1.25rem 1.5rem;
+  }
 
   .welcome-text {
     //width: 21.33rem;
     //height: 6rem;
     margin-left: 2.75rem;
-    margin-top: 10.5rem;
+    margin-top: 3.17rem;
     font-size: 2.67rem;
     font-weight: $semi-bold;
     line-height: 3rem;
@@ -51,6 +58,9 @@ add-server {
         font-size: $size-12;
       }
       // 调整文本框清空按钮位置
+      span > mat-icon.notranslate.material-icons.mat-icon-no-color {
+        font-size: 1.5rem;
+      }
     }
     & > button.mat-stroked-button {
       border: none;
