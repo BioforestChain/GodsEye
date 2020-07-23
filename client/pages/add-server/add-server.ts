@@ -25,7 +25,7 @@ export class AddServer implements OnInit {
     private serverService: ServerService,
     private snackBar: SnackBar,
     private location: Location,
-    private loadingController:LoadingController
+    private loadingController: LoadingController
   ) {}
   usingMode: Mode = 'bind'
   ngOnInit() {
@@ -110,15 +110,12 @@ export class AddServer implements OnInit {
       }
 
       const s = { name: serverName, ip: parts[0], port }
-
-      const list = await this.serverService.getServers()
-      const ipPredicate = x => x.ip === s.ip && x.port === s.port
-      const namePredicate = x => x.name === s.name
-      if (list.some(ipPredicate)) {
-        throw { control: 'serverIp', error: { exists: true } }
-      } else if (list.some(namePredicate)) {
+      if ( await this.serverService.nameExists(s.name)) {
         throw { control: 'serverName', error: { exists: true } }
+      } else if (await this.serverService.hostExists(s.ip, s.port)) {
+        throw { control: 'serverIp', error: { exists: true } }
       }
+
       return s
     } catch (e) {
       this.addServerForm.controls[e.control].setErrors(e.error)
@@ -128,7 +125,7 @@ export class AddServer implements OnInit {
     this.location.back()
   }
   async handleSubmit() {
-    const loading =this.loadingController.create()
+    const loading = this.loadingController.create()
     try {
       (await loading).present()
       const s = await this.validateAndGetServer()
@@ -150,7 +147,7 @@ export class AddServer implements OnInit {
       const msg = `${FanyiPipe.transform(action)}${FanyiPipe.transform('failed')}`
       this.snackBar.open(msg, 'close')
       console.log(e)
-    }finally{
+    } finally {
       (await loading).dismiss()
     }
   }
