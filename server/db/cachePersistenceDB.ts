@@ -17,6 +17,7 @@ export class CachePersistenceDB extends Database<BFChainGodEyesMongoModel.CacheP
     }
 
     async saveInvalidTokensUids(data: object) {
-        await this.dbUpdate({ key: CachePersistenceDB.KEYS.INVALID_TOKENS_UIDS }, { $set: { data } })
+        // await this.dbUpdate({ key: CachePersistenceDB.KEYS.INVALID_TOKENS_UIDS }, { $set: { data } })
+        await this.model.updateOne({ key: CachePersistenceDB.KEYS.INVALID_TOKENS_UIDS }, { $set: { data } }, { upsert: true })
     }
 }

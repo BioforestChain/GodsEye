@@ -58,7 +58,7 @@ export class BaseOp {
         // let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
         // if (invalidUserMap) invalidUserMap.delete(user.uid)
         // this.__logOpHelper.loginMessage(user.name)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role, status: user.status })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role, status: user.status, token: token })
     }
 
     /**
