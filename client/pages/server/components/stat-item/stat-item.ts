@@ -8,6 +8,7 @@ import './stat-item.scss'
 })
 export class StatItem {
   @Input() public icon: string
+  @Input() public className:string
   @Input() public count: number
   @Input() public name: string
 

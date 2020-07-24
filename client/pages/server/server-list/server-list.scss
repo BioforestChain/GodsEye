@@ -48,8 +48,38 @@ server-list {
     background: #fff;
     padding: 1.33rem;
     overflow: hidden;
+
+    .icon-chain {
+      background-image: url(~@assets/imgs/icon_chain_30_nor.png);
+      background-image: image-set(
+        url(~@assets/imgs/icon_chain_30_nor.png) 1x,
+        url(~@assets/imgs/icon_chain_30_nor@2x.png) 2x,
+        url(~@assets/imgs/icon_chain_30_nor@3x.png) 3x
+      );
+    }
+    .icon-admin {
+      background-image: url(~@assets/imgs/icon_admin_30_nor.png);
+      background-image: image-set(
+        url(~@assets/imgs/icon_admin_30_nor.png) 1x,
+        url(~@assets/imgs/icon_admin_30_nor@2x.png) 2x,
+        url(~@assets/imgs/icon_admin_30_nor@3x.png) 3x
+      );
+    }
+    .icon-users {
+      background-image: url(~@assets/imgs/icon_users_30_nor.png);
+      background-image: image-set(
+        url(~@assets/imgs/icon_users_30_nor.png) 1x,
+        url(~@assets/imgs/icon_users_30_nor@2x.png) 2x,
+        url(~@assets/imgs/icon_users_30_nor@3x.png) 3x
+      );
+    }
     &.disabled {
       color: #c8ccd3;
+      .header {
+        .title {
+          border-left: 0.33333rem solid #c8ccd3;
+        }
+      }
       .ip {
         opacity: 0.5;
       }
@@ -60,41 +90,63 @@ server-list {
         }
         background-color: #c8ccd320;
       }
+      .icon-chain {
+        background-image: url(~@assets/imgs/icon_chain_30_dis.png);
+        background-image: image-set(
+          url(~@assets/imgs/icon_chain_30_dis.png) 1x,
+          url(~@assets/imgs/icon_chain_30_dis@2x.png) 2x,
+          url(~@assets/imgs/icon_chain_30_dis@3x.png) 3x
+        );
+      }
+      .icon-admin {
+        background-image: url(~@assets/imgs/icon_admin_30_dis.png);
+        background-image: image-set(
+          url(~@assets/imgs/icon_admin_30_dis.png) 1x,
+          url(~@assets/imgs/icon_admin_30_dis@2x.png) 2x,
+          url(~@assets/imgs/icon_admin_30_dis@3x.png) 3x
+        );
+      }
+      .icon-users {
+        background-image: url(~@assets/imgs/icon_users_30_dis.png);
+        background-image: image-set(
+          url(~@assets/imgs/icon_users_30_dis.png) 1x,
+          url(~@assets/imgs/icon_users_30_dis@2x.png) 2x,
+          url(~@assets/imgs/icon_users_30_dis@3x.png) 3x
+        );
+      }
     }
     .corner {
       background-color: #f5f8ff;
       width: 3rem;
-      height: 5rem;
-      transform: rotate(130deg);
+      height: 1.33rem;
+      transform: rotate(45deg);
       margin-left: auto;
       position: relative;
-      margin-top: -4rem;
-      margin-right: -2rem;
+      margin-top: -1.33rem;
+      margin-right: -2.5rem;
       margin-bottom: auto;
     }
     .header {
       display: flex;
       flex-direction: row;
       justify-content: flex-start;
-      margin-top: -1.33rem;
-      .name {
-        font-size: 1.5rem;
-        font-weight: $semi-median;
+      .title {
+        margin-top: 0rem;
         margin-right: 0.67rem;
       }
       .status {
         padding: 0.25rem 0.5rem;
         font-size: 0.83rem;
         font-weight: $semi-regular;
-        background-color: #c8ccd320;
-        border-radius: 2px;
+        border: 1px solid #c8ccd320;
+        border-radius: 8px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
       }
       .status.is-active {
-        background-color: #364afe20;
+        border: 1px solid #364afe20;
         & > span {
           color: #364afe;
           opacity: 0.8;
@@ -107,9 +159,12 @@ server-list {
       font-weight: $semi-regular;
       color: #606266;
       margin-top: 0.67rem;
+      padding-bottom: 1rem;
+      margin-left: 1.333rem;
+      border-bottom: 1px solid #f5f8ff;
     }
     .stat {
-      margin-top: 1.16rem;
+      margin-top: 1rem;
       display: flex;
       justify-content: space-between;
     }

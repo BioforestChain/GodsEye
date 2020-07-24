@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewChecked } from '@angular/core'
+import { Component, OnInit, AfterViewChecked, OnDestroy } from '@angular/core'
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router'
 import { Location } from '@angular/common'
 import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
@@ -22,7 +22,7 @@ interface ServerInfo extends Server {
   selector: 'server-list',
   templateUrl: 'server-list.html',
 })
-export class ServerList implements OnInit {
+export class ServerList implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private snackBar: SnackBar,
@@ -31,14 +31,26 @@ export class ServerList implements OnInit {
     private api: Api,
     private confirm: Confirm
   ) {}
+
   servers: ServerInfo[] = []
+  updateServerInfoHandle: NodeJS.Timeout
+  navigationEndCount = 0
+  ngOnDestroy(): void {
+    clearTimeout(this.updateServerInfoHandle)
+  }
   ngOnInit(): void {
+    // 禁止返回
+    history.pushState(null, null, document.URL)
     const currentUrl = this.router.url
     this.router.events.subscribe(x => {
       const n = x as NavigationEnd
       if (n) {
-        if (n.url === currentUrl) {
-          this.reloadServers()
+        if (n.urlAfterRedirects === currentUrl) {
+          this.navigationEndCount++
+          if (this.navigationEndCount === 1) {
+            // 只在第一次触发的时候加载，因为可能会触发好几次
+            this.reloadServers()
+          }
         }
       }
     })
@@ -50,7 +62,27 @@ export class ServerList implements OnInit {
     this.api.setServerIp(this.getServerHost(s))
     this.router.navigateByUrl('/nodes')
   }
+  async updateInfoFromServer() {
+    // 从服务器加载信息
+    for (const s of this.servers) {
+      if (this.navigationEndCount === 0) {
+        break
+      }
+      this.api.setServerIp(this.getServerHost(s))
+      try {
+        const info = await this.api.getServerInfo()
+        s.managerCount = info.managerCount
+        s.chainCount = info.chainCount
+        s.userCount = info.userCount
+        await this.serverService.updateServer(s)
+      } catch (e) {
+        s.status='off'
+        console.warn(`warn: server info update (from server) fail: ${s.name}`)
+      }
+    }
+  }
   async reloadServers() {
+    console.log(`loading servers`)
     const loading = this.loadingController.create()
     try {
       ;(await loading).present()
@@ -58,21 +90,11 @@ export class ServerList implements OnInit {
       const infos = x.map(s => {
         return { ...s, status: 'on' } as ServerInfo
       })
-      // 从服务器加载信息
-      for (const s of infos) {
-        this.api.setServerIp(this.getServerHost(s))
-        try {
-          const info = await this.api.getServerInfo()
-          s.managerCount = info.managerCount
-          s.chainCount = info.chainCount
-          s.userCount = info.userCount
-          await this.serverService.updateServer(s)
-        } catch (e) {
-          console.warn(`warn: server info update (from server) fail: ${s.name}`)
-        }
-      }
-
       this.servers = infos.sort((a, b) => a.status.length - b.status.length)
+
+      this.updateServerInfoHandle = setTimeout(() => {
+        this.updateInfoFromServer()
+      }, 100)
     } catch (e) {
       this.snackBar.open('loadServerFail', 'close')
     } finally {
@@ -86,6 +108,9 @@ export class ServerList implements OnInit {
       if (!success) {
         throw new Error('navicate failed')
       }
+      // 重置计数器，手动调用onDestroy，因为路由跳走的时候不会触发
+      this.navigationEndCount = 0
+      this.ngOnDestroy()
     } catch (e) {
       const msg = `${FanyiPipe.transform('add')}${FanyiPipe.transform('failed')}`
       this.snackBar.open(msg, 'close')
