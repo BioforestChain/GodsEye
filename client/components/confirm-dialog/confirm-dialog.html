@@ -6,7 +6,7 @@
     <p>{{ data.content | fanyi }}</p>
   </div>
   <div [ngClass]="['actions',data.actions.length===1?'single-action':'']">
-    <button mat-button *ngFor="let a of data.actions" (click)="a.action()">{{ a.text | fanyi }}</button>
+    <button mat-button *ngFor="let a of data.actions" (click)="handleClick(a)">{{ a.text | fanyi }}</button>
   </div>
 </div>
 <div *ngIf="showClose" class="close-button">
