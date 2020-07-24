@@ -13,6 +13,8 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         try {
+            const token = ctx.request.query.token || ctx.request.body.token
+            if (token) ctx.headers.cookie = `jwt=${token}; path=/; httponly`
             await koaJwt({ secret: secret, cookie: 'jwt' }).unless({
                 // path: [/^(?!\/api\/)/, /^\/api\/help/, /^\/api\/login/, /^\/api\/getNetType/, /^\/api\/version/, /^\/api\/package/],
                 path: [/^\/login/, /^\/logout/, /^\/verificationCode/, /^\/user\/resetPassword/, /^\/serverInfo/, /^\/verify\/verificationCode/],

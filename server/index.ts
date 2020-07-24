@@ -45,13 +45,13 @@ export class BFChainGodEyes {
         app.use(this.__genResult.middleware)
         app.use(this.__getApiTag.middleware)
         app.use(bodyparser())
-
+        app.use(uploadMiddlewareManager)
+        
         app.use(this.__checkToken.middleware)
         /**将用户信息写入ctx  */
         app.use(this.__getUserFromToken.middleware)
         app.use(this.__checkUserStatus.middleware)
         app.use(this.__checkAuthority.middleware)
-        app.use(uploadMiddlewareManager)
         app.use(this.__checkArgs.middleware)
         const koaRouter = this.__router.getKoaRouter()
         app.use(koaRouter.routes())
