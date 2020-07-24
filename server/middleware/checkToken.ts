@@ -12,14 +12,16 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
     constructor() {}
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
+        /**未登录可以访问的apiTag */
+        const allowCallApiTags = ['LOGIN', 'LOGOUT', 'GET_VERIFICATION_CODE', 'RESET_USER_PASSWORD', 'GET_SERVER_BASE_INFO', 'VERIFY_VERIFICATION_CODE']
+        if (allowCallApiTags.includes(ctx.apiTag)) return await next()
         try {
-            const token = ctx.request.query.token || ctx.request.body.token
+            const token = (ctx.request.query && ctx.request.query.token) || (ctx.request.body && ctx.request.body.token)
             if (token) ctx.headers.cookie = `jwt=${token}; path=/; httponly`
-            await koaJwt({ secret: secret, cookie: 'jwt' }).unless({
-                // path: [/^(?!\/api\/)/, /^\/api\/help/, /^\/api\/login/, /^\/api\/getNetType/, /^\/api\/version/, /^\/api\/package/],
-                path: [/^\/login/, /^\/logout/, /^\/verificationCode/, /^\/user\/resetPassword/, /^\/serverInfo/, /^\/verify\/verificationCode/],
-                // path: [],
-            })(ctx, next)
+            await koaJwt({ secret: secret, cookie: 'jwt' })(ctx, next)
+            /* .unless({
+            path: [/^\/login/, /^\/logout/, /^\/verificationCode/, /^\/user\/resetPassword/, /^\/serverInfo/, /^\/verify\/verificationCode/],
+        }) */
         } catch (e) {
             if (e.status === 401) {
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR

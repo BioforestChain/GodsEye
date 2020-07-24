@@ -66,6 +66,8 @@ export class BaseOp {
      */
     @bindThis
     async logout(ctx: KoaContext) {
+        const user = ctx.userInfo
+        if (user) await this.__invalidTokenHelper.del(user.uid)
         ctx.cookies.set('jwt')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
@@ -128,8 +130,9 @@ export class BaseOp {
         if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) throw new CustomError(RESPONSE_CODE.VERIFICATION_STATUS_WRONG)
         await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
         // //验证的时候不删除,这里删除(不删除,mongodb会自动删除,而且留着可以限制验证码发送间隔)
-        // await this.__verificationDB.dbDelete({ email })
-        ctx.cookies.set('jwt') //如果登录了
+        //登录的话使token失效
+        if (ctx.userInfo && ctx.userInfo.uid) await this.__invalidTokenHelper.set(ctx.userInfo.uid)
+        ctx.cookies.set('jwt')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -231,16 +234,6 @@ export class BaseOp {
         await this.__userDB.dbDelete({ email })
         //把用户加入token失效名单!
         await this.__invalidTokenHelper.set(targetUser.uid)
-        // let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
-        // if (!invalidUserMap) invalidUserMap = new Map()
-        // const now = new Date()
-        // //删除超过token有效时间的,既然token有效时间已过,也没必要记录该token是否失效了
-        // invalidUserMap.forEach((v, k, m) => {
-        //     if (v < new Date(now.getTime() - TOKEN_EXPIRES)) m.delete(k)
-        // })
-        // invalidUserMap.set(targetUser.uid, now)
-        // //todo 这个map可能要存数据库,读取时 先缓存后数据库.登录时也记得保存
-        // this.__cacheHelper.setCache('invalidUserMap', invalidUserMap)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -269,10 +262,14 @@ export class BaseOp {
     @bindThis
     async changeUserPassword(ctx: KoaContext) {
         const { oldPassword, newPassword } = ctx.request.body
-        const { email, password } = ctx.userInfo!
+        const { email, password, uid, status } = ctx.userInfo!
         if (oldPassword !== password) throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
-        await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
+        const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
+        if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
+        await this.__userDB.dbUpdate({ email }, { $set: updateData })
         //修改成功后注销用户
+        //把用户加入token失效名单!
+        await this.__invalidTokenHelper.set(uid)
         ctx.cookies.set('jwt')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
