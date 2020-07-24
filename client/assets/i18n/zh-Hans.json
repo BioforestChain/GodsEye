@@ -76,5 +76,6 @@
     "poweroff":"关机",
     "chainCount":"链数",
     "admin":"管理员",
-    "userCount":"用户数"
+    "userCount":"用户数",
+    "loadServerFail":"加载失败"
 }

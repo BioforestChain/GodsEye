@@ -18,6 +18,15 @@ export class SnackBarRef {
 @Injectable()
 export class SnackBar {
   constructor(private snackBar: MatSnackBar) {}
+  info(message: string, config?: MatSnackBarConfig<any>) {
+    return this.open(message, 'info', config)
+  }
+  error(message: string, config?: MatSnackBarConfig<any>) {
+    return this.open(message, 'close', config)
+  }
+  success(message: string, config?: MatSnackBarConfig<any>) {
+    return this.open(message, 'done', config)
+  }
   open(message: string, icon: string, config?: MatSnackBarConfig<any>) {
     if (!config) {
       config = {}

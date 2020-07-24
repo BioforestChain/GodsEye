@@ -25,6 +25,7 @@ const routes: Routes = [
     component: ServerComponents,
     children: [{ path: 'list', component: ServerList }],
   },
+  { path: '**', redirectTo: 'list' }
 ]
 
 @NgModule({
