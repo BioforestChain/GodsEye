@@ -10,7 +10,7 @@
   <div slot="fixed" class="fab">
     <button mat-icon-button [disableRipple]="true" (click)="handleAddServer()"></button>
   </div>
-  <div [ngClass]="['card', s.status === 'off' ? 'disabled' : '']" *ngFor="let s of servers">
+  <div [ngClass]="['card', s.status === 'off' ? 'disabled' : '']" *ngFor="let s of servers" (click)="handleServerClick(s)">
     <div class="corner">
 
     </div>

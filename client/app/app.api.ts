@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { Ajax } from '@helpers/ajax'
-import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
+import { SnackBar } from '@helpers/snackbar'
 
 const serverIp = 'http://localhost:3000'
 
@@ -11,25 +11,25 @@ export class Api {
   ajaxCallback = (res, statusCode) => {
     // 和后端规定的请求处理逻辑
     if (statusCode === 504) {
-      this.snackBar.open('请求超时，请稍后重试...', '关闭', { duration: 1000 })
+      this.snackBar.error('请求超时，请稍后重试...')
       return Promise.reject(res)
     }
     if (statusCode === 200) {
       return Promise.resolve(res)
     }
     if (statusCode === 401) {
-      this.snackBar.open('未登录...', '关闭', { duration: 1000 })
+      this.snackBar.error('未登录...')
       // this.router.navigate(['login'])
       return Promise.reject(res)
     }
     try {
-      this.snackBar.open(res.code, '关闭', { duration: 2000 })
+      this.snackBar.error(res.code,  { duration: 2000 })
     } catch (e) {
-      this.snackBar.open('请求错误，请稍后重试', '关闭', { duration: 1000 })
+      this.snackBar.error('请求错误，请稍后重试')
     }
     return Promise.reject(res)
   }
-  constructor(private snackBar: MatSnackBar, private router: Router) {
+  constructor(private snackBar: SnackBar, private router: Router) {
     this.ajax = new Ajax(this.ajaxCallback)
     this.setServerIp(serverIp)
   }
@@ -47,6 +47,9 @@ export class Api {
   }
   getVerificationCode(params: { email: string }) {
     return this.ajax.get('/verificationCode', params)
+  }
+  getServerInfo(){
+    return this.ajax.get('/serverInfo')
   }
 
   // -----------------------旧接口，放到上面使用，后续删除----------------------------------

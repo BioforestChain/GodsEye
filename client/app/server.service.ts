@@ -24,6 +24,9 @@ export class ServerService {
   async addServer(s: Server) {
     return await serverTable().put(s, s.name)
   }
+  async updateServer(s: Server) {
+    return await serverTable().update(s.name, s)
+  }
   async getServers() {
     const servers: Server[] = []
     await serverTable().each((item, cursor) => {
