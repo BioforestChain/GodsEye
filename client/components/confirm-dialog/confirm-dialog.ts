@@ -48,6 +48,10 @@ export class ConfirmDialog {
     }
     return this.data.showClose
   }
+  handleClick(a: ConfirmDialogAction) {
+    this.dialogRef.close()
+    a.action()
+  }
   handleClose() {
     this.dialogRef.close()
   }
