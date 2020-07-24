@@ -54,12 +54,16 @@ add-server {
       label {
         font-size: 1.17rem;
       }
+      .mat-hint {
+        font-size: $size-12;
+      }
       .mat-error {
         font-size: $size-12;
       }
-      // 调整文本框清空按钮位置
+      // 调整文本框清空按钮样式
       span > mat-icon.notranslate.material-icons.mat-icon-no-color {
         font-size: 1.5rem;
+        color: #bfc4cd;
       }
     }
     & > button.mat-stroked-button {

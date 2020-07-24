@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core'
-import { Location } from '@angular/common'
 import { Router, ActivatedRoute } from '@angular/router'
 import { FormControl, AbstractControl, ValidationErrors, FormGroup, Validators } from '@angular/forms'
 import { LoadingController } from '@ionic/angular'
@@ -24,9 +23,13 @@ export class AddServer implements OnInit {
     private route: ActivatedRoute,
     private serverService: ServerService,
     private snackBar: SnackBar,
-    private location: Location,
     private loadingController: LoadingController
   ) {}
+  get remainingLengthHint() {
+    const v = this.addServerForm.controls['serverIp'].value
+    let c: number = v ? v.length : 0
+    return `(${c}/40)`
+  }
   usingMode: Mode = 'bind'
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -122,7 +125,7 @@ export class AddServer implements OnInit {
     }
   }
   handleClose() {
-    this.location.back()
+    this.router.navigate(['server'])
   }
   async handleSubmit() {
     const loading = this.loadingController.create()
@@ -132,11 +135,7 @@ export class AddServer implements OnInit {
       if (s) {
         await this.serverService.addServer(s)
         this.addServerForm.reset()
-        if (this.usingMode === 'add') {
-          this.location.back()
-        } else if (this.usingMode === 'bind') {
-          this.router.navigateByUrl('/server/list')
-        }
+        this.router.navigate(['server'])
       }
     } catch (e) {
       ;(await loading).dismiss()

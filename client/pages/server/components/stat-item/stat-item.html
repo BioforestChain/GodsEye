@@ -1,6 +1,5 @@
 <div class="icon-part">
-    <div class="bg-img"></div>
-    <mat-icon>{{icon}}</mat-icon>
+    <div [ngClass]="['bg-img',className]"></div>
 </div>
 <div class="stat-part">
     <div class="count">{{count}}</div>

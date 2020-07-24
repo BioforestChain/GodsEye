@@ -6,6 +6,13 @@ stat-item {
   .icon-part {
     width: 2.19rem;
     height: 2.19rem;
+    background-size: 100% 100%;
+    background-position: 100% 100%;
+    background-repeat: no-repeat;
+    .bg-img {
+      width: 100%;
+      height: 100%;
+    }
     mat-icon {
       font-size: 2rem;
     }
@@ -15,6 +22,7 @@ stat-item {
     flex-direction: column;
     justify-content: start;
     align-items: flex-start;
+    margin-left:0.67rem;
     .count {
       max-width: 4.25rem;
       text-overflow: ellipsis;
