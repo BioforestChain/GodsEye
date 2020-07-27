@@ -19,7 +19,7 @@ export class Api {
     }
     if (statusCode === 401) {
       this.snackBar.error('未登录...')
-      // this.router.navigate(['login'])
+      this.router.navigate(['login'])
       return Promise.reject(res)
     }
     try {
@@ -68,8 +68,8 @@ export class Api {
   getChainList(params: { limit: number, offset: number }) {
     return this.ajax.get('/chain/list', params)
   }
-  // 文件接口
-  addChain(params: { genesisBlock: File, license: File }) {
+  // 文件接口: { genesisBlock: File, license: File }
+  addChain(params) {
     return this.ajax.post('/chain', params)
   }
   deleteChain(params: { magic: string }) {
