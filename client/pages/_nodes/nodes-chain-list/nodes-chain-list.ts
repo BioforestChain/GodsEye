@@ -21,6 +21,9 @@ export class NodesChainList implements OnInit {
   getStatIconSuffix(s:any){
     return ''
   }
+  handleServerDetailClick(){
+    this.router.navigate(['server-manager'])
+  }
   async ngOnInit() {
     const loading = this.loadingController.create()
     try {

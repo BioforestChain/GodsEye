@@ -1,1 +1,33 @@
-<div>nodes-server-manager</div>
+<ion-header mode="ios">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{ 'serverManagement' | fanyi }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common">
+  <div class="title">{{ 'userAuth' | fanyi }}</div>
+  <div class="content">
+    <form class="common" [formGroup]="form" autocomplete="off">
+      <mat-form-field floatLabel="always">
+        <div class="label">{{ 'password' | fanyi }}</div>
+        <mat-label></mat-label>
+        <input
+          [type]="isShowPassword ? 'text' : 'password'"
+          matInput
+          formControlName="password"
+          [placeholder]="'require#key#' | fanyi: { key: 'password' | fanyi }"
+        />
+        <div *ngIf="form.controls['password'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+          <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
+        </div>
+        <mat-error *ngIf="form.controls['password'].hasError('required')">
+          {{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}
+        </mat-error>
+        <mat-error *ngIf="form.controls['password'].hasError('pattern')">
+          {{ 'passwordPatternError' | fanyi }}
+        </mat-error>
+      </mat-form-field>
+    </form>
+    <button mat-button class="normal" [disabled]="!canSubmit" (click)="handleShutdownServer()">{{ 'shutdownServer' | fanyi }}</button>
+  </div>
+</ion-content>

@@ -1,1 +1,16 @@
-<div>nodes-server-manager</div>
+<ion-header mode="ios">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{'serverManagement'|fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common">
+  <div class="content">
+    <div class="card">
+      <div class="corner"></div>
+      <div class="header">{{ server.name }}</div>
+      <div class="ip">IP:{{ formatServerIp(server) }}</div>
+    </div>
+    <button mat-button class="normal" (click)="handleShutdownServer()">{{ 'shutdownServer' | fanyi }}</button>
+  </div>
+</ion-content>
