@@ -2,6 +2,7 @@ import { decode, InvalidTokenHelper } from '../helpers/jwtToken'
 import { Injectable } from '@bfchain/util'
 import { CustomError } from '../helpers/moduleError/customError'
 import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'
+import { logger } from '../logger'
 
 /**
  * koa-jwt验证用户token，用cookie的形式
@@ -19,7 +20,7 @@ export class GetUserFromToken implements BFChainGodEyes.MiddlewareInterface {
                 // let invalidUserMap: Map<string,Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
                 // if (invalidUserMap && invalidUserMap.has(userInfo.uid)) {
                 //如果用户在失效名单中
-                console.log(invalidTokensUids, '1111111111111sssssssssaaaaaaaaaaaaaaaaaaaa')
+                logger.debug(`GetUserFromToken: ${userInfo.uid},${invalidTokensUids}`)
                 ctx.cookies.set('jwt')
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR
                 throw new CustomError(RESPONSE_CODE.NOT_LOG_IN)

@@ -67,7 +67,7 @@ export class BaseOp {
     @bindThis
     async logout(ctx: KoaContext) {
         const user = ctx.userInfo
-        if (user) await this.__invalidTokenHelper.del(user.uid)
+        if (user) await this.__invalidTokenHelper.set(user.uid)
         ctx.cookies.set('jwt')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
@@ -128,12 +128,12 @@ export class BaseOp {
         const codeInfo = await this.__verificationDB.getByEmail(email)
         //未获取验证码或验证码未激活
         if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) {
-            logger.error(`resetUserPassword error:VERIFICATION_CODE ${codeInfo && codeInfo.status}`)
+            logger.debug(`resetUserPassword error:VERIFICATION_CODE ${codeInfo && codeInfo.status}`)
             throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
         }
         let user = await this.__userDB.getOneData({ email })
         if (!user) {
-            logger.error(`resetUserPassword error:user ${email}`)
+            logger.debug(`resetUserPassword error:user ${email}`)
             throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
         }
         if (user.password !== newPassword) await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
@@ -236,8 +236,8 @@ export class BaseOp {
                 throw `your role wrong`
             }
         } catch (e) {
-            ctx.status = HTTP_STATUS_CODE.PERMISSION_DINIED
-            throw new CustomError(RESPONSE_CODE.PERMISSION_DINIED, e)
+            ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
+            throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
         }
         await this.__userDB.dbDelete({ email })
         //把用户加入token失效名单!

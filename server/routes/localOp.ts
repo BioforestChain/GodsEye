@@ -82,7 +82,7 @@ export class LocalOp {
         delete query['offset']
         delete query['limit']
         // const infos = await this.__gensisBlockInfoDB.getDataByOffsetAndLimit(query, { 'gensisBlock.magic': 1, createdAt: 1, _id: 0 }, {}, offset, limit)
-        const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: 1 }, offset, limit)
+        const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
         const count = await this.__gensisBlockInfoDB.getCounts(query)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, '', { data: { count, infos } })
     }

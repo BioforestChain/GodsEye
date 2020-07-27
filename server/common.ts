@@ -5,7 +5,7 @@ export enum HTTP_STATUS_CODE {
     OK = 200,
     BAD_REQUEST = 400,
     AUTH_ERROR = 401,
-    PERMISSION_DINIED = 403,
+    PERMISSION_DENIED = 403,
     NOT_FOUND = 404,
     SERVER_ERR = 500,
 }
@@ -48,7 +48,7 @@ export enum RESPONSE_CODE {
     /**用户未登录 */
     NOT_LOG_IN = 10003,
     /**权限不足 */
-    PERMISSION_DINIED = 10004,
+    PERMISSION_DENIED = 10004,
     /**登录校验不通过 */
     LOGIN_CHECK_FAIL = 10102,
     /**密码错误 */
