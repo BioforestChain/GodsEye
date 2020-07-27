@@ -28,6 +28,9 @@
       <mat-error *ngIf="form.controls['newPassword'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}
       </mat-error>
+      <mat-error *ngIf="form.controls['newPassword'].hasError('same')">
+        {{ 'passwordSame' | fanyi }}
+      </mat-error>
       <mat-error *ngIf="form.controls['newPassword'].hasError('pattern')">
         {{ 'passwordPatternError' | fanyi }}
       </mat-error>

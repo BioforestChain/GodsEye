@@ -77,13 +77,13 @@ module.exports = function({ env }) {
             {
               loader: 'sass-loader',
               options: {
-                sourceMap: false,
+                sourceMap: true,
               }
             },
             {
               loader: 'sass-resources-loader',
               options: {
-                sourceMap: false,
+                sourceMap: true,
                 resources: [
                   `${baseDir}/client/styles/variables.scss`,
                   `${baseDir}/client/styles/mixins.scss`,

@@ -53,7 +53,7 @@ export class Api {
 
   }
   changePassword(params: { oldPassword: string, newPassword: string }) {
-    return this.ajax.post('/user/changePassword', params)
+    return this.ajax.put('/user/changePassword', params)
   }
   resetPassword(params: { email: string, newPassword: string }) {
     return this.ajax.post('/user/resetPassword', params)
