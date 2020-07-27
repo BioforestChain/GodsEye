@@ -65,6 +65,14 @@ export class ServerList implements OnInit, OnDestroy {
     }
     return host
   }
+  getStatIconSuffix(s:ServerInfo){
+    if(s.status==='on'){
+      return '_nor'
+    }else if(s.status==='off'){
+      return '_dis'
+    }
+    return ''
+  }
   handleServerClick(s: ServerInfo) {
     this.api.setServerIp(this.getServerHost(s))
     this.router.navigateByUrl('/nodes')
