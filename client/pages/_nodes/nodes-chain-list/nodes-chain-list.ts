@@ -15,7 +15,7 @@ export class NodesChainList implements OnInit {
   server={
     name:'服务器1',ip:'1.1.1.1:1111',chainCount:12330,userCount:24,managerCount:2
   }
-  constructor(private api: Api, private snackBar: SnackBar) {
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router) {
   }
   getStatIconSuffix(s:any){
     return ''
@@ -36,5 +36,13 @@ export class NodesChainList implements OnInit {
   goDetail(magic) {
     console.log(magic)
     this.snackBar.open('Coming soon', 'error')
+  }
+  async logout() {
+    const res =  await this.api.logout()
+    if (res.code === 0) {
+      this.router.navigate(['server'])
+    } else {
+      this.snackBar.error(`Res${res.code}`)
+    }
   }
 }

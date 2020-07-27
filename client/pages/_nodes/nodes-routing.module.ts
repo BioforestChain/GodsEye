@@ -17,7 +17,13 @@ import { IonicModule } from '@ionic/angular'
 import { NodesComponents } from './nodes.components'
 import { NodesChainList } from './nodes-chain-list/nodes-chain-list'
 import { NodesChainAdd } from './nodes-chain-add/nodes-chain-add'
+import { NodesAccountManager } from './nodes-account-manager/nodes-account-manager'
+import { NodesAccountAdd } from './nodes-account-add/nodes-account-add'
+import { NodesServerManager } from './nodes-server-manager/nodes-server-manager'
+import { NodesServerShutdown } from './nodes-server-shutdown/nodes-server-shutdown'
+
 import { StatItem } from '@pages/server/components/stat-item/stat-item'
+
 
 const routes: Routes = [
   {
@@ -26,6 +32,10 @@ const routes: Routes = [
     children: [
       { path: 'chain-list', component: NodesChainList },
       { path: 'chain-add', component: NodesChainAdd },
+      { path: 'account-manager', component: NodesAccountManager },
+      { path: 'account-add', component: NodesAccountAdd },
+      { path: 'server-manager', component: NodesServerManager },
+      { path: 'server-shutdown', component: NodesServerShutdown },
       { path: '**', redirectTo: 'chain-list' }
     ],
   },

@@ -22,9 +22,9 @@ export class Api {
       this.router.navigate(['login'])
       return Promise.reject(res)
     }
-    try {
+    if (res && res.code) {
       this.snackBar.error(`Res${res.code}`,  { duration: 2000 })
-    } catch (e) {
+    } else {
       this.snackBar.error('请求错误，请稍后重试')
     }
     return Promise.reject(res)
@@ -39,6 +39,9 @@ export class Api {
   setToken(token) {
     this.ajax.setToken(token)
   }
+  removeTokenAndServerIp() {
+    this.ajax.removeTokenAndServerIp()
+  }
   getServerInfo(){
     return this.ajax.get('/serverInfo')
   }
@@ -50,7 +53,14 @@ export class Api {
       }
       return res
     })
-
+  }
+  logout() {
+    return this.ajax.get('/logout').then(res => {
+      if (res.code === 0) {
+        this.removeTokenAndServerIp()
+      }
+      return res
+    })
   }
   changePassword(params: { oldPassword: string, newPassword: string }) {
     return this.ajax.put('/user/changePassword', params)
@@ -80,9 +90,7 @@ export class Api {
   getUserInfo() {
     return this.ajax.get('/userInfo')
   }
-  logout() {
-    return this.ajax.get('/logout')
-  }
+
   bindingAccount() {
     return this.ajax.post('/user/bindingAccount')
   }
