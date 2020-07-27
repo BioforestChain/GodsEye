@@ -1,19 +1,77 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title><mat-icon class="back-icon">arrow_back_ios</mat-icon>服务器1</ion-title>
-  </ion-toolbar>
-</ion-header>
+<mat-sidenav-container>
+  <mat-sidenav #sidenav [mode]="'over'">
+    <div class="sidenav">
+      <div class="info-wrapper">
+        <div class="info">
+          <div>{{ server.name }}</div>
+          <div class="ip">IP:{{ server.ip }}</div>
+        </div>
+        <mat-icon class="operation">arrow_right</mat-icon>
+      </div>
+      <div class="stat">
+        <div class="stat-row">
+          <stat-item
+            className="icon-chain"
+            [icon]="'icon_chain_30' + getStatIconSuffix(server)"
+            [count]="server.chainCount"
+            [name]="'chainCount' | fanyi"
+          ></stat-item>
+          <stat-item
+            className="icon-admin"
+            [icon]="'icon_admin_30' + getStatIconSuffix(server)"
+            [count]="server.managerCount"
+            [name]="'admin' | fanyi"
+          ></stat-item>
+        </div>
+        <div class="stat-row">
+          <stat-item
+            className="icon-users"
+            [icon]="'icon_users_30' + getStatIconSuffix(server)"
+            [count]="server.userCount"
+            [name]="'userCount' | fanyi"
+          ></stat-item>
+        </div>
+      </div>
+      <div class="menu">
+        <button mat-button class="menu-item">
+          <div>{{ 'accountManagement' | fanyi }}</div>
+          <mat-icon class="operation">arrow_right</mat-icon>
+        </button>
+      </div>
+      <div class="bottom-action">
+        <button mat-button>
+          <mat-icon>power_settings_new</mat-icon>
+          {{ 'logoutServer' | fanyi }}
+        </button>
+      </div>
+    </div>
+  </mat-sidenav>
 
-<ion-content class="bg2">
-  <ul class="chain-list">
-    <li *ngFor="let item of list">
-      <p>Magic: {{ item.magic }}</p>
-      <p>新增时间: {{ item.createdAt }}</p>
-      <p>网络类型: {{ item.bnid }}</p>
-      <div class="inflection"></div>
-      <!--<a class="chain-list-detail" [routerLink]="'../chain-detail/' + item.magic"><mat-icon>arrow_right</mat-icon></a>-->
-      <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
-    </li>
-  </ul>
-  <div class="chain-add" routerLink="../chain-add"></div>
-</ion-content>
+  <mat-sidenav-content>
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <button mat-icon-button (click)="sidenav.toggle()">
+            <mat-icon>menu</mat-icon>
+          </button>
+        </ion-buttons>
+        <ion-title>
+          服务器1
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="bg2">
+      <ul class="chain-list">
+        <li *ngFor="let item of list">
+          <p>Magic: {{ item.magic }}</p>
+          <p>新增时间: {{ item.createdAt }}</p>
+          <p>网络类型: {{ item.bnid }}</p>
+          <div class="inflection"></div>
+          <!--<a class="chain-list-detail" [routerLink]="'../chain-detail/' + item.magic"><mat-icon>arrow_right</mat-icon></a>-->
+          <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
+        </li>
+      </ul>
+      <div class="chain-add" routerLink="../chain-add"></div>
+    </ion-content>
+  </mat-sidenav-content>
+</mat-sidenav-container>

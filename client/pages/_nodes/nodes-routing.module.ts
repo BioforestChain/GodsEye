@@ -11,11 +11,13 @@ import { MatDialogModule } from '@angular/material/dialog'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatIconModule } from '@angular/material/icon'
+import { MatSidenavModule } from '@angular/material/sidenav'
 import { IonicModule } from '@ionic/angular'
 
 import { NodesComponents } from './nodes.components'
 import { NodesChainList } from './nodes-chain-list/nodes-chain-list'
 import { NodesChainAdd } from './nodes-chain-add/nodes-chain-add'
+import { StatItem } from '@pages/server/components/stat-item/stat-item'
 
 const routes: Routes = [
   {
@@ -31,7 +33,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodesComponents, NodesChainList, NodesChainAdd],
+  declarations: [NodesComponents, NodesChainList, NodesChainAdd,StatItem],
   imports: [
     IonicModule,
     CommonModule,
@@ -44,6 +46,7 @@ const routes: Routes = [
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
+    MatSidenavModule,
     RouterModule.forChild(routes),
   ],
   providers: [],

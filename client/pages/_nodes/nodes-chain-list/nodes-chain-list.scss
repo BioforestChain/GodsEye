@@ -1,4 +1,66 @@
 nodes-chain-list {
+  mat-sidenav-container {
+    height: 100vh;
+    mat-icon.operation {
+      font-size: $size-20;
+      font-weight: $semi-regular;
+      color: #bfc4cd;
+    }
+    .sidenav {
+      width: 24.17rem;
+      display: block;
+      height: 100%;
+      & > * {
+        padding: 0rem 2.33rem;
+      }
+      .info-wrapper {
+        margin-top: 5rem;
+        border-left: 0.33333rem solid #364afe;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        .info {
+          font-size: $size-20;
+          font-weight: $semi-median;
+          .ip {
+            font-size: 1rem;
+            font-weight: $semi-regular;
+            color: #606266;
+          }
+        }
+      }
+      .stat {
+        .stat-row {
+          margin-top: 1.83rem;
+          display: flex;
+          justify-content: space-between;
+        }
+      }
+      .menu {
+        margin-top: 2.17rem;
+        .menu-item {
+          width: 100%;
+          .mat-button-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+          border-top: 1px solid #f5f8ff;
+          border-bottom: 1px solid #f5f8ff;
+          padding: 1.67rem 0rem;
+          font-size: $size-16;
+          font-weight: $semi-regular;
+        }
+      }
+      .bottom-action {
+        font-size: $size-16;
+        margin-top: 23.17rem;
+        margin-bottom: 3rem;
+        color: #606266;
+      }
+    }
+  }
+
   ion-content {
     .chain-list li {
       background: #fff;
@@ -28,7 +90,7 @@ nodes-chain-list {
         right: -1.3rem;
         width: $size-32;
         height: $size-32;
-        background: #F5F8FF;
+        background: #f5f8ff;
         transform: rotate(30deg);
       }
       .chain-list-detail {

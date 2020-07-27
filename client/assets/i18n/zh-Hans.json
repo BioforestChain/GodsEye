@@ -82,5 +82,9 @@
     "chainCount":"链数",
     "admin":"管理员",
     "userCount":"用户数",
-    "loadServerFail":"加载失败"
+    "loadServerFail":"加载失败",
+
+    "//":"链管理",
+    "accountManagement":"账号管理",
+    "logoutServer":"退出服务器"
 }
