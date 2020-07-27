@@ -103,13 +103,15 @@ export class AddServer implements OnInit {
       const { serverName, serverIp } = this.addServerForm.value
 
       const parts: string[] = serverIp.split(':')
-      if (parts.length < 2) {
-        throw { control: 'serverIp', error: { port: true } }
+      if(parts.length>2){
+        throw { control: 'serverIp', error: { pattern: true } }
       }
-      const port = Number.parseInt(parts[1])
-
-      if (Number.isNaN(port) || port <= 0 || port > 65535) {
-        throw { control: 'serverIp', error: { port: true } }
+      let port = undefined
+      if (parts.length > 1) {
+        port = Number.parseInt(parts[1])
+        if (Number.isNaN(port) || port <= 0 || port > 65535) {
+          throw { control: 'serverIp', error: { port: true } }
+        }
       }
 
       const s = { name: serverName, ip: parts[0], port, createTime: Date.now(), userCount: 0, managerCount: 0, chainCount: 0 } as Server

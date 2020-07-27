@@ -4,7 +4,8 @@ import Dexie from 'dexie'
 export interface Server {
   name: string
   ip: string
-  port: number
+  // port is optional
+  port?: number
   createTime: number
   chainCount: number
   managerCount: number
@@ -37,8 +38,18 @@ export class ServerService {
   async nameExists(name: string) {
     return await this._existsBy(x => x.name === name)
   }
-  async hostExists(ip: string, port: number) {
-    return await this._existsBy(x => x.ip === ip && x.port === port)
+  async hostExists(ip: string, port?: number) {
+    return await this._existsBy(x => {
+      let r = x.ip === ip
+      if ((x.port && !port) || (!x.port && port)) {
+        r = false
+      }
+
+      if (x.port && port) {
+        r = r && x.port === port
+      }
+      return r
+    })
   }
   private async _existsBy(predict: (x: Server) => boolean) {
     const c = await serverTable()

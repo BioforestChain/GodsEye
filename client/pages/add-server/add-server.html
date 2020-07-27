@@ -16,36 +16,34 @@
       </div>
     </div>
 
-    <form [formGroup]="addServerForm" autocomplete="off">
-      <div class="form-field">
-        <label>{{ 'serverName' | fanyi }}</label>
-        <mat-form-field floatLabel="never" [hintLabel]="'serverNameHint' | fanyi">
-          <mat-label>{{ 'require#key#' | fanyi: { key: 'serverName' | fanyi } }}</mat-label>
+    <form class="common" [formGroup]="addServerForm" autocomplete="off">
+      <mat-form-field floatLabel="always" [hintLabel]="'serverNameHint' | fanyi">
+        <div class="label">{{ 'serverName' | fanyi }}</div>
+        <mat-label></mat-label>
+        <input matInput maxlength="12" minlength="4" formControlName="serverName" [placeholder]="'require#key#' | fanyi: { key: 'serverName' | fanyi }" />
+        <div *ngIf="addServerForm.value.serverName" matSuffix aria-label="Clear" (click)="reset('serverName')">
+          <mat-icon>close</mat-icon>
+        </div>
+        <mat-error *ngIf="addServerForm.controls['serverName'].hasError('required')">
+          {{ 'require#key#' | fanyi: { key: 'serverName' | fanyi } }}
+        </mat-error>
+        <mat-error *ngIf="addServerForm.controls['serverName'].hasError('exists')">
+          {{ 'repeat#key#' | fanyi: { key: 'serverName' | fanyi } }}
+        </mat-error>
+        <mat-error *ngIf="addServerForm.controls['serverName'].hasError('maxlength') || addServerForm.controls['serverName'].hasError('minlength')">
+          {{ 'invalid#key#' | fanyi: { key: 'serverName' | fanyi } }}
+        </mat-error>
+      </mat-form-field>
 
-          <input matInput maxlength="12" minlength="4" formControlName="serverName" />
-          <button *ngIf="addServerForm.value.serverName" mat-button mat-icon-button matSuffix (click)="reset('serverName')">
-            <mat-icon>close</mat-icon>
-          </button>
-          <mat-error *ngIf="addServerForm.controls['serverName'].hasError('required')">
-            {{ 'require#key#' | fanyi: { key: 'serverName' | fanyi } }}
-          </mat-error>
-          <mat-error *ngIf="addServerForm.controls['serverName'].hasError('exists')">
-            {{ 'repeat#key#' | fanyi: { key: 'serverName' | fanyi } }}
-          </mat-error>
-          <mat-error *ngIf="addServerForm.controls['serverName'].hasError('maxlength') || addServerForm.controls['serverName'].hasError('minlength')">
-            {{ 'invalid#key#' | fanyi: { key: 'serverName' | fanyi } }}
-          </mat-error>
-        </mat-form-field>
-      </div>
-      <div class="form-field input-ip-address">
-        <label>{{ 'ipAddress' | fanyi }}</label>
-        <mat-form-field floatLabel="never" [hintLabel]="'ipAddressHint' | fanyi">
-          <mat-label>{{ 'require#key#' | fanyi: { key: 'ipAddress' | fanyi } }} </mat-label>
+      
+        <mat-form-field floatLabel="always" [hintLabel]="'ipAddressHint' | fanyi">
+          <div class="label">{{ 'ipAddress' | fanyi }}</div>
+          <mat-label></mat-label>
           <mat-hint align="end">{{ remainingLengthHint }}</mat-hint>
-          <input type="text" matInput maxlength="40" formControlName="serverIp" />
-          <button *ngIf="addServerForm.value.serverIp" mat-button mat-icon-button matSuffix (click)="reset('serverIp')">
+          <input type="text" matInput maxlength="40" formControlName="serverIp" [placeholder]="'require#key#' | fanyi: { key: 'ipAddress' | fanyi }" />
+          <div *ngIf="addServerForm.value.serverIp" matSuffix aria-label="Clear" (click)="reset('serverIp')">
             <mat-icon>close</mat-icon>
-          </button>
+          </div>
 
           <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('required')">
             {{ 'require#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
@@ -60,8 +58,8 @@
             {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
           </mat-error>
         </mat-form-field>
-      </div>
-      <button mat-stroked-button color="primary" [disabled]="!canSubmit" (click)="handleSubmit()">{{ (usingMode === 'add' ? 'add' : 'bind') | fanyi }}</button>
+      
+      <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">{{ (usingMode === 'add' ? 'add' : 'bind') | fanyi }}</button>
     </form>
   </div>
 </ion-content>
