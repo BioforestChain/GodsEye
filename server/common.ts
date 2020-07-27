@@ -77,6 +77,10 @@ export enum RESPONSE_CODE {
     CHAIN_CHECK_FAIL = 10120,
     /**验证码状态错误 */
     VERIFICATION_STATUS_WRONG = 10121,
+    /**新旧密码相同 */
+    SAME_OLD_PASSWORD_AND_NEW_PASSWORD = 10122,
+    /**重置密码失败 */
+    RESET_PASSWORD_FAIL = 10123
 }
 
 export enum HTTP_METHODS {
