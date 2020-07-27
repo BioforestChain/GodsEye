@@ -136,8 +136,8 @@ form.common {
   }
 }
 ion-content.bg1 {
-  --background: url(~@assets/imgs/bg.png) no-repeat 100% 100%;
-  --background-image: image-set(url(~@assets/imgs/bg.png) 1x, url(~@assets/imgs/bg@2x.png) 2x, url(~@assets/imgs/bg@3x.png) 3x);
+  --background: url(/assets/imgs/bg.png) no-repeat 100% 100%;
+  --background-image: image-set(url(/assets/imgs/bg.png) 1x, url(/assets/imgs/bg@2x.png) 2x, url(/assets/imgs/bg@3x.png) 3x);
   --background-size: 29.58rem 21.25rem;
 }
 ion-content.bg2 {

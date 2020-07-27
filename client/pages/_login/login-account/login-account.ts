@@ -5,10 +5,8 @@ import { Api } from '@app/app.api'
 
 import './login-account.scss'
 import { cryptoSha256, passwordReg } from '@helpers/utils'
-import { MatSnackBar } from '@angular/material/snack-bar'
-import { MatDialog } from '@angular/material/dialog'
-import { SimpleDialog } from '@components/simple-dialog/simple-dialog'
 import { Confirm } from '@helpers/confirm'
+import { SnackBar } from '@helpers/snackbar'
 
 
 @Component({
@@ -18,7 +16,7 @@ import { Confirm } from '@helpers/confirm'
 export class LoginAccount {
   @ViewChild(FormGroupDirective) formDirective
 
-  constructor(private api: Api, private router: Router, private snackBar: MatSnackBar, private confirm: Confirm) {
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private confirm: Confirm) {
   }
   public isShowPassword = false
   public form = new FormGroup({
@@ -37,13 +35,13 @@ export class LoginAccount {
       if (res.data.role === 1) {
         // 第一次登录，需要修改密码
         this.confirm.open({ title: '首次登录', content: '首次登录需修改密码', actions: [{ text: '去修改', action: () => {
-            this.router.navigate(['login', 'reset', 'null'])
+          this.router.navigate(['login', 'reset', 'null'])
         } }] })
       } else {
         this.router.navigate(['nodes', 'chain-list'])
       }
     } else {
-      this.snackBar.open(res.code, '关闭', { duration: 1000 })
+      this.snackBar.error(`Res${res.code}`)
     }
     // this.router.navigate(['../'])
   }
