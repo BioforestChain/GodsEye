@@ -75,7 +75,7 @@ export class ServerList implements OnInit, OnDestroy {
   }
   handleServerClick(s: ServerInfo) {
     this.api.setServerIp(this.getServerHost(s))
-    this.router.navigateByUrl('/nodes')
+    this.router.navigateByUrl('/login')
   }
   async updateInfoFromServer() {
     // 从服务器加载信息

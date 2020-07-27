@@ -11,7 +11,13 @@ import { SnackBar } from '@helpers/snackbar'
 })
 export class NodesChainList implements OnInit {
   public list: { magic: string, createdAt: string, bnid: string }[]
+  server={
+    name:'服务器1',ip:'1.1.1.1:1111',chainCount:12330,userCount:24,managerCount:2
+  }
   constructor(private api: Api, private snackBar: SnackBar) {
+  }
+  getStatIconSuffix(s:any){
+    return ''
   }
   async ngOnInit() {
     // const res = await this.api.getChainList({ limit: 50, offset: 0 })
