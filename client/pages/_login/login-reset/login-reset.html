@@ -10,7 +10,7 @@
     <mat-form-field [floatLabel]="'always'" *ngIf="form.controls['oldPassword']">
       <div class="label">{{ 'oldPassword' | fanyi }}</div>
       <mat-label></mat-label>
-      <input cdkFocusInitial type="password" formControlName="oldPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'oldPassword' | fanyi } }}" />
+      <input autofocus type="password" formControlName="oldPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'oldPassword' | fanyi } }}" />
       <div *ngIf="form.controls['oldPassword'].value" matSuffix aria-label="Clear" (click)="form.controls['oldPassword'].setValue('')">
         <mat-icon>close</mat-icon>
       </div>
@@ -21,12 +21,15 @@
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'newPassword' | fanyi }}</div>
       <mat-label></mat-label>
-      <input cdkFocusInitial type="password" formControlName="newPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}" />
+      <input autofocus type="password" formControlName="newPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}" />
       <div *ngIf="form.controls['newPassword'].value" matSuffix aria-label="Clear" (click)="form.controls['newPassword'].setValue('')">
         <mat-icon>close</mat-icon>
       </div>
       <mat-error *ngIf="form.controls['newPassword'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['newPassword'].hasError('pattern')">
+        {{ 'passwordPatternError' | fanyi }}
       </mat-error>
     </mat-form-field>
     <mat-form-field [floatLabel]="'always'">

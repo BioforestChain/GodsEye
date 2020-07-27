@@ -1,10 +1,35 @@
 <ion-header>
   <ion-toolbar>
-
+    <ion-title><mat-icon class="back-icon">arrow_back_ios</mat-icon></ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  nodes-chain-add
+  <div class="title">新增创世块</div>
+  <p>导入文件时，大小限制为10M</p>
+  <div class="upload">
+    <div class="upload-content" #genesisBlockBox>
+      <input type="file" #genesisBlock>
+      <div class="upload-content-info">
+        <p>….json</p>
+      </div>
+      <div class="upload-content-detail">
+        <p>导入创世块授权文件.json格式</p>
+      </div>
+    </div>
+    <div class="upload-content" #licenseBox>
+      <input type="file" #license>
+      <div class="upload-content-info">
+        <p>….json</p>
+      </div>
+      <div class="upload-content-detail">
+        <p>导入创世块授权文件.json格式</p>
+      </div>
+    </div>
+    <mat-error>文件校验错误</mat-error>
+    <mat-error>文件校验错误</mat-error>
+  </div>
+  <div class="upload-btn">
+    <button [disabled]="disabled" mat-button class="normal">提交</button>
+  </div>
 </ion-content>
-

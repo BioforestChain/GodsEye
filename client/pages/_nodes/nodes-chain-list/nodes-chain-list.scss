@@ -1,3 +1,58 @@
 nodes-chain-list {
-
+  ion-content {
+    .chain-list li {
+      background: #fff;
+      width: 28.58rem;
+      height: 7.5rem;
+      border-right: $size-4;
+      position: relative;
+      padding-top: $size-16;
+      padding-left: $size-16;
+      margin: $size-12 auto 0;
+      overflow: hidden;
+      color: #606266;
+      &:first-child {
+        margin-top: $size-16;
+      }
+      p {
+        font-size: $size-12;
+        margin-bottom: $size-4;
+      }
+      p:first-child {
+        color: $color-dark;
+        font-size: 1.5rem;
+      }
+      .inflection {
+        position: absolute;
+        top: -1.8rem;
+        right: -1.3rem;
+        width: $size-32;
+        height: $size-32;
+        background: #F5F8FF;
+        transform: rotate(30deg);
+      }
+      .chain-list-detail {
+        height: 100%;
+        width: $size-40;
+        position: absolute;
+        right: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #606266;
+      }
+    }
+    .chain-add {
+      position: fixed;
+      cursor: pointer;
+      right: 1.33rem;
+      bottom: 5.17rem;
+      width: 6.75rem;
+      height: 7.4167rem;
+      background: url(~@assets/imgs/btn_add.png) no-repeat;
+      background-size: 6.75rem 7.4167rem;
+      background-image: image-set(url(~@assets/imgs/btn_add.png) 1x, url(~@assets/imgs/btn_add@2x.png) 2x, url(~@assets/imgs/btn_add@3x.png) 3x);
+    }
+  }
 }

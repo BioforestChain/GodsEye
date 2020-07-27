@@ -15,6 +15,8 @@ import { AppRoutingModule } from './app-routing.module'
 import { AppComponent } from './app.component'
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular'
 import { RouteReuseStrategy } from '@angular/router'
+import { MatIconRegistry } from '@angular/material/icon'
+import { SvgIcon } from '@helpers/svgIcon'
 
 // import { Observable, from } from 'rxjs'
 
@@ -46,9 +48,13 @@ export function createTranslateLoader(http: HttpClient) {
       },
     }),
     HttpClientModule,
-    AppRoutingModule
+    AppRoutingModule,
   ],
-  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
+  providers: [
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    MatIconRegistry,
+    // SvgIcon // 宽度有问题
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {

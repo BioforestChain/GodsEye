@@ -36,6 +36,9 @@ export class Api {
   setServerIp(serverIp) {
     this.ajax.setServerIp(serverIp)
   }
+  getServerInfo(){
+    return this.ajax.get('/serverInfo')
+  }
   login(params: { email: string, password: string }) {
     return this.ajax.post('/login', params)
   }
@@ -48,8 +51,15 @@ export class Api {
   getVerificationCode(params: { email: string }) {
     return this.ajax.get('/verificationCode', params)
   }
-  getServerInfo(){
-    return this.ajax.get('/serverInfo')
+  getChainList(params: { limit: number, offset: number }) {
+    return this.ajax.get('/chain/list', params)
+  }
+  // 文件接口
+  addChain(params: { genesisBlock: File, license: File }) {
+    return this.ajax.post('/chain', params)
+  }
+  deleteChain(params: { magic: string }) {
+    return this.ajax.delete('/chain', params)
   }
 
   // -----------------------旧接口，放到上面使用，后续删除----------------------------------
