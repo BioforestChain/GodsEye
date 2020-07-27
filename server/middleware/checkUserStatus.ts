@@ -22,7 +22,7 @@ export class CheckUserStatus implements BFChainGodEyes.MiddlewareInterface {
         ]
         if (ctx.userInfo) {
             if (!allowCallApiTags.includes(ctx.apiTag) && ctx.userInfo.status === USER_STATUS.UNACTICATED) {
-                ctx.status = HTTP_STATUS_CODE.PERMISSION_DINIED
+                ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
                 throw new CustomError(RESPONSE_CODE.USER_STATUS_IS_UNACTICATED)
             }
         }

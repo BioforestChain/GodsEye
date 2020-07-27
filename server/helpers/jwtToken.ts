@@ -70,14 +70,15 @@ export class InvalidTokenHelper {
         data[uid] = now
         this._cacheHelper.setCache(this._cacheName, data)
         await this._cachePersistenceDB.saveInvalidTokensUids(data)
+        logger.debug(`InvalidTokenHelper set:${uid},${data}`)
     }
 
     async del(uid: string) {
         const data = await this.get()
-        let saveDb = false
-        if (data[uid]) saveDb = true
+        if (!data[uid]) return
         delete data[uid]
         this._cacheHelper.setCache(this._cacheName, data)
-        if (saveDb) await this._cachePersistenceDB.saveInvalidTokensUids(data)
+        await this._cachePersistenceDB.saveInvalidTokensUids(data)
+        logger.debug(`InvalidTokenHelper del:${uid},${data}`)
     }
 }

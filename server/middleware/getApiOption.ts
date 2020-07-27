@@ -1,5 +1,6 @@
 import { Injectable } from '@bfchain/util'
 import { API_OPTION } from '../common'
+import { logger } from '../logger'
 
 /**
  * 获取当前访问的接口tag,并保存在ctx中
@@ -18,6 +19,7 @@ export class GetApiTag implements BFChainGodEyes.MiddlewareInterface {
                 break
             }
         }
+        logger.debug(`apiTag:${ctx.apiTag}`)
         await next()
     }
 }
