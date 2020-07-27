@@ -5,7 +5,7 @@ import { Api } from '@app/app.api'
 
 import { AppService } from '@app/app.service'
 import './login-reset.scss'
-import { cryptoSha256 } from '@helpers/utils'
+import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { MatSnackBar } from '@angular/material/snack-bar'
 
 
@@ -16,7 +16,7 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 export class LoginReset {
   @ViewChild(FormGroupDirective) formDirective
   public form = new FormGroup({
-    newPassword: new FormControl('', [Validators.required]),
+    newPassword: new FormControl('', [Validators.required, Validators.pattern(passwordReg)]),
     newPassword2: new FormControl(
      '',
      [Validators.required],

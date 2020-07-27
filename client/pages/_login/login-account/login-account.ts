@@ -3,12 +3,12 @@ import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular
 import { Router } from '@angular/router'
 import { Api } from '@app/app.api'
 
-import { AppService } from '@app/app.service'
 import './login-account.scss'
-import { cryptoSha256 } from '@helpers/utils'
+import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { MatDialog } from '@angular/material/dialog'
 import { SimpleDialog } from '@components/simple-dialog/simple-dialog'
+import { Confirm } from '@helpers/confirm'
 
 
 @Component({
@@ -18,7 +18,7 @@ import { SimpleDialog } from '@components/simple-dialog/simple-dialog'
 export class LoginAccount {
   @ViewChild(FormGroupDirective) formDirective
 
-  constructor(private api: Api, private router: Router, private snackBar: MatSnackBar, private dialog: MatDialog) {
+  constructor(private api: Api, private router: Router, private snackBar: MatSnackBar, private confirm: Confirm) {
   }
   public isShowPassword = false
   public form = new FormGroup({
@@ -26,11 +26,7 @@ export class LoginAccount {
       Validators.required,
       Validators.email
     ]),
-    password: new FormControl('123', [Validators.required],
-      (control) => {
-        return Promise.resolve(null)
-      },
-    ),
+    password: new FormControl('Qq1234', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
   async submit() {
@@ -41,12 +37,9 @@ export class LoginAccount {
       this.snackBar.open('登录成功', '关闭', { duration: 1000 })
       if (res.data.role === 1) {
         // 第一次登录，需要修改密码
-        const sub = this.dialog.open(SimpleDialog, { data: { content: 'loginFirstTime', btn1: 'toModify' } }).afterClosed().subscribe(async confirm => {
-          sub.unsubscribe()
-          if (confirm) {
+        this.confirm.open({ title: '首次登录', content: '首次登录需修改密码', actions: [{ text: '去修改', action: () => {
             this.router.navigate(['login', 'reset', 'null'])
-          }
-        })
+        } }] })
       } else {
         this.router.navigate(['nodes', 'chain-list'])
       }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>icon_delete_ circle_40</title>
+    <g id="上帝之眼UI" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="1_链管理_删除链" transform="translate(-313.000000, -237.000000)">
+            <g id="icon_delete_-circle_40" transform="translate(313.000000, 237.000000)">
+                <circle id="椭圆形" fill="#F56C6C" cx="20" cy="20" r="20"></circle>
+                <g id="编组" transform="translate(12.000000, 11.000000)" fill="#FFFFFF" fill-rule="nonzero">
+                    <path d="M12.4444444,1.8 L11.5555556,0 L4.44444444,0 L3.55555556,1.8 L0,1.8 L0,3.6 L0.888888889,3.6 L0.888888889,16 C0.888888889,17.1045695 1.78431939,18 2.88888889,18 L13.1111111,18 C14.2156806,18 15.1111111,17.1045695 15.1111111,16 L15.1111111,3.6 L15.1111111,3.6 L16,3.6 L16,1.8 L12.4444444,1.8 Z M6.22222222,12.6 L4.44444444,12.6 L4.44444444,5.4 L6.22222222,5.4 L6.22222222,12.6 Z M11.5555556,12.6 L9.77777778,12.6 L9.77777778,5.4 L11.5555556,5.4 L11.5555556,12.6 Z" id="形状"></path>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

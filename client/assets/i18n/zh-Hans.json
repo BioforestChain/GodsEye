@@ -58,6 +58,7 @@
     "loginFirstTime": "首次登录需修改密码",
     "toModify": "去修改",
     "passwordNoSame": "两次密码不一致",
+    "passwordPatternError": "必须是6-12个字符且包含大小写字母以记数字",
 
     "//": "密码",
     "resetPassword": "重置密码",
