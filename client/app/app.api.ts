@@ -85,7 +85,18 @@ export class Api {
   deleteChain(params: { magic: string }) {
     return this.ajax.delete('/chain', params)
   }
-
+  shutdown(params: { password: string }) {
+    return this.ajax.post('/shutDown', params)
+  }
+  addUser(params: { role: string, email: string, name: string }) {
+    return this.ajax.post('/user', params)
+  }
+  delUser(params: { email: string }) {
+    return this.ajax.delete('/user', params)
+  }
+  getUserList() {
+    return this.ajax.get('/user/list')
+  }
   // -----------------------旧接口，放到上面使用，后续删除----------------------------------
   getUserInfo() {
     return this.ajax.get('/userInfo')

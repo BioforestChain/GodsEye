@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ul>
+    <li class="item" *ngIf="me">
+      <div class="avatar">我</div>
+      <div class="detail">
+        <p>{{ me.name }}<span [class]="'role-' + me.role">{{ me.role === 1 ? '用户' : me.role === 2 ? '管理员' : '超级管理员' }}</span></p>
+        <span>{{ me.email }}</span>
+      </div>
+      <div class="operation">
+        <mat-icon>arrow_right</mat-icon>
+      </div>
+    </li>
+    <li class="item">
+      <div class="avatar">我</div>
+      <div class="detail">
+        <p>Admin<span class="role-3">管理员</span></p>
+        <span>1234567890123456789012@163.com</span>
+      </div>
+      <div class="operation">
+        <mat-icon>arrow_right</mat-icon>
+      </div>
+    </li>
+  </ul>
+  <div class="add-btn">
+    <button mat-button class="normal" routerLink="../account-add">新增账户</button>
+  </div>
+</ion-content>

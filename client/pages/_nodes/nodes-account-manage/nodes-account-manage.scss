@@ -1,0 +1,83 @@
+nodes-account-manage {
+  ion-content {
+    --background: #F5F8FF;
+    ul {
+      li.item {
+        display: flex;
+        width: 100%;
+        height: 7rem;
+        background: #fff;
+        padding: 0  $size-28 0 $size-16;
+        align-items: center;
+        &:first-child {
+          height: 6.33rem;
+        }
+        .avatar {
+          width: $size-44;
+          height: $size-44;
+          background: $color-main;
+          border-radius: $size-4;
+          text-align: center;
+          font-size: 1.5rem;
+          color: #fff;
+          line-height: $size-44;
+        }
+        .detail {
+          flex: 1;
+          padding: 0 $size-8;
+          p {
+            margin-top: $size-4;
+            font-size: 1.5rem;
+            line-height: 1.5rem;
+            font-weight: $semi-bold;
+            color: $color-dark;
+            display: flex;
+            align-items: center;
+            span {
+              font-weight: $semi-regular;
+              border-radius: .75rem;
+              border: 1px solid rgba(54, 74, 254, .2);
+              font-size: 1rem;
+              transform: scale(.88);
+              color: #364AFE;
+              padding: 0 $size-8;
+              margin-left: $size-8;
+              &.role-2 {
+                border: 1px solid rgba(255, 145, 53, .2);
+                color: #FF9135;
+              }
+              &.role-1 {
+                border: 1px solid rgba(64, 202, 89, .2);
+                color: #40CA59;
+              }
+            }
+          }
+          > span {
+            margin-top: .5rem;
+            font-size: 1.1667rem;
+            line-height: 1.1667rem;
+            color: #606266;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 21rem;
+            display: block;
+          }
+        }
+        .operation {
+          display: flex;
+          align-items: center;
+        }
+      }
+    }
+    .add-btn {
+      position: fixed;
+      bottom: 4.33rem;
+      text-align: center;
+      width: 100%;
+      button {
+        width: 25.25rem;
+      }
+    }
+  }
+}
