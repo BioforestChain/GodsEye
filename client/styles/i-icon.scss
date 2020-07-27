@@ -17,7 +17,9 @@
     @include a(icon_account_18)
   }
   &.icon_add_20 {
-    @include a(icon_add_20)
+    @include a(icon_add_20);
+    width: 1.6667rem;
+    height: 1.66667rem;
   }
   &.icon_admin_30_dis {
     @include a(icon_admin_30_dis)
@@ -53,7 +55,9 @@
     @include a(icon_eyes_nor_18)
   }
   &.icon_file {
-    @include a(icon_file)
+    @include a(icon_file);
+    width: 3.3333rem;
+    height: 2.8333rem
   }
   &.icon_finish_16 {
     @include a(icon_finish_16);

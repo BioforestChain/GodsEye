@@ -4,6 +4,7 @@ import './nodes-chain-list.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
+import * as monent from 'moment'
 
 @Component({
   selector: 'nodes-chain-list',
@@ -20,18 +21,17 @@ export class NodesChainList implements OnInit {
     return ''
   }
   async ngOnInit() {
-    // const res = await this.api.getChainList({ limit: 50, offset: 0 })
-    // this.list = res
-    this.list = [
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-      { magic: '1EFHXCdf467JSKL1', createdAt: '2020-07-21T07:23:24.968Z', bnid: 'test' },
-    ]
+    const res = await this.api.getChainList({ limit: 50, offset: 0 })
+    try {
+      this.list = res.data.data.infos.map(item => {
+        item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
+        item.bnid = item.bnid === 'c' ? '测试网络' : '正式网络'
+        return item
+      })
+    } catch (e) {
+      console.error(e)
+      this.list = []
+    }
   }
   goDetail(magic) {
     console.log(magic)

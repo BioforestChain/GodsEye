@@ -6,31 +6,33 @@
 
 <ion-content>
   <div class="title">新增创世块</div>
-  <p>导入文件时，大小限制为10M</p>
+  <p class="title-2">导入文件时，大小限制为10M</p>
   <div class="upload">
     <div class="upload-content" #genesisBlockBox>
-      <input type="file" #genesisBlock>
-      <div class="upload-content-info">
-
-        <p>….json</p>
+      <input type="file" #genesisBlockInput accept="application/json">
+      <div class="upload-content-info" *ngIf="!genesisBlock">
+        <span class="i-icon icon_add_20"></span>
+        <p>导入创世块文件.json格式</p>
       </div>
-      <div class="upload-content-detail">
-        <p>导入创世块授权文件.json格式</p>
+      <div class="upload-content-detail" *ngIf="genesisBlock">
+        <span class="i-icon icon_file"></span>
+        <p>{{ genesisBlock.name }}</p>
       </div>
     </div>
     <div class="upload-content" #licenseBox>
-      <input type="file" #license>
-      <div class="upload-content-info">
-        <p>….json</p>
+      <input type="file" #licenseInput accept="application/json">
+      <div class="upload-content-info" *ngIf="!license">
+        <span class="i-icon icon_add_20"></span>
+        <p class="upload-content-info-p">导入创世块授权文件 .json格式</p>
       </div>
-      <div class="upload-content-detail">
-        <p>导入创世块授权文件.json格式</p>
+      <div class="upload-content-detail" *ngIf="license">
+        <span class="i-icon icon_file"></span>
+        <p>{{ license.name }}</p>
       </div>
     </div>
-    <mat-error>文件校验错误</mat-error>
-    <mat-error>文件校验错误</mat-error>
+    <mat-error *ngIf="errorCode">{{ ('Res' + errorCode) | fanyi }}</mat-error>
   </div>
   <div class="upload-btn">
-    <button [disabled]="disabled" mat-button class="normal">提交</button>
+    <button [disabled]="disabled" mat-button class="normal" (click)="submit()">提交</button>
   </div>
 </ion-content>
