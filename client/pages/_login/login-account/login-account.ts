@@ -7,7 +7,7 @@ import './login-account.scss'
 import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import { SnackBar } from '@helpers/snackbar'
-
+import { LoadingController } from '@ionic/angular'
 
 @Component({
   selector: 'login-account',
@@ -16,32 +16,45 @@ import { SnackBar } from '@helpers/snackbar'
 export class LoginAccount {
   @ViewChild(FormGroupDirective) formDirective
 
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private confirm: Confirm) {
-  }
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private confirm: Confirm, private loadingController: LoadingController) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl('zengpeilin@bnqkl.net', [
-      Validators.required,
-      Validators.email
-    ]),
+    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.email]),
     password: new FormControl('Qq1234', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
   async submit() {
     if (this.form.status === 'INVALID') return
-    const { email, password } = this.form.value
-    const res = await this.api.login({ email, password: cryptoSha256(password) })
-    if (res.code === 0) {
-      if (res.data.status === 1) {
-        // 第一次登录，需要修改密码
-        this.confirm.open({ title: '首次登录', content: '首次登录需修改密码', actions: [{ text: '去修改', action: () => {
-          this.router.navigate(['login', 'reset', 'null'])
-        } }] })
+    const loading = this.loadingController.create()
+    try {
+      ;(await loading).present()
+      const { email, password } = this.form.value
+      const res = await this.api.login({ email, password: cryptoSha256(password) })
+
+      if (res.code === 0) {
+        if (res.data.status === 1) {
+          // 第一次登录，需要修改密码
+          this.confirm.open({
+            title: '首次登录',
+            content: '首次登录需修改密码',
+            actions: [
+              {
+                text: '去修改',
+                action: () => {
+                  this.router.navigate(['login', 'reset', 'null'])
+                },
+              },
+            ],
+          })
+        } else {
+          this.router.navigate(['nodes', 'chain-list'])
+        }
       } else {
-        this.router.navigate(['nodes', 'chain-list'])
+        this.snackBar.error(`Res${res.code}`)
       }
-    } else {
-      this.snackBar.error(`Res${res.code}`)
+    } catch (e) {
+    } finally {
+      ;(await loading).dismiss()
     }
     // this.router.navigate(['../'])
   }

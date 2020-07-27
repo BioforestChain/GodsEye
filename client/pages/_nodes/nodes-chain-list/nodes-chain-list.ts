@@ -5,6 +5,7 @@ import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
+import { LoadingController } from '@ionic/angular'
 
 @Component({
   selector: 'nodes-chain-list',
@@ -15,14 +16,16 @@ export class NodesChainList implements OnInit {
   server={
     name:'服务器1',ip:'1.1.1.1:1111',chainCount:12330,userCount:24,managerCount:2
   }
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router) {
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {
   }
   getStatIconSuffix(s:any){
     return ''
   }
   async ngOnInit() {
-    const res = await this.api.getChainList({ limit: 50, offset: 0 })
+    const loading = this.loadingController.create()
     try {
+      ;(await loading).present()
+      const res = await this.api.getChainList({ limit: 50, offset: 0 })
       this.list = res.data.data.infos.map(item => {
         item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
         item.bnid = item.bnid === 'c' ? '测试网络' : '正式网络'
@@ -31,6 +34,8 @@ export class NodesChainList implements OnInit {
     } catch (e) {
       console.error(e)
       this.list = []
+    }finally{
+      ;(await loading).dismiss()
     }
   }
   goDetail(magic) {
