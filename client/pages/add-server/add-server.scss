@@ -19,8 +19,6 @@ add-server {
   }
 
   .welcome-text {
-    //width: 21.33rem;
-    //height: 6rem;
     margin-left: 2.75rem;
     margin-top: 3.17rem;
     font-size: 2.67rem;
@@ -29,66 +27,30 @@ add-server {
     margin-bottom: 0.67rem;
   }
   .bind-your-server {
-    //width: 10.5rem;
-    //height: 1.17rem;
     margin-left: 2.75rem;
     font-size: 1.17rem;
     line-height: 1.17rem;
   }
+
   form {
     padding-top: 5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    & > .form-field {
-      display: flex;
-      flex-direction: column;
+    mat-form-field {
       width: 25.25rem;
       .mat-input-element {
         font-size: $size-16;
         font-weight: $semi-bold;
       }
-
-      label {
-        font-size: 1.17rem;
-      }
       .mat-hint {
         font-size: $size-12;
       }
-      .mat-error {
-        font-size: $size-12;
-      }
-      // 调整文本框清空按钮样式
-      span > mat-icon.notranslate.material-icons.mat-icon-no-color {
-        font-size: 1.5rem;
-        color: #bfc4cd;
-      }
     }
-    & > button.mat-stroked-button {
-      border: none;
+    button.mat-button {
       width: 27rem;
-      height: 4rem;
-      margin-top: 2.5rem;
-      border-radius: 4px;
-      font-size: 1.5rem;
-      background: linear-gradient($color-main-gradient);
-      box-shadow: 0 12px 8px -5px rgba(22, 43, 230, 0.2);
-      & span {
-        color: #ffffff;
-      }
-      &[disabled] {
-        box-shadow: none;
-        width: 25.25rem;
-        height: 4.17rem;
-        margin-top: 2.67rem;
-        background: #ccc;
-      }
-    }
-
-    .input-ip-address {
-      margin-top: 3.5rem;
+      margin-top: 3.33rem;
     }
   }
 }

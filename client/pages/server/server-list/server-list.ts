@@ -56,7 +56,14 @@ export class ServerList implements OnInit, OnDestroy {
     })
   }
   getServerHost(s: ServerInfo) {
-    return `http://${s.ip}:${s.port}`
+    return `http://${this.formatServerIp(s)}`
+  }
+  formatServerIp(s: ServerInfo) {
+    let host = `${s.ip}`
+    if (s.port) {
+      host += `:${s.port}`
+    }
+    return host
   }
   handleServerClick(s: ServerInfo) {
     this.api.setServerIp(this.getServerHost(s))
@@ -76,7 +83,7 @@ export class ServerList implements OnInit, OnDestroy {
         s.userCount = info.userCount
         await this.serverService.updateServer(s)
       } catch (e) {
-        s.status='off'
+        s.status = 'off'
         console.warn(`warn: server info update (from server) fail: ${s.name}`)
       }
     }
