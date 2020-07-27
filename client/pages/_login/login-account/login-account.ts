@@ -34,7 +34,6 @@ export class LoginAccount {
     const { email, password } = this.form.value
     const res = await this.api.login({ email, password: cryptoSha256(password) })
     if (res.code === 0) {
-      this.snackBar.open('登录成功', '关闭', { duration: 1000 })
       if (res.data.role === 1) {
         // 第一次登录，需要修改密码
         this.confirm.open({ title: '首次登录', content: '首次登录需修改密码', actions: [{ text: '去修改', action: () => {
