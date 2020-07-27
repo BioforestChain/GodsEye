@@ -12,7 +12,7 @@
       <mat-label></mat-label>
       <input autofocus type="password" formControlName="oldPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'oldPassword' | fanyi } }}" />
       <div *ngIf="form.controls['oldPassword'].value" matSuffix aria-label="Clear" (click)="form.controls['oldPassword'].setValue('')">
-        <mat-icon>close</mat-icon>
+        <span class="i-icon icon_nav_error"></span>
       </div>
       <mat-error *ngIf="form.controls['oldPassword'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'oldPassword' | fanyi } }}
@@ -40,7 +40,7 @@
       <mat-label></mat-label>
       <input [type]="isShowPassword ? 'text' : 'password'" formControlName="newPassword2" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'newPassword2' | fanyi } }}" />
       <div *ngIf="form.controls['newPassword2'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
-        <mat-icon>{{ !isShowPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword"  [class.icon_eyes_nor_18]="isShowPassword"></span>
       </div>
       <mat-error *ngIf="form.controls['newPassword2'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'newPassword2' | fanyi } }}

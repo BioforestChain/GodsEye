@@ -50,6 +50,7 @@ a {
 
 @import "./styles/material-custom";
 @import "./styles/ionic-custom";
+@import "./styles/i-icon";
 
 
 // 字体图标
@@ -125,11 +126,11 @@ form.common {
     }
     .mat-form-field-flex {
       .mat-form-field-suffix {
+        width: 1.8rem;
         > div {
           position: absolute;
-          right: -.6rem;
-          top: .8rem;
-          font-size: 1.67rem;
+          right: 0;
+          top: 1.5rem;
         }
       }
     }

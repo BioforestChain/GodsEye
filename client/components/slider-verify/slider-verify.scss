@@ -3,18 +3,16 @@ slider-verify{
     width: 303px;
     height: 50px;
     background: #F5F8FF;
-    border: 1px solid rgba(191,196,205,0.50);
+    border: 1px solid #BFC4CD;
     border-radius: 2px;
-    color: #3c4b6a;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-left: 10px;
     p {
       font-size: 16px;
       user-select: none;
-      color: #C8CCD3;
+      color: #15161A;
     }
     #slider {
       position: absolute;
@@ -27,40 +25,67 @@ slider-verify{
       align-items: center;
       justify-content: center;
       p.success {
-        display: none
+        display: none;
+        color: #fff;
       }
       #slider-btn {
         width: 50px;
         height: 100%;
-        background: $color-invalid;
+        background: #fff;
+        border-right: 1px solid #BFC4CD;
+        border-left: 1px solid #BFC4CD;
         cursor: pointer;
         position: absolute;
         right: 0;
-        top: 0
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
     }
-    &.sliding {
-      p.toRight {
-        display: none
+    //&.sliding {
+    //  p.toRight {
+    //    display: none
+    //  }
+    //  #slider {
+    //    background: #d9e5ff;
+    //    border: 1px solid #2a6cfe;
+    //    #slider-btn {
+    //      background: $color-main;
+    //    }
+    //  }
+    //}
+    //&.slided {
+    //  #slider {
+    //    background: #d2f5ef;
+    //    border: 1px solid #52cdbd;
+    //    p.success {
+    //      display: block
+    //    }
+    //    #slider-btn {
+    //      background: $color-success
+    //    }
+    //  }
+    //}
+    &.disabled {
+      border: 1px solid rgba(191,196,205,0.50);
+      p {
+        color: #C8CCD3;
       }
       #slider {
-        background: #d9e5ff;
-        border: 1px solid #2a6cfe;
+        background: #F5F8FF;
         #slider-btn {
-          background: $color-main;
+          background: $color-invalid;
+
         }
       }
     }
     &.slided {
       #slider {
-        background: #d2f5ef;
-        border: 1px solid #52cdbd;
-        p.success {
-          display: block
-        }
-        #slider-btn {
-          background: $color-success
-        }
+        background: #364AFE;
+      }
+      p.success {
+        display: unset !important;
       }
     }
   }

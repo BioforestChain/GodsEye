@@ -32,7 +32,7 @@ export class LoginAccount {
     const { email, password } = this.form.value
     const res = await this.api.login({ email, password: cryptoSha256(password) })
     if (res.code === 0) {
-      if (res.data.role === 1) {
+      if (res.data.status === 1) {
         // 第一次登录，需要修改密码
         this.confirm.open({ title: '首次登录', content: '首次登录需修改密码', actions: [{ text: '去修改', action: () => {
           this.router.navigate(['login', 'reset', 'null'])

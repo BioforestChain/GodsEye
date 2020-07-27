@@ -12,7 +12,7 @@
       <mat-label></mat-label>
       <input autofocus type="text" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
       <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
-        <mat-icon>close</mat-icon>
+        <span class="i-icon icon_nav_error"></span>
       </div>
       <mat-error *ngIf="form.controls['email'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
@@ -26,7 +26,7 @@
       <mat-label></mat-label>
       <input [type]="isShowPassword ? 'text' : 'password'" formControlName="password" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}" />
       <div *ngIf="form.controls['password'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
-        <mat-icon>{{ !isShowPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword"  [class.icon_eyes_nor_18]="isShowPassword"></span>
       </div>
       <mat-error *ngIf="form.controls['password'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}

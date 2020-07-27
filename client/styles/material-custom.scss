@@ -30,7 +30,7 @@ $candy-app-theme: mat-light-theme($candy-app-primary, $candy-app-accent, $candy-
 // 不支持输入框的下划线 = =
 //@include mat-form-field-color($candy-app-theme)
 $underline-color-warn: $color-warning;
-$underline-focused-color: #30DA51;
+$underline-focused-color: $color-main;
 .mat-form-field.mat-focused {
   .mat-form-field-ripple {
     background-color: $underline-focused-color;
