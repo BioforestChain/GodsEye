@@ -43,7 +43,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodesComponents, NodesChainList, NodesChainAdd,StatItem],
+  declarations: [NodesComponents, NodesChainList, NodesChainAdd, StatItem, NodesServerShutdown, NodesServerManager],
   imports: [
     IonicModule,
     CommonModule,

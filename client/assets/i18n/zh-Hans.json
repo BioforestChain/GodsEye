@@ -86,5 +86,9 @@
 
     "//":"链管理",
     "accountManagement":"账号管理",
-    "logoutServer":"退出服务器"
+    "logoutServer":"退出服务器",
+
+    "//":"关闭服务器页面",
+    "shutdownServer":"关闭服务器",
+    "userAuth":"身份审核"
 }

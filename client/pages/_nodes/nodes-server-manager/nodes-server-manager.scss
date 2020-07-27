@@ -1,3 +1,44 @@
 nodes-server-manager {
-
+  .content {
+    background-color: #f5f8ff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    .card {
+      margin: 1.33rem;
+      margin-bottom: 0rem;
+      background: #fff;
+      padding: 1.33rem;
+      overflow: hidden;
+      .corner {
+        background-color: #f5f8ff;
+        width: 3rem;
+        height: 1.33rem;
+        transform: rotate(45deg);
+        margin-left: auto;
+        position: relative;
+        margin-top: -1.33rem;
+        margin-right: -2.5rem;
+        margin-bottom: auto;
+      }
+      .header {
+        font-size: 1.5rem;
+        font-weight: $semi-median;
+      }
+      .ip {
+        font-size: 1rem;
+        font-weight: $semi-regular;
+        color: #606266;
+        margin-top: 0.67rem;
+      }
+    }
+    button.normal {
+      margin: 0rem 3rem;
+      margin-bottom: 7rem;
+      width: 25.25rem;
+    }
+  }
 }
