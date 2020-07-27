@@ -1,13 +1,13 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav">
-      <div class="info-wrapper">
+      <a class="info-wrapper" routerLink="../server-manager">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
         <mat-icon class="operation">arrow_right</mat-icon>
-      </div>
+      </a>
       <div class="stat">
         <div class="stat-row">
           <stat-item
@@ -33,13 +33,13 @@
         </div>
       </div>
       <div class="menu">
-        <button mat-button class="menu-item">
+        <a class="menu-item" routerLink="../account-manager">
           <div>{{ 'accountManagement' | fanyi }}</div>
           <mat-icon class="operation">arrow_right</mat-icon>
-        </button>
+        </a>
       </div>
       <div class="bottom-action">
-        <button mat-button>
+        <button mat-button (click)="logout()">
           <mat-icon>power_settings_new</mat-icon>
           {{ 'logoutServer' | fanyi }}
         </button>

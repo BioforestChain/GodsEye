@@ -33,6 +33,13 @@ export class Ajax {
       this.token = token
     }
   }
+  removeTokenAndServerIp() {
+    if (env === 'development') {
+      localStorage.removeItem('token')
+    }
+    this.token = ''
+    this.serverIp = ''
+  }
   private advanceFetch(apiUrl, options, timeout) {
     return Promise.race([
       new Promise<any>((resolve, reject) => {
