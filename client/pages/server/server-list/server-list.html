@@ -11,22 +11,19 @@
     <button mat-icon-button [disableRipple]="true" (click)="handleAddServer()"></button>
   </div>
   <div [ngClass]="['card', s.status === 'off' ? 'disabled' : '']" *ngFor="let s of servers" (click)="handleServerClick(s)">
-    <div class="corner">
-
-    </div>
+    <div class="corner"></div>
     <div class="header">
       <div class="title">{{ s.name }}</div>
-      <div [ngClass]="['status',s.status==='on'?'is-active':'']">
-        <span *ngIf="s.status==='on'">{{ 'poweron' | fanyi }}</span>
-        <span *ngIf="s.status==='off'">{{ 'poweroff' | fanyi }}</span>
+      <div [ngClass]="['status', s.status === 'on' ? 'is-active' : '']">
+        <span *ngIf="s.status === 'on'">{{ 'poweron' | fanyi }}</span>
+        <span *ngIf="s.status === 'off'">{{ 'poweroff' | fanyi }}</span>
       </div>
-      
     </div>
-    <div class="ip">IP:{{formatServerIp(s)}}</div>
+    <div class="ip">IP:{{ formatServerIp(s) }}</div>
     <div class="stat">
-      <stat-item className='icon-chain' [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-      <stat-item className='icon-admin' [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
-      <stat-item className='icon-users' [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
+      <stat-item className="icon-chain" [icon]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+      <stat-item className="icon-admin" [icon]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
+      <stat-item className="icon-users" [icon]="'icon_users_30' + getStatIconSuffix(s)" [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
     </div>
   </div>
 </ion-content>
