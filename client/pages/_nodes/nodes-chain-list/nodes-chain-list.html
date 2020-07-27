@@ -1,7 +1,7 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav">
-      <a class="info-wrapper" routerLink="../server-manager">
+      <a class="info-wrapper" routerLink="../server-manage">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
@@ -33,7 +33,7 @@
         </div>
       </div>
       <div class="menu">
-        <a class="menu-item" routerLink="../account-manager">
+        <a class="menu-item" routerLink="../account-manage">
           <div>{{ 'accountManagement' | fanyi }}</div>
           <mat-icon class="operation">arrow_right</mat-icon>
         </a>

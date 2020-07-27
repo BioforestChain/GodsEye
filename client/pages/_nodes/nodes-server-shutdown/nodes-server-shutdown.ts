@@ -28,13 +28,12 @@ export class NodesServerShutdown implements OnInit {
   async handleShutdownServer(){
     const loading = this.loadingController.create()
     try {
-      (await loading).present()
+      ;(await loading).present()
       this.snackBar.error('Unimplemented')
     } catch (e) {
-      
-    }
-    finally{
-      (await loading).dismiss()
+
+    } finally{
+      ;(await loading).dismiss()
     }
   }
 }

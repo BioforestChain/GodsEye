@@ -17,9 +17,9 @@ import { IonicModule } from '@ionic/angular'
 import { NodesComponents } from './nodes.components'
 import { NodesChainList } from './nodes-chain-list/nodes-chain-list'
 import { NodesChainAdd } from './nodes-chain-add/nodes-chain-add'
-import { NodesAccountManager } from './nodes-account-manager/nodes-account-manager'
+import { NodesAccountManage } from './nodes-account-manage/nodes-account-manage'
 import { NodesAccountAdd } from './nodes-account-add/nodes-account-add'
-import { NodesServerManager } from './nodes-server-manager/nodes-server-manager'
+import { NodesServerManage } from './nodes-server-manage/nodes-server-manage'
 import { NodesServerShutdown } from './nodes-server-shutdown/nodes-server-shutdown'
 
 import { StatItem } from '@pages/server/components/stat-item/stat-item'
@@ -32,9 +32,9 @@ const routes: Routes = [
     children: [
       { path: 'chain-list', component: NodesChainList },
       { path: 'chain-add', component: NodesChainAdd },
-      { path: 'account-manager', component: NodesAccountManager },
+      { path: 'account-manage', component: NodesAccountManage },
       { path: 'account-add', component: NodesAccountAdd },
-      { path: 'server-manager', component: NodesServerManager },
+      { path: 'server-manage', component: NodesServerManage },
       { path: 'server-shutdown', component: NodesServerShutdown },
       { path: '**', redirectTo: 'chain-list' }
     ],
@@ -43,7 +43,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodesComponents, NodesChainList, NodesChainAdd, StatItem, NodesServerShutdown, NodesServerManager],
+  declarations: [NodesComponents, NodesChainList, NodesChainAdd, NodesAccountManage, NodesAccountAdd, StatItem, NodesServerShutdown, NodesServerManage],
   imports: [
     IonicModule,
     CommonModule,
