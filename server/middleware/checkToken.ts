@@ -16,7 +16,8 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
         const allowCallApiTags = ['LOGIN', 'LOGOUT', 'GET_VERIFICATION_CODE', 'RESET_USER_PASSWORD', 'GET_SERVER_BASE_INFO', 'VERIFY_VERIFICATION_CODE']
         if (allowCallApiTags.includes(ctx.apiTag)) return await next()
         try {
-            const token = (ctx.request.query && ctx.request.query.token) || (ctx.request.body && ctx.request.body.token)
+            // const token = (ctx.request.query && ctx.request.query.token) || (ctx.request.body && ctx.request.body.token)
+            const token = ctx.request.headers.token
             if (token) ctx.headers.cookie = `jwt=${token}; path=/; httponly`
             await koaJwt({ secret: secret, cookie: 'jwt' })(ctx, next)
             /* .unless({

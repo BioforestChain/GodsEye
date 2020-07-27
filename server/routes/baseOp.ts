@@ -127,8 +127,16 @@ export class BaseOp {
         const { email, newPassword } = ctx.request.body
         const codeInfo = await this.__verificationDB.getByEmail(email)
         //未获取验证码或验证码未激活
-        if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) throw new CustomError(RESPONSE_CODE.VERIFICATION_STATUS_WRONG)
-        await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
+        if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) {
+            logger.error(`resetUserPassword error:VERIFICATION_CODE ${codeInfo && codeInfo.status}`)
+            throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
+        }
+        let user = await this.__userDB.getOneData({ email })
+        if (!user) {
+            logger.error(`resetUserPassword error:user ${email}`)
+            throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
+        }
+        if (user.password !== newPassword) await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
         // //验证的时候不删除,这里删除(不删除,mongodb会自动删除,而且留着可以限制验证码发送间隔)
         //登录的话使token失效
         if (ctx.userInfo && ctx.userInfo.uid) await this.__invalidTokenHelper.set(ctx.userInfo.uid)
@@ -263,6 +271,7 @@ export class BaseOp {
     async changeUserPassword(ctx: KoaContext) {
         const { oldPassword, newPassword } = ctx.request.body
         const { email, password, uid, status } = ctx.userInfo!
+        if (oldPassword === newPassword) throw new CustomError(RESPONSE_CODE.SAME_OLD_PASSWORD_AND_NEW_PASSWORD)
         if (oldPassword !== password) throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
         const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
         if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
