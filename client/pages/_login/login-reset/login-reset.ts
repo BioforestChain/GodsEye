@@ -6,6 +6,7 @@ import { Api } from '@app/app.api'
 import './login-reset.scss'
 import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { MatSnackBar } from '@angular/material/snack-bar'
+import { SnackBar } from '@helpers/snackbar'
 
 
 @Component({
@@ -35,7 +36,7 @@ export class LoginReset {
   })
   public isShowPassword = false
   public email
-  constructor(private api: Api, private router: Router, private route: ActivatedRoute, private snackBar: MatSnackBar) {
+  constructor(private api: Api, private router: Router, private route: ActivatedRoute, private snackBar: SnackBar) {
     this.email = this.route.snapshot.paramMap.get('email')
     if (this.email === 'null') {
       this.form.addControl('oldPassword', new FormControl('', [Validators.required], [(control) => {
@@ -50,18 +51,18 @@ export class LoginReset {
     if (this.email === 'null') {
       const { oldPassword, newPassword } = this.form.value
       const res = await this.api.changePassword({ oldPassword: cryptoSha256(oldPassword), newPassword: cryptoSha256(newPassword) })
-      if (res.code === 1) {
-        this.router.navigate(['nodes'])
+      if (res.code === 0) {
+        this.router.navigate(['login', 'account'])
       } else {
-        this.snackBar.open(res.code, '关闭', { duration: 1000 })
+        this.snackBar.error(`Res${res.code}`)
       }
     } else {
       const { newPassword } = this.form.value
       const res = await this.api.resetPassword({ email: this.email,  newPassword: cryptoSha256(newPassword) })
-      if (res.code === 1) {
-        this.router.navigate(['nodes'])
+      if (res.code === 0) {
+        this.router.navigate(['login', 'account'])
       } else {
-        this.snackBar.open(res.code, '关闭', { duration: 1000 })
+        this.snackBar.error(`Res${res.code}`)
       }
     }
   }

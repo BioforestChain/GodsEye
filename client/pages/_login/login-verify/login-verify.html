@@ -21,10 +21,10 @@
       </div>
       <mat-error *ngIf="codeError">验证码错误</mat-error>
     </div>
-    <button mat-button class="normal" [class.disabled]="waitingReSend > 0" (click)="getCode()">
-      {{ waitingReSend > 0 ? waitingReSend + 's 后可重新获取' : '重修获取' }}
+    <button mat-button class="normal" [disabled]="waitingReSend > 0" (click)="getCode()">
+      {{ waitingReSend > 0 ? waitingReSend + 's 后可重新获取' : '重新获取' }}
     </button>
   </div>
-  <input type="number" #input (keyup)="inputChange($event)">
+  <input type="text" #input (keyup)="inputChange($event)">
 </ion-content>
 

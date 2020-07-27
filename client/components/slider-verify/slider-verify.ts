@@ -12,6 +12,12 @@ export class SliderVerify implements AfterViewInit {
   @Input() height = 50
   @Input() btnWidth = 48
   @Input() disabled = true
+  @Input() set reset(flag) {
+    if (flag) {
+      this.isVerify = false
+      this.initFirstRight()
+    }
+  }
   @Output() verify = new EventEmitter()
   @ViewChild('verifyWarp', { static: true }) verifyWarp
   public slider

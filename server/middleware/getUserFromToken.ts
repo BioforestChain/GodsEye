@@ -19,6 +19,7 @@ export class GetUserFromToken implements BFChainGodEyes.MiddlewareInterface {
                 // let invalidUserMap: Map<string,Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
                 // if (invalidUserMap && invalidUserMap.has(userInfo.uid)) {
                 //如果用户在失效名单中
+                console.log(invalidTokensUids, '1111111111111sssssssssaaaaaaaaaaaaaaaaaaaa')
                 ctx.cookies.set('jwt')
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR
                 throw new CustomError(RESPONSE_CODE.NOT_LOG_IN)

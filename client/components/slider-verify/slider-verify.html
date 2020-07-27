@@ -1,5 +1,6 @@
 <div
   class="verify-warp"
+  [class.disabled]="disabled"
   #verifyWarp
   [ngClass]="{'sliding': moveIng, 'slided': isVerify}"
   [ngStyle]="{'width': width, 'height': height}"
@@ -8,6 +9,9 @@
   <div id="slider" [ngStyle]="{'right': right + 'px'}">
     <p class="success">{{ 'sliderSuccess' | fanyi }}</p>
     <div id="slider-btn" [ngStyle]="{'width': btnWidth + 'px'}">
+      <span *ngIf="disabled && !isVerify" class="i-icon icon_left_dis"></span>
+      <span *ngIf="!disabled && !isVerify" class="i-icon icon_left_nor"></span>
+      <span *ngIf="!disabled && isVerify" class="i-icon icon_finish_16"></span>
     </div>
   </div>
 </div>

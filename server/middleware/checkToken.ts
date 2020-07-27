@@ -18,6 +18,7 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
         try {
             // const token = (ctx.request.query && ctx.request.query.token) || (ctx.request.body && ctx.request.body.token)
             const token = ctx.request.headers.token
+            console.log(token, '111111111111111111')
             if (token) ctx.headers.cookie = `jwt=${token}; path=/; httponly`
             await koaJwt({ secret: secret, cookie: 'jwt' })(ctx, next)
             /* .unless({
@@ -25,6 +26,7 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
         }) */
         } catch (e) {
             if (e.status === 401) {
+                console.log('1111111111111sssssssss')
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR
                 throw new CustomError(RESPONSE_CODE.NOT_LOG_IN)
             } else {

@@ -30,6 +30,7 @@ export class Ajax {
   setToken(token) {
     if (env === 'development') {
       localStorage.setItem('token', token)
+      this.token = token
     }
   }
   private advanceFetch(apiUrl, options, timeout) {

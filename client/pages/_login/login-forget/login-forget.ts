@@ -1,31 +1,36 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, OnDestroy, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { Router } from '@angular/router'
 import { Api } from '@app/app.api'
 import { MatSnackBar } from '@angular/material/snack-bar'
 
 import './login-forget.scss'
+import { SnackBar } from '@helpers/snackbar'
 
 
 @Component({
   selector: 'login-forget',
   templateUrl: 'login-forget.html',
 })
-export class LoginForget implements AfterViewInit {
+export class LoginForget implements AfterViewInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('sliderVerify', { static: true }) sliderVerify
-  constructor(private api: Api, private router: Router, private snackBar: MatSnackBar) {
+  resetSliderVerify = false
+  sub
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
   }
   ngAfterViewInit() {
-    const sub = this.sliderVerify.verify.asObservable().subscribe(async res => {
+    this.sub = this.sliderVerify.verify.asObservable().subscribe(async res => {
+      this.resetSliderVerify = false
       if (res) {
         const email = this.form.value.email
-        sub.unsubscribe()
-        const res = await this.api.getVerificationCode({ email })
-        if (res.code === 1) {
+        const res = await this.api.getVerificationCode({ email }).finally(() => {
+          this.resetSliderVerify = true
+        })
+        if (res.code === 0) {
           this.router.navigate(['login', 'verify', email])
         } else {
-          this.snackBar.open(res.code, '关闭', { duration: 1000 })
+          this.snackBar.error(`Res${res.code}`)
         }
       }
     })
@@ -34,4 +39,7 @@ export class LoginForget implements AfterViewInit {
   public form = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email])
   })
+  ngOnDestroy() {
+    this.sub && this.sub.unsubscribe()
+  }
 }

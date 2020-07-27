@@ -1,0 +1,103 @@
+@mixin a($url) {
+  background: url('/assets/icon/' + $url + '.png');
+  background-image: image-set(
+    url('/assets/icon/' + $url + '.png') 1x,
+    url('/assets/icon/' + $url + '@2x.png') 2x,
+    url('/assets/icon/' + $url + '@3x.png') 3x,
+  );
+}
+
+//&.icon_add_20 {
+//  background: url(/assets/icon/icon_add_20.png);
+//  background-image: image-set(url(/assets/icon/icon_add_20.png) 1x, url(/assets/imgs/icon_add_20@2x.png) 2x, url(/assets/icon/icon_add_20@3x.png) 3x);
+//}
+
+.i-icon {
+  &.icon_account_18 {
+    @include a(icon_account_18)
+  }
+  &.icon_add_20 {
+    @include a(icon_add_20)
+  }
+  &.icon_admin_30_dis {
+    @include a(icon_admin_30_dis)
+  }
+  &.icon_admin_30_nor {
+    @include a(icon_admin_30_nor)
+  }
+  &.icon_arrow_down_blue {
+    @include a(icon_arrow_down_blue)
+  }
+  &.icon_chain_30_dis {
+    @include a(icon_chain_30_dis)
+  }
+  &.icon_chain_30_nor {
+    @include a(icon_chain_30_nor)
+  }
+  &.icon_delete_circle_40 {
+    @include a(icon_delete_circle_40)
+  }
+  &.icon_email_18 {
+    @include a(icon_email_18)
+  }
+  &.icon_error_18 {
+    @include a(icon_error_18)
+  }
+  &.icon_error_18_white {
+    @include a(icon_error_18_white)
+  }
+  &.icon_eyes_close_18 {
+    @include a(icon_eyes_close_18)
+  }
+  &.icon_eyes_nor_18 {
+    @include a(icon_eyes_nor_18)
+  }
+  &.icon_file {
+    @include a(icon_file)
+  }
+  &.icon_finish_16 {
+    @include a(icon_finish_16);
+    width: 1.33rem;
+    height: 1.33rem;
+  }
+  &.icon_left_dis {
+    @include a(icon_left_dis)
+  }
+  &.icon_left_nor {
+    @include a(icon_left_nor)
+  }
+  &.icon_letterbox {
+    @include a(icon_letterbox)
+  }
+  &.icon_nav_back {
+    @include a(icon_nav_back)
+  }
+  &.icon_nav_error {
+    @include a(icon_nav_error)
+  }
+  &.icon_nav_msg {
+    @include a(icon_nav_msg)
+  }
+  &.icon_nav_Navmenu_18 {
+    @include a(icon_nav_Navmenu_18)
+  }
+  &.icon_off_16 {
+    @include a(icon_off_16)
+  }
+  &.icon_password_18 {
+    @include a(icon_password_18)
+  }
+  &.icon_users_30_dis {
+    @include a(icon_users_30_dis)
+  }
+  &.icon_users_30_nor {
+    @include a(icon_users_30_nor)
+  }
+
+
+  display: inline-block;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  width: 1.13rem;
+  height: 1.13rem;
+}

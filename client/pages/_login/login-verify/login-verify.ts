@@ -5,6 +5,7 @@ import { Location } from '@angular/common'
 import { Api } from '@app/app.api'
 
 import './login-verify.scss'
+import { SnackBar } from '@helpers/snackbar'
 
 
 @Component({
@@ -25,11 +26,12 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private location: Location,
+    private snackBar: SnackBar,
   ) {
     this.email = this.route.snapshot.paramMap.get('email')
     if (!this.email) this.back()
   }
-  ngAfterViewInit () {
+  ngAfterViewInit() {
     this.timer = setInterval(() => {
       this.waitingReSend--
       if (this.waitingReSend === 0) {
@@ -40,10 +42,15 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   focusInput() {
     this.input.nativeElement.focus()
   }
-  inputChange(event) {
+  async inputChange(event) {
     this.code = event.target.value
-    if ((this.code && this.code.toString()[5])) {
-      console.log(this.code)
+    if ((this.code && this.code[5])) {
+      const res = await this.api.verificationCode({ email: this.email, code: this.code })
+      if (res.code === 0) {
+        this.router.navigate(['login', 'reset', this.email])
+      } else {
+        this.snackBar.error(`Res${res.code}`)
+      }
     }
   }
   getCode() {

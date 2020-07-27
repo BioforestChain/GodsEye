@@ -23,7 +23,7 @@ export class Api {
       return Promise.reject(res)
     }
     try {
-      this.snackBar.error(res.code,  { duration: 2000 })
+      this.snackBar.error(`Res${res.code}`,  { duration: 2000 })
     } catch (e) {
       this.snackBar.error('请求错误，请稍后重试')
     }
@@ -56,11 +56,15 @@ export class Api {
     return this.ajax.put('/user/changePassword', params)
   }
   resetPassword(params: { email: string, newPassword: string }) {
-    return this.ajax.post('/user/resetPassword', params)
+    return this.ajax.put('/user/resetPassword', params)
   }
   getVerificationCode(params: { email: string }) {
     return this.ajax.get('/verificationCode', params)
   }
+  verificationCode(params: { email: string, code: string }) {
+    return this.ajax.put('/verify/verificationCode', params)
+  }
+
   getChainList(params: { limit: number, offset: number }) {
     return this.ajax.get('/chain/list', params)
   }

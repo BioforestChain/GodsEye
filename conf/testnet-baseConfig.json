@@ -40,6 +40,13 @@
             "name": "曾培林",
             "role": 1,
             "status": 0
+        },
+        {
+            "email": "test2@bnqkl.net",
+            "password": "Qq1234",
+            "name": "测试2",
+            "role": 1,
+            "status": 0
         }
     ],
     "//mail": "发邮件的邮箱配置",
