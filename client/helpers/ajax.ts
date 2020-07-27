@@ -16,12 +16,21 @@ function transform(params) {
 }
 export class Ajax {
   private serverIp = fetchUrl
+  private token = ''
   readonly ajaxCallback
   constructor(defaultAjaxCallback) {
     this.ajaxCallback = defaultAjaxCallback
+    if (env === 'development') {
+      this.token = localStorage.getItem('token') || ''
+    }
   }
   setServerIp(ip) {
     this.serverIp = ip
+  }
+  setToken(token) {
+    if (env === 'development') {
+      localStorage.setItem('token', token)
+    }
   }
   private advanceFetch(apiUrl, options, timeout) {
     return Promise.race([
@@ -53,6 +62,9 @@ export class Ajax {
   private send(method, url, params, options, timeout) {
     let apiUrl = /^https?:\/\//i.test(url) ? url : this.serverIp + url
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
+    if (this.token) {
+      fetchOptions.headers.token = this.token
+    }
     if (method === 'GET') {
       apiUrl += `${apiUrl.indexOf('?') === -1 ? '?' : ''}${transform(params).join('&')}`
     } else if (params instanceof FormData) {
@@ -64,16 +76,16 @@ export class Ajax {
     return this.advanceFetch(apiUrl, fetchOptions, timeout)
   }
 
-  public get(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+  public get(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
     return this.send('GET', url, params, options, timeout)
   }
-  public post(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+  public post(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
     return this.send('POST', url, params, options, timeout)
   }
-  public put(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+  public put(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
     return this.send('PUT', url, params, options, timeout)
   }
-  public delete(url, params = {}, options = DEFAULT_OPTIONS, timeout = DEFAULT_TIMEOUT) {
+  public delete(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
     return this.send('DELETE', url, params, options, timeout)
   }
 

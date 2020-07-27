@@ -36,11 +36,21 @@ export class Api {
   setServerIp(serverIp) {
     this.ajax.setServerIp(serverIp)
   }
+  setToken(token) {
+    this.ajax.setToken(token)
+  }
   getServerInfo(){
     return this.ajax.get('/serverInfo')
   }
   login(params: { email: string, password: string }) {
-    return this.ajax.post('/login', params)
+    return this.ajax.post('/login', params).then(res => {
+      if (res.code === 0) {
+        const token = res.data.token
+        this.setToken(token)
+      }
+      return res
+    })
+
   }
   changePassword(params: { oldPassword: string, newPassword: string }) {
     return this.ajax.post('/user/changePassword', params)
