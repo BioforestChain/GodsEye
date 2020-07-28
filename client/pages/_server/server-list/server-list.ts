@@ -56,11 +56,7 @@ export class ServerList implements OnInit, OnDestroy {
     return `http://${this.formatServerIp(s)}`
   }
   formatServerIp(s: ServerInfo) {
-    let host = `${s.ip}`
-    if (s.port) {
-      host += `:${s.port}`
-    }
-    return host
+    return this.serverService.formatServerIp(s)
   }
   getStatIconSuffix(s: ServerInfo) {
     if (s.status === 'on') {
@@ -75,14 +71,14 @@ export class ServerList implements OnInit, OnDestroy {
       return
     }
     this.serverService.selectServer(s).then(() => {
-      this.api.setServerIp(this.getServerHost(s))
+      
       this.router.navigateByUrl('/login')
     })
   }
   buildQueryTask(url): Promise<any> {
     return new Promise((resolve, reject) => {
       const ajaxCallback = (res, statusCode) => {
-        if (statusCode === 200) {
+        if (res.code === 0) {
           return Promise.resolve(res)
         } else {
           return Promise.reject(res)
@@ -116,7 +112,6 @@ export class ServerList implements OnInit, OnDestroy {
     await Promise.all(tasks)
   }
   async reloadServers() {
-    console.log(`loading servers`)
     const loading = this.loadingController.create()
     try {
       ;(await loading).present()

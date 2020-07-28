@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core'
 import Dexie from 'dexie'
 import { Api } from './app.api'
+import { env } from '@helpers/constants'
 
 export interface Server {
   name: string
@@ -24,15 +25,37 @@ db.version(1).stores({
 function serverTable() {
   return db.table('servers')
 }
+const LOCAL_STORAGE_KEY='selectedServer'
+
 @Injectable()
 export class ServerService {
   private _selectedServer: SelectedServer
-  constructor(private api:Api){}
+  constructor(private api: Api) {}
   async getCurrentServer() {
+    if (env === 'development') {
+      const t = localStorage.getItem(LOCAL_STORAGE_KEY)
+      if (t) {
+        this._selectedServer = JSON.parse(t)
+      }
+    }
     return this._selectedServer
   }
-  async selectServer(s:SelectedServer) {
-    this._selectedServer=s
+  getServerHost(s: SelectedServer) {
+    return `http://${this.formatServerIp(s)}`
+  }
+  formatServerIp(s: SelectedServer) {
+    let host = `${s.ip}`
+    if (s.port) {
+      host += `:${s.port}`
+    }
+    return host
+  }
+  async selectServer(s: SelectedServer) {
+    this.api.setServerIp(this.getServerHost(s))
+    this._selectedServer = s
+    if (env === 'development') {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(s))
+    }
   }
   async addServer(s: Server) {
     return await serverTable().put(s, s.name)
