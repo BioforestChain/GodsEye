@@ -23,24 +23,30 @@ nodes-chain-list {
       width: 24.17rem;
       display: block;
       height: 100%;
+      position: relative;
+      padding-top: 5rem;
       & > * {
-        padding: 0rem 2.33rem;
+        padding: 0 2.33rem;
       }
       .info-wrapper {
-        margin-top: 5rem;
         border-left: 0.33333rem solid #364afe;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        color: #15161a;
         .info {
           font-size: $size-20;
           font-weight: $semi-median;
+          line-height: 1;
+          color: $color-dark;
           .ip {
             font-size: 1rem;
             font-weight: $semi-regular;
             color: #606266;
+            margin-top: $size-8;
           }
+        }
+        .mat-icon {
+          color: #BFC4CD;
         }
       }
       .stat {
@@ -71,11 +77,11 @@ nodes-chain-list {
       }
       .bottom-action {
         font-size: $size-16;
-        margin-top: 23.17rem;
-        margin-bottom: 3rem;
         color: #606266;
+        position: absolute;
+        bottom: 5.83rem;
         button.mat-button {
-          padding-left: 0rem;
+          padding-left: 0;
         }
       }
     }
