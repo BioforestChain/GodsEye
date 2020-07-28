@@ -101,9 +101,11 @@ export class ServerList implements OnInit, OnDestroy {
       const url = `${this.getServerHost(s)}/serverInfo`
       return this.buildQueryTask(url)
         .then(info => {
-          s.managerCount = info.managerCount
-          s.chainCount = info.chainCount
-          s.userCount = info.userCount
+          const { data } = info
+          s.managerCount = data.managerCount
+          s.chainCount = data.chainCount
+          s.userCount = data.userCount
+          s.status = 'on'
           return this.serverService.updateServer(s)
         })
         .catch(e => {
@@ -119,14 +121,17 @@ export class ServerList implements OnInit, OnDestroy {
     try {
       ;(await loading).present()
       const x = await this.serverService.getServers()
+      if (x.length === 0) {
+        // 重置计数器
+        this.navigationEndCount = 0
+        this.router.navigateByUrl('/server/add?mode=bind')
+      }
       const infos = x.map(s => {
         return { ...s, status: 'off' } as ServerInfo
       })
       this.servers = infos.sort((a, b) => a.status.length - b.status.length)
 
-      this.updateServerInfoHandle = setTimeout(() => {
-        this.updateInfoFromServer()
-      }, 100)
+      this.updateInfoFromServer()
     } catch (e) {
       this.snackBar.open('loadServerFail', 'close')
     } finally {
