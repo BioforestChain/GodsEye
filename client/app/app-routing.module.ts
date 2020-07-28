@@ -34,7 +34,7 @@ const routes: Routes = [
   { path: 'login', loadChildren: () => import('../pages/_login/login.module').then(mod => mod.LoginModule) },
   { path: 'nodes', loadChildren: () => import('../pages/_nodes/nodes.module').then(mod => mod.NodesModule) },
   { path: 'server', loadChildren: () => import('../pages/_server/server.module').then(mod => mod.ServerModule) },
-  { path: '**', redirectTo: '/server/add?mode=bind' },
+  { path: '**', redirectTo: '/server/list' },
   // {
   //   path: 'login',
   //   component: Login,
