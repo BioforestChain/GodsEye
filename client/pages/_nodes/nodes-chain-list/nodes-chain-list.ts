@@ -85,7 +85,7 @@ export class NodesChainList implements OnInit {
           action: async () => {
             const res = await this.api.deleteChain({ magic })
             if (res.code === 0) {
-              this.snackBar.error(`操作成功`)
+              this.snackBar.success(`操作成功`)
               this.getChainList()
             } else {
               this.snackBar.error(`Res${res.code}`)

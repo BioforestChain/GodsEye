@@ -5,6 +5,7 @@ import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
+import { Confirm } from '@helpers/confirm'
 
 @Component({
   selector: 'nodes-account-detail',
@@ -14,7 +15,7 @@ export class NodesAccountDetail implements OnInit {
   userInfo
   email
   isMe
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, private appService: AppService) {
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, private appService: AppService, private confirm: Confirm) {
   }
   async ngOnInit() {
     try {
@@ -30,5 +31,30 @@ export class NodesAccountDetail implements OnInit {
         this.isMe = true
       }
     }
+  }
+  deleteUser() {
+    const d = this.confirm.open({
+      style: 'regular',
+      regularConfig: {
+        title: '确定删除改用户？',
+        actions: [
+          { text: 'cancel', action: () => {} },
+          {
+            text: 'confirm',
+            highlight: true,
+            action: async () => {
+              d.close()
+              const res = await this.api.delUser({ email: this.email })
+              if (res.code === 0) {
+                this.snackBar.success(`删除成功`)
+                this.router.navigate(['nodes', 'account-manage'])
+              } else {
+                this.snackBar.error(`Res${res.code}`)
+              }
+            },
+          },
+        ],
+      },
+    })
   }
 }
