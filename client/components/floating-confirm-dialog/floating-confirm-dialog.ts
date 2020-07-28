@@ -1,16 +1,16 @@
 import { Component, Inject } from '@angular/core'
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 
-import './confirm-dialog.scss'
-export interface ConfirmDialogAction {
+import './floating-confirm-dialog.scss'
+export interface FloatingConfirmDialogAction {
   text: string
   action: () => void
 }
-export interface ConfirmDialogConfig {
+export interface FloatingConfirmDialogConfig {
   title: string
   content: string
   showClose?: boolean
-  actions: ConfirmDialogAction[]
+  actions: FloatingConfirmDialogAction[]
 }
 /**
  * 
@@ -19,7 +19,7 @@ export interface ConfirmDialogConfig {
  * Example usage: 
  * 
  * ```
- * const d = this.dialog.open(ConfirmDialog,{
+ * const d = this.dialog.open(FloatingConfirmDialog,{
       data:{
         title:'xxx',content:'xxx',
         actions:[{
@@ -33,14 +33,14 @@ export interface ConfirmDialogConfig {
  * ```
  */
 @Component({
-  selector: 'confirm-dialog',
-  templateUrl: 'confirm-dialog.html',
+  selector: 'floating-confirm-dialog',
+  templateUrl: 'floating-confirm-dialog.html',
 })
-export class ConfirmDialog {
+export class FloatingConfirmDialog {
   constructor(
-    public dialogRef: MatDialogRef<ConfirmDialog>,
+    public dialogRef: MatDialogRef<FloatingConfirmDialog>,
     @Inject(MAT_DIALOG_DATA)
-    public data: ConfirmDialogConfig
+    public data: FloatingConfirmDialogConfig
   ) {}
   get showClose() {
     if (this.data.showClose === undefined) {
@@ -48,7 +48,7 @@ export class ConfirmDialog {
     }
     return this.data.showClose
   }
-  handleClick(a: ConfirmDialogAction) {
+  handleClick(a: FloatingConfirmDialogAction) {
     this.dialogRef.close()
     a.action()
   }

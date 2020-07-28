@@ -17,17 +17,18 @@ import { PipesModule } from '@pipes/pipes.module'
 
 import { SimpleDialog } from './simple-dialog/simple-dialog'
 import { SliderVerify } from './slider-verify/slider-verify'
-import { ConfirmDialog } from './confirm-dialog/confirm-dialog'
+import { FloatingConfirmDialog } from './floating-confirm-dialog/floating-confirm-dialog'
 import { ISnackBar } from './i-snackbar/i-snackbar'
 import { IBackButton } from './i-backbutton/i-backbutton'
-
+import { RegularConfirmDialog } from './regular-confirm-dialog/regular-confirm-dialog'
 
 const components = [
   SimpleDialog,
   SliderVerify,
-  ConfirmDialog,
+  FloatingConfirmDialog,
   ISnackBar,
-  IBackButton
+  IBackButton,
+  RegularConfirmDialog
 ]
 @NgModule({
   declarations: [...components],

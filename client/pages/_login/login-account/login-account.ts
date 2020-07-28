@@ -43,16 +43,19 @@ export class LoginAccount {
         if (res.data.status === 1) {
           // 第一次登录，需要修改密码
           this.confirm.open({
-            title: '首次登录',
-            content: '首次登录需修改密码',
-            actions: [
-              {
-                text: '去修改',
-                action: () => {
-                  this.router.navigate(['login', 'reset', 'null'])
+            style: 'float',
+            floatConfig: {
+              title: '首次登录',
+              content: '首次登录需修改密码',
+              actions: [
+                {
+                  text: '去修改',
+                  action: () => {
+                    this.router.navigate(['login', 'reset', 'null'])
+                  },
                 },
-              },
-            ],
+              ],
+            },
           })
         } else {
           this.appService.setUserInfo(res.data)
