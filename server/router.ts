@@ -21,6 +21,7 @@ export class Router {
             { urlOption: API_OPTION.RESET_USER_PASSWORD, handler: this.__baseOp.resetUserPassword },
             { urlOption: API_OPTION.DELETE_USER, handler: this.__baseOp.deleteUser },
             { urlOption: API_OPTION.GET_USER_LIST, handler: this.__baseOp.getUserList },
+            { urlOption: API_OPTION.GET_USER, handler: this.__baseOp.getUser },
             { urlOption: API_OPTION.CHANGE_USER_PASSWORD, handler: this.__baseOp.changeUserPassword },
             { urlOption: API_OPTION.GET_SERVER_BASE_INFO, handler: this.__baseOp.getServerBaseInfo },
 

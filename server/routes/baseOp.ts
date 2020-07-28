@@ -264,6 +264,39 @@ export class BaseOp {
     }
 
     /**
+     * 获取用户详情
+     */
+    @bindThis
+    async getUser(ctx: KoaContext) {
+        const { role, email } = ctx.userInfo!
+        const targetEmail = ctx.request.query.email
+        const project = { _id: 0, name: 1, email: 1, role: 1 }
+        let returnData
+        if (targetEmail === email) {
+            //我看我自己,直接返回token资料
+            returnData = { name: ctx.userInfo!.name, email, role }
+        } else {
+            //普通用户不能看别人资料,管理员可以看普通用户
+            if (role === ROLE.USER) {
+                logger.error(`permission denied:${role}`)
+                throw `get user fail`
+            }
+            const targetUser = await this.__userDB.getOneData({ email: targetEmail }, {}, project)
+            if (!targetUser) {
+                logger.error(`not exist this user:${targetEmail}`)
+                throw `get user fail`
+            } else {
+                if (role === ROLE.ADMIN && targetUser.role !== ROLE.USER) {
+                    logger.error(`permission denied:${role},${targetUser.role}`)
+                    throw `get user fail`
+                }
+                returnData = targetUser
+            }
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData)
+    }
+
+    /**
      * 修改密码
      * @param ctx
      */

@@ -22,7 +22,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    // versionInfoSchema.index({ id: "hashed" });
+    // versionInfoSchema.index({ id: 1 });
     versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true })
     mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
 
@@ -43,8 +43,8 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
         }
     )
-    verificationCodeSchema.index({ email: 'hashed' }, { unique: true })
-    // verificationCodeSchema.index({ email: 'hashed', status: 1 })
+    verificationCodeSchema.index({ email: 1 }, { unique: true })
+    // verificationCodeSchema.index({ email: 1, status: 1 })
     verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` })
     mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>('verificationCodes', verificationCodeSchema)
     // 用户信息表
@@ -70,9 +70,9 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    // userSchema.index({ email: 'hashed' }, { unique: true })
-    userSchema.index({ name: 'hashed' }, { unique: true })
-    userSchema.index({ uid: 'hashed' }, { unique: true })
+    // userSchema.index({ email: 1 }, { unique: true })
+    userSchema.index({ name: 1 }, { unique: true })
+    userSchema.index({ uid: 1 }, { unique: true })
     userSchema.index({ email: 1, password: 1 }) //这个复合索引可以免费获得 email:1 索引,隐式索引
     mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
 
@@ -96,7 +96,7 @@ function initDataBase(mongoDb: MongoModel) {
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel<BFChainGodEyesMongoModel.BlockRemarkModel>>(
         {
             version: { type: Number, required: true }, // 区块版本号
-            height: { type: Number, required: true, unique: true }, // 区块高度
+            height: { type: Number, required: true }, // 区块高度
             blockSize: { type: Number, required: true }, // 区块大小，包含交易
             signature: { type: String, required: true }, // 区块签名
             generatorPublicKey: { type: String, required: true }, // 区块锻造者公钥

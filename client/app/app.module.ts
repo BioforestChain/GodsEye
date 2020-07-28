@@ -26,7 +26,7 @@ import { SvgIcon } from '@helpers/svgIcon'
 //   }
 // }
 
-const prefix = env === 'production' ? 'assets/i18n/' : `//localhost:${port}/assets/i18n/`
+const prefix = env === 'production' ? 'assets/i18n/' : `//192.168.110.126:${port}/assets/i18n/`
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, prefix, '.json')
 }

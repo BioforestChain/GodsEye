@@ -121,6 +121,8 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: '/user/changePassword', auth: 0 },
     /**获取服务器基础信息 */
     GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: '/serverInfo', auth: 0 },
+    /**获取用户详情 */
+    GET_USER: { method: HTTP_METHODS.GET, path: '/user', auth: 0 },
 }
 
 export enum CHAIN_API_PATH {
