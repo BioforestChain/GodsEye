@@ -16,8 +16,6 @@ import { PipesModule } from '@pipes/pipes.module'
 import { Api } from './app.api'
 import { AppService } from './app.service'
 
-import { AddServer } from '@pages/add-server/add-server'
-
 import { IonicModule } from '@ionic/angular'
 import { ServerService } from '@app/server.service'
 import { SnackBar } from '@helpers/snackbar'
@@ -33,11 +31,10 @@ export class checkLoginMachine implements CanActivate {
 }
 
 const routes: Routes = [
-  { path: 'add-server/:mode', component: AddServer },
   { path: 'login', loadChildren: () => import('../pages/_login/login.module').then(mod => mod.LoginModule) },
   { path: 'nodes', loadChildren: () => import('../pages/_nodes/nodes.module').then(mod => mod.NodesModule) },
-  { path: 'server', loadChildren: () => import('../pages/server/server.module').then(mod => mod.ServerModule) },
-  { path: '**', redirectTo: 'add-server/bind' },
+  { path: 'server', loadChildren: () => import('../pages/_server/server.module').then(mod => mod.ServerModule) },
+  { path: '**', redirectTo: '/server/add?mode=bind' },
   // {
   //   path: 'login',
   //   component: Login,
@@ -47,7 +44,7 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  declarations: [AddServer],
+  declarations: [],
   imports: [
     CommonModule,
     ComponentsModule,

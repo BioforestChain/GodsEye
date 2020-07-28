@@ -1,21 +1,7 @@
 server-list {
-  .mat-toolbar {
-    background: #fff;
-    font-size: 1.5rem;
-    font-weight: $semi-regular;
-
-    .spacer {
-      flex: 1 1 auto;
-    }
-    // 右上角的通知按钮图标
-    mat-icon {
-      display: none; //暂时不展示
-      font-size: 1.5rem;
-      font-weight: $semi-regular;
-    }
-  }
-  .header-md::after {
-    background-image: none;
+  background-color: #f5f8ff;
+  ion-title{
+    margin-left:1.33rem;
   }
   .fab {
     left: auto;

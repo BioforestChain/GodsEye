@@ -3,7 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router'
 import { FormControl, AbstractControl, ValidationErrors, FormGroup, Validators } from '@angular/forms'
 import { LoadingController } from '@ionic/angular'
 
-import './add-server.scss'
+import './server-add.scss'
 import { Api } from '@app/app.api'
 import { ServerService, Server } from '@app/server.service'
 import { ipReg, ipPortReg } from '@helpers/utils'
@@ -13,10 +13,10 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
 @Component({
-  selector: 'add-server',
-  templateUrl: 'add-server.html',
+  selector: 'server-add',
+  templateUrl: 'server-add.html',
 })
-export class AddServer implements OnInit {
+export class ServerAdd implements OnInit {
   constructor(
     private api: Api,
     private router: Router,
@@ -30,9 +30,9 @@ export class AddServer implements OnInit {
     let c: number = v ? v.length : 0
     return `(${c}/40)`
   }
-  usingMode: Mode = 'bind'
+  usingMode: Mode = 'add'
   ngOnInit() {
-    this.route.params.subscribe(params => {
+    this.route.queryParams.subscribe(params => {
       // 获取页面使用模式
       if (params.mode) {
         this.usingMode = params.mode
@@ -103,7 +103,7 @@ export class AddServer implements OnInit {
       const { serverName, serverIp } = this.addServerForm.value
 
       const parts: string[] = serverIp.split(':')
-      if(parts.length>2){
+      if (parts.length > 2) {
         throw { control: 'serverIp', error: { pattern: true } }
       }
       let port = undefined

@@ -1,0 +1,62 @@
+<ion-content class="common">
+  <div class="close">
+    <button *ngIf="usingMode === 'add'" mat-icon-button (click)="handleClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div [ngSwitch]="usingMode">
+    <div *ngSwitchCase="'bind'">
+      <div class="welcome-text">{{ 'hello' | fanyi }}<br />{{ 'welcomeText' | fanyi }}</div>
+      <div class="bind-your-server">{{ 'bind' | fanyi }}{{ 'yourServer' | fanyi }}</div>
+    </div>
+    <div *ngSwitchCase="'add'">
+      <div class="welcome-text">{{ 'add' | fanyi }}<br />{{ 'yourServer' | fanyi }}</div>
+      <div class="bind-your-server">{{ 'add' | fanyi }}{{ 'yourServer' | fanyi }}</div>
+    </div>
+  </div>
+
+  <form class="common" [formGroup]="addServerForm" autocomplete="off">
+    <mat-form-field floatLabel="always" [hintLabel]="'serverNameHint' | fanyi">
+      <div class="label">{{ 'serverName' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input matInput maxlength="12" minlength="4" formControlName="serverName" [placeholder]="'require#key#' | fanyi: { key: 'serverName' | fanyi }" />
+      <div *ngIf="addServerForm.value.serverName" matSuffix aria-label="Clear" (click)="reset('serverName')">
+        <mat-icon>close</mat-icon>
+      </div>
+      <mat-error *ngIf="addServerForm.controls['serverName'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'serverName' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="addServerForm.controls['serverName'].hasError('exists')">
+        {{ 'repeat#key#' | fanyi: { key: 'serverName' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="addServerForm.controls['serverName'].hasError('maxlength') || addServerForm.controls['serverName'].hasError('minlength')">
+        {{ 'invalid#key#' | fanyi: { key: 'serverName' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field floatLabel="always" [hintLabel]="'ipAddressHint' | fanyi">
+      <div class="label">{{ 'ipAddress' | fanyi }}</div>
+      <mat-label></mat-label>
+      <mat-hint align="end">{{ remainingLengthHint }}</mat-hint>
+      <input type="text" matInput maxlength="40" formControlName="serverIp" [placeholder]="'require#key#' | fanyi: { key: 'ipAddress' | fanyi }" />
+      <div *ngIf="addServerForm.value.serverIp" matSuffix aria-label="Clear" (click)="reset('serverIp')">
+        <mat-icon>close</mat-icon>
+      </div>
+
+      <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('exists')">
+        {{ 'repeat#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('pattern')">
+        {{ 'invalid#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('port')">
+        {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+
+    <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">{{ (usingMode === 'add' ? 'add' : 'bind') | fanyi }}</button>
+  </form>
+</ion-content>

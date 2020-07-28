@@ -137,7 +137,7 @@ export class ServerList implements OnInit, OnDestroy {
 
   async handleAddServer() {
     try {
-      const success = await this.router.navigateByUrl('/add-server/add')
+      const success = await this.router.navigate(['server','add'])
       if (!success) {
         throw new Error('navicate failed')
       }
