@@ -22,7 +22,7 @@ import { NodesAccountAdd } from './nodes-account-add/nodes-account-add'
 import { NodesServerManage } from './nodes-server-manage/nodes-server-manage'
 import { NodesServerShutdown } from './nodes-server-shutdown/nodes-server-shutdown'
 
-import { StatItem } from '@pages/server/components/stat-item/stat-item'
+import { StatItem } from '@pages/_server/components/stat-item/stat-item'
 
 
 const routes: Routes = [

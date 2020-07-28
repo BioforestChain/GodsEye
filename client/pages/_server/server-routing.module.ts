@@ -17,6 +17,7 @@ import { IonicModule } from '@ionic/angular'
 
 import { ServerComponents } from './server.components'
 import { ServerList } from './server-list/server-list'
+import { ServerAdd } from './server-add/server-add'
 import { StatItem } from './components/stat-item/stat-item'
 
 const routes: Routes = [
@@ -25,6 +26,7 @@ const routes: Routes = [
     component: ServerComponents,
     children: [
       { path: 'list', component: ServerList },
+      { path: 'add', component: ServerAdd },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -32,7 +34,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ServerComponents, ServerList, StatItem],
+  declarations: [ServerComponents, ServerList, ServerAdd, StatItem],
   imports: [
     CommonModule,
     ComponentsModule,
