@@ -10,7 +10,10 @@ const DEFAULT_OPTIONS = {
   },
 }
 const DEFAULT_TIMEOUT = 300 * 1000
-
+interface Config {
+  timeout?: number,
+  callback?: (res: any, statusCode: number) => any,
+}
 function transform(params) {
   return Object.keys(params).map(key => `${key}=${params[key]}`)
 }
@@ -40,9 +43,9 @@ export class Ajax {
     this.token = ''
     this.serverIp = ''
   }
-  private advanceFetch(apiUrl, options, timeout) {
+  private advanceFetch(apiUrl, options, config: Config = {}) {
     return Promise.race([
-      new Promise<any>((resolve, reject) => {
+      new Promise<any>((resolve) => {
         // 请求
         fetch(apiUrl, options).then(async res => {
           return res.text().then(resText => {
@@ -60,14 +63,15 @@ export class Ajax {
       new Promise<any>((resolve) => {
         setTimeout(() => {
           resolve({ data: {}, statusCode: 504 })
-        }, timeout)
+        }, config.timeout || DEFAULT_TIMEOUT)
       }),
     ]).then(data => {
+      if (config.callback) return config.callback(data.data, data.statusCode)
       return this.ajaxCallback(data.data, data.statusCode)
     })
   }
 
-  private send(method, url, params, options, timeout) {
+  private send(method, url, params, options, config: Config) {
     let apiUrl = /^https?:\/\//i.test(url) ? url : this.serverIp + url
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
     if (this.token) {
@@ -81,20 +85,19 @@ export class Ajax {
     } else  {
       fetchOptions.body = JSON.stringify(params)
     }
-    return this.advanceFetch(apiUrl, fetchOptions, timeout)
+    return this.advanceFetch(apiUrl, fetchOptions, config)
   }
 
-  public get(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
-    return this.send('GET', url, params, options, timeout)
+  public get(url, params = {}, options = {}, config?: Config) {
+    return this.send('GET', url, params, options, config)
   }
-  public post(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
-    return this.send('POST', url, params, options, timeout)
+  public post(url, params = {}, options = {}, config?: Config) {
+    return this.send('POST', url, params, options, config)
   }
-  public put(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
-    return this.send('PUT', url, params, options, timeout)
+  public put(url, params = {}, options = {}, config?: Config) {
+    return this.send('PUT', url, params, options, config)
   }
-  public delete(url, params = {}, options = {}, timeout = DEFAULT_TIMEOUT) {
-    return this.send('DELETE', url, params, options, timeout)
+  public delete(url, params = {}, options = {}, config?: Config) {
+    return this.send('DELETE', url, params, options, config)
   }
-
 }
