@@ -89,6 +89,9 @@
     "//":"链管理",
     "accountManagement":"账号管理",
     "logoutServer":"退出服务器",
+    "logoutServerConfirm":"确定退出服务器",
+    "cancel":"取消",
+    "confirm":"确定",
 
     "//":"关闭服务器页面",
     "shutdownServer":"关闭服务器",
