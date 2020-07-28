@@ -10,7 +10,7 @@ const DEFAULT_OPTIONS = {
   },
 }
 const DEFAULT_TIMEOUT = 300 * 1000
-interface Config {
+export interface Config {
   timeout?: number,
   callback?: (res: any, statusCode: number) => any,
 }

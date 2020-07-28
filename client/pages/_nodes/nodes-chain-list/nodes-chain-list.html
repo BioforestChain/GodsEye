@@ -6,30 +6,15 @@
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <button class="operation" mat-icon-button (click)="handleServerDetailClick()"><mat-icon >arrow_right</mat-icon></button>
+        <div (click)="handleServerDetailClick()"><mat-icon class="operation">arrow_right</mat-icon></div>
       </a>
       <div class="stat">
         <div class="stat-row">
-          <stat-item
-            className="icon-chain"
-            [icon]="'icon_chain_30' + getStatIconSuffix(server)"
-            [count]="server.chainCount"
-            [name]="'chainCount' | fanyi"
-          ></stat-item>
-          <stat-item
-            className="icon-admin"
-            [icon]="'icon_admin_30' + getStatIconSuffix(server)"
-            [count]="server.managerCount"
-            [name]="'admin' | fanyi"
-          ></stat-item>
+          <stat-item [className]="'icon_chain_30' + getStatIconSuffix(server)" [count]="server.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+          <stat-item [className]="'icon_admin_30' + getStatIconSuffix(server)" [count]="server.managerCount" [name]="'admin' | fanyi"></stat-item>
         </div>
         <div class="stat-row">
-          <stat-item
-            className="icon-users"
-            [icon]="'icon_users_30' + getStatIconSuffix(server)"
-            [count]="server.userCount"
-            [name]="'userCount' | fanyi"
-          ></stat-item>
+          <stat-item [className]="'icon_users_30' + getStatIconSuffix(server)" [count]="server.userCount" [name]="'userCount' | fanyi"></stat-item>
         </div>
       </div>
       <div class="menu">
@@ -51,9 +36,9 @@
     <ion-header mode="ios" class="common">
       <ion-toolbar mode="md">
         <ion-buttons slot="start">
-          <button mat-icon-button (click)="sidenav.toggle()">
+          <div (click)="sidenav.toggle()">
             <mat-icon>menu</mat-icon>
-          </button>
+          </div>
         </ion-buttons>
         <ion-title>
           服务器1

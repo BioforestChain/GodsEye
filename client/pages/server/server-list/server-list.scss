@@ -35,44 +35,12 @@ server-list {
       background-image: image-set(url(/assets/imgs/btn_add.png) 1x, url(/assets/imgs/btn_add@2x.png) 2x, url(/assets/imgs/btn_add@3x.png) 3x);
     }
   }
-  ion-content::part(background) {
-    background-color: #f5f8ff;
-    background-image: url(/assets/imgs/bg.png);
-    background-position: 100% 100%;
-    background-repeat: no-repeat;
-    background-image: image-set(url(/assets/imgs/bg.png) 1x, url(/assets/imgs/bg@2x.png) 2x, url(/assets/imgs/bg@3x.png) 3x);
-  }
   .card {
     margin: 1.33rem;
     margin-bottom: 0rem;
     background: #fff;
     padding: 1.33rem;
     overflow: hidden;
-
-    .icon-chain {
-      background-image: url(/assets/imgs/icon_chain_30_nor.png);
-      background-image: image-set(
-        url(/assets/imgs/icon_chain_30_nor.png) 1x,
-        url(/assets/imgs/icon_chain_30_nor@2x.png) 2x,
-        url(/assets/imgs/icon_chain_30_nor@3x.png) 3x
-      );
-    }
-    .icon-admin {
-      background-image: url(/assets/imgs/icon_admin_30_nor.png);
-      background-image: image-set(
-        url(/assets/imgs/icon_admin_30_nor.png) 1x,
-        url(/assets/imgs/icon_admin_30_nor@2x.png) 2x,
-        url(/assets/imgs/icon_admin_30_nor@3x.png) 3x
-      );
-    }
-    .icon-users {
-      background-image: url(/assets/imgs/icon_users_30_nor.png);
-      background-image: image-set(
-        url(/assets/imgs/icon_users_30_nor.png) 1x,
-        url(/assets/imgs/icon_users_30_nor@2x.png) 2x,
-        url(/assets/imgs/icon_users_30_nor@3x.png) 3x
-      );
-    }
     &.disabled {
       color: #c8ccd3;
       .header {
@@ -89,30 +57,6 @@ server-list {
           color: #bfc4cd;
         }
         background-color: #c8ccd320;
-      }
-      .icon-chain {
-        background-image: url(/assets/imgs/icon_chain_30_dis.png);
-        background-image: image-set(
-          url(/assets/imgs/icon_chain_30_dis.png) 1x,
-          url(/assets/imgs/icon_chain_30_dis@2x.png) 2x,
-          url(/assets/imgs/icon_chain_30_dis@3x.png) 3x
-        );
-      }
-      .icon-admin {
-        background-image: url(/assets/imgs/icon_admin_30_dis.png);
-        background-image: image-set(
-          url(/assets/imgs/icon_admin_30_dis.png) 1x,
-          url(/assets/imgs/icon_admin_30_dis@2x.png) 2x,
-          url(/assets/imgs/icon_admin_30_dis@3x.png) 3x
-        );
-      }
-      .icon-users {
-        background-image: url(/assets/imgs/icon_users_30_dis.png);
-        background-image: image-set(
-          url(/assets/imgs/icon_users_30_dis.png) 1x,
-          url(/assets/imgs/icon_users_30_dis@2x.png) 2x,
-          url(/assets/imgs/icon_users_30_dis@3x.png) 3x
-        );
       }
     }
     .corner {

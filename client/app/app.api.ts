@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { Ajax } from '@helpers/ajax'
+import { Ajax , Config } from '@helpers/ajax'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 
@@ -42,8 +42,8 @@ export class Api {
   removeTokenAndServerIp() {
     this.ajax.removeTokenAndServerIp()
   }
-  getServerInfo(){
-    return this.ajax.get('/serverInfo')
+  getServerInfo(url: string, config: Config){
+    return this.ajax.get(url,{},{},config)
   }
   login(params: { email: string, password: string }) {
     return this.ajax.post('/login', params).then(res => {
