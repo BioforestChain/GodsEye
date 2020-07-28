@@ -12,7 +12,7 @@
         <p>{{ me.name }}<span [class]="'role-' + me.role">{{ me.role === 0 ? '用户' : me.role === 1 ? '管理员' : '超级管理员' }}</span></p>
         <span>{{ me.email }}</span>
       </div>
-      <div class="operation">
+      <div class="operation" [routerLink]="'../account-detail/' + me.email">
         <mat-icon>arrow_right</mat-icon>
       </div>
     </li>
@@ -22,10 +22,10 @@
     <li class="item" *ngFor="let item2 of item.data">
       <div class="avatar">{{ item2.name[0] }}</div>
       <div class="detail">
-        <p>{{ item2.name }}<span class="role-3">{{ item2.role === 1 ? '用户' : item2.role === 2 ? '管理员' : '超级管理员' }}</span></p>
+        <p>{{ item2.name }}<span class="role-3">{{ item2.role === 0 ? '用户' : item2.role === 1 ? '管理员' : '超级管理员' }}</span></p>
         <span>{{ item2.email }}</span>
       </div>
-      <a class="operation" [routerLink]="'../account-detail/' + stringifyUserInfo(item2)">
+      <a class="operation" [routerLink]="'../account-detail/' + item2.email">
         <mat-icon>arrow_right</mat-icon>
       </a>
     </li>

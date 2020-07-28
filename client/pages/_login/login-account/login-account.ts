@@ -58,7 +58,7 @@ export class LoginAccount {
             },
           })
         } else {
-          this.appService.setUserInfo(res.data)
+          this.appService.setUserInfo(Object.assign({}, { email }, res.data))
           this.router.navigate(['nodes', 'chain-list'])
         }
       } else {

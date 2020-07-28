@@ -94,72 +94,72 @@ export class Api {
   delUser(params: { email: string }) {
     return this.ajax.delete('/user', params)
   }
+  getUser(params: { email: string }) {
+    return this.ajax.get('/user', params)
+  }
   getUserList() {
     return this.ajax.get('/user/list')
   }
   // -----------------------旧接口，放到上面使用，后续删除----------------------------------
-  getUserInfo() {
-    return this.ajax.get('/userInfo')
-  }
-
-  bindingAccount() {
-    return this.ajax.post('/user/bindingAccount')
-  }
-  setConfig() {
-    return this.ajax.post('/user/setSystemConfig')
-  }
-  getConfig() {
-    return this.ajax.post('/user/getSystemConfig')
-  }
-  setSystemKey(params: { systemKey: string, systemKeyNew: string }) {
-    return this.ajax.post('/admin/setSystemKey', params)
-  }
-  getNetType() {
-    return this.ajax.get('/getNetType')
-  }
-  shutDown(params: { password: string }) {
-    return this.ajax.post('/shutDown', params)
-  }
-  cancelShutDown() {
-    return this.ajax.get('/cancelShutDown')
-  }
-  getSystemConfig() {
-    return this.ajax.post('/user/getSystemConfig')
-  }
-  setSystemConfig(params) {
-    return this.ajax.post('/user/setSystemConfig', params)
-  }
-  downloadServiceManage(params) {
-    return this.ajax.post('/admin/upload', params)
-  }
-  queryVersions(params?: { version?: string, versionNumber?: number, height?: number, type?: number, use?: number, os?: string, offset?: number, limit?: number }) {
-    return this.ajax.get('/version/query', params)
-  }
-  putVersions(params: { id:string, description: string, content:string }) {
-    return this.ajax.put('/admin/version', params)
-  }
-  getNodeInfo(params: { ip?: string, offset?: number, limit?: number }) {
-    return this.ajax.get('/admin/nodeInfo', params)
-  }
-  addNodeInfo(params: { ip: string, secrets: string[] }) {
-    return this.ajax.post('/admin/nodeInfo', { data: [params] })
-  }
-  putNodeInfo(params: { ip: string, newInfo:{ secrets: string[], ip: string } }) {
-    return this.ajax.put('/admin/nodeInfo', params )
-  }
-  deleteNodeInfo(params: { ip: string }) {
-    return this.ajax.delete('/admin/nodeInfo', params )
-  }
-  uploadNodeInfo(params) {
-    return this.ajax.post('/admin/nodeInfo/upload', params)
-  }
-  getNodeAdmin(params: { ips: string[] }) {
-    return this.ajax.post('/admin/nodeAdmin', params)
-  }
-  addNodeAdmin(params: { ip: string, addresses: string[] }) {
-    return this.ajax.put('/admin/nodeAdmin', { data: [params] })
-  }
-  uploadNodeAdmin(params) {
-    return this.ajax.post('/admin/nodeAdmin/upload', params)
-  }
+  // getUserInfo() {
+  //   return this.ajax.get('/userInfo')
+  // }
+  //
+  // bindingAccount() {
+  //   return this.ajax.post('/user/bindingAccount')
+  // }
+  // setConfig() {
+  //   return this.ajax.post('/user/setSystemConfig')
+  // }
+  // getConfig() {
+  //   return this.ajax.post('/user/getSystemConfig')
+  // }
+  // setSystemKey(params: { systemKey: string, systemKeyNew: string }) {
+  //   return this.ajax.post('/admin/setSystemKey', params)
+  // }
+  // getNetType() {
+  //   return this.ajax.get('/getNetType')
+  // }
+  // cancelShutDown() {
+  //   return this.ajax.get('/cancelShutDown')
+  // }
+  // getSystemConfig() {
+  //   return this.ajax.post('/user/getSystemConfig')
+  // }
+  // setSystemConfig(params) {
+  //   return this.ajax.post('/user/setSystemConfig', params)
+  // }
+  // downloadServiceManage(params) {
+  //   return this.ajax.post('/admin/upload', params)
+  // }
+  // queryVersions(params?: { version?: string, versionNumber?: number, height?: number, type?: number, use?: number, os?: string, offset?: number, limit?: number }) {
+  //   return this.ajax.get('/version/query', params)
+  // }
+  // putVersions(params: { id:string, description: string, content:string }) {
+  //   return this.ajax.put('/admin/version', params)
+  // }
+  // getNodeInfo(params: { ip?: string, offset?: number, limit?: number }) {
+  //   return this.ajax.get('/admin/nodeInfo', params)
+  // }
+  // addNodeInfo(params: { ip: string, secrets: string[] }) {
+  //   return this.ajax.post('/admin/nodeInfo', { data: [params] })
+  // }
+  // putNodeInfo(params: { ip: string, newInfo:{ secrets: string[], ip: string } }) {
+  //   return this.ajax.put('/admin/nodeInfo', params )
+  // }
+  // deleteNodeInfo(params: { ip: string }) {
+  //   return this.ajax.delete('/admin/nodeInfo', params )
+  // }
+  // uploadNodeInfo(params) {
+  //   return this.ajax.post('/admin/nodeInfo/upload', params)
+  // }
+  // getNodeAdmin(params: { ips: string[] }) {
+  //   return this.ajax.post('/admin/nodeAdmin', params)
+  // }
+  // addNodeAdmin(params: { ip: string, addresses: string[] }) {
+  //   return this.ajax.put('/admin/nodeAdmin', { data: [params] })
+  // }
+  // uploadNodeAdmin(params) {
+  //   return this.ajax.post('/admin/nodeAdmin/upload', params)
+  // }
 }

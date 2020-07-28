@@ -35,7 +35,7 @@ const routes: Routes = [
       { path: 'chain-add', component: NodesChainAdd },
       { path: 'account-manage', component: NodesAccountManage },
       { path: 'account-add', component: NodesAccountAdd },
-      { path: 'account-detail/:detail', component: NodesAccountDetail },
+      { path: 'account-detail/:email', component: NodesAccountDetail },
       { path: 'server-manage', component: NodesServerManage },
       { path: 'server-shutdown', component: NodesServerShutdown },
       { path: '**', redirectTo: 'chain-list' }
@@ -45,7 +45,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodesComponents, NodesChainList, NodesChainAdd, NodesAccountManage, NodesAccountAdd, StatItem, NodesServerShutdown, NodesServerManage],
+  declarations: [NodesComponents, NodesChainList, NodesChainAdd, NodesAccountManage, NodesAccountAdd, StatItem, NodesServerShutdown, NodesServerManage, NodesAccountDetail],
   imports: [
     IonicModule,
     CommonModule,
