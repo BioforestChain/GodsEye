@@ -6,7 +6,7 @@
     <p>{{ data.content | fanyi }}</p>
   </div>
   <div [ngClass]="['actions', data.actions.length === 1 ? 'single-action' : '']">
-    <div [ngClass]="[a.active ? 'active' : '']" *ngFor="let a of data.actions">
+    <div [ngClass]="[a.highlight ? 'active' : '']" *ngFor="let a of data.actions">
       <button mat-button [disableRipple]="true" (click)="handleClick(a)">{{ a.text | fanyi }}</button>
     </div>
   </div>
