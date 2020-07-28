@@ -14,15 +14,20 @@ import { LoadingController } from '@ionic/angular'
 export class NodesChainList implements OnInit {
   public list: { magic: string, createdAt: string, bnid: string }[]
   server={
-    name:'服务器1',ip:'1.1.1.1:1111',chainCount:12330,userCount:24,managerCount:2
+    name:'服务器1',ip:'1.1.1.1:1111',chainCount:12330,userCount:24,managerCount:2,status:'on'
   }
   constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {
   }
-  getStatIconSuffix(s:any){
+  getStatIconSuffix(s: any) {
+    if (s.status === 'on') {
+      return '_nor'
+    } else if (s.status === 'off') {
+      return '_dis'
+    }
     return ''
   }
   handleServerDetailClick(){
-    this.router.navigate(['server-manager'])
+    this.router.navigate(['server-manage'])
   }
   async ngOnInit() {
     const loading = this.loadingController.create()

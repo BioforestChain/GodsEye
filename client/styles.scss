@@ -169,6 +169,28 @@ mat-icon.back-icon {
   justify-content: center;
   align-items: center;
 }
+ion-header.common {
+  ion-toolbar.md {
+    height: 3.67rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    ion-buttons {
+      margin: 0.67rem;
+      margin-left: 1.33rem;
+      i-backbutton {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+    }
+    ion-title {
+      font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Roboto', sans-serif;
+      font-weight: $semi-median;
+      font-size: 1.5rem;
+      padding: 0rem;
+    }
+  }
+}
 ion-content.common{
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Roboto', sans-serif;
   font-size: 3.2vw;

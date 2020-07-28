@@ -1,4 +1,4 @@
-<ion-header mode="ios">
+<ion-header mode="ios" class="common">
   <mat-toolbar>
     <span class="header-title">{{ 'serverManagement' | fanyi }}</span>
     <span class="spacer"></span>
@@ -6,7 +6,7 @@
   </mat-toolbar>
 </ion-header>
 
-<ion-content class="common">
+<ion-content class="common bg1">
   <div slot="fixed" class="fab">
     <button mat-icon-button [disableRipple]="true" (click)="handleAddServer()"></button>
   </div>
@@ -21,9 +21,9 @@
     </div>
     <div class="ip">IP:{{ formatServerIp(s) }}</div>
     <div class="stat">
-      <stat-item className="icon-chain" [icon]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-      <stat-item className="icon-admin" [icon]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
-      <stat-item className="icon-users" [icon]="'icon_users_30' + getStatIconSuffix(s)" [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
+      <stat-item [className]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+      <stat-item [className]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
+      <stat-item [className]="'icon_users_30' + getStatIconSuffix(s)" [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
     </div>
   </div>
 </ion-content>

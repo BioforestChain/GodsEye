@@ -90,5 +90,8 @@
 
     "//":"关闭服务器页面",
     "shutdownServer":"关闭服务器",
-    "userAuth":"身份审核"
+    "userAuth":"身份审核",
+
+    "//":"账号管理",
+    "accountManagement":"账号管理"
 }

@@ -65,36 +65,54 @@ export class ServerList implements OnInit, OnDestroy {
     }
     return host
   }
-  getStatIconSuffix(s:ServerInfo){
-    if(s.status==='on'){
+  getStatIconSuffix(s: ServerInfo) {
+    if (s.status === 'on') {
       return '_nor'
-    }else if(s.status==='off'){
+    } else if (s.status === 'off') {
       return '_dis'
     }
     return ''
   }
   handleServerClick(s: ServerInfo) {
+    if (s.status === 'off') {
+      return
+    }
     this.api.setServerIp(this.getServerHost(s))
     this.router.navigateByUrl('/login')
   }
+  buildQueryTask(url): Promise<any> {
+    return new Promise((resolve, reject) => {
+      const ajaxCallback = (res, statusCode) => {
+        if (statusCode === 200) {
+          return Promise.resolve(res)
+        } else {
+          return Promise.reject(res)
+        }
+      }
+
+      this.api
+        .getServerInfo(url, { callback: ajaxCallback })
+        .then(info => resolve(info))
+        .catch(e => reject(e))
+    })
+  }
   async updateInfoFromServer() {
     // 从服务器加载信息
-    for (const s of this.servers) {
-      if (this.navigationEndCount === 0) {
-        break
-      }
-      this.api.setServerIp(this.getServerHost(s))
-      try {
-        const info = await this.api.getServerInfo()
-        s.managerCount = info.managerCount
-        s.chainCount = info.chainCount
-        s.userCount = info.userCount
-        await this.serverService.updateServer(s)
-      } catch (e) {
-        s.status = 'off'
-        console.warn(`warn: server info update (from server) fail: ${s.name}`)
-      }
-    }
+    const tasks = this.servers.map(s => {
+      const url = `${this.getServerHost(s)}/serverInfo`
+      return this.buildQueryTask(url)
+        .then(info => {
+          s.managerCount = info.managerCount
+          s.chainCount = info.chainCount
+          s.userCount = info.userCount
+          return this.serverService.updateServer(s)
+        })
+        .catch(e => {
+          s.status = 'off'
+          console.warn(`warn: server info update (from server) fail: ${s.name}`)
+        })
+    })
+    await Promise.all(tasks)
   }
   async reloadServers() {
     console.log(`loading servers`)
@@ -103,7 +121,7 @@ export class ServerList implements OnInit, OnDestroy {
       ;(await loading).present()
       const x = await this.serverService.getServers()
       const infos = x.map(s => {
-        return { ...s, status: 'on' } as ServerInfo
+        return { ...s, status: 'off' } as ServerInfo
       })
       this.servers = infos.sort((a, b) => a.status.length - b.status.length)
 
