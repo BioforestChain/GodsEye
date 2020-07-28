@@ -1,6 +1,6 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
-    <div class="sidenav">
+    <div class="sidenav" *ngIf="server">
       <a class="info-wrapper" routerLink="../server-manage">
         <div class="info">
           <div>{{ server.name }}</div>

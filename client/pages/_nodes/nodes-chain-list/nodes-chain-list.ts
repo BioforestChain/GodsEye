@@ -6,18 +6,22 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
 import { LoadingController } from '@ionic/angular'
+import { ServerService, SelectedServer } from '@app/server.service'
 
 @Component({
   selector: 'nodes-chain-list',
   templateUrl: 'nodes-chain-list.html',
 })
 export class NodesChainList implements OnInit {
-  public list: { magic: string, createdAt: string, bnid: string }[]
-  server={
-    name:'服务器1',ip:'1.1.1.1:1111',chainCount:12330,userCount:24,managerCount:2,status:'on'
-  }
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {
-  }
+  public list: { magic: string; createdAt: string; bnid: string }[]
+  server: SelectedServer
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    private router: Router,
+    private loadingController: LoadingController,
+    private serverService: ServerService
+  ) {}
   getStatIconSuffix(s: any) {
     if (s.status === 'on') {
       return '_nor'
@@ -26,13 +30,17 @@ export class NodesChainList implements OnInit {
     }
     return ''
   }
-  handleServerDetailClick(){
+  handleServerDetailClick() {
     this.router.navigate(['server-manage'])
   }
   async ngOnInit() {
     const loading = this.loadingController.create()
     try {
       ;(await loading).present()
+      this.server = await this.serverService.getCurrentServer()
+      if (!this.server) {
+        this.router.navigate(['server', 'list'])
+      }
       const res = await this.api.getChainList({ limit: 50, offset: 0 })
       this.list = res.data.data.infos.map(item => {
         item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
@@ -42,7 +50,7 @@ export class NodesChainList implements OnInit {
     } catch (e) {
       console.error(e)
       this.list = []
-    }finally{
+    } finally {
       ;(await loading).dismiss()
     }
   }
@@ -51,7 +59,7 @@ export class NodesChainList implements OnInit {
     this.snackBar.open('Coming soon', 'error')
   }
   async logout() {
-    const res =  await this.api.logout()
+    const res = await this.api.logout()
     if (res.code === 0) {
       this.router.navigate(['server'])
     } else {

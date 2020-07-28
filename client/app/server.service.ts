@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core'
 import Dexie from 'dexie'
+import { Api } from './app.api'
 
 export interface Server {
   name: string
@@ -11,7 +12,10 @@ export interface Server {
   managerCount: number
   userCount: number
 }
-
+type ServerStatus = 'on' | 'off'
+export interface SelectedServer extends Server {
+  status: ServerStatus
+}
 const db = new Dexie('godeyes')
 db.version(1).stores({
   servers: `name,createTime`,
@@ -22,6 +26,14 @@ function serverTable() {
 }
 @Injectable()
 export class ServerService {
+  private _selectedServer: SelectedServer
+  constructor(private api:Api){}
+  async getCurrentServer() {
+    return this._selectedServer
+  }
+  async selectServer(s:SelectedServer) {
+    this._selectedServer=s
+  }
   async addServer(s: Server) {
     return await serverTable().put(s, s.name)
   }

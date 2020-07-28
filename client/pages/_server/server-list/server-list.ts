@@ -6,18 +6,15 @@ import { LoadingController } from '@ionic/angular'
 
 import './server-list.scss'
 
-import { ServerService, Server } from '@app/server.service'
+import { ServerService, Server, SelectedServer } from '@app/server.service'
 import { ipReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { Api } from '@app/app.api'
 import { Confirm } from '@helpers/confirm'
 
-type ServerStatus = 'on' | 'off'
+type ServerInfo = SelectedServer
 
-interface ServerInfo extends Server {
-  status: ServerStatus
-}
 @Component({
   selector: 'server-list',
   templateUrl: 'server-list.html',
@@ -77,8 +74,10 @@ export class ServerList implements OnInit, OnDestroy {
     if (s.status === 'off') {
       return
     }
-    this.api.setServerIp(this.getServerHost(s))
-    this.router.navigateByUrl('/login')
+    this.serverService.selectServer(s).then(() => {
+      this.api.setServerIp(this.getServerHost(s))
+      this.router.navigateByUrl('/login')
+    })
   }
   buildQueryTask(url): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -137,7 +136,7 @@ export class ServerList implements OnInit, OnDestroy {
 
   async handleAddServer() {
     try {
-      const success = await this.router.navigate(['server','add'])
+      const success = await this.router.navigate(['server', 'add'])
       if (!success) {
         throw new Error('navicate failed')
       }
