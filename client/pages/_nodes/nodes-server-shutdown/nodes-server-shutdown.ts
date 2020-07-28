@@ -13,7 +13,7 @@ import { LoadingController } from '@ionic/angular'
   templateUrl: 'nodes-server-shutdown.html',
 })
 export class NodesServerShutdown implements OnInit {
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {}
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private loadingController: LoadingController) {}
   ngOnInit() {}
   isShowPassword = false
   form = new FormGroup({
@@ -25,14 +25,14 @@ export class NodesServerShutdown implements OnInit {
   reset(field: string) {
     this.form.controls[field].reset('')
   }
-  async handleShutdownServer(){
+  async handleShutdownServer() {
     const loading = this.loadingController.create()
     try {
       ;(await loading).present()
-      this.snackBar.error('Unimplemented')
+      const { password } = this.form.value
+      await this.api.shutdown({ password })
     } catch (e) {
-
-    } finally{
+    } finally {
       ;(await loading).dismiss()
     }
   }
