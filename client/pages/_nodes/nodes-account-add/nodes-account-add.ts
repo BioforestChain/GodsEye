@@ -1,18 +1,62 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, OnInit, ViewChild } from '@angular/core'
 
 import './nodes-account-add.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
+import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { AppService } from '@app/app.service'
+
+// enum ROLE {
+//   /**超级管理员 */
+//   SUPER_ADMIN = 3,
+//   /**管理员 */
+//   ADMIN = 1,
+//   /**用户 */
+//   USER = 0,
+// }
+
 
 @Component({
   selector: 'nodes-account-add',
   templateUrl: 'nodes-account-add.html',
 })
 export class NodesAccountAdd implements OnInit {
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router) {
+  @ViewChild(FormGroupDirective) formDirective
+  ADMIN = '管理员'
+  USER = '普通用户'
+  get nameKey() {
+    return this.role === 1 ? this.ADMIN : this.USER
+  }
+  public role = 1
+  public form = new FormGroup({
+    name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
+    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.email]),
+  })
+  public isSuperAdmin
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService) {
   }
   ngOnInit() {
-
+    if (this.appService.getUserInfo().role === 3) {
+      this.isSuperAdmin = true
+      this.role = 1
+    } else if (this.appService.getUserInfo().role === 1) {
+      this.isSuperAdmin = false
+      this.role = 0
+    } else {
+      this.snackBar.error('无权限新增账户')
+      this.router.navigate(['nodes', 'account-manage'])
+    }
+  }
+  async submit() {
+    if (this.form.status === 'INVALID') return
+    const value = this.form.value
+    const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
+    if (res.code === 0) {
+      this.router.navigate(['nodes', 'account-manage'])
+    } else {
+      this.snackBar.error(`Res${res.code}`)
+    }
   }
 }

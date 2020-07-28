@@ -19,6 +19,7 @@ import { NodesChainList } from './nodes-chain-list/nodes-chain-list'
 import { NodesChainAdd } from './nodes-chain-add/nodes-chain-add'
 import { NodesAccountManage } from './nodes-account-manage/nodes-account-manage'
 import { NodesAccountAdd } from './nodes-account-add/nodes-account-add'
+import { NodesAccountDetail } from './nodes-account-detail/nodes-account-detail'
 import { NodesServerManage } from './nodes-server-manage/nodes-server-manage'
 import { NodesServerShutdown } from './nodes-server-shutdown/nodes-server-shutdown'
 
@@ -34,6 +35,7 @@ const routes: Routes = [
       { path: 'chain-add', component: NodesChainAdd },
       { path: 'account-manage', component: NodesAccountManage },
       { path: 'account-add', component: NodesAccountAdd },
+      { path: 'account-detail/:detail', component: NodesAccountDetail },
       { path: 'server-manage', component: NodesServerManage },
       { path: 'server-shutdown', component: NodesServerShutdown },
       { path: '**', redirectTo: 'chain-list' }

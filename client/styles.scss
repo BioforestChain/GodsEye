@@ -122,6 +122,8 @@ form.common {
     mat-error {
       font-size: $size-12;
       color: $color-danger;
+    }
+    .mat-hint {
       margin-top: .33rem;
     }
     .mat-form-field-flex {

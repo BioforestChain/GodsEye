@@ -3,6 +3,44 @@
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common">
-    node account add
+<ion-content>
+  <div class="title">新增账户</div>
+  <div class="role-type" *ngIf="isSuperAdmin">
+    <span [class.active]="role === 1" (click)="role = 1">{{ ADMIN }}</span>
+    <span [class.active]="role === 0" (click)="role = 0">{{ USER }}</span>
+  </div>
+  <form class="common" #formDirective [formGroup]="form">
+    <mat-form-field floatLabel="always" [hintLabel]="'（2-12个字符）'">
+      <div class="label">{{ nameKey }}{{ 'name' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: nameKey }" />
+      <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
+        <span class="i-icon icon_nav_error"></span>
+      </div>
+      <mat-error *ngIf="form.controls['name'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: nameKey } }}{{ 'name' | fanyi }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['name'].hasError('exists')">
+        {{ 'repeat#key#' | fanyi: { key: nameKey } }}{{ 'name' | fanyi }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
+        {{ 'invalid#key#' | fanyi: { key: nameKey } }}{{ 'name' | fanyi }}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'email' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input autofocus type="text" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
+      <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
+        <span class="i-icon icon_nav_error"></span>
+      </div>
+      <mat-error *ngIf="form.controls['email'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['email'].hasError('email')">
+        {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>
+  </form>
 </ion-content>

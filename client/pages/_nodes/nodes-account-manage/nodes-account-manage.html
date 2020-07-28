@@ -9,24 +9,29 @@
     <li class="item" *ngIf="me">
       <div class="avatar">我</div>
       <div class="detail">
-        <p>{{ me.name }}<span [class]="'role-' + me.role">{{ me.role === 1 ? '用户' : me.role === 2 ? '管理员' : '超级管理员' }}</span></p>
+        <p>{{ me.name }}<span [class]="'role-' + me.role">{{ me.role === 0 ? '用户' : me.role === 1 ? '管理员' : '超级管理员' }}</span></p>
         <span>{{ me.email }}</span>
       </div>
       <div class="operation">
         <mat-icon>arrow_right</mat-icon>
       </div>
     </li>
-    <li class="item">
-      <div class="avatar">我</div>
+  </ul>
+  <ul *ngFor="let item of otherList;">
+    <li class="letter">{{ item.letter.toUpperCase() }}</li>
+    <li class="item" *ngFor="let item2 of item.data">
+      <div class="avatar">{{ item2.name[0] }}</div>
       <div class="detail">
-        <p>Admin<span class="role-3">管理员</span></p>
-        <span>1234567890123456789012@163.com</span>
+        <p>{{ item2.name }}<span class="role-3">{{ item2.role === 1 ? '用户' : item2.role === 2 ? '管理员' : '超级管理员' }}</span></p>
+        <span>{{ item2.email }}</span>
       </div>
-      <div class="operation">
+      <a class="operation" [routerLink]="'../account-detail/' + stringifyUserInfo(item2)">
         <mat-icon>arrow_right</mat-icon>
-      </div>
+      </a>
     </li>
   </ul>
+  <div class="empty" *ngIf="otherList.length === 0"></div>
+  <div class="offset-bottom" *ngIf="otherList.length !== 0"></div>
   <div class="add-btn">
     <button mat-button class="normal" routerLink="../account-add">新增账户</button>
   </div>

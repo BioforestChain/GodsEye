@@ -1,0 +1,63 @@
+nodes-account-detail {
+  ion-content {
+    --background: #F5F8FF;
+    .content {
+      position: relative;
+      height: 12.5rem;
+      background: $color-main;
+      padding-top: 2.67rem;
+      .detail {
+        border-radius: $size-4;
+        width: 27.92rem;
+        height: 15.67rem;
+        background: #fff;
+        margin: 0 auto;
+        padding: 2.67rem 1.67rem;
+        box-shadow: 0 20px 20px -16px rgba(54,74,254,0.06);
+        .avatar {
+          width: $size-44;
+          height: $size-44;
+          background: $color-main;
+          border-radius: $size-4;
+          text-align: center;
+          font-size: 1.5rem;
+          color: #fff;
+          line-height: $size-44;
+        }
+        span {
+          float: right;
+          font-weight: $semi-regular;
+          border-radius: .75rem;
+          border: 1px solid rgba(54, 74, 254, .2);
+          font-size: 1rem;
+          transform: scale(1.1);
+          color: #364AFE;
+          padding: 0 $size-8;
+          margin-left: $size-8;
+          &.role-2 {
+            border: 1px solid rgba(255, 145, 53, .2);
+            color: #FF9135;
+          }
+          &.role-1 {
+            border: 1px solid rgba(64, 202, 89, .2);
+            color: #40CA59;
+          }
+        }
+        .name {
+          font-size: $size-20;
+          margin-top: 2rem;
+          color: $color-dark;
+          line-height: 1.5rem;
+        }
+        .email {
+          font-size: $size-16;
+          color: #606266;
+          margin-top: $size-16;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          overflow: hidden;
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 nodes-account-manage {
   ion-content {
     --background: #F5F8FF;
+
     ul {
       li.item {
         display: flex;
@@ -9,8 +10,12 @@ nodes-account-manage {
         background: #fff;
         padding: 0  $size-28 0 $size-16;
         align-items: center;
+        border-bottom: 1px solid #F5F8FF;
         &:first-child {
           height: 6.33rem;
+        }
+        &:last-child {
+          border-bottom: 0;
         }
         .avatar {
           width: $size-44;
@@ -66,9 +71,26 @@ nodes-account-manage {
         }
         .operation {
           display: flex;
+          color: #BFC4CD;
           align-items: center;
         }
       }
+      li.letter {
+        font-size: 1.16667rem;
+        color: #BFC4CD;
+        padding: .33rem 1.33rem;
+      }
+    }
+    .empty {
+      height: 18.6667rem;
+      width: 18.6667rem;
+      margin: 6rem auto 0;
+      background: url(/assets/imgs/dummy_status_chain.png) no-repeat;
+      background-size: 18.6667rem 18.6667rem;
+      background-image: image-set(url(/assets/imgs/dummy_status_chain.png) 1x, url(/assets/imgs/dummy_status_chain@2x.png) 2x, url(/assets/imgs/dummy_status_chain@3x.png) 3x);
+    }
+    .offset-bottom {
+      height: 10rem;
     }
     .add-btn {
       position: fixed;
