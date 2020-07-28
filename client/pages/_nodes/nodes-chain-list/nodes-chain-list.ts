@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, OnInit, ViewChild } from '@angular/core'
 
 import './nodes-chain-list.scss'
 import { Api } from '@app/app.api'
@@ -20,6 +20,7 @@ import { MatDrawer } from '@angular/material/sidenav'
 export class NodesChainList implements OnInit {
   public list: { magic: string; createdAt: string; bnid: string }[]
   server: SelectedServer
+  swiper: Swiper
   @ViewChild('sidenav') sidenav: MatDrawer;
   constructor(
     private api: Api,
