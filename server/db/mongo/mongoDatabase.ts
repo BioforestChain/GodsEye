@@ -44,13 +44,13 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
     verificationCodeSchema.index({ email: 'hashed' }, { unique: true })
-    verificationCodeSchema.index({ email: 'hashed', status: 1 })
+    // verificationCodeSchema.index({ email: 'hashed', status: 1 })
     verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` })
     mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>('verificationCodes', verificationCodeSchema)
     // 用户信息表
     const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
         {
-            email: { type: String, required: true },
+            email: { type: String, required: true, unique: true },
             password: { type: String, required: true },
             uid: { type: String, required: true },
             name: { type: String },
@@ -70,10 +70,10 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    userSchema.index({ email: 'hashed' }, { unique: true })
+    // userSchema.index({ email: 'hashed' }, { unique: true })
     userSchema.index({ name: 'hashed' }, { unique: true })
     userSchema.index({ uid: 'hashed' }, { unique: true })
-    userSchema.index({ email: 1, password: 1 })
+    userSchema.index({ email: 1, password: 1 }) //这个复合索引可以免费获得 email:1 索引,隐式索引
     mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
 
     // 节点信息表
@@ -96,9 +96,9 @@ function initDataBase(mongoDb: MongoModel) {
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel<BFChainGodEyesMongoModel.BlockRemarkModel>>(
         {
             version: { type: Number, required: true }, // 区块版本号
-            height: { type: Number, required: true, unique: true, index: true }, // 区块高度
+            height: { type: Number, required: true, unique: true }, // 区块高度
             blockSize: { type: Number, required: true }, // 区块大小，包含交易
-            signature: { type: String, required: true, index: true }, // 区块签名
+            signature: { type: String, required: true }, // 区块签名
             generatorPublicKey: { type: String, required: true }, // 区块锻造者公钥
             numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
             payloadHash: { type: String, required: true }, // 区块处理交易 hash
