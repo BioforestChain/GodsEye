@@ -13,11 +13,14 @@ export class NodesAccountManage implements OnInit {
   constructor(private api: Api, private snackBar: SnackBar, private router: Router) {
   }
   public me: { email: string, role: number, name: string }
-  public otherList: { email: string, role: number, name: string }[]
+  public otherList: { letter: string, data: { email: string, role: number, name: string }[] }[] = []
   async ngOnInit() {
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
+  }
+  stringifyUserInfo(info) {
+    return JSON.stringify(info)
   }
 }
 

@@ -8,6 +8,7 @@ import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController } from '@ionic/angular'
+import { AppService } from '@app/app.service'
 
 @Component({
   selector: 'login-account',
@@ -16,7 +17,14 @@ import { LoadingController } from '@ionic/angular'
 export class LoginAccount {
   @ViewChild(FormGroupDirective) formDirective
 
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private confirm: Confirm, private loadingController: LoadingController) {}
+  constructor(
+    private api: Api,
+    private router: Router,
+    private appService: AppService,
+    private snackBar: SnackBar,
+    private confirm: Confirm,
+    private loadingController: LoadingController
+  ) {}
   public isShowPassword = false
   public form = new FormGroup({
     email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.email]),
@@ -47,6 +55,7 @@ export class LoginAccount {
             ],
           })
         } else {
+          this.appService.setUserInfo(res.data)
           this.router.navigate(['nodes', 'chain-list'])
         }
       } else {

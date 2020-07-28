@@ -16,6 +16,8 @@
     "email": "邮箱地址",
     "failed":"失败",
     "save": "保存",
+    "name": "名称",
+    "submit": "提交",
 
     "//": "表单相关",
     "require#key#": "请输入{{key}}",
