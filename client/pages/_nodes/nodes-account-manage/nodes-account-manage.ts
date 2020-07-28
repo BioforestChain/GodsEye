@@ -22,8 +22,7 @@ export class NodesAccountManage implements OnInit {
 }
 
 function pySegSort(arr, empty?) {
-  if (!String.prototype.localeCompare) return null
-
+  // if (!String.prototype.localeCompare) return null
   const letters = '*abcdefghjklmnopqrstwxyz'.split('')
   const zh = '阿八嚓哒妸发旮哈讥咔垃痳拏噢妑七呥扨它穵夕丫帀'.split('')
 
