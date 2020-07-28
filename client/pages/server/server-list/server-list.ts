@@ -65,15 +65,18 @@ export class ServerList implements OnInit, OnDestroy {
     }
     return host
   }
-  getStatIconSuffix(s:ServerInfo){
-    if(s.status==='on'){
+  getStatIconSuffix(s: ServerInfo) {
+    if (s.status === 'on') {
       return '_nor'
-    }else if(s.status==='off'){
+    } else if (s.status === 'off') {
       return '_dis'
     }
     return ''
   }
   handleServerClick(s: ServerInfo) {
+    if (s.status === 'off') {
+      return
+    }
     this.api.setServerIp(this.getServerHost(s))
     this.router.navigateByUrl('/login')
   }
@@ -103,7 +106,7 @@ export class ServerList implements OnInit, OnDestroy {
       ;(await loading).present()
       const x = await this.serverService.getServers()
       const infos = x.map(s => {
-        return { ...s, status: 'on' } as ServerInfo
+        return { ...s, status: 'off' } as ServerInfo
       })
       this.servers = infos.sort((a, b) => a.status.length - b.status.length)
 

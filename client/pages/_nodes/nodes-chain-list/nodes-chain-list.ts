@@ -22,7 +22,7 @@ export class NodesChainList implements OnInit {
     return ''
   }
   handleServerDetailClick(){
-    this.router.navigate(['server-manager'])
+    this.router.navigate(['server-manage'])
   }
   async ngOnInit() {
     const loading = this.loadingController.create()
