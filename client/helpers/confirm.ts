@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core'
 import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dialog'
-import { ConfirmDialog, ConfirmDialogConfig } from '@components/confirm-dialog/confirm-dialog'
+import { FloatingConfirmDialog, FloatingConfirmDialogConfig } from '@components/floating-confirm-dialog/floating-confirm-dialog'
+import { RegularConfirmDialog, RegularConfirmDialogConfig } from '@components/regular-confirm-dialog/regular-confirm-dialog'
 
-export class DialogRef {
-  constructor(private ref: MatDialogRef<ConfirmDialog, any>) {}
+export class ConfirmDialogRef<T> {
+  constructor(private ref: MatDialogRef<T, any>) {}
   afterClosed() {
     return this.ref.afterClosed()
   }
@@ -38,17 +39,39 @@ export class DialogRef {
     return this.ref.updateSize()
   }
 }
+class FloatingConfirmDialogRef extends ConfirmDialogRef<FloatingConfirmDialog> {}
+class RegularConfirmDialogRef extends ConfirmDialogRef<RegularConfirmDialog> {}
+
+interface ConfirmConfig {
+  // 'float' 就是关闭按钮在底下的， 'regular'就是常规对话框
+  style: 'float' | 'regular'
+  floatConfig?: FloatingConfirmDialogConfig
+  regularConfig?: RegularConfirmDialogConfig
+}
 
 @Injectable()
 export class Confirm {
   constructor(private dialog: MatDialog) {}
-  open(data: ConfirmDialogConfig, config?: MatDialogConfig<any>) {
-    const ref = this.dialog.open(ConfirmDialog, {
-      ...config,
-      disableClose:true,
-      //panelClass: 'mat-dialog-container-customized',
-      data,
-    })
-    return new DialogRef(ref)
+  open(data: ConfirmConfig, config?: MatDialogConfig<any>) {
+    switch (data.style) {
+      case 'float': {
+        const ref = this.dialog.open(FloatingConfirmDialog, {
+          ...config,
+          disableClose: true,
+          //panelClass: 'mat-dialog-container-customized',
+          data: data.floatConfig,
+        })
+        return new FloatingConfirmDialogRef(ref)
+      }
+      case 'regular': {
+        const ref = this.dialog.open(RegularConfirmDialog, {
+          ...config,
+          disableClose: true,
+          //panelClass: 'mat-dialog-container-customized',
+          data: data.regularConfig,
+        })
+        return new RegularConfirmDialogRef(ref)
+      }
+    }
   }
 }

@@ -1,0 +1,78 @@
+regular-confirm-dialog {
+  width: 22.92rem;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  .wrapper {
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 2px;
+    & > * {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .mat-dialog-title {
+      font-size: $size-16;
+      font-weight: $semi-bold;
+      margin-bottom: 2rem;
+      margin-top: 2.67rem;
+    }
+    .mat-dialog-content {
+      font-size: 1.17rem;
+      font-weight: $semi-regular;
+      padding-bottom: 3.33rem;
+      border-bottom: 1px solid #f5f8ff;
+    }
+    .actions {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      & > div {
+        flex: 1;
+        border-right: 1px solid #f5f8ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 4.5rem;
+        &.active {
+          button.mat-button {
+            color: #364afe;
+          }
+        }
+      }
+
+      button.mat-button {
+        min-width: 5.54rem;
+        border: none;
+        height: 3.67rem;
+        border-radius: 2px;
+        font-size: 1.5rem;
+
+        color: #606266;
+        // focus的按钮样式不要，但保留focus的功能
+        .mat-button-focus-overlay {
+          opacity: 1;
+          background: transparent;
+        }
+      }
+      &.single-action {
+        button.mat-button {
+          width: 14.58rem;
+          height: 3.67rem;
+          border-right: none;
+          color: #364afe;
+        }
+      }
+    }
+  }
+  .close-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 3.54rem;
+    color: #fff;
+  }
+}
