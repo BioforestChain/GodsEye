@@ -16,7 +16,6 @@ server-list {
       border-radius: 0rem;
       border: none;
       background-image: url(/assets/imgs/btn_add.png);
-
       background-repeat: no-repeat;
       background-image: image-set(url(/assets/imgs/btn_add.png) 1x, url(/assets/imgs/btn_add@2x.png) 2x, url(/assets/imgs/btn_add@3x.png) 3x);
     }
@@ -60,20 +59,22 @@ server-list {
       display: flex;
       flex-direction: row;
       justify-content: flex-start;
+      height: 1.5rem;
+      align-items: center;
       .title {
-        margin-top: 0rem;
+        margin-top: 0;
         margin-right: 0.67rem;
+        font-size: 1.5rem;
       }
       .status {
-        padding: 0.25rem 0.5rem;
+        padding: 0.55rem;
+        height: 1.33rem;
         font-size: 0.83rem;
         font-weight: $semi-regular;
-        border: 1px solid #c8ccd320;
-        border-radius: 8px;
+        border: 1px solid $color-main;
+        border-radius: 2rem;
         display: flex;
-        flex-direction: column;
         align-items: center;
-        justify-content: center;
       }
       .status.is-active {
         border: 1px solid #364afe20;

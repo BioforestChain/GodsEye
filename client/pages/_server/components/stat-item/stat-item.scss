@@ -31,11 +31,14 @@ stat-item {
       font-size: 1.17rem;
       font-weight: $semi-bold;
       margin-bottom: 0.33rem;
+      line-height: 1;
     }
     .name {
       color: #8f939a;
       font-weight: $semi-regular;
-      font-size: 0.83rem;
+      font-size: 1rem;
+      transform: scale(.9);
+      line-height: 1;
     }
   }
 }

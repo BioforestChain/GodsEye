@@ -30,7 +30,13 @@ export class NodesServerShutdown implements OnInit {
     try {
       ;(await loading).present()
       const { password } = this.form.value
-      await this.api.shutdown({ password })
+      const res = await this.api.shutdown({ password })
+      if (res.code === 0) {
+        this.snackBar.success(`操作成功`)
+        this.router.navigate(['server'])
+      } else {
+        this.snackBar.error(`Res${res.code}`)
+      }
     } catch (e) {
     } finally {
       ;(await loading).dismiss()
