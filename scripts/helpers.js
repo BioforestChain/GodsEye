@@ -4,5 +4,5 @@ const baseDir = path.resolve(process.cwd());
 module.exports = {
   baseDir,
   port: 3001,
-  host: 'localhost',
+  host: '192.168.110.126',
 };

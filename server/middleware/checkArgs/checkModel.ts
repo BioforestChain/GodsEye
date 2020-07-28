@@ -368,6 +368,9 @@ export class CheckModel {
                 newPassword: crco([stringOfLengthGT0] /* , [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD] */),
             },
             GET_SERVER_BASE_INFO: {},
+            GET_USER: {
+                email: crco([stringOfLengthGT0]),
+            },
             // "POST_/api/admin/upload": {
             //     version: { checkFunction: version },
             //     description: { checkFunction: text },
