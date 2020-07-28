@@ -1,11 +1,13 @@
-<ion-header mode="ios">
+<ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
+    <a class="change-password" routerLink="/login/reset/null" *ngIf="isMe">修改密码</a>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{'accountManagement' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
   <div class="content">
-    <div class="detail">
+    <div class="detail" *ngIf="userInfo">
       <span class="role" [class]="'role-' + userInfo.role">{{ userInfo.role === 0 ? '用户' : userInfo.role === 1 ? '管理员' : '超级管理员' }}</span>
       <div class="avatar">{{ userInfo.name[0].toUpperCase() }}</div>
       <p class="name">{{ userInfo.name }}</p>

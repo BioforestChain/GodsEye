@@ -70,7 +70,7 @@ nodes-chain-list {
           }
           border-top: 1px solid #f5f8ff;
           border-bottom: 1px solid #f5f8ff;
-          padding: 1.67rem 0rem;
+          padding: 1.67rem 0;
           font-size: $size-16;
           font-weight: $semi-regular;
         }
@@ -89,15 +89,34 @@ nodes-chain-list {
 
   ion-content {
     .chain-list li {
-      background: #fff;
-      width: 28.58rem;
-      height: 7.5rem;
+      width: 31.25rem;
+      .swiper-container {
+        width: 100%;
+        .swiper-wrapper {
+          width: 100%;
+        }
+        .swiper-slide {
+          width: 100%;
+          .chain-content {
+            padding-top: $size-16;
+            padding-left: $size-16;
+            width: 28.58rem;
+            height: 7.83rem;
+            margin: 0 auto;
+            background: #fff;
+            position: relative;
+          }
+          &:last-child {
+            width: 5.67rem;
+            span {
+              margin-top: 2.25rem;
+              margin-left: .5rem;
+            }
+          }
+        }
+      }
       border-right: $size-4;
       position: relative;
-      padding-top: $size-16;
-      padding-left: $size-16;
-      margin: $size-12 auto 0;
-      overflow: hidden;
       color: #606266;
       &:first-child {
         margin-top: $size-16;

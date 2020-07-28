@@ -37,7 +37,9 @@
     @include a(icon_chain_30_nor)
   }
   &.icon_delete_circle_40 {
-    @include a(icon_delete_circle_40)
+    @include a(icon_delete_circle_40);
+    width: 3.3333rem;
+    height: 3.3333rem
   }
   &.icon_email_18 {
     @include a(icon_email_18)

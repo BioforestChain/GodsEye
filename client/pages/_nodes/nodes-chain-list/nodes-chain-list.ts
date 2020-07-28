@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core'
+import { Component, OnInit } from '@angular/core'
 
 import './nodes-chain-list.scss'
 import { Api } from '@app/app.api'
@@ -7,8 +7,11 @@ import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
 import { LoadingController } from '@ionic/angular'
 import { ServerService, SelectedServer } from '@app/server.service'
+import Swiper from 'swiper'
+import 'swiper/css/swiper.css'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
+
 
 @Component({
   selector: 'nodes-chain-list',
@@ -17,7 +20,7 @@ import { MatDrawer } from '@angular/material/sidenav'
 export class NodesChainList implements OnInit {
   public list: { magic: string; createdAt: string; bnid: string }[]
   server: SelectedServer
-  @ViewChild('sidenav') sidenav:MatDrawer;
+  @ViewChild('sidenav') sidenav: MatDrawer;
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -37,7 +40,11 @@ export class NodesChainList implements OnInit {
   handleServerDetailClick() {
     this.router.navigate(['server-manage'])
   }
-  async ngOnInit() {
+  ngOnInit() {
+    this.getChainList()
+  }
+  async getChainList() {
+    this.swiper && this.swiper.destroy(false)
     const loading = this.loadingController.create()
     try {
       ;(await loading).present()
@@ -51,6 +58,11 @@ export class NodesChainList implements OnInit {
         item.bnid = item.bnid === 'c' ? '测试网络' : '正式网络'
         return item
       })
+      setTimeout(() => {
+        this.swiper = new Swiper('.swiper-container', {
+          slidesPerView: 'auto'
+        })
+      }, 500)
     } catch (e) {
       console.error(e)
       this.list = []
@@ -61,6 +73,32 @@ export class NodesChainList implements OnInit {
   goDetail(magic) {
     console.log(magic)
     this.snackBar.open('Coming soon', 'error')
+  }
+  async deleteChain(magic) {
+    const d = await this.confirm.open({
+      style: 'regular',
+      regularConfig: {
+        title: '确定要删除吗',
+        actions: [{
+          text: '确定',
+          action: async () => {
+            const res = await this.api.deleteChain({ magic })
+            if (res.code === 0) {
+              this.snackBar.error(`操作成功`)
+              this.getChainList()
+            } else {
+              this.snackBar.error(`Res${res.code}`)
+            }
+            d.close()
+          }
+        }, {
+          text: '取消',
+          action: () => {
+            d.close()
+          }
+        }]
+      }
+    })
   }
   async logout() {
     const d = this.confirm.open({

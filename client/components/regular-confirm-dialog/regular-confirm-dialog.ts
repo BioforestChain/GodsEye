@@ -9,15 +9,15 @@ export interface RegularConfirmDialogAction {
 }
 export interface RegularConfirmDialogConfig {
   title: string
-  content: string
+  content?: string
   actions: RegularConfirmDialogAction[]
 }
 /**
- * 
+ *
  * GodEye universal dialog
- * 
- * Example usage: 
- * 
+ *
+ * Example usage:
+ *
  * ```
  * const d = this.dialog.open(RegularConfirmDialog,{
       data:{
