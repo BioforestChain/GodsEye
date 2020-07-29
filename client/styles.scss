@@ -196,4 +196,56 @@ ion-header.common {
 ion-content.common{
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Roboto', sans-serif;
   font-size: 3.2vw;
+  font-weight: $semi-regular;
+  background-color: $color-bg;
+  --background: url(/assets/imgs/bg.png) no-repeat 100% 100%;
+  --background-image: image-set(url(/assets/imgs/bg.png) 1x, url(/assets/imgs/bg@2x.png) 2x, url(/assets/imgs/bg@3x.png) 3x);
+  --background-size: 29.58rem 21.25rem;
+}
+
+// 通用卡片,列表项
+.common-card {
+  margin: 1.33rem;
+  margin-bottom: 0rem;
+  background: #fff;
+  overflow: hidden;
+  & > *:first-child {
+    &::after {
+      display: block;
+      content: '';
+      background-color: #f5f8ff;
+      width: 2.777777rem;
+      height: 1.555555rem;
+      transform: rotate(45deg);
+      margin-left: auto;
+      position: relative;
+      margin-top: -2.555555rem;
+      margin-right: -0.777777rem;
+      margin-bottom: auto;
+    }
+  }
+}
+
+@mixin img($url) {
+  background: url('/assets/imgs/' + $url + '.png');
+  background-repeat: no-repeat;
+  background-image: image-set(
+    url('/assets/imgs/' + $url + '.png') 1x,
+    url('/assets/imgs/' + $url + '@2x.png') 2x,
+    url('/assets/imgs/' + $url + '@3x.png') 3x,
+  );
+}
+
+// 通用悬浮按钮
+.common-fab {
+  left: auto;
+  right: $size-16;
+  top: auto;
+  bottom: 5.17rem;
+  width: 6.67rem;
+  height: 6.67rem;
+}
+// 悬浮按钮 - 添加
+.fab-add{
+  @include img(btn_add);
 }

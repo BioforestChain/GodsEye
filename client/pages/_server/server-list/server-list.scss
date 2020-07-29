@@ -1,104 +1,75 @@
 server-list {
-  background-color: #f5f8ff;
-  ion-title{
-    margin-left:1.33rem;
+  ion-title {
+    margin-left: 1.33rem;
   }
-  .fab {
-    left: auto;
-    right: 1.39rem;
-    top: auto;
-    bottom: 5.2rem;
-    width: 6.75rem;
-    height: 7.4167rem;
-    button.mat-icon-button {
-      width: 100%;
-      height: 100%;
-      border-radius: 0rem;
-      border: none;
-      background-image: url(/assets/imgs/btn_add.png);
-      background-repeat: no-repeat;
-      background-image: image-set(url(/assets/imgs/btn_add.png) 1x, url(/assets/imgs/btn_add@2x.png) 2x, url(/assets/imgs/btn_add@3x.png) 3x);
-    }
+  ion-content {
+    padding: auto 1.33rem;
   }
-  .card {
-    margin: 1.33rem;
-    margin-bottom: 0rem;
-    background: #fff;
-    padding: 1.33rem;
-    overflow: hidden;
+  .common-card {
     &.disabled {
       color: #c8ccd3;
-      .header {
+      .card-header {
         .title {
-          border-left: 0.33333rem solid #c8ccd3;
+          border-left: $size-4 solid #c8ccd3;
         }
       }
-      .ip {
-        opacity: 0.5;
-      }
-      .status {
-        & > span {
-          opacity: 0.8;
-          color: #bfc4cd;
+      .card-content {
+        .ip {
+          opacity: 0.5;
         }
-        background-color: #c8ccd320;
-      }
-    }
-    .corner {
-      background-color: #f5f8ff;
-      width: 2.777777rem;
-      height: 1.555555rem;
-      transform: rotate(45deg);
-      margin-left: auto;
-      position: relative;
-      margin-top: -1.555555rem;
-      margin-right: -2.777777rem;
-      margin-bottom: auto;
-    }
-    .header {
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-start;
-      height: 1.5rem;
-      align-items: center;
-      .title {
-        margin-top: 0;
-        margin-right: 0.67rem;
-        font-size: 1.5rem;
-      }
-      .status {
-        padding: 0.55rem;
-        height: 1.33rem;
-        font-size: 0.83rem;
-        font-weight: $semi-regular;
-        border: 1px solid $color-main;
-        border-radius: 2rem;
-        display: flex;
-        align-items: center;
-        border: 1px solid #c8ccd320;
-      }
-      .status.is-active {
-        border: 1px solid #364afe20;
-        & > span {
-          color: #364afe;
-          opacity: 0.8;
+        .status {
+          & > span {
+            opacity: 0.8;
+            color: $color-text-tip;
+          }
+          background-color: #c8ccd320;
         }
       }
     }
 
-    .ip {
-      font-size: 1rem;
-      font-weight: $semi-regular;
-      color: #606266;
-      margin-top: 0.67rem;
-      padding-bottom: 1rem;
-      margin-left: 1.333rem;
-      border-bottom: 1px solid #f5f8ff;
-    }
-    .stat {
-      margin-top: 1rem;
+    .card-header {
+      margin-top: $size-16;
       display: flex;
-      justify-content: space-between;
+      flex-direction: row;
+      justify-content: flex-start;
+      margin-left: 0rem;
+      align-items: center;
+      .title {
+        margin-top: 0rem;
+        font-size: 1.5rem;
+      }
+      .status {
+        margin-left: 0.67rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.83rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        border: 1px solid #c8ccd320;
+        &.is-active {
+          border: 1px solid #364afe20;
+          & > span {
+            color: #364afe;
+            opacity: 0.8;
+          }
+        }
+      }
+    }
+    .card-content {
+      padding: $size-16;
+      padding-top: 0rem;
+      .ip {
+        font-size: 1rem;
+        color: $color-text-subheading;
+        margin-top: 0.67rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid $color-bg;
+      }
+      .stat {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+      }
     }
   }
 }
