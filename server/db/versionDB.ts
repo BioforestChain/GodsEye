@@ -1,20 +1,20 @@
-import { Injectable } from "@bfchain/util";
-import { baseUtil } from "../helpers/utils";
-import { Database } from "./database";
-import { myMongoDb } from "../myMongoDb";
+import { Injectable } from '@bfchain/util'
+import { baseUtil } from '../helpers/utils'
+import { Database } from './database'
+import { MongoClient } from './mongo/MongoClient'
 
 @Injectable()
 export class VersionDB extends Database<BFChainGodEyesMongoModel.VersionInfoMongoModel> {
-    constructor() {
-        super(myMongoDb.mainDb.modVersion, "VersionDB");
+    constructor(private _mongoClient:MongoClient) {
+        super(_mongoClient.mongoDb.modVersion, 'VersionDB')
     }
 
     async getVersion(version: string, use: number, os?: string) {
-        version = baseUtil.getVersion(version);
-        return await this.getOneData(os ? { version, use, os } : { version, use });
+        version = baseUtil.getVersion(version)
+        return await this.getOneData(os ? { version, use, os } : { version, use })
     }
 
     async getLatestVersion(use: number) {
-        return await this.getOneData({ use }, { versionNumber: -1 });
+        return await this.getOneData({ use }, { versionNumber: -1 })
     }
 }

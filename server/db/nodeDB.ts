@@ -1,10 +1,10 @@
 import { Injectable } from "@bfchain/util";
 import { Database } from "./database";
-import { myMongoDb } from "../myMongoDb";
+import { MongoClient } from './mongo/MongoClient'
 
 @Injectable()
 export class NodeDB extends Database<BFChainGodEyesMongoModel.NodeInfoMongoModel> {
-    constructor() {
-        super(myMongoDb.mainDb.modNode, "NodeDB");
+    constructor(private _mongoClient:MongoClient) {
+        super(_mongoClient.mongoDb.modNode, "NodeDB");
     }
 }

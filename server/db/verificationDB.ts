@@ -1,11 +1,11 @@
 import { Injectable } from '@bfchain/util'
 import { Database } from './database'
-import { myMongoDb } from '../myMongoDb'
+import { MongoClient } from './mongo/MongoClient'
 
 @Injectable()
 export class VerificationDB extends Database<BFChainGodEyesMongoModel.VerificationInfoMongoModel> {
-    constructor() {
-        super(myMongoDb.mainDb.modVerificationCode, 'VerificationDB')
+    constructor(private _mongoClient:MongoClient) {
+        super(_mongoClient.mongoDb.modVerificationCode, 'VerificationDB')
     }
 
     async getByEmail(email: string) {

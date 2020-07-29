@@ -9,7 +9,6 @@ import { configHelper } from "./helpers/config/configHelper";
 import { treeKill } from "./helpers/utils";
 import * as request from "request";
 import { baseUtil } from "./helpers/utils";
-import { initDataBase } from "./db/mongo/mongoDatabase";
 import { MONGODB_ROOT_PATH } from "./common";
 const { exec, spawn } = childProcess;
 const platform = os.platform();
@@ -55,7 +54,6 @@ export class MyMongoDb {
     /**mongo关闭后是否需要重启mongo,如果主程序退出运行则为false */
     private _isNeedRestartMongo: boolean = true;
     private isEmitClose: boolean = false;
-    private _mainDb!: MongoModel;
 
     constructor(private retryTimes: number = Infinity, private delayTime: number = 2) {
         process.on("exit", async () => {
@@ -109,7 +107,7 @@ export class MyMongoDb {
             default:
                 throw new Error(i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }));
         }
-        logger.debug(this.mongoConfig.mongoPath);
+        logger.debug(`mongo path:${this.mongoConfig.mongoPath}`);
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`);
         this.realLogPath = path.join(process.cwd(), `/${this.mongoConfig.logPath}`);
         this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}`;
@@ -130,19 +128,6 @@ export class MyMongoDb {
         if (!fs.existsSync(this.mongoConfig.mongoPath)) {
             fs.mkdirSync(this.mongoConfig.mongoPath, { recursive: true });
         }
-    }
-
-    get mainDb() {
-        return this._mainDb;
-    }
-
-    initMainDb() {
-        this._mainDb = this.mongoConnection as any;
-        this._mainDb.on("error", err => {
-            logger.error(err);
-            throw err;
-        });
-        initDataBase(this._mainDb);
     }
 
     closeMongoProcess() {
@@ -457,7 +442,7 @@ export class MyMongoDb {
             logger.debug(`mongo path ${this.mongoDbUrl}`);
             if (!this.mongoConnection) {
                 await mongoose.connect(this.mongoDbUrl, {
-                    poolSize: 200,
+                    poolSize: 1,
                     socketTimeoutMS: this.mongoTimeout,
                     connectTimeoutMS: this.mongoTimeout,
                     useNewUrlParser: true,
@@ -478,7 +463,6 @@ export class MyMongoDb {
                     logger.error(err);
                 }
             });
-            this.initMainDb();
         } catch (error) {
             logger.error(error);
         }
@@ -527,5 +511,3 @@ export class MyMongoDb {
         return version;
     }
 }
-
-export const myMongoDb = new MyMongoDb();

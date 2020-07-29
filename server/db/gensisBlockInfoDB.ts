@@ -1,11 +1,11 @@
 import { Injectable } from '@bfchain/util'
 import { Database } from './database'
-import { myMongoDb } from '../myMongoDb'
+import { MongoClient } from './mongo/MongoClient'
 
 @Injectable()
 export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel> {
-    constructor() {
-        super(myMongoDb.mainDb.modGensisBlockInfo, 'GensisBlockInfoDB')
+    constructor(private _mongoClient:MongoClient) {
+        super(_mongoClient.mongoDb.modGensisBlockInfo, 'GensisBlockInfoDB')
     }
 
     async getChainList(query: any, sort: any, offset: number, limit: number) {
