@@ -4,56 +4,41 @@ server-add {
     background-size: 100% 100%;
     background-image: image-set(url(/assets/imgs/login_bg.png) 1x, url(/assets/imgs/login_bg@2x.png) 2x, url(/assets/imgs/login_bg@3x.png) 3x);
   }
-  display: block;
-  position: absolute;
-  width: 100%;
-  height: 100%;
 
-  font-weight: $semi-regular;
-
-  & > div {
-    color: $color-dark;
-  }
-  .close {
+  .close-bar {
     height: 3.67rem;
     display: flex;
     flex-direction: row-reverse;
     padding: 1.25rem 1.5rem;
   }
-
-  .welcome-text {
-    margin-left: 2.75rem;
-    margin-top: 3.17rem;
-    font-size: 2.67rem;
-    font-weight: $semi-bold;
-    line-height: 3rem;
-    margin-bottom: 0.67rem;
-  }
-  .bind-your-server {
-    margin-left: 2.75rem;
-    font-size: 1.17rem;
-    line-height: 1.17rem;
-  }
-
-  form {
-    padding-top: 5rem;
+  .content {
+    padding: 0rem 3rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    mat-form-field {
-      width: 25.25rem;
-      .mat-input-element {
-        font-size: $size-16;
-        font-weight: $semi-bold;
-      }
-      .mat-hint {
-        font-size: $size-12;
-      }
+    position: absolute;
+    width: 100%;
+    height: 100%;
+
+    .welcome-text {
+      margin-top: 3.17rem;
+      font-size: $size-32;
+      font-weight: $semi-bold;
+      line-height: 3rem;
     }
-    button.mat-button {
-      width: 27rem;
-      margin-top: 3.33rem;
+    .bind-your-server {
+      margin-top: 0.67rem;
+      font-size: 1.17rem;
+    }
+
+    form {
+      margin-top: $size-48;
+      display: flex;
+      flex-direction: column;
+    }
+    button.normal {
+      padding: auto 0rem;
+      width: 25.25rem;
+      margin-top: $size-40;
     }
   }
 }

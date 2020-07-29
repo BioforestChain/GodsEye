@@ -1,12 +1,12 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav" *ngIf="server">
-      <a class="info-wrapper">
+      <a class="info-wrapper" routerLink="../server-manage">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <a routerLink="../server-manage"><mat-icon class="operation">arrow_right</mat-icon></a>
+        <a><mat-icon class="operation">arrow_right</mat-icon></a>
       </a>
       <div class="stat">
         <div class="stat-row">

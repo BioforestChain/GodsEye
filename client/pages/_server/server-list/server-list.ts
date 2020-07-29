@@ -105,7 +105,7 @@ export class ServerList implements ViewWillEnter {
       const infos = x.map(s => {
         return { ...s, status: 'off' } as ServerInfo
       })
-      this.servers = infos.sort((a, b) => a.status.length - b.status.length).reverse()
+      this.servers = infos.sort((a, b) => a.status.length - b.status.length)
 
       this.updateInfoFromServer()
     } catch (e) {
