@@ -38,10 +38,10 @@ export class NodesChainList implements OnInit {
     }
     return ''
   }
-  handleServerDetailClick() {
-    this.router.navigate(['server-manage'])
+  ngOnInit(){
   }
-  ngOnInit() {
+
+  ionViewWillEnter() {
     this.getChainList()
   }
   async getChainList() {

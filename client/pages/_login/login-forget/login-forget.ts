@@ -6,6 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 
 import './login-forget.scss'
 import { SnackBar } from '@helpers/snackbar'
+import { emailReg } from '@helpers/utils'
 
 
 @Component({
@@ -37,7 +38,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
   }
 
   public form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email])
+    email: new FormControl('', [Validators.required, Validators.pattern(emailReg)])
   })
   ngOnDestroy() {
     this.sub && this.sub.unsubscribe()

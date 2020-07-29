@@ -15,12 +15,14 @@ export class NodesAccountManage implements OnInit {
   public me: { email: string, role: number, name: string }
   public otherList: { letter: string, data: { email: string, role: number, name: string }[] }[] = []
   async ngOnInit() {
+  }
+  async initList() {
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
   }
-  stringifyUserInfo(info) {
-    return JSON.stringify(info)
+  ionViewWillEnter() {
+    this.initList()
   }
 }
 
