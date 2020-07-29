@@ -4,6 +4,7 @@ import './nodes-chain-add.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router } from '@angular/router'
+import { LoadingController } from '@ionic/angular'
 
 
 @Component({
@@ -24,7 +25,7 @@ export class NodesChainAdd implements AfterViewInit, OnDestroy {
     if (!this.license) return true
     return false
   }
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar,private loadingController:LoadingController) {
   }
   ngAfterViewInit() {
     this.genesisBlockInput.nativeElement.onchange = (v) => {
@@ -42,17 +43,21 @@ export class NodesChainAdd implements AfterViewInit, OnDestroy {
   }
   async submit() {
     if (!(this.genesisBlock && this.license)) return
+    const loading = this.loadingController.create()
+    ;(await loading).present()
     const fd = new FormData()
     fd.append('genesisBlock', this.genesisBlock)
     fd.append('license', this.license)
     const res = await this.api.addChain(fd)
     if (res.code === 0) {
+      ;(await loading).dismiss()
       this.snackBar.success(`上传成功`)
       this.router.navigate(['nodes', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorCode = res.code
       }
+      ;(await loading).dismiss()
       this.snackBar.error(`Res${res.code}`)
     }
   }

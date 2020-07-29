@@ -39,7 +39,7 @@ export class NodesAccountDetail implements OnInit {
     const d = this.confirm.open({
       style: 'regular',
       regularConfig: {
-        title: '确定删除改用户？',
+        title: '确定删除该用户？',
         actions: [
           { text: 'cancel', action: () => {} },
           {
