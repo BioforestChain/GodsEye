@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core'
 import { Ajax , Config } from '@helpers/ajax'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
+import { env, host, port } from '@helpers/constants'
 
-const serverIp = 'http://localhost:3000'
+const serverIp = env === 'development' ? `http://${host}:3000` : ''
 
 @Injectable()
 export class Api {

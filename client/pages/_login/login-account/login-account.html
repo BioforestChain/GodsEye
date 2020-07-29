@@ -17,7 +17,7 @@
       <mat-error *ngIf="form.controls['email'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
       </mat-error>
-      <mat-error *ngIf="form.controls['email'].hasError('email')">
+      <mat-error *ngIf="form.controls['email'].hasError('pattern')">
         {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
       </mat-error>
     </mat-form-field>

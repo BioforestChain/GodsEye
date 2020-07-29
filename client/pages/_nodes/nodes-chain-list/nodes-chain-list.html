@@ -6,7 +6,7 @@
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <div (click)="handleServerDetailClick()"><mat-icon class="operation">arrow_right</mat-icon></div>
+        <a routerLink="../server-manage"><mat-icon class="operation">arrow_right</mat-icon></a>
       </a>
       <div class="stat">
         <div class="stat-row">

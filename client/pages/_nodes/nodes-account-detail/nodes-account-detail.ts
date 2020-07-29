@@ -30,6 +30,9 @@ export class NodesAccountDetail implements OnInit {
       if (this.userInfo.email === this.appService.getUserInfo().email) {
         this.isMe = true
       }
+    } else {
+      this.snackBar.error(`Res${res.code}`)
+      this.router.navigate(['nodes', 'account-manage'])
     }
   }
   deleteUser() {

@@ -13,7 +13,8 @@ for (const ifname in ifaces) {
     break
   }
 }
-console.log(`using local ip address: ${ip}`)
+console.log(`using local ip address: ${ip} ..................................`)
+
 const baseDir = path.resolve(process.cwd())
 module.exports = {
   baseDir,

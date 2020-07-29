@@ -7,6 +7,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { AppService } from '@app/app.service'
+import { emailReg } from '@helpers/utils'
 
 // enum ROLE {
 //   /**超级管理员 */
@@ -32,7 +33,7 @@ export class NodesAccountAdd implements OnInit {
   public role = 1
   public form = new FormGroup({
     name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
-    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.email]),
+    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.pattern(emailReg)]),
   })
   public isSuperAdmin
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService) {

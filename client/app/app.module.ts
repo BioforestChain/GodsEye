@@ -9,14 +9,13 @@ import { HttpClient, HttpClientModule } from '@angular/common/http'
 // i18n 相关
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core'
 import { TranslateHttpLoader } from '@ngx-translate/http-loader'
-import { env, port } from '@helpers/constants'
+import { env, host, port } from '@helpers/constants'
 
 import { AppRoutingModule } from './app-routing.module'
 import { AppComponent } from './app.component'
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular'
 import { RouteReuseStrategy } from '@angular/router'
 import { MatIconRegistry } from '@angular/material/icon'
-import { SvgIcon } from '@helpers/svgIcon'
 
 // import { Observable, from } from 'rxjs'
 
@@ -26,7 +25,7 @@ import { SvgIcon } from '@helpers/svgIcon'
 //   }
 // }
 
-const prefix = env === 'production' ? 'assets/i18n/' : `//192.168.110.126:${port}/assets/i18n/`
+const prefix = env === 'production' ? 'assets/i18n/' : `//${host}:${port}/assets/i18n/`
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, prefix, '.json')
 }

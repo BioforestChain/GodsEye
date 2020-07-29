@@ -4,7 +4,7 @@ import { Router } from '@angular/router'
 import { Api } from '@app/app.api'
 
 import './login-account.scss'
-import { cryptoSha256, passwordReg } from '@helpers/utils'
+import { cryptoSha256, emailReg, passwordReg } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController } from '@ionic/angular'
@@ -27,7 +27,7 @@ export class LoginAccount {
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.email]),
+    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.pattern(emailReg)]),
     password: new FormControl('Qq1234', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
