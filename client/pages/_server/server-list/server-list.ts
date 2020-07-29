@@ -2,7 +2,7 @@ import { Component, OnInit, AfterViewChecked, OnDestroy } from '@angular/core'
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router'
 import { Location } from '@angular/common'
 import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 
 import './server-list.scss'
 
@@ -19,7 +19,7 @@ type ServerInfo = SelectedServer
   selector: 'server-list',
   templateUrl: 'server-list.html',
 })
-export class ServerList implements OnInit, OnDestroy {
+export class ServerList implements ViewWillEnter {
   constructor(
     private router: Router,
     private snackBar: SnackBar,
@@ -28,30 +28,14 @@ export class ServerList implements OnInit, OnDestroy {
     private api: Api,
     private confirm: Confirm
   ) {}
-
-  servers: ServerInfo[] = []
-  updateServerInfoHandle: NodeJS.Timeout
-  navigationEndCount = 0
-  ngOnDestroy(): void {
-    clearTimeout(this.updateServerInfoHandle)
-  }
-  ngOnInit(): void {
+  ionViewWillEnter(): void {
     // 禁止返回
     history.pushState(null, null, document.URL)
-    const currentUrl = this.router.url
-    this.router.events.subscribe(x => {
-      const n = x as NavigationEnd
-      if (n) {
-        if (n.urlAfterRedirects === currentUrl) {
-          this.navigationEndCount++
-          if (this.navigationEndCount === 1) {
-            // 只在第一次触发的时候加载，因为可能会触发好几次
-            this.reloadServers()
-          }
-        }
-      }
-    })
+    this.reloadServers()
   }
+
+  servers: ServerInfo[] = []
+
   getServerHost(s: ServerInfo) {
     return `http://${this.formatServerIp(s)}`
   }
@@ -71,7 +55,6 @@ export class ServerList implements OnInit, OnDestroy {
       return
     }
     this.serverService.selectServer(s).then(() => {
-      
       this.router.navigateByUrl('/login')
     })
   }
@@ -117,8 +100,6 @@ export class ServerList implements OnInit, OnDestroy {
       ;(await loading).present()
       const x = await this.serverService.getServers()
       if (x.length === 0) {
-        // 重置计数器
-        this.navigationEndCount = 0
         this.router.navigateByUrl('/server/add?mode=bind')
       }
       const infos = x.map(s => {
@@ -140,9 +121,6 @@ export class ServerList implements OnInit, OnDestroy {
       if (!success) {
         throw new Error('navicate failed')
       }
-      // 重置计数器，手动调用onDestroy，因为路由跳走的时候不会触发
-      this.navigationEndCount = 0
-      this.ngOnDestroy()
     } catch (e) {
       const msg = `${FanyiPipe.transform('add')}${FanyiPipe.transform('failed')}`
       this.snackBar.open(msg, 'close')
