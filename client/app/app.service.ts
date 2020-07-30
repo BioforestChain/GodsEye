@@ -21,7 +21,7 @@ import { env } from '@helpers/constants'
 //   /**未激活 */
 //   UNACTICATED = 1,
 // }
-interface UserInfo {
+export interface UserInfo {
   name: string,
   role: 0 | 1 | 3
   status: 0 | 1,

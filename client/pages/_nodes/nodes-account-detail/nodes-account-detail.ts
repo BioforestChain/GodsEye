@@ -6,18 +6,19 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
+import { ViewWillEnter } from '@ionic/angular'
 
 @Component({
   selector: 'nodes-account-detail',
   templateUrl: 'nodes-account-detail.html',
 })
-export class NodesAccountDetail implements OnInit {
+export class NodesAccountDetail implements ViewWillEnter {
   userInfo
   email
   isMe
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, private appService: AppService, private confirm: Confirm) {
   }
-  async ngOnInit() {
+  async ionViewWillEnter() {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
     } catch(e) {

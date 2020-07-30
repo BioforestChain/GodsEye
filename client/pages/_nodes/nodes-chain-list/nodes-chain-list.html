@@ -1,12 +1,12 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
-    <div class="sidenav" *ngIf="server">
-      <a class="sidenav-header" routerLink="../server-manage">
+    <div class="sidenav" *ngIf="server && userInfo">
+      <a class="sidenav-header" [routerLink]="isNormalUser ? '#' : '../server-manage'">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <a><mat-icon class="operation">arrow_right</mat-icon></a>
+        <a *ngIf="!isNormalUser"><mat-icon class="operation">arrow_right</mat-icon></a>
       </a>
       <div class="sidenav-content">
         <div class="stat">
@@ -19,7 +19,7 @@
           </div>
         </div>
         <div class="menu">
-          <a class="menu-item" routerLink="../account-manage">
+          <a class="menu-item" [routerLink]="accountManagementUrl">
             <div>{{ 'accountManagement' | fanyi }}</div>
             <mat-icon class="operation">arrow_right</mat-icon>
           </a>
@@ -34,7 +34,7 @@
     </div>
   </mat-sidenav>
 
-  <mat-sidenav-content>
+  <mat-sidenav-content *ngIf="server && userInfo">
     <ion-header mode="ios" class="common">
       <ion-toolbar mode="md">
         <ion-buttons slot="start">
@@ -43,7 +43,7 @@
           </div>
         </ion-buttons>
         <ion-title>
-          服务器1
+          {{ server.name }}
         </ion-title>
       </ion-toolbar>
     </ion-header>
@@ -69,7 +69,7 @@
           </div>
         </li>
       </ul>
-      <div class="chain-add" routerLink="../chain-add"></div>
+      <div class="chain-add" routerLink="../chain-add" *ngIf="!isNormalUser"></div>
     </ion-content>
   </mat-sidenav-content>
 </mat-sidenav-container>

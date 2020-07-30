@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core'
 import { Router, ActivatedRoute } from '@angular/router'
 import { FormControl, AbstractControl, ValidationErrors, FormGroup, Validators } from '@angular/forms'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, ViewWillEnter } from '@ionic/angular'
 
 import './server-add.scss'
 import { Api } from '@app/app.api'
@@ -16,7 +16,7 @@ type Mode = 'add' | 'bind' | 'edit' //页面使用模式
   selector: 'server-add',
   templateUrl: 'server-add.html',
 })
-export class ServerAdd implements OnInit {
+export class ServerAdd implements ViewWillEnter {
   constructor(
     private api: Api,
     private router: Router,
@@ -31,7 +31,7 @@ export class ServerAdd implements OnInit {
     return `(${c}/40)`
   }
   usingMode: Mode = 'add'
-  ngOnInit() {
+  ionViewWillEnter() {
     this.route.queryParams.subscribe(params => {
       // 获取页面使用模式
       if (params.mode) {
