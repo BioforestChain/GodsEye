@@ -1,22 +1,21 @@
 nodes-server-manage {
-  background-color: #f5f8ff;
   display: flex;
   flex-direction: column;
-  
+
   .card {
-    margin: 1.33rem;
+    margin: $size-16;
     margin-bottom: 0rem;
     background: #fff;
-    padding: 1.33rem;
+    padding: $size-16;
     overflow: hidden;
     .corner {
-      background-color: #f5f8ff;
-      width: 3rem;
-      height: 1.33rem;
+      background-color: $color-bg;
+      width: $size-36;
+      height: $size-16;
       transform: rotate(45deg);
       margin-left: auto;
       position: relative;
-      margin-top: -1.33rem;
+      margin-top: -$size-16;
       margin-right: -2.5rem;
       margin-bottom: auto;
     }
@@ -25,14 +24,14 @@ nodes-server-manage {
       font-weight: $semi-median;
     }
     .ip {
-      font-size: 1rem;
+      font-size: $size-12;
       font-weight: $semi-regular;
-      color: #606266;
-      margin-top: 0.67rem;
+      color: $color-text-subheading;
+      margin-top: $size-8;
     }
   }
   button.normal {
-    margin: 0rem 3rem;
+    margin: 0rem $size-36;
     margin-top: 34rem;
     width: 25.25rem;
   }
