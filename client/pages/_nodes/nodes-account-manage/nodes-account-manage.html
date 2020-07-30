@@ -1,38 +1,46 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton href="nodes"></i-backbutton></ion-buttons>
-    <ion-title>{{'accountManagement'|fanyi}}</ion-title>
+    <ion-title>{{ 'accountManagement' | fanyi }}</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
   <ul>
     <li class="item" *ngIf="me">
-      <div class="avatar">我</div>
-      <div class="detail">
-        <p>{{ me.name }}<span [class]="'role-' + me.role">{{ me.role === 0 ? '用户' : me.role === 1 ? '管理员' : '超级管理员' }}</span></p>
-        <span>{{ me.email }}</span>
-      </div>
-      <div class="operation" [routerLink]="'../account-detail/' + me.email">
-        <mat-icon>arrow_right</mat-icon>
-      </div>
+      <a [routerLink]="'../account-detail/' + me.email">
+        <div class="avatar">{{ 'me' | fanyi }}</div>
+        <div class="detail">
+          <p>
+            {{ me.name }}<span [class]="'role-' + me.role">{{ (me.role === 0 ? 'user' : me.role === 1 ? 'admin' : 'superAdmin') | fanyi }}</span>
+          </p>
+          <span>{{ me.email }}</span>
+        </div>
+        <div class="operation" >
+          <mat-icon>arrow_right</mat-icon>
+        </div>
+      </a>
     </li>
   </ul>
-  <ul *ngFor="let item of otherList;">
+  <ul *ngFor="let item of otherList">
     <li class="letter">{{ item.letter.toUpperCase() }}</li>
     <li class="item" *ngFor="let item2 of item.data">
-      <div class="avatar">{{ item2.name[0] }}</div>
-      <div class="detail">
-        <p>{{ item2.name }}<span class="role-3">{{ item2.role === 0 ? '用户' : item2.role === 1 ? '管理员' : '超级管理员' }}</span></p>
-        <span>{{ item2.email }}</span>
-      </div>
-      <a class="operation" [routerLink]="'../account-detail/' + item2.email">
-        <mat-icon>arrow_right</mat-icon>
+      <a class="op" [routerLink]="'../account-detail/' + item2.email">
+        <div class="avatar">{{ item2.name[0] }}</div>
+        <div class="detail">
+          <p>
+            {{ item2.name }}<span class="role-3">{{ (item2.role === 0 ? 'user' : item2.role === 1 ? 'admin' : 'superAdmin')|fanyi }}</span>
+          </p>
+          <span>{{ item2.email }}</span>
+        </div>
+        <a class="operation">
+          <mat-icon>arrow_right</mat-icon>
+        </a>
       </a>
     </li>
   </ul>
   <div class="empty" *ngIf="otherList.length === 0"></div>
   <div class="offset-bottom" *ngIf="otherList.length !== 0"></div>
   <div class="add-btn" *ngIf="me && me.role !== 0">
-    <button mat-button class="normal" routerLink="../account-add">新增账号</button>
+    <button mat-button class="normal" routerLink="../account-add">{{ 'addAccount' | fanyi }}</button>
   </div>
 </ion-content>

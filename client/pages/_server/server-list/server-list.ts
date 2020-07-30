@@ -93,6 +93,11 @@ export class ServerList implements ViewWillEnter {
         })
     })
     await Promise.all(tasks)
+    const servers = this.servers;
+    const sortByTime = (a:ServerInfo,b:ServerInfo)=>a.createTime-b.createTime
+    const onServers = servers.filter(x=>x.status==='on').sort(sortByTime)
+    const offServers = servers.filter(x=>x.status==='off').sort(sortByTime)
+    this.servers=[...onServers,...offServers]
   }
   async reloadServers() {
     const loading = this.loadingController.create()
@@ -102,11 +107,9 @@ export class ServerList implements ViewWillEnter {
       if (x.length === 0) {
         this.router.navigateByUrl('/server/add?mode=bind')
       }
-      const infos = x.map(s => {
+      this.servers = x.map(s => {
         return { ...s, status: 'off' } as ServerInfo
       })
-      this.servers = infos.sort((a, b) => a.status.length - b.status.length)
-
       this.updateInfoFromServer()
     } catch (e) {
       this.snackBar.open('loadServerFail', 'close')

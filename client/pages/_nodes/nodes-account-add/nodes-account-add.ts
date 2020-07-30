@@ -26,10 +26,11 @@ import { ViewWillEnter, LoadingController } from '@ionic/angular'
 })
 export class NodesAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
-  ADMIN = '管理员'
-  USER = '普通用户'
+  ADMIN = 'account.admin'
+  USER = 'account.normalUser'
   get nameKey() {
-    return this.role === 1 ? this.ADMIN : this.USER
+    const n= this.role === 1 ? this.ADMIN : this.USER
+    return FanyiPipe.transform(n)
   }
   public role = 1
   public form = new FormGroup({
@@ -47,7 +48,7 @@ export class NodesAccountAdd implements ViewWillEnter {
       this.isSuperAdmin = false
       this.role = 0
     } else {
-      this.snackBar.error('无权限新增账户')
+      this.snackBar.error('account.noPermission')
       this.router.navigate(['nodes', 'account-manage'])
     }
   }
@@ -58,6 +59,7 @@ export class NodesAccountAdd implements ViewWillEnter {
     const value = this.form.value
     const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
     if (res.code === 0) {
+      this.snackBar.success('addAccountSuccess')
       this.router.navigate(['nodes', 'account-manage'])
     } else {
       this.snackBar.error(`Res${res.code}`)

@@ -5,14 +5,14 @@
 </ion-header>
 
 <ion-content class="common">
-  <div class="title">新增创世块</div>
-  <p class="title-2">导入文件时，大小限制为10M</p>
+  <div class="title">{{ 'chain.newBlock' | fanyi }}</div>
+  <p class="title-2">{{ 'chain.importSizeHint' | fanyi }}</p>
   <div class="upload">
     <div class="upload-content" #genesisBlockBox>
       <input type="file" #genesisBlockInput accept="application/json">
       <div class="upload-content-info" *ngIf="!genesisBlock">
         <span class="i-icon icon_add_20"></span>
-        <p>导入创世块文件.json格式</p>
+        <p>{{ 'chain.importFormatHint' | fanyi }}</p>
       </div>
       <div class="upload-content-detail" *ngIf="genesisBlock">
         <span class="i-icon icon_file"></span>
@@ -23,7 +23,7 @@
       <input type="file" #licenseInput accept="application/json">
       <div class="upload-content-info" *ngIf="!license">
         <span class="i-icon icon_add_20"></span>
-        <p class="upload-content-info-p">导入创世块授权文件 .json格式</p>
+        <p class="upload-content-info-p">{{ 'chain.importLicenseFormatHint' | fanyi }}</p>
       </div>
       <div class="upload-content-detail" *ngIf="license">
         <span class="i-icon icon_file"></span>
@@ -33,6 +33,6 @@
     <mat-error *ngIf="errorCode">{{ ('Res' + errorCode) | fanyi }}</mat-error>
   </div>
   <div class="upload-btn">
-    <button [disabled]="disabled" mat-button class="normal" (click)="submit()">提交</button>
+    <button [disabled]="disabled" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
   </div>
 </ion-content>

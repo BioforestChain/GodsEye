@@ -23,7 +23,7 @@
     "require#key#": "请输入{{key}}",
     "repeat#key#": "{{key}}已存在",
     "format#key#": "{{key}}格式错误",
-    "invalid#key#":"{{key}}无效",
+    "invalid#key#":"{{key}}不符合要求",
     "#key#maxLength#length#":"{{key}}不能超过{{length}}字符",
     "#key#minLength#length#":"{{key}}不能少于{{length}}字符",
 
@@ -65,6 +65,17 @@
     "passwordNoSame": "两次密码不一致",
     "passwordSame": "新旧密码不能一致",
     "passwordPatternError": "必须是6-12个字符且包含大小写字母以记数字",
+    "inputVerificationCode":"输入验证码",
+    "verificationCodeSent":"已将验证码发送至邮箱",
+    "verificationCodeError":"验证码错误",
+    "modify":"修改",
+    "resend":"重新发送",
+    "resendAfter#timeout#":"{{timeout}}'s 后可重新发送",
+    "login.firstLogin":"首次登录",
+    "login.modifyPasswordOnFirstLogin":"首次登录需修改密码",
+    "login.gotoModify":"去修改",
+    "login.passwordResetSuccess":"密码重置成功",
+    "login.passwordModifySuccess":"密码修改成功",
 
     "//": "密码",
     "resetPassword": "重置密码",
@@ -98,5 +109,42 @@
     "userAuth":"身份审核",
 
     "//":"账号管理",
-    "accountManagement":"账号管理"
+    "accountManagement":"账号管理",
+    "addAccount":"新增账号",
+    "addAccountNameHint":"（2-12个字符）",
+    "addAccountSuccess":"新增账号成功",
+    "adminAlreadyExists":"管理员名称已存在",
+    "userAlreadyExists":"账号已存在",
+    "deleteUser":"删除用户",
+    "account.normalUser":"普通用户",
+    "account.admin":"管理员",
+    "account.noPermission":"无权限新增账户",
+    "account.failedReadDetail":"读取账户详情失败",
+    "account.confirmUserDelete":"确定删除该用户？",
+    "account.deleteUserSuccess":"删除成功",
+    "me":"我",
+    "user":"用户",
+    "superAdmin":"超级管理员",
+
+    "//":"新增链",
+
+    "chain.newBlock":"新增创世块",
+    "chain.importSizeHint":"导入文件时，大小限制为10M",
+    "chain.importFormatHint":"导入创世块文件.json格式",
+    "chain.importLicenseFormatHint":"导入创世块授权文件.json格式",
+    "chain.createdAt":"新增时间",
+    "networkType":"网络类型",
+    "chain.testNetwork":"测试网络",
+    "chain.mainNetwork":"正式网络",
+
+
+    "//":"API",
+    "api.timeout":"请求超时，请稍后重试...",
+    "api.notLogin":"未登录...",
+    "api.error":"请求错误，请稍后重试",
+
+
+    "//":"通用提示",
+    "tip.invalidLogin":"登录失效"
 }
+

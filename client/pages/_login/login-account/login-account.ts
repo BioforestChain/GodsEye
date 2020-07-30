@@ -45,11 +45,11 @@ export class LoginAccount {
           this.confirm.open({
             style: 'float',
             floatConfig: {
-              title: '首次登录',
-              content: '首次登录需修改密码',
+              title: 'login.firstLogin',
+              content: 'login.modifyPasswordOnFirstLogin',
               actions: [
                 {
-                  text: '去修改',
+                  text: 'login.gotoModify',
                   action: () => {
                     this.router.navigate(['login', 'reset', 'null'])
                   },

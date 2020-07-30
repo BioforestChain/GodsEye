@@ -22,7 +22,7 @@ export class NodesAccountDetail implements ViewWillEnter {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
     } catch(e) {
-      this.snackBar.error('读取账户详情失败')
+      this.snackBar.error('account.failedReadDetail')
       this.router.navigate(['nodes', 'account-manage'])
     }
     const res = await this.api.getUser({ email: this.email })
@@ -40,7 +40,7 @@ export class NodesAccountDetail implements ViewWillEnter {
     const d = this.confirm.open({
       style: 'regular',
       regularConfig: {
-        title: '确定删除该用户？',
+        title: 'account.confirmUserDelete',
         actions: [
           { text: 'cancel', action: () => {} },
           {
@@ -50,7 +50,7 @@ export class NodesAccountDetail implements ViewWillEnter {
               d.close()
               const res = await this.api.delUser({ email: this.email })
               if (res.code === 0) {
-                this.snackBar.success(`删除成功`)
+                this.snackBar.success(`account.deleteUserSuccess`)
                 this.router.navigate(['nodes', 'account-manage'])
               } else {
                 this.snackBar.error(`Res${res.code}`)
