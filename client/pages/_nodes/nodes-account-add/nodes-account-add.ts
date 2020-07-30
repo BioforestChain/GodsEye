@@ -8,6 +8,7 @@ import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { AppService } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
+import { ViewWillEnter, LoadingController } from '@ionic/angular'
 
 // enum ROLE {
 //   /**超级管理员 */
@@ -23,7 +24,7 @@ import { emailReg } from '@helpers/utils'
   selector: 'nodes-account-add',
   templateUrl: 'nodes-account-add.html',
 })
-export class NodesAccountAdd implements OnInit {
+export class NodesAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
   ADMIN = '管理员'
   USER = '普通用户'
@@ -36,9 +37,9 @@ export class NodesAccountAdd implements OnInit {
     email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.pattern(emailReg)]),
   })
   public isSuperAdmin
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService) {
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService,private loadingController:LoadingController) {
   }
-  ngOnInit() {
+  ionViewWillEnter() {
     if (this.appService.getUserInfo().role === 3) {
       this.isSuperAdmin = true
       this.role = 1
@@ -52,6 +53,8 @@ export class NodesAccountAdd implements OnInit {
   }
   async submit() {
     if (this.form.status === 'INVALID') return
+    const loading = this.loadingController.create()
+    ;(await loading).present()
     const value = this.form.value
     const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
     if (res.code === 0) {
@@ -59,5 +62,6 @@ export class NodesAccountAdd implements OnInit {
     } else {
       this.snackBar.error(`Res${res.code}`)
     }
+    ;(await loading).dismiss()
   }
 }

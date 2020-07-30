@@ -5,25 +5,27 @@ import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { ServerService, SelectedServer } from '@app/server.service'
 import Swiper from 'swiper'
 import 'swiper/css/swiper.css'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
-
+import { AppService, UserInfo } from '@app/app.service'
 
 @Component({
   selector: 'nodes-chain-list',
   templateUrl: 'nodes-chain-list.html',
 })
-export class NodesChainList implements OnInit {
+export class NodesChainList implements ViewWillEnter {
   public list: { magic: string; createdAt: string; bnid: string }[]
   server: SelectedServer
   swiper: Swiper
-  @ViewChild('sidenav') sidenav: MatDrawer;
+  userInfo: UserInfo
+  @ViewChild('sidenav') sidenav: MatDrawer
   constructor(
     private api: Api,
+    private appService: AppService,
     private snackBar: SnackBar,
     private router: Router,
     private loadingController: LoadingController,
@@ -38,10 +40,20 @@ export class NodesChainList implements OnInit {
     }
     return ''
   }
-  ngOnInit(){
+  get isNormalUser() {
+    return this.userInfo.role===0
   }
-
+  get accountManagementUrl() {
+    let url = ''
+    if(this.isNormalUser){
+      url= `../account-detail/${this.userInfo.email}`
+    }else{
+      url = `../account-manage`
+    }
+    return url;
+  }
   ionViewWillEnter() {
+    this.userInfo = this.appService.getUserInfo()
     this.getChainList()
   }
   async getChainList() {
@@ -61,7 +73,7 @@ export class NodesChainList implements OnInit {
       })
       setTimeout(() => {
         this.swiper = new Swiper('.swiper-container', {
-          slidesPerView: 'auto'
+          slidesPerView: 'auto',
         })
       }, 500)
     } catch (e) {
@@ -80,25 +92,28 @@ export class NodesChainList implements OnInit {
       style: 'regular',
       regularConfig: {
         title: '确定要删除吗',
-        actions: [{
-          text: '确定',
-          action: async () => {
-            const res = await this.api.deleteChain({ magic })
-            if (res.code === 0) {
-              this.snackBar.success(`操作成功`)
-              this.getChainList()
-            } else {
-              this.snackBar.error(`Res${res.code}`)
-            }
-            d.close()
-          }
-        }, {
-          text: '取消',
-          action: () => {
-            d.close()
-          }
-        }]
-      }
+        actions: [
+          {
+            text: '确定',
+            action: async () => {
+              const res = await this.api.deleteChain({ magic })
+              if (res.code === 0) {
+                this.snackBar.success(`操作成功`)
+                this.getChainList()
+              } else {
+                this.snackBar.error(`Res${res.code}`)
+              }
+              d.close()
+            },
+          },
+          {
+            text: '取消',
+            action: () => {
+              d.close()
+            },
+          },
+        ],
+      },
     })
   }
   async logout() {
