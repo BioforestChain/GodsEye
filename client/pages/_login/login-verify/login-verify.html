@@ -7,9 +7,9 @@
 <ion-content class="bg1">
   <div class="title">{{ 'resetPassword' | fanyi }}</div>
   <div class="content">
-    <p>输入验证码</p>
-    <p>已将验证码发送至邮箱</p>
-    <p>{{ email }} <span (click)="back()">修改></span></p>
+    <p>{{ 'inputVerificationCode' | fanyi }}</p>
+    <p>{{ 'verificationCodeSent' | fanyi }}</p>
+    <p>{{ email }} <span (click)="back()">{{ 'modify' | fanyi }}></span></p>
     <div class="code" (click)="focusInput()">
       <div class="code-input">
         <span>{{ (this.code && this.code.toString()[0]) || '' }}</span>
@@ -19,10 +19,10 @@
         <span>{{ (this.code && this.code.toString()[4]) || '' }}</span>
         <span>{{ (this.code && this.code.toString()[5]) || '' }}</span>
       </div>
-      <mat-error *ngIf="codeError">验证码错误</mat-error>
+      <mat-error *ngIf="codeError">{{ 'verificationCodeError' | fanyi }}</mat-error>
     </div>
     <button mat-button class="normal" [disabled]="waitingReSend > 0" (click)="getCode()">
-      {{ waitingReSend > 0 ? waitingReSend + 's 后可重新获取' : '重新获取' }}
+      {{ waitingReSend > 0 ? ('resendAfter#timeout#' | fanyi : {timeout: waitingReSend }): ('resend' | fanyi) }}
     </button>
   </div>
   <input type="text" #input (keyup)="inputChange($event)">

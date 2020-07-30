@@ -12,6 +12,7 @@ import 'swiper/css/swiper.css'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, UserInfo } from '@app/app.service'
+import { FanyiPipe } from '@pipes/fanyi/fanyi'
 
 @Component({
   selector: 'nodes-chain-list',
@@ -68,7 +69,8 @@ export class NodesChainList implements ViewWillEnter {
       const res = await this.api.getChainList({ limit: 50, offset: 0 })
       this.list = res.data.data.infos.map(item => {
         item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
-        item.bnid = item.bnid === 'c' ? '测试网络' : '正式网络'
+        const bnid = item.bnid === 'c' ? 'chain.testNetwork' : 'chain.mainNetwork'
+        item.bnid=FanyiPipe.transform(bnid)
         return item
       })
       setTimeout(() => {

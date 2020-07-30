@@ -4,22 +4,25 @@ import './nodes-account-manage.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
+import { LoadingController, ViewWillEnter } from '@ionic/angular'
 
 @Component({
   selector: 'nodes-account-manage',
   templateUrl: 'nodes-account-manage.html',
 })
-export class NodesAccountManage implements OnInit {
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router) {
+export class NodesAccountManage implements ViewWillEnter {
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {
   }
   public me: { email: string, role: number, name: string }
   public otherList: { letter: string, data: { email: string, role: number, name: string }[] }[] = []
-  async ngOnInit() {
-  }
+
   async initList() {
+    const loading = this.loadingController.create()
+    ;(await loading).present()
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
+    ;(await loading).dismiss()
   }
   ionViewWillEnter() {
     this.initList()

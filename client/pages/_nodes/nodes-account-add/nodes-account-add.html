@@ -4,13 +4,13 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <div class="title">新增账号</div>
+  <div class="title">{{ 'addAccount' | fanyi }}</div>
   <div class="role-type" *ngIf="isSuperAdmin">
     <span [class.active]="role === 1" (click)="role = 1">{{ ADMIN }}</span>
     <span [class.active]="role === 0" (click)="role = 0">{{ USER }}</span>
   </div>
   <form class="common" #formDirective [formGroup]="form">
-    <mat-form-field floatLabel="always" [hintLabel]="'（2-12个字符）'">
+    <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">
       <div class="label">{{ nameKey }}{{ 'name' | fanyi }}</div>
       <mat-label></mat-label>
       <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: nameKey }" />

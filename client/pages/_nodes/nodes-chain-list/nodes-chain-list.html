@@ -55,15 +55,15 @@
               <div class="swiper-slide">
                 <div class="chain-content">
                   <p>Magic: {{ item.magic }}</p>
-                  <p>新增时间: {{ item.createdAt }}</p>
-                  <p>网络类型: {{ item.bnid }}</p>
+                  <p>{{ 'chain.createdAt' | fanyi }}: {{ item.createdAt }}</p>
+                  <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
                   <div class="inflection"></div>
                   <!--<a class="chain-list-detail" [routerLink]="'../chain-detail/' + item.magic"><mat-icon>arrow_right</mat-icon></a>-->
                   <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
                 </div>
               </div>
               <div class="swiper-slide">
-                <span class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
+                <span *ngIf="!isNormalUser" class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 nodes-account-manage {
   ion-content {
-    --background: #F5F8FF;
+    --background: #f5f8ff;
 
     ul {
       li.item {
@@ -8,9 +8,13 @@ nodes-account-manage {
         width: 100%;
         height: 7rem;
         background: #fff;
-        padding: 0  $size-28 0 $size-16;
+        padding: 0 $size-28 0 $size-16;
         align-items: center;
-        border-bottom: 1px solid #F5F8FF;
+        border-bottom: 1px solid #f5f8ff;
+        & > a {
+          width: 100%;
+          display: flex;
+        }
         &:first-child {
           height: 6.33rem;
         }
@@ -40,25 +44,25 @@ nodes-account-manage {
             align-items: center;
             span {
               font-weight: $semi-regular;
-              border-radius: .75rem;
-              border: 1px solid rgba(54, 74, 254, .2);
+              border-radius: 0.75rem;
+              border: 1px solid rgba(54, 74, 254, 0.2);
               font-size: 1rem;
-              transform: scale(.88);
-              color: #364AFE;
+              transform: scale(0.88);
+              color: #364afe;
               padding: 0 $size-8;
               margin-left: $size-8;
               &.role-2 {
-                border: 1px solid rgba(255, 145, 53, .2);
-                color: #FF9135;
+                border: 1px solid rgba(255, 145, 53, 0.2);
+                color: #ff9135;
               }
               &.role-1 {
-                border: 1px solid rgba(64, 202, 89, .2);
-                color: #40CA59;
+                border: 1px solid rgba(64, 202, 89, 0.2);
+                color: #40ca59;
               }
             }
           }
           > span {
-            margin-top: .5rem;
+            margin-top: 0.5rem;
             font-size: 1.1667rem;
             line-height: 1.1667rem;
             color: #606266;
@@ -71,14 +75,14 @@ nodes-account-manage {
         }
         .operation {
           display: flex;
-          color: #BFC4CD;
+          color: #bfc4cd;
           align-items: center;
         }
       }
       li.letter {
         font-size: 1.16667rem;
-        color: #BFC4CD;
-        padding: .33rem 1.33rem;
+        color: #bfc4cd;
+        padding: 0.33rem 1.33rem;
       }
     }
     .empty {
@@ -87,7 +91,11 @@ nodes-account-manage {
       margin: 6rem auto 0;
       background: url(/assets/imgs/dummy_status_chain.png) no-repeat;
       background-size: 18.6667rem 18.6667rem;
-      background-image: image-set(url(/assets/imgs/dummy_status_chain.png) 1x, url(/assets/imgs/dummy_status_chain@2x.png) 2x, url(/assets/imgs/dummy_status_chain@3x.png) 3x);
+      background-image: image-set(
+        url(/assets/imgs/dummy_status_chain.png) 1x,
+        url(/assets/imgs/dummy_status_chain@2x.png) 2x,
+        url(/assets/imgs/dummy_status_chain@3x.png) 3x
+      );
     }
     .offset-bottom {
       height: 10rem;

@@ -41,7 +41,7 @@ export class AppService {
   private userInfo: UserInfo | null
   getUserInfo() {
     if (!this.userInfo) {
-      this.snackBar.error('登录失效')
+      this.snackBar.error('tip.invalidLogin')
       this.router.navigate(['login'])
     } else {
       return this.userInfo
