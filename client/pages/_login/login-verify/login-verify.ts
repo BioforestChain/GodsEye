@@ -21,6 +21,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   public codeError = false
   public waitingReSend = 60
   public timer
+  private lastVCodeSentTime
   constructor(
     private api: Api,
     private router: Router,
@@ -33,36 +34,87 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     if (!this.email) this.back()
   }
   ngAfterViewInit() {
-    this.timer = setInterval(() => {
-      this.waitingReSend--
-      if (this.waitingReSend === 0) {
-        clearInterval(this.timer)
-      }
-    }, 1000)
+    this.waitingReSend=this.remainingSecs
+    this.startTimer()
   }
+
   focusInput() {
     this.input.nativeElement.focus()
   }
   async inputChange(event) {
     this.code = event.target.value
     if (this.code && this.code[5]) {
-      const loading = this.loadingController.create()
-      try {
-        ;(await loading).present()
-        const res = await this.api.verificationCode({ email: this.email, code: this.code })
-        if (res.code === 0) {
-          this.router.navigate(['login', 'reset', this.email])
-        } else {
-          this.snackBar.error(`Res${res.code}`)
-        }
-      } catch (e) {
-      } finally {
-        ;(await loading).dismiss()
-      }
+      await this.doSendCode()
     }
   }
-  getCode() {
+  get remainingSecs() {
+    const expiredMills = Date.now() - this.lastVCodeSentTime
+    if (!Number.isNaN(expiredMills)) {
+      const expiredSecs = Math.round(expiredMills / 1000)
+      const remainingSecs = 60 - expiredSecs
+      if (remainingSecs < 0) {
+        return 0
+      } else {
+        return remainingSecs
+      }
+    } else {
+      return 0
+    }
+  }
+  startTimer() {
+    const storageKey =`${this.email}_vCodeTimestamp`
+    let s = localStorage.getItem(storageKey)
+    const now = Date.now()
+    if (!s) {
+      localStorage.setItem(storageKey, `${now}`)
+      s = `${now}`
+    }
+    this.lastVCodeSentTime = Number.parseInt(s)
+    if (this.remainingSecs === 0) {
+      localStorage.setItem(storageKey, `${now}`)
+      this.lastVCodeSentTime = now
+    }
+
+    this.timer = setInterval(() => {
+      this.waitingReSend = this.remainingSecs
+      if (this.waitingReSend === 0) {
+        clearInterval(this.timer)
+      }
+    }, 1000)
+  }
+  async doSendCode() {
+    const loading = this.loadingController.create()
+    try {
+      ;(await loading).present()
+      const res = await this.api.verificationCode({ email: this.email, code: this.code })
+      if (res.code === 0) {
+        this.router.navigate(['login', 'reset', this.email])
+      } else {
+        this.snackBar.error(`Res${res.code}`)
+      }
+    } catch (e) {
+    } finally {
+      ;(await loading).dismiss()
+    }
+  }
+  async doGetCode() {
+    const loading = this.loadingController.create()
+    try {
+      ;(await loading).present()
+      const res = await this.api.getVerificationCode({ email: this.email })
+      if (res.code === 0) {
+        this.startTimer()
+      } else {
+        this.snackBar.error(`Res${res.code}`)
+      }
+    } catch (e) {
+    } finally {
+      ;(await loading).dismiss()
+    }
+  }
+  async getCode() {
     if (this.waitingReSend > 0) return
+    await this.doGetCode()
   }
   back() {
     this.location.back()
