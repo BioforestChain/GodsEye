@@ -1,33 +1,35 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav" *ngIf="server">
-      <a class="info-wrapper" routerLink="../server-manage">
+      <a class="sidenav-header" routerLink="../server-manage">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
         <a><mat-icon class="operation">arrow_right</mat-icon></a>
       </a>
-      <div class="stat">
-        <div class="stat-row">
-          <stat-item [className]="'icon_chain_30' + getStatIconSuffix(server)" [count]="server.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-          <stat-item [className]="'icon_admin_30' + getStatIconSuffix(server)" [count]="server.managerCount" [name]="'admin' | fanyi"></stat-item>
+      <div class="sidenav-content">
+        <div class="stat">
+          <div class="stat-row">
+            <stat-item [className]="'icon_chain_30' + getStatIconSuffix(server)" [count]="server.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+            <stat-item [className]="'icon_admin_30' + getStatIconSuffix(server)" [count]="server.managerCount" [name]="'admin' | fanyi"></stat-item>
+          </div>
+          <div class="stat-row">
+            <stat-item [className]="'icon_users_30' + getStatIconSuffix(server)" [count]="server.userCount" [name]="'userCount' | fanyi"></stat-item>
+          </div>
         </div>
-        <div class="stat-row">
-          <stat-item [className]="'icon_users_30' + getStatIconSuffix(server)" [count]="server.userCount" [name]="'userCount' | fanyi"></stat-item>
+        <div class="menu">
+          <a class="menu-item" routerLink="../account-manage">
+            <div>{{ 'accountManagement' | fanyi }}</div>
+            <mat-icon class="operation">arrow_right</mat-icon>
+          </a>
         </div>
-      </div>
-      <div class="menu">
-        <a class="menu-item" routerLink="../account-manage">
-          <div>{{ 'accountManagement' | fanyi }}</div>
-          <mat-icon class="operation">arrow_right</mat-icon>
-        </a>
-      </div>
-      <div class="bottom-action">
-        <button mat-button (click)="logout()">
-          <mat-icon>power_settings_new</mat-icon>
-          {{ 'logoutServer' | fanyi }}
-        </button>
+        <div class="bottom-action">
+          <button class="common" mat-button (click)="logout()">
+            <mat-icon>power_settings_new</mat-icon>
+            {{ 'logoutServer' | fanyi }}
+          </button>
+        </div>
       </div>
     </div>
   </mat-sidenav>
