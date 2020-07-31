@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 import './login-forget.scss'
 import { SnackBar } from '@helpers/snackbar'
 import { emailReg } from '@helpers/utils'
+import { LoadingController } from '@ionic/angular'
 
 
 @Component({
@@ -18,16 +19,19 @@ export class LoginForget implements AfterViewInit, OnDestroy {
   @ViewChild('sliderVerify', { static: true }) sliderVerify
   resetSliderVerify = false
   sub
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar,private loadingController:LoadingController) {
   }
   ngAfterViewInit() {
     this.sub = this.sliderVerify.verify.asObservable().subscribe(async res => {
       this.resetSliderVerify = false
       if (res) {
         const email = this.form.value.email
+        const loading = this.loadingController.create()
+        ;(await loading).present()
         const res = await this.api.getVerificationCode({ email }).finally(() => {
           this.resetSliderVerify = true
         })
+        ;(await loading).dismiss()
         if (res.code === 0) {
           this.router.navigate(['login', 'verify', email])
         } else {
