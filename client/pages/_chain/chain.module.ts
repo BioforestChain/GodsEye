@@ -1,14 +1,14 @@
 import { NgModule } from '@angular/core'
 import { CommonModule } from '@angular/common'
 
-import { TabsRoutingModule } from './nodes-routing.module'
+import { ChainRoutingModule } from './chain-routing.module'
 
 @NgModule({
   imports: [
     CommonModule,
-    TabsRoutingModule,
+    ChainRoutingModule,
   ],
 
 })
-export class NodesModule {
+export class ChainModule {
 }

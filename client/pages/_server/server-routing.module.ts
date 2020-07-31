@@ -18,7 +18,13 @@ import { IonicModule } from '@ionic/angular'
 import { ServerComponents } from './server.components'
 import { ServerList } from './server-list/server-list'
 import { ServerAdd } from './server-add/server-add'
+
 import { StatItem } from './components/stat-item/stat-item'
+import { ServerShutdown } from './server-shutdown/server-shutdown'
+import { ServerAccountManage } from './server-account-manage/server-account-manage'
+import { ServerAccountDetail } from './server-account-detail/server-account-detail'
+import { ServerAccountAdd } from './server-account-add/server-account-add'
+import { ServerManage } from './server-manage/server-manage'
 
 const routes: Routes = [
   {
@@ -27,6 +33,11 @@ const routes: Routes = [
     children: [
       { path: 'list', component: ServerList },
       { path: 'add', component: ServerAdd },
+      { path: 'manage', component: ServerManage },
+      { path: 'shutdown', component: ServerShutdown },
+      { path: 'account-manage', component: ServerAccountManage },
+      { path: 'account-detail/:email', component: ServerAccountDetail },
+      { path: 'account-add', component: ServerAccountAdd },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -34,7 +45,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ServerComponents, ServerList, ServerAdd, StatItem],
+  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, StatItem],
   imports: [
     CommonModule,
     ComponentsModule,

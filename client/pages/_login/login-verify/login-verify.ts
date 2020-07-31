@@ -90,7 +90,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       if (res.code === 0) {
         this.router.navigate(['login', 'reset', this.email])
       } else {
-        this.snackBar.error(`Res${res.code}`)
+        this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
     } finally {
@@ -105,7 +105,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       if (res.code === 0) {
         this.startTimer()
       } else {
-        this.snackBar.error(`Res${res.code}`)
+        this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
     } finally {

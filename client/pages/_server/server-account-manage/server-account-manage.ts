@@ -1,16 +1,16 @@
 import { Component, OnInit } from '@angular/core'
 
-import './nodes-account-manage.scss'
+import './server-account-manage.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 
 @Component({
-  selector: 'nodes-account-manage',
-  templateUrl: 'nodes-account-manage.html',
+  selector: 'server-account-manage',
+  templateUrl: 'server-account-manage.html',
 })
-export class NodesAccountManage implements ViewWillEnter {
+export class ServerAccountManage implements ViewWillEnter {
   constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {
   }
   public me: { email: string, role: number, name: string }

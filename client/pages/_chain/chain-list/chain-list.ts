@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core'
 
-import './nodes-chain-list.scss'
+import './chain-list.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
@@ -15,10 +15,10 @@ import { AppService, UserInfo } from '@app/app.service'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 
 @Component({
-  selector: 'nodes-chain-list',
-  templateUrl: 'nodes-chain-list.html',
+  selector: 'chain-list',
+  templateUrl: 'chain-list.html',
 })
-export class NodesChainList implements ViewWillEnter {
+export class ChainList implements ViewWillEnter {
   public list: { magic: string; createdAt: string; bnid: string }[]
   server: SelectedServer
   swiper: Swiper
@@ -47,9 +47,9 @@ export class NodesChainList implements ViewWillEnter {
   get accountManagementUrl() {
     let url = ''
     if(this.isNormalUser){
-      url= `../account-detail/${this.userInfo.email}`
+      url= `/server/account-detail/${this.userInfo.email}`
     }else{
-      url = `../account-manage`
+      url = `/server/account-manage`
     }
     return url;
   }
@@ -69,7 +69,7 @@ export class NodesChainList implements ViewWillEnter {
       const res = await this.api.getChainList({ limit: 50, offset: 0 })
       this.list = res.data.data.infos.map(item => {
         item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
-        const bnid = item.bnid === 'c' ? 'chain.testNetwork' : 'chain.mainNetwork'
+        const bnid = item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork'
         item.bnid=FanyiPipe.transform(bnid)
         return item
       })
@@ -103,7 +103,7 @@ export class NodesChainList implements ViewWillEnter {
                 this.snackBar.success(`操作成功`)
                 this.getChainList()
               } else {
-                this.snackBar.error(`Res${res.code}`)
+                this.snackBar.error(`r_${res.code}`)
               }
               d.close()
             },
@@ -135,7 +135,7 @@ export class NodesChainList implements ViewWillEnter {
                 await this.sidenav.close()
                 this.router.navigate(['server'])
               } else {
-                this.snackBar.error(`Res${res.code}`)
+                this.snackBar.error(`r_${res.code}`)
               }
             },
           },

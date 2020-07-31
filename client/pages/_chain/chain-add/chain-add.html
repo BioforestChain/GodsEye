@@ -5,14 +5,14 @@
 </ion-header>
 
 <ion-content class="common">
-  <div class="title">{{ 'chain.newBlock' | fanyi }}</div>
-  <p class="title-2">{{ 'chain.importSizeHint' | fanyi }}</p>
+  <div class="title">{{ 'c_newBlock' | fanyi }}</div>
+  <p class="title-2">{{ 'c_importSizeHint' | fanyi }}</p>
   <div class="upload">
     <div class="upload-content" #genesisBlockBox>
       <input type="file" #genesisBlockInput accept="application/json">
       <div class="upload-content-info" *ngIf="!genesisBlock">
         <span class="i-icon icon_add_20"></span>
-        <p>{{ 'chain.importFormatHint' | fanyi }}</p>
+        <p>{{ 'c_importFormatHint' | fanyi }}</p>
       </div>
       <div class="upload-content-detail" *ngIf="genesisBlock">
         <span class="i-icon icon_file"></span>
@@ -23,7 +23,7 @@
       <input type="file" #licenseInput accept="application/json">
       <div class="upload-content-info" *ngIf="!license">
         <span class="i-icon icon_add_20"></span>
-        <p class="upload-content-info-p">{{ 'chain.importLicenseFormatHint' | fanyi }}</p>
+        <p class="upload-content-info-p">{{ 'c_importLicenseFormatHint' | fanyi }}</p>
       </div>
       <div class="upload-content-detail" *ngIf="license">
         <span class="i-icon icon_file"></span>

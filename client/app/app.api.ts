@@ -12,21 +12,21 @@ export class Api {
   ajaxCallback = (res, statusCode) => {
     // 和后端规定的请求处理逻辑
     if (statusCode === 504) {
-      this.snackBar.error('api.timeout')
+      this.snackBar.error('api_timeout')
       return Promise.reject(res)
     }
     if (statusCode === 200) {
       return Promise.resolve(res)
     }
     if (statusCode === 401) {
-      this.snackBar.error('api.notLogin')
+      this.snackBar.error('api_notLogin')
       this.router.navigate(['login'])
       return Promise.reject(res)
     }
     if (res && res.code) {
-      this.snackBar.error(`Res${res.code}`,  { duration: 2000 })
+      this.snackBar.error(`r_${res.code}`,  { duration: 2000 })
     } else {
-      this.snackBar.error('api.error')
+      this.snackBar.error('api_error')
     }
     return Promise.reject(res)
   }
