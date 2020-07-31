@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 
-import './nodes-chain-add.scss'
+import './chain-add.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router } from '@angular/router'
@@ -8,10 +8,10 @@ import { LoadingController } from '@ionic/angular'
 
 
 @Component({
-  selector: 'nodes-chain-add',
-  templateUrl: 'nodes-chain-add.html',
+  selector: 'chain-add',
+  templateUrl: 'chain-add.html',
 })
-export class NodesChainAdd implements AfterViewInit, OnDestroy {
+export class ChainAdd implements AfterViewInit, OnDestroy {
   @ViewChild('genesisBlockBox') genesisBlockBox
   @ViewChild('genesisBlockInput') genesisBlockInput
   @ViewChild('licenseBox') licenseBoxInput
@@ -58,7 +58,7 @@ export class NodesChainAdd implements AfterViewInit, OnDestroy {
         this.errorCode = res.code
       }
       ;(await loading).dismiss()
-      this.snackBar.error(`Res${res.code}`)
+      this.snackBar.error(`r_${res.code}`)
     }
   }
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core'
 
-import './nodes-server-shutdown.scss'
+import './server-shutdown.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
@@ -9,10 +9,10 @@ import { passwordReg, cryptoSha256 } from '@helpers/utils'
 import { LoadingController } from '@ionic/angular'
 
 @Component({
-  selector: 'nodes-server-shutdown',
-  templateUrl: 'nodes-server-shutdown.html',
+  selector: 'server-shutdown',
+  templateUrl: 'server-shutdown.html',
 })
-export class NodesServerShutdown {
+export class ServerShutdown {
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private loadingController: LoadingController) {}
   isShowPassword = false
   form = new FormGroup({
@@ -35,7 +35,7 @@ export class NodesServerShutdown {
         this.snackBar.success(`操作成功`)
         this.router.navigate(['server'])
       } else {
-        this.snackBar.error(`Res${res.code}`)
+        this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
     } finally {

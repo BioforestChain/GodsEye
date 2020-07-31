@@ -31,7 +31,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
         if (res.code === 0) {
           this.router.navigate(['login', 'verify', email])
         } else {
-          this.snackBar.error(`Res${res.code}`)
+          this.snackBar.error(`r_${res.code}`)
         }
       }
     })

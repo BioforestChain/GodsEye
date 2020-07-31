@@ -45,11 +45,11 @@ export class LoginAccount {
           this.confirm.open({
             style: 'float',
             floatConfig: {
-              title: 'login.firstLogin',
-              content: 'login.modifyPasswordOnFirstLogin',
+              title: 'l_firstLogin',
+              content: 'l_modifyPasswordOnFirstLogin',
               actions: [
                 {
-                  text: 'login.gotoModify',
+                  text: 'l_gotoModify',
                   action: () => {
                     this.router.navigate(['login', 'reset', 'null'])
                   },
@@ -59,10 +59,10 @@ export class LoginAccount {
           })
         } else {
           this.appService.setUserInfo(Object.assign({}, { email }, res.data))
-          this.router.navigate(['nodes', 'chain-list'])
+          this.router.navigate(['chain', 'list'])
         }
       } else {
-        this.snackBar.error(`Res${res.code}`)
+        this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
     } finally {

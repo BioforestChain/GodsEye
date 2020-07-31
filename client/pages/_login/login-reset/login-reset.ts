@@ -73,20 +73,20 @@ export class LoginReset {
         const res = await this.api.changePassword({ oldPassword: cryptoSha256(oldPassword), newPassword: cryptoSha256(newPassword) })
         ;(await loading).dismiss()
         if (res.code === 0) {
-          this.snackBar.success('login.passwordModifySuccess')
+          this.snackBar.success('l_passwordModifySuccess')
           this.router.navigate(['login', 'account'])
         } else {
-          this.snackBar.error(`Res${res.code}`)
+          this.snackBar.error(`r_${res.code}`)
         }
       } else {
         const { newPassword } = this.form.value
         const res = await this.api.resetPassword({ email: this.email, newPassword: cryptoSha256(newPassword) })
 
         if (res.code === 0) {
-          this.snackBar.success('login.passwordResetSuccess')
+          this.snackBar.success('l_passwordResetSuccess')
           this.router.navigate(['login', 'account'])
         } else {
-          this.snackBar.error(`Res${res.code}`)
+          this.snackBar.error(`r_${res.code}`)
         }
       }
     } catch (e) {

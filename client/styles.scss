@@ -153,7 +153,7 @@ mat-icon.back-icon {
 }
 
 // 这个是为了去除MatDialog的边框
-// 因为要在对话框地下创建一个关闭按钮
+// 因为要在对话框底下创建一个关闭按钮
 .mat-dialog-container {
   background: transparent;
   box-shadow: none;
@@ -173,13 +173,13 @@ mat-icon.back-icon {
 }
 ion-header.common {
   ion-toolbar.md {
-    height: 3.67rem;
+    height: $size-44;
     display: flex;
     justify-content: center;
     align-items: center;
     ion-buttons {
-      margin: 0.67rem;
-      margin-left: 1.33rem;
+      margin: $size-8;
+      margin-left: $size-16;
       i-backbutton {
         width: 1.5rem;
         height: 1.5rem;

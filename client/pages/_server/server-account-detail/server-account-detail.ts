@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core'
 
-import './nodes-account-detail.scss'
+import './server-account-detail.scss'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
@@ -9,10 +9,10 @@ import { Confirm } from '@helpers/confirm'
 import { ViewWillEnter } from '@ionic/angular'
 
 @Component({
-  selector: 'nodes-account-detail',
-  templateUrl: 'nodes-account-detail.html',
+  selector: 'server-account-detail',
+  templateUrl: 'server-account-detail.html',
 })
-export class NodesAccountDetail implements ViewWillEnter {
+export class ServerAccountDetail implements ViewWillEnter {
   userInfo
   email
   isMe
@@ -22,7 +22,7 @@ export class NodesAccountDetail implements ViewWillEnter {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
     } catch(e) {
-      this.snackBar.error('account.failedReadDetail')
+      this.snackBar.error('a_failedReadDetail')
       this.router.navigate(['nodes', 'account-manage'])
     }
     const res = await this.api.getUser({ email: this.email })
@@ -32,7 +32,7 @@ export class NodesAccountDetail implements ViewWillEnter {
         this.isMe = true
       }
     } else {
-      this.snackBar.error(`Res${res.code}`)
+      this.snackBar.error(`r_${res.code}`)
       this.router.navigate(['nodes', 'account-manage'])
     }
   }
@@ -40,7 +40,7 @@ export class NodesAccountDetail implements ViewWillEnter {
     const d = this.confirm.open({
       style: 'regular',
       regularConfig: {
-        title: 'account.confirmUserDelete',
+        title: 'a_confirmUserDelete',
         actions: [
           { text: 'cancel', action: () => {} },
           {
@@ -53,7 +53,7 @@ export class NodesAccountDetail implements ViewWillEnter {
                 this.snackBar.success(`account.deleteUserSuccess`)
                 this.router.navigate(['nodes', 'account-manage'])
               } else {
-                this.snackBar.error(`Res${res.code}`)
+                this.snackBar.error(`r_${res.code}`)
               }
             },
           },

@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core'
 
-import './nodes-account-add.scss'
+import './server-account-add.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
@@ -21,13 +21,13 @@ import { ViewWillEnter, LoadingController } from '@ionic/angular'
 
 
 @Component({
-  selector: 'nodes-account-add',
-  templateUrl: 'nodes-account-add.html',
+  selector: 'server-account-add',
+  templateUrl: 'server-account-add.html',
 })
-export class NodesAccountAdd implements ViewWillEnter {
+export class ServerAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
-  ADMIN = 'account.admin'
-  USER = 'account.normalUser'
+  ADMIN = 'a_admin'
+  USER = 'a_normalUser'
   get nameKey() {
     const n= this.role === 1 ? this.ADMIN : this.USER
     return FanyiPipe.transform(n)
@@ -48,7 +48,7 @@ export class NodesAccountAdd implements ViewWillEnter {
       this.isSuperAdmin = false
       this.role = 0
     } else {
-      this.snackBar.error('account.noPermission')
+      this.snackBar.error('a_noPermission')
       this.router.navigate(['nodes', 'account-manage'])
     }
   }
@@ -62,7 +62,7 @@ export class NodesAccountAdd implements ViewWillEnter {
       this.snackBar.success('addAccountSuccess')
       this.router.navigate(['nodes', 'account-manage'])
     } else {
-      this.snackBar.error(`Res${res.code}`)
+      this.snackBar.error(`r_${res.code}`)
     }
     ;(await loading).dismiss()
   }
