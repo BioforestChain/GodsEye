@@ -69,6 +69,7 @@
           </div>
         </li>
       </ul>
+      <div class="empty" *ngIf="list && list.length === 0"></div>
       <div class="chain-add" routerLink="../chain-add" *ngIf="!isNormalUser"></div>
     </ion-content>
   </mat-sidenav-content>
