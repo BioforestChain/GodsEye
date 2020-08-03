@@ -205,24 +205,26 @@ ion-content.common{
 
 // 通用卡片,列表项
 .common-card {
+  position:relative;
   margin: 1.33rem;
   margin-bottom: 0rem;
   background: #fff;
   overflow: hidden;
-  & > *:first-child {
-    &::after {
-      display: block;
-      content: '';
-      background-color: #f5f8ff;
-      width: 2.777777rem;
-      height: 1.555555rem;
-      transform: rotate(45deg);
-      margin-left: auto;
-      position: relative;
-      margin-top: -2.555555rem;
-      margin-right: -0.777777rem;
-      margin-bottom: auto;
-    }
+  &::before {
+    content:'';
+    position: absolute;
+    top: 0rem;
+    right: 0rem;
+    width: 0rem;
+    height: 0rem;
+    border-style: solid;
+    border-color: $color-bg;
+    border-top-width: 1rem;
+    border-bottom-width: 1rem;
+    border-left-width: 1.5rem;
+    border-right-width: 1.5rem;
+    border-left-color: transparent;
+    border-bottom-color: transparent;
   }
 }
 
