@@ -1,31 +1,19 @@
 import { Injectable } from '@angular/core'
-import Dexie from 'dexie'
+import db from '@helpers/db'
+import { DbServer } from '@helpers/db'
 import { Api } from './app.api'
 import { env } from '@helpers/constants'
 
-export interface Server {
-  name: string
-  ip: string
-  // port is optional
-  port?: number
-  createTime: number
-  chainCount: number
-  managerCount: number
-  userCount: number
-}
+export type Server = DbServer
 type ServerStatus = 'on' | 'off'
 export interface SelectedServer extends Server {
   status: ServerStatus
 }
-const db = new Dexie('godeyes')
-db.version(1).stores({
-  servers: `name,createTime`,
-})
 
 function serverTable() {
-  return db.table('servers')
+  return db.servers
 }
-const LOCAL_STORAGE_KEY='selectedServer'
+const LOCAL_STORAGE_KEY = 'selectedServer'
 
 @Injectable()
 export class ServerService {
