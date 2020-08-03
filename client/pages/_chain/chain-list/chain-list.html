@@ -53,11 +53,10 @@
           <div class="swiper-container">
             <div class="swiper-wrapper">
               <div class="swiper-slide">
-                <div class="chain-content">
+                <div class="chain-content common-card">
                   <p>Magic: {{ item.magic }}</p>
                   <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
                   <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
-                  <div class="inflection"></div>
                   <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
                 </div>
               </div>

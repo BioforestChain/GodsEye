@@ -2,23 +2,8 @@ server-manage {
   display: flex;
   flex-direction: column;
 
-  .card {
-    margin: $size-16;
-    margin-bottom: 0rem;
-    background: #fff;
+  .common-card {
     padding: $size-16;
-    overflow: hidden;
-    .corner {
-      background-color: $color-bg;
-      width: $size-36;
-      height: $size-16;
-      transform: rotate(45deg);
-      margin-left: auto;
-      position: relative;
-      margin-top: -$size-16;
-      margin-right: -2.5rem;
-      margin-bottom: auto;
-    }
     .header {
       font-size: 1.5rem;
       font-weight: $semi-median;

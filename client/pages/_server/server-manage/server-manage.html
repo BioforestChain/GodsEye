@@ -5,8 +5,7 @@
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
-    <div class="card" *ngIf="server">
-      <div class="corner"></div>
+    <div class="common-card" *ngIf="server">
       <div class="header">{{ server.name }}</div>
       <div class="ip">IP:{{ formatServerIp(server) }}</div>
     </div>
