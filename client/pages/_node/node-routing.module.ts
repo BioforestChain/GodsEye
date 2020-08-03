@@ -1,0 +1,57 @@
+import { NgModule } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { Routes, RouterModule } from '@angular/router'
+
+import { PipesModule } from '@pipes/pipes.module'
+import { ComponentsModule } from '@components/components.module'
+
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { MatButtonModule } from '@angular/material/button'
+import { MatDialogModule } from '@angular/material/dialog'
+import { MatInputModule } from '@angular/material/input'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatIconModule } from '@angular/material/icon'
+import { MatSnackBarModule } from '@angular/material/snack-bar'
+import { MatToolbarModule } from '@angular/material/toolbar'
+import { IonicModule } from '@ionic/angular'
+
+import { NodeComponents } from './node.components'
+import { NodeList } from './node-list/node-list'
+import { NodeAdd } from './node-add/node-add'
+
+const routes: Routes = [
+  {
+    path: '',
+    component: NodeComponents,
+    children: [
+      { path: 'list', component: NodeList },
+      { path: 'add', component: NodeAdd },
+      { path: '**', redirectTo: 'list' },
+    ],
+  },
+]
+
+@NgModule({
+  entryComponents: [],
+  declarations: [NodeComponents, NodeList, NodeAdd],
+  imports: [
+    CommonModule,
+    ComponentsModule,
+    PipesModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatSnackBarModule,
+    MatDialogModule,
+    MatInputModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatToolbarModule,
+    IonicModule,
+    RouterModule.forChild(routes),
+  ],
+  providers: [],
+})
+export class NodeRoutingModule {
+  constructor() {}
+}
