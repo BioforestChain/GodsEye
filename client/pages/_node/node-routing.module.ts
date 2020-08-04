@@ -18,6 +18,7 @@ import { IonicModule } from '@ionic/angular'
 import { NodeComponents } from './node.components'
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
+import { OperationResult } from './components/operation-result/operation-result'
 
 const routes: Routes = [
   {
@@ -33,7 +34,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodeComponents, NodeList, NodeAdd],
+  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult],
   imports: [
     CommonModule,
     ComponentsModule,
