@@ -130,6 +130,7 @@
     "adminAlreadyExists":"管理员名称已存在",
     "userAlreadyExists":"账号已存在",
     "deleteUser":"删除用户",
+    "a_batchDelete":"批量删除",
     "a_normalUser":"普通用户",
     "a_admin":"管理员",
     "a_noPermission":"无权限新增账户",

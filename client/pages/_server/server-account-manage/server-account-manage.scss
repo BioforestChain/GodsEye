@@ -1,6 +1,49 @@
 server-account-manage {
+  .batch-delete {
+    float: right;
+    font-size: 1.16667rem;
+    line-height: 1.16667rem;
+    margin-right: 1.16667rem;
+    margin-top: 0.7rem;
+  }
   ion-content {
     --background: #f5f8ff;
+    mat-checkbox {
+      margin-right: $size-16;
+      &.active {
+        .mat-checkbox-frame {
+          border-color: $color-main;
+        }
+      }
+      .mat-checkbox-frame {
+        border-radius: 50%;
+      }
+
+      .mat-checkbox-checkmark-path {
+        stroke: $color-main !important;
+      }
+      .mat-checkbox-layout {
+        .mat-checkbox-inner-container {
+          width: $size-20;
+          height: $size-20;
+          .mat-checkbox-background {
+            background-color: transparent;
+            .mat-checkbox-checkmark {
+              margin-top: 0.2rem;
+              margin-left: 0.25rem;
+              width: 70%;
+              .mat-checkbox-checkmark-path {
+                stroke-width: 4px;
+              }
+            }
+          }
+        }
+      }
+
+      &.hidden {
+        display: none;
+      }
+    }
 
     ul {
       li.item {
@@ -11,6 +54,7 @@ server-account-manage {
         padding: 0 $size-28 0 $size-16;
         align-items: center;
         border-bottom: 1px solid #f5f8ff;
+
         & > a {
           width: 100%;
           display: flex;
@@ -77,6 +121,9 @@ server-account-manage {
           display: flex;
           color: #bfc4cd;
           align-items: center;
+          &.hidden {
+            display: none;
+          }
         }
       }
       li.letter {
@@ -105,8 +152,34 @@ server-account-manage {
       bottom: 4.33rem;
       text-align: center;
       width: 100%;
+      &.hidden {
+        display: none;
+      }
       button {
         width: 25.25rem;
+      }
+    }
+    .batch-op-bar {
+      position: fixed;
+      bottom: 0rem;
+      width: 100%;
+      background-color: #fff;
+      height: 4.17rem;
+      box-shadow: 0 -2px 7px 0 rgba(21, 22, 26, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.42rem auto;
+      padding-left: $size-16;
+      padding-right: $size-20;
+      transition: all 0.3s ease-in-out;
+      &.hidden {
+        margin-bottom: -4.17rem;
+      }
+      button {
+        width: 10rem;
+        color: #fff;
+        background-color: $color-main;
       }
     }
   }

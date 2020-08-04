@@ -1,21 +1,22 @@
-import { Component, OnInit } from '@angular/core'
+import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core'
 
 import './server-account-manage.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox'
 
 @Component({
   selector: 'server-account-manage',
   templateUrl: 'server-account-manage.html',
 })
 export class ServerAccountManage implements ViewWillEnter {
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router,private loadingController:LoadingController) {
-  }
-  public me: { email: string, role: number, name: string }
-  public otherList: { letter: string, data: { email: string, role: number, name: string }[] }[] = []
-
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private loadingController: LoadingController) {}
+  public me: { email: string; role: number; name: string }
+  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean }[] }[] = []
+  selectMode = false
+  checkedAll = false
   async initList() {
     const loading = this.loadingController.create()
     ;(await loading).present()
@@ -26,6 +27,67 @@ export class ServerAccountManage implements ViewWillEnter {
   }
   ionViewWillEnter() {
     this.initList()
+  }
+  get selectedCount() {
+    let c = 0
+    this.otherList.forEach(v => {
+      c += v.data.filter(x => x.checked).length
+    })
+    return c
+  }
+  get totalCount() {
+    let c = 0
+    this.otherList.forEach(v => {
+      c += v.data.length
+    })
+    return c
+  }
+  selectAll() {
+    this.otherList.forEach(v => {
+      v.data.forEach(x => (x.checked = true))
+    })
+  }
+  deSelectAll() {
+    this.otherList.forEach(v => {
+      v.data.forEach(x => (x.checked = false))
+    })
+  }
+  handleDetailClick(item) {
+    if (this.selectMode) {
+      item.checked = !item.checked
+    } else {
+      this.router.navigate(['../account-detail', item.email])
+    }
+  }
+  handleCheckAllChange(checked: boolean) {
+    if (checked) {
+      this.selectAll()
+    } else {
+      this.deSelectAll()
+    }
+  }
+  toggleBatchDelete() {
+    this.selectMode = !this.selectMode
+    if (!this.selectMode) {
+      this.deSelectAll()
+    }
+  }
+  async handleDeleteUsers() {
+    const loading = this.loadingController.create()
+    ;(await loading).present()
+    try {
+      const emails = []
+      this.otherList.forEach(v => {
+        const e = v.data.filter(x => x.checked).map(x => x.email)
+        emails.push(...e)
+      })
+      console.log(emails)
+      this.snackBar.error('Unimplemented')
+    } catch (e) {
+      console.error(e)
+    } finally {
+      ;(await loading).dismiss()
+    }
   }
 }
 
