@@ -1,0 +1,24 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton [href]="backHref||defaultHref"></i-backbutton></ion-buttons>
+    <ion-title>{{ title | fanyi }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <div class="bg-img"></div>
+  <div class="msg">{{msg}}</div>
+  <div class="results">
+    <div class="success">
+      <span>{{success.count}}</span>
+      <span>{{success.msg}}</span>
+    </div>
+    <div class="failed">
+      <span>{{failed.count}}</span>
+      <span>{{failed.msg}} </span>
+    </div>
+    <a [href]="failed.href" *ngIf="failed.count>0">查看</a>
+  </div>
+  <div class="btn">
+    <button mat-button class="normal">完成</button>
+  </div>
+</ion-content>
