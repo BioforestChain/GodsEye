@@ -13,6 +13,7 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatIconModule } from '@angular/material/icon'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatToolbarModule } from '@angular/material/toolbar'
+import { MatCheckboxModule } from '@angular/material/checkbox'
 import { IonicModule } from '@ionic/angular'
 
 import { ServerComponents } from './server.components'
@@ -53,6 +54,7 @@ const routes: Routes = [
     FormsModule,
     ReactiveFormsModule,
     MatSnackBarModule,
+    MatCheckboxModule,
     MatDialogModule,
     MatInputModule,
     MatButtonModule,
