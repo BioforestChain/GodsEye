@@ -52,7 +52,7 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
     if (res.code === 0) {
       ;(await loading).dismiss()
       this.snackBar.success(`上传成功`)
-      this.router.navigate(['nodes', 'list'])
+      this.router.navigate(['chain', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorCode = res.code

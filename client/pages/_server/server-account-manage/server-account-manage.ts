@@ -55,7 +55,10 @@ export class ServerAccountManage implements ViewWillEnter {
     if (this.selectMode) {
       item.checked = !item.checked
     } else {
-      this.router.navigate(['../account-detail', item.email])
+      console.log(`navigating.`)
+      this.router.navigate(['server','account-detail', item.email]).catch(e=>{
+        console.log(e)
+      })
     }
   }
   handleCheckAllChange(checked: boolean) {

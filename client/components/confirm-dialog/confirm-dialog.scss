@@ -1,4 +1,4 @@
-confirm-dialog{
+confirm-dialog {
   .floating-confirm-dialog {
     width: 22.08rem;
     background: transparent;
@@ -111,12 +111,7 @@ confirm-dialog{
         }
 
         button.mat-button {
-          min-width: 5.54rem;
-          border: none;
-          height: 3.67rem;
-          border-radius: 2px;
-          font-size: 1.5rem;
-
+          font-size: 1.17rem;
           color: #606266;
           // focus的按钮样式不要，但保留focus的功能
           .mat-button-focus-overlay {

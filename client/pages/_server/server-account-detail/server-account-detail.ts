@@ -23,7 +23,7 @@ export class ServerAccountDetail implements ViewWillEnter {
       this.email = this.route.snapshot.paramMap.get('email')
     } catch(e) {
       this.snackBar.error('a_failedReadDetail')
-      this.router.navigate(['nodes', 'account-manage'])
+      this.router.navigate(['server', 'account-manage'])
     }
     const res = await this.api.getUser({ email: this.email })
     if (res.code === 0) {
@@ -33,7 +33,7 @@ export class ServerAccountDetail implements ViewWillEnter {
       }
     } else {
       this.snackBar.error(`r_${res.code}`)
-      this.router.navigate(['nodes', 'account-manage'])
+      this.router.navigate(['server', 'account-manage'])
     }
   }
   deleteUser() {
@@ -49,7 +49,7 @@ export class ServerAccountDetail implements ViewWillEnter {
         const res = await this.api.delUser({ email: this.email })
         if (res.code === 0) {
           this.snackBar.success(`account.deleteUserSuccess`)
-          this.router.navigate(['nodes', 'account-manage'])
+          this.router.navigate(['server', 'account-manage'])
         } else {
           this.snackBar.error(`r_${res.code}`)
         }

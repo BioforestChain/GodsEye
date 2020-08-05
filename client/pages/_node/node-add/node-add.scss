@@ -1,0 +1,187 @@
+node-add {
+  ion-content.common {
+    background-color: #fff;
+    .add-type {
+      margin-top: 2.5rem;
+      margin-left: 1.33rem;
+
+      width: auto;
+      display: inline-flex;
+      align-items: baseline;
+      height: 2rem;
+
+      @keyframes zoomIn {
+        from {
+          transform: scale(0);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes zoomOut {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(0);
+        }
+      }
+      div {
+        font-size: 1.17rem;
+        color: $color-gray;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin-left: 2rem;
+        transition: font-size 0.2s ease-in-out;
+        line-height: 1.5rem;
+        & > mat-icon {
+          visibility: hidden;
+        }
+        //animation: zoomOut .3s ease-in-out;
+        &.active {
+          //animation: zoomIn .3s ease-in-out;
+          & > mat-icon {
+            visibility: visible;
+          }
+          color: $color-main;
+          font-size: 1.5rem;
+          font-weight: $semi-bold;
+          background: #fff;
+        }
+      }
+    }
+    .batch {
+      .upload {
+        width: 28.59rem;
+        height: 8.67rem;
+        margin: 0 3rem;
+        margin-top: 3.25rem;
+        .upload-content {
+          position: relative;
+          float: left;
+          width: 25.25rem;
+          height: 8.67rem;
+          border: 1px dashed $color-gray;
+          input {
+            position: absolute;
+            display: block;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            z-index: 10;
+          }
+          .upload-content-info {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            padding-top: $size-32;
+            font-size: $size-12;
+            color: #bfc4cd;
+            p {
+              margin: 0 auto;
+              margin-top: $size-8;
+            }
+            .upload-content-info-p {
+              width: 10rem;
+            }
+          }
+          .upload-content-detail {
+            width: 100%;
+            height: 100%;
+            padding-top: $size-24;
+            text-align: center;
+            p {
+              margin: 0 auto;
+              margin-top: 0.66667rem;
+              width: 87%;
+              display: -webkit-box;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              -webkit-box-orient: vertical;
+              -webkit-line-clamp: 2;
+            }
+          }
+        }
+        mat-error {
+          float: left;
+          margin-top: $size-4;
+          width: 13.92rem;
+        }
+        > :nth-child(1),
+        > :nth-child(3) {
+          margin-right: 0.75rem;
+        }
+      }
+      .size-hint {
+        margin-top: $size-8;
+        margin-left: 7.83rem;
+        color: $color-text-assist;
+      }
+      .upload-btn {
+        width: 25.25rem;
+        margin: 0 auto;
+        margin-top: 2.67rem;
+        display: block;
+      }
+    }
+
+    // 单个添加表单
+    .form {
+      padding-left: 3rem;
+      padding-right: 3rem;
+      margin-top: $size-32;
+      form {
+        display: flex;
+        flex-direction: column;
+        .removable {
+          position: relative;
+          overflow: hidden;
+          width: 100%;
+          display: flex;
+          align-items: center;
+          mat-form-field {
+            min-width: 100%;
+            transition: margin-left 0.2s ease-in-out;
+            &.removing {
+              margin-left: -6rem;
+            }
+          }
+          .remove-button {
+            margin-left: 2rem;
+          }
+        }
+        .secret {
+          display: flex;
+          mat-icon {
+            font-weight: $semi-bold;
+            font-size: $size-20;
+          }
+          input {
+            margin-left: $size-8;
+          }
+          &.add {
+            color: $color-text-assist;
+            align-items: center;
+            mat-icon {
+              color: $color-main;
+            }
+            span {
+              margin-left: $size-4;
+            }
+          }
+          &.remove {
+            mat-icon {
+              color: $color-danger;
+            }
+          }
+        }
+      } // .form
+      button {
+        margin-top: 4.33rem;
+        width: 25.25rem;
+      }
+    }
+  }
+}
