@@ -9,6 +9,7 @@ import { ServerService, Server } from '@app/server.service'
 import { ipReg, ipPortReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -129,10 +130,9 @@ export class ServerAdd implements ViewWillEnter {
   handleClose() {
     this.router.navigate(['server'])
   }
+  @asyncLoadingGenerator()
   async handleSubmit() {
-    const loading = this.loadingController.create()
     try {
-      ;(await loading).present()
       const s = await this.validateAndGetServer()
       if (s) {
         await this.serverService.addServer(s)
@@ -140,7 +140,6 @@ export class ServerAdd implements ViewWillEnter {
         this.router.navigate(['server'])
       }
     } catch (e) {
-      ;(await loading).dismiss()
       let action = 'bind'
       if (this.usingMode === 'add') {
         action = 'add'
@@ -149,7 +148,6 @@ export class ServerAdd implements ViewWillEnter {
       this.snackBar.open(msg, 'close')
       console.log(e)
     } finally {
-      ;(await loading).dismiss()
     }
   }
 }

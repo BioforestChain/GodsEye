@@ -11,6 +11,7 @@ import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, UserInfo } from '@app/app.service'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'chain-list',
@@ -54,11 +55,11 @@ export class ChainList implements ViewWillEnter {
     this.userInfo = this.appService.getUserInfo()
     this.getChainList()
   }
+  @asyncLoadingGenerator()
   async getChainList() {
     // this.swiper && this.swiper.destroy(false)
-    const loading = this.loadingController.create()
     try {
-      ;(await loading).present()
+ 
       this.server = await this.serverService.getCurrentServer()
       if (!this.server) {
         this.router.navigate(['server', 'list'])
@@ -74,7 +75,7 @@ export class ChainList implements ViewWillEnter {
       console.error(e)
       this.list = []
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
   goDetail(magic) {

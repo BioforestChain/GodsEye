@@ -7,6 +7,7 @@ import { Api } from '@app/app.api'
 import './node-add.scss'
 import { FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms'
 import { ipPortReg, passwordReg,nodePasswordReg } from '@helpers/utils'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'node-add',
@@ -66,22 +67,23 @@ export class NodeAdd implements AfterViewInit, OnDestroy {
     }
   }
   async submit() {}
+  @asyncLoadingGenerator()
   async submitBatch() {
     if (!this.node) return
-    const loading = this.loadingController.create()
-    ;(await loading).present()
+    
+    
     const fd = new FormData()
     fd.append('node', this.node)
     const res = await this.api.addChain(fd)
     if (res.code === 0) {
-      ;(await loading).dismiss()
+      
       this.snackBar.success(`上传成功`)
       this.router.navigate(['node', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorCode = res.code
       }
-      ;(await loading).dismiss()
+      
       this.snackBar.error(`r_${res.code}`)
     }
   }

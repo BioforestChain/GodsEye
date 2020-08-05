@@ -9,6 +9,7 @@ import { Confirm } from '@helpers/confirm'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'login-account',
@@ -31,11 +32,12 @@ export class LoginAccount {
     password: new FormControl('Qq1234', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
+  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    const loading = this.loadingController.create()
+    
     try {
-      ;(await loading).present()
+ 
       const { email, password } = this.form.value
       const res = await this.api.login({ email, password: cryptoSha256(password) })
 
@@ -60,7 +62,7 @@ export class LoginAccount {
       }
     } catch (e) {
     } finally {
-      ;(await loading).dismiss()
+      
     }
     // this.router.navigate(['../'])
   }
