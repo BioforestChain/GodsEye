@@ -161,6 +161,23 @@
     "c_newBlock":"新增创世块",
     "c_importSizeHint":"导入文件时，大小限制为10M",
     "c_importFormatHint":"导入创世块文件.json格式",
-    "c_importLicenseFormatHint":"导入创世块授权文件.json格式"
+    "c_importLicenseFormatHint":"导入创世块授权文件.json格式",
+
+    
+    "//":"****************************************节点****************************************",
+
+    "//":"节点 - 新增",
+    "n_newNode":"新增账号",
+    "n_newBatchNode":"批量新增节点",
+    "n_newSingleNode":"新增单节点",
+    "n_importSizeHint":"导入文件时，大小限制为10M",
+    "n_importFormatHint":"导入密钥文件.json格式",
+    "nodeIpAddress":"节点IP",
+    "nodePassword":"节点密码",
+    "n_secretKey":"身份密钥",
+    "n_addSecretKey":"添加密钥",
+    "nodePasswordPatternError":"节点密码不符合要求"
+    
+
 }
 

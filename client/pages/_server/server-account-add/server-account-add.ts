@@ -49,7 +49,7 @@ export class ServerAccountAdd implements ViewWillEnter {
       this.role = 0
     } else {
       this.snackBar.error('a_noPermission')
-      this.router.navigate(['nodes', 'account-manage'])
+      this.router.navigate(['server', 'account-manage'])
     }
   }
   async submit() {
@@ -60,7 +60,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
     if (res.code === 0) {
       this.snackBar.success('addAccountSuccess')
-      this.router.navigate(['nodes', 'account-manage'])
+      this.router.navigate(['server', 'account-manage'])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
