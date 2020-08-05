@@ -50,21 +50,14 @@
     <ion-content class="bg2">
       <ul class="chain-list">
         <li *ngFor="let item of list">
-          <div class="swiper-container">
-            <div class="swiper-wrapper">
-              <div class="swiper-slide">
-                <div class="chain-content common-card">
-                  <p>Magic: {{ item.magic }}</p>
-                  <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
-                  <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
-                  <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
-                </div>
-              </div>
-              <div class="swiper-slide">
-                <span *ngIf="!isNormalUser" class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
-              </div>
+          <slider-operate [operate]="deleteChain.bind(this)" [key]="item.magic">
+            <div class="chain-content common-card">
+              <p>Magic: {{ item.magic }}</p>
+              <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
+              <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
+              <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
             </div>
-          </div>
+          </slider-operate>
         </li>
       </ul>
       <div class="empty" *ngIf="list && list.length === 0"></div>

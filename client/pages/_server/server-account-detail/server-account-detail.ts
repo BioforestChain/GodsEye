@@ -37,28 +37,23 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
   }
   deleteUser() {
-    const d = this.confirm.open({
-      style: 'regular',
-      regularConfig: {
-        title: 'a_confirmUserDelete',
-        actions: [
-          { text: 'cancel', action: () => {} },
-          {
-            text: 'confirm',
-            highlight: true,
-            action: async () => {
-              d.close()
-              const res = await this.api.delUser({ email: this.email })
-              if (res.code === 0) {
-                this.snackBar.success(`account.deleteUserSuccess`)
-                this.router.navigate(['nodes', 'account-manage'])
-              } else {
-                this.snackBar.error(`r_${res.code}`)
-              }
-            },
-          },
-        ],
-      },
+    const sub = this.confirm.open({
+      type: 'regular',
+      content: 'a_confirmUserDelete',
+      btn1: 'cancel',
+      btn2: 'confirm',
+      // highlight
+    }).afterClosed().subscribe(async status => {
+      sub.unsubscribe()
+      if (status) {
+        const res = await this.api.delUser({ email: this.email })
+        if (res.code === 0) {
+          this.snackBar.success(`account.deleteUserSuccess`)
+          this.router.navigate(['nodes', 'account-manage'])
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
+      }
     })
   }
 }

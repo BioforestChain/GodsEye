@@ -7,8 +7,6 @@ import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { ServerService, SelectedServer } from '@app/server.service'
-import Swiper from 'swiper'
-import 'swiper/css/swiper.css'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, UserInfo } from '@app/app.service'
@@ -21,7 +19,6 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 export class ChainList implements ViewWillEnter {
   public list: { magic: string; createdAt: string; bnid: string }[]
   server: SelectedServer
-  swiper: Swiper
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
   constructor(
@@ -58,7 +55,7 @@ export class ChainList implements ViewWillEnter {
     this.getChainList()
   }
   async getChainList() {
-    this.swiper && this.swiper.destroy(false)
+    // this.swiper && this.swiper.destroy(false)
     const loading = this.loadingController.create()
     try {
       ;(await loading).present()
@@ -73,11 +70,6 @@ export class ChainList implements ViewWillEnter {
         item.bnid=FanyiPipe.transform(bnid)
         return item
       })
-      setTimeout(() => {
-        this.swiper = new Swiper('.swiper-container', {
-          slidesPerView: 'auto',
-        })
-      }, 500)
     } catch (e) {
       console.error(e)
       this.list = []
@@ -90,57 +82,37 @@ export class ChainList implements ViewWillEnter {
     this.snackBar.open('Coming soon', 'error')
   }
   async deleteChain(magic) {
-    const d = await this.confirm.open({
-      style: 'regular',
-      regularConfig: {
-        title: '确定要删除吗',
-        actions: [
-          {
-            text: '确定',
-            action: async () => {
-              const res = await this.api.deleteChain({ magic })
-              if (res.code === 0) {
-                this.snackBar.success(`操作成功`)
-                this.getChainList()
-              } else {
-                this.snackBar.error(`r_${res.code}`)
-              }
-              d.close()
-            },
-          },
-          {
-            text: '取消',
-            action: () => {
-              d.close()
-            },
-          },
-        ],
-      },
+    const sub = this.confirm.open({ type: 'regular', content: '确定要删除吗' }).afterClosed().subscribe(async res => {
+      sub.unsubscribe()
+      if (res) {
+        const res = await this.api.deleteChain({ magic })
+        if (res.code === 0) {
+          this.snackBar.success(`操作成功`)
+          this.getChainList()
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
+      }
     })
   }
-  async logout() {
-    const d = this.confirm.open({
-      style: 'regular',
-      regularConfig: {
-        title: 'logoutServer',
-        content: 'logoutServerConfirm',
-        actions: [
-          { text: 'cancel', action: () => {} },
-          {
-            text: 'confirm',
-            highlight: true,
-            action: async () => {
-              const res = await this.api.logout()
-              if (res.code === 0) {
-                await this.sidenav.close()
-                this.router.navigate(['server'])
-              } else {
-                this.snackBar.error(`r_${res.code}`)
-              }
-            },
-          },
-        ],
-      },
+  logout() {
+    const sub = this.confirm.open({
+      type: 'regular',
+      title: 'logoutServer',
+      content: 'logoutServerConfirm',
+      btn1: 'cancel',
+      btn2: 'confirm'
+    }).afterClosed().subscribe(async res => {
+      sub.unsubscribe()
+      if (res) {
+        const res = await this.api.logout()
+        if (res.code === 0) {
+          await this.sidenav.close()
+          this.router.navigate(['server'])
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
+      }
     })
   }
 }

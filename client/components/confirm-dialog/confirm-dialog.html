@@ -1,0 +1,34 @@
+<div class="floating-confirm-dialog" *ngIf="data.type === 'float'">
+  <div class="wrapper">
+    <div mat-dialog-title *ngIf="data.title">
+      <span>{{ data.title | fanyi }} </span>
+    </div>
+    <div mat-dialog-content>
+      <p>{{ data.content | fanyi }}</p>
+    </div>
+    <div class="actions">
+      <button mat-button (click)="close(true)">{{ data.btn1 | fanyi }}</button>
+      <button mat-button (click)="close()">{{ data.btn2 | fanyi }}</button>
+    </div>
+  </div>
+  <div *ngIf="data.showClose" class="close-button">
+    <mat-icon (click)="close()">close</mat-icon>
+  </div>
+</div>
+
+<div class="regular-confirm-dialog" *ngIf="data.type === 'regular'">
+  <div class="wrapper">
+    <div mat-dialog-title *ngIf="data.title">
+      <span>{{ data.title | fanyi }} </span>
+    </div>
+    <div mat-dialog-content>
+      <p>{{ data.content | fanyi }}</p>
+    </div>
+    <div class="single-action">
+      <div class="active">
+        <button mat-button [disableRipple]="true" (click)="close()">{{ data.btn1 | fanyi }}</button>
+        <button mat-button [disableRipple]="true" (click)="close(true)">{{ data.btn2 | fanyi }}</button>
+      </div>
+    </div>
+  </div>
+</div>

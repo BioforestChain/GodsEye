@@ -42,20 +42,14 @@ export class LoginAccount {
       if (res.code === 0) {
         if (res.data.status === 1) {
           // 第一次登录，需要修改密码
-          this.confirm.open({
-            style: 'float',
-            floatConfig: {
-              title: 'l_firstLogin',
-              content: 'l_modifyPasswordOnFirstLogin',
-              actions: [
-                {
-                  text: 'l_gotoModify',
-                  action: () => {
-                    this.router.navigate(['login', 'reset', 'null'])
-                  },
-                },
-              ],
-            },
+          const sub = this.confirm.open({
+            type: 'float',
+            title: 'l_firstLogin',
+            content: 'l_modifyPasswordOnFirstLogin',
+            btn1: 'l_gotoModify'
+          }).afterClosed().subscribe(res => {
+            sub.unsubscribe()
+            if (res) this.router.navigate(['login', 'reset', 'null'])
           })
         } else {
           this.appService.setUserInfo(Object.assign({}, { email }, res.data))

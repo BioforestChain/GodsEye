@@ -34,13 +34,12 @@ export class SnackBar {
     if (!config.duration) {
       config.duration = 1000
     }
-    const ref = this.snackBar.openFromComponent(ISnackBar, {
+    return this.snackBar.openFromComponent(ISnackBar, {
       ...config,
       horizontalPosition: 'center',
       verticalPosition: 'top',
       panelClass: 'mat-snackbar-container-customized',
       data: { icon, message },
     })
-    return new SnackBarRef(ref)
   }
 }
