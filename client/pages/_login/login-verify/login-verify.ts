@@ -7,6 +7,7 @@ import { Api } from '@app/app.api'
 import './login-verify.scss'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'login-verify',
@@ -82,10 +83,11 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       }
     }, 1000)
   }
+  @asyncLoadingGenerator()
   async doSendCode() {
-    const loading = this.loadingController.create()
+    
     try {
-      ;(await loading).present()
+ 
       const res = await this.api.verificationCode({ email: this.email, code: this.code })
       if (res.code === 0) {
         this.router.navigate(['login', 'reset', this.email])
@@ -94,13 +96,14 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       }
     } catch (e) {
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
+  @asyncLoadingGenerator()
   async doGetCode() {
-    const loading = this.loadingController.create()
+    
     try {
-      ;(await loading).present()
+ 
       const res = await this.api.getVerificationCode({ email: this.email })
       if (res.code === 0) {
         this.startTimer()
@@ -109,7 +112,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       }
     } catch (e) {
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
   async getCode() {

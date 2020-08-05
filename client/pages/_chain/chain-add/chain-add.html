@@ -30,7 +30,7 @@
         <p>{{ license.name }}</p>
       </div>
     </div>
-    <mat-error *ngIf="errorCode">{{ ('Res' + errorCode) | fanyi }}</mat-error>
+    <mat-error *ngIf="errorCode">{{ ('r_' + errorCode) | fanyi }}</mat-error>
   </div>
   <div class="upload-btn">
     <button [disabled]="disabled" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>

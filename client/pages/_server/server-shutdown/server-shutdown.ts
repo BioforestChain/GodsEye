@@ -7,6 +7,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { FormGroup, FormControl, Validators } from '@angular/forms'
 import { passwordReg, cryptoSha256 } from '@helpers/utils'
 import { LoadingController } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'server-shutdown',
@@ -24,10 +25,11 @@ export class ServerShutdown {
   reset(field: string) {
     this.form.controls[field].reset('')
   }
+  @asyncLoadingGenerator()
   async handleShutdownServer() {
-    const loading = this.loadingController.create()
+    
     try {
-      ;(await loading).present()
+ 
       const { password } = this.form.value
       const cryptedPassword = cryptoSha256(password)
       const res = await this.api.shutdown({ password:cryptedPassword })
@@ -39,7 +41,7 @@ export class ServerShutdown {
       }
     } catch (e) {
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
 }

@@ -5,6 +5,7 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router } from '@angular/router'
 import { LoadingController } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 
 @Component({
@@ -41,23 +42,21 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
     this.genesisBlockInput.nativeElement.onchange = null
     this.licenseInput.nativeElement.onchange = null
   }
+  @asyncLoadingGenerator()
   async submit() {
     if (!(this.genesisBlock && this.license)) return
-    const loading = this.loadingController.create()
-    ;(await loading).present()
+    
     const fd = new FormData()
     fd.append('genesisBlock', this.genesisBlock)
     fd.append('license', this.license)
     const res = await this.api.addChain(fd)
     if (res.code === 0) {
-      ;(await loading).dismiss()
       this.snackBar.success(`上传成功`)
       this.router.navigate(['chain', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorCode = res.code
       }
-      ;(await loading).dismiss()
       this.snackBar.error(`r_${res.code}`)
     }
   }

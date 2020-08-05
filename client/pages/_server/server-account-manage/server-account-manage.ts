@@ -6,6 +6,7 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'server-account-manage',
@@ -16,13 +17,14 @@ export class ServerAccountManage implements ViewWillEnter {
   public me: { email: string; role: number; name: string }
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean }[] }[] = []
   selectMode = false
+  @asyncLoadingGenerator()
   async initList() {
-    const loading = this.loadingController.create()
-    ;(await loading).present()
+    
+    
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
-    ;(await loading).dismiss()
+    
   }
   ionViewWillEnter() {
     this.initList()
@@ -74,9 +76,10 @@ export class ServerAccountManage implements ViewWillEnter {
       this.deSelectAll()
     }
   }
+  @asyncLoadingGenerator()
   async handleDeleteUsers() {
-    const loading = this.loadingController.create()
-    ;(await loading).present()
+    
+    
     try {
       const emails = []
       this.otherList.forEach(v => {
@@ -88,7 +91,7 @@ export class ServerAccountManage implements ViewWillEnter {
     } catch (e) {
       console.error(e)
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
 }

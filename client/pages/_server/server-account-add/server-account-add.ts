@@ -9,6 +9,7 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { AppService } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 // enum ROLE {
 //   /**超级管理员 */
@@ -52,10 +53,11 @@ export class ServerAccountAdd implements ViewWillEnter {
       this.router.navigate(['server', 'account-manage'])
     }
   }
+  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    const loading = this.loadingController.create()
-    ;(await loading).present()
+    
+    
     const value = this.form.value
     const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
     if (res.code === 0) {
@@ -64,6 +66,6 @@ export class ServerAccountAdd implements ViewWillEnter {
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
-    ;(await loading).dismiss()
+    
   }
 }

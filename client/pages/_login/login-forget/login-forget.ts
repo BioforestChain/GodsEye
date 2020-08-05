@@ -27,7 +27,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
       if (res) {
         const email = this.form.value.email
         const loading = this.loadingController.create()
-        ;(await loading).present()
+        
         const res = await this.api.getVerificationCode({ email }).finally(() => {
           this.resetSliderVerify = true
         })

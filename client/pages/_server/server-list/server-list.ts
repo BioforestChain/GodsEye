@@ -12,6 +12,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { Api } from '@app/app.api'
 import { Confirm } from '@helpers/confirm'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 type ServerInfo = SelectedServer
 
@@ -99,10 +100,11 @@ export class ServerList implements ViewWillEnter {
     const offServers = servers.filter(x=>x.status==='off').sort(sortByTime)
     this.servers=[...onServers,...offServers]
   }
+  @asyncLoadingGenerator()
   async reloadServers() {
-    const loading = this.loadingController.create()
+    
     try {
-      ;(await loading).present()
+ 
       const x = await this.serverService.getServers()
       if (x.length === 0) {
         this.router.navigateByUrl('/server/add?mode=bind')
@@ -114,7 +116,7 @@ export class ServerList implements ViewWillEnter {
     } catch (e) {
       this.snackBar.open('loadServerFail', 'close')
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
 

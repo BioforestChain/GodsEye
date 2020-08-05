@@ -8,6 +8,7 @@ import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'login-reset',
@@ -63,15 +64,16 @@ export class LoginReset {
     }
   }
 
+  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    const loading = this.loadingController.create()
+    
     try {
-      ;(await loading).present()
+ 
       if (this.email === 'null') {
         const { oldPassword, newPassword } = this.form.value
         const res = await this.api.changePassword({ oldPassword: cryptoSha256(oldPassword), newPassword: cryptoSha256(newPassword) })
-        ;(await loading).dismiss()
+        
         if (res.code === 0) {
           this.snackBar.success('l_passwordModifySuccess')
           this.router.navigate(['login', 'account'])
@@ -91,7 +93,7 @@ export class LoginReset {
       }
     } catch (e) {
     } finally {
-      ;(await loading).dismiss()
+      
     }
   }
 }
