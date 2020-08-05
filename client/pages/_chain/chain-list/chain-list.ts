@@ -79,6 +79,7 @@ export class ChainList implements ViewWillEnter {
   }
   goDetail(magic) {
     console.log(magic)
+    this.router.navigate(['node', 'list'])
     this.snackBar.open('Coming soon', 'error')
   }
   async deleteChain(magic) {

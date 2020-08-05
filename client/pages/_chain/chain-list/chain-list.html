@@ -51,11 +51,11 @@
       <ul class="chain-list">
         <li *ngFor="let item of list">
           <slider-operate [operate]="deleteChain.bind(this)" [key]="item.magic">
-            <div class="chain-content common-card">
+            <div class="chain-content common-card" (click)="goDetail(item.magic)">
               <p>Magic: {{ item.magic }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
               <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
-              <a class="chain-list-detail" (click)="goDetail(item.magic)"><mat-icon>arrow_right</mat-icon></a>
+              <a class="chain-list-detail"><mat-icon>arrow_right</mat-icon></a>
             </div>
           </slider-operate>
         </li>

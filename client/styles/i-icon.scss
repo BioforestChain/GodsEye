@@ -1,10 +1,12 @@
-@mixin a($url) {
+@mixin a($url, $width: 18, $height: 18) {
   background: url('/assets/icon/' + $url + '.png');
   background-image: image-set(
     url('/assets/icon/' + $url + '.png') 1x,
     url('/assets/icon/' + $url + '@2x.png') 2x,
     url('/assets/icon/' + $url + '@3x.png') 3x,
   );
+  width: $width/$r + rem;
+  height: $width/$r + rem
 }
 
 //&.icon_add_20 {
@@ -14,92 +16,105 @@
 
 .i-icon {
   &.icon_account_18 {
-    @include a(icon_account_18)
+    @include a(icon_account_18, 18, 18)
   }
   &.icon_add_20 {
-    @include a(icon_add_20);
-    width: 1.6667rem;
-    height: 1.66667rem;
+    @include a(icon_add_20, 20, 20);
   }
   &.icon_admin_30_dis {
-    @include a(icon_admin_30_dis)
+    @include a(icon_admin_30_dis, 30, 30)
   }
   &.icon_admin_30_nor {
-    @include a(icon_admin_30_nor)
+    @include a(icon_admin_30_nor, 30, 30)
   }
   &.icon_arrow_down_blue {
-    @include a(icon_arrow_down_blue)
+    @include a(icon_arrow_down_blue, 8, 4)
   }
   &.icon_chain_30_dis {
-    @include a(icon_chain_30_dis)
+    @include a(icon_chain_30_dis, 30, 30)
   }
   &.icon_chain_30_nor {
-    @include a(icon_chain_30_nor)
+    @include a(icon_chain_30_nor, 30, 30)
   }
   &.icon_delete_circle_40 {
-    @include a(icon_delete_circle_40);
-    width: 3.3333rem;
-    height: 3.3333rem
+    @include a(icon_delete_circle_40, 40, 40);
   }
   &.icon_email_18 {
-    @include a(icon_email_18)
+    @include a(icon_email_18, 18, 18)
   }
   &.icon_error_18 {
-    @include a(icon_error_18)
+    @include a(icon_error_18, 18, 18)
   }
   &.icon_error_18_white {
-    @include a(icon_error_18_white)
+    @include a(icon_error_18_white, 18, 18)
   }
   &.icon_eyes_close_18 {
-    @include a(icon_eyes_close_18)
+    @include a(icon_eyes_close_18, 18, 18)
   }
   &.icon_eyes_nor_18 {
-    @include a(icon_eyes_nor_18)
+    @include a(icon_eyes_nor_18, 18, 18)
   }
   &.icon_file {
-    @include a(icon_file);
-    width: 3.3333rem;
-    height: 2.8333rem
+    @include a(icon_file, 40, 34);
   }
   &.icon_finish_16 {
-    @include a(icon_finish_16);
-    width: 1.33rem;
-    height: 1.33rem;
+    @include a(icon_finish_16, 16, 16);
   }
   &.icon_left_dis {
-    @include a(icon_left_dis)
+    @include a(icon_left_dis, 18, 14)
   }
   &.icon_left_nor {
-    @include a(icon_left_nor)
+    @include a(icon_left_nor, 18, 14)
   }
   &.icon_letterbox {
-    @include a(icon_letterbox)
+    @include a(icon_letterbox, 56, 40)
+  }
+  &.icon_more {
+    @include a(icon_more, 6, 8)
   }
   &.icon_nav_back {
-    @include a(icon_nav_back)
+    @include a(icon_nav_back, 18, 18)
   }
   &.icon_nav_error {
-    @include a(icon_nav_error)
+    @include a(icon_nav_error, 18, 18)
   }
   &.icon_nav_msg {
-    @include a(icon_nav_msg)
+    @include a(icon_nav_ms, 18, 18)
   }
   &.icon_nav_Navmenu_18 {
-    @include a(icon_nav_Navmenu_18)
+    @include a(icon_nav_Navmenu_18, 18, 18)
   }
   &.icon_off_16 {
-    @include a(icon_off_16)
+    @include a(icon_off_16, 18, 18)
   }
   &.icon_password_18 {
-    @include a(icon_password_18)
+    @include a(icon_password_18, 18, 18)
   }
   &.icon_users_30_dis {
-    @include a(icon_users_30_dis)
+    @include a(icon_users_30_dis, 30, 30)
   }
   &.icon_users_30_nor {
-    @include a(icon_users_30_nor)
+    @include a(icon_users_30_nor, 30, 30)
   }
 
+  &.icon_add_circle {
+    @include a(icon_add_circle, 16, 16)
+  }
+  &.icon_add_circle_blue {
+    @include a(icon_add_circle_blue, 16, 16)
+  }
+  &.icon_add_circle_del {
+    @include a(icon_add_circle_del, 16, 16)
+  }
+  &.icon_checkbox_cell_on {
+    @include a(icon_checkbox_cell_on, 20, 20)
+  }
+  &.icon_checkbox_nor {
+    @include a(icon_checkbox_nor, 20, 20)
+  }
+  &.icon_error_16_hui {
+    @include a(icon_error_16_hui, 16, 16)
+  }
 
   display: inline-block;
   background-repeat: no-repeat !important;

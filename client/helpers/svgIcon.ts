@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core'
 import { MatIconRegistry } from '@angular/material/icon'
 
+/**
+ * todo: 宽度有问题 = =
+ * */
 @Injectable()
 export class SvgIcon {
   constructor(private iconRegistry: MatIconRegistry) {
