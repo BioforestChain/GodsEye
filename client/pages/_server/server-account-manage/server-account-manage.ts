@@ -16,7 +16,6 @@ export class ServerAccountManage implements ViewWillEnter {
   public me: { email: string; role: number; name: string }
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean }[] }[] = []
   selectMode = false
-  checkedAll = false
   async initList() {
     const loading = this.loadingController.create()
     ;(await loading).present()

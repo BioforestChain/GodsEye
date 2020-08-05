@@ -43,7 +43,7 @@
     <button mat-button class="normal" routerLink="../account-add">{{ 'addAccount' | fanyi }}</button>
   </div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
-    <mat-checkbox #checkAllRef [ngClass]="[checkedAll?'active':'']" (change)="handleCheckAllChange(checkAllRef.checked)" [checked]="checkedAll"
+    <mat-checkbox #checkAllRef [ngClass]="[checkAllRef.checked?'active':'']" (change)="handleCheckAllChange(checkAllRef.checked)"
       >全选 ({{selectedCount}}/{{totalCount}})</mat-checkbox
     >
     <button mat-flat-button (click)="handleDeleteUsers()">确定</button>
