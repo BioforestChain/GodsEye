@@ -5,7 +5,7 @@ import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { ServerService, SelectedServer } from '@app/server.service'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
@@ -18,7 +18,7 @@ import { SliderOperate } from '@components/slider-operate/slider-operate'
   selector: 'chain-list',
   templateUrl: 'chain-list.html',
 })
-export class ChainList implements ViewWillEnter {
+export class ChainList implements ViewWillEnter,ViewWillLeave {
   public list: { magic: string; createdAt: string; bnid: string }[]
   server: SelectedServer
   userInfo: UserInfo
@@ -33,6 +33,9 @@ export class ChainList implements ViewWillEnter {
     private serverService: ServerService,
     private confirm: Confirm
   ) {}
+  ionViewWillLeave(): void {
+    this.list=[]
+  }
   getStatIconSuffix(s: any) {
     if (s.status === 'on') {
       return '_nor'
