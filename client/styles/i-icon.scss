@@ -51,8 +51,8 @@
   &.icon_chain_add {
     @include a(icon_chain_add, 30, 30)
   }
-  &.icon_chain_bind {
-    @include a(icon_chain_bind, 30, 30)
+  &.icon_chain_binding {
+    @include a(icon_chain_binding, 30, 30)
   }
   &.icon_delete_circle_40 {
     @include a(icon_delete_circle_40, 40, 40);

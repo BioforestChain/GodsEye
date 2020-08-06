@@ -118,6 +118,8 @@ server-account-manage {
           }
         }
         .operation {
+          display: flex;
+          align-items: center;
           &.hidden {
             display: none;
           }

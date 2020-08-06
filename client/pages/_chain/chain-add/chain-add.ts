@@ -45,7 +45,7 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
   @asyncLoadingGenerator()
   async submit() {
     if (!(this.genesisBlock && this.license)) return
-    
+
     const fd = new FormData()
     fd.append('genesisBlock', this.genesisBlock)
     fd.append('license', this.license)
@@ -61,3 +61,21 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
     }
   }
 }
+// 源文件 => 用 fileReader拿到字符串，转json
+// const data = {
+//     ip: '',
+//     systemkey: '',
+//     secret: [
+//       '','',''
+//     ]
+// }
+// 加密方式 => systemKey 保存
+// const { cryptoSecret } = await this.api.getAes256Encrypt({ secret, systemKey: keys.systemKey })
+// 加密后 => postJson
+// const data = {
+//     ip: '',
+//     systemkey: '',
+//     cryptoSecret: [
+//       '','',''
+//     ]
+// }

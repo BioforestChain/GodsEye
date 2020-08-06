@@ -62,29 +62,21 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async getChainList() {
-    // this.swiper && this.swiper.destroy(false)
-    try {
-      this.server = await this.serverService.getCurrentServer()
-      if (!this.server) {
-        this.router.navigate(['server', 'list'])
-      }
-      const res = await this.api.getChainList({ limit: 50, offset: 0 })
-      this.list = res.data.data.infos.map(item => {
-        item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
-        const bnid = item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork'
-        item.bnid = FanyiPipe.transform(bnid)
-        return item
-      })
-    } catch (e) {
-      console.error(e)
-      this.list = []
-    } finally {
+    this.server = await this.serverService.getCurrentServer()
+    if (!this.server) {
+      this.router.navigate(['server', 'list'])
     }
+    const res = await this.api.getChainList({ limit: 50, offset: 0 })
+    this.list = res.data.data.infos.map(item => {
+      item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
+      const bnid = item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork'
+      item.bnid = FanyiPipe.transform(bnid)
+      return item
+    })
   }
   goDetail(magic) {
     console.log(magic)
     this.router.navigate(['node', 'list'])
-    this.snackBar.open('Coming soon', 'error')
   }
 
   async deleteChain(magic) {

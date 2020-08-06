@@ -75,9 +75,13 @@ chain-list {
           display: flex;
           align-items: center;
           button {
+            .i-icon {
+              margin-top: -.2rem;
+              margin-right: $size-8;
+            }
             margin-left: .75rem;
-            padding-left: 0rem;
-            padding-right: 0rem;
+            padding-left: 0;
+            padding-right: 0;
           }
         }
       }
@@ -158,15 +162,7 @@ chain-list {
 
     }
     .chain-add {
-      position: fixed;
-      cursor: pointer;
-      right: 1.33rem;
-      bottom: 5.17rem;
-      width: 6.75rem;
-      height: 7.4167rem;
-      background: url(/assets/imgs/btn_add.png) no-repeat;
-      background-size: 6.75rem 7.4167rem;
-      background-image: image-set(url(/assets/imgs/btn_add.png) 1x, url(/assets/imgs/btn_add@2x.png) 2x, url(/assets/imgs/btn_add@3x.png) 3x);
+      @extend .common-add-btn;
     }
   }
 }

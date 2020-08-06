@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core'
+import { Component } from '@angular/core'
 
 import './server-shutdown.scss'
 import { Api } from '@app/app.api'
@@ -27,21 +27,14 @@ export class ServerShutdown {
   }
   @asyncLoadingGenerator()
   async handleShutdownServer() {
-    
-    try {
- 
-      const { password } = this.form.value
-      const cryptedPassword = cryptoSha256(password)
-      const res = await this.api.shutdown({ password:cryptedPassword })
-      if (res.code === 0) {
-        this.snackBar.success(`操作成功`)
-        this.router.navigate(['server'])
-      } else {
-        this.snackBar.error(`r_${res.code}`)
-      }
-    } catch (e) {
-    } finally {
-      
+    const { password } = this.form.value
+    const cryptedPassword = cryptoSha256(password)
+    const res = await this.api.shutdown({ password:cryptedPassword })
+    if (res.code === 0) {
+      this.snackBar.success(`操作成功`)
+      this.router.navigate(['server'])
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
   }
 }

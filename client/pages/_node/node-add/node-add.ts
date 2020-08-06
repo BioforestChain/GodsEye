@@ -39,6 +39,7 @@ export class NodeAdd implements AfterViewInit, OnDestroy {
   constructor(private api: Api, private router: Router, private snackBar: SnackBar, private loadingController: LoadingController) {}
   ngAfterViewInit() {
     this.nodeInput.nativeElement.onchange = v => {
+      debugger
       this.node = v.target.files[0] || null
       this.errorCode = null
     }
@@ -70,20 +71,16 @@ export class NodeAdd implements AfterViewInit, OnDestroy {
   @asyncLoadingGenerator()
   async submitBatch() {
     if (!this.node) return
-    
-    
     const fd = new FormData()
     fd.append('node', this.node)
     const res = await this.api.addChain(fd)
     if (res.code === 0) {
-      
       this.snackBar.success(`上传成功`)
       this.router.navigate(['node', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorCode = res.code
       }
-      
       this.snackBar.error(`r_${res.code}`)
     }
   }
