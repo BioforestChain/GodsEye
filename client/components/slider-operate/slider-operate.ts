@@ -1,8 +1,8 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewChild, DoCheck } from '@angular/core'
 
 import './slider-operate.scss'
 import Swiper from 'swiper'
-import 'swiper/css/swiper.css'
+import 'swiper/swiper-bundle.css'
 @Component({
   selector: 'slider-operate',
   templateUrl: 'slider-operate.html',
@@ -10,26 +10,33 @@ import 'swiper/css/swiper.css'
 export class SliderOperate implements AfterViewInit, OnDestroy {
   @Input() set reset(flag) {
     if (flag) {
-
     }
   }
-  @Input() operate
+  @Output() operate: EventEmitter<string> = new EventEmitter()
   @Input() key
+  @Input() shouldReset
   @Output() verify = new EventEmitter()
+  @Output() change = new EventEmitter()
   // @ViewChild('verifyWarp', { static: true }) verifyWarp
-
-  swiper
-  constructor() {
+  slideReset() {
+    this.swiper.slideReset()
   }
+  handleClick(key: string) {
+    this.operate.emit(key)
+  }
+  swiper: Swiper
+  constructor() {}
 
   ngAfterViewInit() {
-    setTimeout(() => {
-      this.swiper = new Swiper('.swiper-container', {
-        slidesPerView: 'auto',
-      })
-    }, 500)
+    const self = this
+    this.swiper = new Swiper(`.swiper-container[data-key='${this.key}']`, {
+      slidesPerView: 'auto',
+      on: {
+        touchStart: () => {
+          self.change.emit()
+        },
+      },
+    })
   }
-  ngOnDestroy() {
-
-  }
+  ngOnDestroy() {}
 }

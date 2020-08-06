@@ -67,16 +67,15 @@ export class LoginReset {
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    
+
     try {
- 
       if (this.email === 'null') {
         const { oldPassword, newPassword } = this.form.value
         const res = await this.api.changePassword({ oldPassword: cryptoSha256(oldPassword), newPassword: cryptoSha256(newPassword) })
-        
+
         if (res.code === 0) {
           this.snackBar.success('l_passwordModifySuccess')
-          this.router.navigate(['login', 'account'])
+          this.router.navigate(['login', 'account'], { replaceUrl: true })
         } else {
           this.snackBar.error(`r_${res.code}`)
         }
@@ -86,14 +85,13 @@ export class LoginReset {
 
         if (res.code === 0) {
           this.snackBar.success('l_passwordResetSuccess')
-          this.router.navigate(['login', 'account'])
+          this.router.navigate(['login', 'account'], { replaceUrl: true })
         } else {
           this.snackBar.error(`r_${res.code}`)
         }
       }
     } catch (e) {
     } finally {
-      
     }
   }
 }
