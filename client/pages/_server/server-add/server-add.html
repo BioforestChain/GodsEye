@@ -45,13 +45,13 @@
         </div>
 
         <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('required')">
-          {{ 'require#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
+          {{ 'require#key#' | fanyi: { key: 'ipAddress' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('exists')">
-          {{ 'repeat#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
+          {{ 'repeat#key#' | fanyi: { key: 'ipAddress' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('pattern')">
-          {{ 'invalid#key#' | fanyi: { key: 'ipAddressOrPort' | fanyi } }}
+          {{ 'invalid#key#' | fanyi: { key: 'ipAddress' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="addServerForm.controls['serverIp'].hasError('port')">
           {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
