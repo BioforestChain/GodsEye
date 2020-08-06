@@ -13,6 +13,7 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatIconModule } from '@angular/material/icon'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatToolbarModule } from '@angular/material/toolbar'
+import { MatTabsModule } from '@angular/material/tabs'
 import { IonicModule } from '@ionic/angular'
 
 import { NodeComponents } from './node.components'
@@ -48,6 +49,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     MatToolbarModule,
+    MatTabsModule,
     IonicModule,
     RouterModule.forChild(routes),
   ],

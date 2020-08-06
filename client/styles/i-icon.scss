@@ -6,7 +6,10 @@
     url('/assets/icon/' + $url + '@3x.png') 3x,
   );
   width: $width/$r + rem;
-  height: $height/$r + rem
+  height: $height/$r + rem;
+  display: inline-block;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
 }
 
 //&.icon_add_20 {
@@ -131,9 +134,4 @@
     @include a(icon_error_16_hui, 16, 16)
   }
 
-  display: inline-block;
-  background-repeat: no-repeat !important;
-  background-size: cover !important;
-  width: 1.13rem;
-  height: 1.13rem;
 }

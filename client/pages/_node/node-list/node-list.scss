@@ -1,3 +1,170 @@
 node-list {
+  ion-content {
+    --background: #f5f8ff;
+    mat-tab-group.common {
+      > mat-tab-header {
+        overflow: unset;
+        background-color: #fff;
+        border-bottom: 0;
+        padding-top: $size-8;
+        padding-bottom: $size-20;
+        position: relative;
+        margin-bottom: 1rem;
+        &:after {
+          @extend .triangle2;
+        }
+        &:before {
+          @extend .triangle3;
+        }
+        .mat-tab-label {
+          font-size: $size-16;
+          padding: $size-16;
+          color: $color-gray;
+          height: 4rem;
+          opacity: 1;
+        }
+        .mat-tab-label-active {
+          font-size: $size-20;
+          font-weight: $semi-bold;
+          color: $color-dark;
+        }
+        mat-ink-bar {
+          height: $size-4;
+          //width: $size-8 !important;
+          padding: 0 $size-48;
+          box-sizing: border-box;
+          background-clip: content-box;
+          background-color: $color-main !important;
+        }
+      }
+    }
+  }
+  .menu {
+    display: flex;
+    padding: 0 2rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    > div {
+      width: 6rem;
+      height: 7rem;
+    }
+    .menu-list {
+      background: url(/assets/imgs/menu/icon_jingangqu_upgrade.png) no-repeat center center;
+      background-size: 5rem 5rem;
+      background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x, url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x);
+      font-size: 1.16667rem;
+      color: #333;
+      display: flex;
+      align-items: flex-end;
+      vertical-align: middle;
+      justify-content: center;
+      position: relative;
 
+      &.dot:before {
+        content: '';
+        position: absolute;
+        width: $size-8;
+        height: $size-8;
+        border-radius: $size-8;
+        background: $color-danger;
+        top: 1.5rem;
+        right: 1.5rem;
+      }
+      &.update-node {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_upgrade.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x, url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x);
+      }
+      &.close-node {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_close.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_close.png) 1x, url(/assets/imgs/menu/icon_jingangqu_close@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_close@3x.png) 3x);
+      }
+      &.change-password {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_password.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_password.png) 1x, url(/assets/imgs/menu/icon_jingangqu_password@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_password@3x.png) 3x);
+      }
+      &.batch-delete {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_del.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_del.png) 1x, url(/assets/imgs/menu/icon_jingangqu_del@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_del@3x.png) 3x);
+      }
+      &.batch-config {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_configure.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_configure.png) 1x, url(/assets/imgs/menu/icon_jingangqu_configure@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_configure@3x.png) 3x);
+      }
+      &.admin-manage {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_admin.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_admin.png) 1x, url(/assets/imgs/menu/icon_jingangqu_admin@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_admin@3x.png) 3x);
+      }
+    }
+  }
+  .bind-info {
+    display: flex;
+    padding: 0 $size-16;
+    margin-top: 2rem;
+    justify-content: space-between;
+    .bind-info-card {
+      padding-left: 4.5rem;
+      width: 13.83rem;
+      height: 5.17rem;
+      box-shadow: 0 12px 12px -10px rgba(21,22,26,0.06);
+      border-radius: 2px;
+      background: url(/assets/imgs/icon_chain_add.png) no-repeat 1.333rem center #fff;
+      background-size: 2.5rem 2.5rem;
+      background-image: image-set(url(/assets/imgs/icon_chain_add.png) 1x, url(/assets/imgs/icon_chain_add@2x.png) 2x, url(/assets/imgs/icon_chain_add@3x.png) 3x);
+      p {
+        font-size: $size-16;
+        color: #28B4FF;
+        margin-top: 1rem;
+        font-weight: $semi-bold;
+      }
+      span {
+        font-size: 1.16666rem;
+        color: #8F939A;
+      }
+      &.warn {
+        background: url(/assets/imgs/icon_chain_binding.png) no-repeat 1.333rem center #fff;
+        background-image: image-set(url(/assets/imgs/icon_chain_binding.png) 1x, url(/assets/imgs/icon_chain_binding@2x.png) 2x, url(/assets/imgs/icon_chain_binding@3x.png) 3x);
+        p {
+          color: #FF9135;
+        }
+      }
+    }
+  }
+  .list-content {
+    margin-top: 2rem;
+
+  }
+  mat-tab-group.thick {
+    > mat-tab-header {
+      overflow: unset;
+      border-bottom: 0;
+      .mat-tab-label {
+        font-size: 1.16667rem;
+        padding: $size-16;
+        color: $color-gray;
+        height: 4rem;
+        opacity: 1;
+      }
+      .mat-tab-label-active {
+        font-size: $size-16;
+        font-weight: $semi-bold;
+        color: $color-dark;
+      }
+      mat-ink-bar {
+        display: none;
+      }
+    }
+  }
+  .empty {
+    width: 18.66667rem;
+    height: 13.34rem;
+    margin: 3rem auto;
+    background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
+    background-size: 18.6667rem 9.5rem;
+    background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 1.16667rem;
+    color: $color-gray;
+  }
 }
