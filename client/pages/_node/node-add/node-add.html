@@ -7,8 +7,8 @@
 <ion-content class="common" #contentRef>
   <div class="title">{{ 'n_newNode' | fanyi }}</div>
   <div class="add-type" (click)="mode=(mode==='single')?'batch':'single'">
-    <div [class.active]="mode === 'batch'">{{ 'n_newBatchNode' | fanyi }}<mat-icon>arrow_drop_up</mat-icon></div>
-    <div [class.active]="mode === 'single'">{{ 'n_newSingleNode' | fanyi}}<mat-icon>arrow_drop_up</mat-icon></div>
+    <div [class.active]="mode === 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
+    <div [class.active]="mode === 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
   </div>
 
   <!-- 批量添加 -->
@@ -42,7 +42,7 @@
         <mat-label></mat-label>
         <input type="text" matInput maxlength="40" formControlName="nodeIp" [placeholder]="'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi }" />
         <div *ngIf="form.value.nodeIp" matSuffix aria-label="Clear" (click)="reset('nodeIp')">
-          <mat-icon>close</mat-icon>
+          <span class="i-icon icon_error_16_hui"></span>
         </div>
 
         <mat-error *ngIf="form.controls['nodeIp'].hasError('required')">
@@ -84,7 +84,7 @@
           <div class="label">{{ 'n_secretKey' | fanyi }}({{s.index}})</div>
           <mat-label></mat-label>
           <div class="secret remove">
-            <div (click)="s.removing=true"><mat-icon>remove_circle_outline</mat-icon></div>
+            <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>
             <input
               type="text"
               matInput
@@ -96,7 +96,7 @@
           </div>
 
           <div *ngIf="s.ctrl.value" matSuffix aria-label="Clear" (click)="s.ctrl.reset('')">
-            <mat-icon>close</mat-icon>
+            <span class="i-icon icon_error_16_hui"></span>
           </div>
 
           <mat-error *ngIf="s.ctrl.hasError('required')">
@@ -109,7 +109,7 @@
         <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteSecretKey(s.name)"></div>
       </div>
       <div class="secret add" (click)="addSecretKey()">
-        <mat-icon>add_circle_outline</mat-icon>
+        <span class="i-icon icon_add_circle_blue"></span>
         <span>{{'n_addSecretKey' | fanyi}}</span>
       </div>
     </form>

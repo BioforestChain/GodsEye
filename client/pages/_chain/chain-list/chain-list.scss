@@ -5,18 +5,11 @@ chain-list {
         width: 100%;
         height: 100%;
       }
-      mat-icon.material-icons {
-        font-size: 1.8rem;
-      }
     }
   }
 
   mat-sidenav-container {
     height: 100vh;
-    mat-icon.operation {
-      font-size: $size-20;
-      color: $color-text-tip;
-    }
     .sidenav {
       width: 24.17rem;
       display: block;
@@ -62,6 +55,7 @@ chain-list {
             width: 100%;
             display: flex;
             justify-content: space-between;
+            align-items: center;
             .mat-button-wrapper {
               display: flex;
               justify-content: space-between;
@@ -78,7 +72,10 @@ chain-list {
           color: $color-text-subheading;
           position: absolute;
           bottom: 5.83rem;
-          button.mat-button {
+          display: flex;
+          align-items: center;
+          button {
+            margin-left: .75rem;
             padding-left: 0rem;
             padding-right: 0rem;
           }

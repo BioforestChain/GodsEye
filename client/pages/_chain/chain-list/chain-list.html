@@ -6,7 +6,7 @@
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <a *ngIf="!isNormalUser"><mat-icon class="operation">arrow_right</mat-icon></a>
+        <a *ngIf="!isNormalUser"><span class="i-icon icon_more"></span></a>
       </a>
       <div class="sidenav-content">
         <div class="stat">
@@ -21,12 +21,12 @@
         <div class="menu">
           <a class="menu-item" [routerLink]="accountManagementUrl">
             <div>{{ 'c_accountManagement' | fanyi }}</div>
-            <mat-icon class="operation">arrow_right</mat-icon>
+            <span class="i-icon icon_more"></span>
           </a>
         </div>
         <div class="bottom-action">
-          <button class="common" mat-button (click)="logout()">
-            <mat-icon>power_settings_new</mat-icon>
+          <span class="i-icon icon_off_16"></span>
+          <button mat-button [disableRipple]="true" (click)="logout()">
             {{ 'logoutServer' | fanyi }}
           </button>
         </div>
@@ -38,9 +38,7 @@
     <ion-header mode="ios" class="common">
       <ion-toolbar mode="md">
         <ion-buttons slot="start">
-          <div (click)="sidenav.toggle()">
-            <mat-icon>menu</mat-icon>
-          </div>
+          <div (click)="sidenav.toggle()" class="i-icon icon_nav_Navmenu_18"></div>
         </ion-buttons>
         <ion-title>
           {{ server.name }}
@@ -55,7 +53,7 @@
               <p>Magic: {{ item.magic }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
               <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
-              <a class="chain-list-detail"><mat-icon>arrow_right</mat-icon></a>
+              <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
             </div>
           </slider-operate>
         </li>

@@ -9,7 +9,10 @@ node-add {
       display: inline-flex;
       align-items: baseline;
       height: 2rem;
-
+      span.i-icon {
+        margin-top: $size-4;
+        transform: rotate(180deg);
+      }
       @keyframes zoomIn {
         from {
           transform: scale(0);
@@ -36,13 +39,13 @@ node-add {
         margin-left: 2rem;
         transition: font-size 0.2s ease-in-out;
         line-height: 1.5rem;
-        & > mat-icon {
+        & > span.i-icon {
           visibility: hidden;
         }
         //animation: zoomOut .3s ease-in-out;
         &.active {
           //animation: zoomIn .3s ease-in-out;
-          & > mat-icon {
+          & > span.i-icon {
             visibility: visible;
           }
           color: $color-main;
@@ -154,6 +157,7 @@ node-add {
         }
         .secret {
           display: flex;
+          align-items: center;
           mat-icon {
             font-weight: $semi-bold;
             font-size: $size-20;
@@ -162,18 +166,15 @@ node-add {
             margin-left: $size-8;
           }
           &.add {
-            color: $color-text-assist;
-            align-items: center;
-            mat-icon {
-              color: $color-main;
-            }
             span {
               margin-left: $size-4;
             }
           }
           &.remove {
-            mat-icon {
-              color: $color-danger;
+            div.i-icon {
+              // 看起来才会居中显示
+              margin-top: -0.25rem;
+              width: 1.433333rem; // 不加的话， 图标右边显示不出来
             }
           }
         }
