@@ -6,7 +6,7 @@
     url('/assets/icon/' + $url + '@3x.png') 3x,
   );
   width: $width/$r + rem;
-  height: $width/$r + rem
+  height: $height/$r + rem
 }
 
 //&.icon_add_20 {
@@ -20,6 +20,15 @@
   }
   &.icon_add_20 {
     @include a(icon_add_20, 20, 20);
+  }
+  &.icon_add_circle {
+    @include a(icon_add_circle, 16, 16);
+  }
+  &.icon_add_circle_blue {
+    @include a(icon_add_circle_blue, 16, 16);
+  }
+  &.icon_add_circle_del {
+    @include a(icon_add_circle_del, 16, 16);
   }
   &.icon_admin_30_dis {
     @include a(icon_admin_30_dis, 30, 30)
@@ -35,6 +44,12 @@
   }
   &.icon_chain_30_nor {
     @include a(icon_chain_30_nor, 30, 30)
+  }
+  &.icon_chain_add {
+    @include a(icon_chain_add, 30, 30)
+  }
+  &.icon_chain_bind {
+    @include a(icon_chain_bind, 30, 30)
   }
   &.icon_delete_circle_40 {
     @include a(icon_delete_circle_40, 40, 40);

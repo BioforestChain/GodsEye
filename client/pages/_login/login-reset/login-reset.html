@@ -23,7 +23,7 @@
       <mat-label></mat-label>
       <input autofocus type="password" formControlName="newPassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}" />
       <div *ngIf="form.controls['newPassword'].value" matSuffix aria-label="Clear" (click)="form.controls['newPassword'].setValue('')">
-        <mat-icon>close</mat-icon>
+        <span class="i-icon icon_error_16_hui"></span>
       </div>
       <mat-error *ngIf="form.controls['newPassword'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'newPassword' | fanyi } }}
