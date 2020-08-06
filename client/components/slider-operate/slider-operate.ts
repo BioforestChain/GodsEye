@@ -38,5 +38,9 @@ export class SliderOperate implements AfterViewInit, OnDestroy {
       },
     })
   }
-  ngOnDestroy() {}
+  ngOnDestroy() {
+    if (this.swiper) {
+      this.swiper.destroy(true, true)
+    }
+  }
 }
