@@ -38,3 +38,52 @@
   min-width: 250px;
   min-height: 250px;
 }
+
+.triangle {
+  content:'';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: $color-bg;
+  border-top-width: 1rem;
+  border-bottom-width: 1rem;
+  border-left-width: 1.5rem;
+  border-right-width: 1.5rem;
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+}
+.triangle2 {
+  content:'';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: $color-bg;
+  border-top-width: 1rem;
+  border-bottom-width: 1rem;
+  border-left-width: 1.5rem;
+  border-right-width: 1.5rem;
+  border-left-color: transparent;
+  border-top-color: transparent;
+}
+.triangle3 {
+  content:'';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-color: #fff;
+  border-top-width: 1rem;
+  border-bottom-width: 1rem;
+  border-left-width: 1.5rem;
+  border-right-width: 1.5rem;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}

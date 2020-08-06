@@ -211,20 +211,7 @@ ion-content.common{
   background: #fff;
   overflow: hidden;
   &::before {
-    content:'';
-    position: absolute;
-    top: 0rem;
-    right: 0rem;
-    width: 0rem;
-    height: 0rem;
-    border-style: solid;
-    border-color: $color-bg;
-    border-top-width: 1rem;
-    border-bottom-width: 1rem;
-    border-left-width: 1.5rem;
-    border-right-width: 1.5rem;
-    border-left-color: transparent;
-    border-bottom-color: transparent;
+    @extend .triangle;
   }
 }
 

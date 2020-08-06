@@ -1,0 +1,45 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>链名称</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <mat-tab-group animationDuration="500ms" class="common">
+    <mat-tab label="节点管理">
+      <div class="menu">
+        <div class="menu-list batch-config">批量配置</div>
+        <div class="menu-list change-password">修改密码</div>
+        <div class="menu-list admin-manage">管理员管理</div>
+        <div class="menu-list close-node">关闭节点</div>
+        <div class="menu-list batch-delete">批量删除</div>
+        <div class="menu-list update-node dot">升级节点</div>
+        <div></div>
+        <div></div>
+      </div>
+      <div class="bind-info">
+        <div class="bind-info-card info">
+          <p>未添加身份</p>
+          <span>12个节点</span>
+        </div>
+        <div class="bind-info-card warn">
+          <p>未绑定身份</p>
+          <span>12个节点</span>
+        </div>
+      </div>
+      <div class="empty" *ngIf="false">
+        暂无节点信息，请新增节点
+      </div>
+      <div class="list-content">
+        <!--        <mat-tab-group animationDuration="500ms" class="thick">-->
+        <!--          <mat-tab *ngFor="let item of nodeList | async">-->
+        <!--            <ng-template mat-tab-label>{{item.ip}}</ng-template>-->
+        <!--            <div>{{item.address}}</div>-->
+        <!--          </mat-tab>-->
+        <!--        </mat-tab-group>-->
+      </div>
+    </mat-tab>
+    <mat-tab label="地址管理"><br><br>Coming Soon ...</mat-tab>
+    <mat-tab label="版本管理"><br><br>Coming Soon ...</mat-tab>
+  </mat-tab-group>
+</ion-content>
