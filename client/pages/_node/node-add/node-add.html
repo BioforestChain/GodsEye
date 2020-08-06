@@ -6,9 +6,9 @@
 
 <ion-content class="common" #contentRef>
   <div class="title">{{ 'n_newNode' | fanyi }}</div>
-  <div class="add-type" (click)="mode=(mode==='single')?'batch':'single'">
-    <div [class.active]="mode === 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
-    <div [class.active]="mode === 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
+  <div class="add-type">
+    <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
+    <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
   </div>
 
   <!-- 批量添加 -->
@@ -25,7 +25,6 @@
           <p>{{ node.name }}</p>
         </div>
       </div>
-
       <mat-error *ngIf="errorCode">{{ ('Res' + errorCode) | fanyi }}</mat-error>
     </div>
     <p class="size-hint">{{ 'n_importSizeHint' | fanyi }}</p>

@@ -19,10 +19,12 @@
       </div>
       <div class="bind-info">
         <div class="bind-info-card info">
+          <b class="i-icon icon_chain_add"></b>
           <p>未添加身份</p>
           <span>12个节点</span>
         </div>
         <div class="bind-info-card warn">
+          <b class="i-icon icon_chain_binding"></b>
           <p>未绑定身份</p>
           <span>12个节点</span>
         </div>
@@ -31,13 +33,14 @@
         暂无节点信息，请新增节点
       </div>
       <div class="list-content">
-        <!--        <mat-tab-group animationDuration="500ms" class="thick">-->
-        <!--          <mat-tab *ngFor="let item of nodeList | async">-->
-        <!--            <ng-template mat-tab-label>{{item.ip}}</ng-template>-->
-        <!--            <div>{{item.address}}</div>-->
-        <!--          </mat-tab>-->
-        <!--        </mat-tab-group>-->
+<!--        <mat-tab-group animationDuration="500ms" class="thick">-->
+<!--          <mat-tab *ngFor="let item of nodeList | async">-->
+<!--            <ng-template mat-tab-label>{{item.ip}}</ng-template>-->
+<!--            <div>{{item.address}}</div>-->
+<!--          </mat-tab>-->
+<!--        </mat-tab-group>-->
       </div>
+      <a class="add-btn" routerLink="../add"></a>
     </mat-tab>
     <mat-tab label="地址管理"><br><br>Coming Soon ...</mat-tab>
     <mat-tab label="版本管理"><br><br>Coming Soon ...</mat-tab>

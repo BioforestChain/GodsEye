@@ -102,14 +102,18 @@ node-list {
     margin-top: 2rem;
     justify-content: space-between;
     .bind-info-card {
+      position: relative;
       padding-left: 4.5rem;
       width: 13.83rem;
       height: 5.17rem;
       box-shadow: 0 12px 12px -10px rgba(21,22,26,0.06);
       border-radius: 2px;
-      background: url(/assets/imgs/icon_chain_add.png) no-repeat 1.333rem center #fff;
-      background-size: 2.5rem 2.5rem;
-      background-image: image-set(url(/assets/imgs/icon_chain_add.png) 1x, url(/assets/imgs/icon_chain_add@2x.png) 2x, url(/assets/imgs/icon_chain_add@3x.png) 3x);
+      background-color: #fff;
+      b {
+        position: absolute;
+        left: 1.3333rem;
+        top: 1.26667rem;
+      }
       p {
         font-size: $size-16;
         color: #28B4FF;
@@ -121,8 +125,6 @@ node-list {
         color: #8F939A;
       }
       &.warn {
-        background: url(/assets/imgs/icon_chain_binding.png) no-repeat 1.333rem center #fff;
-        background-image: image-set(url(/assets/imgs/icon_chain_binding.png) 1x, url(/assets/imgs/icon_chain_binding@2x.png) 2x, url(/assets/imgs/icon_chain_binding@3x.png) 3x);
         p {
           color: #FF9135;
         }
@@ -166,5 +168,8 @@ node-list {
     justify-content: center;
     font-size: 1.16667rem;
     color: $color-gray;
+  }
+  .add-btn {
+    @extend .common-add-btn;
   }
 }

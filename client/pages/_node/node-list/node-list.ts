@@ -2,7 +2,7 @@ import { Component } from '@angular/core'
 import { Observable, Observer } from 'rxjs'
 import './node-list.scss'
 
-export interface NodeList {
+export interface List {
   ip: string,
   address: string,
   configType: number,
@@ -15,10 +15,10 @@ export interface NodeList {
   selector: 'node-list',
   templateUrl: 'node-list.html',
 })
-export class NodeAdd {
+export class NodeList {
   nodeList
   constructor() {
-    this.nodeList = new Observable((observer: Observer<NodeList[]>) => {
+    this.nodeList = new Observable((observer: Observer<List[]>) => {
       setTimeout(() => {
         observer.next([
           {
