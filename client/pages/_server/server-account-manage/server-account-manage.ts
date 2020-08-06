@@ -17,14 +17,12 @@ export class ServerAccountManage implements ViewWillEnter {
   public me: { email: string; role: number; name: string }
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean }[] }[] = []
   selectMode = false
+  @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   @asyncLoadingGenerator()
   async initList() {
-    
-    
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
-    
   }
   ionViewWillEnter() {
     this.initList()
@@ -58,7 +56,7 @@ export class ServerAccountManage implements ViewWillEnter {
       item.checked = !item.checked
     } else {
       console.log(`navigating.`)
-      this.router.navigate(['server','account-detail', item.email]).catch(e=>{
+      this.router.navigate(['server', 'account-detail', item.email]).catch(e => {
         console.log(e)
       })
     }
@@ -74,12 +72,11 @@ export class ServerAccountManage implements ViewWillEnter {
     this.selectMode = !this.selectMode
     if (!this.selectMode) {
       this.deSelectAll()
+      this.checkAllRef.checked = false
     }
   }
   @asyncLoadingGenerator()
   async handleDeleteUsers() {
-    
-    
     try {
       const emails = []
       this.otherList.forEach(v => {
@@ -91,7 +88,6 @@ export class ServerAccountManage implements ViewWillEnter {
     } catch (e) {
       console.error(e)
     } finally {
-      
     }
   }
 }
