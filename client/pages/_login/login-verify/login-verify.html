@@ -25,6 +25,6 @@
       {{ waitingReSend > 0 ? ('resendAfter#timeout#' | fanyi : {timeout: waitingReSend }): ('resend' | fanyi) }}
     </button>
   </div>
-  <input type="text" #input (keyup)="inputChange($event)">
+  <input type="text" #input maxlength="6" (keyup)="inputChange($event)">
 </ion-content>
 

@@ -48,7 +48,7 @@
     <ion-content class="bg2">
       <ul class="chain-list">
         <li *ngFor="let item of list">
-          <slider-operate [operate]="deleteChain.bind(this)" [key]="item.magic">
+          <slider-operate (operate)="deleteChain(item.magic)" [key]="item.magic" (change)="selectChain(item.magic)" #op>
             <div class="chain-content common-card" (click)="goDetail(item.magic)">
               <p>Magic: {{ item.magic }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>

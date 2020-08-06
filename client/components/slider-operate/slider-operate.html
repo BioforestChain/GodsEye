@@ -1,10 +1,10 @@
-<div class="swiper-container">
+<div [attr.data-key]="key" class="swiper-container">
   <div class="swiper-wrapper">
     <div class="swiper-slide">
       <ng-content></ng-content>
     </div>
     <div class="swiper-slide">
-      <span class="i-icon icon_delete_circle_40" (click)="operate(key)"></span>
+      <span class="i-icon icon_delete_circle_40" (click)="handleClick(key)"></span>
     </div>
   </div>
 </div>

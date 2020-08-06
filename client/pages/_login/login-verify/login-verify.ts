@@ -35,7 +35,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     if (!this.email) this.back()
   }
   ngAfterViewInit() {
-    this.waitingReSend=this.remainingSecs
+    this.waitingReSend = this.remainingSecs
     this.startTimer()
   }
 
@@ -63,7 +63,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     }
   }
   startTimer() {
-    const storageKey =`${this.email}_vCodeTimestamp`
+    const storageKey = `${this.email}_vCodeTimestamp`
     let s = localStorage.getItem(storageKey)
     const now = Date.now()
     if (!s) {
@@ -85,25 +85,20 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   }
   @asyncLoadingGenerator()
   async doSendCode() {
-    
     try {
- 
       const res = await this.api.verificationCode({ email: this.email, code: this.code })
       if (res.code === 0) {
-        this.router.navigate(['login', 'reset', this.email])
+        this.router.navigate(['login', 'reset', this.email], { replaceUrl: true })
       } else {
         this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
     } finally {
-      
     }
   }
   @asyncLoadingGenerator()
   async doGetCode() {
-    
     try {
- 
       const res = await this.api.getVerificationCode({ email: this.email })
       if (res.code === 0) {
         this.startTimer()
@@ -112,7 +107,6 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       }
     } catch (e) {
     } finally {
-      
     }
   }
   async getCode() {
