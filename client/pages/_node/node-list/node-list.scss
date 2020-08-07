@@ -1,4 +1,18 @@
 node-list {
+  .hide {
+    display: none !important;
+    //transition: all .2s;
+  }
+  //ion-title {
+  //  .toolbar-title {
+  //    position: relative;
+  //    .sticky-title {
+  //      height: 3.67rem;
+  //      position: absolute;
+  //    }
+  //  }
+  //}
+
   ion-content {
     --background: #f5f8ff;
     mat-tab-group.common {
@@ -31,7 +45,7 @@ node-list {
         mat-ink-bar {
           height: $size-4;
           //width: $size-8 !important;
-          padding: 0 $size-48;
+          padding: 0 4.3333rem;
           box-sizing: border-box;
           background-clip: content-box;
           background-color: $color-main !important;
@@ -70,6 +84,53 @@ node-list {
         top: 1.5rem;
         right: 1.5rem;
       }
+    }
+  }
+  .menu-sticky {
+    height: 3.67rem;
+    display: flex;
+     .menu-list {
+       background-repeat: no-repeat;
+       background-position: center .25rem;
+       background-size: 3.67rem 3.67rem;
+       width: 3.67rem;
+       height: 3.67rem;
+       position: relative;
+       &.dot:before {
+         content: '';
+         position: absolute;
+         width: $size-8;
+         height: $size-8;
+         border-radius: $size-8;
+         background: $color-danger;
+         top: .55rem;
+         right: .55rem;
+       }
+    }
+    .to-top {
+      width: 3rem;
+      height: 3rem;
+      font-size: $size-12;
+      color: $color-dark;
+      margin-left: 1.1rem;
+      display: flex;
+      align-items: flex-end;
+      position: relative;
+      &:before {
+        content:'';
+        position: absolute;
+        top: .95rem;
+        left: 1.1rem;
+        width: 0;
+        height: 0;
+        border-left: .45rem solid transparent;
+        border-right: .45rem solid transparent;
+        border-bottom: .7rem solid #364AFE;
+      }
+    }
+  }
+  .menu, .menu-sticky {
+    .menu-list {
       &.update-node {
         background-image: url(/assets/imgs/menu/icon_jingangqu_upgrade.png);
         background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x, url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x);
@@ -132,27 +193,116 @@ node-list {
     }
   }
   .list-content {
-    margin-top: 2rem;
-
-  }
-  mat-tab-group.thick {
-    > mat-tab-header {
-      overflow: unset;
-      border-bottom: 0;
-      .mat-tab-label {
-        font-size: 1.16667rem;
-        padding: $size-16;
+    margin-top: $size-16;
+    .list-content-head {
+      display: flex;
+      align-items: center;
+      top: 3rem;
+      height: 4rem;
+      padding-left: $size-16;
+      width: 100%;
+      &.fix {
+        position: fixed;
+        top: 44px;
+        background-color: #fff;
+        z-index: 10;
+        box-shadow: 0 2px 7px 0 rgba(21,22,26,0.10);
+      }
+      li {
+        font-size: 1.1667rem;
         color: $color-gray;
-        height: 4rem;
-        opacity: 1;
+        padding-right: 2rem;
+        transition: all .2s;
+        height: 2rem;
+        display: flex;
+        align-items: flex-end;
+        &.active {
+          font-size: $size-16;
+          color: $color-dark;
+          font-weight: $semi-bold;
+        }
       }
-      .mat-tab-label-active {
-        font-size: $size-16;
-        font-weight: $semi-bold;
-        color: $color-dark;
-      }
-      mat-ink-bar {
-        display: none;
+    }
+    .list-content-body {
+      padding-left: $size-16;
+      li {
+        position: relative;
+        &:before {
+          @extend .triangle;
+        }
+        padding: $size-16;
+        width: 28.58rem;
+        height: 10.92rem;
+        background-color: #fff;
+        margin-bottom: $size-8;
+        &:last-child {
+          margin-bottom: 12rem;
+        }
+        .detail {
+          line-height: 1;
+          display: flex;
+          align-items: center;
+          .ip {
+            font-size: 1.5rem;
+            color: $color-dark;
+            font-weight: $semi-bold;
+            width: 15rem;
+            @extend .ellipsis-text;
+          }
+          .state {
+            padding: .3rem .6rem;
+            font-size: 1rem;
+            color: $color-main;
+            transform: scale(0.8333);
+            border: 1px solid rgba(54, 74, 254, .2);
+            border-radius: .75rem;
+          }
+          .delay {
+            float: right;
+            color: $color-danger;
+            flex: 1;
+            text-align: right;
+            font-size: 1.16667rem;
+          }
+        }
+        .address {
+          margin-top: .8rem;
+          font-size: $size-12;
+          color: #8F939A;
+        }
+        .line {
+          height: 1px;
+          background: #F5F8FF;
+          margin: .9rem 0;
+        }
+        .equity, .height {
+          display: inline-block;
+          width: 50%;
+          p {
+            font-size: 1.16667rem;
+            font-weight: $semi-bold;
+            color: $color-dark;
+            padding-left: $size-8;
+            position: relative;
+            &:before {
+              content: '';
+              position: absolute;
+              left: 0;
+              top: .6rem;
+              width: .33rem;
+              height: .33rem;
+              background: #FF9135;
+            }
+          }
+          span {
+            font-size: 1rem;
+            color: $color-gray;
+            margin-top: $size-8;
+          }
+        }
+        .height p:before {
+          background: #28B4FF;
+        }
       }
     }
   }
