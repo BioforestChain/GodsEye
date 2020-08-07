@@ -22,6 +22,7 @@ import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { OperationResult } from './components/operation-result/operation-result'
 import { IListPage } from './components/i-list-page/i-list-page'
+import { AddNode } from './components/add-node/add-node'
 
 const routes: Routes = [
   {
@@ -37,7 +38,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult, IListPage],
+  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult, IListPage, AddNode],
   imports: [
     CommonModule,
     ComponentsModule,
