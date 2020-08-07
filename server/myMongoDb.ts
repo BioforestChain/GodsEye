@@ -447,7 +447,8 @@ export class MyMongoDb {
                     connectTimeoutMS: this.mongoTimeout,
                     useNewUrlParser: true,
                     authSource: "admin",
-                    autoReconnect: false,
+                    // autoReconnect: false,
+                    useUnifiedTopology: true
                 });
                 this.mongoConnection = mongoose.connection;
             }

@@ -2,6 +2,7 @@ import * as fs from 'fs'
 import path = require('path')
 import { logger } from '../../logger'
 import { errorCode } from '../moduleError/errorCode'
+import { CustomError } from '../moduleError/customError'
 import uuid from 'uuid'
 import { REGEX_OBJECT, RESPONSE_CODE } from '../../common'
 
@@ -126,6 +127,12 @@ export class BaseUtil {
         return codeMessage
     }
 
+    parseHost(host: string) {
+        if (!REGEX_OBJECT.HOST.test(host)) throw new CustomError(RESPONSE_CODE.INVALID_HOST)
+        const resultArr = host.split(':')
+        return { hostname: resultArr[0], port: parseInt(resultArr[1]) }
+    }
+
     /**
      * 统计命令返回
      *
@@ -133,11 +140,7 @@ export class BaseUtil {
      * @param type 命令类型
      * @return 成功数量，失败数量，返回给客户端的内容
      */
-    calcResult(
-        returnArr: BFChainGodEyes.ApiReturnType[],
-        type: string,
-        slicen = true
-    ): { success: number; errorCount: number; respData: BFChainGodEyes.ApiRetData } {
+    calcResult(returnArr: BFChainGodEyes.ApiReturnType[], type: string, slicen = true): BFChainGodEyes.ApiRetData {
         let succNum = 0
         let failNum = 0
         let succInfo: any[] = []
@@ -145,7 +148,7 @@ export class BaseUtil {
         returnArr.map(value => {
             if (value.success === true) {
                 succNum++
-                succInfo.push(Object.assign({ ip: value.ip }, value.result))
+                succInfo.push(Object.assign({ hostname: value.hostname }, value.result))
                 if (slicen) {
                     logger.printLog(`${type}成功 `, value.result)
                 }
@@ -153,10 +156,10 @@ export class BaseUtil {
                 failNum++
                 let error: BFChainGodEyes.FailInfoType
                 if (value.error instanceof Error) {
-                    error = { ip: value.ip, message: value.error.message }
+                    error = { hostname: value.hostname, message: value.error.message }
                 } else {
                     error = {
-                        ip: value.ip,
+                        hostname: value.hostname,
                         uuid: value.error.uuid,
                         code: value.error.code,
                         message: this.getErrorString(value.error.code),
@@ -169,14 +172,15 @@ export class BaseUtil {
             }
         })
         return {
-            success: succNum,
-            errorCount: failNum,
-            respData: {
-                code: RESPONSE_CODE.NORMAL,
-                msg: `${type}成功${succNum}个，失败${failNum}个`,
-                succInfo: succInfo,
-                failInfo: failInfo,
-            },
+            // success: succNum,
+            // errorCount: failNum,
+            // respData: {
+            successCount: succNum,
+            failCount: failNum,
+            // code: RESPONSE_CODE.NORMAL,
+            // msg: `${type}成功${succNum}个，失败${failNum}个`,
+            succInfo: succInfo,
+            failInfo: failInfo,
         }
     }
 

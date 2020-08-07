@@ -76,36 +76,39 @@ export class BFChainGodEyes {
     }
 }
 
-;(async () => {
-    if (cluster.isMaster) {
-        logger.info('master go')
-        const maxWorker = 4
-        const { MyMongoDb } = require('./myMongoDb')
-        await new MyMongoDb().bootstrap().catch((err: any) => {
-            logger.error(err)
-            throw err
-        })
-        for (let i = 0; i < Math.min(os.cpus().length, maxWorker); i++) {
-            const worker = cluster.fork()
-            logger.info(`worker ${worker.id} running`)
-        }
-        // cluster.on('exit', (worker, code, signal) => {
-        //     logger.info(`worker ${worker.id} exit by code ${code} signal ${signal}`)
-        //     const newWorker = cluster.fork()
-        //     logger.info(`newWorker ${newWorker.id} running`)
-        // })
-    } else {
-        const mongoClient = new MongoClient()
-        await mongoClient.connect()
-        helper.moduleMap.set('mongoClient', mongoClient)
-        const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap)
-    }
-})()
 // ;(async () => {
-//     const { MyMongoDb } = require('./myMongoDb')
-//     await new MyMongoDb().bootstrap().catch((err: any) => {
-//         logger.error(err)
-//         throw err
-//     })
-//     Resolve(BFChainGodEyes, helper.moduleMap)
+//     if (cluster.isMaster) {
+//         logger.info('master go')
+//         const maxWorker = 4
+//         const { MyMongoDb } = require('./myMongoDb')
+//         await new MyMongoDb().bootstrap().catch((err: any) => {
+//             logger.error(err)
+//             throw err
+//         })
+//         for (let i = 0; i < Math.min(os.cpus().length, maxWorker); i++) {
+//             const worker = cluster.fork()
+//             logger.info(`worker ${worker.id} running`)
+//         }
+//         // cluster.on('exit', (worker, code, signal) => {
+//         //     logger.info(`worker ${worker.id} exit by code ${code} signal ${signal}`)
+//         //     const newWorker = cluster.fork()
+//         //     logger.info(`newWorker ${newWorker.id} running`)
+//         // })
+//     } else {
+//         const mongoClient = new MongoClient()
+//         await mongoClient.connect()
+//         helper.moduleMap.set('mongoClient', mongoClient)
+//         const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap)
+//     }
 // })()
+;(async () => {
+    const { MyMongoDb } = require('./myMongoDb')
+    await new MyMongoDb().bootstrap().catch((err: any) => {
+        logger.error(err)
+        throw err
+    })
+    const mongoClient = new MongoClient()
+    await mongoClient.connect()
+    helper.moduleMap.set('mongoClient', mongoClient)
+    Resolve(BFChainGodEyes, helper.moduleMap)
+})()

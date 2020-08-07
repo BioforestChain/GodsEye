@@ -75,6 +75,20 @@ export class CheckRule {
         }
     }
     /**
+     *
+     * 可为空的字符串数组
+     * @param arg
+     */
+    @bindThis
+    async stringArray(arg: any, ctx: KoaContext) {
+        await this.array(arg, ctx)
+        for (const secret of arg) {
+            await this.stringOfLengthGT0(secret, ctx).catch(e => {
+                throw `element:${e}`
+            })
+        }
+    }
+    /**
      * 操作系统字符串
      * @param arg
      */
@@ -260,7 +274,19 @@ export class CheckRule {
     @bindThis
     async stringOfLength2_12(arg: any, ctx: KoaContext) {
         let result = typeof arg === 'string' && arg.length >= 2 && arg.length <= 12
-        if (!result) throw 'should be a string of length greater than 0'
+        if (!result) throw 'should be a string of length between 2~12'
+    }
+
+    @bindThis
+    async stringOfLength2_16(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string' && arg.length >= 2 && arg.length <= 16
+        if (!result) throw 'should be a string of length between 2~16'
+    }
+
+    @bindThis
+    async nodePassword(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string' && arg.length >= 6 && arg.length <= 200
+        if (!result) throw 'should be a string of length between 6~200'
     }
 
     @bindThis
@@ -281,6 +307,31 @@ export class CheckRule {
         if (arg && arg.length > 320) throw 'too long'
         if (!result) throw 'should be a email'
     }
+
+    @bindThis
+    async host(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string' && arg.length >= 7 && arg.length <= 40
+        if (!REGEX_OBJECT.HOST.test(arg)) result = false
+        if (!result) throw 'should be a host string'
+    }
+
+    @bindThis
+    async nodeChangePassword(arg: any, ctx: KoaContext) {
+        await this.object(arg, ctx)
+        for (let hostname in arg) {
+            await this.stringOfLengthGT0(hostname, ctx)
+            const passwords = arg[hostname]
+            await this.object(passwords, ctx).catch(e => {
+                throw `value:${e}`
+            })
+            await this.stringOfLengthGT0(passwords.oldPassword, ctx).catch(e => {
+                throw `oldPassword:${e}`
+            })
+            await this.stringOfLengthGT0(passwords.newPassword, ctx).catch(e => {
+                throw `newPassword:${e}`
+            })
+        }
+    }
 }
 
 @Injectable()
@@ -294,6 +345,7 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            object,
             array,
             version,
             text,
@@ -310,10 +362,15 @@ export class CheckModel {
             addUserRole,
             file,
             stringOfLength2_12,
+            stringOfLength2_16,
             uniqueUserName,
             uniqueUserAccount,
             integerGte0,
             email,
+            host,
+            nodePassword,
+            stringArray,
+            nodeChangePassword,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -362,6 +419,9 @@ export class CheckModel {
             DELETE_USER: {
                 email: crco([stringOfLengthGT0]),
             },
+            DELETE_USER_BATCH: {
+                emails: crco([notEmptyStringArray]),
+            },
             GET_USER_LIST: {},
             CHANGE_USER_PASSWORD: {
                 oldPassword: crco([stringOfLengthGT0]),
@@ -371,41 +431,69 @@ export class CheckModel {
             GET_USER: {
                 email: crco([stringOfLengthGT0]),
             },
-            // "POST_/api/admin/upload": {
-            //     version: { checkFunction: version },
-            //     description: { checkFunction: text },
-            //     content: { checkFunction: text },
-            //     height: { checkFunction: numbergte0 },
-            //     type: { checkFunction: number1_2 },
-            //     use: { checkFunction: number1_2 },
-            //     os: { checkFunction: osString },
-            // },
-            // "PUT_/api/admin/version": {
-            //     id: { checkFunction: text },
-            //     description: { checkFunction: text, optional: true },
-            //     content: { checkFunction: text, optional: true },
-            // },
-            // "DELETE_/api/admin/version": {
-            //     id: { checkFunction: text },
-            // },
-            // "POST_/api/admin/nodeInfo": {
-            //     data: { checkFunction: nodeInsert },
-            // },
-            // "PUT_/api/admin/nodeInfo": {
-            //     ip: { checkFunction: stringOfLengthGT0 },
-            //     // netType: { checkFunction: node_netType },
-            //     newInfo: { checkFunction: nodeUpdate_newInfo },
-            // },
-            // "DELETE_/api/admin/nodeInfo": {
-            //     ip: { checkFunction: stringOfLengthGT0 },
-            //     // netType: { checkFunction: node_netType },
-            // },
-            // "PUT_/api/admin/nodeAdmin": {
-            //     data: { checkFunction: setNodeAdmin },
-            // },
-            // "POST_/api/admin/nodeAdmin": {
-            //     ips: { checkFunction: notEmptyStringArray },
-            // },
+            ADD_NODE: {
+                name: crco([stringOfLength2_16], [RESPONSE_CODE.UNQUALIFIED_NODE_NAME], true),
+                host: crco([host], [RESPONSE_CODE.UNQUALIFIED_NODE_HOST]),
+                password: crco([nodePassword], [RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD]),
+                secrets: crco([stringArray], [RESPONSE_CODE.UNQUALIFIED_NODE_SECRET], true),
+                addresses: crco([stringArray], undefined, true),
+                magic: crco([stringOfLengthGT0]),
+                bnid: crco([stringOfLengthGT0]),
+            },
+            ADD_IDENTITY: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+                // creator: crco([stringOfLengthGT0]),
+                secrets: crco([notEmptyStringArray]),
+                addresses: crco([notEmptyStringArray]),
+            },
+            GET_IDENTITY_LIST: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+            },
+            DELETE_IDENTITY: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+                // creator: crco([stringOfLengthGT0]),
+                address: crco([stringOfLengthGT0]),
+            },
+            ADD_IDENTITY_BATCH: {
+                hostname: crco([stringOfLengthGT0]),
+                secrets: crco([notEmptyStringArray]),
+                addresses: crco([notEmptyStringArray]),
+                magic: crco([stringOfLengthGT0]),
+            },
+            ADD_NODE_BATCH: {
+                nodes: crco([array]),
+                magic: crco([stringOfLengthGT0]),
+                bnid: crco([stringOfLengthGT0]),
+            },
+            CLOSE_NODE_BATCH: {
+                hostnames: crco([notEmptyStringArray]),
+                magic: crco([stringOfLengthGT0]),
+            },
+            CHANGE_NODE_PASSWORD_BATCH: {
+                data: crco([nodeChangePassword]),
+                magic: crco([stringOfLengthGT0]),
+            },
+            BINDING_IDENTITY_BATCH: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+                addresses: crco([notEmptyStringArray]),
+            },
+            GET_IDENTITY_SECERT_BATCH: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+            },
+            SET_IDENTITY_SECERT_BATCH: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+                accounts: crco([object]),
+            },
+            DEL_NODE_BATCH: {
+                hostnames: crco([notEmptyStringArray]),
+                magic: crco([stringOfLengthGT0]),
+            },
         }
         return ruleConfigs
     }

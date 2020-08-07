@@ -70,6 +70,32 @@ const addChainOptions: body.IKoaBodyOptions = {
     },
 }
 
+// const addIdentityOptions: body.IKoaBodyOptions = {
+//     multipart: true,
+//     formidable: {
+//         uploadDir: fileSavePath,
+//         keepExtensions: true,
+//         maxFileSize: 10 * 1024 * 1024,
+//         multiples: false,
+//         onFileBegin: () => {
+//             if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath)
+//         },
+//     },
+// }
+
+// const addNodeOptions: body.IKoaBodyOptions = {
+//     multipart: true,
+//     formidable: {
+//         uploadDir: fileSavePath,
+//         keepExtensions: true,
+//         maxFileSize: 10 * 1024 * 1024,
+//         multiples: false,
+//         onFileBegin: () => {
+//             if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath)
+//         },
+//     },
+// }
+
 async function bodyPlus(option: body.IKoaBodyOptions, ctx: KoaContext, next: KoaNext) {
     try {
         await body(option)(ctx, next)
@@ -92,6 +118,14 @@ export const uploadMiddlewareManager = async (ctx: KoaContext, next: KoaNext) =>
             await bodyPlus(addChainOptions, ctx, next)
             break
         }
+        // case 'ADD_IDENTITY_BATCH':{
+        //     await bodyPlus(addIdentityOptions, ctx, next)
+        //     break
+        // }
+        // case "ADD_NODE_BATCH":{
+        //     await bodyPlus(addNodeOptions, ctx, next)
+        //     break
+        // }
         default: {
             await next()
         }

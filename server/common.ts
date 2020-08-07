@@ -12,11 +12,11 @@ export enum HTTP_STATUS_CODE {
 
 export enum ROLE {
     /**超级管理员 */
-    SUPER_ADMIN = 3,
+    SUPER_ADMIN = 13,
     /**管理员 */
-    ADMIN = 1,
+    ADMIN = 5,
     /**用户 */
-    USER = 0,
+    USER = 2,
 }
 
 export enum VERIFICATION_CODE_STATUS {
@@ -33,6 +33,13 @@ export enum USER_STATUS {
     UNACTICATED = 1,
 }
 
+export enum NODE_IDENTITY_STATUS {
+    /**已绑定 */
+    IS_BINDING = 0,
+    /**未绑定 */
+    UNBOUND = 1,
+}
+
 /**
  * 返回data的状态码
  */
@@ -41,6 +48,8 @@ export enum RESPONSE_CODE {
     NORMAL = 0,
     /**通用报错 */
     ERROR = 1,
+    /**矿机密码不正确 */
+    NODE_PASSWORD_WRONG = 1050,
     /**通用请求参数不合规 */
     COMMON_REQUEST_ARGS_UNQUALIFIED = 10001,
     /**用户未激活 */
@@ -80,7 +89,29 @@ export enum RESPONSE_CODE {
     /**新旧密码相同 */
     SAME_OLD_PASSWORD_AND_NEW_PASSWORD = 10122,
     /**重置密码失败 */
-    RESET_PASSWORD_FAIL = 10123
+    RESET_PASSWORD_FAIL = 10123,
+    /**节点名称已存在 */
+    NODE_NAME_ALREADY_EXIST = 10124,
+    /**节点ip已存在 */
+    NODE_HOSTNAME_ALREADY_EXIST = 10125,
+    /**节点名称不符合要求 */
+    UNQUALIFIED_NODE_NAME = 10126,
+    /**节点HOST不符合要求 */
+    UNQUALIFIED_NODE_HOST = 10127,
+    /**秘钥不符合要求 */
+    UNQUALIFIED_NODE_SECRET = 10128,
+    /**节点密码不符合要求 */
+    UNQUALIFIED_NODE_PASSWORD = 10129,
+    /**链不存在 */
+    CHAIN_NOT_EXIST = 10130,
+    /**节点不存在 */
+    NODE_NOT_EXIST = 10131,
+    /**文件格式错误 */
+    FILE_FORMAT_ERROR = 10132,
+    /**身份不存在 */
+    IDENTITY_NOT_EXIST = 10133,
+    /**不合法的host */
+    INVALID_HOST = 10134,
 }
 
 export enum HTTP_METHODS {
@@ -96,17 +127,17 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**注销 */
     LOGOUT: { method: HTTP_METHODS.GET, path: '/logout', auth: 0 },
     /**关机 */
-    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 1 },
+    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 4 },
     /**添加用户 */
-    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 1 },
+    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 4 },
     /**添加链 */
-    ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 1 },
+    ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 4 },
     /**查看链列表 */
     GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: '/chain/list', auth: 0 },
     /**查看链 */
     GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 0 },
     /**删除链 */
-    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 1 },
+    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 4 },
     /**获取验证码 */
     GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: '/verificationCode', auth: 0 },
     /**验证验证码 */
@@ -114,7 +145,9 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**重置用户密码 */
     RESET_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: '/user/resetPassword', auth: 0 },
     /**删除用户 */
-    DELETE_USER: { method: HTTP_METHODS.DELETE, path: '/user', auth: 1 },
+    DELETE_USER: { method: HTTP_METHODS.DELETE, path: '/user', auth: 4 },
+    /**批量删除用户 */
+    DELETE_USER_BATCH: { method: HTTP_METHODS.DELETE, path: '/user/batch', auth: 4 },
     /**获取用户列表 */
     GET_USER_LIST: { method: HTTP_METHODS.GET, path: '/user/list', auth: 0 },
     /**修改用户密码 */
@@ -123,9 +156,36 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: '/serverInfo', auth: 0 },
     /**获取用户详情 */
     GET_USER: { method: HTTP_METHODS.GET, path: '/user', auth: 0 },
+    /**新增节点 */
+    ADD_NODE: { method: HTTP_METHODS.POST, path: '/node', auth: 2 },
+    /**批量新增节点 */
+    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: '/node/batch', auth: 2 },
+    /**獲取節點列表 */
+    GET_NODE_LIST: { method: HTTP_METHODS.GET, path: '/node/list', auth: 2 },
+    /**批量刪除节点 */
+    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 2 },
+    /**添加身份 */
+    ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 2 },
+    /**获取身份列表 */
+    GET_IDENTITY_LIST: { method: HTTP_METHODS.GET, path: '/node/identity/list', auth: 2 },
+    /**批量添加身份 */
+    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/batch', auth: 2 },
+    /**批量绑定身份 */
+    BINDING_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
+    /**获取身份密钥 */
+    GET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secert/batch', auth: 2 },
+    /**設置身份密钥 */
+    SET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secert/batch', auth: 2 },
+    /**删除身份 */
+    DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 2 },
+    /**关闭节点 */
+    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 2 },
+    /**批量修改节点密码 */
+    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
+    /**批量绑定受托人 */
     SET_SYSTEM_DELEGATE_MULTI = 'post/api/system/setSystemDelegateMutli',
     BINDING_ACCOUNT = 'post/api/system/bindingAccount',
     SET_SYSTEM_KEY = 'post/api/system/setSystemKey',
@@ -133,6 +193,10 @@ export enum CHAIN_API_PATH {
     GET_SYSTEM_CONFIG = 'post/api/system/getSystemConfigInfo',
     GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
     RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
+    SAFETY_CLOSE = 'post/api/system/safetyClose',
+    VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',
+    GET_SYSTEM_DELEGATES = 'post/api/system/getSystemDelegate',
+    GET_MACHINE_STATUS = 'get/api/system/getMachineStatus',
 }
 
 export const SYSTEMVERIFYTYPE = {
@@ -148,6 +212,15 @@ export const SYSTEMVERIFYTYPE = {
      * SYSTEM_OTHER: 矿机其他人员
      */
     SYSTEM_OTHER: '999',
+}
+
+export enum ADD_NODE_BATCH_STATUS {
+    /**添加节点绑定身份均成功(至少绑成功一个) */
+    ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
+    /**添加节点失败 */
+    ADD_NODE_FAIL = 1,
+    /**添加节点成功,但没绑定受托人 */
+    ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
 }
 
 /**
@@ -181,6 +254,7 @@ export const REGEX_OBJECT = {
     PHONE_NUMBER_STRING: /^1([38][0-9]|4[5-9]|5[0-3,5-9]|66|7[0-8]|9[89])[0-9]{8}$/,
     USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{6,12}$/,
     EMAIL: /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*\.[A-Za-z0-9]+\s*$/,
+    HOST: /^.+:\d+$/,
 }
 
 /**验证码有效时间 */

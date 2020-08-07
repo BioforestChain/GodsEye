@@ -92,8 +92,14 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         [apiTag: string]: (ctx: KoaContext) => Promise<object>
     } = {
         ADD_CHAIN: async (ctx: KoaContext) => {
-            return ctx.request.files || {}
+            return Object.assign(ctx.request.files, ctx.request.body, {})
         },
+        // ADD_IDENTITY_BATCH: async (ctx: KoaContext) => {
+        //     return Object.assign(ctx.request.files, ctx.request.body, {})
+        // },
+        // ADD_NODE_BATCH: async (ctx: KoaContext) => {
+        //     return Object.assign(ctx.request.files, ctx.request.body, {})
+        // },
         GET_CHAIN_LIST: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
             args.limit = Number(args.limit)

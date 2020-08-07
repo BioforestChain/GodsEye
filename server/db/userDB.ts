@@ -30,7 +30,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
                 // u.password = hash.digest('hex')
                 u.password = UserDB.encryptPassword(u.password)
                 u.uid = this._randomStringHelper.generateUidByEmail(u.email)
-                await this.model.updateOne({ email: u.email }, u, { upsert: true })
+                await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
                 return u
             })
             /**失败一个也不影响其他记录的保存 */
