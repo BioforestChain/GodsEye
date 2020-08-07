@@ -14,12 +14,14 @@ import { MatIconModule } from '@angular/material/icon'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatTabsModule } from '@angular/material/tabs'
+import { MatCheckboxModule } from '@angular/material/checkbox'
 import { IonicModule } from '@ionic/angular'
 
 import { NodeComponents } from './node.components'
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { OperationResult } from './components/operation-result/operation-result'
+import { IListPage } from './components/i-list-page/i-list-page'
 
 const routes: Routes = [
   {
@@ -35,7 +37,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult],
+  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult, IListPage],
   imports: [
     CommonModule,
     ComponentsModule,
@@ -50,6 +52,7 @@ const routes: Routes = [
     MatIconModule,
     MatToolbarModule,
     MatTabsModule,
+    MatCheckboxModule,
     IonicModule,
     RouterModule.forChild(routes),
   ],
