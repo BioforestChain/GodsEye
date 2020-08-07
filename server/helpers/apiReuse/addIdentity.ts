@@ -3,7 +3,7 @@ import { NodeManageApi } from '../remote/nodeManageApi'
 import { CustomError, BadRequestError } from '../moduleError/customError'
 import { coreHelper } from '../coreFactory'
 import { NodeIdentityDB } from '../../db/nodeIdentityDB'
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, NODE_IDENTITY_STATUS } from '../../common'
+import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'
 
 @Injectable()
 export class AddIdentityApi {
@@ -46,10 +46,10 @@ export class AddIdentityApi {
                     magic,
                     hostname,
                     nodeCreator: creator,
-                    status: NODE_IDENTITY_STATUS.UNBOUND,
+                    // status: NODE_IDENTITY_STATUS.UNBOUND,
                 }
                 //成功的状态置为成功
-                if (apiResult.success) identityInsertInfo.status = NODE_IDENTITY_STATUS.IS_BINDING
+                // if (apiResult.success) identityInsertInfo.status = NODE_IDENTITY_STATUS.IS_BINDING
                 identityInsertInfos.push(identityInsertInfo)
             }
             console.log('identityInsertInfos:', identityInsertInfos)

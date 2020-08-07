@@ -91,6 +91,8 @@ function initDataBase(mongoDb: MongoModel) {
             password: { type: String, required: true },
             magic: { type: String, required: true },
             bnid: { type: String, required: true },
+            createdAt: Date,
+            updatedAt: Date,
         },
         {
             versionKey: false,
@@ -114,8 +116,8 @@ function initDataBase(mongoDb: MongoModel) {
             key: { type: String, required: true },
             /**地址 */
             address: { type: String, required: true },
-            /**状态 */
-            status: { type: Number, required: true },
+            // /**状态 */
+            // status: { type: Number, required: true },
             magic: { type: String, required: true },
         },
         {

@@ -39,10 +39,11 @@ export class Router {
             { urlOption: API_OPTION.GET_IDENTITY_LIST, handler: this.__remoteOp.getIdentitieList },
             { urlOption: API_OPTION.ADD_IDENTITY_BATCH, handler: this.__remoteOp.addIdentityBatch },
             { urlOption: API_OPTION.GET_IDENTITY_SECERT_BATCH, handler: this.__remoteOp.getIdentitySecerts },
-            { urlOption: API_OPTION.SET_IDENTITY_SECERT_BATCH, handler: this.__remoteOp.setIdentitySecerts },
+            // { urlOption: API_OPTION.SET_IDENTITY_SECERT_BATCH, handler: this.__remoteOp.setIdentitySecerts },
             { urlOption: API_OPTION.BINDING_IDENTITY_BATCH, handler: this.__remoteOp.bindingIdentityBatch },
             { urlOption: API_OPTION.DELETE_IDENTITY, handler: this.__remoteOp.delIdentity },
             { urlOption: API_OPTION.CLOSE_NODE_BATCH, handler: this.__remoteOp.closeNodeBatch },
+            { urlOption: API_OPTION.PROXY_NODE, handler: this.__remoteOp.proxy },
             { urlOption: API_OPTION.CHANGE_NODE_PASSWORD_BATCH, handler: this.__remoteOp.changePasswordBatch },
         ]
         let r = this.__koaRouter

@@ -435,17 +435,19 @@ export class CheckModel {
                 name: crco([stringOfLength2_16], [RESPONSE_CODE.UNQUALIFIED_NODE_NAME], true),
                 host: crco([host], [RESPONSE_CODE.UNQUALIFIED_NODE_HOST]),
                 password: crco([nodePassword], [RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD]),
-                secrets: crco([stringArray], [RESPONSE_CODE.UNQUALIFIED_NODE_SECRET], true),
-                addresses: crco([stringArray], undefined, true),
+                // secrets: crco([stringArray], [RESPONSE_CODE.UNQUALIFIED_NODE_SECRET], true),
+                // addresses: crco([stringArray], undefined, true),
+                accounts: crco([object]),
                 magic: crco([stringOfLengthGT0]),
                 bnid: crco([stringOfLengthGT0]),
             },
             ADD_IDENTITY: {
                 hostname: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
+                accounts: crco([object]),
                 // creator: crco([stringOfLengthGT0]),
-                secrets: crco([notEmptyStringArray]),
-                addresses: crco([notEmptyStringArray]),
+                // secrets: crco([notEmptyStringArray]),
+                // addresses: crco([notEmptyStringArray]),
             },
             GET_IDENTITY_LIST: {
                 hostname: crco([stringOfLengthGT0]),
@@ -459,8 +461,9 @@ export class CheckModel {
             },
             ADD_IDENTITY_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
-                secrets: crco([notEmptyStringArray]),
-                addresses: crco([notEmptyStringArray]),
+                accounts: crco([object]),
+                // secrets: crco([notEmptyStringArray]),
+                // addresses: crco([notEmptyStringArray]),
                 magic: crco([stringOfLengthGT0]),
             },
             ADD_NODE_BATCH: {
@@ -485,14 +488,20 @@ export class CheckModel {
                 hostname: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
             },
-            SET_IDENTITY_SECERT_BATCH: {
-                hostname: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
-                accounts: crco([object]),
-            },
+            // SET_IDENTITY_SECERT_BATCH: {
+            //     hostname: crco([stringOfLengthGT0]),
+            //     magic: crco([stringOfLengthGT0]),
+            //     accounts: crco([object]),
+            // },
             DEL_NODE_BATCH: {
                 hostnames: crco([notEmptyStringArray]),
                 magic: crco([stringOfLengthGT0]),
+            },
+            PROXY_NODE: {
+                hostname: crco([stringOfLengthGT0]),
+                data: crco([object]),
+                port: crco([numbergte0]),
+                apiPath: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs

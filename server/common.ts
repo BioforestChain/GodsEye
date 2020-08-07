@@ -33,12 +33,23 @@ export enum USER_STATUS {
     UNACTICATED = 1,
 }
 
-export enum NODE_IDENTITY_STATUS {
-    /**已绑定 */
-    IS_BINDING = 0,
-    /**未绑定 */
-    UNBOUND = 1,
+export enum NODE_LIST_TYPE {
+    /**已關閉 */
+    CLOSED = 0,
+    /**運行並綁定了受托人 */
+    RUN_AND_HAVE_DELEGATES = 1,
+    /**未綁定受托人但是有身份 */
+    RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY = 2,
+    /**未綁定受托人且沒有身份 */
+    RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
 }
+
+// export enum NODE_IDENTITY_STATUS {
+//     /**已绑定 */
+//     IS_BINDING = 0,
+//     /**未绑定 */
+//     UNBOUND = 1,
+// }
 
 /**
  * 返回data的状态码
@@ -58,6 +69,8 @@ export enum RESPONSE_CODE {
     NOT_LOG_IN = 10003,
     /**权限不足 */
     PERMISSION_DENIED = 10004,
+    /**節點請求失敗 */
+    NODE_REQUEST_FAIL = 10005,
     /**登录校验不通过 */
     LOGIN_CHECK_FAIL = 10102,
     /**密码错误 */
@@ -180,8 +193,10 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 2 },
     /**关闭节点 */
     CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 2 },
-    /**批量修改节点密码 */
-    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 2 },
+    /**代理节点 */
+    PROXY_NODE: { method: HTTP_METHODS.POST, path: '/node/proxy', auth: 2 },
+    // /**批量修改节点密码 */
+    // CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -197,6 +212,7 @@ export enum CHAIN_API_PATH {
     VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',
     GET_SYSTEM_DELEGATES = 'post/api/system/getSystemDelegate',
     GET_MACHINE_STATUS = 'get/api/system/getMachineStatus',
+    GET_SYSTEM_DELEGATE_MUTLI = 'post/api/system/getSystemDelegateMutli',
 }
 
 export const SYSTEMVERIFYTYPE = {

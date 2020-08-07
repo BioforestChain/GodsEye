@@ -1,4 +1,4 @@
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_BATCH_STATUS } from '../common'
+import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_BATCH_STATUS, NODE_LIST_TYPE } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
@@ -34,7 +34,7 @@ export class RemoteOp {
      */
     @bindThis
     async addNodeInfo(ctx: KoaContext) {
-        let { name, host, secrets, password, addresses, magic, bnid } = ctx.request.body
+        let { name, host, accounts, password, magic, bnid } = ctx.request.body
         const { uid } = ctx.userInfo!
         const { hostname, port } = baseUtil.parseHost(host)
         //链存在否
@@ -56,6 +56,8 @@ export class RemoteOp {
         const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
         if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
         await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+        const secrets: string[] = Object.values(accounts)
+        const addresses: string[] = Object.keys(accounts)
         const results = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
         const respData = baseUtil.calcResult(results, '绑定受托人')
         let resultStatus = ADD_NODE_BATCH_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
@@ -86,8 +88,8 @@ export class RemoteOp {
         )) as any
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         const promiseArr = []
-        const func = async (node: { name: string; host: string; secrets: string[] | undefined; password: string; addresses: string[] | undefined }) => {
-            const { name, host, secrets, password, addresses } = node || {}
+        const func = async (node: { name: string; host: string; accounts: { [key: string]: string }; password: string }) => {
+            const { name, host, /* secrets, addresses */ accounts, password } = node || {}
             const { hostname, port } = baseUtil.parseHost(host)
             let result: { type: ADD_NODE_BATCH_STATUS; host: string; code?: RESPONSE_CODE } = {
                 type: ADD_NODE_BATCH_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS,
@@ -95,6 +97,7 @@ export class RemoteOp {
             }
             try {
                 await this.__checkRule.object(node, ctx)
+                await this.__checkRule.object(accounts, ctx)
                 await this.__checkRule.host(host, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
                 })
@@ -106,9 +109,9 @@ export class RemoteOp {
                 await this.__checkRule.nodePassword(password, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
                 })
-                await this.__checkRule.stringArray(secrets, ctx).catch(e => {
-                    throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_SECRET)
-                })
+                // await this.__checkRule.stringArray(secrets, ctx).catch(e => {
+                //     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_SECRET)
+                // })
                 //节点名重复了吗
                 if (name) {
                     const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic }) //todo 加上magic来判断唯一节点程序
@@ -128,6 +131,8 @@ export class RemoteOp {
                 result.code = e.code ? e.code : RESPONSE_CODE.ERROR
                 return result
             }
+            const secrets: string[] = Object.values(accounts)
+            const addresses: string[] = Object.keys(accounts)
             const bindAccountResult = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
             if (!bindAccountResult) {
                 result.type = ADD_NODE_BATCH_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
@@ -174,15 +179,12 @@ export class RemoteOp {
      */
     @bindThis
     async addIdentity(ctx: KoaContext) {
-        let { hostname, secrets, addresses, magic } = ctx.request.body
+        let { hostname, accounts, /* secrets, addresses, */ magic } = ctx.request.body
         const { uid } = ctx.userInfo!
         const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
-            { 'gensisBlock.magic': nodeInfo.magic, 'gensisBlock.remark.bnid': nodeInfo.bnid },
-            {},
-            { _id: 0, gensisBlock: 1 }
-        )) as any
+        const secrets: string[] = Object.values(accounts)
+        const addresses: string[] = Object.keys(accounts)
         const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
         const respData = baseUtil.calcResult(results, '绑定受托人')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
@@ -196,7 +198,7 @@ export class RemoteOp {
         // const identitiesFile = ctx.request.files!['identities']
         // const identitiesString = fs.readFileSync(identitiesFile.path, 'utf-8')
         const { uid } = ctx.userInfo!
-        let { magic, hostname, secrets, addresses } = ctx.request.body
+        let { magic, hostname, accounts /* , secrets, addresses */ } = ctx.request.body
         // let identitiesJson
         // try {
         //     identitiesJson = JSON.parse(identitiesString)
@@ -204,16 +206,13 @@ export class RemoteOp {
         //     throw `identities not a json`
         // }
         // const { hostname, secrets, addresses } = identitiesJson
-        if (!hostname) throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'hostname is necessary')
-        if (Object.prototype.toString.call(secrets) !== '[object Array]' || secrets.length < 1)
-            throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'identities should be an Array not empty')
+        // if (!hostname) throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'hostname is necessary')
+        // if (Object.prototype.toString.call(secrets) !== '[object Array]' || secrets.length < 1)
+        //     throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'identities should be an Array not empty')
         const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
-            { 'gensisBlock.magic': nodeInfo.magic, 'gensisBlock.remark.bnid': nodeInfo.bnid },
-            {},
-            { _id: 0, gensisBlock: 1 }
-        )) as any
+        const secrets: string[] = Object.values(accounts)
+        const addresses: string[] = Object.keys(accounts)
         const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
 
         //删除
@@ -248,18 +247,29 @@ export class RemoteOp {
         const { uid } = ctx.userInfo!
         const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const delegates = await this.__nodeManageApi.request(
+        const apiResult = await this.__nodeManageApi.request(
             hostname,
             nodeInfo.port,
             {
                 verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
                 verifyKey: nodeInfo.password,
             },
-            CHAIN_API_PATH.GET_SYSTEM_DELEGATES
+            CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
         )
-        //todo 获取到节点受托人后,更新一波数据库 .model.updateOne
-        const data = await this.__nodeIdentityDB.model.find({ nodeCreator: uid, hostname, magic }, { _id: 0, address: 1, creatAt: 1, updateAt: 1 })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, delegates)
+        if (!apiResult.success) throw new CustomError(RESPONSE_CODE.NODE_REQUEST_FAIL)
+        const delegates: string[] = apiResult.result.delegates
+        let bindingAccounts: BFChainGodEyesMongoModel.NodeIdentityMongoModel[] = []
+        if (delegates && delegates.length) {
+            bindingAccounts = await this.__nodeIdentityDB.model.find(
+                { nodeCreator: uid, hostname, magic, address: { $in: delegates } },
+                { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
+            )
+        }
+        const unboundAccounts = await this.__nodeIdentityDB.model.find(
+            { nodeCreator: uid, hostname, magic, address: { $nin: delegates } },
+            { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
+        )
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { bindingAccounts, unboundAccounts })
     }
 
     /**
@@ -282,11 +292,6 @@ export class RemoteOp {
         }
         //过滤了数据库里不存在的身份地址
         const secrets = await Promise.all(promiseArr)
-        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
-            { 'gensisBlock.magic': nodeInfo.magic, 'gensisBlock.remark.bnid': nodeInfo.bnid },
-            {},
-            { _id: 0, gensisBlock: 1 }
-        )) as any
         const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
         const respData = baseUtil.calcResult(results, '绑定受托人')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
@@ -347,7 +352,8 @@ export class RemoteOp {
             hostname: string,
             oldPassword: string,
             newPassword: string,
-            newEncryptedPassword: string
+            newEncryptedPassword: string,
+            accounts: { [key: string]: string }
         ): Promise<BFChainGodEyes.ApiReturnType> => {
             const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1 })
             if (!nodeInfo)
@@ -373,6 +379,14 @@ export class RemoteOp {
                     CHAIN_API_PATH.SET_SYSTEM_KEY
                 )
                 await this.__nodeDB.model.updateOne({ hostname, creator: uid }, { $set: { password: newPassword } })
+                const func = async (address: string, secret: string) => {
+                    await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+                }
+                const promiseArr = []
+                for (let address in accounts) {
+                    promiseArr.push(func(address, accounts[address]))
+                }
+                await Promise.all(promiseArr)
                 return result
             } catch (e) {
                 return {
@@ -381,10 +395,12 @@ export class RemoteOp {
                     error: new Error(`connect error:hostname ${hostname} ${e}`),
                 }
             }
+            // const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+            // if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         }
         for (let hostname in data) {
             const passwordData = data[hostname]
-            promiseArr.push(func(hostname, passwordData.oldPassword, passwordData.newPassword, passwordData.newEncryptedPassword))
+            promiseArr.push(func(hostname, passwordData.oldPassword, passwordData.newPassword, passwordData.newEncryptedPassword, passwordData.accounts))
         }
         const results = await Promise.all(promiseArr)
         const respData = baseUtil.calcResult(results, '修改密码')
@@ -404,25 +420,15 @@ export class RemoteOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
-    /**
-     * 修改身份密钥
-     */
-    @bindThis
-    async setIdentitySecerts(ctx: KoaContext) {
-        const { hostname, magic, accounts } = ctx.request.body
-        const { uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const func = async (address: string, secret: string) => {
-            await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
-        }
-        const promiseArr = []
-        for (let address in accounts) {
-            promiseArr.push(func(address, accounts[address]))
-        }
-        await Promise.all(promiseArr)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-    }
+    // /**
+    //  * 修改身份密钥
+    //  */
+    // @bindThis
+    // async setIdentitySecerts(ctx: KoaContext) {
+    //     const { hostname, magic, accounts } = ctx.request.body
+    //     const { uid } = ctx.userInfo!
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    // }
 
     /**
      * 批量刪除節點
@@ -440,16 +446,74 @@ export class RemoteOp {
      */
     @bindThis
     async getNodeList(ctx: KoaContext) {
-        const data = await this.__nodeManageApi.request(
-            '192.168.110.126',
-            19003,
-            {
-                verifyType: SYSTEMVERIFYTYPE.SYSTEM_ADMIN,
-                verifyKey: '6f43a87af3a52c35150cabb80ce868318e89668aaea755295b15282df7bd89f3',
-            },
-            CHAIN_API_PATH.GET_MACHINE_STATUS
+        const { magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const myNodes = await this.__nodeDB.model.find(
+            { creator: uid, magic },
+            { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1 }
         )
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data)
+        const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
+            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date } = {
+                type: NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES,
+                hostname: node ? node.hostname : '',
+                port: node.port,
+                createdAt: (node as any).createdAt,
+                updatedAt: (node as any).updatedAt,
+            }
+            try {
+                const apiResult = await this.__nodeManageApi.request(
+                    node.hostname,
+                    node.port,
+                    {
+                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                        verifyKey: node.password,
+                    },
+                    CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+                )
+                if (!apiResult.success || !apiResult.result!.delegates || !apiResult.result!.delegates.length) {
+                    const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic, nodeCreator: uid }, {}, { _id: 0, hostname: 1 })
+                    if (haveData) {
+                        result.type = NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY
+                        return result
+                    } else {
+                        result.type = NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY
+                        return result
+                    }
+                }
+                return result
+            } catch (e) {
+                //這裏報錯就是連接出錯,所以置爲已關閉
+                result.type = NODE_LIST_TYPE.CLOSED
+                return result
+            }
+        }
+        const promiseArr = []
+        for (let node of myNodes) {
+            promiseArr.push(func(node))
+        }
+        const resData: { [key: string]: { hostname: string }[] } = {}
+        const results = await Promise.all(promiseArr)
+        for (let result of results) {
+            if (!resData[result.type]) resData[result.type] = []
+            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date } = {
+                hostname: result.hostname,
+                port: result.port,
+                createdAt: result.createdAt,
+                updatedAt: result.updatedAt,
+            }
+            resData[result.type].push(obj)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
+    }
+
+    /**
+     * 代理請求節點
+     */
+    @bindThis
+    async proxy(ctx: KoaContext) {
+        const { hostname, port, data, apiPath } = ctx.request.body
+        const result = await this.__nodeManageApi.request(hostname, port, data, apiPath)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
     // /**
     //  * 身份绑定

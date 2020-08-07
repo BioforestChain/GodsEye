@@ -200,8 +200,8 @@ declare namespace BFChainGodEyes {
         port: number
         magic: string
         bnid: string
-        // createAt: Date
-        // updateAt: Date
+        // createdAt: Date
+        // updatedAt: Date
     }
 
     type NodeIdentity = {
@@ -214,9 +214,9 @@ declare namespace BFChainGodEyes {
         /**地址 */
         address: string
         magic: string
-        status: import('../common').NODE_IDENTITY_STATUS
-        // createAt: Date
-        // updateAt: Date
+        // status: import('../common').NODE_IDENTITY_STATUS
+        // createdAt: Date
+        // updatedAt: Date
     }
 
     // 配置参数
