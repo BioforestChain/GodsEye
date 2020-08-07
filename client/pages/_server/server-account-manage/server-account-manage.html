@@ -44,7 +44,7 @@
   </div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
     <mat-checkbox #checkAllRef [ngClass]="[checkAllRef.checked?'active':'']" (change)="handleCheckAllChange(checkAllRef.checked)">
-      全选 ({{selectedCount}}/{{totalCount}})
+    {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
     </mat-checkbox>
     <button mat-flat-button (click)="handleDeleteUsers()">确定</button>
   </div>

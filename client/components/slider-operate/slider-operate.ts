@@ -2,7 +2,7 @@ import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, Output, ViewC
 
 import './slider-operate.scss'
 import Swiper from 'swiper'
-import 'swiper/swiper-bundle.css'
+import 'swiper/swiper.scss'
 
 @Component({
   selector: 'slider-operate',
