@@ -187,16 +187,16 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     BINDING_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
     /**获取身份密钥 */
     GET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secert/batch', auth: 2 },
-    /**設置身份密钥 */
-    SET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secert/batch', auth: 2 },
+    // /**設置身份密钥 */
+    // SET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secert/batch', auth: 2 },
     /**删除身份 */
     DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 2 },
     /**关闭节点 */
     CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 2 },
     /**代理节点 */
     PROXY_NODE: { method: HTTP_METHODS.POST, path: '/node/proxy', auth: 2 },
-    // /**批量修改节点密码 */
-    // CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 2 },
+    /**批量修改节点密码 */
+    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -230,7 +230,7 @@ export const SYSTEMVERIFYTYPE = {
     SYSTEM_OTHER: '999',
 }
 
-export enum ADD_NODE_BATCH_STATUS {
+export enum ADD_NODE_STATUS {
     /**添加节点绑定身份均成功(至少绑成功一个) */
     ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
     /**添加节点失败 */

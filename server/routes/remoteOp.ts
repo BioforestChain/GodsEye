@@ -1,4 +1,4 @@
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_BATCH_STATUS, NODE_LIST_TYPE } from '../common'
+import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
@@ -60,8 +60,8 @@ export class RemoteOp {
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
         const respData = baseUtil.calcResult(results, '绑定受托人')
-        let resultStatus = ADD_NODE_BATCH_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
-        if (respData.successCount > 0) resultStatus = ADD_NODE_BATCH_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
+        let resultStatus = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+        if (respData.successCount > 0) resultStatus = ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { status: resultStatus })
     }
 
@@ -91,8 +91,8 @@ export class RemoteOp {
         const func = async (node: { name: string; host: string; accounts: { [key: string]: string }; password: string }) => {
             const { name, host, /* secrets, addresses */ accounts, password } = node || {}
             const { hostname, port } = baseUtil.parseHost(host)
-            let result: { type: ADD_NODE_BATCH_STATUS; host: string; code?: RESPONSE_CODE } = {
-                type: ADD_NODE_BATCH_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS,
+            let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE } = {
+                type: ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS,
                 host: node ? node.host : '',
             }
             try {
@@ -127,7 +127,7 @@ export class RemoteOp {
             } catch (e) {
                 logger.error(`host:${host} e:${e}`)
                 //添加节点失败
-                result.type = ADD_NODE_BATCH_STATUS.ADD_NODE_FAIL
+                result.type = ADD_NODE_STATUS.ADD_NODE_FAIL
                 result.code = e.code ? e.code : RESPONSE_CODE.ERROR
                 return result
             }
@@ -135,12 +135,12 @@ export class RemoteOp {
             const addresses: string[] = Object.keys(accounts)
             const bindAccountResult = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
             if (!bindAccountResult) {
-                result.type = ADD_NODE_BATCH_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+                result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
             }
             const respData = baseUtil.calcResult(bindAccountResult, '绑定受托人')
             if (respData.successCount === 0) {
-                result.type = ADD_NODE_BATCH_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+                result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
             }
             return result
@@ -493,7 +493,7 @@ export class RemoteOp {
         for (let node of myNodes) {
             promiseArr.push(func(node))
         }
-        const resData: { [key: string]: { hostname: string }[] } = {}
+        const resData: { [key: string]: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] }[] } = {}
         const results = await Promise.all(promiseArr)
         for (let result of results) {
             if (!resData[result.type]) resData[result.type] = []

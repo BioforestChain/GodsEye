@@ -330,6 +330,12 @@ export class CheckRule {
             await this.stringOfLengthGT0(passwords.newPassword, ctx).catch(e => {
                 throw `newPassword:${e}`
             })
+            await this.stringOfLengthGT0(passwords.newEncryptedPassword, ctx).catch(e => {
+                throw `newEncryptedPassword:${e}`
+            })
+            await this.object(passwords.accounts,ctx).catch(e => {
+                throw `accounts:${e}`
+            })
         }
     }
 }
@@ -502,6 +508,9 @@ export class CheckModel {
                 data: crco([object]),
                 port: crco([numbergte0]),
                 apiPath: crco([stringOfLengthGT0]),
+            },
+            GET_NODE_LIST: {
+                magic: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs
