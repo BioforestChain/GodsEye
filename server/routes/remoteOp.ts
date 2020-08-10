@@ -453,12 +453,13 @@ export class RemoteOp {
             { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1 }
         )
         const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
-            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date } = {
+            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] } = {
                 type: NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES,
                 hostname: node ? node.hostname : '',
                 port: node.port,
                 createdAt: (node as any).createdAt,
                 updatedAt: (node as any).updatedAt,
+                delegates: [],
             }
             try {
                 const apiResult = await this.__nodeManageApi.request(
@@ -480,6 +481,7 @@ export class RemoteOp {
                         return result
                     }
                 }
+                result.delegates = apiResult.result!.delegates
                 return result
             } catch (e) {
                 //這裏報錯就是連接出錯,所以置爲已關閉
@@ -495,11 +497,12 @@ export class RemoteOp {
         const results = await Promise.all(promiseArr)
         for (let result of results) {
             if (!resData[result.type]) resData[result.type] = []
-            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date } = {
+            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] } = {
                 hostname: result.hostname,
                 port: result.port,
                 createdAt: result.createdAt,
                 updatedAt: result.updatedAt,
+                delegates: result.delegates,
             }
             resData[result.type].push(obj)
         }
