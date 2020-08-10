@@ -54,13 +54,21 @@ server-account-detail {
           color: #364AFE;
           padding: 0 $size-8;
           margin-left: $size-8;
-          &.role-2 {
-            border: 1px solid rgba(255, 145, 53, .2);
-            color: #FF9135;
+          &.role-superAdmin {
+            border: 1px solid #364afe20;
+            color: $color-main;
           }
-          &.role-1 {
-            border: 1px solid rgba(64, 202, 89, .2);
-            color: #40CA59;
+          &.role-admin {
+            border: 1px solid rgba(255, 145, 53, 0.2);
+            color: $color-label1;
+          }
+          &.role-user {
+            border: 1px solid rgba(64, 202, 89, 0.2);
+            color: $color-label2;
+          }
+          &.role-unknown {
+            border: 1px solid rgba(157, 161, 158, 0.2);
+            color: $color-text-invalid;
           }
         }
         .name {

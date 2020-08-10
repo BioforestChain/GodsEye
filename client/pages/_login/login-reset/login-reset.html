@@ -32,7 +32,7 @@
         {{ 'passwordSame' | fanyi }}
       </mat-error>
       <mat-error *ngIf="form.controls['newPassword'].hasError('pattern')">
-        {{ 'passwordPatternError' | fanyi }}
+        {{ 'invalid#key#' | fanyi: { key: 'password' | fanyi } }}
       </mat-error>
     </mat-form-field>
     <mat-form-field [floatLabel]="'always'">

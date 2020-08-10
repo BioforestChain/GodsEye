@@ -11,15 +11,14 @@ import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
-// enum ROLE {
-//   /**超级管理员 */
-//   SUPER_ADMIN = 3,
-//   /**管理员 */
-//   ADMIN = 1,
-//   /**用户 */
-//   USER = 0,
-// }
-
+enum ROLE {
+  /**超级管理员 */
+  SUPER_ADMIN = 13,
+  /**管理员 */
+  ADMIN = 5,
+  /**用户 */
+  USER = 2,
+}
 
 @Component({
   selector: 'server-account-add',
@@ -27,27 +26,32 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 })
 export class ServerAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
-  ADMIN = 'a_admin'
-  USER = 'a_normalUser'
+  ADMIN = 'a_adminName'
+  USER = 'a_normalUserName'
   get nameKey() {
-    const n= this.role === 1 ? this.ADMIN : this.USER
+    const n = this.role === ROLE.ADMIN ? this.ADMIN : this.USER
     return FanyiPipe.transform(n)
   }
-  public role = 1
+  public role = ROLE.ADMIN
   public form = new FormGroup({
     name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
     email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.pattern(emailReg)]),
   })
   public isSuperAdmin
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService,private loadingController:LoadingController) {
-  }
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    private router: Router,
+    private appService: AppService,
+    private loadingController: LoadingController
+  ) {}
   ionViewWillEnter() {
-    if (this.appService.getUserInfo().role === 3) {
+    if (this.appService.getUserInfo().role === ROLE.SUPER_ADMIN) {
       this.isSuperAdmin = true
-      this.role = 1
-    } else if (this.appService.getUserInfo().role === 1) {
+      this.role = ROLE.ADMIN
+    } else if (this.appService.getUserInfo().role === ROLE.ADMIN) {
       this.isSuperAdmin = false
-      this.role = 0
+      this.role = ROLE.USER
     } else {
       this.snackBar.error('a_noPermission')
       this.router.navigate(['server', 'account-manage'])
@@ -56,16 +60,22 @@ export class ServerAccountAdd implements ViewWillEnter {
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    
-    
+
     const value = this.form.value
     const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
     if (res.code === 0) {
       this.snackBar.success('addAccountSuccess')
       this.router.navigate(['server', 'account-manage'])
     } else {
-      this.snackBar.error(`r_${res.code}`)
+      let msg = `r_${res.code}`
+      if (res.code === 10115) {
+        if (this.role === ROLE.ADMIN) {
+          msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_adminName') })
+        } else if (this.role === ROLE.USER) {
+          msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_normalUserName') })
+        }
+      }
+      this.snackBar.error(msg)
     }
-    
   }
 }

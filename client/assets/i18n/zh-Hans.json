@@ -56,6 +56,7 @@
     "delay":"延迟",
     "balance":"余额",
     "income":"收益",
+    "unknown":"未知",
 
     "test": "测试",
 
@@ -142,10 +143,13 @@
     "a_batchDelete":"批量删除",
     "a_normalUser":"普通用户",
     "a_admin":"管理员",
+    "a_normalUserName":"普通用户名称",
+    "a_adminName":"管理员名称",
     "a_noPermission":"无权限新增账户",
     "a_failedReadDetail":"读取账户详情失败",
     "a_confirmUserDelete":"确定删除该用户？",
     "a_deleteUserSuccess":"删除成功",
+    "a_oldPasswordError":"旧密码输入错误",
     "me":"我",
     "user":"用户",
     "superAdmin":"超级管理员",
