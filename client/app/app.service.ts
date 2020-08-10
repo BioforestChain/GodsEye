@@ -21,6 +21,7 @@ import { env } from '@helpers/constants'
 //   /**未激活 */
 //   UNACTICATED = 1,
 // }
+
 export interface UserInfo {
   name: string,
   role: 0 | 1 | 3
@@ -30,15 +31,24 @@ export interface UserInfo {
 
 @Injectable()
 export class AppService {
+  // 用户信息，每次都要登录
+  private userInfo: UserInfo | null = null
+  // 链信息
+  private magic: string | null = null
+
   constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
     if (env === 'development') {
       const info = localStorage.getItem('userInfo')
       if (info) {
         this.userInfo = JSON.parse(info)
       }
+      const magic = localStorage.getItem('magic')
+      if (info) {
+        this.magic = magic
+      }
     }
   }
-  private userInfo: UserInfo | null
+
   getUserInfo() {
     if (!this.userInfo) {
       this.snackBar.error('tip_invalidLogin')
@@ -55,5 +65,23 @@ export class AppService {
   }
   removeUserInfo() {
     this.userInfo = null
+  }
+
+  getMagic() {
+    if (!this.userInfo) {
+      this.snackBar.error('tip_invalidMagic')
+      this.router.navigate(['chain'])
+    } else {
+      return this.magic
+    }
+  }
+  setMagic(magic) {
+    if (env === 'development') {
+      localStorage.setItem('magic', magic)
+    }
+    this.magic = magic
+  }
+  removeMagic() {
+    this.magic = null
   }
 }

@@ -40,6 +40,7 @@
 
     "//":"通用提示",
     "tip_invalidLogin":"登录失效",
+    "tip_invalidMagic": "请选择链",
 
     "//": "表单相关",
     "require#key#": "请输入{{key}}",
@@ -168,7 +169,7 @@
     "c_importFormatHint":"导入创世块文件.json格式",
     "c_importLicenseFormatHint":"导入创世块授权文件.json格式",
 
-    
+
     "//":"****************************************节点****************************************",
 
     "//":"节点 - 新增",
@@ -182,7 +183,7 @@
     "n_secretKey":"身份密钥",
     "n_addSecretKey":"添加密钥",
     "nodePasswordPatternError":"节点密码不符合要求"
-    
+
 
 }
 

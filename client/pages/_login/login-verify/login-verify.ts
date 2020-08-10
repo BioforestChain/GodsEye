@@ -29,7 +29,6 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     private route: ActivatedRoute,
     private location: Location,
     private snackBar: SnackBar,
-    private loadingController: LoadingController
   ) {
     this.email = this.route.snapshot.paramMap.get('email')
     if (!this.email) this.back()
@@ -85,15 +84,11 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   }
   @asyncLoadingGenerator()
   async doSendCode() {
-    try {
-      const res = await this.api.verificationCode({ email: this.email, code: this.code })
-      if (res.code === 0) {
-        this.router.navigate(['login', 'reset', this.email], { replaceUrl: true })
-      } else {
-        this.snackBar.error(`r_${res.code}`)
-      }
-    } catch (e) {
-    } finally {
+    const res = await this.api.verificationCode({ email: this.email, code: this.code })
+    if (res.code === 0) {
+      this.router.navigate(['login', 'reset', this.email], { replaceUrl: true })
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
   }
   @asyncLoadingGenerator()

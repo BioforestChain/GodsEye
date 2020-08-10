@@ -23,6 +23,8 @@ import { NodeAdd } from './node-add/node-add'
 import { OperationResult } from './components/operation-result/operation-result'
 import { IListPage } from './components/i-list-page/i-list-page'
 import { AddNode } from './components/add-node/add-node'
+import { NodeAddSecret } from './node-add-secret/node-add-secret'
+import { NodeShutdown } from './node-shutdown/node-shutdown'
 
 const routes: Routes = [
   {
@@ -31,6 +33,8 @@ const routes: Routes = [
     children: [
       { path: 'list', component: NodeList },
       { path: 'add', component: NodeAdd },
+      { path: 'add-secret', component: NodeAddSecret },
+      { path: 'shutdown/:ip', component: NodeShutdown },
       { path: '**', redirectTo: 'list' },
     ],
   },

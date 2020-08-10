@@ -1,8 +1,11 @@
-import { Component, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { Observable, Observer } from 'rxjs'
 import './node-list.scss'
-import { ViewWillEnter } from '@ionic/angular'
+import { ModalController, ViewWillEnter } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
+import { Subscription } from 'rxjs'
+import { AppService } from '@app/app.service'
+import { Api } from '@app/app.api'
 
 export interface List {
   ip: string,
@@ -17,7 +20,7 @@ export interface List {
   selector: 'node-list',
   templateUrl: 'node-list.html',
 })
-export class NodeList implements ViewWillEnter {
+export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy {
   @ViewChild('header') header
   @ViewChild('scrollContent') scrollContent
   @ViewChild('stickyMenu') stickyMenu
@@ -26,9 +29,12 @@ export class NodeList implements ViewWillEnter {
   @ViewChild('listBody') listBody
   showStickMenu = false
   fixListHeader = false
+  scrollSub: Subscription
   nodeList
   nodeListActive: 1 | 2 | 3 = 1
-  constructor() {
+  magic: String
+  constructor(private api: Api, private appService: AppService) {
+    this.magic = this.appService.getMagic()
     this.nodeList = new Observable((observer: Observer<List[]>) => {
       setTimeout(() => {
         observer.next([
@@ -45,15 +51,14 @@ export class NodeList implements ViewWillEnter {
       })
     })
   }
-  ionViewWillEnter() {
-    // this.ionContent.ionScroll.subscribe(res => {
-    //   debugger
-    // })
-    this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(res => {
-      console.log(res)
+  ngOnInit() {
+  }
+  ngAfterViewInit() {
+    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {
+      // console.log(res)
       const menuRect = this.menu.nativeElement.getBoundingClientRect()
       const headerHeight = this.header.el.offsetHeight
-      console.log(headerHeight)
+      // console.log(headerHeight)
       if (menuRect.top + menuRect.height <= headerHeight) {
         this.showStickMenu = true
       } else {
@@ -61,7 +66,7 @@ export class NodeList implements ViewWillEnter {
       }
       const listHeaderRect = this.listHeader.nativeElement.getBoundingClientRect()
       const listBody = this.listBody.nativeElement.getBoundingClientRect()
-      console.log(listHeaderRect)
+      // console.log(listHeaderRect)
       if (this.fixListHeader === true) {
         if (listBody.top + listHeaderRect.height > headerHeight) {
           this.fixListHeader = false
@@ -71,11 +76,24 @@ export class NodeList implements ViewWillEnter {
           this.fixListHeader = true
         }
       }
-
-      console.log(menuRect)
+      // console.log(menuRect)
     })
   }
-  contentScrolling(event) {
-    console.log(event)
+  toTop() {
+    this.scrollContent.scrollToTop(200)
+  }
+  async addSecret() {
+
+  }
+  async bindSecret() {
+
+  }
+  ngOnDestroy() {
+    if (this.scrollSub) this.scrollSub.unsubscribe()
+  }
+  ionViewWillEnter() {
+    // this.ionContent.ionScroll.subscribe(res => {
+    //   debugger
+    // })
   }
 }

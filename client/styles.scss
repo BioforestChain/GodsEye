@@ -86,6 +86,11 @@ a {
   border-left: $size-4 solid $color-main;
   font-weight: $semi-bold;
 }
+.sub-title {
+  font-size: 1.16667rem;
+  color: $color-text-assist;
+  margin: $size-12 $size-16;
+}
 
 button.normal {
   background-image: linear-gradient($color-main-gradient);

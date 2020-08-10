@@ -4,13 +4,13 @@
     <ion-title>
       <span class="sticky-title" [class.hide]="showStickMenu">链名称</span>
       <div class="menu-sticky" [class.hide]="!showStickMenu" #stickyMenu>
-        <div class="menu-list batch-config"></div>
-        <div class="menu-list change-password"></div>
-        <div class="menu-list admin-manage"></div>
-        <div class="menu-list close-node"></div>
-        <div class="menu-list batch-delete"></div>
-        <div class="menu-list update-node dot"></div>
-        <div class="to-top">回顶部</div>
+        <a class="menu-list batch-config"></a>
+        <a class="menu-list change-password"></a>
+        <a class="menu-list admin-manage"></a>
+        <a class="menu-list close-node" routerLink="../shutdown/null"></a>
+        <a class="menu-list batch-delete"></a>
+        <a class="menu-list update-node dot"></a>
+        <div class="to-top" (click)="toTop()">回顶部</div>
       </div>
     </ion-title>
   </ion-toolbar>
@@ -19,26 +19,26 @@
   <mat-tab-group animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
-        <div class="menu-list batch-config">批量配置</div>
-        <div class="menu-list change-password">修改密码</div>
-        <div class="menu-list admin-manage">管理员管理</div>
-        <div class="menu-list close-node">关闭节点</div>
-        <div class="menu-list batch-delete">批量删除</div>
-        <div class="menu-list update-node dot">升级节点</div>
+        <a class="menu-list batch-config">批量配置</a>
+        <a class="menu-list change-password">修改密码</a>
+        <a class="menu-list admin-manage">管理员管理</a>
+        <a class="menu-list close-node" routerLink="../shutdown/null">关闭节点</a>
+        <a class="menu-list batch-delete">批量删除</a>
+        <a class="menu-list update-node dot">升级节点</a>
         <div></div>
         <div></div>
       </div>
       <div class="bind-info">
-        <div class="bind-info-card info">
+        <a class="bind-info-card info" routerLink="../add-secret">
           <b class="i-icon icon_chain_add"></b>
           <p>未添加身份</p>
           <span>12个节点</span>
-        </div>
-        <div class="bind-info-card warn">
+        </a>
+        <a class="bind-info-card warn" routerLink="../bind-secret">
           <b class="i-icon icon_chain_binding"></b>
           <p>未绑定身份</p>
           <span>12个节点</span>
-        </div>
+        </a>
       </div>
       <div class="empty" *ngIf="false">
         暂无节点信息，请新增节点
