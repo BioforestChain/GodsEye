@@ -380,14 +380,17 @@ export class RemoteOp {
                     CHAIN_API_PATH.SET_SYSTEM_KEY
                 )
                 await this.__nodeDB.model.updateOne({ hostname, creator: uid }, { $set: { password: newPassword } })
-                const func = async (address: string, secret: string) => {
-                    await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+                if (result && result.success) {
+                    //只有远程节点修改成功才更新身份的密钥
+                    const subFunc = async (address: string, secret: string) => {
+                        await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+                    }
+                    const subPromiseArr = []
+                    for (let address in accounts) {
+                        subPromiseArr.push(subFunc(address, accounts[address]))
+                    }
+                    await Promise.all(subPromiseArr)
                 }
-                const promiseArr = []
-                for (let address in accounts) {
-                    promiseArr.push(func(address, accounts[address]))
-                }
-                await Promise.all(promiseArr)
                 return result
             } catch (e) {
                 return {
