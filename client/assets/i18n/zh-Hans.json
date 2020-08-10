@@ -182,8 +182,9 @@
     "nodePassword":"节点密码",
     "n_secretKey":"身份密钥",
     "n_addSecretKey":"添加密钥",
-    "nodePasswordPatternError":"节点密码不符合要求"
-
+    "nodePasswordPatternError":"节点密码不符合要求",
+    "nodeDetail":"节点详情"
+    
 
 }
 
