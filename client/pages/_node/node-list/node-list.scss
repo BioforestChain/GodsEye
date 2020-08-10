@@ -73,6 +73,8 @@ node-list {
       vertical-align: middle;
       justify-content: center;
       position: relative;
+      width: 6rem;
+      height: 7rem;
 
       &.dot:before {
         content: '';
@@ -131,6 +133,7 @@ node-list {
   }
   .menu, .menu-sticky {
     .menu-list {
+      cursor: pointer;
       &.update-node {
         background-image: url(/assets/imgs/menu/icon_jingangqu_upgrade.png);
         background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x, url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x);
@@ -163,6 +166,7 @@ node-list {
     margin-top: 2rem;
     justify-content: space-between;
     .bind-info-card {
+      cursor: pointer;
       position: relative;
       padding-left: 4.5rem;
       width: 13.83rem;

@@ -24,7 +24,6 @@ export class LoginAccount {
     private appService: AppService,
     private snackBar: SnackBar,
     private confirm: Confirm,
-    private loadingController: LoadingController
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
@@ -35,34 +34,27 @@ export class LoginAccount {
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    
-    try {
- 
-      const { email, password } = this.form.value
-      const res = await this.api.login({ email, password: cryptoSha256(password) })
+    const { email, password } = this.form.value
+    const res = await this.api.login({ email, password: cryptoSha256(password) })
 
-      if (res.code === 0) {
-        if (res.data.status === 1) {
-          // 第一次登录，需要修改密码
-          const sub = this.confirm.open({
-            type: 'float',
-            title: 'l_firstLogin',
-            content: 'l_modifyPasswordOnFirstLogin',
-            btn1: 'l_gotoModify'
-          }).afterClosed().subscribe(res => {
-            sub.unsubscribe()
-            if (res) this.router.navigate(['login', 'reset', 'null'])
-          })
-        } else {
-          this.appService.setUserInfo(Object.assign({}, { email }, res.data))
-          this.router.navigate(['chain', 'list'])
-        }
+    if (res.code === 0) {
+      if (res.data.status === 1) {
+        // 第一次登录，需要修改密码
+        const sub = this.confirm.open({
+          type: 'float',
+          title: 'l_firstLogin',
+          content: 'l_modifyPasswordOnFirstLogin',
+          btn1: 'l_gotoModify'
+        }).afterClosed().subscribe(res => {
+          sub.unsubscribe()
+          if (res) this.router.navigate(['login', 'reset', 'null'])
+        })
       } else {
-        this.snackBar.error(`r_${res.code}`)
+        this.appService.setUserInfo(Object.assign({}, { email }, res.data))
+        this.router.navigate(['chain', 'list'])
       }
-    } catch (e) {
-    } finally {
-      
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
     // this.router.navigate(['../'])
   }

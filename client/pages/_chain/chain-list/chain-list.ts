@@ -75,7 +75,8 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
     })
   }
   goDetail(magic) {
-    console.log(magic)
+    // console.log(magic)
+    this.appService.setMagic(magic)
     this.router.navigate(['node', 'list'])
   }
 

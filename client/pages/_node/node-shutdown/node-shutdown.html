@@ -1,0 +1,41 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="title">关闭节点</div>
+  <form class="common" #formDirective [formGroup]="form">
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'email' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input autofocus type="text" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
+      <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+      <mat-error *ngIf="form.controls['email'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['email'].hasError('pattern')">
+        {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field [floatLabel]="'always'">
+      <div class="label">{{ 'password' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input [type]="isShowPassword ? 'text' : 'password'" formControlName="password" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}" />
+      <div *ngIf="form.controls['password'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+        <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword"  [class.icon_eyes_nor_18]="isShowPassword"></span>
+      </div>
+      <mat-error *ngIf="form.controls['password'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['password'].hasError('pattern')">
+        {{ 'passwordPatternError' | fanyi }}
+      </mat-error>
+    </mat-form-field>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'login' | fanyi }}</button>
+    <a class="forget" routerLink="../forget">{{ 'forgetPassword' | fanyi }}</a>
+  </form>
+</ion-content>

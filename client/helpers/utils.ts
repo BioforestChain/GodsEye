@@ -28,7 +28,7 @@ export function cryptoSha256(value) {
   return sha256(value).toString()
 }
 
-
+// todo: 用 core-crypto 代替 crypto-js
 // import * as crypto from 'crypto'
 //
 // export function cryptoSystemKey(systemKey) {
