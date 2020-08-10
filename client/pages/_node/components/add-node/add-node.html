@@ -12,7 +12,7 @@
         <p>{{ node.name }}</p>
       </div>
     </div>
-    <mat-error *ngIf="errorCode">{{ ('Res' + errorCode) | fanyi }}</mat-error>
+    <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
   </div>
   <p class="size-hint">{{ 'n_importSizeHint' | fanyi }}</p>
   <div class="upload-btn">
@@ -30,7 +30,6 @@
       <div *ngIf="form.value.nodeIp" matSuffix aria-label="Clear" (click)="reset('nodeIp')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
-
       <mat-error *ngIf="form.controls['nodeIp'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
       </mat-error>

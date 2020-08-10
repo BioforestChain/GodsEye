@@ -24,6 +24,7 @@ export class LoginAccount {
     private appService: AppService,
     private snackBar: SnackBar,
     private confirm: Confirm,
+    private loadingController: LoadingController
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
