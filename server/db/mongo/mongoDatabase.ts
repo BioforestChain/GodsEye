@@ -79,6 +79,8 @@ function initDataBase(mongoDb: MongoModel) {
     // 节点信息表
     const nodeInfoSchema = new Schema<BFChainGodEyesMongoModel.NodeInfoInsertModel>(
         {
+            /**节点名称 */
+            name: { type: String },
             /**创建人的uid */
             creator: { type: String, required: true },
             /**hostname */
@@ -100,6 +102,7 @@ function initDataBase(mongoDb: MongoModel) {
     )
 
     nodeInfoSchema.index({ hostname: 1, magic: 1 }, { unique: true })
+    nodeInfoSchema.index({ creator: 1, name: 1 }, { unique: true })
     mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
 
     // 节点身份信息表
