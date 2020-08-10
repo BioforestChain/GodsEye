@@ -33,7 +33,6 @@ node-detail {
       justify-content: center;
       align-items: center;
       width: 33.33333%;
-      height: 2.33rem;
       border-right: 1px solid;
       border-color: #e3e7ee20;
       overflow: hidden;
@@ -99,8 +98,6 @@ node-detail {
       align-items: center;
       .detail-item {
         width: 50%;
-        height: 3.17rem;
-        border-right: 1px solid;
         border-color: #e3e7ee;
         span:nth-of-type(1) {
           color: $color-dark;

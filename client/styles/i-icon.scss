@@ -140,6 +140,9 @@
   &.icon_nav_back {
     @include a(icon_nav_back, 18, 18)
   }
+  &.icon_nav_back_white {
+    @include a(icon_nav_back_white, 18, 18)
+  }
   &.icon_nav_error {
     @include a(icon_nav_error, 18, 18)
   }
