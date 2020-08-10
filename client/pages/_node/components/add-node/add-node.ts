@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ViewChild, Input, Output, EventEmitter } from '@angular/core'
+import { Component, AfterViewInit, OnDestroy, ViewChild, Input, Output, EventEmitter, OnInit } from '@angular/core'
 import { Router } from '@angular/router'
 import { LoadingController } from '@ionic/angular'
 
@@ -6,85 +6,122 @@ import { SnackBar } from '@helpers/snackbar'
 import { Api } from '@app/app.api'
 import './add-node.scss'
 import { FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms'
-import { ipPortReg, passwordReg, nodePasswordReg } from '@helpers/utils'
+import { ipPortReg, passwordReg, nodePasswordReg, ipReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { AppService, ChainInfo } from '@app/app.service'
 
 export type AddNodeEvents = 'secretKeyAdded' | 'secretKeyRemoved'
+
 @Component({
   selector: 'add-node',
   templateUrl: 'add-node.html',
 })
 export class AddNode implements AfterViewInit, OnDestroy {
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private loadingController: LoadingController, private appService: AppService) {
+  }
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
   @Input() mode: 'batch' | 'single' = 'batch'
-  @Output() event: EventEmitter<AddNodeEvents> = new EventEmitter()
+  @Input() ip: 'string'
   node: null | File
-  errorCode: null | number
+  errorMessage: null | string
   get canSubmitBatch() {
-    if (this.errorCode) return false
+    if (this.errorMessage) return false
     if (!this.node) return false
     return true
   }
+
   get canSubmit() {
     return this.form.status === 'VALID'
   }
+
   isShowPassword = false
   secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
 
   form = new FormGroup({
     nodeIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
-    nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
+    nodePassword: new FormControl('', [Validators.required]),
   })
+  chainInfo: ChainInfo = this.appService.getChainInfo()
 
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private loadingController: LoadingController) {}
   ngAfterViewInit() {
-    this.nodeInput.nativeElement.onchange = v => {
-      debugger
-      this.node = v.target.files[0] || null
-      this.errorCode = null
+    this.nodeInput.nativeElement.onchange = (event) => {
+      this.node = event.target.files[0]
+      this.errorMessage = null
     }
   }
+
   reset(field: string) {
     this.form.controls[field].reset('')
   }
-  ngOnDestroy() {
-    if (this.mode === 'batch') {
-      this.nodeInput.nativeElement.onchange = null
-    }
+
+  @asyncLoadingGenerator()
+  async getFileContent(event) {
+
   }
+
+  ngOnDestroy() {
+    this.nodeInput.nativeElement.onchange = null
+  }
+
   addSecretKey() {
-    const c = new FormControl('', [Validators.required, Validators.pattern(passwordReg)])
+    const c = new FormControl('', [Validators.required])
     const index = this.secretKeys.length + 1
     const name = `secretKey${index}`
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
     this.form.addControl(name, c)
-    this.event.emit('secretKeyAdded')
   }
+
   deleteSecretKey(name: string) {
     const idx = this.secretKeys.findIndex(x => x.name === name)
     if (idx >= 0) {
       this.secretKeys.splice(idx, 1)
       this.form.removeControl(name)
-      this.event.emit('secretKeyRemoved')
     }
   }
-  async submit() {}
+
+  @asyncLoadingGenerator()
+  async submit() {
+
+  }
+
   @asyncLoadingGenerator()
   async submitBatch() {
     if (!this.node) return
-    const fd = new FormData()
-    fd.append('node', this.node)
-    const res = await this.api.addChain(fd)
-    if (res.code === 0) {
-      this.snackBar.success(`上传成功`)
-      this.router.navigate(['node', 'list'])
-    } else {
-      if (res.code === 10120 || res.code === 10118) {
-        this.errorCode = res.code
+    const reader = new FileReader()
+    reader.readAsText(this.node)
+    try {
+      const json: any = await new Promise((resolve, reject) => {
+        reader.onload = function(event) {
+          if (typeof event.target.result === 'string') {
+            try {
+              const res = JSON.parse(event.target.result)
+              resolve(res)
+            } catch (e) {
+              reject('文件解析失败')
+            }
+          } else {
+            reject('文件读取失败')
+          }
+        }
+      })
+      console.log(json)
+      if (!this.ip) {
+        if (!json.ip) this.errorMessage = '文件格式不对，未读取到 ip'
+        if (!ipReg.test(json.ip)) this.errorMessage = 'ip 格式错误'
+        if (!json.password) this.errorMessage = '文件格式不对，未读取到节点密码'
+        if (!passwordReg.test(json.password)) this.errorMessage = '节点密码格式错误'
       }
-      this.snackBar.error(`r_${res.code}`)
+      if (this.ip) {
+        if (!json.secret) this.errorMessage = '文件格式不对，未读取到私钥'
+      }
+      if (!Array.isArray(json.secret)) this.errorMessage = '文件格式不对，未读取到私钥'
+      const params: any = {}
+      params.magic = this.chainInfo.magic
+      params.bnid = this.chainInfo.bnid
+    } catch (e) {
+      this.errorMessage = e
     }
   }
 }

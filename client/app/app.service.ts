@@ -28,13 +28,20 @@ export interface UserInfo {
   status: 0 | 1,
   email: string
 }
+export interface ChainInfo {
+  bnid: string,
+  createAt: string
+  magic: string,
+  assetType: string,
+  chainName: string
+}
 
 @Injectable()
 export class AppService {
   // 用户信息，每次都要登录
   private userInfo: UserInfo | null = null
   // 链信息
-  private magic: string | null = null
+  private chainInfo: ChainInfo | null = null
 
   constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
     if (env === 'development') {
@@ -42,9 +49,9 @@ export class AppService {
       if (info) {
         this.userInfo = JSON.parse(info)
       }
-      const magic = localStorage.getItem('magic')
+      const chainInfo = localStorage.getItem('chainInfo')
       if (info) {
-        this.magic = magic
+        this.chainInfo = JSON.parse(chainInfo)
       }
     }
   }
@@ -67,21 +74,21 @@ export class AppService {
     this.userInfo = null
   }
 
-  getMagic() {
-    if (!this.userInfo) {
-      this.snackBar.error('tip_invalidMagic')
+  getChainInfo() {
+    if (!this.chainInfo) {
+      this.snackBar.error('tip_invalidChain')
       this.router.navigate(['chain'])
     } else {
-      return this.magic
+      return this.chainInfo
     }
   }
-  setMagic(magic) {
+  setChainInfo(chainInfo) {
     if (env === 'development') {
-      localStorage.setItem('magic', magic)
+      localStorage.setItem('chainInfo', JSON.stringify(chainInfo))
     }
-    this.magic = magic
+    this.chainInfo = chainInfo
   }
-  removeMagic() {
-    this.magic = null
+  removeChainInfo() {
+    this.chainInfo = null
   }
 }

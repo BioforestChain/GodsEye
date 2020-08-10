@@ -29,6 +29,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     private route: ActivatedRoute,
     private location: Location,
     private snackBar: SnackBar,
+    private loadingController: LoadingController
   ) {
     this.email = this.route.snapshot.paramMap.get('email')
     if (!this.email) this.back()

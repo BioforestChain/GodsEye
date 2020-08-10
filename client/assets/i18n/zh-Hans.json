@@ -40,7 +40,7 @@
 
     "//":"通用提示",
     "tip_invalidLogin":"登录失效",
-    "tip_invalidMagic": "请选择链",
+    "tip_invalidChain": "获取链信息失败",
 
     "//": "表单相关",
     "require#key#": "请输入{{key}}",

@@ -32,9 +32,7 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   scrollSub: Subscription
   nodeList
   nodeListActive: 1 | 2 | 3 = 1
-  magic: String
   constructor(private api: Api, private appService: AppService) {
-    this.magic = this.appService.getMagic()
     this.nodeList = new Observable((observer: Observer<List[]>) => {
       setTimeout(() => {
         observer.next([

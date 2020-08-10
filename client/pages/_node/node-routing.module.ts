@@ -28,6 +28,7 @@ import { IListPage } from './components/i-list-page/i-list-page'
 import { AddNode } from './components/add-node/add-node'
 import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
+import { NodeChangePassword } from './node-change-password/node-change-password'
 
 const routes: Routes = [
   {
@@ -38,6 +39,7 @@ const routes: Routes = [
       { path: 'add', component: NodeAdd },
       { path: 'add-secret', component: NodeAddSecret },
       { path: 'shutdown/:ip', component: NodeShutdown },
+      { path: 'change-password/:ip', component: NodeChangePassword },
       { path: 'detail', component: NodeDetail },
       { path: 'delegate-detail', component:DelegateDetail },
       { path: '**', redirectTo: 'list' },
@@ -47,7 +49,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodeComponents, NodeList, NodeAdd, NodeDetail, DelegateDetail, OperationResult, IListPage, AddNode],
+  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult, IListPage, AddNode, NodeAddSecret, NodeShutdown, NodeChangePassword, NodeDetail, DelegateDetail,],
   imports: [
     CommonModule,
     ComponentsModule,
