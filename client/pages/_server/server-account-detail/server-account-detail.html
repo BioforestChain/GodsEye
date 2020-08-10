@@ -2,7 +2,7 @@
   <ion-toolbar mode="md">
     <a class="change-password" routerLink="/login/reset/null" *ngIf="isMe">{{ 'modifyPassword' | fanyi }}</a>
     <a class="change-password" *ngIf="!isMe" (click)="deleteUser()">{{ 'deleteUser' | fanyi }}</a>
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'accountDetail' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>

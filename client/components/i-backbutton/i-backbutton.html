@@ -1,3 +1,1 @@
-<div (click)="handleClick()" class="i-icon icon_nav_back">
-  
-</div>
+<div (click)="handleClick()" [ngClass]="['i-icon',useWhiteIcon?'icon_nav_back_white':'icon_nav_back']"></div>

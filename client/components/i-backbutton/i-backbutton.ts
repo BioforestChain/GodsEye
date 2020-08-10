@@ -9,6 +9,7 @@ import { Router } from '@angular/router'
 })
 export class IBackButton {
   @Input() href?: string
+  @Input() useWhiteIcon?: boolean
   constructor(private router: Router, private location: Location) {}
   handleClick() {
     if (this.href) {

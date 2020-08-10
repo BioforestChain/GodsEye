@@ -1,12 +1,12 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <a class="change-password">{{ 'modifyPassword' | fanyi }}</a>
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'nodeDetail' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common no-bg-img">
+<ion-content class="common no-bg-img" *ngIf="hostname && magic">
   <div class="detail">
     <div>{{node.ip}}:{{node.port}}</div>
     <div>
@@ -28,12 +28,10 @@
         <span>{{node.version}}</span>
         <span>{{'n_currentVersion'|fanyi}}</span>
       </div>
-      <div class="seperator"></div>
       <div class="detail-item">
         <span>{{node.createTime}}</span>
         <span>{{'n_createTime'|fanyi}}</span>
       </div>
-      <div class="seperator"></div>
       <div class="detail-item">
         <span>{{node.updateTime}}</span>
         <span>{{'n_updateTime'|fanyi}}</span>
