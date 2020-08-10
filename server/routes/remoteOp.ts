@@ -454,16 +454,17 @@ export class RemoteOp {
         const { uid } = ctx.userInfo!
         const myNodes = await this.__nodeDB.model.find(
             { creator: uid, magic },
-            { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1 }
+            { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1, name: 1 }
         )
         const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
-            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] } = {
+            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[]; name?: string } = {
                 type: NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES,
                 hostname: node ? node.hostname : '',
                 port: node.port,
                 createdAt: (node as any).createdAt,
                 updatedAt: (node as any).updatedAt,
                 delegates: [],
+                name: node.name,
             }
             try {
                 const apiResult = await this.__nodeManageApi.request(
@@ -501,12 +502,13 @@ export class RemoteOp {
         const results = await Promise.all(promiseArr)
         for (let result of results) {
             if (!resData[result.type]) resData[result.type] = []
-            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] } = {
+            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[]; name?: string } = {
                 hostname: result.hostname,
                 port: result.port,
                 createdAt: result.createdAt,
                 updatedAt: result.updatedAt,
                 delegates: result.delegates,
+                name: result.name,
             }
             resData[result.type].push(obj)
         }
