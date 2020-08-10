@@ -44,18 +44,13 @@ export class RemoteOp {
             { _id: 0, gensisBlock: 1 }
         )) as any
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-        //节点名重复了吗
-        if (name) {
-            const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic })
-            if (nameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-        }
         //hostname是否已有记录
-        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic })
+        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { hostname: 1, _id: 0 })
         if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
         //验证节点密码
         const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
         if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
-        await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+        await this.__nodeDB.insertNode({ creator: uid, hostname, password, magic, bnid, port })
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
@@ -88,8 +83,8 @@ export class RemoteOp {
         )) as any
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         const promiseArr = []
-        const func = async (node: { name: string; host: string; accounts: { [key: string]: string }; password: string }) => {
-            const { name, host, /* secrets, addresses */ accounts, password } = node || {}
+        const func = async (node: { host: string; accounts: { [key: string]: string }; password: string }) => {
+            const { host, /* secrets, addresses */ accounts, password } = node || {}
             const { hostname, port } = baseUtil.parseHost(host)
             let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE } = {
                 type: ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS,
@@ -101,29 +96,19 @@ export class RemoteOp {
                 await this.__checkRule.host(host, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
                 })
-                if (name)
-                    //名称可选
-                    await this.__checkRule.stringOfLength2_16(name, ctx).catch(e => {
-                        throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_NAME)
-                    })
                 await this.__checkRule.nodePassword(password, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
                 })
                 // await this.__checkRule.stringArray(secrets, ctx).catch(e => {
                 //     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_SECRET)
                 // })
-                //节点名重复了吗
-                if (name) {
-                    const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic }) //todo 加上magic来判断唯一节点程序
-                    if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-                }
                 //hostname是否已有记录
-                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic })
+                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, hostname: 1 })
                 if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
                 //验证节点密码
                 const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
                 if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
-                await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+                await this.__nodeDB.insertNode({ creator: uid, hostname, password, magic, bnid, port })
             } catch (e) {
                 logger.error(`host:${host} e:${e}`)
                 //添加节点失败
@@ -232,7 +217,7 @@ export class RemoteOp {
     async delIdentity(ctx: KoaContext) {
         const { hostname, address, magic } = ctx.request.body
         const { uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         await this.__nodeIdentityDB.dbDelete({ address, nodeCreator: uid, hostname, magic })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
@@ -355,7 +340,7 @@ export class RemoteOp {
             newEncryptedPassword: string,
             accounts: { [key: string]: string }
         ): Promise<BFChainGodEyes.ApiReturnType> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
             if (!nodeInfo)
                 return {
                     success: false,
