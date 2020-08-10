@@ -101,6 +101,46 @@ export class Api {
   getUserList() {
     return this.ajax.get('/user/list')
   }
+  // -----------------------_node----------------------------
+  addNode(params: { name: string, host: string, accounts: { [address:string]: string }, password: string, magic: string, bnid: string }) {
+    return this.ajax.post('/node', params)
+  }
+  batchAddNode(params: { magic: string, bnid: string, nodes: { name: string, host: string, accounts: { [address:string]: string }, password: string }[] }) {
+    return this.ajax.post('/node/batch', params)
+  }
+  getNodeList(params: { magic: string }) {
+    return this.ajax.get('/node/list', params)
+  }
+  batchDeleteNode(params: { hostnames: string[], magic: string }) {
+    return this.ajax.delete('/node/batch', params)
+  }
+  addNodeIdentity(params: { hostname: string, magic: string, accounts: { [address:string]: string } }) {
+    return this.ajax.post('/node/identity', params)
+  }
+  getNodeIdentity(params: { hostname: string, magic: string }) {
+    return this.ajax.get('/node/identity/list', params)
+  }
+  batchAddNodeIdentity(params: { hostname: string, magic: string, accounts: { [address:string]: string } }) {
+    return this.ajax.post('/node/identity/batch', params)
+  }
+  batchBindNodeIdentity(params: { hostname: string, magic: string, address: string[] }) {
+    return this.ajax.put('/node/identity/binding/batch', params)
+  }
+  getIdentitySecret(params: { hostname: string, magic: string }) {
+    return this.ajax.get('/node/identity/secret/batch', params)
+  }
+  deleteNodeIdentity(params: { hostname: string, magic: string, address: string }) {
+    return this.ajax.delete('/node/identity', params)
+  }
+  batchNodeClose(params: { hostnames: string[], magic: string }) {
+    return this.ajax.put('/node/close/batch', params)
+  }
+  proxyNode(params: { hostname: string, data: any, port: number, apiPath: string }) {
+    return this.ajax.post('/node/proxy', params)
+  }
+  batchNodeChangePassword(params: { data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address:string]: string } } } }) {
+    return this.ajax.put('/node/changePassword/batch', params)
+  }
   // -----------------------旧接口，放到上面使用，后续删除----------------------------------
   // getUserInfo() {
   //   return this.ajax.get('/userInfo')
