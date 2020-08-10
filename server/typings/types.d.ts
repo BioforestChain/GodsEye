@@ -188,8 +188,6 @@ declare namespace BFChainGodEyes {
 
     /**节点信息 */
     type NodeInfo = {
-        /**节点名称 */
-        name?: string
         /**矿机添加人的uid */
         creator: string
         /**hostname */

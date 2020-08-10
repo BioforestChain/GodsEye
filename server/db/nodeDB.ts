@@ -9,7 +9,6 @@ export class NodeDB extends Database<BFChainGodEyesMongoModel.NodeInfoMongoModel
     }
 
     async insertNode(info: BFChainGodEyes.NodeInfo) {
-        if (!info.name) delete info.name
         await this.model.insertMany([info])
     }
 }
