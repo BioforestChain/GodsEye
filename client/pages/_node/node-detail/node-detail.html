@@ -8,8 +8,9 @@
 
 <ion-content class="common no-bg-img" *ngIf="hostname && magic">
   <div class="detail">
-    <div>{{node.ip}}:{{node.port}}</div>
-    <div>
+    <div class="server-name" *ngIf="node.serverName">{{node.serverName}}</div>
+    <div class="ip">{{node.ip}}:{{node.port}}</div>
+    <div class="tag-and-delay">
       <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>
       <div [ngClass]="['delay',delayStatus]">{{'delay'|fanyi}}{{node.delay}}ms</div>
     </div>
@@ -23,7 +24,7 @@
         <span>{{'n_currentHeight'|fanyi}}</span>
       </div>
     </div>
-    <div>
+    <div class="node-props">
       <div class="detail-item">
         <span>{{node.version}}</span>
         <span>{{'n_currentVersion'|fanyi}}</span>
@@ -49,7 +50,7 @@
       <div>{{'n_addDelegate'|fanyi}}</div>
     </div>
     <ul>
-      <li *ngFor="let s of node.delegates" class="list-item">
+      <li *ngFor="let s of node.delegates" class="list-item" (click)="handleDelegateClick(s)">
         <div>
           <div>{{s.name}}</div>
           <div>{{s.address}}</div>

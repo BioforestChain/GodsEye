@@ -47,6 +47,7 @@ export class NodeDetail implements ViewWillEnter {
   hostname: ''
   magic: ''
   node:any = {
+    serverName:'asdlfj',
     ip: '11.11.11.11',
     port: 2154,
     income: 86.012457,
@@ -63,5 +64,8 @@ export class NodeDetail implements ViewWillEnter {
       { name: '张三', address: 'a3ser4q63wr54a64d5f6asd4f6' },
       { name: '李四', address: 'aw523445wq4rfs35df4aea2se7r' },
     ]
+  }
+  handleDelegateClick(s:AccountInfo){
+    this.router.navigateByUrl(`/node/delegate-detail?address=${s.address}`)
   }
 }

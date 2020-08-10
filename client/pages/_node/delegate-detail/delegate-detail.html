@@ -1,12 +1,13 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'n_delegateDetail' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="detail">
+    <div class="server-name" *ngIf="delegate.serverName">{{delegate.serverName}}</div>
     <div class="ip">{{delegate.ip}}:{{delegate.port}}</div>
     <div class="bft-address">
       {{'n_bftAddress'|fanyi}}
