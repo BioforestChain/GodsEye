@@ -490,11 +490,11 @@ export class CheckModel {
                 magic: crco([stringOfLengthGT0]),
                 addresses: crco([notEmptyStringArray]),
             },
-            GET_IDENTITY_SECERT_BATCH: {
+            GET_IDENTITY_SECRET_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
             },
-            // SET_IDENTITY_SECERT_BATCH: {
+            // SET_IDENTITY_SECRET_BATCH: {
             //     hostname: crco([stringOfLengthGT0]),
             //     magic: crco([stringOfLengthGT0]),
             //     accounts: crco([object]),
