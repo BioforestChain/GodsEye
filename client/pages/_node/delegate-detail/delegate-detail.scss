@@ -1,0 +1,125 @@
+delegate-detail {
+  ion-toolbar {
+    background: $color-main;
+    --background: $color-main;
+    color: #fff;
+    mat-icon {
+      color: #fff;
+    }
+    .toolbar-background {
+      --background: $color-main;
+      background: $color-main;
+    }
+  }
+  .change-password {
+    float: right;
+    font-size: 1.16667rem;
+    color: #fff;
+    line-height: 1.16667rem;
+    margin-right: 1.16667rem;
+    margin-top: 0.7rem;
+  }
+
+  .detail {
+    padding-left: $size-20;
+    padding-right: $size-20;
+    padding-top: $size-4;
+    padding-bottom: $size-24;
+    background-color: $color-main;
+    color: #fff;
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 33.33333%;
+      height: 2.33rem;
+      border-right: 1px solid;
+      border-color: #e3e7ee20;
+      overflow: hidden;
+      &:last-child {
+        border-right: none;
+      }
+      span:nth-of-type(1) {
+        font-size: 1.17rem;
+      }
+      span:nth-of-type(2) {
+        margin-top: $size-4;
+        color: $color-text-tip;
+        font-size: 0.83rem;
+        opacity: 0.6;
+      }
+    }
+    .ip {
+      font-weight: $semi-bold;
+      font-size: 1.17rem;
+    }
+    .bft-address {
+      margin-top: $size-8;
+      opacity: 0.5;
+      font-size: $size-12;
+    }
+    .highlight {
+      width: 28.25rem;
+      height: 5.5rem;
+      margin-top: $size-16;
+      border-radius: 2px;
+      background-color: $color-bg;
+      display: flex;
+      align-items: center;
+      .detail-item {
+        width: 50%;
+        height: 3.17rem;
+        border-right: 1px solid;
+        border-color: #e3e7ee;
+        span:nth-of-type(1) {
+          color: $color-dark;
+          font-size: 1.17rem;
+          color: $color-text-heading;
+          font-weight: $semi-bold;
+        }
+        span:nth-of-type(2) {
+          margin-top: $size-8;
+          font-size: $size-12;
+          opacity: 1;
+        }
+      }
+    }
+  }
+  .properties {
+    padding: 0rem $size-16;
+    & > div {
+      display: flex;
+      justify-content: space-between;
+      padding: $size-20 0rem;
+      border-bottom: 1px solid $color-bg;
+      & > span {
+        // key
+        &:nth-child(1) {
+          color: $color-text-assist;
+        }
+        // value
+        &:nth-child(2) {
+          font-weight: $semi-bold;
+        }
+      }
+    }
+  }
+  .delete-delegate {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    position: fixed;
+    bottom: 4.33rem;
+    button {
+      color: $color-main;
+      width: 25.25rem;
+      height: 4.17rem;
+      font-size: $size-16;
+      background: #fff;
+      border: 1px solid $color-main;
+      border-radius: 4px;
+    }
+  }
+}

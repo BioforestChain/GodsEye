@@ -53,6 +53,9 @@
     "//":"通用单词",
     "checkAll":"全选",
     "ok":"确定",
+    "delay":"延迟",
+    "balance":"余额",
+    "income":"收益",
 
     "test": "测试",
 
@@ -183,8 +186,29 @@
     "n_secretKey":"身份密钥",
     "n_addSecretKey":"添加密钥",
     "nodePasswordPatternError":"节点密码不符合要求",
-    "nodeDetail":"节点详情"
     
+    "//":"节点 - 节点详情",
+    "nodeDetail":"节点详情",
+    "n_otherConfig":"其他配置",
+    "n_totalIncome":"累计收益",
+    "n_currentHeight":"当前高度",
+    "n_currentVersion":"当前版本",
+    "n_createTime":"添加时间",
+    "n_updateTime":"更新时间",
+    "n_addDelegate":"添加身份",
+    "n_failedDelegates":"绑定失败地址",
+    "n_runConfig":"运行配置",
+    "n_diskConfig":"磁盘配置",
+    "n_shutdownNode":"关闭节点",
+    "n_deleteNode":"删除节点",
+    "n_upgradeNode":"升级节点",
 
+    "//":"节点 - 管理节点身份",
+    "n_delegateDetail":"管理节点身份",
+    "n_bftAddress":"BFT地址",
+    "n_blockCount":"锻造区块数",
+    "n_addressName":"地址名称",
+    "n_joinTime":"加入时间",
+    "n_deleteDelegate":"解绑受托人"
 }
 

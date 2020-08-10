@@ -1,0 +1,43 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{'n_delegateDetail' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="detail">
+    <div class="ip">{{delegate.ip}}:{{delegate.port}}</div>
+    <div class="bft-address">
+      {{'n_bftAddress'|fanyi}}
+    </div>
+
+    <div class="highlight">
+      <div class="detail-item">
+        <span>{{ balance }}</span>
+        <span>{{'balance'|fanyi}}</span>
+      </div>
+      <div class="detail-item">
+        <span>{{delegate.income}}</span>
+        <span>{{'income'|fanyi}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="properties">
+    <div>
+      <span>{{'n_blockCount'|fanyi}}</span>
+      <span>{{delegate.blockCount}}</span>
+    </div>
+    <div>
+      <span>{{'n_addressName'|fanyi}}</span>
+      <span>{{delegate.addressName}}</span>
+    </div>
+    <div>
+      <span>{{'n_joinTime'|fanyi}}</span>
+      <span>{{delegate.joinTime}}</span>
+    </div>
+  </div>
+  <div class="delete-delegate">
+    <button mat-button>{{'n_deleteDelegate'|fanyi}}</button>
+  </div>
+</ion-content>

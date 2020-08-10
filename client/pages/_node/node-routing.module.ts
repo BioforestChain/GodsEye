@@ -21,6 +21,7 @@ import { NodeComponents } from './node.components'
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
+import { DelegateDetail } from './delegate-detail/delegate-detail'
 
 import { OperationResult } from './components/operation-result/operation-result'
 import { IListPage } from './components/i-list-page/i-list-page'
@@ -38,6 +39,7 @@ const routes: Routes = [
       { path: 'add-secret', component: NodeAddSecret },
       { path: 'shutdown/:ip', component: NodeShutdown },
       { path: 'detail', component: NodeDetail },
+      { path: 'delegate-detail', component:DelegateDetail },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -45,7 +47,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodeComponents, NodeList, NodeAdd, NodeDetail, OperationResult, IListPage, AddNode],
+  declarations: [NodeComponents, NodeList, NodeAdd, NodeDetail, DelegateDetail, OperationResult, IListPage, AddNode],
   imports: [
     CommonModule,
     ComponentsModule,
