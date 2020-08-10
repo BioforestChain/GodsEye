@@ -375,6 +375,7 @@ export class RemoteOp {
                     {
                         systemKeyOld: oldPassword,
                         systemKeyNew: newEncryptedPassword,
+                        newKeyDecryptEnable: true,
                     },
                     CHAIN_API_PATH.SET_SYSTEM_KEY
                 )

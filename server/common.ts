@@ -186,9 +186,9 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**批量绑定身份 */
     BINDING_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
     /**获取身份密钥 */
-    GET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secert/batch', auth: 2 },
+    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 2 },
     // /**設置身份密钥 */
-    // SET_IDENTITY_SECERT_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secert/batch', auth: 2 },
+    // SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 2 },
     /**删除身份 */
     DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 2 },
     /**关闭节点 */
