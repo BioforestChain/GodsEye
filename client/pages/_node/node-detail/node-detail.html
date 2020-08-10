@@ -1,0 +1,88 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md">
+    <a class="change-password">{{ 'modifyPassword' | fanyi }}</a>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{'nodeDetail' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="common no-bg-img">
+  <div class="detail">
+    <div>{{node.ip}}:{{node.port}}</div>
+    <div>
+      <div class="tag"><span>其他配置</span></div>
+      <div [ngClass]="['delay',delayStatus]">延迟{{node.delay}}ms</div>
+    </div>
+    <div class="highlight">
+      <div class="detail-item">
+        <span>{{node.income}}</span>
+        <span>{{'累计收益'}}</span>
+      </div>
+      <div class="detail-item">
+        <span>{{node.height}}</span>
+        <span>{{'当前高度'}}</span>
+      </div>
+    </div>
+    <div>
+      <div class="detail-item">
+        <span>{{node.version}}</span>
+        <span>{{'累计收益'}}</span>
+      </div>
+      <div class="seperator"></div>
+      <div class="detail-item">
+        <span>{{node.createTime}}</span>
+        <span>{{'添加时间'}}</span>
+      </div>
+      <div class="seperator"></div>
+      <div class="detail-item">
+        <span>{{node.updateTime}}</span>
+        <span>{{'修改时间'}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="add-secret">
+    <div>
+      <div class="title">添加身份</div>
+      <a href="">绑定失败地址</a>
+    </div>
+    <div class="add-secret-btn">
+      <span class="i-icon icon_add_circle"></span>
+      <div>添加身份</div>
+    </div>
+    <ul>
+      <li *ngFor="let s of node.secrets" class="list-item">
+        <div>
+          <div>{{s.name}}</div>
+          <div>{{s.address}}</div>
+        </div>
+        <a>
+          <span class="i-icon icon_more"></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <!-- 底部banner -->
+  <div class="banner">
+    <div class="btn">
+      <span class="i-icon menu-chain"></span>
+      <div>运行配置</div>
+    </div>
+    <div class="btn">
+      <span class="i-icon menu-disk"></span>
+      <div>磁盘配置</div>
+    </div>
+    <div class="btn">
+      <span class="i-icon menu-close-2"></span>
+      <div>关闭节点</div>
+    </div>
+    <div class="btn">
+      <span class="i-icon menu-dle2"></span>
+      <div>删除节点</div>
+    </div>
+    <div class="btn">
+      <span class="i-icon menu-up"></span>
+      <div>升级节点</div>
+    </div>
+  </div>
+</ion-content>

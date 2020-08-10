@@ -1,0 +1,201 @@
+node-detail {
+  ion-toolbar {
+    background: $color-main;
+    --background: $color-main;
+    color: #fff;
+    mat-icon {
+      color: #fff;
+    }
+    .toolbar-background {
+      --background: $color-main;
+      background: $color-main;
+    }
+  }
+  .change-password {
+    float: right;
+    font-size: 1.16667rem;
+    color: #fff;
+    line-height: 1.16667rem;
+    margin-right: 1.16667rem;
+    margin-top: 0.7rem;
+  }
+
+  .detail {
+    padding-left: $size-20;
+    padding-right: $size-20;
+    padding-top: $size-4;
+    padding-bottom: $size-24;
+    background-color: $color-main;
+    color: #fff;
+    .seperator {
+      background-color: #e3e7ee;
+      width: 1px;
+      height: 100%;
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 33.33333%;
+      height: 2.33rem;
+      border-right: 1px solid;
+      border-color: #e3e7ee20;
+      &:last-child {
+        border-right: none;
+      }
+      span:nth-of-type(1) {
+        font-size: 1.17rem;
+      }
+      span:nth-of-type(2) {
+        margin-top: $size-4;
+        color: $color-text-tip;
+        font-size: 0.83rem;
+        opacity: 0.6;
+      }
+    }
+
+    & > div {
+      // IP地址端口
+      &:nth-child(1) {
+        font-weight: $semi-bold;
+        text-overflow: ellipsis;
+      }
+      // 标签延迟
+      &:nth-child(2) {
+        margin-top: $size-8;
+        display: flex;
+        justify-content: space-between;
+        .tag {
+          border-radius: 9px;
+          border: 1px solid;
+          border-color: #ffffff20;
+          padding: $size-4 $size-8;
+          font-size: 0.83rem;
+          span {
+            opacity: 1;
+          }
+        }
+        .delay {
+          font-size: 1.17rem;
+          &.high {
+            color: $color-danger;
+          }
+          &.low {
+            color: $color-success;
+          }
+        }
+      }
+      // 节点属性
+      &:nth-child(4) {
+        margin-top: $size-20;
+        display: flex;
+        align-items: center;
+      }
+    }
+    .highlight {
+      width: 28.25rem;
+      height: 5.5rem;
+      margin-top: $size-16;
+      border-radius: 2px;
+      background-color: $color-bg;
+      display: flex;
+      align-items: center;
+      .detail-item {
+        width: 50%;
+        height: 3.17rem;
+        border-right: 1px solid;
+        border-color: #e3e7ee;
+        span:nth-of-type(1) {
+          color: $color-dark;
+          font-size: 1.17rem;
+          color: $color-text-heading;
+          font-weight: $semi-bold;
+        }
+        span:nth-of-type(2) {
+          margin-top: $size-8;
+          font-size: $size-12;
+          opacity: 1;
+        }
+      }
+    }
+  }
+  .add-secret {
+    margin-top: $size-24;
+    display: flex;
+    flex-direction: column;
+    & > div {
+      // 添加身份 - 绑定失败地址
+      &:nth-child(1) {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        a {
+          font-size: $size-12;
+          color: $color-main;
+          margin-right: $size-16;
+        }
+      }
+    }
+    .add-secret-btn {
+      margin-top: $size-12;
+      background-color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 2.17rem 1.33rem;
+      font-size: 1.5rem;
+      font-weight: $semi-bold;
+      color: $color-text-subheading;
+      & > div {
+        margin-left: $size-8;
+      }
+    }
+    ul {
+      li.list-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid $color-bg;
+        padding: $size-16;
+        background-color: #fff;
+        & > div {
+          display: flex;
+          flex-direction: column;
+          // 名称
+          & > div:nth-child(1) {
+            color: $color-dark;
+            font-weight: $semi-bold;
+            font-size: 1.5rem;
+          }
+          // 地址
+          & > div:nth-child(2) {
+            font-size: $size-12;
+            color: $color-text-subheading;
+          }
+        }
+      }
+    }
+  }
+  // 底部banner
+  .banner {
+    height: 7rem;
+    position: fixed;
+    bottom: 0rem;
+    box-shadow: 0 -2px 7px 0 rgba(21, 22, 26, 0.1);
+    display: flex;
+    justify-content: space-evenly;
+    background-color: #fff;
+    width: 100%;
+    .btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      & > div {
+        color: $color-text-subheading;
+        margin-top: $size-4;
+        font-size: $size-12;
+      }
+    }
+  }
+}

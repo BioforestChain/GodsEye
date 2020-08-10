@@ -12,12 +12,59 @@
   background-size: cover !important;
 }
 
+@mixin m($url, $width: 60, $height: 60) {
+  background: url('/assets/imgs/menu/icon_jingangqu_' + $url + '.png');
+  background-image: image-set(
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '.png') 1x,
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '@2x.png') 2x,
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '@3x.png') 3x,
+  );
+  width: $width/$r + rem;
+  height: $height/$r + rem;
+  display: inline-block;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+}
+
 //&.icon_add_20 {
 //  background: url(/assets/icon/icon_add_20.png);
 //  background-image: image-set(url(/assets/icon/icon_add_20.png) 1x, url(/assets/imgs/icon_add_20@2x.png) 2x, url(/assets/icon/icon_add_20@3x.png) 3x);
 //}
 
 .i-icon {
+  &.menu-admin {
+    @include m(admin);
+  }
+  &.menu-chain {
+    @include m(chain, 44, 44);
+  }
+  &.menu-close {
+    @include m(close);
+  }
+  &.menu-close-2 {
+    @include m(close_2, 44, 44);
+  }
+  &.menu-configure {
+    @include m(configure);
+  }
+  &.menu-del {
+    @include m(del);
+  }
+  &.menu-disk {
+    @include m(disk, 44, 44);
+  }
+  &.menu-dle2 {
+    @include m(dle2, 44, 44);
+  }
+  &.menu-password {
+    @include m(password);
+  }
+  &.menu-up {
+    @include m(up, 44, 44);
+  }
+  &.menu-upgrade {
+    @include m(upgrade);
+  }
   &.icon_account_18 {
     @include a(icon_account_18, 18, 18)
   }
