@@ -1,12 +1,12 @@
-import * as io from "socket.io-client";
-import { Injectable } from "@bfchain/util";
-import { configHelper } from "../config/configHelper";
-import { logger } from "../../logger";
+import * as io from 'socket.io-client'
+import { Injectable } from '@bfchain/util'
+import { configHelper } from '../config/configHelper'
+import { logger } from '../../logger'
 
 /**Websocket管理器 */
 @Injectable()
 export class WsManager {
-    private _sockets = new Map<string, SocketIOClient.Socket>();
+    private _sockets = new Map<string, SocketIOClient.Socket>()
     /**网络配置 */
     constructor() {}
 
@@ -16,57 +16,58 @@ export class WsManager {
      * @param url 完整地址
      * @return 连接成功的socket
      */
-    async init(url: string) {
+    private async _init(url: string) {
         return new Promise<SocketIOClient.Socket>((resolve, reject) => {
-            const wsHost = `${url}/systemChannel`;
+            const wsHost = `${url}/systemChannel`
             const socket = io.connect(wsHost, {
-                transports: ["websocket"],
+                transports: ['websocket'],
                 reconnection: false,
                 timeout: configHelper.baseConfig.timeout,
-            });
-            socket.on("connect", () => {
-                logger.printLog(`connected to ${url} `);
-                return resolve(socket);
-            });
-            socket.on("connect_error", (data: any) => {
-                return reject(new Error(`${url} connect_error with data=${data}`));
-            });
-            socket.on("connect_timeout", (data: any) => {
-                return reject(new Error(`${url} connect_timeout with data=${data}`));
-            });
-            socket.on("reconnect_attempt", (data: any) => {
-                return reject(new Error(`${url} reconnect_attempt with data=${data}`));
-            });
-            socket.on("reconnect_error", (data: any) => {
-                return reject(new Error(`${url} reconnect_error with data=${data}`));
-            });
-            socket.on("error", (data: any) => {
-                return reject(new Error(`${url} error with data=${data}`));
-            });
-            socket.on("close", (data: any) => {
-                return reject(new Error(`${url} close with data=${data}`));
-            });
-            socket.on("disconnect", () => {
-                this.disconnect(url);
-                return reject(new Error(`url ${url} disconnected `));
-            });
-        });
+            })
+            socket.on('connect', () => {
+                logger.printLog(`connected to ${url} `)
+                return resolve(socket)
+            })
+            socket.on('connect_error', (data: any) => {
+                return reject(new Error(`${url} connect_error with data=${data}`))
+            })
+            socket.on('connect_timeout', (data: any) => {
+                return reject(new Error(`${url} connect_timeout with data=${data}`))
+            })
+            socket.on('reconnect_attempt', (data: any) => {
+                return reject(new Error(`${url} reconnect_attempt with data=${data}`))
+            })
+            socket.on('reconnect_error', (data: any) => {
+                return reject(new Error(`${url} reconnect_error with data=${data}`))
+            })
+            socket.on('error', (data: any) => {
+                return reject(new Error(`${url} error with data=${data}`))
+            })
+            socket.on('close', (data: any) => {
+                return reject(new Error(`${url} close with data=${data}`))
+            })
+            socket.on('disconnect', () => {
+                this._disconnect(url)
+                return reject(new Error(`url ${url} disconnected `))
+            })
+        })
     }
 
     /**
      * 获取 socket 连接
      *
-     * @param ip 目标ip
+     * @param hostname 目标hostname
      * @return 连接成功的socket
      */
-    async getSocket(ip: string): Promise<SocketIOClient.Socket> {
-        const url = `http://${ip}:${configHelper.baseConfig.ports.blockChainPort}`;
-        let socket = this._sockets.get(url);
+    async getSocket(hostname: string, port: number): Promise<SocketIOClient.Socket> {
+        const url = `http://${hostname}:${port}`
+        let socket = this._sockets.get(url)
         if (!socket) {
-            socket = await this.init(url);
-            this._sockets.set(url, socket);
+            socket = await this._init(url)
+            this._sockets.set(url, socket)
         }
-        return socket;
+        //todo 对连接池的连接数量进行管理,在这里可以回收
+        return socket
     }
 
     /**
@@ -75,30 +76,30 @@ export class WsManager {
      * @param socket
      * @param path 事件path
      * @param data 事件参数
-     * @param ip 目标ip
+     * @param hostname 目标hostname
      * @return ReturnParamsType
      */
-    socketEmit(socket: SocketIOClient.Socket, path: string, data: any, ip: string) {
-        const url = `http://${ip}:${configHelper.baseConfig.ports.blockChainPort}`;
+    socketEmit(socket: SocketIOClient.Socket, path: string, data: any, hostname: string, port: number) {
+        const url = `http://${hostname}:${configHelper.baseConfig.ports.blockChainPort}`
         return new Promise<BFChainGodEyes.ApiReturnType>((resolve, reject) => {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
-                    return resolve(Object.assign(result, { ip }));
+                    return resolve(Object.assign(result, { hostname }))
                 }
-                delete result.success;
-                resolve({ success: true, ip: ip, result: result });
-            });
-            socket.on("error", (data: any) => {
-                return reject(new Error(`${url} error with data=${data}`));
-            });
-            socket.on("close", (data: any) => {
-                return reject(new Error(`${url} close with data=${data}`));
-            });
-            socket.on("disconnect", () => {
-                this.disconnect(url);
-                return reject(new Error(`url ${url} disconnected `));
-            });
-        });
+                delete result.success
+                resolve({ success: true, hostname, port, result: result })
+            })
+            socket.on('error', (data: any) => {
+                return reject(new Error(`${url} error with data=${data}`))
+            })
+            socket.on('close', (data: any) => {
+                return reject(new Error(`${url} close with data=${data}`))
+            })
+            socket.on('disconnect', () => {
+                this._disconnect(url)
+                return reject(new Error(`url ${url} disconnected `))
+            })
+        })
     }
 
     /**
@@ -106,11 +107,11 @@ export class WsManager {
      *
      * @param url 完整地址
      */
-    disconnect(url: string) {
-        const socket = this._sockets.get(url);
+    private _disconnect(url: string) {
+        const socket = this._sockets.get(url)
         if (socket) {
-            this._sockets.delete(url);
-            socket.disconnect();
+            this._sockets.delete(url)
+            socket.disconnect()
         }
     }
 
@@ -120,10 +121,10 @@ export class WsManager {
      * @param url 完整地址
      */
     close(url: string) {
-        const socket = this._sockets.get(url);
+        const socket = this._sockets.get(url)
         if (socket) {
-            this._sockets.delete(url);
-            socket.close();
+            this._sockets.delete(url)
+            socket.close()
         }
     }
 }

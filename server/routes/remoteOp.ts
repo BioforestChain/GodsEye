@@ -1,27 +1,523 @@
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE } from '../common'
+import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
 import { configHelper } from '../helpers/config/configHelper'
+import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 import { cryptoUtil, baseUtil } from '../helpers/utils'
-import * as crypto from 'crypto'
-import * as fs from 'fs'
-import { WsManager } from '../helpers/remote/wsManager'
+import { NodeManageApi } from '../helpers/remote/nodeManageApi'
+import { NodeDB } from '../db/nodeDB'
+import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
+import { NodeIdentityDB } from '../db/NodeIdentityDB'
 import { coreHelper } from '../helpers/coreFactory'
+import { AddIdentityApi } from '../helpers/apiReuse/addIdentity'
+import { DeleteNodeBatchApi } from '../helpers/apiReuse/deleteNodeBatch'
 import cloneDeep from 'lodash.clonedeep'
 import { logger } from '../logger'
 import { CheckRule } from '../middleware/checkArgs/CheckModel'
 
-const baseConfig = configHelper.baseConfig
-const systemKey = crypto
-    .createHash('sha256')
-    .update(baseConfig.systemKey, 'utf8')
-    .digest('hex')
-
 @Injectable()
 export class RemoteOp {
-    constructor(private __logOpHelper: LogOpHelper, private __wsMgr: WsManager, private __checkRule: CheckRule) {}
+    constructor(
+        private __logOpHelper: LogOpHelper,
+        private __nodeManageApi: NodeManageApi,
+        private __nodeDB: NodeDB,
+        private __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __nodeIdentityDB: NodeIdentityDB,
+        private __addIdentityApi: AddIdentityApi,
+        private __checkRule: CheckRule,
+        private __deleteNodeBatchApi: DeleteNodeBatchApi
+    ) {}
 
+    /**
+     * 新增节点信息
+     */
+    @bindThis
+    async addNodeInfo(ctx: KoaContext) {
+        let { name, host, accounts, password, magic, bnid } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const { hostname, port } = baseUtil.parseHost(host)
+        //链存在否
+        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
+            { 'gensisBlock.magic': magic, 'gensisBlock.remark.bnid': bnid },
+            {},
+            { _id: 0, gensisBlock: 1 }
+        )) as any
+        if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
+        //节点名重复了吗
+        if (name) {
+            const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic })
+            if (nameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+        }
+        //hostname是否已有记录
+        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic })
+        if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+        //验证节点密码
+        const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
+        if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+        await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+        const secrets: string[] = Object.values(accounts)
+        const addresses: string[] = Object.keys(accounts)
+        const results = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
+        const respData = baseUtil.calcResult(results, '绑定受托人')
+        let resultStatus = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+        if (respData.successCount > 0) resultStatus = ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { status: resultStatus })
+    }
+
+    /**
+     * 批量新增节点信息
+     */
+    @bindThis
+    async addNodeInfoBatch(ctx: KoaContext) {
+        // const nodesFile = ctx.request.files!['nodes']
+        // const nodesString = fs.readFileSync(nodesFile.path, 'utf-8')
+        const { uid } = ctx.userInfo!
+        let { magic, bnid, nodes } = ctx.request.body
+        // let nodesJson
+        // try {
+        //     nodesJson = JSON.parse(nodesString)
+        // } catch (e) {
+        //     throw `nodes not a json`
+        // }
+        //链存在否
+        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
+            { 'gensisBlock.magic': magic, 'gensisBlock.remark.bnid': bnid },
+            {},
+            { _id: 0, gensisBlock: 1 }
+        )) as any
+        if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
+        const promiseArr = []
+        const func = async (node: { name: string; host: string; accounts: { [key: string]: string }; password: string }) => {
+            const { name, host, /* secrets, addresses */ accounts, password } = node || {}
+            const { hostname, port } = baseUtil.parseHost(host)
+            let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE } = {
+                type: ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS,
+                host: node ? node.host : '',
+            }
+            try {
+                await this.__checkRule.object(node, ctx)
+                await this.__checkRule.object(accounts, ctx)
+                await this.__checkRule.host(host, ctx).catch(e => {
+                    throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
+                })
+                if (name)
+                    //名称可选
+                    await this.__checkRule.stringOfLength2_16(name, ctx).catch(e => {
+                        throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_NAME)
+                    })
+                await this.__checkRule.nodePassword(password, ctx).catch(e => {
+                    throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
+                })
+                // await this.__checkRule.stringArray(secrets, ctx).catch(e => {
+                //     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_SECRET)
+                // })
+                //节点名重复了吗
+                if (name) {
+                    const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic }) //todo 加上magic来判断唯一节点程序
+                    if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+                }
+                //hostname是否已有记录
+                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic })
+                if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+                //验证节点密码
+                const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
+                if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+                await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+            } catch (e) {
+                logger.error(`host:${host} e:${e}`)
+                //添加节点失败
+                result.type = ADD_NODE_STATUS.ADD_NODE_FAIL
+                result.code = e.code ? e.code : RESPONSE_CODE.ERROR
+                return result
+            }
+            const secrets: string[] = Object.values(accounts)
+            const addresses: string[] = Object.keys(accounts)
+            const bindAccountResult = await this.__addIdentityApi.execute(hostname, port, password, uid, magic, secrets, addresses)
+            if (!bindAccountResult) {
+                result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+                return result
+            }
+            const respData = baseUtil.calcResult(bindAccountResult, '绑定受托人')
+            if (respData.successCount === 0) {
+                result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+                return result
+            }
+            return result
+        }
+        // if (Object.prototype.toString.call(nodesJson) !== '[object Array]' || nodesJson.length < 1)
+        //     throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'nodes should be an Array not empty')
+        const alreadySetNodeSet = new Set()
+        for (let node of nodes) {
+            if (node && node.host) {
+                if (alreadySetNodeSet.has(node.host)) continue
+                else {
+                    alreadySetNodeSet.add(node.host)
+                    promiseArr.push(func(node))
+                }
+            }
+        }
+        const resData: { [key: string]: { host: string; code?: RESPONSE_CODE }[] } = {}
+        const results = await Promise.all(promiseArr)
+        for (let result of results) {
+            if (!resData[result.type]) resData[result.type] = []
+            let obj: { host: string; code?: RESPONSE_CODE } = { host: result.host }
+            if (result.code) obj.code = result.code
+            resData[result.type].push(obj)
+        }
+        //删除
+        // for (const filename in ctx.request.files) {
+        //     const file = ctx.request.files[filename]
+        //     logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
+        //     if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+        // }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
+    }
+
+    /**
+     * 添加身份
+     */
+    @bindThis
+    async addIdentity(ctx: KoaContext) {
+        let { hostname, accounts, /* secrets, addresses, */ magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const secrets: string[] = Object.values(accounts)
+        const addresses: string[] = Object.keys(accounts)
+        const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+        const respData = baseUtil.calcResult(results, '绑定受托人')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+    }
+
+    /**
+     * 批量添加身份
+     */
+    @bindThis
+    async addIdentityBatch(ctx: KoaContext) {
+        // const identitiesFile = ctx.request.files!['identities']
+        // const identitiesString = fs.readFileSync(identitiesFile.path, 'utf-8')
+        const { uid } = ctx.userInfo!
+        let { magic, hostname, accounts /* , secrets, addresses */ } = ctx.request.body
+        // let identitiesJson
+        // try {
+        //     identitiesJson = JSON.parse(identitiesString)
+        // } catch (e) {
+        //     throw `identities not a json`
+        // }
+        // const { hostname, secrets, addresses } = identitiesJson
+        // if (!hostname) throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'hostname is necessary')
+        // if (Object.prototype.toString.call(secrets) !== '[object Array]' || secrets.length < 1)
+        //     throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'identities should be an Array not empty')
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const secrets: string[] = Object.values(accounts)
+        const addresses: string[] = Object.keys(accounts)
+        const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+
+        //删除
+        // for (const filename in ctx.request.files) {
+        //     const file = ctx.request.files[filename]
+        //     logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
+        //     if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+        // }
+        const respData = baseUtil.calcResult(results, '绑定受托人')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+    }
+
+    /**
+     * 删除身份
+     */
+    @bindThis
+    async delIdentity(ctx: KoaContext) {
+        const { hostname, address, magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        await this.__nodeIdentityDB.dbDelete({ address, nodeCreator: uid, hostname, magic })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取某一节点的身份
+     */
+    @bindThis
+    async getIdentitieList(ctx: KoaContext) {
+        const { hostname, magic } = ctx.request.query
+        const { uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const apiResult = await this.__nodeManageApi.request(
+            hostname,
+            nodeInfo.port,
+            {
+                verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                verifyKey: nodeInfo.password,
+            },
+            CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+        )
+        if (!apiResult.success) throw new CustomError(RESPONSE_CODE.NODE_REQUEST_FAIL)
+        const delegates: string[] = apiResult.result.delegates
+        let bindingAccounts: BFChainGodEyesMongoModel.NodeIdentityMongoModel[] = []
+        if (delegates && delegates.length) {
+            bindingAccounts = await this.__nodeIdentityDB.model.find(
+                { nodeCreator: uid, hostname, magic, address: { $in: delegates } },
+                { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
+            )
+        }
+        const unboundAccounts = await this.__nodeIdentityDB.model.find(
+            { nodeCreator: uid, hostname, magic, address: { $nin: delegates } },
+            { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
+        )
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { bindingAccounts, unboundAccounts })
+    }
+
+    /**
+     * 绑定身份
+     */
+    @bindThis
+    async bindingIdentityBatch(ctx: KoaContext) {
+        const { hostname, magic, addresses } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const func = async (address: string) => {
+            const identity = await this.__nodeIdentityDB.getOneData({ address, hostname, magic, nodeCreator: uid }, {}, { _id: 0, key: 1 })
+            if (!identity) throw new BadRequestError(ctx, RESPONSE_CODE.IDENTITY_NOT_EXIST)
+            return identity.key
+        }
+        const promiseArr = []
+        for (let address of addresses) {
+            promiseArr.push(func(address))
+        }
+        //过滤了数据库里不存在的身份地址
+        const secrets = await Promise.all(promiseArr)
+        const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+        const respData = baseUtil.calcResult(results, '绑定受托人')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+    }
+
+    /**
+     * 批量关闭节点
+     */
+    @bindThis
+    async closeNodeBatch(ctx: KoaContext) {
+        const { hostnames, magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const promiseArr = []
+        const func = async (hostname: string): Promise<BFChainGodEyes.ApiReturnType> => {
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
+            if (!nodeInfo)
+                return {
+                    success: false,
+                    hostname,
+                    error: new Error(`cannot find this node:hostname ${hostname}`),
+                }
+            try {
+                return await this.__nodeManageApi.request(
+                    hostname,
+                    nodeInfo.port,
+                    {
+                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_ADMIN,
+                        verifyKey: nodeInfo.password,
+                        isShutdown: false,
+                    },
+                    CHAIN_API_PATH.SAFETY_CLOSE
+                )
+            } catch (e) {
+                return {
+                    success: false,
+                    hostname,
+                    error: new Error(`connect error:hostname ${hostname} ${e}`),
+                }
+            }
+        }
+        for (const hostname of hostnames) {
+            promiseArr.push(func(hostname))
+        }
+        const results = await Promise.all(promiseArr)
+        const respData = baseUtil.calcResult(results, '关闭节点')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+    }
+
+    /**
+     * 批量修改密码
+     */
+    @bindThis
+    async changePasswordBatch(ctx: KoaContext) {
+        const { data, magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const promiseArr = []
+        const func = async (
+            hostname: string,
+            oldPassword: string,
+            newPassword: string,
+            newEncryptedPassword: string,
+            accounts: { [key: string]: string }
+        ): Promise<BFChainGodEyes.ApiReturnType> => {
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1 })
+            if (!nodeInfo)
+                return {
+                    success: false,
+                    hostname,
+                    error: new Error(`cannot find this node:hostname ${hostname}`),
+                }
+            if (oldPassword === newPassword)
+                return {
+                    success: false,
+                    hostname,
+                    error: new Error(`same oldPassword and newPassword:hostname ${hostname}`),
+                }
+            try {
+                const result = await this.__nodeManageApi.request(
+                    hostname,
+                    nodeInfo.port,
+                    {
+                        systemKeyOld: oldPassword,
+                        systemKeyNew: newEncryptedPassword,
+                    },
+                    CHAIN_API_PATH.SET_SYSTEM_KEY
+                )
+                await this.__nodeDB.model.updateOne({ hostname, creator: uid }, { $set: { password: newPassword } })
+                const func = async (address: string, secret: string) => {
+                    await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+                }
+                const promiseArr = []
+                for (let address in accounts) {
+                    promiseArr.push(func(address, accounts[address]))
+                }
+                await Promise.all(promiseArr)
+                return result
+            } catch (e) {
+                return {
+                    success: false,
+                    hostname,
+                    error: new Error(`connect error:hostname ${hostname} ${e}`),
+                }
+            }
+            // const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+            // if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        }
+        for (let hostname in data) {
+            const passwordData = data[hostname]
+            promiseArr.push(func(hostname, passwordData.oldPassword, passwordData.newPassword, passwordData.newEncryptedPassword, passwordData.accounts))
+        }
+        const results = await Promise.all(promiseArr)
+        const respData = baseUtil.calcResult(results, '修改密码')
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+    }
+
+    /**
+     * 获取身份加密后的密钥
+     */
+    @bindThis
+    async getIdentitySecerts(ctx: KoaContext) {
+        const { hostname, magic } = ctx.request.query
+        const { uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const identities = await this.__nodeIdentityDB.model.find({ hostname, magic, nodeCreator: uid }, { _id: 0, address: 1, key: 1 })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
+    }
+
+    // /**
+    //  * 修改身份密钥
+    //  */
+    // @bindThis
+    // async setIdentitySecerts(ctx: KoaContext) {
+    //     const { hostname, magic, accounts } = ctx.request.body
+    //     const { uid } = ctx.userInfo!
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    // }
+
+    /**
+     * 批量刪除節點
+     */
+    @bindThis
+    async delNodeBatch(ctx: KoaContext) {
+        const { hostnames, magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        await this.__deleteNodeBatchApi.execute(hostnames, magic, uid)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取节点列表
+     */
+    @bindThis
+    async getNodeList(ctx: KoaContext) {
+        const { magic } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const myNodes = await this.__nodeDB.model.find(
+            { creator: uid, magic },
+            { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1 }
+        )
+        const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
+            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] } = {
+                type: NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES,
+                hostname: node ? node.hostname : '',
+                port: node.port,
+                createdAt: (node as any).createdAt,
+                updatedAt: (node as any).updatedAt,
+                delegates: [],
+            }
+            try {
+                const apiResult = await this.__nodeManageApi.request(
+                    node.hostname,
+                    node.port,
+                    {
+                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                        verifyKey: node.password,
+                    },
+                    CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+                )
+                if (!apiResult.success || !apiResult.result!.delegates || !apiResult.result!.delegates.length) {
+                    const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic, nodeCreator: uid }, {}, { _id: 0, hostname: 1 })
+                    if (haveData) {
+                        result.type = NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY
+                        return result
+                    } else {
+                        result.type = NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY
+                        return result
+                    }
+                }
+                result.delegates = apiResult.result!.delegates
+                return result
+            } catch (e) {
+                //這裏報錯就是連接出錯,所以置爲已關閉
+                result.type = NODE_LIST_TYPE.CLOSED
+                return result
+            }
+        }
+        const promiseArr = []
+        for (let node of myNodes) {
+            promiseArr.push(func(node))
+        }
+        const resData: { [key: string]: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] }[] } = {}
+        const results = await Promise.all(promiseArr)
+        for (let result of results) {
+            if (!resData[result.type]) resData[result.type] = []
+            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] } = {
+                hostname: result.hostname,
+                port: result.port,
+                createdAt: result.createdAt,
+                updatedAt: result.updatedAt,
+                delegates: result.delegates,
+            }
+            resData[result.type].push(obj)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
+    }
+
+    /**
+     * 代理請求節點
+     */
+    @bindThis
+    async proxy(ctx: KoaContext) {
+        const { hostname, port, data, apiPath } = ctx.request.body
+        const result = await this.__nodeManageApi.request(hostname, port, data, apiPath)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
     // /**
     //  * 身份绑定
     //  */

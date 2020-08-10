@@ -4,13 +4,13 @@ import crypto from 'crypto'
 import { Database } from './database'
 import { logger } from '../logger'
 import { ROLE, USER_STATUS } from '../common'
-import { myMongoDb } from '../myMongoDb'
+import { MongoClient } from './mongo/MongoClient'
 import { RandomStringHelper } from '../helpers/randomStringHelper'
 
 @Injectable()
 export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel> {
-    constructor(private _randomStringHelper: RandomStringHelper) {
-        super(myMongoDb.mainDb.modUser, 'UserDB')
+    constructor(private _mongoClient: MongoClient, private _randomStringHelper: RandomStringHelper) {
+        super(_mongoClient.mongoDb.modUser, 'UserDB')
     }
 
     static encryptPassword(password: string): string {
@@ -30,7 +30,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
                 // u.password = hash.digest('hex')
                 u.password = UserDB.encryptPassword(u.password)
                 u.uid = this._randomStringHelper.generateUidByEmail(u.email)
-                await this.model.updateOne({ email: u.email }, u, { upsert: true })
+                await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
                 return u
             })
             /**失败一个也不影响其他记录的保存 */

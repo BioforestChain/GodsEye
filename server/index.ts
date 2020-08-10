@@ -11,12 +11,14 @@ import { CheckArgs } from './middleware/checkArgs/checkArgs'
 import { Injectable, Resolve } from '@bfchain/util'
 import { configHelper } from './helpers/config/configHelper'
 import { logger } from './logger'
-import { myMongoDb } from './myMongoDb'
 import compress from 'koa-compress'
 import { UserDB } from './db/userDB'
+import { MongoClient } from './db/mongo/mongoClient'
 import { CheckUserStatus } from './middleware/checkUserStatus'
 import { GetUserFromToken } from './middleware/getUserFromToken'
+import * as cluster from 'cluster'
 import cors from '@koa/cors'
+import * as os from 'os'
 
 @Injectable()
 export class BFChainGodEyes {
@@ -46,7 +48,7 @@ export class BFChainGodEyes {
         app.use(this.__getApiTag.middleware)
         app.use(bodyparser())
         app.use(uploadMiddlewareManager)
-        
+
         app.use(this.__checkToken.middleware)
         /**将用户信息写入ctx  */
         app.use(this.__getUserFromToken.middleware)
@@ -74,11 +76,39 @@ export class BFChainGodEyes {
     }
 }
 
-export const BFChainGodEyesBuilder = async () => {
-    await myMongoDb.bootstrap().catch(err => {
+// ;(async () => {
+//     if (cluster.isMaster) {
+//         logger.info('master go')
+//         const maxWorker = 4
+//         const { MyMongoDb } = require('./myMongoDb')
+//         await new MyMongoDb().bootstrap().catch((err: any) => {
+//             logger.error(err)
+//             throw err
+//         })
+//         for (let i = 0; i < Math.min(os.cpus().length, maxWorker); i++) {
+//             const worker = cluster.fork()
+//             logger.info(`worker ${worker.id} running`)
+//         }
+//         // cluster.on('exit', (worker, code, signal) => {
+//         //     logger.info(`worker ${worker.id} exit by code ${code} signal ${signal}`)
+//         //     const newWorker = cluster.fork()
+//         //     logger.info(`newWorker ${newWorker.id} running`)
+//         // })
+//     } else {
+//         const mongoClient = new MongoClient()
+//         await mongoClient.connect()
+//         helper.moduleMap.set('mongoClient', mongoClient)
+//         const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap)
+//     }
+// })()
+;(async () => {
+    const { MyMongoDb } = require('./myMongoDb')
+    await new MyMongoDb().bootstrap().catch((err: any) => {
         logger.error(err)
+        throw err
     })
-    const bfchainGodEyes = Resolve(BFChainGodEyes, helper.moduleMap)
-    return bfchainGodEyes
-}
-BFChainGodEyesBuilder()
+    const mongoClient = new MongoClient()
+    await mongoClient.connect()
+    helper.moduleMap.set('mongoClient', mongoClient)
+    Resolve(BFChainGodEyes, helper.moduleMap)
+})()

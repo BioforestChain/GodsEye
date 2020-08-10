@@ -53,9 +53,9 @@ function initDataBase(mongoDb: MongoModel) {
             email: { type: String, required: true, unique: true },
             password: { type: String, required: true },
             uid: { type: String, required: true },
-            name: { type: String },
+            name: { type: String, required: true },
             role: { type: Number, required: true }, //角色
-            status: { type: Number }, //账户状态
+            status: { type: Number, required: true }, //账户状态
             // createdAt: Number,
             // updatedAt: Number,
             // verificationCode: { type: verificationCodeSchema, required: false },
@@ -79,18 +79,56 @@ function initDataBase(mongoDb: MongoModel) {
     // 节点信息表
     const nodeInfoSchema = new Schema<BFChainGodEyesMongoModel.NodeInfoInsertModel>(
         {
-            ip: { type: String, required: true },
-            netType: { type: String, required: true },
-            secrets: { type: Array, required: true },
+            /**节点名称 */
+            name: { type: String },
+            /**创建人的uid */
+            creator: { type: String, required: true },
+            /**hostname */
+            hostname: { type: String, required: true },
+            /**端口 */
+            port: { type: Number, required: true },
+            /**节点管理密码 */
+            password: { type: String, required: true },
+            magic: { type: String, required: true },
+            bnid: { type: String, required: true },
+            createdAt: Date,
+            updatedAt: Date,
         },
         {
+            versionKey: false,
             _id: false,
             timestamps: true,
         }
     )
 
-    nodeInfoSchema.index({ ip: 1, netType: 1 }, { unique: true })
+    nodeInfoSchema.index({ hostname: 1, magic: 1 }, { unique: true })
+    nodeInfoSchema.index({ creator: 1, name: 1 }, { unique: true })
     mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
+
+    // 节点身份信息表
+    const nodeIdentitySchema = new Schema<BFChainGodEyesMongoModel.NodeIdentityInsertModel>(
+        {
+            /**矿机添加人的uid */
+            nodeCreator: { type: String, required: true },
+            /**hostname */
+            hostname: { type: String, required: true },
+            /**加密后的私钥 */
+            key: { type: String, required: true },
+            /**地址 */
+            address: { type: String, required: true },
+            // /**状态 */
+            // status: { type: Number, required: true },
+            magic: { type: String, required: true },
+        },
+        {
+            versionKey: false,
+            _id: false,
+            timestamps: true,
+        }
+    )
+
+    nodeIdentitySchema.index({ address: 1, hostname: 1, magic: 1, nodeCreator: 1, key: 1 }, { unique: true })
+    mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
 
     // 区块信息
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel<BFChainGodEyesMongoModel.BlockRemarkModel>>(

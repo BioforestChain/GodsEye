@@ -25,7 +25,7 @@ export class CheckToken implements BFChainGodEyes.MiddlewareInterface {
             path: [/^\/login/, /^\/logout/, /^\/verificationCode/, /^\/user\/resetPassword/, /^\/serverInfo/, /^\/verify\/verificationCode/],
         }) */
         } catch (e) {
-            logger.debug(`CheckToken:${e}`)
+            // logger.debug(`CheckToken:${e}`)
             if (e.status === HTTP_STATUS_CODE.AUTH_ERROR) {
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR
                 throw new CustomError(RESPONSE_CODE.NOT_LOG_IN)

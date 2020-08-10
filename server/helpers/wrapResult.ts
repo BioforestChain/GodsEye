@@ -23,22 +23,22 @@ export const wrapResult = (code: RESPONSE_CODE, message?: string, data?: BFChain
 }
 
 export const wrapMessage = (respData: BFChainGodEyes.ApiRetData) => {
-    let msg = ''
-    if (respData.code === RESPONSE_CODE.NORMAL) {
-        if (respData.succInfo) {
-            msg += ` 成功${respData.succInfo.length}.`
-        }
-        if (respData.failInfo) {
-            msg += ` 失败${respData.failInfo.length}.`
-            if (respData.failInfo.length > 0) {
-                msg += `\n失败原因如下:\n`
-                for (const failInfo of respData.failInfo) {
-                    msg += `${failInfo.ip}: ${failInfo.message};\n`
-                }
-            }
-        }
-    } else {
-        msg += ` 失败(${respData.msg})`
-    }
-    return msg
+    // let msg = ''
+    // if (respData.code === RESPONSE_CODE.NORMAL) {
+    //     if (respData.succInfo) {
+    //         msg += ` 成功${respData.succInfo.length}.`
+    //     }
+    //     if (respData.failInfo) {
+    //         msg += ` 失败${respData.failInfo.length}.`
+    //         if (respData.failInfo.length > 0) {
+    //             msg += `\n失败原因如下:\n`
+    //             for (const failInfo of respData.failInfo) {
+    //                 msg += `${failInfo.ip}: ${failInfo.message};\n`
+    //             }
+    //         }
+    //     }
+    // } else {
+    //     msg += ` 失败(${respData.msg})`
+    // }
+    // return msg
 }

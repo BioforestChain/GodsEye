@@ -144,11 +144,13 @@ declare namespace BFChainGodEyes {
     }
 
     /**矿机api返回类型 */
-    type ApiReturnType = { success: true; ip: string; result: any } | { success: false; ip: string; error: { code: string; uuid: string } | Error }
+    type ApiReturnType =
+        | { success: true; hostname: string; port?: number; result: any }
+        | { success: false; hostname: string; port?: number; error: { code: string; uuid: string } | Error }
 
     /**矿机错误信息类型 */
     type FailInfoType = {
-        ip: string
+        hostname: string
         message: string
         code?: string
         uuid?: string
@@ -156,14 +158,18 @@ declare namespace BFChainGodEyes {
 
     /**矿机api返回给客户端的数据 */
     type ApiRetData = {
-        /**状态码 */
-        code: RESPONSE_CODE
+        // /**状态码 */
+        // code: RESPONSE_CODE
         /**自定义的消息 */
-        msg: string
+        // msg: string
+        /**成功个数 */
+        successCount: number
+        /**失败个数 */
+        failCount: number
         /**api调用成功后，节点返回的信息 */
-        succInfo?: any[]
+        succInfo: any[]
         /**api调用失败后，节点返回的信息 */
-        failInfo?: FailInfoType[]
+        failInfo: FailInfoType[]
     }
     /**中间件接口 */
     interface MiddlewareInterface {
@@ -178,6 +184,39 @@ declare namespace BFChainGodEyes {
     /**检查参数配置包装 */
     type RuleOption = {
         [key: string]: RuleCheckOption | RuleOption
+    }
+
+    /**节点信息 */
+    type NodeInfo = {
+        /**节点名称 */
+        name?: string
+        /**矿机添加人的uid */
+        creator: string
+        /**hostname */
+        hostname: string
+        /**节点管理密码 */
+        password: string
+        /**端口 */
+        port: number
+        magic: string
+        bnid: string
+        // createdAt: Date
+        // updatedAt: Date
+    }
+
+    type NodeIdentity = {
+        /**矿机添加人的uid */
+        nodeCreator: string
+        /**hostname */
+        hostname: string
+        /**加密后的私钥 */
+        key: string
+        /**地址 */
+        address: string
+        magic: string
+        // status: import('../common').NODE_IDENTITY_STATUS
+        // createdAt: Date
+        // updatedAt: Date
     }
 
     // 配置参数

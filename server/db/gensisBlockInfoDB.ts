@@ -1,18 +1,27 @@
 import { Injectable } from '@bfchain/util'
 import { Database } from './database'
-import { myMongoDb } from '../myMongoDb'
+import { MongoClient } from './mongo/MongoClient'
 
 @Injectable()
 export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel> {
-    constructor() {
-        super(myMongoDb.mainDb.modGensisBlockInfo, 'GensisBlockInfoDB')
+    constructor(private _mongoClient: MongoClient) {
+        super(_mongoClient.mongoDb.modGensisBlockInfo, 'GensisBlockInfoDB')
     }
 
     async getChainList(query: any, sort: any, offset: number, limit: number) {
         return await this.model.aggregate([
             { $match: query },
             { $sort: sort },
-            { $project: { magic: '$gensisBlock.magic', bnid: '$gensisBlock.remark.bnid', createdAt: 1, _id: 0 } },
+            {
+                $project: {
+                    magic: '$gensisBlock.magic',
+                    bnid: '$gensisBlock.remark.bnid',
+                    assetType: '$gensisBlock.remark.assetType',
+                    chainName: '$gensisBlock.remark.chainName',
+                    createdAt: 1,
+                    _id: 0,
+                },
+            },
             { $limit: limit },
             { $skip: offset },
         ])

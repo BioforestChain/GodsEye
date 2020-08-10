@@ -42,8 +42,12 @@ export class LocalOp {
             throw `license not a json`
         }
         if (genesisBlockJson.magic) {
-            const count = await this.__gensisBlockInfoDB.getCounts({ 'gensisBlock.magic': genesisBlockJson.magic })
-            if (count > 0) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
+            const gensisBlockInfo = await this.__gensisBlockInfoDB.getOneData(
+                { 'gensisBlock.magic': genesisBlockJson.magic },
+                {},
+                { _id: 0, 'gensisBlock.magic': 1 }
+            )
+            if (gensisBlockInfo) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
         }
         try {
             const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
@@ -258,18 +262,6 @@ export class LocalOp {
     //         }
     //         throw e
     //     }
-    // }
-
-    // /**
-    //  * 新增节点信息
-    //  */
-    // @bindThis
-    // async insertNodeInfo(ctx: KoaContext) {
-    //     ctx.request.body.data.forEach((element: any) => {
-    //         element.netType = configHelper.netType
-    //     })
-    //     await this.__nodeDB.dbInsert(ctx.request.body.data, { ordered: false })
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'insert nodeInfo success' })
     // }
 
     // @bindThis

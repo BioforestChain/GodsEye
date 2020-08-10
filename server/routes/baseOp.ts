@@ -20,10 +20,7 @@ import { UserDB } from '../db/userDB'
 import { VerificationDB } from '../db/VerificationDB'
 import { CustomError } from '../helpers/moduleError/customError'
 import { CacheHelper } from '../helpers/cacheHelper'
-import { configHelper } from '../helpers/config/configHelper'
-import * as path from 'path'
-import * as fs from 'fs'
-import { baseUtil } from '../helpers/utils'
+import { DeleteUserApi } from '../helpers/apiReuse/deleteUser'
 import { logger } from '../logger'
 
 // const serverBaseInfoCache = new CacheHelper()
@@ -39,7 +36,8 @@ export class BaseOp {
         private __verificationDB: VerificationDB,
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __cacheHelper: CacheHelper,
-        private __invalidTokenHelper: InvalidTokenHelper
+        private __invalidTokenHelper: InvalidTokenHelper,
+        private __deleteUserApi: DeleteUserApi
     ) {}
     /**
      * 登录
@@ -87,15 +85,15 @@ export class BaseOp {
             throw new CustomError(RESPONSE_CODE.UNQUALIFIED_USER_EMAIL)
         }
         const codeInfo = await this.__verificationDB.getByEmail(email)
+        const now = new Date()
         if (codeInfo) {
             //还没达到再次请求的时间
-            if (new Date(codeInfo.createAt.getTime() + GET_VERIFICATION_CODE_INTERCAL_TIME) < new Date())
+            if (new Date(codeInfo.createAt.getTime() + GET_VERIFICATION_CODE_INTERCAL_TIME) > now)
                 throw new CustomError(RESPONSE_CODE.TIME_NOT_REACHED_FOR_REREQUEST)
         }
         const code = this.__randomStringHelper.generateVerificationCode()
-        const createAt = new Date()
-        await this.__mailHelper.sendVerificationCodeMail(email, code, new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME).toLocaleString())
-        await this.__verificationDB.insertOrUpdate({ code, createAt, email, status: VERIFICATION_CODE_STATUS.UNACTICATED })
+        await this.__mailHelper.sendVerificationCodeMail(email, code, new Date(now.getTime() + VERIFICATION_CODE_VALID_TIME).toLocaleString())
+        await this.__verificationDB.insertOrUpdate({ code, createAt: now, email, status: VERIFICATION_CODE_STATUS.UNACTICATED })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -115,7 +113,7 @@ export class BaseOp {
         if (!codeInfo || codeInfo.createAt > new Date(new Date().getTime() + VERIFICATION_CODE_VALID_TIME) || code !== codeInfo.code)
             throw new CustomError(RESPONSE_CODE.VERIFICATION_CODE_INCALID_OR_EXPIRED)
         //修改验证码状态为已激活
-        await this.__verificationDB.dbUpdate({ email }, { $set: { status: VERIFICATION_CODE_STATUS.ACTICATED } })
+        await this.__verificationDB.model.updateOne({ email }, { $set: { status: VERIFICATION_CODE_STATUS.ACTICATED } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -239,9 +237,47 @@ export class BaseOp {
             ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
             throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
         }
-        await this.__userDB.dbDelete({ email })
+        await this.__deleteUserApi.execute(targetUser.uid)
+        // await this.__userDB.dbDelete({ email })
         //把用户加入token失效名单!
         await this.__invalidTokenHelper.set(targetUser.uid)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 批量删除用户
+     */
+    @bindThis
+    async deleteUserBatch(ctx: KoaContext) {
+        const { emails } = ctx.request.body
+        const { role } = ctx.userInfo!
+        const func = async (email: string) => {
+            const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
+            if (!targetUser) {
+                ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
+                throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+            }
+            try {
+                //森严的阶级制度!
+                if (role === ROLE.SUPER_ADMIN) {
+                    if (targetUser.role !== ROLE.USER && targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+                } else if (role === ROLE.ADMIN) {
+                    if (targetUser.role !== ROLE.USER) throw 'should be user'
+                } else {
+                    throw `your role wrong`
+                }
+            } catch (e) {
+                ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
+                throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
+            }
+            await this.__deleteUserApi.execute(targetUser.uid)
+            await this.__invalidTokenHelper.set(targetUser.uid)
+        }
+        const promiseArr = []
+        for (let email of emails) {
+            promiseArr.push(func(email))
+        }
+        await Promise.all(promiseArr)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -308,7 +344,7 @@ export class BaseOp {
         if (oldPassword !== password) throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
         const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
         if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
-        await this.__userDB.dbUpdate({ email }, { $set: updateData })
+        await this.__userDB.model.updateOne({ email }, { $set: updateData })
         //修改成功后注销用户
         //把用户加入token失效名单!
         await this.__invalidTokenHelper.set(uid)
