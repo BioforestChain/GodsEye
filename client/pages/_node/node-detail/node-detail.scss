@@ -49,44 +49,40 @@ node-detail {
         opacity: 0.6;
       }
     }
-
-    & > div {
-      // IP地址端口
-      &:nth-child(1) {
-        font-weight: $semi-bold;
-        text-overflow: ellipsis;
-      }
-      // 标签延迟
-      &:nth-child(2) {
-        margin-top: $size-8;
-        display: flex;
-        justify-content: space-between;
-        .tag {
-          border-radius: 9px;
-          border: 1px solid;
-          border-color: #ffffff20;
-          padding: $size-4 $size-8;
-          font-size: 0.83rem;
-          span {
-            opacity: 1;
-          }
-        }
-        .delay {
-          font-size: 1.17rem;
-          &.high {
-            color: $color-danger;
-          }
-          &.low {
-            color: $color-success;
-          }
+    .ip,
+    .server-name {
+      font-weight: $semi-bold;
+      text-overflow: ellipsis;
+    }
+    .tag-and-delay {
+      margin-top: $size-8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      .tag {
+        border-radius: 9px;
+        border: 1px solid;
+        border-color: #ffffff20;
+        padding: $size-4 $size-8;
+        font-size: 0.83rem;
+        span {
+          opacity: 1;
         }
       }
-      // 节点属性
-      &:nth-child(4) {
-        margin-top: $size-20;
-        display: flex;
-        align-items: center;
+      .delay {
+        font-size: 1.17rem;
+        &.high {
+          color: $color-danger;
+        }
+        &.low {
+          color: $color-success;
+        }
       }
+    }
+    .node-props {
+      margin-top: $size-20;
+      display: flex;
+      align-items: center;
     }
     .highlight {
       width: 28.25rem;
@@ -122,7 +118,10 @@ node-detail {
       &:nth-child(1) {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
+        align-items: center;
+        .title {
+          margin-top: 0rem;
+        }
         a {
           font-size: $size-12;
           color: $color-main;

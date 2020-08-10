@@ -51,7 +51,7 @@ delegate-detail {
         opacity: 0.6;
       }
     }
-    .ip {
+    .ip,.server-name {
       font-weight: $semi-bold;
       font-size: 1.17rem;
     }
@@ -97,6 +97,7 @@ delegate-detail {
       & > span {
         // key
         &:nth-child(1) {
+          font-size: 1.17rem;
           color: $color-text-assist;
         }
         // value
