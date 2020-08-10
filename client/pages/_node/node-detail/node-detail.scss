@@ -27,11 +27,6 @@ node-detail {
     padding-bottom: $size-24;
     background-color: $color-main;
     color: #fff;
-    .seperator {
-      background-color: #e3e7ee;
-      width: 1px;
-      height: 100%;
-    }
     .detail-item {
       display: flex;
       flex-direction: column;
@@ -41,6 +36,7 @@ node-detail {
       height: 2.33rem;
       border-right: 1px solid;
       border-color: #e3e7ee20;
+      overflow: hidden;
       &:last-child {
         border-right: none;
       }
