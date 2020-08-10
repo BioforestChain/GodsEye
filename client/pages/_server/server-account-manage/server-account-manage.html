@@ -12,7 +12,7 @@
       <a (click)="handleDetailClick(me)">
         <div class="avatar">{{ 'me' | fanyi }}</div>
         <div class="detail">
-          <p>{{ me.name }}<span [class]="'role-' + me.role">{{ (me.role === 0 ? 'user' : me.role === 1 ? 'admin' : 'superAdmin') | fanyi }}</span></p>
+          <p>{{ me.name }}<span [class]="'role-' + getRole(me.role)">{{ getRole(me.role) | fanyi }}</span></p>
           <span>{{ me.email }}</span>
         </div>
         <div [ngClass]="['operation',selectMode?'hidden':'']">
@@ -28,7 +28,7 @@
       <a class="op" (click)="handleDetailClick(item2)">
         <div class="avatar">{{ item2.name[0] }}</div>
         <div class="detail">
-          <p>{{ item2.name }}<span class="role-3">{{ (item2.role === 0 ? 'user' : item2.role === 1 ? 'admin' : 'superAdmin')|fanyi }}</span></p>
+          <p>{{ item2.name }}<span [class]="'role-'+getRole(item2.role)">{{ getRole(item2.role) |fanyi }}</span></p>
           <span>{{ item2.email }}</span>
         </div>
         <a [ngClass]="['operation',selectMode?'hidden':'']">
@@ -44,7 +44,7 @@
   </div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
     <mat-checkbox #checkAllRef [ngClass]="[checkAllRef.checked?'active':'']" (change)="handleCheckAllChange(checkAllRef.checked)">
-    {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
+      {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
     </mat-checkbox>
     <button mat-flat-button (click)="handleDeleteUsers()">确定</button>
   </div>

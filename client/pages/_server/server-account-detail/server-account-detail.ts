@@ -18,6 +18,18 @@ export class ServerAccountDetail implements ViewWillEnter {
   isMe
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, private appService: AppService, private confirm: Confirm) {
   }
+  getRole(role: number) {
+    switch (role) {
+      case 2:
+        return 'user'
+      case 5:
+        return 'admin'
+      case 13:
+        return 'superAdmin'
+      default:
+        return 'unknown'
+    }
+  }
   async ionViewWillEnter() {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
@@ -48,7 +60,7 @@ export class ServerAccountDetail implements ViewWillEnter {
       if (status) {
         const res = await this.api.delUser({ email: this.email })
         if (res.code === 0) {
-          this.snackBar.success(`account.deleteUserSuccess`)
+          this.snackBar.success(`a_deleteUserSuccess`)
           this.router.navigate(['server', 'account-manage'])
         } else {
           this.snackBar.error(`r_${res.code}`)

@@ -18,13 +18,13 @@
         <span class="i-icon icon_error_16_hui"></span>
       </div>
       <mat-error *ngIf="form.controls['name'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: nameKey } }}{{ 'name' | fanyi }}
+        {{ 'require#key#' | fanyi: { key: nameKey } }}
       </mat-error>
       <mat-error *ngIf="form.controls['name'].hasError('exists')">
-        {{ 'repeat#key#' | fanyi: { key: nameKey } }}{{ 'name' | fanyi }}
+        {{ 'repeat#key#' | fanyi: { key: nameKey } }}
       </mat-error>
       <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
-        {{ 'invalid#key#' | fanyi: { key: nameKey } }}{{ 'name' | fanyi }}
+        {{ 'invalid#key#' | fanyi: { key: nameKey } }}
       </mat-error>
     </mat-form-field>
     <mat-form-field [floatLabel]="'always'">
@@ -38,7 +38,7 @@
         {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
       </mat-error>
       <mat-error *ngIf="form.controls['email'].hasError('pattern')">
-        {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
+        {{ 'invalid#key#' | fanyi: { key: 'email' | fanyi } }}
       </mat-error>
     </mat-form-field>
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>

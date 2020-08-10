@@ -27,6 +27,18 @@ export class ServerAccountManage implements ViewWillEnter {
   ionViewWillEnter() {
     this.initList()
   }
+  getRole(role: number) {
+    switch (role) {
+      case 2:
+        return 'user'
+      case 5:
+        return 'admin'
+      case 13:
+        return 'superAdmin'
+      default:
+        return 'unknown'
+    }
+  }
   get selectedCount() {
     let c = 0
     this.otherList.forEach(v => {
