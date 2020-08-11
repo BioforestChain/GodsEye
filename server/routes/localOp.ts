@@ -88,7 +88,7 @@ export class LocalOp {
         // const infos = await this.__gensisBlockInfoDB.getDataByOffsetAndLimit(query, { 'gensisBlock.magic': 1, createdAt: 1, _id: 0 }, {}, offset, limit)
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
         const count = await this.__gensisBlockInfoDB.getCounts(query)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, '', { count, infos })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })
     }
 
     /**
@@ -98,7 +98,7 @@ export class LocalOp {
     async getChain(ctx: KoaContext) {
         const query = ctx.request.query
         const info = await this.__gensisBlockInfoDB.getOneData({ 'gensisBlock.magic': query.magic }, {}, { _id: 0 })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, '', { data: info })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, info)
     }
 
     /**

@@ -2,7 +2,7 @@
   "extends": "../tsconfig-base",
   "compilerOptions": {
     "rootDir": "./",
-    "outDir": "../dist/server"
+    "outDir": "../build"
   },
   "include": ["./**/*.ts"],
   "typedocOptions": {
