@@ -291,14 +291,14 @@ export class CheckRule {
 
     @bindThis
     async uniqueUserName(arg: any, ctx: KoaContext) {
-        const count = await this._userDB.getCounts({ name: arg })
-        if (count > 0) throw `${arg} already registered`
+        const info = await this._userDB.model.findOne({ name: arg }, { _id: 0, name: 1 })
+        if (info) throw `${arg} already registered`
     }
 
     @bindThis
-    async uniqueUserAccount(arg: any, ctx: KoaContext) {
-        const count = await this._userDB.getCounts({ account: arg })
-        if (count > 0) throw `${arg} already registered`
+    async uniqueUserEmail(arg: any, ctx: KoaContext) {
+        const info = await this._userDB.model.findOne({ email: arg }, { _id: 0, email: 1 })
+        if (info) throw `${arg} already registered`
     }
 
     @bindThis
@@ -333,7 +333,7 @@ export class CheckRule {
             await this.stringOfLengthGT0(passwords.newEncryptedPassword, ctx).catch(e => {
                 throw `newEncryptedPassword:${e}`
             })
-            await this.object(passwords.accounts,ctx).catch(e => {
+            await this.object(passwords.accounts, ctx).catch(e => {
                 throw `accounts:${e}`
             })
         }
@@ -370,7 +370,7 @@ export class CheckModel {
             stringOfLength2_12,
             stringOfLength2_16,
             uniqueUserName,
-            uniqueUserAccount,
+            uniqueUserEmail,
             integerGte0,
             email,
             host,
@@ -391,7 +391,7 @@ export class CheckModel {
                 password: crco([stringOfLengthGT0]),
             },
             ADD_USER: {
-                email: crco([email, uniqueUserAccount], [RESPONSE_CODE.UNQUALIFIED_USER_EMAIL, RESPONSE_CODE.USER_EMAIL_ALREADY_EXIST]),
+                email: crco([email, uniqueUserEmail], [RESPONSE_CODE.UNQUALIFIED_USER_EMAIL, RESPONSE_CODE.USER_EMAIL_ALREADY_EXIST]),
                 name: crco([stringOfLength2_12, uniqueUserName], [RESPONSE_CODE.UNQUALIFIED_USER_NAME, RESPONSE_CODE.USER_NAME_ALREADY_EXIST]),
                 // password: crco([userPassword], [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD]),
                 role: crco([addUserRole], [RESPONSE_CODE.SET_ROLE_WRONG]),

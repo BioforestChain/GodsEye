@@ -8,9 +8,7 @@ declare namespace BFChainGodEyes {
 
     type RESPONSE_CODE = import('../common').RESPONSE_CODE
 
-    type ResponseData = {
-        [key: string]: any
-    }
+    type ResponseData = any
 
     type HTTP_METHODS = import('../common').HTTP_METHODS
     interface IAPIRouteEntry {

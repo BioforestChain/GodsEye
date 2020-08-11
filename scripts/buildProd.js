@@ -1,26 +1,27 @@
-const path = require("path");
-const fs = require("fs");
-const copyFiles = require('copyfiles');
-const rimraf = require('rimraf');
+const path = require('path')
+const fs = require('fs')
+const copyFiles = require('copyfiles')
+const rimraf = require('rimraf')
 const childProcess = require('child_process')
 
 // 需要根据项目定制一下
-const baseDir = process.cwd();
-const workDir = 'dist/server'
+const baseDir = path.resolve(__dirname, '../')
+const workDir = 'dist'
 // 要压缩的包
 const moduleName = [
-  "@bfchain/commander",
-  "@bfchain/core",
-  "@bfchain/coretools",
-  "@bfchain/disk-monitor",
-  "@bfchain/duplex",
-  "@bfchain/group-transaction",
-  "@bfchain/license",
-  "@bfchain/i18n",
-  "@bfchain/peer",
-  "@bfchain/protobuf",
-  "@bfchain/util",
-];
+  // "@bfchain/commander",
+  '@bfchain/core',
+  // "@bfchain/coretools",
+  // "@bfchain/disk-monitor",
+  // "@bfchain/duplex",
+  // "@bfchain/group-transaction",
+  '@bfchain/license',
+  // "@bfchain/i18n",
+  // "@bfchain/peer",
+  // "@bfchain/protobuf",
+  '@bfchain/util',
+  '@bfchain/coretools-generate-genesis-block',
+]
 
 // -------------------------------------------------------------------------------------
 
@@ -30,12 +31,12 @@ const alias = {
   // "@bfchain/i18n": "i18n",
 }
 // 随便生成一个试试 = =
-moduleName.forEach((item, index) => alias[item] = 'i' + index)
+moduleName.forEach((item, index) => (alias[item] = 'i' + index))
 
 const moduleMap = {}
-let defaultPackageJsonContent;
+let defaultPackageJsonContent
 function getReg(str) {
-  return new RegExp("import {[\\w|,|\\s]+} from [\"|\']" + str + "[\"|\']", 'g');
+  return new RegExp('import {[\\w|,|\\s]+} from ["|\']' + str + '["|\']', 'g')
 }
 
 // 拷贝src到dist
@@ -47,10 +48,14 @@ function backupFile() {
 
       // "rimraf dist/bfchain && copyfiles -u 1 server/bfchain/**/* dist",
       console.log(`start to copy src...`)
-      copyFiles(['src/**/*', 'dist'], { up: 1 }, () => {
-        console.log(`copy src to dist finish...`)
-        resolve()
-      });
+      copyFiles(
+        [`${path.relative(__dirname, '../server')}/**/*`, `${path.relative(__dirname, '../tsconfig-base.json')}`, `${path.relative(__dirname, '../dist')}`],
+        { up: 1 },
+        () => {
+          console.log(`copy src to dist finish...`)
+          resolve()
+        }
+      )
     })
   })
 }
@@ -58,53 +63,53 @@ function backupFile() {
 function clearBuildCache() {
   return Promise.all([
     new Promise(resolve => {
-      if (fs.existsSync(path.resolve(baseDir, "build/src"))) {
-        rimraf("build/src", {}, () => {
-          console.log(`remove build/src success...`);
-          resolve();
-        });
+      if (fs.existsSync(path.resolve(baseDir, 'build/src'))) {
+        rimraf('build/src', {}, () => {
+          console.log(`remove build/src success...`)
+          resolve()
+        })
       } else {
-        resolve();
+        resolve()
       }
     }),
     new Promise(resolve => {
-      if (fs.existsSync(path.resolve(baseDir, "build/cache"))) {
-        rimraf("build/cache", {}, () => {
-          console.log(`remove build/cache success...`);
-          resolve();
-        });
+      if (fs.existsSync(path.resolve(baseDir, 'build/cache'))) {
+        rimraf('build/cache', {}, () => {
+          console.log(`remove build/cache success...`)
+          resolve()
+        })
       } else {
-        resolve();
+        resolve()
       }
-    })
-  ]);
+    }),
+  ])
 }
 
 function copyGenesisBlockDir() {
   return new Promise(resolve => {
-    copyFiles(['node_modules/@bfchain/coretools-obtain-genesis-info/build/cjs-es5/genesisInfos/**/*', 'build/src'], { up: 5}, () => {
+    copyFiles(['node_modules/@bfchain/coretools-obtain-genesis-info/build/cjs-es5/genesisInfos/**/*', 'build/src'], { up: 5 }, () => {
       console.log(`finish to copy GenesisBlock dir...`)
       resolve()
-    });
+    })
   })
 }
 
 // 扫描工作目录,读取包
 function collectPackage(dir, floor) {
-  const fileList = fs.readdirSync(dir);
+  const fileList = fs.readdirSync(dir)
   fileList.forEach(file => {
-    const currentPath = path.resolve(baseDir, dir, file);
+    const currentPath = path.resolve(baseDir, dir, file)
     if (fs.lstatSync(currentPath).isDirectory()) {
-      collectPackage(currentPath, floor + 1);
+      collectPackage(currentPath, floor + 1)
     } else {
-      collectModule(currentPath, file, floor);
+      collectModule(currentPath, file, floor)
     }
-  });
+  })
 }
 // 生成lib.ts文件
 function collectLibs() {
-  collectPackage(path.resolve(baseDir, workDir), 0);
-  // console.log(moduleMap);
+  collectPackage(path.resolve(baseDir, workDir), 0)
+  console.log(moduleMap)
   let libContent = ''
   moduleName.map(item => {
     if (alias[item]) {
@@ -123,54 +128,55 @@ function collectLibs() {
     libContent += `export { ${moduleMap[item].join(', ')} };\n`
   })
   // console.log(libContent)
-  fs.writeFileSync(path.resolve(baseDir, workDir, "lib.ts"), libContent)
+  fs.writeFileSync(path.resolve(baseDir, workDir, 'lib.ts'), libContent)
 }
 
 // 更改文件内容,将包引用指向lib.ts
 function collectModule(currentPath, fileName, floor) {
-  // console.log(currentPath, fileName);
+  console.log(currentPath, fileName)
   if (/\.tsx?$/.test(fileName)) {
     // if (fileName === 'commanderHelper.ts') debugger
-    let content = fs.readFileSync(path.resolve(currentPath)).toString();
+    let content = fs.readFileSync(path.resolve(currentPath)).toString()
     moduleName.forEach(module => {
       if (content.includes(module)) {
-        const regex = getReg(module);
-        const matchList = content.match(regex);
-        matchList && matchList.forEach(matcher => {
-          const nameList = matcher.slice(matcher.indexOf("{") + 1, matcher.indexOf("}")).split(",");
-          if (nameList[nameList.length - 1].trim() === '') {
-            nameList.pop()
-          }
-          nameList.forEach(name => {
-            const name0 = name.trim();
-            if (!moduleMap[module]) {
-              moduleMap[module] = []
+        const regex = getReg(module)
+        const matchList = content.match(regex)
+        matchList &&
+          matchList.forEach(matcher => {
+            const nameList = matcher.slice(matcher.indexOf('{') + 1, matcher.indexOf('}')).split(',')
+            if (nameList[nameList.length - 1].trim() === '') {
+              nameList.pop()
             }
-            if (!moduleMap[module].includes(name0)) {
-              moduleMap[module].push(name0);
-            }
-          });
-
-          // replace source code
-          let prefix
-          if (floor === 0) {
-            prefix = './'
-          } else {
-            prefix = '../'.repeat(floor)
-          }
-          // if (fileName === 'destoryAsset.ts') debugger
-          if (alias[module]) {
-            const keyList = nameList.map(key => {
-              return `${alias[module]}_${key.trim()} as ${key.trim()}`
+            nameList.forEach(name => {
+              const name0 = name.trim()
+              if (!moduleMap[module]) {
+                moduleMap[module] = []
+              }
+              if (!moduleMap[module].includes(name0)) {
+                moduleMap[module].push(name0)
+              }
             })
-            content = content.replace(matcher, `import { ${keyList.join(', ')} } from '${prefix}lib'`)
-          } else {
-            content = content.replace(matcher, `import { ${nameList.join(', ')} } from '${prefix}lib'`)
-          }
-          fs.writeFileSync(path.resolve(currentPath), content)
-        });
+
+            // replace source code
+            let prefix
+            if (floor === 0) {
+              prefix = './'
+            } else {
+              prefix = '../'.repeat(floor)
+            }
+            // if (fileName === 'destoryAsset.ts') debugger
+            if (alias[module]) {
+              const keyList = nameList.map(key => {
+                return `${alias[module]}_${key.trim()} as ${key.trim()}`
+              })
+              content = content.replace(matcher, `import { ${keyList.join(', ')} } from '${prefix}lib'`)
+            } else {
+              content = content.replace(matcher, `import { ${nameList.join(', ')} } from '${prefix}lib'`)
+            }
+            fs.writeFileSync(path.resolve(currentPath), content)
+          })
       }
-    });
+    })
   }
 }
 
@@ -205,7 +211,7 @@ function restorePackageJson() {
   console.log(`finish to restore ts config...`)
 }
 
-(async function bootstrap() {
+;(async function bootstrap() {
   await backupFile()
 
   console.log(`start to collect libs ...`)
@@ -213,11 +219,10 @@ function restorePackageJson() {
   // changeTsconfig()
   console.log(`finish to collect libs ...`)
 
-
   console.log(`start to run npm build ...`)
   try {
     await clearBuildCache()
-    childProcess.execSync('bdk-tsc -p dist/tsconfig.json', { stdio: ['inherit', 'inherit', 'pipe'] })
+    childProcess.execSync(`bdk-tsc -p ${path.relative(__dirname, '../')}/dist/server/tsconfig.json`, { stdio: ['inherit', 'inherit', 'pipe'] })
   } catch (e) {
     console.log(e)
   }
@@ -227,10 +232,7 @@ function restorePackageJson() {
   try {
     childProcess.execSync('ncc build dist/lib.ts -m -o dist/libCache', { stdio: ['inherit', 'inherit', 'pipe'] })
     fs.unlinkSync(path.resolve(baseDir, 'build/src', 'lib.js'))
-    fs.copyFileSync(
-      path.resolve(baseDir, workDir, 'libCache', 'index.js'),
-      path.resolve(baseDir, 'build/src', 'lib.js')
-    )
+    fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build/src', 'lib.js'))
   } catch (e) {
     console.log(e)
   }
@@ -240,13 +242,11 @@ function restorePackageJson() {
   await copyGenesisBlockDir()
   console.log(`finish to copy GenesisBlock dir`)
 
-
   console.log(`start to run pkg package.json ...`)
   try {
     changePackageJson()
     childProcess.execSync('pkg package.json -t node12-win-x64', { stdio: ['inherit', 'inherit', 'pipe'] })
     restorePackageJson()
-
   } catch (e) {
     console.log(e)
   }

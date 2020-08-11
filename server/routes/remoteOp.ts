@@ -450,7 +450,7 @@ export class RemoteOp {
      */
     @bindThis
     async getNodeList(ctx: KoaContext) {
-        const { magic } = ctx.request.body
+        const { magic } = ctx.request.query
         const { uid } = ctx.userInfo!
         const myNodes = await this.__nodeDB.model.find(
             { creator: uid, magic },
