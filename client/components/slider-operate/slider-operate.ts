@@ -16,6 +16,7 @@ export class SliderOperate implements AfterViewInit, OnDestroy {
   @Output() operate: EventEmitter<string> = new EventEmitter()
   @Input() key
   @Input() shouldReset
+  @Input() canOperate = true
   @Output() verify = new EventEmitter()
   @Output() change = new EventEmitter()
   // @ViewChild('verifyWarp', { static: true }) verifyWarp

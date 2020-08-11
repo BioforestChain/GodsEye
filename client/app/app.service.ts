@@ -24,7 +24,7 @@ import { env } from '@helpers/constants'
 
 export interface UserInfo {
   name: string,
-  role: 0 | 1 | 3
+  role: 2 | 5 | 13
   status: 0 | 1,
   email: string
 }
