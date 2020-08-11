@@ -31,7 +31,6 @@ import { AddNode } from './components/add-node/add-node'
 import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
-
 const routes: Routes = [
   {
     path: '',

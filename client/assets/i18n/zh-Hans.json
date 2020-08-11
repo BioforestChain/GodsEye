@@ -187,11 +187,12 @@
     "n_importSizeHint":"导入文件时，大小限制为10M",
     "n_importFormatHint":"导入密钥文件.json格式",
     "nodeIpAddress":"节点IP",
+    "nodeName": "节点名称",
     "nodePassword":"节点密码",
     "n_secretKey":"身份密钥",
     "n_addSecretKey":"添加密钥",
     "nodePasswordPatternError":"节点密码不符合要求",
-    
+
     "//":"节点 - 节点详情",
     "nodeDetail":"节点详情",
     "n_otherConfig":"其他配置",

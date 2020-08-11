@@ -6,7 +6,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Api } from '@app/app.api'
 import './add-node.scss'
 import { FormGroup, FormControl, Validators, AbstractControl } from '@angular/forms'
-import { ipPortReg, passwordReg, nodePasswordReg, ipReg } from '@helpers/utils'
+import { ipPortReg, passwordReg, nodePasswordReg, ipReg, cryptoSha256 } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { AppService, ChainInfo } from '@app/app.service'
 
@@ -44,6 +44,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
   form = new FormGroup({
     nodeIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
     nodePassword: new FormControl('', [Validators.required]),
+    name: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
 
@@ -58,19 +59,11 @@ export class AddNode implements AfterViewInit, OnDestroy {
     this.form.controls[field].reset('')
   }
 
-  @asyncLoadingGenerator()
-  async getFileContent(event) {
-
-  }
-
-  ngOnDestroy() {
-    this.nodeInput.nativeElement.onchange = null
-  }
-
+  secretPrefix = 'secretKey'
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
     const index = this.secretKeys.length + 1
-    const name = `secretKey${index}`
+    const name = `${this.secretPrefix}_${index}`
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
     this.form.addControl(name, c)
@@ -83,10 +76,35 @@ export class AddNode implements AfterViewInit, OnDestroy {
       this.form.removeControl(name)
     }
   }
-
+  showResDetail(res) {
+    console.log(res)
+  }
   @asyncLoadingGenerator()
   async submit() {
+    if (this.form.status === 'INVALID') return
+    const value = this.form.value
+    const accounts = {}
+    for (const item of Object.keys(value)) {
+      if (item.includes(this.secretPrefix)) {
+        const address = await getAddressFromSecret(value[item])
+        accounts[address] = await mapp2pProtocolHelper.encrypt(value[item], value.nodePassword)
+      }
+    }
+    const params = {
+      magic: this.chainInfo.magic,
+      bnid: this.chainInfo.bnid,
+      host: value.nodeIp,
+      password: await cryptoSha256(value.nodePassword),
+      name: value.name,
+      accounts
 
+    }
+    const res = await this.api.addNode(params)
+    if (res.code === 0) {
+      this.showResDetail(res)
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
   }
 
   @asyncLoadingGenerator()
@@ -112,39 +130,53 @@ export class AddNode implements AfterViewInit, OnDestroy {
       console.log(json)
       if (!this.ip) {
         if (!Array.isArray(json)) return this.errorMessage = '文件格式不对，未读取到数组'
-        // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
-        // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
-        // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
-        // if (!passwordReg.test(json.password)) return this.errorMessage = '节点密码格式错误'
-        // if (!Array.isArray(json.secret)) return this.errorMessage = '文件格式不对，未读取到私钥'
         const params = {
           magic: this.chainInfo.magic,
           bnid: this.chainInfo.bnid,
           nodes: []
         }
         for (const item of json) {
+          if (!item.ip || !ipReg.test(item.ip) || !item.password || !passwordReg.test(item.password) || !Array.isArray(item.accounts)) continue
+          // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
+          // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
+          // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
+          // if (!passwordReg.test(json.password)) return this.errorMessage = '节点密码格式错误'
+          // if (!Array.isArray(json.secret)) return this.errorMessage = '文件格式不对，未读取到私钥'
           const accounts = {}
           for (const item2 of item.accounts) {
             const address = await getAddressFromSecret(item2.secret)
-            accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, '123456')
+            accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, item.password)
           }
           params.nodes.push({
             host: item.host,
             name: item.name,
-            password: item.password,
+            password: await cryptoSha256(item.password),
             accounts,
           })
         }
         const res = await this.api.batchAddNode(params)
-        debugger
+        if (res.code === 0) {
+          this.showResDetail(res)
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
       }
       if (this.ip) {
-        if (!json.secret) this.errorMessage = '文件格式不对，未读取到私钥'
+        if (!Array.isArray(json)) return this.errorMessage = '文件格式不对，未读取到数组'
+
+
+
       }
-
-
     } catch (e) {
       this.errorMessage = e
+    }
+  }
+
+  ngOnDestroy() {
+    try {
+      this.nodeInput.nativeElement.onchange = null
+    } catch (e) {
+      console.log('node input no init')
     }
   }
 }

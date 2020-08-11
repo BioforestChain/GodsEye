@@ -1,23 +1,14 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
-import { Observable, Observer } from 'rxjs'
 import './node-list.scss'
-import { ModalController, ViewWillEnter } from '@ionic/angular'
+import { ViewWillEnter } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
-import { getHexFromArrayBuffer, parseHexToArrayBuffer } from '@bfchain/util-encoding-hex'
-export interface List {
-  ip: string,
-  address: string,
-  configType: number,
-  height: number,
-  equity: number,
-  ping: number,
-  status: number
-}
+
+interface NodeDetail { [NODE_LIST_TYPE: string]: { createAt: string, delegates: string[], hostname: string, name: string, port: number, updateAt: string }[] }
+
 @Component({
   selector: 'node-list',
   templateUrl: 'node-list.html',
@@ -32,19 +23,21 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   showStickMenu = false
   fixListHeader = false
   scrollSub: Subscription
-  nodeList: { [NODE_LIST_TYPE: string]: { createAt: string, delegates: string[], hostname: string, name: string, port: number, updateAt: string }[] }
+  nodeListClosed: NodeDetail[]
+  nodeListAll: NodeDetail[]
   nodeListActive: 1 | 2 | 3 = 1
   constructor(private api: Api, private appService: AppService) {
   }
-  async ngOnInit() {
-    // const a = await mapp2pProtocolHelper.encrypt('123456','111111')
-    // console.log(a)
-    // const s = await  mapp2pProtocolHelper.decrypt('123456', a)
-    // console.log(s)
+  ngOnInit() {
   }
   async ionViewWillEnter() {
     const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
-    this.nodeList = res.data
+    this.nodeListClosed = res.data[NODE_LIST_TYPE.CLOSED] || []
+    this.nodeListAll = [].concat(
+      res.data[NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES] || [],
+      res.data[NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY] || [],
+      res.data[NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY] || [],
+    )
   }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {
