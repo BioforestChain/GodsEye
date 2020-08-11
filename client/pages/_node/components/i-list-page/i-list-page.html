@@ -15,9 +15,8 @@
   >
     {{(checkAllText||'checkAll') | fanyi}} ({{selectedCount}}/{{totalCount}})
   </mat-checkbox>
-  <button mat-button (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>
+  <button mat-button [class]="selectedCount===0?'disabled':''" [disabled]="selectedCount===0" (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>
 </div>
 <div class="button-only">
-  <button *ngIf="!selectable" class="normal" mat-button (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>
+  <button *ngIf="!selectable" class="normal" [disabled]="localList.length===0" mat-button (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>
 </div>
-

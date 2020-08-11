@@ -9,8 +9,8 @@
   <i-list-page [data]="nodeList" [selectable]="true" (submit)="handleSubmit($event)">
     <ng-template let-item>
       <div class="content">
-        <span>{{item.hostname}}</span>
-        <span>{{item.delay}} ms</span>
+        <span class="hostname">{{item.name||item.hostname}}</span>
+        <span class="address">{{item.address||('n_noAddress'|fanyi)}}</span>
       </div>
     </ng-template>
   </i-list-page>

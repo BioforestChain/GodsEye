@@ -1,18 +1,31 @@
 node-batch-delete {
-  ion-content.common{
-    background-color:#fff;
+  ion-content.common {
+    background-color: #fff;
   }
-  i-list-page{
-    .list-item{
+  i-list-page {
+    .list-item {
       border-bottom: 1px solid $color-bg;
     }
   }
   .content {
     display: flex;
     width: 100%;
-    justify-content: space-between;
-    padding: 1.5rem 0rem;
-    padding-right: 1.33rem;
-    align-items: center; 
+    flex-direction: column;
+    padding: $size-16;
+    padding-left: 0rem;
+    .hostname {
+      font-size: 1.33rem;
+      font-weight: $semi-bold;
+    }
+    .address {
+      font-size: $size-12;
+      color: $color-text-subheading;
+      margin-top: $size-4;
+    }
+  }
+  i-list-page {
+    .list-item {
+      padding-left: $size-16;
+    }
   }
 }

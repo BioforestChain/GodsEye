@@ -33,7 +33,7 @@ const routes: Routes = [
     component: ServerComponents,
     children: [
       { path: 'list', component: ServerList },
-      { path: 'add', component: ServerAdd },
+      { path: 'add/:mode', component: ServerAdd },
       { path: 'manage', component: ServerManage },
       { path: 'shutdown', component: ServerShutdown },
       { path: 'account-manage', component: ServerAccountManage },

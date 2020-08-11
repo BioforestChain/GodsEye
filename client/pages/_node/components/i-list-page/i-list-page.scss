@@ -66,6 +66,9 @@ i-list-page {
       width: 10rem;
       color: #fff;
       background-color: $color-main;
+      &.disabled {
+        background-color: $color-gray;
+      }
     }
   }
   .button-only {

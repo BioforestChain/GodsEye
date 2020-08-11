@@ -33,12 +33,9 @@ export class ServerAdd implements ViewWillEnter {
   }
   usingMode: Mode = 'add'
   ionViewWillEnter() {
-    this.route.queryParams.subscribe(params => {
-      // 获取页面使用模式
-      if (params.mode) {
-        this.usingMode = params.mode
-      }
-    })
+    // 获取页面使用模式
+    const m: any = this.route.snapshot.paramMap.get('mode')
+    this.usingMode = m
   }
   validateName = async (control: AbstractControl): Promise<ValidationErrors | null> => {
     return new Promise((resolve, reject) => {
