@@ -6,7 +6,9 @@ import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
-
+import { NODE_LIST_TYPE } from '@helpers/constants'
+import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import { getHexFromArrayBuffer, parseHexToArrayBuffer } from '@bfchain/util-encoding-hex'
 export interface List {
   ip: string,
   address: string,
@@ -30,30 +32,19 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   showStickMenu = false
   fixListHeader = false
   scrollSub: Subscription
-  nodeList
+  nodeList: { [NODE_LIST_TYPE: string]: { createAt: string, delegates: string[], hostname: string, name: string, port: number, updateAt: string }[] }
   nodeListActive: 1 | 2 | 3 = 1
   constructor(private api: Api, private appService: AppService) {
-    this.nodeList = new Observable((observer: Observer<List[]>) => {
-      setTimeout(() => {
-        observer.next([
-          {
-            ip: '192.168.110.198:3000',
-            address: 'bxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-            configType: 1,
-            height: 9999,
-            equity: 123456789123,
-            ping: 55,
-            status: 1
-          },
-        ])
-      })
-    })
   }
-  ngOnInit() {
+  async ngOnInit() {
+    // const a = await mapp2pProtocolHelper.encrypt('123456','111111')
+    // console.log(a)
+    // const s = await  mapp2pProtocolHelper.decrypt('123456', a)
+    // console.log(s)
   }
   async ionViewWillEnter() {
     const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
-
+    this.nodeList = res.data
   }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {

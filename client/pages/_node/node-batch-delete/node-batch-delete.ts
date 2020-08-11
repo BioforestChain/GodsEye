@@ -28,15 +28,11 @@ export class NodeBatchDelete implements ViewWillEnter {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  ionViewWillEnter() {
-    this.route.queryParams.subscribe(async params => {
-      const { magic } = params as { [index: string]: string }
-      if (!magic) {
-        console.warn(`param magic is required`)
-      }
-      const list = await this.api.getNodeList({ magic })
-      console.log(list)
-    })
+  chainInfo = this.appService.getChainInfo()
+  async ionViewWillEnter() {
+    const list = await this.api.getNodeList({ magic: this.chainInfo.magic })
+    console.log(list)
+    debugger
   }
   async handleSubmit(selectedItems: any[]) {
     console.log(selectedItems)
