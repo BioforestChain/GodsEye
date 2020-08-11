@@ -107,7 +107,7 @@ export class ServerList implements ViewWillEnter {
  
       const x = await this.serverService.getServers()
       if (x.length === 0) {
-        this.router.navigateByUrl('/server/add?mode=bind')
+        this.router.navigateByUrl('/server/add/bind')
       }
       this.servers = x.map(s => {
         return { ...s, status: 'off' } as ServerInfo

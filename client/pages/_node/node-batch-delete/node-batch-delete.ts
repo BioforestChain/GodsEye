@@ -6,20 +6,13 @@ import { SnackBar } from '@helpers/snackbar'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 @Component({
   selector: 'node-batch-delete',
   templateUrl: 'node-batch-delete.html',
 })
 export class NodeBatchDelete implements ViewWillEnter {
-  nodeList = [
-    { hostname: '192.168.1.123:1384', delay: '51' },
-    { hostname: '192.168.1.123:1384', delay: '52' },
-    { hostname: '192.168.1.123:1384', delay: '53' },
-    { hostname: '192.168.1.123:1384', delay: '54' },
-    { hostname: '192.168.1.123:1384', delay: '55' },
-    { hostname: '192.168.1.123:1384', delay: '56' },
-    { hostname: '192.168.1.123:1384', delay: '57' },
-  ]
+  nodeList = []
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -29,13 +22,21 @@ export class NodeBatchDelete implements ViewWillEnter {
     private loadingController: LoadingController
   ) {}
   chainInfo = this.appService.getChainInfo()
+  @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const list = await this.api.getNodeList({ magic: this.chainInfo.magic })
-    console.log(list)
-    debugger
+    const mergedList = []
+    const res = await this.api.getNodeList({ magic: this.chainInfo.magic })
+    for (const p in res.data) {
+      mergedList.push(...res.data[p])
+    }
+    this.nodeList = mergedList
   }
+  @asyncLoadingGenerator()
   async handleSubmit(selectedItems: any[]) {
-    console.log(selectedItems)
-    this.nodeList=this.nodeList.splice(1, 5)
+    const hostnames = selectedItems.map(x => x.hostname)
+    const res = await this.api.batchDeleteNode({
+      hostnames,
+      magic: this.chainInfo.magic,
+    })
   }
 }

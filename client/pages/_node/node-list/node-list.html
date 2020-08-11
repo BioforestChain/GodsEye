@@ -31,12 +31,12 @@
         <div></div>
       </div>
       <div class="bind-info">
-        <a class="bind-info-card info" routerLink="../batch-delegate">
+        <a class="bind-info-card info" routerLink="../batch-delegate/add">
           <b class="i-icon icon_chain_add"></b>
           <p>未添加身份</p>
           <span>12个节点</span>
         </a>
-        <a class="bind-info-card warn" routerLink="../batch-delegate">
+        <a class="bind-info-card warn" routerLink="../batch-delegate/bind">
           <b class="i-icon icon_chain_binding"></b>
           <p>未绑定身份</p>
           <span>12个节点</span>
@@ -52,7 +52,7 @@
           <li [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">全部节点</li>
         </ul>
         <ul class="list-content-body" #listBody>
-          <li *ngFor="let item of [1,2,3,4,5]">
+          <li *ngFor="let item of [1,2,3,4,5]" routerLink="../detail">
             <div class="detail">
               <span class="ip">192.168.110.198:3000</span>
               <span class="state">其他配置</span>

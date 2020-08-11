@@ -45,7 +45,7 @@ const routes: Routes = [
       { path: 'detail', component: NodeDetail },
       { path: 'delegate-detail', component: DelegateDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
-      { path: 'batch-delegate', component: NodeBatchDelegate },
+      { path: 'batch-delegate/:mode', component: NodeBatchDelegate },
       { path: '**', redirectTo: 'list' },
     ],
   },
