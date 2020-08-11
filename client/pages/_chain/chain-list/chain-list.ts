@@ -45,7 +45,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
     return ''
   }
   get isNormalUser() {
-    return this.userInfo.role === 0
+    return this.userInfo.role === 2
   }
   get accountManagementUrl() {
     let url = ''

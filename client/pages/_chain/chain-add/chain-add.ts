@@ -57,7 +57,7 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
       if (res.code === 10120 || res.code === 10118) {
         this.errorCode = res.code
       }
-      this.snackBar.error(`r_${res.code}`)
+      this.snackBar.error(`c_fileUploadFail`)
     }
   }
 }

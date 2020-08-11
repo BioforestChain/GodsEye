@@ -38,6 +38,8 @@ export class LoginReset {
     }),
   })
   public isShowPassword = false
+  public isShowPasswordConfirm = false
+  public isShowPasswordOld = false
   public email
   constructor(
     private api: Api,

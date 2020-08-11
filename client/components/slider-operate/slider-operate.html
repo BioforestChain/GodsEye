@@ -4,7 +4,7 @@
       <ng-content></ng-content>
     </div>
     <div class="swiper-slide">
-      <span class="i-icon icon_delete_circle_40" (click)="handleClick(key)"></span>
+      <span *ngIf="canOperate" class="i-icon icon_delete_circle_40" (click)="handleClick(key)"></span>
     </div>
   </div>
 </div>
