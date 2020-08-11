@@ -214,6 +214,13 @@
     "n_blockCount":"锻造区块数",
     "n_addressName":"地址名称",
     "n_joinTime":"加入时间",
-    "n_deleteDelegate":"解绑受托人"
+    "n_deleteDelegate":"解绑受托人",
+    "n_batchDelete":"批量删除",
+    "n_batchDelegateAdd":"未添加身份",
+    "n_batchDelegateBind":"未绑定身份",
+    "n_batchAddDelegate":"批量添加身份",
+    "n_batchBind":"去绑定",
+    "n_cantBindWithoutDelegate":"未添加身份的节点无法绑定身份",
+    "n_noAddress":"暂无受托人地址"
 }
 

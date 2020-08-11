@@ -2,6 +2,9 @@ i-list-page {
   .list-item {
     display: flex;
     align-items: center;
+    .list-item-content {
+      width: 100%;
+    }
   }
   mat-checkbox {
     margin-right: $size-16;
@@ -65,8 +68,14 @@ i-list-page {
       background-color: $color-main;
     }
   }
-  button.banner {
+  .button-only {
     display: flex;
     justify-content: center;
+    position: fixed;
+    bottom: 3.67rem;
+    width: 100%;
+    button.normal {
+      width: 25.25rem;
+    }
   }
 }

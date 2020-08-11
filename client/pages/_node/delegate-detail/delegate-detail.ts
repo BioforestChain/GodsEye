@@ -18,9 +18,8 @@ export class DelegateDetail {
     return seg.reverse().join(',')
   }
   delegate = {
-    serverName:'df',
-    ip: '11.11.11.11',
-    port: 2154,
+    name:'asdlfj',
+    hostname:'11.11.11.11:2154',
     income: 86,
     balance: 321746545987,
     currentHeight: 354,
