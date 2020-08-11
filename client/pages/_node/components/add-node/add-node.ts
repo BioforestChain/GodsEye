@@ -126,7 +126,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
           const accounts = {}
           for (const item2 of item.accounts) {
             const address = await getAddressFromSecret(item2.secret)
-            accounts[address] = await mapp2pProtocolHelper.aes256Encrypt(item2.secret, '123456')
+            accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, '123456')
           }
           params.nodes.push({
             host: item.host,

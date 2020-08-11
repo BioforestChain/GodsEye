@@ -21,3 +21,43 @@ export const host = HOST
 //   { value: 'darwin', name: 'darwin' },
 //   { value: 'linux', name: 'linux' }
 // ]
+
+//用户身份
+export enum ROLE {
+  /**超级管理员 */
+  SUPER_ADMIN = 13,
+  /**管理员 */
+  ADMIN = 5,
+  /**用户 */
+  USER = 2,
+}
+
+//用户状态
+export enum USER_STATUS {
+  /**正常 */
+  NORMAL = 0,
+  /**未激活 */
+  UNACTICATED = 1,
+}
+
+//節點列表類型
+export enum NODE_LIST_TYPE {
+  /**已關閉 */
+  CLOSED = 0,
+  /**運行並綁定了受托人 */
+  RUN_AND_HAVE_DELEGATES = 1,
+  /**未綁定受托人但是有身份 */
+  RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY = 2,
+  /**未綁定受托人且沒有身份 */
+  RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
+}
+
+//添加節點狀態
+export enum ADD_NODE_STATUS {
+  /**添加节点绑定身份均成功(至少绑成功一个) */
+  ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
+  /**添加节点失败 */
+  ADD_NODE_FAIL = 1,
+  /**添加节点成功,但没绑定受托人 */
+  ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
+}
