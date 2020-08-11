@@ -27,9 +27,8 @@ export class ServerShutdown {
   }
   @asyncLoadingGenerator()
   async handleShutdownServer() {
-    const { password } = this.form.value
-    const cryptedPassword = cryptoSha256(password)
-    const res = await this.api.shutdown({ password:cryptedPassword })
+    const password = await cryptoSha256(this.form.value.password)
+    const res = await this.api.shutdown({ password })
     if (res.code === 0) {
       this.snackBar.success(`操作成功`)
       this.router.navigate(['server'])

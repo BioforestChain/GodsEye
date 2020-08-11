@@ -67,17 +67,18 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
       this.router.navigate(['server', 'list'])
     }
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
-    this.list = res.data.data.infos.map(item => {
+    this.list = res.data.infos.map(item => {
       item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
-      const bnid = item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork'
-      item.bnid = FanyiPipe.transform(bnid)
       return item
     })
   }
   goDetail(item) {
     // console.log(magic)
-    this.appService.setChainInfo(item)
-    this.router.navigate(['node', 'list'])
+    if (this.userInfo.role === 2) {
+      debugger
+      this.appService.setChainInfo(item)
+      this.router.navigate(['node', 'list'])
+    }
   }
 
   async deleteChain(magic) {

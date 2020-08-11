@@ -24,7 +24,7 @@ export class Api {
       return Promise.reject(res)
     }
     if (res && res.code) {
-      this.snackBar.error(`r_${res.code}`,  { duration: 2000 })
+      this.snackBar.error(`r_${res.code}`)
     } else {
       this.snackBar.error('api_error')
     }

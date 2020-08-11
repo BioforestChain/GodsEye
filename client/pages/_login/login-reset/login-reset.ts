@@ -72,8 +72,9 @@ export class LoginReset {
 
     try {
       if (this.email === 'null') {
-        const { oldPassword, newPassword } = this.form.value
-        const res = await this.api.changePassword({ oldPassword: cryptoSha256(oldPassword), newPassword: cryptoSha256(newPassword) })
+        const oldPassword = await cryptoSha256(this.form.value.oldPassword)
+        const newPassword = await cryptoSha256(this.form.value.newPassword)
+        const res = await this.api.changePassword({ oldPassword, newPassword })
 
         if (res.code === 0) {
           this.snackBar.success('l_passwordModifySuccess')
@@ -82,8 +83,8 @@ export class LoginReset {
           this.snackBar.error(`r_${res.code}`)
         }
       } else {
-        const { newPassword } = this.form.value
-        const res = await this.api.resetPassword({ email: this.email, newPassword: cryptoSha256(newPassword) })
+        const newPassword = await cryptoSha256(this.form.value.newPassword)
+        const res = await this.api.resetPassword({ email: this.email, newPassword })
 
         if (res.code === 0) {
           this.snackBar.success('l_passwordResetSuccess')

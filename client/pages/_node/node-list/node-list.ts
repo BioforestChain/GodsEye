@@ -51,6 +51,10 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   }
   ngOnInit() {
   }
+  async ionViewWillEnter() {
+    const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
+
+  }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {
       // console.log(res)
@@ -89,9 +93,5 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
   }
-  ionViewWillEnter() {
-    // this.ionContent.ionScroll.subscribe(res => {
-    //   debugger
-    // })
-  }
+
 }

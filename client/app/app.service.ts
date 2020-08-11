@@ -7,11 +7,11 @@ import { env } from '@helpers/constants'
 // //用户身份
 // enum ROLE {
 //   /**超级管理员 */
-//   SUPER_ADMIN = 3,
+//   SUPER_ADMIN = 13,
 //   /**管理员 */
-//   ADMIN = 1,
+//   ADMIN = 5,
 //   /**用户 */
-//   USER = 0,
+//   USER = 2,
 // }
 //
 // //用户状态
