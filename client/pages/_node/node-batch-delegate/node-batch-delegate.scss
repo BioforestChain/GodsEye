@@ -1,0 +1,70 @@
+node-batch-delegate {
+  ion-content.common {
+    background-color: #fff;
+  }
+  i-list-page {
+    .list-item {
+      border-bottom: 1px solid $color-bg;
+    }
+  }
+
+  .batch-bind {
+    .content {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      padding: $size-16;
+      padding-left: 0rem;
+      .hostname {
+        font-size: 1.33rem;
+        font-weight: $semi-bold;
+      }
+      .address {
+        font-size: $size-12;
+        color: $color-text-subheading;
+        margin-top: $size-4;
+      }
+    }
+    i-list-page {
+      .list-item {
+        padding-left: $size-16;
+      }
+    }
+  }
+
+  .batch-add {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    .tip {
+      margin-top: $size-12;
+      margin-left: $size-16;
+      color: $color-text-assist;
+      font-size: 1.17rem;
+    }
+    i-list-page {
+      margin-top: $size-16;
+    }
+    .content {
+      margin-top: 0.08rem;
+      display: flex;
+      width: 100%;
+      padding: $size-16;
+      align-items: center;
+      justify-content: space-between;
+      & > div {
+        display: flex;
+        flex-direction: column;
+        .hostname {
+          font-size: 1.5rem;
+          font-weight: $semi-bold;
+        }
+        .address {
+          font-size: $size-12;
+          color: $color-text-subheading;
+          margin-top: $size-8;
+        }
+      }
+    }
+  }
+}

@@ -49,8 +49,7 @@ node-detail {
         opacity: 0.6;
       }
     }
-    .ip,
-    .server-name {
+    .node-name {
       font-weight: $semi-bold;
       text-overflow: ellipsis;
     }

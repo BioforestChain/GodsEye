@@ -1,0 +1,18 @@
+node-batch-delete {
+  ion-content.common{
+    background-color:#fff;
+  }
+  i-list-page{
+    .list-item{
+      border-bottom: 1px solid $color-bg;
+    }
+  }
+  .content {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    padding: 1.5rem 0rem;
+    padding-right: 1.33rem;
+    align-items: center; 
+  }
+}

@@ -7,8 +7,7 @@
 
 <ion-content>
   <div class="detail">
-    <div class="server-name" *ngIf="delegate.serverName">{{delegate.serverName}}</div>
-    <div class="ip">{{delegate.ip}}:{{delegate.port}}</div>
+    <div class="delegate-name">{{delegate.name||delegate.hostname}}</div>
     <div class="bft-address">
       {{'n_bftAddress'|fanyi}}
     </div>

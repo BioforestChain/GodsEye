@@ -47,9 +47,8 @@ export class NodeDetail implements ViewWillEnter {
   hostname: ''
   magic: ''
   node:any = {
-    serverName:'asdlfj',
-    ip: '11.11.11.11',
-    port: 2154,
+    name:'asdlfj',
+    hostname:'11.11.11.11:2154',
     income: 86.012457,
     delay: 55,
     height: 325874,

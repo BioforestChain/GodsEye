@@ -8,8 +8,7 @@
 
 <ion-content class="common no-bg-img" *ngIf="hostname && magic">
   <div class="detail">
-    <div class="server-name" *ngIf="node.serverName">{{node.serverName}}</div>
-    <div class="ip">{{node.ip}}:{{node.port}}</div>
+    <div class="node-name">{{node.name||node.hostname}}</div>
     <div class="tag-and-delay">
       <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>
       <div [ngClass]="['delay',delayStatus]">{{'delay'|fanyi}}{{node.delay}}ms</div>

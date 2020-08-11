@@ -1,16 +1,23 @@
 <ul>
-  <li *ngFor="let item of localList" class="list-item">
+  <li *ngFor="let item of localList" class="list-item" (click)="item.selected=!item.selected">
     <mat-checkbox *ngIf="selectable" [(ngModel)]="item.selected" [ngClass]="[item.selected?'active':'']"></mat-checkbox>
-    <div class="content">
+    <div class="list-item-content">
       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{$implicit:item.item}"></ng-container>
     </div>
   </li>
 </ul>
 <div [ngClass]="['banner','selectable',selectable?'':'hidden']">
-  <mat-checkbox #checkAllRef [ngClass]="[checkAllRef.checked?'active':'']" (change)="handleCheckAllChange(checkAllRef.checked)">
+  <mat-checkbox
+    #checkAllRef
+    [ngClass]="[checkAllRef.checked?'active':'']"
+    [checked]="selectedCount>0 && selectedCount===totalCount"
+    (change)="handleCheckAllChange(checkAllRef.checked)"
+  >
     {{(checkAllText||'checkAll') | fanyi}} ({{selectedCount}}/{{totalCount}})
   </mat-checkbox>
   <button mat-button (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>
 </div>
+<div class="button-only">
+  <button *ngIf="!selectable" class="normal" mat-button (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>
+</div>
 
-<button *ngIf="!selectable" class="normal banner" mat-button (click)="handleSubmit()">{{(submitText || 'ok')|fanyi}}</button>

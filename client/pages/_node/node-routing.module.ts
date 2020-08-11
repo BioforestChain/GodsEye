@@ -22,6 +22,8 @@ import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
 import { DelegateDetail } from './delegate-detail/delegate-detail'
+import { NodeBatchDelete } from './node-batch-delete/node-batch-delete'
+import { NodeBatchDelegate } from './node-batch-delegate/node-batch-delegate'
 
 import { OperationResult } from './components/operation-result/operation-result'
 import { IListPage } from './components/i-list-page/i-list-page'
@@ -41,7 +43,9 @@ const routes: Routes = [
       { path: 'shutdown/:ip', component: NodeShutdown },
       { path: 'change-password/:ip', component: NodeChangePassword },
       { path: 'detail', component: NodeDetail },
-      { path: 'delegate-detail', component:DelegateDetail },
+      { path: 'delegate-detail', component: DelegateDetail },
+      { path: 'batch-delete', component: NodeBatchDelete },
+      { path: 'batch-delegate', component: NodeBatchDelegate },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -49,7 +53,21 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [NodeComponents, NodeList, NodeAdd, OperationResult, IListPage, AddNode, NodeAddSecret, NodeShutdown, NodeChangePassword, NodeDetail, DelegateDetail,],
+  declarations: [
+    NodeComponents,
+    NodeList,
+    NodeAdd,
+    OperationResult,
+    IListPage,
+    AddNode,
+    NodeAddSecret,
+    NodeShutdown,
+    NodeChangePassword,
+    NodeDetail,
+    DelegateDetail,
+    NodeBatchDelete,
+    NodeBatchDelegate,
+  ],
   imports: [
     CommonModule,
     ComponentsModule,
