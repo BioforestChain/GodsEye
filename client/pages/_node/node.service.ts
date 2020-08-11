@@ -4,5 +4,6 @@ import { SnackBar } from '@helpers/snackbar'
 
 @Injectable()
 export class AppService {
-
+  constructor() {
+  }
 }

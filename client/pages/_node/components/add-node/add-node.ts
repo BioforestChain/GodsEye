@@ -10,6 +10,9 @@ import { ipPortReg, passwordReg, nodePasswordReg, ipReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { AppService, ChainInfo } from '@app/app.service'
 
+import { getAddressFromSecret } from '@helpers/utils'
+import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import { getHexFromArrayBuffer } from '@bfchain/util-encoding-hex'
 export type AddNodeEvents = 'secretKeyAdded' | 'secretKeyRemoved'
 
 @Component({
@@ -108,18 +111,38 @@ export class AddNode implements AfterViewInit, OnDestroy {
       })
       console.log(json)
       if (!this.ip) {
-        if (!json.ip) this.errorMessage = '文件格式不对，未读取到 ip'
-        if (!ipReg.test(json.ip)) this.errorMessage = 'ip 格式错误'
-        if (!json.password) this.errorMessage = '文件格式不对，未读取到节点密码'
-        if (!passwordReg.test(json.password)) this.errorMessage = '节点密码格式错误'
+        if (!Array.isArray(json)) return this.errorMessage = '文件格式不对，未读取到数组'
+        // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
+        // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
+        // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
+        // if (!passwordReg.test(json.password)) return this.errorMessage = '节点密码格式错误'
+        // if (!Array.isArray(json.secret)) return this.errorMessage = '文件格式不对，未读取到私钥'
+        const params = {
+          magic: this.chainInfo.magic,
+          bnid: this.chainInfo.bnid,
+          nodes: []
+        }
+        for (const item of json) {
+          const accounts = {}
+          for (const item2 of item.accounts) {
+            const address = await getAddressFromSecret(item2.secret)
+            accounts[address] = await mapp2pProtocolHelper.aes256Encrypt(item2.secret, '123456')
+          }
+          params.nodes.push({
+            host: item.host,
+            name: item.name,
+            password: item.password,
+            accounts,
+          })
+        }
+        const res = await this.api.batchAddNode(params)
+        debugger
       }
       if (this.ip) {
         if (!json.secret) this.errorMessage = '文件格式不对，未读取到私钥'
       }
-      if (!Array.isArray(json.secret)) this.errorMessage = '文件格式不对，未读取到私钥'
-      const params: any = {}
-      params.magic = this.chainInfo.magic
-      params.bnid = this.chainInfo.bnid
+
+
     } catch (e) {
       this.errorMessage = e
     }

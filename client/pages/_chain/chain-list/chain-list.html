@@ -51,8 +51,8 @@
             <div class="chain-content common-card" (click)="goDetail(item)">
               <p>Magic: {{ item.magic }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
-              <p>{{ 'networkType' | fanyi }}: {{ item.bnid }}</p>
-              <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
+              <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
+              <a class="chain-list-detail" *ngIf="userInfo.role === 2"><span class="i-icon icon_more"></span></a>
             </div>
           </slider-operate>
         </li>

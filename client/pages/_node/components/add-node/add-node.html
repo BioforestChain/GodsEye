@@ -14,7 +14,7 @@
     </div>
     <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
   </div>
-  <p class="size-hint">{{ 'n_importSizeHint' | fanyi }}</p>
+  <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
   <div class="upload-btn">
     <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
   </div>

@@ -35,8 +35,9 @@ export class LoginAccount {
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    const { email, password } = this.form.value
-    const res = await this.api.login({ email, password: cryptoSha256(password) })
+    const { email } = this.form.value
+    const password = await cryptoSha256(this.form.value.password)
+    const res = await this.api.login({ email, password })
 
     if (res.code === 0) {
       if (res.data.status === 1) {

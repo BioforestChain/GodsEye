@@ -1,4 +1,9 @@
-import sha256 from 'crypto-js/sha256'
+import { encodeUTF8ToBinary } from '@bfchain/util'
+import { keypairHelper } from '@bfchain/core-crypto'
+import { browserCryptoHelper } from './browser-crypto'
+import { decodeBinaryToHex } from '@bfchain/util'
+import { base58 } from "@bfchain/core-util-base58";
+import { BBuffer } from "@bfchain/util";
 
 export function guid() {
   function S4() {
@@ -24,27 +29,44 @@ export function isMobile() {
     || navigator.userAgent.match(/Windows Phone/i)))
 }
 
-export function cryptoSha256(value) {
-  return sha256(value).toString()
+export async function cryptoSha256(value) {
+  const data = new TextEncoder().encode(value)
+  const res = await browserCryptoHelper.sha256(data)
+  return decodeBinaryToHex(res)
 }
 
-// todo: 用 core-crypto 代替 crypto-js
-// import * as crypto from 'crypto'
-//
-// export function cryptoSystemKey(systemKey) {
-//   return crypto.createHash('sha256').update(systemKey, 'utf8').digest('hex')
-// }
-//
-// export function aes256Encrypt(data: string, key: string, version: number = 1) {
+const FROZEN_PK_ADD_WM = new Map()
+
+export async function getAddressFromSecret(secret) {
+  /**根据私钥获取公钥Buffer */
+  /**
+   * 根据主密码生成密钥对
+   *
+   * @param secret 主密码
+   */
+  const secretKeypair = await keypairHelper.create(await browserCryptoHelper.sha256(encodeUTF8ToBinary(secret)));
+  const publicKey = secretKeypair.publicKey
+  /**根据公钥生成地址的二进制数据 */
+  const cachedResult = FROZEN_PK_ADD_WM.get(publicKey);
+  if (cachedResult) return cachedResult;
+  const h1 = await browserCryptoHelper.sha256(publicKey);
+  const h2 = await browserCryptoHelper.ripemd160(h1);
+  const tmp = await browserCryptoHelper.sha256(h2);
+  const tmp2 = await browserCryptoHelper.sha256(tmp);
+  const address = base58.encode(BBuffer.concat([h2, tmp2], h2.length + 4));
+  FROZEN_PK_ADD_WM.set(publicKey, address);
+  return address
+}
+
+
+// export async function aes256Encrypt(data: string, key: string, version: number = 1) {
 //   if (!data) return ''
 //   const dataBuffer = Buffer.from(data)
 //   switch (version) {
 //     case 1:
-//       const iv = crypto.randomBytes(16)
-//       const pwd_uint8 = new Uint8Array(
-//         crypto.createHash('sha256').update(key).digest().buffer,
-//       )
-//       const encipher = crypto.createCipheriv('AES-256-CTR', pwd_uint8, iv)
+//       const iv = crypto.getRandomValues(new Uint8Array(16))
+//       const pwd_uint8 = await browserCryptoHelper.sha256(iv)
+//       const encipher = crypto.subtle.generateKey('AES-256-CTR', pwd_uint8, iv)
 //       return Buffer.concat([new Uint8Array([1]), iv, encipher.update(dataBuffer)]).toString('base64')
 //     default:
 //       return ''
@@ -70,12 +92,3 @@ export function cryptoSha256(value) {
 //       return ''
 //   }
 // }
-
-// /**根据公钥生成地址(base58) */
-// async getAddressFromPublicKey(publicKey, prefix = this._prefix) {
-//   const address = prefix +
-//     (await this.base58Helper.encode(await this.getBinaryAddressFromPublicKey(publicKey)));
-//   return address;
-// }
-// bs58: import("@bfchain/core-util-base58").Base58;
-
