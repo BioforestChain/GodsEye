@@ -20,12 +20,19 @@ export type AddNodeEvents = 'secretKeyAdded' | 'secretKeyRemoved'
   templateUrl: 'add-node.html',
 })
 export class AddNode implements AfterViewInit, OnDestroy {
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private loadingController: LoadingController, private appService: AppService) {
-  }
+  constructor(
+    private api: Api,
+    private router: Router,
+    private snackBar: SnackBar,
+    private loadingController: LoadingController,
+    private appService: AppService
+  ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
   @Input() mode: 'batch' | 'single' = 'batch'
+  @Input() type: 'node' | 'delegate' = 'node'
   @Input() ip: 'string'
+  @Output() done=new EventEmitter()
   node: null | File
   errorMessage: null | string
   get canSubmitBatch() {
@@ -49,7 +56,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
   chainInfo: ChainInfo = this.appService.getChainInfo()
 
   ngAfterViewInit() {
-    this.nodeInput.nativeElement.onchange = (event) => {
+    this.nodeInput.nativeElement.onchange = event => {
       this.node = event.target.files[0]
       this.errorMessage = null
     }
@@ -78,6 +85,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
   }
   showResDetail(res) {
     console.log(res)
+    this.done.emit(res)
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -96,8 +104,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
       host: value.nodeIp,
       password: await cryptoSha256(value.nodePassword),
       name: value.nodeName,
-      accounts
-
+      accounts,
     }
     const res = await this.api.addNode(params)
     if (res.code === 0) {
@@ -129,11 +136,11 @@ export class AddNode implements AfterViewInit, OnDestroy {
       })
       console.log(json)
       if (!this.ip) {
-        if (!Array.isArray(json)) return this.errorMessage = '文件格式不对，未读取到数组'
+        if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
         const params = {
           magic: this.chainInfo.magic,
           bnid: this.chainInfo.bnid,
-          nodes: []
+          nodes: [],
         }
         for (const item of json) {
           if (!item.ip || !ipReg.test(item.ip) || !item.password || !passwordReg.test(item.password) || !Array.isArray(item.accounts)) continue
@@ -154,7 +161,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
             accounts,
           })
         }
-        if (params.nodes.length === 0) return this.errorMessage = '文件格式不对，未读取到节点内容'
+        if (params.nodes.length === 0) return (this.errorMessage = '文件格式不对，未读取到节点内容')
         const res = await this.api.batchAddNode(params)
         if (res.code === 0) {
           this.showResDetail(res)
@@ -163,8 +170,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
         }
       }
       if (this.ip) {
-        if (!Array.isArray(json)) return this.errorMessage = '文件格式不对，未读取到数组'
-
+        if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
       }
     } catch (e) {
       this.errorMessage = e

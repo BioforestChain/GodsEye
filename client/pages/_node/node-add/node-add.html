@@ -1,14 +1,25 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title *ngIf="pageStatus==='result'">{{'n_addComplete' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="common" #contentRef>
-  <div class="title">{{ 'n_newNode' | fanyi }}</div>
-  <div class="add-type">
-    <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
-    <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
+  <div *ngIf="pageStatus==='result'">
+    <operation-result
+      [successCount]="result.successCount"
+      [failedCount]="result.failedCount"
+      [preset]="'node-add'"
+      (done)="goBack()"
+    ></operation-result>
   </div>
-  <add-node [mode]="mode"></add-node>
+  <div *ngIf="pageStatus==='input'">
+    <div class="title">{{ 'n_newNode' | fanyi }}</div>
+    <div class="add-type">
+      <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
+      <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
+    </div>
+    <add-node [mode]="mode" [type]="'node'" (done)="handleAddNodeComplete($event)"></add-node>
+  </div>
 </ion-content>

@@ -1,18 +1,15 @@
-
-  <div class="bg-img"></div>
-  <div class="msg">{{msg}}</div>
-  <div class="results">
-    <div class="success">
-      <span>{{success.count}}</span>
-      <span>{{success.msg}}</span>
-    </div>
-    <div class="failed">
-      <span>{{failed.count}}</span>
-      <span>{{failed.msg}} <a class="i-icon icon_more" [href]="failed.href" *ngIf="failed.count>0"></a> </span>
-    </div>
-    
+<div class="bg-img"></div>
+<div class="msg">{{msg | fanyi}}</div>
+<div class="results">
+  <div class="success">
+    <span>{{successCount}}</span>
+    <span>{{successMsg | fanyi}}</span>
   </div>
-  <div class="btn">
-    <button mat-button class="normal" (click)="done.emit()">完成</button>
+  <div class="failed">
+    <span>{{failedCount}}</span>
+    <span>{{failedMsg | fanyi}} <a class="i-icon icon_more" (click)="failedClick.emit()" *ngIf="failedCount>0"></a> </span>
   </div>
-
+</div>
+<div class="btn">
+  <button mat-button class="normal" (click)="done.emit()">完成</button>
+</div>
