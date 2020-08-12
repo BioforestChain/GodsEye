@@ -7,6 +7,7 @@ import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
+import { Router } from '@angular/router'
 
 
 @Component({
@@ -26,7 +27,7 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   nodeListClosed
   nodeListAll
   nodeListActive: 1 | 2 | 3 = 1
-  constructor(private api: Api, private appService: AppService, private nodeService: NodeService) {
+  constructor(private api: Api, private appService: AppService, private router:Router, private nodeService: NodeService) {
   }
   ngOnInit() {
   }
@@ -69,6 +70,10 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   }
   async bindSecret() {
 
+  }
+  gotoDetail(item){
+    this.appService.setNodeInfo(item)
+    this.router.navigate(['node','detail',item.hostname])
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()

@@ -35,6 +35,14 @@ export interface ChainInfo {
   assetType: string,
   chainName: string
 }
+export interface NodeInfo {
+  hostname: string
+  port: number
+  createdAt: number
+  updatedAt: number
+  delegates: string[] //受托人列表,不是身份列表
+  name: string //节点名称 可能为undefined
+}
 
 @Injectable()
 export class AppService {
@@ -42,6 +50,8 @@ export class AppService {
   private userInfo: UserInfo | null = null
   // 链信息
   private chainInfo: ChainInfo | null = null
+  // 节点信息
+  private nodeInfo: NodeInfo| null = null
 
   constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
     if (env === 'development') {
@@ -91,4 +101,23 @@ export class AppService {
   removeChainInfo() {
     this.chainInfo = null
   }
+
+  getNodeInfo() {
+    if (!this.nodeInfo) {
+      this.snackBar.error('tip_invalidNode')
+      this.router.navigate(['node'])
+    } else {
+      return this.nodeInfo
+    }
+  }
+  setNodeInfo(nodeInfo) {
+    if (env === 'development') {
+      localStorage.setItem('nodeInfo', JSON.stringify(nodeInfo))
+    }
+    this.nodeInfo = nodeInfo
+  }
+  removeNodeInfo() {
+    this.nodeInfo = null
+  }
+
 }
