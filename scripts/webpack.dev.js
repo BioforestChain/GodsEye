@@ -58,6 +58,6 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
       poll: 500,
       ignore: /node_modules/
     },
-    contentBase: `${baseDir}/dist/client`,
+    contentBase: `${baseDir}/www`,
   }
 });
