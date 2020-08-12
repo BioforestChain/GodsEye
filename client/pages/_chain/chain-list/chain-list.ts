@@ -67,7 +67,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
       this.router.navigate(['server', 'list'])
     }
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
-    this.list = res.data.infos.map(item => {
+    this.list = res.data.data.infos.map(item => {
       item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
       return item
     })

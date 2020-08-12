@@ -103,9 +103,27 @@ export class Api {
   }
   // -----------------------_node----------------------------
   addNode(params: { name: string, host: string, accounts: { [address:string]: string }, password: string, magic: string, bnid: string }) {
+    const data = {
+      '0': [1,2,3],
+      '1': [1,2,3],
+      '2': [1,2,3],
+    }
+    return Promise.resolve({
+      code:0,
+      data
+    })
     return this.ajax.post('/node', params)
   }
   batchAddNode(params: { magic: string, bnid: string, nodes: { name: string, host: string, accounts: { [address:string]: string }, password: string }[] }) {
+    const data = {
+      '0': [{host:'192.168.1.1',code:0},{host:'192.168.1.2',code:0}],
+      '1': [{host:'192.168.1.3',code:10},{host:'192.168.1.4',code:30}],
+      '2': [{host:'192.168.1.5',code:20},{host:'192.168.1.6',code:40}],
+    }
+    return Promise.resolve({
+      code:0,
+      data
+    })
     return this.ajax.post('/node/batch', params)
   }
   getNodeList(params: { magic: string }) {

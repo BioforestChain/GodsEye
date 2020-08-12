@@ -236,6 +236,8 @@
     "n_cantBindWithoutDelegate":"未添加身份的节点无法绑定身份",
     "n_noAddress":"暂无受托人地址",
     "n_bindComplete":"绑定完成",
-    "n_addComplete":"添加完成"
+    "n_bindFailed":"绑定失败",
+    "n_addComplete":"添加完成",
+    "n_addFailed":"添加失败"
 }
 

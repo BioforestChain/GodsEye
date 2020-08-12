@@ -38,10 +38,7 @@ export class NodeBatchDelegate implements ViewWillEnter {
   mode: 'add' | 'bind' = 'add'
   chainInfo = this.appService.getChainInfo()
   hostname = ''
-  respData: {
-    success: { count: number; msg: string }
-    failed: { count: number; msg: string; href: string }
-  }
+  respData:SuccessResponseData
   get title() {
     if (!this.respData) {
       return this.mode === 'add' ? 'n_batchDelegateAdd' : 'n_batchDelegateBind'
@@ -85,18 +82,8 @@ export class NodeBatchDelegate implements ViewWillEnter {
       })
     }
     if (res.code === 0) {
-      const d = res.data as SuccessResponseData
-      this.respData = {
-        success: {
-          count: d.successCount,
-          msg: '绑定完成',
-        },
-        failed: {
-          count: d.failCount,
-          msg: '绑定失败',
-          href: '',
-        },
-      }
+      this.respData = res.data as SuccessResponseData
+      
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

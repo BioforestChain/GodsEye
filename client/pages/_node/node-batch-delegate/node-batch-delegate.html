@@ -8,9 +8,9 @@
 <ion-content class="common no-bg-img">
   <div *ngIf="respData">
     <operation-result
-      [success]="respData.success"
-      [failed]="respData.failed"
-      [msg]="(mode==='add'?'n_addComplete':'n_bindComplete')|fanyi"
+      [successCount]="respData.successCount"
+      [failedCount]="respData.failCount"
+      [preset]="mode==='add'?'node-add-delegate':'node-bind-delegate'"
       (done)="respData=null"
     ></operation-result>
   </div>
