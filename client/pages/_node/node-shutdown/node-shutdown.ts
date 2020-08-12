@@ -20,6 +20,18 @@ export class NodeShutdown implements ViewWillEnter {
   nodeListOpened
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
   selectedList: string[]
+  result/* = {
+    successCount: 1,
+    failCount: 1,
+    succInfo: [], //多半沒有,暫時無視
+    failInfo: [{
+      code: 'BFT_MOB_BUS_MODULES_SYSTEM_1841',
+      hostname: '192.168.110.126',
+      message: 'errorCode: 1841',
+      uuid: '00:50:56:ab:5e:90_156_blockChain-systemInfo_1597228461336',
+    }],
+  }*/
+
   constructor(
     private api: Api,
     private router: Router,
@@ -56,10 +68,13 @@ export class NodeShutdown implements ViewWillEnter {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.batchNodeClose({ magic: this.appService.getChainInfo().magic, hostnames: this.selectedList })
     if (res.code === 0) {
-
+      this.result = res.data
+      this.step = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-
+  showFail() {
+    if (this.result.failCount > 0) this.step = 3
+  }
 }

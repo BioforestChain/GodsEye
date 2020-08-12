@@ -325,3 +325,80 @@ ion-content.common{
 
   }
 }
+.result-page {
+  .bg-finish {
+    margin: 0 auto;
+    margin-top: 4.33rem;
+    width: 20.33rem;
+    height: 15.33rem;
+    background: url(/assets/imgs/dummy_status_Finish.png) no-repeat;
+    background-size: 20.33rem 13.33rem;
+    background-image: image-set(url(/assets/imgs/dummy_status_Finish.png) 1x, url(/assets/imgs/dummy_status_Finish@2x.png) 2x, url(/assets/imgs/dummy_status_Finish@3x.png) 3x);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    font-size: 1.16667rem;
+    color: #8F939A;
+  }
+  ul {
+    border-top: 1px solid #F5F8FF;
+    width: 25.25rem;
+    margin: 0 auto;
+    margin-top: 2.33rem;
+    li {
+      border-bottom: 1px solid #F5F8FF;
+      height: 4rem;
+      color: #8F939A;
+      font-size: 1.16667rem;
+      line-height: 4rem;
+      padding: 0 $size-4;
+      p {
+        display: block;
+        width: 2.5rem;
+        color: $color-dark;
+        float: right;
+        font-weight: $semi-bold;
+        span {
+          float: right;
+          margin-top: 1.6rem;
+        }
+      }
+    }
+  }
+  button {
+    width: 25.25rem;
+    margin: 0 auto;
+    margin-top: 2.33rem;
+    display: block;
+  }
+}
+.result-list-page {
+  padding-bottom: 5rem;
+  background: #F5F8FF;
+  padding-top: 1rem;
+  height: 100%;
+  ul {
+    li {
+      background: #fff;
+      padding: 1.3rem;
+      border-bottom: 1px solid #F5F8FF;
+      p {
+        font-size: 1.5rem;
+        color: $color-dark;
+      }
+      span {
+        font-size: 1rem;
+        color: $color-gray;
+      }
+    }
+  }
+  button {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 3.5rem;
+    width: 25.25rem;
+    display: block;
+    margin: auto;
+  }
+}
