@@ -109,6 +109,20 @@ export class Api {
     return this.ajax.post('/node/batch', params)
   }
   getNodeList(params: { magic: string }) {
+    const now = new Date()
+    const data = {
+      '0': [{ hostname: '192.168.0.1', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server1' }],
+      '1': [{ hostname: '192.168.0.2', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server2' }],
+      '2': [{ hostname: '192.168.0.3', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server3' }],
+      '3': [
+        { hostname: '192.168.0.4', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server4' },
+        { hostname: '192.168.0.5', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'] },
+      ],
+    }
+    return Promise.resolve({
+      code:0,
+      data
+    })
     return this.ajax.get('/node/list', params)
   }
   batchDeleteNode(params: { hostnames: string[], magic: string }) {
@@ -121,9 +135,29 @@ export class Api {
     return this.ajax.get('/node/identity/list', params)
   }
   batchAddNodeIdentity(params: { hostname: string, magic: string, accounts: { [address:string]: string } }) {
+    const data = {
+      successCount: 1,
+      failCount: 3,
+      succInfo: [],
+      failInfo: { hostname: '192.168.1.1', message: 'error message', code: 0, uuid: 'xxxx-xxxx-xxxxxxxx-xxxx' },
+    }
+    return Promise.resolve({
+      code: 0,
+      data,
+    })
     return this.ajax.post('/node/identity/batch', params)
   }
-  batchBindNodeIdentity(params: { hostname: string, magic: string, address: string[] }) {
+  batchBindNodeIdentity(params: { hostname: string, magic: string, addresses: string[] }) {
+    const data = {
+      successCount: 1,
+      failCount: 3,
+      succInfo: [],
+      failInfo: { hostname: '192.168.1.1', message: 'error message', code: 0, uuid: 'xxxx-xxxx-xxxxxxxx-xxxx' },
+    }
+    return Promise.resolve({
+      code: 0,
+      data,
+    })
     return this.ajax.put('/node/identity/binding/batch', params)
   }
   getIdentitySecret(params: { hostname: string, magic: string }) {

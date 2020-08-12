@@ -234,6 +234,8 @@
     "n_batchAddDelegate":"批量添加身份",
     "n_batchBind":"去绑定",
     "n_cantBindWithoutDelegate":"未添加身份的节点无法绑定身份",
-    "n_noAddress":"暂无受托人地址"
+    "n_noAddress":"暂无受托人地址",
+    "n_bindComplete":"绑定完成",
+    "n_addComplete":"添加完成"
 }
 

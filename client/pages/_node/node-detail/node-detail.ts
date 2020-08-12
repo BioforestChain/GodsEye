@@ -37,16 +37,19 @@ export class NodeDetail implements ViewWillEnter {
   hostname = ''
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const s = await this.serverService.getCurrentServer()
-    this.hostname = `${s.ip}`
-    if (s.port) {
-      this.hostname = `${s.ip}:${s.port}`
-    }
+    const s=await this.serverService.getCurrentServer()
+    this.hostname=this.serverService.getServerHost(s)
     const { hostname } = this
     const magic = this.chainInfo.magic
     const res = (await this.api.getNodeIdentity({ hostname, magic })) as ApiResponse
     this.node.delegates = res.bindingAccounts
     this.node.unboundDelegates = res.unboundAccounts
+  }
+  handleShutdownNode(){
+    this.router.navigate(['node','shutdown',this.hostname])
+  }
+  handleChangePassword(){
+    this.router.navigate(['node','change-password',this.hostname])
   }
   get delayStatus() {
     if (this.node.delay < 55) {

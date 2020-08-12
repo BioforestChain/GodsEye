@@ -1,6 +1,6 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
-    <a class="change-password">{{ 'modifyPassword' | fanyi }}</a>
+    <a class="change-password" (click)="handleChangePassword()">{{ 'modifyPassword' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'nodeDetail' | fanyi}}</ion-title>
   </ion-toolbar>
@@ -44,7 +44,7 @@
       <div class="title">{{'n_addDelegate'|fanyi}}</div>
       <a href="">{{'n_failedDelegates'|fanyi}}</a>
     </div>
-    <div class="add-secret-btn">
+    <div class="add-secret-btn" routerLink="/node/add-secret">
       <span class="i-icon icon_add_circle"></span>
       <div>{{'n_addDelegate'|fanyi}}</div>
     </div>
@@ -70,7 +70,7 @@
       <span class="i-icon menu-disk"></span>
       <div>{{'n_diskConfig'|fanyi}}</div>
     </div>
-    <div class="btn">
+    <div class="btn" (click)="handleShutdownNode()">
       <span class="i-icon menu-close-2"></span>
       <div>{{'n_shutdownNode'|fanyi}}</div>
     </div>
