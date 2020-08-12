@@ -247,3 +247,81 @@ ion-content.common{
 .fab-add{
   @include img(btn_add);
 }
+
+.common-list {
+  background: $color-bg;
+  .mat-selection-list {
+    .mat-list-item {
+      background-color: #fff;
+      margin-bottom: 1px;
+      height: 5rem;
+    }
+    .mat-list-item-content-reverse {
+      flex-direction: row;
+      border-bottom: 1px solid $color-bg;
+    }
+    .mat-list-text {
+      display: flex;
+      flex-direction: row;
+      .left {
+        flex: 1;
+        :nth-child(1) {
+          font-size: 1.16667rem;
+          font-weight: $semi-bold;
+        }
+        :nth-child(2) {
+          font-size: $size-12;
+        }
+      }
+      .right {
+        font-size: $size-12;
+        color: $color-gray;
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+  &.selection-list {
+    mat-pseudo-checkbox {
+      //width: $size-20;
+      //height: $size-20;
+      border-radius: $size-20;
+      border-color: $color-main;
+      margin-right: $size-8;
+      &.mat-pseudo-checkbox-checked {
+        background: #fff;
+        &:after {
+          color: $color-main;
+        }
+      }
+    }
+    .common-list-bottom {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 4.17rem;
+      box-shadow: 0 -2px 7px 0 rgba(21,22,26,0.10);
+      padding: 0 1.33rem;
+      display: flex;
+      align-items: center;
+      .common-list-all {
+        font-size: 1.16667rem;
+        flex: 1;
+        display: flex;
+        align-items: center;
+      }
+      button {
+        width: 10rem;
+        height: 3.33rem;
+        background: #364AFE;
+        box-shadow: unset;
+        border-radius: 2px;
+        &[disabled] {
+          background: $color-invalid;
+          box-shadow: unset;
+        }
+      }
+    }
+
+  }
+}
