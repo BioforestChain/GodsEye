@@ -28,7 +28,6 @@ import { NodeBatchDelegate } from './node-batch-delegate/node-batch-delegate'
 
 import { OperationResult } from './components/operation-result/operation-result'
 import { IListPage } from './components/i-list-page/i-list-page'
-import { AddNode } from './components/add-node/add-node'
 import { AddDelegate } from './components/add-delegate/add-delegate'
 import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
@@ -41,7 +40,7 @@ const routes: Routes = [
     component: NodeComponents,
     children: [
       { path: 'list', component: NodeList },
-      { path: 'add', component: NodeAdd },
+      { path: 'add/:type', component: NodeAdd },
       { path: 'add-secret', component: NodeAddSecret },
       { path: 'shutdown', component: NodeShutdown },
       { path: 'change-password/:ip', component: NodeChangePassword },
@@ -62,7 +61,6 @@ const routes: Routes = [
     NodeAdd,
     OperationResult,
     IListPage,
-    AddNode,
     AddDelegate,
     NodeAddSecret,
     NodeShutdown,

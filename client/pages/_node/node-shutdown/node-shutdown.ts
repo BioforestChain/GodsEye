@@ -16,7 +16,6 @@ import { NodeService } from '@pages/_node/node.service'
 })
 export class NodeShutdown implements ViewWillEnter {
   @ViewChild('selectionList') selectionList
-  ip: string
   nodeListOpened
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
   selectedList: string[]
@@ -48,7 +47,7 @@ export class NodeShutdown implements ViewWillEnter {
   }
   get selectAll() {
     try {
-      if (this.selectionList.selectedOptions.selected.length === this.nodeListOpened.length) {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeListOpened.length && this.nodeListOpened.length.length !== 0) {
         return 'checked'
       }
     } catch (e) {
