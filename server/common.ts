@@ -44,13 +44,6 @@ export enum NODE_LIST_TYPE {
     RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
 }
 
-// export enum NODE_IDENTITY_STATUS {
-//     /**已绑定 */
-//     IS_BINDING = 0,
-//     /**未绑定 */
-//     UNBOUND = 1,
-// }
-
 /**
  * 返回data的状态码
  */
