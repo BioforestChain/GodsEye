@@ -1,12 +1,48 @@
-<ion-header mode="ios" class="common">
+<ion-header mode="ios" class="common" *ngIf="pageStatus==='result'">
   <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{'绑定失败地址' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="pageStatus==='result'">
+  <operation-result
+    [successCount]="result.successCount"
+    [failedCount]="result.failCount"
+    [preset]="'node-bind-delegate'"
+    (done)="pageStatus='detail'"
+  ></operation-result>
+</ion-content>
+
+<ion-header mode="ios" class="common" *ngIf="pageStatus==='failedItems'">
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{'绑定失败地址' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="pageStatus==='failedItems'">
+  <i-list-page [data]="node.unboundDelegates" [selectable]="false" [submitText]="'重新绑定'" (submit)="handleBatchBind($event)">
+    <ng-template let-item>
+      <div class="content">
+        <div>
+          <span class="hostname">{{item.name}}</span>
+          <span class="address">{{item.address||('n_noAddress'|fanyi)}}</span>
+        </div>
+      </div>
+    </ng-template>
+  </i-list-page>
+</ion-content>
+
+<ion-header mode="ios" class="common" *ngIf="pageStatus==='detail'">
+  <ion-toolbar mode="md" class="colored">
     <a class="change-password" (click)="handleChangePassword()">{{ 'modifyPassword' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'nodeDetail' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common no-bg-img">
+<ion-content class="common no-bg-img" *ngIf="pageStatus==='detail'">
   <div class="detail">
     <div class="node-name">{{node.name||node.hostname}}</div>
     <div class="tag-and-delay">
@@ -42,7 +78,7 @@
   <div class="add-secret">
     <div>
       <div class="title">{{'n_addDelegate'|fanyi}}</div>
-      <a href="">{{'n_failedDelegates'|fanyi}}</a>
+      <a (click)="pageStatus='failedItems'" *ngIf="node.unboundDelegates && node.unboundDelegates.length>0">{{'n_failedDelegates'|fanyi}}</a>
     </div>
     <div class="add-secret-btn" routerLink="/node/add-secret">
       <span class="i-icon icon_add_circle"></span>
@@ -74,7 +110,7 @@
       <span class="i-icon menu-close-2"></span>
       <div>{{'n_shutdownNode'|fanyi}}</div>
     </div>
-    <div class="btn">
+    <div class="btn" (click)="handleDeleteNode()">
       <span class="i-icon menu-dle2"></span>
       <div>{{'n_deleteNode'|fanyi}}</div>
     </div>

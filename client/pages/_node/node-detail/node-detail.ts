@@ -8,6 +8,7 @@ import { Location } from '@angular/common'
 import { AppService } from '@app/app.service'
 import { ServerService } from '@app/server.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { Confirm } from '@helpers/confirm'
 
 interface AccountInfo {
   address: string
@@ -29,27 +30,79 @@ export class NodeDetail implements ViewWillEnter {
     private router: Router,
     private location: Location,
     private snackBar: SnackBar,
+    private confirm: Confirm,
     private appService: AppService,
     private serverService: ServerService,
-    private loadingController:LoadingController,
+    private loadingController: LoadingController
   ) {}
   chainInfo = this.appService.getChainInfo()
+  localNodeInfo = this.appService.getNodeInfo()
   hostname = ''
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const s=await this.serverService.getCurrentServer()
-    this.hostname=this.serverService.getServerHost(s)
+    this.hostname = this.route.snapshot.paramMap.get('ip')
     const { hostname } = this
     const magic = this.chainInfo.magic
-    const res = (await this.api.getNodeIdentity({ hostname, magic })) as ApiResponse
-    this.node.delegates = res.bindingAccounts
-    this.node.unboundDelegates = res.unboundAccounts
+    this.node.createTime = this.localNodeInfo.createdAt
+    this.node.updateTime = this.localNodeInfo.updatedAt
+    this.node.name = this.localNodeInfo.name
+    this.node.hostname = this.localNodeInfo.hostname
+    try {
+      const res = (await this.api.getNodeIdentity({ hostname, magic })).data as ApiResponse
+      this.node.delegates = res.bindingAccounts
+      this.node.unboundDelegates = res.unboundAccounts
+    } catch (e) {
+      this.location.back()
+    }
   }
-  handleShutdownNode(){
-    this.router.navigate(['node','shutdown',this.hostname])
+
+  @asyncLoadingGenerator()
+  async doDeleteNode() {
+    const res = await this.api.batchDeleteNode({
+      hostnames: [this.hostname],
+      magic: this.chainInfo.magic,
+    })
+    if (res.code === 0) {
+      this.snackBar.success('删除成功')
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
   }
-  handleChangePassword(){
-    this.router.navigate(['node','change-password',this.hostname])
+  handleDeleteNode() {
+    const d = this.confirm.open({
+      type: 'regular',
+      btn1: '取消',
+      btn2: '确定',
+      title: '删除节点',
+      content: '确定删除节点',
+    })
+    d.afterClosed().subscribe(x => {
+      if (x) {
+        this.doDeleteNode()
+      }
+    })
+  }
+
+  @asyncLoadingGenerator()
+  async doShutdownNode() {
+    return Promise.resolve()
+  }
+  handleShutdownNode() {
+    const d = this.confirm.open({
+      type: 'regular',
+      btn1: '取消',
+      btn2: '确定',
+      title: '关闭节点',
+      content: '确定关闭节点',
+    })
+    d.afterClosed().subscribe(x => {
+      if (x) {
+        this.doShutdownNode()
+      }
+    })
+  }
+  handleChangePassword() {
+    this.router.navigate(['node', 'change-password', this.hostname])
   }
   get delayStatus() {
     if (this.node.delay < 55) {
@@ -58,6 +111,8 @@ export class NodeDetail implements ViewWillEnter {
       return 'high'
     }
   }
+  pageStatus: 'failedItems' | 'detail' | 'result' = 'detail'
+  result: any
   node: any = {
     name: 'asdlfj',
     hostname: '11.11.11.11:2154',
@@ -67,14 +122,18 @@ export class NodeDetail implements ViewWillEnter {
     version: 'V1.0.0',
     createTime: '2020.06.20',
     updateTime: '2020.06.21',
-    delegates: [
-      { name: '张三', address: 'a3ser4q63wr54a64d5f6asd4f6' },
-      { name: '李四', address: 'aw523445wq4rfs35df4aea2se7r' },
-    ],
-    unboundDelegates: [
-      { name: '张三', address: 'a3ser4q63wr54a64d5f6asd4f6' },
-      { name: '李四', address: 'aw523445wq4rfs35df4aea2se7r' },
-    ],
+    delegates: [],
+    unboundDelegates: [],
+  }
+  @asyncLoadingGenerator()
+  async handleBatchBind() {
+    const res = await this.api.batchBindNodeIdentity({
+      hostname: this.node.hostname,
+      magic: this.chainInfo.magic,
+      addresses: this.node.unboundDelegates.map(x => x.address),
+    })
+    this.result = res.data
+    this.pageStatus = 'result'
   }
   handleDelegateClick(s: AccountInfo) {
     this.router.navigate(['node', 'delegate-detail'])

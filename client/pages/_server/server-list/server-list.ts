@@ -94,17 +94,15 @@ export class ServerList implements ViewWillEnter {
         })
     })
     await Promise.all(tasks)
-    const servers = this.servers;
-    const sortByTime = (a:ServerInfo,b:ServerInfo)=>a.createTime-b.createTime
-    const onServers = servers.filter(x=>x.status==='on').sort(sortByTime)
-    const offServers = servers.filter(x=>x.status==='off').sort(sortByTime)
-    this.servers=[...onServers,...offServers]
+    const servers = this.servers
+    const sortByTime = (a: ServerInfo, b: ServerInfo) => a.createTime - b.createTime
+    const onServers = servers.filter(x => x.status === 'on').sort(sortByTime)
+    const offServers = servers.filter(x => x.status === 'off').sort(sortByTime)
+    this.servers = [...onServers, ...offServers]
   }
   @asyncLoadingGenerator()
   async reloadServers() {
-    
     try {
- 
       const x = await this.serverService.getServers()
       if (x.length === 0) {
         this.router.navigateByUrl('/server/add/bind')
@@ -116,13 +114,12 @@ export class ServerList implements ViewWillEnter {
     } catch (e) {
       this.snackBar.open('loadServerFail', 'close')
     } finally {
-      
     }
   }
 
   async handleAddServer() {
     try {
-      const success = await this.router.navigate(['server', 'add'])
+      const success = await this.router.navigate(['server', 'add', 'add'])
       if (!success) {
         throw new Error('navicate failed')
       }

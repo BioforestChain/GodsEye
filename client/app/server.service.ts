@@ -24,6 +24,7 @@ export class ServerService {
       const t = localStorage.getItem(LOCAL_STORAGE_KEY)
       if (t) {
         this._selectedServer = JSON.parse(t)
+        this.api.setServerIp(this.getServerHost(this._selectedServer))
       }
     }
     return this._selectedServer

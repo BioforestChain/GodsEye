@@ -1,16 +1,46 @@
 node-detail {
   ion-toolbar {
-    background: $color-main;
-    --background: $color-main;
-    color: #fff;
-    mat-icon {
-      color: #fff;
-    }
-    .toolbar-background {
-      --background: $color-main;
+    &.colored {
       background: $color-main;
+      --background: $color-main;
+      color: #fff;
+      mat-icon {
+        color: #fff;
+      }
+      .toolbar-background {
+        --background: $color-main;
+        background: $color-main;
+      }
     }
   }
+
+  i-list-page {
+    .list-item {
+      border-bottom: 1px solid $color-bg;
+      .content {
+        margin-top: 0.08rem;
+        display: flex;
+        width: 100%;
+        padding: $size-16;
+        align-items: center;
+        justify-content: space-between;
+        & > div {
+          display: flex;
+          flex-direction: column;
+          .hostname {
+            font-size: 1.5rem;
+            font-weight: $semi-bold;
+          }
+          .address {
+            font-size: $size-12;
+            color: $color-text-subheading;
+            margin-top: $size-8;
+          }
+        }
+      }
+    }
+  }
+
   .change-password {
     float: right;
     font-size: 1.16667rem;
