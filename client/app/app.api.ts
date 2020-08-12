@@ -133,8 +133,8 @@ export class Api {
       '1': [{ hostname: '192.168.0.2', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server2' }],
       '2': [{ hostname: '192.168.0.3', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server3' }],
       '3': [
-        { hostname: '192.168.0.4', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'], name: 'server4' },
-        { hostname: '192.168.0.5', port: 222, createdAt: now, updatedAt: now, delegates: ['111', '222', '333', '444', '555'] },
+        { hostname: '192.168.0.4', port: 222, createdAt: now, updatedAt: now, delegates: [], name: 'server4' },
+        { hostname: '192.168.0.5', port: 222, createdAt: now, updatedAt: now, delegates: [] },
       ],
     }
     return Promise.resolve({

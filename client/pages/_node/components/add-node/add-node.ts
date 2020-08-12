@@ -13,6 +13,7 @@ import { AppService, ChainInfo } from '@app/app.service'
 import { getAddressFromSecret } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { getHexFromArrayBuffer } from '@bfchain/util-encoding-hex'
+import { NodeService } from '@pages/_node/node.service'
 export type AddNodeEvents = 'secretKeyAdded' | 'secretKeyRemoved'
 
 @Component({
@@ -25,14 +26,13 @@ export class AddNode implements AfterViewInit, OnDestroy {
     private router: Router,
     private snackBar: SnackBar,
     private loadingController: LoadingController,
-    private appService: AppService
+    private appService: AppService,
+    private nodeService: NodeService
   ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
   @Input() mode: 'batch' | 'single' = 'batch'
-  @Input() type: 'node' | 'delegate' = 'node'
-  @Input() ip: 'string'
-  @Output() done=new EventEmitter()
+  @Output() done = new EventEmitter()
   node: null | File
   errorMessage: null | string
   get canSubmitBatch() {
@@ -106,6 +106,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
       name: value.nodeName,
       accounts,
     }
+    await this.nodeService.addNode({ ip: params.host, password: params.password })
     const res = await this.api.addNode(params)
     if (res.code === 0) {
       this.showResDetail(res)
@@ -135,42 +136,40 @@ export class AddNode implements AfterViewInit, OnDestroy {
         }
       })
       console.log(json)
-      if (!this.ip) {
-        if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
-        const params = {
-          magic: this.chainInfo.magic,
-          bnid: this.chainInfo.bnid,
-          nodes: [],
-        }
-        for (const item of json) {
-          if (!item.ip || !ipReg.test(item.ip) || !item.password || !passwordReg.test(item.password) || !Array.isArray(item.accounts)) continue
-          // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
-          // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
-          // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
-          // if (!passwordReg.test(json.password)) return this.errorMessage = '节点密码格式错误'
-          // if (!Array.isArray(json.secret)) return this.errorMessage = '文件格式不对，未读取到私钥'
-          const accounts = {}
-          for (const item2 of item.accounts) {
-            const address = await getAddressFromSecret(item2.secret)
-            accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, item.password)
-          }
-          params.nodes.push({
-            host: item.host,
-            name: item.name,
-            password: await cryptoSha256(item.password),
-            accounts,
-          })
-        }
-        if (params.nodes.length === 0) return (this.errorMessage = '文件格式不对，未读取到节点内容')
-        const res = await this.api.batchAddNode(params)
-        if (res.code === 0) {
-          this.showResDetail(res)
-        } else {
-          this.snackBar.error(`r_${res.code}`)
-        }
+
+      if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+      const params = {
+        magic: this.chainInfo.magic,
+        bnid: this.chainInfo.bnid,
+        nodes: [],
       }
-      if (this.ip) {
-        if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+      for (const item of json) {
+        if (!item.ip || !ipReg.test(item.ip) || !item.password || !passwordReg.test(item.password) || !Array.isArray(item.accounts)) continue
+        // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
+        // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
+        // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
+        // if (!passwordReg.test(json.password)) return this.errorMessage = '节点密码格式错误'
+        // if (!Array.isArray(json.secret)) return this.errorMessage = '文件格式不对，未读取到私钥'
+        const accounts = {}
+        for (const item2 of item.accounts) {
+          const address = await getAddressFromSecret(item2.secret)
+          accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, item.password)
+        }
+        const p = {
+          host: item.host,
+          name: item.name,
+          password: await cryptoSha256(item.password),
+          accounts,
+        }
+        await this.nodeService.addNode({ ip: p.host, password: p.password })
+        params.nodes.push(p)
+      }
+      if (params.nodes.length === 0) return (this.errorMessage = '文件格式不对，未读取到节点内容')
+      const res = await this.api.batchAddNode(params)
+      if (res.code === 0) {
+        this.showResDetail(res)
+      } else {
+        this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
       this.errorMessage = e

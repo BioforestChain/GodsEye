@@ -9,10 +9,17 @@ export interface DbServer {
   managerCount: number
   userCount: number
 }
-export interface DbVCodes {
+export interface DbVCode {
   email: string
   serverName: string
   time: number
+}
+
+export interface DbNode{
+  serverName:string
+  magic:string
+  ip:string
+  password:string
 }
 
 const db = new Dexie('godeyes')
@@ -20,11 +27,13 @@ db.version(2).stores({
   servers: '&name,ip,createTime',
   vcodes: 'email,serverName,time',
   chains: 'magic,serverName',
+  nodes:  'ip,serverName,magic'
 })
 class Db {
   public servers = db.table<DbServer>('servers')
-  public vcodes = db.table<DbVCodes>('vcodes')
-  public chains = db.table<DbVCodes>('chains')
+  public vcodes = db.table<DbVCode>('vcodes')
+  public chains = db.table<DbVCode>('chains')
+  public nodes = db.table<DbNode>('nodes')
   // chains.where({serverName:2,magic:1})
   // chains.where({serverName:1,magic:1})
 }

@@ -8,6 +8,7 @@ import { AppService } from '@app/app.service'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { ServerService } from '@app/server.service'
+import { NodeService } from '../node.service'
 
 interface SuccessResponseData {
   successCount: number
@@ -33,6 +34,7 @@ export class NodeBatchDelegate implements ViewWillEnter {
     private router: Router,
     private appService: AppService,
     private serverService: ServerService,
+    private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
   mode: 'add' | 'bind' = 'add'
@@ -49,20 +51,24 @@ export class NodeBatchDelegate implements ViewWillEnter {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     const m = this.route.snapshot.paramMap.get('mode')
-    if (m === 'add') {
-      this.mode = 'add'
-    } else if (m === 'bind') {
-      this.mode = 'bind'
-    }
     const s = await this.serverService.getCurrentServer()
     this.hostname = this.serverService.getServerHost(s)
+    const l = await this.nodeService.getNodeList()
 
-    const mergedList = []
-    const res = await this.api.getNodeList({ magic: this.chainInfo.magic })
-    for (const p in res.data) {
-      mergedList.push(...res.data[p])
+    if (m === 'add') {
+      this.mode = 'add'
+      this.nodeList=l.noIdentity
+    } else if (m === 'bind') {
+      this.mode = 'bind'
+      this.nodeList=l.noDelegate
     }
-    this.nodeList = mergedList
+  }
+  getAddress(item){
+    if(item.delegates && item.delegates.length>0){
+      return item.delegates[0]
+    }else{
+      return undefined
+    }
   }
   @asyncLoadingGenerator()
   async handleSubmit(selectedItems: any[]) {
