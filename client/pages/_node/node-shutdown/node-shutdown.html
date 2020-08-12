@@ -6,21 +6,12 @@
 
 <ion-content>
   <div class="title">关闭节点</div>
-  <form class="common" #formDirective [formGroup]="form">
-    <mat-form-field [floatLabel]="'always'">
-      <div class="label">{{ 'email' | fanyi }}</div>
-      <mat-label></mat-label>
-      <input autofocus type="text" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
-      <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
-        <span class="i-icon icon_error_16_hui"></span>
-      </div>
-      <mat-error *ngIf="form.controls['email'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
-      </mat-error>
-      <mat-error *ngIf="form.controls['email'].hasError('pattern')">
-        {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
-      </mat-error>
-    </mat-form-field>
+  <ul *ngIf="step === 1">
+    <li *ngFor="let item of nodeListOpened">
+
+    </li>
+  </ul>
+  <form class="common" #formDirective [formGroup]="form" *ngIf="step === 2">
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'password' | fanyi }}</div>
       <mat-label></mat-label>
@@ -35,7 +26,6 @@
         {{ 'passwordPatternError' | fanyi }}
       </mat-error>
     </mat-form-field>
-    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'login' | fanyi }}</button>
-    <a class="forget" routerLink="../forget">{{ 'forgetPassword' | fanyi }}</a>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
   </form>
 </ion-content>

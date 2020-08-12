@@ -6,8 +6,8 @@ import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
+import { NodeService } from '@pages/_node/node.service'
 
-interface NodeDetail { [NODE_LIST_TYPE: string]: { createAt: string, delegates: string[], hostname: string, name: string, port: number, updateAt: string }[] }
 
 @Component({
   selector: 'node-list',
@@ -23,21 +23,17 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   showStickMenu = false
   fixListHeader = false
   scrollSub: Subscription
-  nodeListClosed: NodeDetail[]
-  nodeListAll: NodeDetail[]
+  nodeListClosed
+  nodeListAll
   nodeListActive: 1 | 2 | 3 = 1
-  constructor(private api: Api, private appService: AppService) {
+  constructor(private api: Api, private appService: AppService, private nodeService: NodeService) {
   }
   ngOnInit() {
   }
   async ionViewWillEnter() {
-    const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
-    this.nodeListClosed = res.data[NODE_LIST_TYPE.CLOSED] || []
-    this.nodeListAll = [].concat(
-      res.data[NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES] || [],
-      res.data[NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY] || [],
-      res.data[NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY] || [],
-    )
+    const nodeList = await this.nodeService.getNodeList()
+    this.nodeListClosed = nodeList.closed
+    this.nodeListAll = nodeList.all
   }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {

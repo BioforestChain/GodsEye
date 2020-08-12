@@ -44,7 +44,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
   form = new FormGroup({
     nodeIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
     nodePassword: new FormControl('', [Validators.required]),
-    name: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
+    nodeName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
 
@@ -95,7 +95,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
       bnid: this.chainInfo.bnid,
       host: value.nodeIp,
       password: await cryptoSha256(value.nodePassword),
-      name: value.name,
+      name: value.nodeName,
       accounts
 
     }
@@ -154,6 +154,7 @@ export class AddNode implements AfterViewInit, OnDestroy {
             accounts,
           })
         }
+        if (params.nodes.length === 0) return this.errorMessage = '文件格式不对，未读取到节点内容'
         const res = await this.api.batchAddNode(params)
         if (res.code === 0) {
           this.showResDetail(res)
@@ -163,8 +164,6 @@ export class AddNode implements AfterViewInit, OnDestroy {
       }
       if (this.ip) {
         if (!Array.isArray(json)) return this.errorMessage = '文件格式不对，未读取到数组'
-
-
 
       }
     } catch (e) {

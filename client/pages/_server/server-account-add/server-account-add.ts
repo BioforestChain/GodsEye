@@ -35,7 +35,7 @@ export class ServerAccountAdd implements ViewWillEnter {
   public role = ROLE.ADMIN
   public form = new FormGroup({
     name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
-    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.pattern(emailReg)]),
+    email: new FormControl('wenyuqiang@bnqkl.net11', [Validators.required, Validators.pattern(emailReg)]),
   })
   public isSuperAdmin
   constructor(

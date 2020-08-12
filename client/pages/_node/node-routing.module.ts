@@ -31,6 +31,8 @@ import { AddNode } from './components/add-node/add-node'
 import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
+import { NodeService } from '@pages/_node/node.service'
+
 const routes: Routes = [
   {
     path: '',
@@ -85,7 +87,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes),
   ],
-  providers: [],
+  providers: [NodeService],
 })
 export class NodeRoutingModule {
   constructor() {}

@@ -44,7 +44,7 @@
       </mat-error>
     </mat-form-field>
 
-    <mat-form-field [floatLabel]="'always'">
+    <mat-form-field floatLabel="always">
       <div class="label">{{ 'nodePassword' | fanyi }}</div>
       <mat-label></mat-label>
       <input
@@ -68,14 +68,14 @@
     <mat-form-field floatLabel="always">
       <div class="label">{{ 'nodeName' | fanyi }}</div>
       <mat-label></mat-label>
-      <input type="text" matInput maxlength="40" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
-      <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="reset('name')">
+      <input type="text" matInput maxlength="40" formControlName="nodeName" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
+      <div *ngIf="form.value.nodeName" matSuffix aria-label="Clear" (click)="reset('nodeName')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
-      <mat-error *ngIf="form.controls['name'].hasError('required')">
+      <mat-error *ngIf="form.controls['nodeName'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'nodeName' | fanyi } }}
       </mat-error>
-      <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
+      <mat-error *ngIf="form.controls['nodeName'].hasError('maxlength') || form.controls['nodeName'].hasError('minlength')">
         {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
       </mat-error>
       <mat-hint>2-12个字符</mat-hint>
