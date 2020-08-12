@@ -16,7 +16,7 @@ module.exports = function({ env }) {
       main: `${baseDir}/client/main.ts`
     },
     output: {
-      path: `${baseDir}/build/client`,
+      path: `${baseDir}/www`,
       filename: '[name].bundle.js',
       chunkFilename: "[id].chunk.js",
       library: "ac_[name]",
@@ -124,7 +124,7 @@ module.exports = function({ env }) {
       }),
       // 用 file-loader 代替，同时 file-loader 可以解决路径问题，但是国际化文件还是拷贝一下
       new CopyWebpackPlugin([
-        { from: `${baseDir}/client/assets`, to: `${baseDir}/build/client/assets` },
+        { from: `${baseDir}/client/assets`, to: `${baseDir}/www/assets` },
       ])
     ],
     node: {

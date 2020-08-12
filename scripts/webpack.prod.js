@@ -10,7 +10,7 @@ const fs = require('fs')
 module.exports = webpackMerge(commonConfig({ env: ENV }), {
   mode: ENV,
   output: {
-    path: `${baseDir}/dist/client`,
+    path: `${baseDir}/www`,
     filename: '[name].[chunkhash].bundle.js',
     chunkFilename: '[name].[chunkhash].chunk.js'
   },

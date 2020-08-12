@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content>
-  <div class="common-list selection-list" *ngIf="step === 1">
+  <div class="common-list selection-list">
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeListOpened" [value]="item.hostname">
         <div class="left">
@@ -20,26 +20,5 @@
       <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
   </div>
-  <div class="empty" *ngIf="nodeListOpened && nodeListOpened.length === 0 && step === 1">可以关闭的节点列表为空</div>
-  <div class="form" *ngIf="step === 2">
-    <div class="title">关闭节点</div>
-    <form class="common" #formDirective [formGroup]="form">
-      <mat-form-field [floatLabel]="'always'">
-        <div class="label">{{ 'password' | fanyi }}</div>
-        <mat-label></mat-label>
-        <input [type]="isShowPassword ? 'text' : 'password'" formControlName="password" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}" />
-        <div *ngIf="form.controls['password'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
-          <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword"  [class.icon_eyes_nor_18]="isShowPassword"></span>
-        </div>
-        <mat-error *ngIf="form.controls['password'].hasError('required')">
-          {{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}
-        </mat-error>
-        <mat-error *ngIf="form.controls['password'].hasError('pattern')">
-          {{ 'passwordPatternError' | fanyi }}
-        </mat-error>
-      </mat-form-field>
-      <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
-    </form>
-  </div>
-
+  <div class="empty" *ngIf="nodeListOpened && nodeListOpened.length === 0">可以关闭的节点列表为空</div>
 </ion-content>
