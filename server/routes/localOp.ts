@@ -1,23 +1,15 @@
-import { VERSION_USE } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
-import * as path from 'path'
 import * as fs from 'fs'
-import { baseUtil } from '../helpers/utils'
-import { v1 as uuidv1 } from 'uuid'
 import { logger } from '../logger'
-import { configHelper } from '../helpers/config/configHelper'
-import { VersionDB } from '../db/versionDB'
-import { NodeDB } from '../db/nodeDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
-import { CheckRule } from '../middleware/checkArgs/CheckModel'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
 import { RESPONSE_CODE } from '../common'
 import { CustomError } from '../helpers/moduleError/customError'
 
 @Injectable()
 export class LocalOp {
-    constructor(private __versionDB: VersionDB, private __nodeDB: NodeDB, private __gensisBlockInfoDB: GensisBlockInfoDB, private __checkRule: CheckRule) {}
+    constructor(private __gensisBlockInfoDB: GensisBlockInfoDB) {}
 
     /**
      * 添加链
@@ -33,13 +25,9 @@ export class LocalOp {
         let licenseJson
         try {
             genesisBlockJson = JSON.parse(genesisBlockString)
-        } catch (e) {
-            throw `genesisBlock not a json`
-        }
-        try {
             licenseJson = JSON.parse(licenseString)
         } catch (e) {
-            throw `license not a json`
+            throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
         }
         if (genesisBlockJson.magic) {
             const gensisBlockInfo = await this.__gensisBlockInfoDB.getOneData(
@@ -85,7 +73,6 @@ export class LocalOp {
         const { offset, limit } = query
         delete query['offset']
         delete query['limit']
-        // const infos = await this.__gensisBlockInfoDB.getDataByOffsetAndLimit(query, { 'gensisBlock.magic': 1, createdAt: 1, _id: 0 }, {}, offset, limit)
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
         const count = await this.__gensisBlockInfoDB.getCounts(query)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })

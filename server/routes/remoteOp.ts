@@ -2,17 +2,14 @@ import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
-import { configHelper } from '../helpers/config/configHelper'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
-import { cryptoUtil, baseUtil } from '../helpers/utils'
+import { baseUtil } from '../helpers/utils'
 import { NodeManageApi } from '../helpers/remote/nodeManageApi'
 import { NodeDB } from '../db/nodeDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
-import { coreHelper } from '../helpers/coreFactory'
 import { AddIdentityApi } from '../helpers/apiReuse/addIdentity'
 import { DeleteNodeBatchApi } from '../helpers/apiReuse/deleteNodeBatch'
-import cloneDeep from 'lodash.clonedeep'
 import { logger } from '../logger'
 import { CheckRule } from '../middleware/checkArgs/CheckModel'
 
@@ -72,16 +69,8 @@ export class RemoteOp {
      */
     @bindThis
     async addNodeInfoBatch(ctx: KoaContext) {
-        // const nodesFile = ctx.request.files!['nodes']
-        // const nodesString = fs.readFileSync(nodesFile.path, 'utf-8')
         const { uid } = ctx.userInfo!
         let { magic, bnid, nodes } = ctx.request.body
-        // let nodesJson
-        // try {
-        //     nodesJson = JSON.parse(nodesString)
-        // } catch (e) {
-        //     throw `nodes not a json`
-        // }
         //链存在否
         const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
             { 'gensisBlock.magic': magic, 'gensisBlock.remark.bnid': bnid },
@@ -91,7 +80,7 @@ export class RemoteOp {
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         const promiseArr = []
         const func = async (node: { name: string; host: string; accounts: { [key: string]: string }; password: string }) => {
-            const { name, host, /* secrets, addresses */ accounts, password } = node || {}
+            const { name, host, accounts, password } = node || {}
             const { hostname, port } = baseUtil.parseHost(host)
             let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE } = {
                 type: ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS,
@@ -111,9 +100,6 @@ export class RemoteOp {
                 await this.__checkRule.nodePassword(password, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
                 })
-                // await this.__checkRule.stringArray(secrets, ctx).catch(e => {
-                //     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_SECRET)
-                // })
                 //节点名重复了吗
                 if (name) {
                     const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic }, {}, { magic: 1, _id: 0 })
@@ -147,8 +133,6 @@ export class RemoteOp {
             }
             return result
         }
-        // if (Object.prototype.toString.call(nodesJson) !== '[object Array]' || nodesJson.length < 1)
-        //     throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'nodes should be an Array not empty')
         const alreadySetNodeSet = new Set()
         for (let node of nodes) {
             if (node && node.host) {
@@ -167,12 +151,6 @@ export class RemoteOp {
             if (result.code) obj.code = result.code
             resData[result.type].push(obj)
         }
-        //删除
-        // for (const filename in ctx.request.files) {
-        //     const file = ctx.request.files[filename]
-        //     logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
-        //     if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-        // }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
     }
 
@@ -197,32 +175,13 @@ export class RemoteOp {
      */
     @bindThis
     async addIdentityBatch(ctx: KoaContext) {
-        // const identitiesFile = ctx.request.files!['identities']
-        // const identitiesString = fs.readFileSync(identitiesFile.path, 'utf-8')
         const { uid } = ctx.userInfo!
-        let { magic, hostname, accounts /* , secrets, addresses */ } = ctx.request.body
-        // let identitiesJson
-        // try {
-        //     identitiesJson = JSON.parse(identitiesString)
-        // } catch (e) {
-        //     throw `identities not a json`
-        // }
-        // const { hostname, secrets, addresses } = identitiesJson
-        // if (!hostname) throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'hostname is necessary')
-        // if (Object.prototype.toString.call(secrets) !== '[object Array]' || secrets.length < 1)
-        //     throw new BadRequestError(ctx, RESPONSE_CODE.FILE_FORMAT_ERROR, 'identities should be an Array not empty')
+        let { magic, hostname, accounts } = ctx.request.body
         const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
-
-        //删除
-        // for (const filename in ctx.request.files) {
-        //     const file = ctx.request.files[filename]
-        //     logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
-        //     if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-        // }
         const respData = baseUtil.calcResult(results, '绑定受托人')
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
