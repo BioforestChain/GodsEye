@@ -61,7 +61,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
-  providers: [Api, AppService,ServerService,SnackBar,Confirm],
+  providers: [Api, AppService, ServerService, SnackBar, Confirm],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

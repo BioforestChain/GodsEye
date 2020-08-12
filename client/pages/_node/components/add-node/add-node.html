@@ -44,8 +44,8 @@
       </mat-error>
     </mat-form-field>
 
-    <mat-form-field [floatLabel]="'always'">
-      <div class="label">{{ 'password' | fanyi }}</div>
+    <mat-form-field floatLabel="always">
+      <div class="label">{{ 'nodePassword' | fanyi }}</div>
       <mat-label></mat-label>
       <input
         [type]="isShowPassword ? 'text' : 'password'"
@@ -64,6 +64,24 @@
         {{ 'nodePasswordPatternError' | fanyi }}
       </mat-error>
     </mat-form-field>
+
+    <mat-form-field floatLabel="always">
+      <div class="label">{{ 'nodeName' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input type="text" matInput maxlength="40" formControlName="nodeName" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
+      <div *ngIf="form.value.nodeName" matSuffix aria-label="Clear" (click)="reset('nodeName')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+      <mat-error *ngIf="form.controls['nodeName'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'nodeName' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['nodeName'].hasError('maxlength') || form.controls['nodeName'].hasError('minlength')">
+        {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
+      </mat-error>
+      <mat-hint>2-12个字符</mat-hint>
+    </mat-form-field>
+
+
     <div class="secret add" (click)="addSecretKey()">
       <span class="i-icon icon_add_circle_blue"></span>
       <span>{{'n_addSecretKey' | fanyi}}</span>

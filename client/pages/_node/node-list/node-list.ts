@@ -1,23 +1,14 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
-import { Observable, Observer } from 'rxjs'
 import './node-list.scss'
-import { ModalController, ViewWillEnter } from '@ionic/angular'
+import { ViewWillEnter } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
-import { getHexFromArrayBuffer, parseHexToArrayBuffer } from '@bfchain/util-encoding-hex'
-export interface List {
-  ip: string,
-  address: string,
-  configType: number,
-  height: number,
-  equity: number,
-  ping: number,
-  status: number
-}
+import { NodeService } from '@pages/_node/node.service'
+
+
 @Component({
   selector: 'node-list',
   templateUrl: 'node-list.html',
@@ -32,19 +23,17 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   showStickMenu = false
   fixListHeader = false
   scrollSub: Subscription
-  nodeList: { [NODE_LIST_TYPE: string]: { createAt: string, delegates: string[], hostname: string, name: string, port: number, updateAt: string }[] }
+  nodeListClosed
+  nodeListAll
   nodeListActive: 1 | 2 | 3 = 1
-  constructor(private api: Api, private appService: AppService) {
+  constructor(private api: Api, private appService: AppService, private nodeService: NodeService) {
   }
-  async ngOnInit() {
-    // const a = await mapp2pProtocolHelper.encrypt('123456','111111')
-    // console.log(a)
-    // const s = await  mapp2pProtocolHelper.decrypt('123456', a)
-    // console.log(s)
+  ngOnInit() {
   }
   async ionViewWillEnter() {
-    const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
-    this.nodeList = res.data
+    const nodeList = await this.nodeService.getNodeList()
+    this.nodeListClosed = nodeList.closed
+    this.nodeListAll = nodeList.all
   }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {
