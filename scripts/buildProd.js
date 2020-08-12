@@ -1,6 +1,6 @@
 const path = require('path')
 const fs = require('fs')
-const copyFiles = require('copyfiles')
+// const copyFiles = require('copyfiles')
 const rimraf = require('rimraf')
 const childProcess = require('child_process')
 
@@ -39,24 +39,65 @@ function getReg(str) {
   return new RegExp('import {[\\w|,|\\s]+} from ["|\']' + str + '["|\']', 'g')
 }
 
+/**
+ * 删除文件夹及子目录及文件
+ */
+function deleteDir(dirPath) {
+  let files = []
+  if (fs.existsSync(dirPath)) {
+    files = fs.readdirSync(dirPath)
+    files.forEach(file => {
+      let curPath = path.join(dirPath, file)
+      if (fs.statSync(curPath).isDirectory()) {
+        deleteDir(curPath)
+      } else {
+        fs.unlinkSync(curPath)
+      }
+    })
+    fs.rmdirSync(dirPath)
+  }
+}
+
+const copyFiles = (oldPath, newPath) => {
+  let paths = fs.readdirSync(oldPath)
+  if (!fs.existsSync(newPath)) fs.mkdirSync(newPath)
+  for (const s_path of paths) {
+    const oldFullPath = path.join(oldPath, s_path)
+    const newFullPath = path.join(newPath, s_path)
+    const stat = fs.statSync(oldFullPath)
+    if (stat.isFile()) {
+      // fs.renameSync(oldFullPath, newFullPath)
+      fs.writeFileSync(newFullPath, fs.readFileSync(oldFullPath))
+    } else if (stat.isDirectory()) {
+      if (!fs.existsSync(newFullPath)) fs.mkdirSync(newFullPath)
+      copyFiles(oldFullPath, newFullPath)
+    }
+  }
+}
+
 // 拷贝src到dist
 function backupFile() {
   return new Promise(resolve => {
     console.log(`start to remove dist...`)
-    rimraf('dist', {}, () => {
-      console.log(`remove dist success...`)
+    // rimraf('dist', {}, () => {
+    const oldPath = path.resolve(__dirname, '../server')
+    const newPath = path.resolve(__dirname, '../dist')
+    deleteDir(newPath)
+    console.log(`remove dist success...`)
 
-      // "rimraf dist/bfchain && copyfiles -u 1 server/bfchain/**/* dist",
-      console.log(`start to copy src...`)
-      copyFiles(
-        [`${path.relative(__dirname, '../server')}/**/*`, `${path.relative(__dirname, '../tsconfig-base.json')}`, `${path.relative(__dirname, '../dist')}`],
-        { up: 1 },
-        () => {
-          console.log(`copy src to dist finish...`)
-          resolve()
-        }
-      )
-    })
+    // "rimraf dist/bfchain && copyfiles -u 1 server/bfchain/**/* dist",
+    console.log(`start to copy src...`)
+    // copyFiles(
+    //   [`${path.relative(__dirname, '../server')}/**/*`, `${path.relative(__dirname, '../tsconfig-base.json')}`, `${path.relative(__dirname, '../dist')}`],
+    //   { up: 1 },
+    //   () => {
+    //     console.log(`copy src to dist finish...`)
+    //     resolve()
+    //   }
+    // )
+    copyFiles(oldPath, newPath)
+    resolve()
+    // })
   })
 }
 
@@ -212,6 +253,8 @@ function restorePackageJson() {
 }
 
 ;(async function bootstrap() {
+  const relativeWorkDir = path.relative(__dirname, `../${workDir}`)
+  console.log('relativeWorkDir:', relativeWorkDir)
   await backupFile()
 
   console.log(`start to collect libs ...`)
@@ -222,7 +265,7 @@ function restorePackageJson() {
   console.log(`start to run npm build ...`)
   try {
     await clearBuildCache()
-    childProcess.execSync(`bdk-tsc -p ${path.relative(__dirname, '../')}/dist/server/tsconfig.json`, { stdio: ['inherit', 'inherit', 'pipe'] })
+    childProcess.execSync(`bdk-tsc -p ${relativeWorkDir}/tsconfig.json`, { stdio: ['inherit', 'inherit', 'pipe'] })
   } catch (e) {
     console.log(e)
   }
@@ -230,7 +273,7 @@ function restorePackageJson() {
 
   console.log(`start to generator lib.js and terser ...`)
   try {
-    childProcess.execSync('ncc build dist/lib.ts -m -o dist/libCache', { stdio: ['inherit', 'inherit', 'pipe'] })
+    childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -m -o ${relativeWorkDir}/libCache`, { stdio: ['inherit', 'inherit', 'pipe'] })
     fs.unlinkSync(path.resolve(baseDir, 'build/src', 'lib.js'))
     fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build/src', 'lib.js'))
   } catch (e) {

@@ -53,7 +53,9 @@ export class RemoteOp {
         const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { magic: 1, _id: 0 })
         if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
         //验证节点密码
-        const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
+        const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY).catch(e => {
+            throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
+        })
         if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
         await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
         const secrets: string[] = Object.values(accounts)
@@ -318,7 +320,7 @@ export class RemoteOp {
                     hostname,
                     nodeInfo.port,
                     {
-                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_ADMIN,
+                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
                         verifyKey: nodeInfo.password,
                         isShutdown: false,
                     },
