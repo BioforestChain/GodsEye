@@ -15,6 +15,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatTabsModule } from '@angular/material/tabs'
 import { MatCheckboxModule } from '@angular/material/checkbox'
+import { MatListModule } from '@angular/material/list'
 import { IonicModule } from '@ionic/angular'
 
 import { NodeComponents } from './node.components'
@@ -31,7 +32,7 @@ import { AddNode } from './components/add-node/add-node'
 import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
-import { NodeService } from '@pages/_node/node.service'
+import { NodeService } from './node.service'
 
 const routes: Routes = [
   {
@@ -84,6 +85,7 @@ const routes: Routes = [
     MatToolbarModule,
     MatTabsModule,
     MatCheckboxModule,
+    MatListModule,
     IonicModule,
     RouterModule.forChild(routes),
   ],
