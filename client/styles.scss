@@ -286,9 +286,9 @@ ion-content.common{
       //width: $size-20;
       //height: $size-20;
       border-radius: $size-20;
-      border-color: $color-main;
       margin-right: $size-8;
       &.mat-pseudo-checkbox-checked {
+        border-color: $color-main;
         background: #fff;
         &:after {
           color: $color-main;

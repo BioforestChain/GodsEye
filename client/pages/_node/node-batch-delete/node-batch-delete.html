@@ -6,12 +6,20 @@
 </ion-header>
 
 <ion-content class="common no-bg-img">
-  <i-list-page [data]="nodeList" [selectable]="true" (submit)="handleSubmit($event)">
-    <ng-template let-item>
-      <div class="content">
-        <span class="hostname">{{item.name||item.hostname}}</span>
-        <span class="address">{{item.address||('n_noAddress'|fanyi)}}</span>
-      </div>
-    </ng-template>
-  </i-list-page>
+  <div class="common-list selection-list">
+    <mat-selection-list #selectionList>
+      <mat-list-option *ngFor="let item of nodeListAll" [value]="item.hostname">
+        <div class="left">
+          <p>{{item.hostname}}</p>
+          <p>{{item.name}}</p>
+        </div>
+        <div class="right">{{ item.delay || '' }}</div>
+      </mat-list-option>
+    </mat-selection-list>
+    <div class="common-list-bottom">
+      <div class="common-list-all" *ngIf="nodeListAll" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeListAll.length }}）</div>
+      <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
+    </div>
+  </div>
+  <div class="empty" *ngIf="nodeListAll && nodeListAll.length === 0">可以删除的节点列表为空</div>
 </ion-content>
