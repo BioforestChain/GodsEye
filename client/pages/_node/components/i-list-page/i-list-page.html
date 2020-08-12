@@ -1,7 +1,7 @@
 <ul>
-  <li *ngFor="let item of localList" class="list-item" (click)="item.selected=!item.selected">
+  <li *ngFor="let item of localList" class="list-item">
     <mat-checkbox *ngIf="selectable" [(ngModel)]="item.selected" [ngClass]="[item.selected?'active':'']"></mat-checkbox>
-    <div class="list-item-content">
+    <div class="list-item-content" (click)="item.selected=!item.selected">
       <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{$implicit:item.item}"></ng-container>
     </div>
   </li>
