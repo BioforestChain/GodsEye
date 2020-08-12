@@ -127,6 +127,8 @@ export enum RESPONSE_CODE {
     IDENTITY_NOT_EXIST = 10133,
     /**不合法的host */
     INVALID_HOST = 10134,
+    /**添加节点失败 */
+    ADD_NODE_FAIL = 10135,
 }
 
 export enum HTTP_METHODS {
