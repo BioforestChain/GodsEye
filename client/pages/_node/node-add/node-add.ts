@@ -13,6 +13,8 @@ import { cryptoSha256, getAddressFromSecret, ipPortReg, ipReg, passwordReg } fro
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
+import { ADD_NODE_STATUS } from '@helpers/constants'
+
 @Component({
   selector: 'node-add',
   templateUrl: 'node-add.html',
@@ -21,9 +23,17 @@ export class NodeAdd {
   pageStatus: 'input' | 'result' = 'input'
   mode: 'batch' | 'single' = 'batch'
   result = {
+    successInfo: [],
+    failInfo: [],
+    bindFailInfo: [],
     successCount: 0,
-    failedCount: 0,
+    failCount: 0,
+    bindFailInfoCount: 0
   }
+  step: 1 | 2 | 3 = 1
+  secretPrefix = 'secretKey'
+  isShowPassword = false
+
   constructor(
     private api: Api,
     private router: Router,
@@ -41,12 +51,9 @@ export class NodeAdd {
     if (!this.node) return false
     return true
   }
-
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-
-  isShowPassword = false
   secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
 
   form = new FormGroup({
@@ -55,7 +62,6 @@ export class NodeAdd {
     nodeName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
-
   ngAfterViewInit() {
     this.nodeInput.nativeElement.onchange = event => {
       this.node = event.target.files[0]
@@ -63,11 +69,6 @@ export class NodeAdd {
     }
   }
 
-  reset(field: string) {
-    this.form.controls[field].reset('')
-  }
-
-  secretPrefix = 'secretKey'
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
     const index = this.secretKeys.length + 1
@@ -85,7 +86,24 @@ export class NodeAdd {
     }
   }
   showResDetail(res) {
-    console.log(res)
+    this.result.successInfo = res.data[ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS] || []
+    this.result.failInfo = res.data[ADD_NODE_STATUS.ADD_NODE_FAIL] || []
+    this.result.bindFailInfo = res.data[ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL] || []
+
+    this.result.successCount = this.result.successInfo.length
+    this.result.failCount = this.result.failInfo .length
+    this.result.bindFailInfoCount = this.result.bindFailInfo.length
+    this.step = 2
+  }
+  errorList
+  showFail(flag) {
+    if (flag === 'failInfo') {
+      this.errorList = this.result.failInfo
+    }
+    if (flag === 'bindFailInfo') {
+      this.errorList = this.result.bindFailInfo
+    }
+    this.step = 3
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -106,10 +124,10 @@ export class NodeAdd {
       name: value.nodeName,
       accounts,
     }
-    await this.nodeService.addNode({ ip: params.host, password: params.password })
     const res = await this.api.addNode(params)
     if (res.code === 0) {
       this.showResDetail(res)
+      await this.nodeService.addNode({ ip: params.host, password: value.password })
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -164,11 +182,19 @@ export class NodeAdd {
         // await this.nodeService.addNode({ ip: node.host, password: item.password })
         params.nodes.push(node)
       }
-      debugger
       if (params.nodes.length === 0) return (this.errorMessage = '文件格式不对，未读取到节点内容')
       const res = await this.api.batchAddNode(params)
       if (res.code === 0) {
         this.showResDetail(res)
+        const successList = [].concat(this.result.successInfo, this.result.bindFailInfoCount)
+        for (const item of json) {
+          if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
+          for (const item2 of successList) {
+            if (item.host === item2.host) {
+              await this.nodeService.addNode({ ip: item.host, password: item.password })
+            }
+          }
+        }
       } else {
         this.snackBar.error(`r_${res.code}`)
       }
