@@ -9,7 +9,6 @@ import { SnackBar } from '@helpers/snackbar'
 import { emailReg } from '@helpers/utils'
 import { LoadingController } from '@ionic/angular'
 
-
 @Component({
   selector: 'login-forget',
   templateUrl: 'login-forget.html',
@@ -17,10 +16,10 @@ import { LoadingController } from '@ionic/angular'
 export class LoginForget implements AfterViewInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('sliderVerify', { static: true }) sliderVerify
+  @ViewChild('emailInput') emailInput
   resetSliderVerify = false
   sub
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar,private loadingController:LoadingController) {
-  }
+  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private loadingController: LoadingController) {}
   ngAfterViewInit() {
     this.sub = this.sliderVerify.verify.asObservable().subscribe(async res => {
       this.resetSliderVerify = false
@@ -40,9 +39,12 @@ export class LoginForget implements AfterViewInit, OnDestroy {
       }
     })
   }
+  handleEmailKeyUp(event) {
+    event.currentTarget.value = event.currentTarget.value.replace(/[\u4E00-\u9FA5]|[\uFE30-\uFFA0]/g, '')
+  }
 
   public form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.pattern(emailReg)])
+    email: new FormControl('', [Validators.required, Validators.pattern(emailReg)]),
   })
   ngOnDestroy() {
     this.sub && this.sub.unsubscribe()
