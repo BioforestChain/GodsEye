@@ -44,6 +44,7 @@
     "koa-compress": "^3.1.0",
     "koa-jwt": "^3.6.0",
     "koa-router": "^8.0.8",
+    "koa-sslify": "^4.0.3",
     "lodash.clonedeep": "^4.5.0",
     "moment": "^2.27.0",
     "mongoose": "^5.9.7",
@@ -59,6 +60,7 @@
     "zone.js": "^0.10.3"
   },
   "devDependencies": {
+    "@types/koa-sslify": "^4.0.1",
     "@angular-devkit/build-optimizer": "^0.901.11",
     "@angular-devkit/build-webpack": "^0.901.11",
     "@angular/compiler": "^10.0.1",
