@@ -8,9 +8,9 @@
 <ion-content *ngIf="pageStatus==='result'">
   <operation-result
     [successCount]="result.successCount"
-    [failedCount]="result.failCount"
-    [preset]="'node-bind-delegate'"
-    (done)="showDetailPage()"
+    [failedItems]="result.failInfo"
+    [msg]="'n_bindComplete'"
+    [action]="'bind'"
   ></operation-result>
 </ion-content>
 

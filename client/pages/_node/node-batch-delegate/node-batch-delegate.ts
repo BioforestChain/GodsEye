@@ -19,7 +19,7 @@ interface SuccessResponseData {
     message: string
     code?: string
     uuid?: string
-  }
+  }[]
 }
 @Component({
   selector: 'node-batch-delegate',

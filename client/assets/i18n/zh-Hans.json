@@ -72,6 +72,20 @@
     "income":"收益",
     "unknown":"未知",
 
+
+
+    "//":"结果页",
+    "addComplete":"添加完成",
+    "addFailed":"添加失败",
+    "bindComplete":"添加完成",
+    "bindFailed":"添加失败",
+    "deleteComplete":"添加完成",
+    "deleteFailed":"添加失败",
+    "closeComplete":"添加完成",
+    "closeFailed":"添加失败",
+    "modifyComplete":"添加完成",
+    "modifyFailed":"添加失败",
+
     "test": "测试",
 
     "//":"****************************************服务器****************************************",
