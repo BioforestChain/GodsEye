@@ -190,7 +190,7 @@ export class Api {
   proxyNode(params: { hostname: string, data: any, port: number, apiPath: string }) {
     return this.ajax.post('/node/proxy', params)
   }
-  batchNodeChangePassword(params: { data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address:string]: string } } } }) {
+  batchNodeChangePassword(params: { data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address:string]: string } } }, magic: string }) {
     return this.ajax.put('/node/changePassword/batch', params)
   }
   // -----------------------旧接口，放到上面使用，后续删除----------------------------------

@@ -41,6 +41,7 @@ export class NodeShutdown implements ViewWillEnter {
     private loadingController: LoadingController
   ) {
   }
+  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     const nodeList = await this.nodeService.getNodeList()
     this.nodeListOpened = nodeList.opened

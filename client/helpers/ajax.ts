@@ -33,8 +33,8 @@ export class Ajax {
   setToken(token) {
     if (env === 'development') {
       localStorage.setItem('token', token)
-      this.token = token
     }
+    this.token = token
   }
   removeTokenAndServerIp() {
     if (env === 'development') {

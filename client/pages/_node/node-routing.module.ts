@@ -43,7 +43,7 @@ const routes: Routes = [
       { path: 'add/:type', component: NodeAdd },
       { path: 'add-secret', component: NodeAddSecret },
       { path: 'shutdown', component: NodeShutdown },
-      { path: 'change-password/:ip', component: NodeChangePassword },
+      { path: 'change-password/:host', component: NodeChangePassword },
       { path: 'detail/:ip', component: NodeDetail },
       { path: 'delegate-detail', component: DelegateDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
