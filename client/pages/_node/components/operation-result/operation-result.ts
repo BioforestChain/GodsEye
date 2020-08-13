@@ -24,6 +24,7 @@ export class OperationResult {
   @Input() failedItems: any[]
 
   @Input() results: OpResult[]
+  @Output() done = new EventEmitter()
 
   getSuccessMsg(a: Action) {
     return `${a}Complete`
