@@ -13,34 +13,36 @@ node-detail {
       }
     }
   }
-
-  i-list-page {
-    .list-item {
-      border-bottom: 1px solid $color-bg;
+  .common-list.selection-list {
+    .mat-list-option {
+      height: 6rem;
       .content {
-        margin-top: 0.08rem;
-        display: flex;
         width: 100%;
-        padding: $size-16;
-        align-items: center;
-        justify-content: space-between;
-        & > div {
-          display: flex;
-          flex-direction: column;
-          .hostname {
-            font-size: 1.5rem;
-            font-weight: $semi-bold;
-          }
-          .address {
-            font-size: $size-12;
-            color: $color-text-subheading;
-            margin-top: $size-8;
-          }
+        padding: $size-4;
+        display: flex;
+        flex-direction: column;
+        .hostname {
+          font-size: 1.5rem;
+          font-weight: $semi-bold;
+        }
+        .address {
+          font-size: $size-12;
+          color: $color-text-subheading;
+          margin-top: $size-4;
         }
       }
     }
   }
-
+  .button-only {
+    display: flex;
+    justify-content: center;
+    position: fixed;
+    bottom: 3.67rem;
+    width: 100%;
+    button.normal {
+      width: 25.25rem;
+    }
+  }
   .change-password {
     float: right;
     font-size: 1.16667rem;
@@ -82,6 +84,7 @@ node-detail {
     .node-name {
       font-weight: $semi-bold;
       text-overflow: ellipsis;
+      margin-top: $size-4;
     }
     .tag-and-delay {
       margin-top: $size-8;

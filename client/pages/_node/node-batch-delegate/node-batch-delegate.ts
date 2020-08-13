@@ -101,7 +101,6 @@ export class NodeBatchDelegate implements ViewWillEnter {
   @asyncLoadingGenerator()
   async confirmSelect() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-  
   }
 
 
