@@ -68,7 +68,6 @@ export class ServerList implements ViewWillEnter {
           return Promise.reject(res)
         }
       }
-
       this.api
         .getServerInfo(url, { callback: ajaxCallback })
         .then(info => resolve(info))

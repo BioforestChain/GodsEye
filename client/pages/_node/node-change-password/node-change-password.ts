@@ -1,40 +1,160 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { passwordReg } from '@helpers/utils'
+import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { NodeService } from '@pages/_node/node.service'
+import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
 @Component({
   selector: 'node-change-password',
   templateUrl: 'node-change-password.html',
 })
-export class NodeChangePassword {
+export class NodeChangePassword implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
-  public isShowPassword = false
+
+  @ViewChild('selectionList') selectionList
+  isShowPasswordOld = false
+  isShowPasswordConfirm = false
+  isShowPassword = false
+
   public form = new FormGroup({
+    oldPassword: new FormControl(
+      '',
+      [Validators.required],
+      [
+        control => {
+          this.form.controls['newPassword'].updateValueAndValidity()
+          return Promise.resolve(null)
+        },
+      ],
+    ),
+    newPassword: new FormControl(
+      '',
+      [Validators.required],
+      [
+        control => {
+          this.form.controls['newPassword2'].updateValueAndValidity()
+          if (this.form.controls['oldPassword'] && this.form.controls['oldPassword'].value === control.value) {
+            return Promise.resolve({ same: true })
+          }
+          return Promise.resolve(null)
+        },
+      ],
+    ),
+    newPassword2: new FormControl('', [Validators.required], control => {
+      if (control.value !== this.form.controls['newPassword'].value) {
+        return Promise.resolve({ same: true })
+      }
+      return Promise.resolve(null)
+    }),
   })
-  ip: string
+  host: string
   isBatch: boolean = false
+  nodeListAll
+  selectedList: string[]
+  result
+  step: 1 | 2 | 3 | 4 = 1 // 1： 选择； 2：填表； 3：请求结果
   constructor(
     private api: Api,
     private router: Router,
     private appService: AppService,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
-    private loadingController: LoadingController
+    private nodeService: NodeService,
+    private loadingController: LoadingController,
   ) {
-    this.ip = this.route.snapshot.paramMap.get('email')
-    if (this.ip === 'null') {
+    this.host = this.route.snapshot.paramMap.get('host')
+    if (this.host === 'null') {
       this.isBatch = true
+    } else {
+      this.selectedList = [this.host]
+      this.step = 2
     }
   }
+
+  magic = this.appService.getChainInfo().magic
+
+  @asyncLoadingGenerator()
+  async ionViewWillEnter() {
+    const nodeList = await this.nodeService.getNodeList()
+    this.nodeListAll = nodeList.all
+  }
+
+  get selectAll() {
+    try {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeListAll.length && this.nodeListAll.length.length !== 0) {
+        return 'checked'
+      }
+    } catch (e) {
+      return 'unchecked'
+    }
+    return 'unchecked'
+  }
+
+  setSelectAll() {
+    if (this.selectionList.selectedOptions.selected.length === this.nodeListAll.length) {
+      this.selectionList.deselectAll()
+    } else {
+      this.selectionList.selectAll()
+    }
+  }
+
+  @asyncLoadingGenerator()
+  async confirmSelect() {
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    this.step = 2
+  }
+
+  passwordErrorList = []
+
   @asyncLoadingGenerator()
   async submit() {
-
+    debugger
+    if (this.form.status === 'INVALID') return
+    const value = this.form.value
+    const params = {}
+    for (const item of this.selectedList) {
+      const identitySecretList = await this.api.getIdentitySecret({ magic: this.magic, hostname: item })
+      if (!identitySecretList.data || identitySecretList.data.length === 0) continue
+      const { password } = await this.nodeService.getNode(item)
+      if (password !== value.oldPassword) {
+        this.passwordErrorList.push(item)
+        continue
+      }
+      const accounts = {}
+      for (const item2 of identitySecretList.data) {
+        const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
+        accounts[item2.address] = await mapp2pProtocolHelper.encrypt(value.newPassword, secret)
+      }
+      params[item] = {
+        oldPassword: await cryptoSha256(value.oldPassword),
+        newPassword: await cryptoSha256(value.newPassword),
+        newEncryptedPassword: await mapp2pProtocolHelper.encrypt(value.oldPassword, value.newPassword),
+        accounts,
+      }
+    }
+    if (Object.keys(params).length === 0) {
+      this.snackBar.error('全部节点旧服务器密码错误')
+      return
+    }
+    const res = await this.api.batchNodeChangePassword({ data: params, magic: this.magic })
+    if (res.code === 0) {
+      this.result = res.data
+      this.step = 3
+      for (const item of res.data.succInfo) {
+        await this.nodeService.addNode({ ip: item.hostname, password: value.newPassword })
+      }
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  showFail() {
+    if (this.result.failCount > 0) this.step = 4
   }
 }

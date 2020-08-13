@@ -186,12 +186,12 @@ export class NodeAdd {
       const res = await this.api.batchAddNode(params)
       if (res.code === 0) {
         this.showResDetail(res)
-        const successList = [].concat(this.result.successInfo, this.result.bindFailInfoCount)
+        const successList = [].concat(this.result.successInfo, this.result.bindFailInfo)
         for (const item of json) {
           if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
           for (const item2 of successList) {
             if (item.host === item2.host) {
-              await this.nodeService.addNode({ ip: item.host, password: item.password })
+              await this.nodeService.addNode({ ip: item.host.split(':')[0], password: item.password })
             }
           }
         }

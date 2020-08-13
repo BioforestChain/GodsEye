@@ -110,9 +110,6 @@ export class NodeDetail implements ViewWillEnter {
       }
     })
   }
-  handleChangePassword() {
-    this.router.navigate(['node', 'change-password', this.hostname])
-  }
   get delayStatus() {
     if (this.node.delay < 55) {
       return 'low'

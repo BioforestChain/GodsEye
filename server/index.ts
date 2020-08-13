@@ -54,6 +54,7 @@ export class BFChainGodEyes {
         app.use(
             cors({
                 keepHeadersOnError: true,
+                origin: '*'
             })
         )
         app.use(this.__genResult.middleware)
