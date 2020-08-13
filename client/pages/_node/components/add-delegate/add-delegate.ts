@@ -138,15 +138,15 @@ export class AddDelegate implements AfterViewInit, OnDestroy {
         }
       })
       console.log(json)
-      
+
         if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
-        
-        
+
+
         const accounts = {}
         for (const item2 of json) {
           const address = await getAddressFromSecret(item2.secret)
-          const nodePassword = await this.nodeService.getNodePassword(item2.ip)
-          accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, nodePassword)
+          // const nodePassword = await this.nodeService.getNodePassword(item2.ip)
+          accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, item2.password)
         }
         const res = await this.api.batchAddNodeIdentity({
           hostname:'xxxxxx',
@@ -158,7 +158,7 @@ export class AddDelegate implements AfterViewInit, OnDestroy {
         } else {
           this.snackBar.error(`r_${res.code}`)
         }
-      
+
     } catch (e) {
       this.errorMessage = e
     }

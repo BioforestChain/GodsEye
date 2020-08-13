@@ -43,11 +43,11 @@ export class NodeService {
     return this.nodeList
   }
 
-  async getNodePassword(ip: string) {
+  async getNode(ip: string) {
     const server = await this.serverService.getCurrentServer()
     const magic = this.appService.getChainInfo().magic
     const node = await db.nodes.where({ serverName: server.name, magic, ip }).first()
-    return node.password
+    return node
   }
   async getNodes() {
     const server = await this.serverService.getCurrentServer()
