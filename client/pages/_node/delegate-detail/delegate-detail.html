@@ -7,9 +7,10 @@
 
 <ion-content>
   <div class="detail">
-    <div class="delegate-name">{{delegate.name||delegate.hostname}}</div>
+    <div *ngIf="node.name" class="delegate-name">{{node.name}}</div>
+    <div class="delegate-name">{{node.hostname}}</div>
     <div class="bft-address">
-      {{'n_bftAddress'|fanyi}}
+      {{delegate.address}}
     </div>
 
     <div class="highlight">
@@ -30,7 +31,7 @@
     </div>
     <div>
       <span>{{'n_addressName'|fanyi}}</span>
-      <span>{{delegate.addressName}}</span>
+      <span>{{delegate.name}}</span>
     </div>
     <div>
       <span>{{'n_joinTime'|fanyi}}</span>

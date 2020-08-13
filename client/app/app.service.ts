@@ -43,6 +43,10 @@ export interface NodeInfo {
   delegates: string[] //受托人列表,不是身份列表
   name: string //节点名称 可能为undefined
 }
+export interface DelegateInfo{
+  address:string
+  createTime:string
+}
 
 @Injectable()
 export class AppService {
@@ -52,6 +56,8 @@ export class AppService {
   private chainInfo: ChainInfo | null = null
   // 节点信息
   private nodeInfo: NodeInfo| null = null
+  // 身份（地址）信息
+  private delegateInfo: DelegateInfo| null = null
 
   constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
     if (env === 'development') {
@@ -118,6 +124,24 @@ export class AppService {
   }
   removeNodeInfo() {
     this.nodeInfo = null
+  }
+
+  getDelegateInfo() {
+    if (!this.delegateInfo) {
+      this.snackBar.error('tip_invalidDelegate')
+      this.router.navigate(['delegate'])
+    } else {
+      return this.delegateInfo
+    }
+  }
+  setDelegateInfo(delegateInfo) {
+    if (env === 'development') {
+      localStorage.setItem('delegateInfo', JSON.stringify(delegateInfo))
+    }
+    this.delegateInfo = delegateInfo
+  }
+  removeDelegateInfo() {
+    this.delegateInfo = null
   }
 
 }

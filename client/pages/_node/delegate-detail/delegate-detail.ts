@@ -8,6 +8,7 @@ import { ServerService } from '@app/server.service'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import moment from 'moment'
 
 @Component({
   selector: 'delegate-detail',
@@ -24,10 +25,26 @@ export class DelegateDetail implements ViewWillEnter {
     private serverService: ServerService,
     private loadingController: LoadingController
   ) {}
-  hostname = ''
+  delegate = {
+    income: 86,
+    balance: 321746545987,
+    currentHeight: 354,
+    blockCount: 325874,
+    name: '张三',
+    joinTime: '2020.06.20',
+    address: 'xxxxxx',
+  }
+  node={
+    name: '',
+    hostname: '',
+  }
   async ionViewWillEnter() {
-    const s = await this.serverService.getCurrentServer()
-    this.hostname = this.serverService.getServerHost(s)
+    const delegateInfo = this.appService.getDelegateInfo()
+    const nodeInfo = this.appService.getNodeInfo()
+    this.node.name=nodeInfo.name
+    this.node.hostname=nodeInfo.hostname
+    this.delegate.address = delegateInfo.address
+    this.delegate.joinTime = moment(delegateInfo.createTime).format('YYYY-MM-DD')
   }
   chainInfo = this.appService.getChainInfo()
 
@@ -42,26 +59,16 @@ export class DelegateDetail implements ViewWillEnter {
     }
     return seg.reverse().join(',')
   }
-  delegate = {
-    name: 'asdlfj',
-    hostname: '11.11.11.11:2154',
-    income: 86,
-    balance: 321746545987,
-    currentHeight: 354,
-    blockCount: 325874,
-    addressName: 'V1.0.0',
-    joinTime: '2020.06.20',
-    address: 'xxxxxx',
-  }
+ 
   @asyncLoadingGenerator()
   async doDelete() {
     const { magic } = this.chainInfo
-    const { hostname } = this
+    const { hostname } = this.node
     const { address } = this.delegate
     const res = await this.api.deleteNodeIdentity({
       hostname,
       magic,
-      address
+      address,
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
