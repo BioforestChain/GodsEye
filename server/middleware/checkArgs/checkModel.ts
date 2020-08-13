@@ -486,9 +486,8 @@ export class CheckModel {
                 magic: crco([stringOfLengthGT0]),
             },
             BINDING_IDENTITY_BATCH: {
-                hostname: crco([stringOfLengthGT0]),
+                hostnames: crco([notEmptyStringArray]),
                 magic: crco([stringOfLengthGT0]),
-                addresses: crco([notEmptyStringArray]),
             },
             GET_IDENTITY_SECRET_BATCH: {
                 hostname: crco([stringOfLengthGT0]),

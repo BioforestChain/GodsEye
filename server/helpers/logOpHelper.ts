@@ -12,13 +12,13 @@ import { wrapMessage } from "./wrapResult";
 export class LogOpHelper {
     constructor(private __larkHelper: LarkHelper) {}
     preLog() {
-        return `${configHelper.netType}: ${new Date().toLocaleString()}`;
+        return `${new Date().toLocaleString()}`;
     }
     /**
      * 发送消息至飞书
      */
     loginMessage(username: string) {
-        let msg = `${this.preLog()} ${username} 登录了${configHelper.netType}网络`;
+        let msg = `${this.preLog()} ${username} 登录了`;
         logger.printLog(msg);
         this.__larkHelper.emit("sendMsg", msg);
     }
@@ -27,7 +27,7 @@ export class LogOpHelper {
      */
     logOp(ctx: KoaContext, opType: string, respData?: BFChainGodEyes.ApiRetData) {
         const userInfo = decodeByContext(ctx);
-        let msg = `${this.preLog()} ${userInfo.name} 在${configHelper.netType}执行了 ${opType}`;
+        let msg = `${this.preLog()} ${userInfo.name} 执行了 ${opType}`;
         if (respData) {
             msg += ` ${wrapMessage(respData)}`;
         }

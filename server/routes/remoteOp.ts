@@ -238,23 +238,41 @@ export class RemoteOp {
      */
     @bindThis
     async bindingIdentityBatch(ctx: KoaContext) {
-        const { hostname, magic, addresses } = ctx.request.body
+        const { hostnames, magic } = ctx.request.body
         const { uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const func = async (address: string) => {
-            const identity = await this.__nodeIdentityDB.getOneData({ address, hostname, magic, nodeCreator: uid }, {}, { _id: 0, key: 1 })
-            if (!identity) throw new BadRequestError(ctx, RESPONSE_CODE.IDENTITY_NOT_EXIST)
-            return identity.key
+        const func = async (hostname: string) => {
+            const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+            const identities = await this.__nodeIdentityDB.model.find({ hostname, magic, nodeCreator: uid }, { _id: 0, key: 1, address: 1 })
+            const secrets: string[] = []
+            const addresses: string[] = []
+            for (let identity of identities) {
+                secrets.push(identity.key)
+                addresses.push(identity.address)
+            }
+            const apiResult = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+            return baseUtil.calcResult(apiResult, '绑定受托人')
         }
         const promiseArr = []
-        for (let address of addresses) {
-            promiseArr.push(func(address))
+        for (let hostname of hostnames) {
+            promiseArr.push(func(hostname))
         }
-        //过滤了数据库里不存在的身份地址
-        const secrets = await Promise.all(promiseArr)
-        const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
-        const respData = baseUtil.calcResult(results, '绑定受托人')
+        const results = await Promise.all(promiseArr)
+        const respData: BFChainGodEyes.ApiRetData = {
+            successCount: 0,
+            failCount: 0,
+            succInfo: [],
+            failInfo: [],
+        }
+        for (let result of results) {
+            if (result.successCount === 0) {
+                respData.failCount++
+                respData.failInfo.push(...result.failInfo)
+            } else {
+                respData.successCount++
+                respData.succInfo.push(...result.succInfo)
+            }
+        }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
