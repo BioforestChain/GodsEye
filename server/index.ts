@@ -16,6 +16,10 @@ import { UserDB } from './db/userDB'
 import { MongoClient } from './db/mongo/mongoClient'
 import { CheckUserStatus } from './middleware/checkUserStatus'
 import { GetUserFromToken } from './middleware/getUserFromToken'
+import * as enforceHttps from 'koa-sslify'
+import * as https from 'https'
+import * as fs from 'fs'
+import * as path from 'path'
 import * as cluster from 'cluster'
 import cors from '@koa/cors'
 import * as os from 'os'
@@ -34,6 +38,14 @@ export class BFChainGodEyes {
         private __getUserFromToken: GetUserFromToken
     ) {
         const app = new Koa()
+
+        const options = {
+            key: fs.readFileSync(path.resolve(process.cwd(), './ssl/privatekey.pem')),
+            cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
+        }
+
+        //todo 不知道为啥没用
+        app.use(enforceHttps.default())
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require('zlib').Z_SYNC_FLUSH }))
         app.use(async (ctx, next) => {
             ctx.compress = true
@@ -63,15 +75,18 @@ export class BFChainGodEyes {
         this.__userDB
             .saveFromConfig()
             .then(() => {
-                app.listen(port, () => {
-                    logger.printLog(`listening port: ${port}`)
-                })
+                https.createServer(options, app.callback()).listen(port)
+                // app.listen(port, () => {
+                //     logger.printLog(`listening port: ${port}`)
+                // })
             })
             .catch(e => {
                 if (e.code !== 11000) logger.error(e)
-                app.listen(port, () => {
-                    logger.printLog(`listening port: ${port}`)
-                })
+                // app.listen(port, () => {
+                //     logger.printLog(`listening port: ${port}`)
+                // })
+
+                https.createServer(options, app.callback()).listen(port)
             })
     }
 }
