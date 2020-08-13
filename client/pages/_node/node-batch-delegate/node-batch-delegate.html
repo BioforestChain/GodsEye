@@ -17,31 +17,45 @@
   <div *ngIf="!respData">
     <!-- 批量绑定身份 -->
     <div *ngIf="mode==='bind'" class="batch-bind">
-      <i-list-page [data]="nodeList" [selectable]="true" [submitText]="'n_batchBind'" (submit)="handleSubmit($event)">
-        <ng-template let-item>
-          <div class="content">
-            <span class="hostname">{{item.name||item.hostname}}</span>
-            <span class="address">{{getAddress(item)||('n_noAddress'|fanyi)}}</span>
+      <div class="common-list selection-list">
+        <mat-selection-list #selectionList>
+          <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
+            <div class="content">
+              <p class="hostname">{{item.hostname}}</p>
+              <p class="name">{{item.name}}</p>
+              <p class="address">{{getAddress(item)||('n_noAddress'|fanyi)}}</p>
+            </div>
+          </mat-list-option>
+        </mat-selection-list>
+        <div class="common-list-bottom">
+          <div class="common-list-all" *ngIf="nodeList" (click)="setSelectAll()">
+            <mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeList.length }}）
           </div>
-        </ng-template>
-      </i-list-page>
+          <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">
+            {{ 'confirm' | fanyi }}
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- 批量添加身份 -->
     <div *ngIf="mode==='add'" class="batch-add">
       <div class="title">{{ 'n_addDelegate' | fanyi }}</div>
       <div class="tip">{{'n_cantBindWithoutDelegate'|fanyi}}</div>
-      <i-list-page [data]="nodeList" [selectable]="false" [submitText]="'n_batchAddDelegate'" (submit)="handleSubmit($event)">
-        <ng-template let-item>
-          <div class="content">
-            <div>
-              <span class="hostname">{{item.name||item.hostname}}</span>
-              <span class="address">{{getAddress(item)||('n_noAddress'|fanyi)}}</span>
+      <div class="common-list selection-list">
+        <mat-selection-list #selectionList [multiple]="false">
+          <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
+            <div class="content">
+              <p class="hostname">{{item.hostname}}</p>
+              <p class="name">{{item.name}}</p>
+              <p class="address">{{getAddress(item)||('n_noAddress'|fanyi)}}</p>
             </div>
-            <span class="i-icon icon_more"></span>
-          </div>
-        </ng-template>
-      </i-list-page>
+          </mat-list-option>
+        </mat-selection-list>
+        <div class="button-only">
+          <button class="normal" [disabled]="nodeList.length===0" mat-button (click)="handleBatchBindDelegate()">{{'n_batchAddDelegate'|fanyi}}</button>
+        </div>
+      </div>
     </div>
   </div>
 </ion-content>
