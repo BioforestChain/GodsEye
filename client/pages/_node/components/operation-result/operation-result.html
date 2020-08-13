@@ -1,8 +1,10 @@
 <div *ngIf="_pageStatus==='viewFailed'" class="failed-items-view">
   <mat-selection-list [multiple]="false">
     <mat-list-option *ngFor="let item of _selectedFailedItems">
-      <span>{{item.hostname}}</span>
-      <span class="fail-msg">{{item.message}}</span>
+      <div class="list-item">
+        <span>{{item.hostname}}</span>
+        <span class="fail-msg">{{item.message}}</span>
+      </div>
     </mat-list-option>
   </mat-selection-list>
   <div class="btn">

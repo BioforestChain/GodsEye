@@ -13,12 +13,14 @@ operation-result {
     height: 100%;
     mat-selection-list {
       width: 100%;
-      .mat-list-option {
-        display: flex;
-        flex-direction: column;
-
-        .fail-msg {
-          color: $color-danger;
+       .mat-list-text {
+        .list-item {
+          display: flex;
+          flex-direction: column;
+          .fail-msg {
+            color: $color-danger;
+            font-size:1.17rem;
+          }
         }
       }
     }
