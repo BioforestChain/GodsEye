@@ -166,16 +166,16 @@ export class Api {
     return this.ajax.post('/node/identity/batch', params)
   }
   batchBindNodeIdentity(params: { hostname: string, magic: string, addresses: string[] }) {
-    const data = {
-      successCount: 1,
-      failCount: 3,
-      succInfo: [],
-      failInfo: { hostname: '192.168.1.1', message: 'error message', code: 0, uuid: 'xxxx-xxxx-xxxxxxxx-xxxx' },
-    }
-    return Promise.resolve({
-      code: 0,
-      data,
-    })
+    // const data = {
+    //   successCount: 1,
+    //   failCount: 3,
+    //   succInfo: [],
+    //   failInfo: { hostname: '192.168.1.1', message: 'error message', code: 0, uuid: 'xxxx-xxxx-xxxxxxxx-xxxx' },
+    // }
+    // return Promise.resolve({
+    //   code: 0,
+    //   data,
+    // })
     return this.ajax.put('/node/identity/binding/batch', params)
   }
   getIdentitySecret(params: { hostname: string, magic: string }) {

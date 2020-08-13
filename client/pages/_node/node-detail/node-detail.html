@@ -22,16 +22,19 @@
 </ion-header>
 
 <ion-content *ngIf="pageStatus==='failedItems'">
-  <i-list-page [data]="node.unboundDelegates" [selectable]="false" [submitText]="'重新绑定'" (submit)="handleBatchBind($event)">
-    <ng-template let-item>
-      <div class="content">
-        <div>
-          <span class="hostname">{{item.name}}</span>
-          <span class="address">{{item.address||('n_noAddress'|fanyi)}}</span>
+  <div class="common-list selection-list">
+    <mat-selection-list #selectionList [multiple]="false">
+      <mat-list-option *ngFor="let item of node.unboundDelegates" [value]="item.hostname">
+        <div class="content">
+          <p class="hostname">{{item.hostname}}</p>
+          <p class="address">{{item.address||('n_noAddress'|fanyi)}}</p>
         </div>
-      </div>
-    </ng-template>
-  </i-list-page>
+      </mat-list-option>
+    </mat-selection-list>
+    <div class="button-only">
+      <button class="normal" [disabled]="node.unboundDelegates.length===0" mat-button (click)="handleBatchBind()">{{'n_rebindDelegates'|fanyi}}</button>
+    </div>
+  </div>
 </ion-content>
 
 <ion-header mode="ios" class="common" *ngIf="pageStatus==='detail'">
@@ -44,7 +47,8 @@
 
 <ion-content class="common no-bg-img" *ngIf="pageStatus==='detail'">
   <div class="detail">
-    <div class="node-name">{{node.name||node.hostname}}</div>
+    <div class="node-name">{{node.name}}</div>
+    <div class="node-name">{{node.hostname}}</div>
     <div class="tag-and-delay">
       <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>
       <div [ngClass]="['delay',delayStatus]">{{'delay'|fanyi}}{{node.delay}}ms</div>

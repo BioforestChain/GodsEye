@@ -221,6 +221,7 @@
     "n_shutdownNode":"关闭节点",
     "n_deleteNode":"删除节点",
     "n_upgradeNode":"升级节点",
+    "n_rebindDelegates":"重新绑定",
 
     "//":"节点 - 管理节点身份",
     "n_delegateDetail":"管理节点身份",

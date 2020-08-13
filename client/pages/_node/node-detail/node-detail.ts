@@ -9,6 +9,7 @@ import { AppService } from '@app/app.service'
 import { ServerService } from '@app/server.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
+import moment from 'moment'
 
 interface AccountInfo {
   address: string
@@ -43,8 +44,8 @@ export class NodeDetail implements ViewWillEnter {
     this.hostname = this.route.snapshot.paramMap.get('ip')
     const { hostname } = this
     const magic = this.chainInfo.magic
-    this.node.createTime = this.localNodeInfo.createdAt
-    this.node.updateTime = this.localNodeInfo.updatedAt
+    this.node.createTime = moment(this.localNodeInfo.createdAt).format('YYYY-MM-DD')
+    this.node.updateTime =  moment(this.localNodeInfo.updatedAt).format('YYYY-MM-DD')
     this.node.name = this.localNodeInfo.name
     this.node.hostname = this.localNodeInfo.hostname
     try {
