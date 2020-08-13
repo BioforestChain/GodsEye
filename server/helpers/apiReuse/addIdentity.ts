@@ -52,7 +52,6 @@ export class AddIdentityApi {
                 // if (apiResult.success) identityInsertInfo.status = NODE_IDENTITY_STATUS.IS_BINDING
                 identityInsertInfos.push(identityInsertInfo)
             }
-            console.log('identityInsertInfos:', identityInsertInfos)
             //不存在就添加,存在就更新
             for (let identityInsertInfo of identityInsertInfos) {
                 await this.__nodeIdentityDB.model.updateOne(

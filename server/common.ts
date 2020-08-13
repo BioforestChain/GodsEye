@@ -279,21 +279,7 @@ export const SERVER_INFO_CACHE_DURATION_TIME = 60 * 1000
 /**token有效时间 单位秒 */
 export const TOKEN_EXPIRES = 60 * 60
 
-/**
- * 页面路径
- */
-export const CLIENT_PATH = {
-    html: path.join(__dirname, '../client/index.html'),
-    assets: path.join(__dirname, '../client'),
-}
-
 const appRootPath = process.cwd()
-const netTypePath = path.join(appRootPath, `conf/netType.json`)
-if (!fs.existsSync(netTypePath)) {
-    throw new Error(`${netTypePath} is not exist`)
-}
-const netTypeConfig: BFChainGodEyes.NetTypeConfig = JSON.parse(fs.readFileSync(netTypePath).toString())
-export const netType = netTypeConfig.netType
 
 // 配置文件根路径
 const confRootPath = path.join(appRootPath, 'conf')
@@ -303,17 +289,17 @@ const confRootPath = path.join(appRootPath, 'conf')
  */
 export const CONFIG_PATH = {
     /**基础配置路径 */
-    baseConfigPath: path.join(confRootPath, `${netType}-baseConfig.json`),
-    /**身份与ip配置路径 */
-    ip_secret_ConfigPath: path.join(confRootPath, `${netType}-ip-secret.json`),
-    /**身份私钥配置路径 */
-    secretsPath: path.join(confRootPath, `${netType}-secrets.json`),
-    /**ip配置路径 */
-    ipsPath: path.join(confRootPath, `${netType}-ips.json`),
-    /**api配置路径 */
-    apiPath: path.join(confRootPath, `api.json`),
-    /**节点广播配置路径 */
-    broadcastPath: path.join(confRootPath, `${netType}-broadcast.json`),
+    baseConfigPath: path.join(confRootPath, `baseConfig.json`),
+    // /**身份与ip配置路径 */
+    // ip_secret_ConfigPath: path.join(confRootPath, `${netType}-ip-secret.json`),
+    // /**身份私钥配置路径 */
+    // secretsPath: path.join(confRootPath, `${netType}-secrets.json`),
+    // /**ip配置路径 */
+    // ipsPath: path.join(confRootPath, `${netType}-ips.json`),
+    // /**api配置路径 */
+    // apiPath: path.join(confRootPath, `api.json`),
+    // /**节点广播配置路径 */
+    // broadcastPath: path.join(confRootPath, `${netType}-broadcast.json`),
 }
 
 export const MONGODB_ROOT_PATH = path.join(appRootPath, 'mongoComponents')
