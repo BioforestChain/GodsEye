@@ -118,10 +118,10 @@ export class NodeAdd {
   @asyncLoadingGenerator()
   async submitBatch() {
     if (!this.node) return
-    const reader = new FileReader()
-    reader.readAsText(this.node)
     try {
       const json: any = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.readAsText(this.node)
         reader.onload = function(event) {
           if (typeof event.target.result === 'string') {
             try {
@@ -144,7 +144,7 @@ export class NodeAdd {
         nodes: [],
       }
       for (const item of json) {
-        if (!item.ip || !ipReg.test(item.ip) || !item.password || !passwordReg.test(item.password) || !Array.isArray(item.accounts)) continue
+        if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
         // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
         // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
         // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
@@ -155,15 +155,16 @@ export class NodeAdd {
           const address = await getAddressFromSecret(item2.secret)
           accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, item.password)
         }
-        const p = {
+        const node = {
           host: item.host,
           name: item.name,
           password: await cryptoSha256(item.password),
           accounts,
         }
-        await this.nodeService.addNode({ ip: p.host, password: p.password })
-        params.nodes.push(p)
+        // await this.nodeService.addNode({ ip: node.host, password: item.password })
+        params.nodes.push(node)
       }
+      debugger
       if (params.nodes.length === 0) return (this.errorMessage = '文件格式不对，未读取到节点内容')
       const res = await this.api.batchAddNode(params)
       if (res.code === 0) {
