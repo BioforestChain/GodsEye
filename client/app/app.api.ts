@@ -165,7 +165,7 @@ export class Api {
     })
     return this.ajax.post('/node/identity/batch', params)
   }
-  batchBindNodeIdentity(params: { hostname: string, magic: string, addresses: string[] }) {
+  batchBindNodeIdentity(params: { hostnames: string[], magic: string }) {
     // const data = {
     //   successCount: 1,
     //   failCount: 3,

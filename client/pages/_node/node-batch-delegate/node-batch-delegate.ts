@@ -42,7 +42,7 @@ export class NodeBatchDelegate implements ViewWillEnter {
   mode: 'add' | 'bind' = 'add'
   chainInfo = this.appService.getChainInfo()
   hostname = ''
-  respData:SuccessResponseData
+  respData: SuccessResponseData
   get title() {
     if (!this.respData) {
       return this.mode === 'add' ? 'n_batchDelegateAdd' : 'n_batchDelegateBind'
@@ -59,31 +59,29 @@ export class NodeBatchDelegate implements ViewWillEnter {
 
     if (m === 'add') {
       this.mode = 'add'
-      this.nodeList=l.noIdentity
+      this.nodeList = l.noIdentity
     } else if (m === 'bind') {
       this.mode = 'bind'
-      this.nodeList=l.noDelegate
+      this.nodeList = l.noDelegate
     }
-    this.nodeList=[{ hostname: '192.168.0.1', port: 222, createdAt: 1, updatedAt: 1, delegates: ['111', '222', '333', '444', '555'], name: 'server1' }]
   }
-  getAddress(item){
-    if(item.delegates && item.delegates.length>0){
+  getAddress(item) {
+    if (item.delegates && item.delegates.length > 0) {
       return item.delegates[0]
-    }else{
+    } else {
       return undefined
     }
   }
-  handleBatchBindDelegate(){
+  handleBatchAddDelegate() {
     if (this.mode === 'add') {
       this.router.navigate(['node', 'add-secret'])
       return
     }
   }
 
-
-    get selectAll() {
+  get selectAll() {
     try {
-      if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !==0) {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !== 0) {
         return 'checked'
       }
     } catch (e) {
@@ -101,7 +99,10 @@ export class NodeBatchDelegate implements ViewWillEnter {
   @asyncLoadingGenerator()
   async confirmSelect() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    const res = await this.api.batchBindNodeIdentity({
+      hostnames: this.selectedList,
+      magic: this.chainInfo.magic,
+    })
+    this.respData = res.data
   }
-
-
 }

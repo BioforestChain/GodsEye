@@ -39,22 +39,30 @@ export class NodeDetail implements ViewWillEnter {
   chainInfo = this.appService.getChainInfo()
   localNodeInfo = this.appService.getNodeInfo()
   hostname = ''
-  @asyncLoadingGenerator()
+
   async ionViewWillEnter() {
     this.hostname = this.route.snapshot.paramMap.get('ip')
-    const { hostname } = this
-    const magic = this.chainInfo.magic
     this.node.createTime = moment(this.localNodeInfo.createdAt).format('YYYY-MM-DD')
-    this.node.updateTime =  moment(this.localNodeInfo.updatedAt).format('YYYY-MM-DD')
+    this.node.updateTime = moment(this.localNodeInfo.updatedAt).format('YYYY-MM-DD')
     this.node.name = this.localNodeInfo.name
     this.node.hostname = this.localNodeInfo.hostname
+    this.reloadDelegates()
+  }
+  @asyncLoadingGenerator()
+  async reloadDelegates() {
     try {
+      const { hostname } = this
+      const magic = this.chainInfo.magic
       const res = (await this.api.getNodeIdentity({ hostname, magic })).data as ApiResponse
       this.node.delegates = res.bindingAccounts
       this.node.unboundDelegates = res.unboundAccounts
     } catch (e) {
       this.location.back()
     }
+  }
+  showDetailPage() {
+    this.pageStatus = 'detail'
+    this.reloadDelegates()
   }
 
   @asyncLoadingGenerator()
@@ -129,14 +137,17 @@ export class NodeDetail implements ViewWillEnter {
   @asyncLoadingGenerator()
   async handleBatchBind() {
     const res = await this.api.batchBindNodeIdentity({
-      hostname: this.node.hostname,
+      hostnames: [this.node.hostname],
       magic: this.chainInfo.magic,
-      addresses: this.node.unboundDelegates.map(x => x.address),
     })
     this.result = res.data
     this.pageStatus = 'result'
   }
   handleDelegateClick(s: AccountInfo) {
+    this.appService.setDelegateInfo({
+      address: s.address,
+      createTime: s.createdAt,
+    })
     this.router.navigate(['node', 'delegate-detail'])
   }
 }

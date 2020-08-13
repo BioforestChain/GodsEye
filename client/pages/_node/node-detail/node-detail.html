@@ -1,7 +1,7 @@
 <ion-header mode="ios" class="common" *ngIf="pageStatus==='result'">
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>{{'绑定失败地址' | fanyi}}</ion-title>
+    <ion-title>{{'绑定完成' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -10,7 +10,7 @@
     [successCount]="result.successCount"
     [failedCount]="result.failCount"
     [preset]="'node-bind-delegate'"
-    (done)="pageStatus='detail'"
+    (done)="showDetailPage()"
   ></operation-result>
 </ion-content>
 
