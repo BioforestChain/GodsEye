@@ -27,6 +27,8 @@ interface SuccessResponseData {
 })
 export class NodeBatchDelegate implements ViewWillEnter {
   nodeList = []
+  @ViewChild('selectionList') selectionList
+  selectedList: string[]
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -62,6 +64,7 @@ export class NodeBatchDelegate implements ViewWillEnter {
       this.mode = 'bind'
       this.nodeList=l.noDelegate
     }
+    this.nodeList=[{ hostname: '192.168.0.1', port: 222, createdAt: 1, updatedAt: 1, delegates: ['111', '222', '333', '444', '555'], name: 'server1' }]
   }
   getAddress(item){
     if(item.delegates && item.delegates.length>0){
@@ -70,28 +73,36 @@ export class NodeBatchDelegate implements ViewWillEnter {
       return undefined
     }
   }
-  @asyncLoadingGenerator()
-  async handleSubmit(selectedItems: any[]) {
-    const hostname = this.hostname
-    const magic = this.chainInfo.magic
-    let res: any
-
+  handleBatchBindDelegate(){
     if (this.mode === 'add') {
       this.router.navigate(['node', 'add-secret'])
       return
-    } else if (this.mode === 'bind') {
-      const addresses = []
-      res = await this.api.batchBindNodeIdentity({
-        hostname,
-        magic,
-        addresses,
-      })
-    }
-    if (res.code === 0) {
-      this.respData = res.data as SuccessResponseData
-      
-    } else {
-      this.snackBar.error(`r_${res.code}`)
     }
   }
+
+
+    get selectAll() {
+    try {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !==0) {
+        return 'checked'
+      }
+    } catch (e) {
+      return 'unchecked'
+    }
+    return 'unchecked'
+  }
+  setSelectAll() {
+    if (this.selectionList.selectedOptions.selected.length === this.nodeList.length) {
+      this.selectionList.deselectAll()
+    } else {
+      this.selectionList.selectAll()
+    }
+  }
+  @asyncLoadingGenerator()
+  async confirmSelect() {
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+  
+  }
+
+
 }
