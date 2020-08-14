@@ -10,6 +10,7 @@ import { ServerService } from '@app/server.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import moment from 'moment'
+import { NodeService } from '../node.service'
 
 interface AccountInfo {
   address: string
@@ -34,6 +35,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private appService: AppService,
     private serverService: ServerService,
+    private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
   ionViewWillLeave(): void {
@@ -56,14 +58,32 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadDelegates() {
+    let res
     try {
       const { hostname } = this
       const magic = this.chainInfo.magic
-      const res = (await this.api.getNodeIdentity({ hostname, magic })).data as ApiResponse
-      this.node.delegates = res.bindingAccounts
-      this.node.unboundDelegates = res.unboundAccounts
+      res = await this.api.getNodeIdentity({ hostname, magic })
+      const data = res.data as ApiResponse
+      this.node.delegates = data.bindingAccounts
+      this.node.unboundDelegates = data.unboundAccounts
+      const node = await this.nodeService.getNode(hostname)
+      console.log(node)
+      const begin = Date.now()
+      res = await this.api.proxyNode({
+        hostname,
+        data: {
+          verifyType: '001',
+          verifyKey: node.password,
+        },
+        port: this.localNodeInfo.port,
+        apiPath: 'post/api/system/getSystemNodeInfo',
+      })
+      let delay = Math.round((Date.now() - begin)/1000 ) //ms
+      this.node.delay = delay
+      console.log(res)
     } catch (e) {
-      this.location.back()
+      this.snackBar.error(`r_${res.code}`)
+      // this.location.back()
     }
   }
   showDetailPage() {
