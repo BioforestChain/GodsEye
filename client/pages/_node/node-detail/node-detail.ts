@@ -11,6 +11,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import moment from 'moment'
 import { NodeService } from '../node.service'
+import { cryptoSha256 } from '@helpers/utils'
 
 interface AccountInfo {
   address: string
@@ -42,18 +43,18 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     this.pageStatus = 'detail'
   }
   chainInfo = this.appService.getChainInfo()
-  localNodeInfo = this.appService.getNodeInfo()
-  hostname = ''
+  hostname
   action: 'bind' | 'close' = 'bind'
+  nodeDetail
 
   async ionViewWillEnter() {
     this.chainInfo = this.appService.getChainInfo()
-    this.localNodeInfo = this.appService.getNodeInfo()
-    this.hostname = this.route.snapshot.paramMap.get('ip')
-    this.node.createTime = moment(this.localNodeInfo.createdAt).format('YYYY-MM-DD')
-    this.node.updateTime = moment(this.localNodeInfo.updatedAt).format('YYYY-MM-DD')
-    this.node.name = this.localNodeInfo.name
-    this.node.hostname = this.localNodeInfo.hostname
+    this.hostname = this.route.snapshot.paramMap.get('host')
+    this.nodeDetail = this.nodeService.getNodeDetail(this.hostname)
+    this.node.createTime = moment(this.nodeDetail.createdAt).format('YYYY-MM-DD')
+    this.node.updateTime = moment(this.nodeDetail.updatedAt).format('YYYY-MM-DD')
+    this.node.name = this.nodeDetail.name
+    this.node.hostname = this.nodeDetail.hostname
     this.reloadDelegates()
   }
   @asyncLoadingGenerator()
@@ -73,9 +74,9 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         hostname,
         data: {
           verifyType: '001',
-          verifyKey: node.password,
+          verifyKey: await cryptoSha256(node.password),
         },
-        port: this.localNodeInfo.port,
+        port: this.nodeDetail.port,
         apiPath: 'post/api/system/getSystemNodeInfo',
       })
       let delay = Math.round((Date.now() - begin)/1000 ) //ms
