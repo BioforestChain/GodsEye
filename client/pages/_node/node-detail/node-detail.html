@@ -1,7 +1,7 @@
 <ion-header mode="ios" class="common" *ngIf="pageStatus==='result'">
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>{{'绑定完成' | fanyi}}</ion-title>
+    <ion-title>{{(action==='bind'?'bindComplete':'closeComplete') | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -9,8 +9,9 @@
   <operation-result
     [successCount]="result.successCount"
     [failedItems]="result.failInfo"
-    [msg]="'n_bindComplete'"
-    [action]="'bind'"
+    [msg]="action==='bind'?'bindComplete':'closeComplete'"
+    [action]="action"
+    (done)="pageStatus='detail'"
   ></operation-result>
 </ion-content>
 

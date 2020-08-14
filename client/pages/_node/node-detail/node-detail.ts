@@ -1,6 +1,6 @@
 import { Component, ViewChild, Input } from '@angular/core'
 import './node-detail.scss'
-import { ViewWillEnter, LoadingController } from '@ionic/angular'
+import { ViewWillEnter, LoadingController, ViewWillLeave } from '@ionic/angular'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
@@ -24,7 +24,7 @@ interface ApiResponse {
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
 })
-export class NodeDetail implements ViewWillEnter {
+export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -36,11 +36,17 @@ export class NodeDetail implements ViewWillEnter {
     private serverService: ServerService,
     private loadingController: LoadingController
   ) {}
+  ionViewWillLeave(): void {
+    this.pageStatus = 'detail'
+  }
   chainInfo = this.appService.getChainInfo()
   localNodeInfo = this.appService.getNodeInfo()
   hostname = ''
+  action: 'bind' | 'close' = 'bind'
 
   async ionViewWillEnter() {
+    this.chainInfo = this.appService.getChainInfo()
+    this.localNodeInfo = this.appService.getNodeInfo()
     this.hostname = this.route.snapshot.paramMap.get('ip')
     this.node.createTime = moment(this.localNodeInfo.createdAt).format('YYYY-MM-DD')
     this.node.updateTime = moment(this.localNodeInfo.updatedAt).format('YYYY-MM-DD')
@@ -94,7 +100,13 @@ export class NodeDetail implements ViewWillEnter {
 
   @asyncLoadingGenerator()
   async doShutdownNode() {
-    return Promise.resolve()
+    const res = await this.api.batchNodeClose({
+      hostnames: [this.hostname],
+      magic: this.chainInfo.magic,
+    })
+    this.result = res.data
+    this.action = 'close'
+    this.pageStatus = 'result'
   }
   handleShutdownNode() {
     const d = this.confirm.open({
@@ -117,7 +129,7 @@ export class NodeDetail implements ViewWillEnter {
       return 'high'
     }
   }
-  pageStatus: 'failedItems' | 'detail' | 'result' = 'detail'
+  pageStatus: 'detail' | 'result' = 'detail'
   result: any
   node: any = {
     name: 'asdlfj',
@@ -138,6 +150,7 @@ export class NodeDetail implements ViewWillEnter {
       magic: this.chainInfo.magic,
     })
     this.result = res.data
+    this.action = 'bind'
     this.pageStatus = 'result'
   }
   handleDelegateClick(s: AccountInfo) {
