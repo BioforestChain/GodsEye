@@ -27,7 +27,7 @@ db.version(2).stores({
   servers: '&name,ip,createTime',
   vcodes: 'email,serverName,time',
   chains: 'magic,serverName',
-  nodes:  'ip,serverName,magic'
+  nodes:  'ip,serverName,magic,[serverName+magic+ip]'
 })
 class Db {
   public servers = db.table<DbServer>('servers')
