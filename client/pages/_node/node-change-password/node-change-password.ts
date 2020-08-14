@@ -7,15 +7,16 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import { Subscription } from 'rxjs'
 
 @Component({
   selector: 'node-change-password',
   templateUrl: 'node-change-password.html',
 })
-export class NodeChangePassword implements ViewWillEnter {
+export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
 
   @ViewChild('selectionList') selectionList
@@ -60,6 +61,7 @@ export class NodeChangePassword implements ViewWillEnter {
   selectedList: string[]
   result
   step: 1 | 2 | 3 | 4 = 1 // 1： 选择； 2：填表； 3：请求结果
+  nodeListSub: Subscription
   constructor(
     private api: Api,
     private router: Router,
@@ -82,10 +84,13 @@ export class NodeChangePassword implements ViewWillEnter {
 
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const nodeList = await this.nodeService.getNodeList()
-    this.nodeListAll = nodeList.all
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.nodeListAll = nodeList.all
+    })
   }
-
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
+  }
   get selectAll() {
     try {
       if (this.selectionList.selectedOptions.selected.length === this.nodeListAll.length && this.nodeListAll.length.length !== 0) {
@@ -115,7 +120,6 @@ export class NodeChangePassword implements ViewWillEnter {
 
   @asyncLoadingGenerator()
   async submit() {
-    debugger
     if (this.form.status === 'INVALID') return
     const value = this.form.value
     const params = {}

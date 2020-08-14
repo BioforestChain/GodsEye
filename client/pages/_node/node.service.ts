@@ -1,10 +1,11 @@
 import { Injectable, OnInit } from '@angular/core'
-import { Subject } from 'rxjs'
+import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { ServerService } from '@app/server.service'
 import db from '@helpers/db'
+import { ViewWillEnter } from '@ionic/angular'
 
 interface NodeDetail {
   [NODE_LIST_TYPE: string]: { createAt: string, delegates: string[], hostname: string, name: string, port: number, updateAt: string }[]
@@ -12,7 +13,7 @@ interface NodeDetail {
 
 @Injectable()
 export class NodeService {
-  private nodeListSubject: Subject<any> = new Subject()
+  private nodeListSubject: ReplaySubject<any> = new ReplaySubject(1)
   nodeListObservable = this.nodeListSubject.asObservable()
   nodeList: { closed: NodeDetail[], opened: NodeDetail[], all: NodeDetail[], noDelegate: NodeDetail[], noIdentity: NodeDetail[] } = {
     opened: [],
@@ -27,9 +28,10 @@ export class NodeService {
     private api: Api,
     private serverService: ServerService,
   ) {
+    this.updateNodeList()
   }
 
-  async getNodeList() {
+  async updateNodeList() {
     const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
     this.nodeList.closed = res.data[NODE_LIST_TYPE.CLOSED] || []
     this.nodeList.opened = [].concat(
@@ -40,7 +42,10 @@ export class NodeService {
     this.nodeList.noDelegate = res.data[NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY] || []
     this.nodeList.noIdentity = res.data[NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY] || []
     this.nodeList.all = [].concat(this.nodeList.closed, this.nodeList.opened)
-    return this.nodeList
+    this.nodeListSubject.next(this.nodeList)
+  }
+  getNodeDetail(ip) {
+
   }
 
   async getNode(ip: string) {

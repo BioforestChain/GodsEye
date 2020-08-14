@@ -5,17 +5,19 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '@pages/_node/node.service'
+import { Subscription } from 'rxjs'
 @Component({
   selector: 'node-batch-delete',
   templateUrl: 'node-batch-delete.html',
 })
-export class NodeBatchDelete implements ViewWillEnter {
+export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   nodeListAll
   selectedList: string[]
+  nodeListSub: Subscription
   constructor(
     private api: Api,
     private router: Router,
@@ -29,8 +31,12 @@ export class NodeBatchDelete implements ViewWillEnter {
   chainInfo = this.appService.getChainInfo()
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const nodeList = await this.nodeService.getNodeList()
-    this.nodeListAll = nodeList.all
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.nodeListAll = nodeList.all
+    })
+  }
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
     try {

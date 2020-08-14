@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-list.scss'
-import { ViewWillEnter } from '@ionic/angular'
-import { debounceTime } from 'rxjs/operators'
+import { ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { debounceTime, last, takeLast } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
@@ -14,7 +14,7 @@ import { Router } from '@angular/router'
   selector: 'node-list',
   templateUrl: 'node-list.html',
 })
-export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy {
+export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
   @ViewChild('header') header
   @ViewChild('scrollContent') scrollContent
   @ViewChild('stickyMenu') stickyMenu
@@ -23,19 +23,26 @@ export class NodeList implements OnInit, ViewWillEnter, AfterViewInit, OnDestroy
   @ViewChild('listBody') listBody
   showStickMenu = false
   fixListHeader = false
-  scrollSub: Subscription
   nodeListClosed
   nodeListAll
   nodeListActive: 1 | 2 | 3 = 1
+  scrollSub: Subscription
+  nodeListSub: Subscription
   constructor(private api: Api, private appService: AppService, private router:Router, private nodeService: NodeService) {
   }
   ngOnInit() {
   }
-  async ionViewWillEnter() {
-    const nodeList = await this.nodeService.getNodeList()
-    this.nodeListClosed = nodeList.closed
-    this.nodeListAll = nodeList.all
+  ionViewWillEnter() {
+    this.nodeService.updateNodeList()
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.nodeListClosed = nodeList.closed
+      this.nodeListAll = nodeList.all
+    })
   }
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
+  }
+
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {
       // console.log(res)
