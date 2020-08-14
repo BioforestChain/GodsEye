@@ -4,7 +4,7 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, host, port } from '@helpers/constants'
 
-const serverIp = env === 'development' ? `http://${host}:3000` : ''
+const serverIp = env === 'development' ? `//${host}:3000` : ''
 
 @Injectable()
 export class Api {
