@@ -18,6 +18,7 @@ import { CheckUserStatus } from './middleware/checkUserStatus'
 import { GetUserFromToken } from './middleware/getUserFromToken'
 import * as enforceHttps from 'koa-sslify'
 import * as https from 'https'
+import * as http from 'http'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as cluster from 'cluster'
@@ -45,7 +46,7 @@ export class BFChainGodEyes {
         }
 
         //todo 不知道为啥没用
-        app.use(enforceHttps.default())
+        // app.use(enforceHttps.default())
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require('zlib').Z_SYNC_FLUSH }))
         app.use(async (ctx, next) => {
             ctx.compress = true
@@ -73,22 +74,22 @@ export class BFChainGodEyes {
         app.use(koaRouter.allowedMethods())
         const port = configHelper.baseConfig.ports.port
         //把配置中的用户插入到数据库,重复的可能会报错,但是问题不大
-        this.__userDB
-            .saveFromConfig()
-            .then(() => {
-                https.createServer(options, app.callback()).listen(port)
-                // app.listen(port, () => {
-                //     logger.printLog(`listening port: ${port}`)
-                // })
-            })
-            .catch(e => {
-                if (e.code !== 11000) logger.error(e)
-                // app.listen(port, () => {
-                //     logger.printLog(`listening port: ${port}`)
-                // })
+        this.__userDB.saveFromConfig().then(() => {
+            https.createServer(options, app.callback()).listen(port)
+            // app.listen(port + 1000, () => {
+            //     logger.printLog(`listening port: ${port + 1000}`)
+            // })
+            http.createServer(app.callback()).listen(Number(port) + 100)
+        })
+        // .catch(e => {
+        //     if (e.code !== 11000) logger.error(e)
+        //     // app.listen(port + 1000, () => {
+        //     //     logger.printLog(`listening port: ${port + 1000}`)
+        //     // })
 
-                https.createServer(options, app.callback()).listen(port)
-            })
+        //     http.createServer(app.callback()).listen(3011)
+        //     // https.createServer(options, app.callback()).listen(port)
+        // })
     }
 }
 
