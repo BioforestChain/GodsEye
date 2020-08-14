@@ -55,7 +55,7 @@
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
-<!--              <span class="delay">55ms</span>-->
+              <span class="delay">{{ item.delay || '连接中' }}</span>
             </div>
             <div class="address">{{ item.delegates[0] || '' + '(' + item.delegates.length + ')' }}</div>
             <div class="line"></div>
