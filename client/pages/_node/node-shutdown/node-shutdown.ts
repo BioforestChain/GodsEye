@@ -7,14 +7,15 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
+import { Subscription } from 'rxjs'
 
 @Component({
   selector: 'node-shutdown',
   templateUrl: 'node-shutdown.html',
 })
-export class NodeShutdown implements ViewWillEnter {
+export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   nodeListOpened
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
@@ -30,7 +31,7 @@ export class NodeShutdown implements ViewWillEnter {
       uuid: '00:50:56:ab:5e:90_156_blockChain-systemInfo_1597228461336',
     }],
   }*/
-
+  nodeListSub: Subscription
   constructor(
     private api: Api,
     private router: Router,
@@ -43,8 +44,12 @@ export class NodeShutdown implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const nodeList = await this.nodeService.getNodeList()
-    this.nodeListOpened = nodeList.opened
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.nodeListOpened = nodeList.opened
+    })
+  }
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
     try {
@@ -70,6 +75,8 @@ export class NodeShutdown implements ViewWillEnter {
     if (res.code === 0) {
       this.result = res.data
       this.step = 2
+      this.selectionList = []
+      this.nodeService.updateNodeList()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

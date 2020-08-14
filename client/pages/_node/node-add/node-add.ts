@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core'
+import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core'
 
 import { IonContent, LoadingController } from '@ionic/angular'
 
@@ -19,7 +19,7 @@ import { ADD_NODE_STATUS } from '@helpers/constants'
   selector: 'node-add',
   templateUrl: 'node-add.html',
 })
-export class NodeAdd {
+export class NodeAdd implements OnDestroy {
   pageStatus: 'input' | 'result' = 'input'
   mode: 'batch' | 'single' = 'batch'
   result = {

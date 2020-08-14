@@ -72,7 +72,7 @@ export class Ajax {
   }
 
   private send(method, url, params, options, config: Config) {
-    let apiUrl = /^https?:\/\//i.test(url) ? url : this.serverIp + url
+    let apiUrl = /^\/\//i.test(url) ? url : this.serverIp + url
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
     if (this.token) {
       fetchOptions.headers.token = this.token

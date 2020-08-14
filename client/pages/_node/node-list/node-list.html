@@ -72,7 +72,7 @@
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 2">
           <li *ngFor="let item of nodeListClosed" routerLink="../detail">
             <div class="detail">
-              <span class="ip">{{ item.ip + ':' + item.port }}</span>
+              <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
 <!--              <span class="delay">55ms</span>-->
             </div>
