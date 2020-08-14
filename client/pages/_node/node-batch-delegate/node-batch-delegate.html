@@ -11,7 +11,10 @@
       [successCount]="respData.successCount"
       [failedItems]="respData.failInfo"
       [msg]="mode==='add'?'n_addComplete':'n_bindComplete'"
+      [failButtonText]="'返回节点管理'"
       [action]="mode==='add'?'add':'bind'"
+      (done)="router.navigate(['node','list'])"
+      (failedDone)="router.navigate(['node','list'])"
     ></operation-result>
   </div>
   <div *ngIf="!respData">
@@ -36,12 +39,13 @@
           </button>
         </div>
       </div>
+      <div class="empty" *ngIf="nodeList && nodeList.length === 0">可以绑定的身份列表为空</div>
     </div>
 
     <!-- 批量添加身份 -->
     <div *ngIf="mode==='add'" class="batch-add">
-      <div class="title">{{ 'n_addDelegate' | fanyi }}</div>
-      <div class="tip">{{'n_cantBindWithoutDelegate'|fanyi}}</div>
+      <div class="title" *ngIf="nodeList && nodeList.length > 0">{{ 'n_addDelegate' | fanyi }}</div>
+      <div class="tip" *ngIf="nodeList && nodeList.length > 0">{{'n_cantBindWithoutDelegate'|fanyi}}</div>
       <div class="common-list selection-list">
         <mat-selection-list #selectionList [multiple]="false">
           <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
@@ -56,6 +60,7 @@
           <button class="normal" [disabled]="nodeList.length===0" mat-button (click)="handleBatchAddDelegate()">{{'n_batchAddDelegate'|fanyi}}</button>
         </div>
       </div>
+      <div class="empty" *ngIf="nodeList && nodeList.length === 0">可以添加的身份列表为空</div>
     </div>
   </div>
 </ion-content>

@@ -30,16 +30,16 @@
         <div></div>
         <div></div>
       </div>
-      <div class="bind-info">
-        <a class="bind-info-card info" routerLink="../batch-delegate/add">
+      <div class="bind-info" *ngIf="noIdentityCount>0 || noDelegateCount>0">
+        <a class="bind-info-card info" *ngIf="noIdentityCount>0" routerLink="../batch-delegate/add">
           <b class="i-icon icon_chain_add"></b>
           <p>未添加身份</p>
-          <span>12个节点</span>
+          <span>{{noIdentityCount}}个节点</span>
         </a>
-        <a class="bind-info-card warn" routerLink="../batch-delegate/bind">
+        <a class="bind-info-card warn" *ngIf="noDelegateCount>0" routerLink="../batch-delegate/bind">
           <b class="i-icon icon_chain_binding"></b>
           <p>未绑定身份</p>
-          <span>12个节点</span>
+          <span>{{noDelegateCount}}个节点</span>
         </a>
       </div>
       <div class="empty" *ngIf="nodeListAll && nodeListAll.length === 0">

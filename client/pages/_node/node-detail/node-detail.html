@@ -12,6 +12,7 @@
     [msg]="action==='bind'?'bindComplete':'closeComplete'"
     [action]="action"
     (done)="pageStatus='detail'"
+    (failedDone)="pageStatus='detail'"
   ></operation-result>
 </ion-content>
 
