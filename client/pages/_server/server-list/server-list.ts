@@ -37,9 +37,6 @@ export class ServerList implements ViewWillEnter {
 
   servers: ServerInfo[] = []
 
-  getServerHost(s: ServerInfo) {
-    return `http://${this.formatServerIp(s)}`
-  }
   formatServerIp(s: ServerInfo) {
     return this.serverService.formatServerIp(s)
   }
@@ -77,7 +74,8 @@ export class ServerList implements ViewWillEnter {
   async updateInfoFromServer() {
     // 从服务器加载信息
     const tasks = this.servers.map(s => {
-      const url = `${this.getServerHost(s)}/serverInfo`
+      const url = `${this.serverService.getServerHost(s)}/serverInfo`
+      console.log(url)
       return this.buildQueryTask(url)
         .then(info => {
           const { data } = info
