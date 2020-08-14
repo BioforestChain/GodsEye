@@ -5,7 +5,7 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter,ViewWillLeave } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { ServerService } from '@app/server.service'
 import { NodeService } from '../node.service'
@@ -25,7 +25,7 @@ interface SuccessResponseData {
   selector: 'node-batch-delegate',
   templateUrl: 'node-batch-delegate.html',
 })
-export class NodeBatchDelegate implements ViewWillEnter {
+export class NodeBatchDelegate implements ViewWillEnter,ViewWillLeave {
   nodeList = []
   @ViewChild('selectionList') selectionList
   selectedList: string[]
@@ -33,7 +33,7 @@ export class NodeBatchDelegate implements ViewWillEnter {
     private api: Api,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
-    private router: Router,
+    public router: Router,
     private appService: AppService,
     private serverService: ServerService,
     private nodeService: NodeService,
@@ -43,6 +43,7 @@ export class NodeBatchDelegate implements ViewWillEnter {
   chainInfo = this.appService.getChainInfo()
   hostname = ''
   respData: SuccessResponseData
+  nodeListSub
   get title() {
     if (!this.respData) {
       return this.mode === 'add' ? 'n_batchDelegateAdd' : 'n_batchDelegateBind'
@@ -53,17 +54,20 @@ export class NodeBatchDelegate implements ViewWillEnter {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     const m = this.route.snapshot.paramMap.get('mode')
-    const s = await this.serverService.getCurrentServer()
-    this.hostname = this.serverService.getServerHost(s)
-    const l = await this.nodeService.getNodeList()
-
-    if (m === 'add') {
-      this.mode = 'add'
-      this.nodeList = l.noIdentity
-    } else if (m === 'bind') {
-      this.mode = 'bind'
-      this.nodeList = l.noDelegate
-    }
+    await this.nodeService.updateNodeList()
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      if (m === 'add') {
+        this.mode = 'add'
+        this.nodeList = nodeList.noIdentity
+      } else if (m === 'bind') {
+        this.mode = 'bind'
+        this.nodeList = nodeList.noDelegate
+      }
+      // this.nodeList=[{ hostname: '192.168.0.1', port: 222, createdAt: 1, updatedAt: 1, delegates: ['111', '222', '333', '444', '555'], name: 'server1' }]
+    })
+  }
+  ionViewWillLeave(){
+    this.nodeListSub.unsubscribe()
   }
   getAddress(item) {
     if (item.delegates && item.delegates.length > 0) {

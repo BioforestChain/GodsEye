@@ -18,6 +18,7 @@ export class OperationResult {
   _pageStatus: 'result' | 'viewFailed' = 'result'
   _selectedFailedItems: any[]
   @Input() msg: string
+  @Input() failButtonText: string = '返回节点详情'
 
   @Input() action: Action
   @Input() successCount: number
@@ -25,6 +26,7 @@ export class OperationResult {
 
   @Input() results: OpResult[]
   @Output() done = new EventEmitter()
+  @Output() failedDone = new EventEmitter()
 
   getSuccessMsg(a: Action) {
     return `${a}Complete`

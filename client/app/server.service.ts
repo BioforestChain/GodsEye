@@ -30,7 +30,7 @@ export class ServerService {
     return this._selectedServer
   }
   getServerHost(s: SelectedServer) {
-    return `//${this.formatServerIp(s)}`
+    return `https://${this.formatServerIp(s)}`
   }
   formatServerIp(s: SelectedServer) {
     let host = `${s.ip}`

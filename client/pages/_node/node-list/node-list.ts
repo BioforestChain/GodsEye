@@ -25,6 +25,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   fixListHeader = false
   nodeListClosed
   nodeListAll
+  noIdentityCount=0
+  noDelegateCount=0
   nodeListActive: 1 | 2 | 3 = 1
   scrollSub: Subscription
   nodeListSub: Subscription
@@ -37,6 +39,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeListClosed = nodeList.closed
       this.nodeListAll = nodeList.all
+      this.noIdentityCount = nodeList.noIdentity.length
+      this.noDelegateCount = nodeList.noDelegate.length
     })
   }
   ionViewWillLeave() {
