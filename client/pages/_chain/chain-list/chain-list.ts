@@ -64,7 +64,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
   async getChainList() {
     this.server = await this.serverService.getCurrentServer()
     if (!this.server) {
-      this.router.navigate(['server', 'list'])
+      this.router.navigate(['server'])
     }
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos.map(item => {
@@ -76,7 +76,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
     // console.log(magic)
     if (this.userInfo.role === 2) {
       this.appService.setChainInfo(item)
-      this.router.navigate(['node', 'list'])
+      this.router.navigate(['node'])
     }
   }
 
@@ -120,7 +120,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
           const res = await this.api.logout()
           if (res.code === 0) {
             await this.sidenav.close()
-            this.router.navigate(['server'])
+            this.router.navigate(['server'],{replaceUrl:true})
           } else {
             this.snackBar.error(`r_${res.code}`)
           }

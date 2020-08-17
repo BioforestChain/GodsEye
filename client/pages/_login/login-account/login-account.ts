@@ -53,7 +53,7 @@ export class LoginAccount {
         })
       } else {
         this.appService.setUserInfo(Object.assign({}, { email }, res.data))
-        this.router.navigate(['chain', 'list'])
+        this.router.navigate(['chain'], { replaceUrl: true })
       }
     } else {
       this.snackBar.error(`r_${res.code}`)
