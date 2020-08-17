@@ -26,7 +26,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
   @ViewChildren('op') ops: QueryList<SliderOperate>
   constructor(
     private api: Api,
-    private appService: AppService,
+    public appService: AppService,
     private snackBar: SnackBar,
     private router: Router,
     private loadingController: LoadingController,
@@ -44,12 +44,10 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
     }
     return ''
   }
-  get isNormalUser() {
-    return this.userInfo.role === 2
-  }
+
   get accountManagementUrl() {
     let url = ''
-    if (this.isNormalUser) {
+    if (this.appService.userIsNodeAdmin) {
       url = `/server/account-detail/${this.userInfo.email}`
     } else {
       url = `/server/account-manage`

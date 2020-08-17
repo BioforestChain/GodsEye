@@ -39,7 +39,7 @@
   </ul>
   <div class="empty" *ngIf="otherList.length === 0"></div>
   <div class="offset-bottom" *ngIf="otherList.length !== 0"></div>
-  <div *ngIf="me && me.role !== 0" [ngClass]="['add-btn',selectMode?'hidden':'']">
+  <div *ngIf="me && notNodeAdmin(me.role)" [ngClass]="['add-btn',selectMode?'hidden':'']">
     <button mat-button class="normal" routerLink="../account-add">{{ 'addAccount' | fanyi }}</button>
   </div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">

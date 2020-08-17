@@ -2,10 +2,8 @@ i-snackbar {
   position: absolute;
   background: #111;
   color:#fff;
-  width: 11rem;
-  height: 11rem;
+  padding: 2rem;
   border-radius: 5px;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -18,5 +16,6 @@ i-snackbar {
   .message {
     font-size: 1.3rem;
     text-align: center;
+    width: 8rem;
   }
 }

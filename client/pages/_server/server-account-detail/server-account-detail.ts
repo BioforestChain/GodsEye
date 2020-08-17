@@ -4,7 +4,7 @@ import './server-account-detail.scss'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
-import { AppService } from '@app/app.service'
+import { AppService, UserRole } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
 import { ViewWillEnter } from '@ionic/angular'
 
@@ -18,13 +18,13 @@ export class ServerAccountDetail implements ViewWillEnter {
   isMe
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, private appService: AppService, private confirm: Confirm) {
   }
-  getRole(role: number) {
+  getRole(role: UserRole) {
     switch (role) {
-      case 2:
+      case UserRole.NodeAdmin:
         return 'user'
-      case 5:
+      case UserRole.ChainAdmin:
         return 'admin'
-      case 13:
+      case UserRole.SuperAdmin:
         return 'superAdmin'
       default:
         return 'unknown'

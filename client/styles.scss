@@ -167,8 +167,11 @@ mat-icon.back-icon {
 // 这个是为了去除MatSnackBar的边框
 // 以及让他居中
 .mat-snackbar-container-customized{
-  top:45vh;
-  position:absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  position: absolute;
   box-shadow: none;
   background: transparent;
   display: flex;

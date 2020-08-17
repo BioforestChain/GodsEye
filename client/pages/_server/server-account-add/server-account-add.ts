@@ -6,19 +6,10 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
-import { AppService } from '@app/app.service'
+import { AppService,UserRole } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-
-enum ROLE {
-  /**超级管理员 */
-  SUPER_ADMIN = 13,
-  /**管理员 */
-  ADMIN = 5,
-  /**用户 */
-  USER = 2,
-}
 
 @Component({
   selector: 'server-account-add',
@@ -29,10 +20,10 @@ export class ServerAccountAdd implements ViewWillEnter {
   ADMIN = 'a_adminName'
   USER = 'a_normalUserName'
   get nameKey() {
-    const n = this.role === ROLE.ADMIN ? this.ADMIN : this.USER
+    const n = this.role === UserRole.SuperAdmin ? this.ADMIN : this.USER
     return FanyiPipe.transform(n)
   }
-  public role = ROLE.ADMIN
+  public role = UserRole.SuperAdmin
   public form = new FormGroup({
     name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
     email: new FormControl('wenyuqiang@bnqkl.net11', [Validators.required, Validators.pattern(emailReg)]),
@@ -46,12 +37,12 @@ export class ServerAccountAdd implements ViewWillEnter {
     private loadingController: LoadingController
   ) {}
   ionViewWillEnter() {
-    if (this.appService.getUserInfo().role === ROLE.SUPER_ADMIN) {
+    if (this.appService.userIsSuperAdmin) {
       this.isSuperAdmin = true
-      this.role = ROLE.ADMIN
-    } else if (this.appService.getUserInfo().role === ROLE.ADMIN) {
+      this.role = UserRole.SuperAdmin
+    } else if (this.appService.userIsChainAdmin) {
       this.isSuperAdmin = false
-      this.role = ROLE.USER
+      this.role = UserRole.ChainAdmin
     } else {
       this.snackBar.error('a_noPermission')
       this.router.navigate(['server', 'account-manage'])
@@ -69,9 +60,9 @@ export class ServerAccountAdd implements ViewWillEnter {
     } else {
       let msg = `r_${res.code}`
       if (res.code === 10115) {
-        if (this.role === ROLE.ADMIN) {
+        if (this.role === UserRole.SuperAdmin) {
           msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_adminName') })
-        } else if (this.role === ROLE.USER) {
+        } else if (this.role === UserRole.ChainAdmin) {
           msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_normalUserName') })
         }
       }
