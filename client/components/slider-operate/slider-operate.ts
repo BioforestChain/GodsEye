@@ -31,8 +31,11 @@ export class SliderOperate implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     const self = this
+    const {canOperate}=this
     this.swiper = new Swiper(`.swiper-container[data-key='${this.key}']`, {
       slidesPerView: 'auto',
+      allowSlideNext:canOperate,
+      allowSlidePrev:canOperate,
       on: {
         touchStart: () => {
           self.change.emit()
