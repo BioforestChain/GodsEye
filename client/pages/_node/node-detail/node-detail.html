@@ -26,7 +26,7 @@
 <ion-content *ngIf="pageStatus==='failedItems'">
   <div class="common-list selection-list">
     <mat-selection-list #selectionList [multiple]="false">
-      <mat-list-option *ngFor="let item of node.unboundDelegates" [value]="item.hostname">
+      <mat-list-option *ngFor="let item of unboundDelegates" [value]="item.hostname">
         <div class="content">
           <p class="hostname">{{item.hostname}}</p>
           <p class="address">{{item.address||('n_noAddress'|fanyi)}}</p>
@@ -34,7 +34,7 @@
       </mat-list-option>
     </mat-selection-list>
     <div class="button-only">
-      <button class="normal" [disabled]="node.unboundDelegates.length===0" mat-button (click)="handleBatchBind()">{{'n_rebindDelegates'|fanyi}}</button>
+      <button class="normal" [disabled]="unboundDelegates.length===0" mat-button (click)="handleBatchBind()">{{'n_rebindDelegates'|fanyi}}</button>
     </div>
   </div>
 </ion-content>
@@ -47,17 +47,17 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common no-bg-img" *ngIf="pageStatus==='detail'">
+<ion-content class="common no-bg-img" *ngIf="pageStatus==='detail' && node">
   <div class="detail">
     <div class="node-name">{{node.name}}</div>
     <div class="node-name">{{node.hostname}}</div>
     <div class="tag-and-delay">
       <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>
-      <div [ngClass]="['delay',delayStatus]">{{'delay'|fanyi}}{{node.delay}}ms</div>
+      <div [ngClass]="['delay',delayStatus]">{{'delay'|fanyi}}{{node.delay}}</div>
     </div>
     <div class="highlight">
       <div class="detail-item">
-        <span>{{node.income}}</span>
+        <span>{{node.accumulativeReward}}</span>
         <span>{{'n_totalIncome'|fanyi}}</span>
       </div>
       <div class="detail-item">
@@ -71,11 +71,11 @@
         <span>{{'n_currentVersion'|fanyi}}</span>
       </div>
       <div class="detail-item">
-        <span>{{node.createTime}}</span>
+        <span>{{createdAt}}</span>
         <span>{{'n_createTime'|fanyi}}</span>
       </div>
       <div class="detail-item">
-        <span>{{node.updateTime}}</span>
+        <span>{{updatedAt}}</span>
         <span>{{'n_updateTime'|fanyi}}</span>
       </div>
     </div>
@@ -84,7 +84,7 @@
   <div class="add-secret">
     <div>
       <div class="title">{{'n_addDelegate'|fanyi}}</div>
-      <a (click)="pageStatus='failedItems'" *ngIf="node.unboundDelegates && node.unboundDelegates.length>0">{{'n_failedDelegates'|fanyi}}</a>
+      <a (click)="pageStatus='failedItems'" *ngIf="unboundDelegates && unboundDelegates.length>0">{{'n_failedDelegates'|fanyi}}</a>
     </div>
     <div class="add-secret-btn" routerLink="/node/add-secret">
       <span class="i-icon icon_add_circle"></span>
@@ -93,8 +93,8 @@
     <ul>
       <li *ngFor="let s of node.delegates" class="list-item" (click)="handleDelegateClick(s)">
         <div>
-          <div>{{s.name}}</div>
-          <div>{{s.address}}</div>
+          <!-- <div>{{s.name}}</div> -->
+          <div>{{s}}</div>
         </div>
         <a>
           <span class="i-icon icon_more"></span>
