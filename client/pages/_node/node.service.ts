@@ -8,7 +8,7 @@ import db from '@helpers/db'
 import { ViewWillEnter } from '@ionic/angular'
 import { cryptoSha256 } from '@helpers/utils'
 
-interface NodeDetail {
+export interface NodeDetail {
   createAt: string,
   delegates: string[],
   hostname: string,
