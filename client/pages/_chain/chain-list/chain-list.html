@@ -1,12 +1,12 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav" *ngIf="server && userInfo">
-      <a class="sidenav-header" [routerLink]="isNormalUser ? '#' : '/server/manage'">
+      <a class="sidenav-header" [routerLink]="!appService.userIsSuperAdmin ? '#' : '/server/manage'">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <a *ngIf="!isNormalUser"><span class="i-icon icon_more"></span></a>
+        <a *ngIf="appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
       </a>
       <div class="sidenav-content">
         <div class="stat">
@@ -47,7 +47,7 @@
     <ion-content class="bg2">
       <ul class="chain-list">
         <li *ngFor="let item of list">
-          <slider-operate (operate)="deleteChain(item.magic)" [key]="item.magic" (change)="selectChain(item.magic)" [canOperate]="!isNormalUser" #op>
+          <slider-operate (operate)="deleteChain(item.magic)" [key]="item.magic" (change)="selectChain(item.magic)" [canOperate]="appService.userIsSuperAdmin" #op>
             <div class="chain-content common-card" (click)="goDetail(item)">
               <p>Magic: {{ item.magic }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
@@ -58,7 +58,7 @@
         </li>
       </ul>
       <div class="empty" *ngIf="list && list.length === 0"></div>
-      <div class="chain-add" routerLink="/chain/add" *ngIf="!isNormalUser"></div>
+      <div class="chain-add" routerLink="/chain/add" *ngIf="appService.userIsSuperAdmin"></div>
     </ion-content>
   </mat-sidenav-content>
 </mat-sidenav-container>

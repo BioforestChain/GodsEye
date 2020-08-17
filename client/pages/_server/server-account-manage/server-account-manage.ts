@@ -7,6 +7,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { UserRole } from '@app/app.service'
 
 @Component({
   selector: 'server-account-manage',
@@ -27,13 +28,16 @@ export class ServerAccountManage implements ViewWillEnter {
   ionViewWillEnter() {
     this.initList()
   }
-  getRole(role: number) {
+  notNodeAdmin(role:UserRole){
+    return role!==UserRole.NodeAdmin
+  }
+  getRole(role: UserRole) {
     switch (role) {
-      case 2:
+      case UserRole.NodeAdmin:
         return 'user'
-      case 5:
+      case UserRole.ChainAdmin:
         return 'admin'
-      case 13:
+      case UserRole.SuperAdmin:
         return 'superAdmin'
       default:
         return 'unknown'

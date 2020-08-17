@@ -21,10 +21,17 @@ import { env } from '@helpers/constants'
 //   /**未激活 */
 //   UNACTICATED = 1,
 // }
-
+export enum UserRole{
+  // 节点管理员
+  NodeAdmin = 2,
+  // 链管理员
+  ChainAdmin = 5,
+  // 超级管理员
+  SuperAdmin = 13
+}
 export interface UserInfo {
   name: string,
-  role: 2 | 5 | 13
+  role: UserRole
   status: 0 | 1,
   email: string
 }
@@ -61,13 +68,21 @@ export class AppService {
 
   constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
     if (env === 'development') {
-      const info = localStorage.getItem('userInfo')
-      if (info) {
-        this.userInfo = JSON.parse(info)
+      const userInfo = localStorage.getItem('userInfo')
+      if (userInfo) {
+        this.userInfo = JSON.parse(userInfo)
       }
       const chainInfo = localStorage.getItem('chainInfo')
-      if (info) {
+      if (chainInfo) {
         this.chainInfo = JSON.parse(chainInfo)
+      }
+      const nodeInfo = localStorage.getItem('nodeInfo')
+      if (nodeInfo) {
+        this.nodeInfo = JSON.parse(nodeInfo)
+      }
+      const delegateInfo = localStorage.getItem('delegateInfo')
+      if (delegateInfo) {
+        this.delegateInfo = JSON.parse(delegateInfo)
       }
     }
   }
@@ -88,6 +103,15 @@ export class AppService {
   }
   removeUserInfo() {
     this.userInfo = null
+  }
+  get userIsNodeAdmin() {
+    return this.userInfo && this.userInfo.role===UserRole.NodeAdmin
+  }
+  get userIsChainAdmin() {
+    return this.userInfo && this.userInfo.role===UserRole.ChainAdmin
+  }
+  get userIsSuperAdmin() {
+    return this.userInfo && this.userInfo.role===UserRole.SuperAdmin
   }
 
   getChainInfo() {

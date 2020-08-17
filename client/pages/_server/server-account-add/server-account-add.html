@@ -5,13 +5,9 @@
 </ion-header>
 <ion-content>
   <div class="title">{{ 'addAccount' | fanyi }}</div>
-  <div class="role-type" *ngIf="isSuperAdmin">
-    <span [class.active]="role === 5" (click)="role = 5">{{ ADMIN }}</span>
-    <span [class.active]="role === 2" (click)="role = 2">{{ USER }}</span>
-  </div>
   <form class="common" #formDirective [formGroup]="form">
     <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">
-      <div class="label">{{ nameKey }}{{ 'name' | fanyi }}</div>
+      <div class="label">{{ nameKey }}</div>
       <mat-label></mat-label>
       <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: nameKey }" />
       <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
