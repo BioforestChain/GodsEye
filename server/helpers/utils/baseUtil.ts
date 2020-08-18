@@ -150,7 +150,7 @@ export class BaseUtil {
                 succNum++
                 succInfo.push(Object.assign({ hostname: value.hostname }, value.result))
                 if (slicen) {
-                    logger.printLog(`${type}成功 `, value.result)
+                    logger.info(`${type}成功 `, value.result)
                 }
             } else {
                 failNum++
@@ -167,7 +167,7 @@ export class BaseUtil {
                 }
                 failInfo.push(error)
                 if (slicen) {
-                    logger.printLog(`${type}失败 `, error)
+                    logger.info(`${type}失败 `, error)
                 }
             }
         })

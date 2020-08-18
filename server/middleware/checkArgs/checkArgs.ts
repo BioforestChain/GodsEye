@@ -3,7 +3,6 @@ import { Injectable } from '@bfchain/util'
 import { CustomError } from '../../helpers/moduleError/customError'
 import { HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
-import * as fs from 'fs'
 import { logger } from '../../logger'
 
 @Injectable()
@@ -73,7 +72,6 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         try {
             logger.debug(`_sendToCheck`)
             logger.debug(args)
-            logger.debug(model)
             await this._check(ruleConfig, args, '', ctx)
         } catch (e) {
             if (this._specialErrorHandleApi[model]) {

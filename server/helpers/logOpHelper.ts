@@ -19,7 +19,7 @@ export class LogOpHelper {
      */
     loginMessage(username: string) {
         let msg = `${this.preLog()} ${username} 登录了`;
-        logger.printLog(msg);
+        logger.info(msg);
         this.__larkHelper.emit("sendMsg", msg);
     }
     /**
@@ -31,7 +31,7 @@ export class LogOpHelper {
         if (respData) {
             msg += ` ${wrapMessage(respData)}`;
         }
-        logger.printLog(msg);
+        logger.info(msg);
         this.__larkHelper.emit("sendMsg", msg);
     }
 }

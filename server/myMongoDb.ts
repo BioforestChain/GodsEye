@@ -71,8 +71,8 @@ export class MyMongoDb {
             await this.closeMongoAndProject("SIGHUP");
         });
         process.on("SIGTERM", async signal => {
-            logger.debug("SIGHUP ......");
-            await this.closeMongoAndProject("SIGHUP");
+            logger.debug("SIGTERM ......");
+            await this.closeMongoAndProject("SIGTERM");
         });
         const mongoRootPath = MONGODB_ROOT_PATH;
         const appConfig = configHelper.baseConfig;
@@ -140,7 +140,7 @@ export class MyMongoDb {
                 windowsHide: true,
             });
             p1.on("error", () => {
-                logger.debug("shutdown fail");
+                logger.error("shutdown fail");
             });
             p1.unref();
         }
@@ -156,10 +156,10 @@ export class MyMongoDb {
             this._isNeedRestartMongo = false;
             this._mongoProcess &&
                 this._mongoProcess.on("exit", () => {
-                    logger.debug(`${signal} close!!!!!!!!!!`);
+                    logger.info(`${signal} close!!!!!!!!!!`);
                     process.exit(0);
                 });
-            logger.debug(`${signal} closing...`);
+            logger.info(`${signal} closing...`);
             this.closeMongoProcess();
         }
         treeKill(process.pid);
@@ -252,16 +252,16 @@ export class MyMongoDb {
         try {
             // 测试 mongo 是否能正常连接
             await this.checkMongoStatus();
-            logger.debug("非验证方式启动 mongo 成功，开始校验账户");
+            logger.info("非验证方式启动 mongo 成功，开始校验账户");
             // 测试指定账户是否存在
             const alreadyExist = await this.verifyAccount();
             // 账户已经存在
             if (alreadyExist) {
-                logger.debug("mongo 账户已经存在");
+                logger.info("mongo 账户已经存在");
                 await this.verifyPassword();
-                logger.debug("验证账户密码成功");
+                logger.info("验证账户密码成功");
                 await this.shutDownMongoServer();
-                logger.debug("成功停止 mongo 服务");
+                logger.info("成功停止 mongo 服务");
                 this.startMongoServer(this.startMongoWithAuthCmd);
                 if (await this.checkMongoServer()) {
                     await this.listeningDisconnected();
@@ -272,15 +272,15 @@ export class MyMongoDb {
                 }
             } else {
                 // 账户不存在，创建账户
-                logger.debug("指定的 mongo 账户不存在，开始创建账户");
+                logger.info("指定的 mongo 账户不存在，开始创建账户");
                 const createUserResult = await this.createUser(this.createUserCmd);
                 if (!(createUserResult && createUserResult.includes("Successfully added user"))) {
                     throw new Error(i18n.__({ code: 336, phrase: "Create mongo user failed" }));
                 }
                 // 创建账户成功
-                logger.debug("成功创建 mongo 账户，开始停止 mongo 服务");
+                logger.info("成功创建 mongo 账户，开始停止 mongo 服务");
                 await this.shutDownMongoServer();
-                logger.debug("成功停止 mongo 服务");
+                logger.info("成功停止 mongo 服务");
                 this.startMongoServer(this.startMongoWithAuthCmd);
                 if (await this.checkMongoServer()) {
                     await this.listeningDisconnected();
@@ -348,7 +348,7 @@ export class MyMongoDb {
         this._isNeedRestartMongo = false;
         this.mongoConnection &&
             this.mongoConnection.off("disconnected", () => {
-                logger.debug(`off disconnected`);
+                logger.info(`off disconnected`);
             });
         return new Promise<any>(async (resolve, reject) => {
             if (!this._mongoProcess) {
@@ -409,17 +409,17 @@ export class MyMongoDb {
                 windowsHide: true,
             });
             const pid = this._mongoProcess.pid;
-            logger.debug(`start mongodb with pid: ${pid} `);
+            logger.info(`start mongodb with pid: ${pid} `);
             this._mongoProcess.unref();
             this._mongoProcess.on("exit", () => {
                 this._isRefuseExecStart = false;
-                logger.debug(` set mongo process undefined`);
+                logger.debug(`mongoProcess exit`);
                 this._mongoProcess = undefined;
                 if (this._isNeedRestartMongo) {
                     try {
-                        logger.debug(`disconnected --------- restart mongo`);
+                        logger.info(`disconnected --------- restart mongo`);
                         this.startMongoServer(this.startMongoWithAuthCmd);
-                        logger.debug(`restart mongo success`);
+                        logger.info(`restart mongo success`);
                     } catch (err) {
                         logger.error(err);
                     }
@@ -456,9 +456,9 @@ export class MyMongoDb {
                 try {
                     if (this._isNeedRestartMongo) {
                         const result = await this.checkMongoServer();
-                        logger.debug(`checkMongoServer: ${result}`);
+                        logger.info(`checkMongoServer: ${result}`);
                         await this.listeningDisconnected();
-                        logger.debug(`reconnect mongo success`);
+                        logger.info(`reconnect mongo success`);
                     }
                 } catch (err) {
                     logger.error(err);

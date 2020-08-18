@@ -8,7 +8,7 @@
     "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon dist/server/index.js\"",
     "start:server": "bdk-tsc -p server/tsconfig.json -w",
     "build:server": "bdk-tsc -p server/tsconfig.json",
-    "server": "node build/index.js",
+    "server": "nodemon ./index.js",
     "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
     "build:client": "rimraf wwww && npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color",
     "webpack-dev-server": "node --max_old_space_size=8192 node_modules/webpack-dev-server/bin/webpack-dev-server.js",
@@ -34,6 +34,7 @@
     "@ngx-translate/http-loader": "^6.0.0",
     "@types/swiper": "^5.4.0",
     "bignumber.js": "^9.0.0",
+    "colors": "^1.4.0",
     "dexie": "^3.0.1",
     "hammerjs": "^2.0.8",
     "inquirer": "^7.1.0",
@@ -116,11 +117,10 @@
   },
   "nodemonConfig": {
     "watch": [
-      "build/server/*"
+      "build/*"
     ],
     "ignore": [
-      "build/test/*",
-      "build/client/*"
+      "build/myMongoDb.*"
     ]
   }
 }

@@ -493,11 +493,12 @@ export class CheckModel {
                 hostname: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
             },
-            // SET_IDENTITY_SECRET_BATCH: {
-            //     hostname: crco([stringOfLengthGT0]),
-            //     magic: crco([stringOfLengthGT0]),
-            //     accounts: crco([object]),
-            // },
+            SET_IDENTITY_SECRET_BATCH: {
+                hostname: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
+                accounts: crco([object]),
+                newPassword: crco([stringOfLengthGT0]),
+            },
             DEL_NODE_BATCH: {
                 hostnames: crco([notEmptyStringArray]),
                 magic: crco([stringOfLengthGT0]),

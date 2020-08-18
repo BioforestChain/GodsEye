@@ -25,7 +25,7 @@ export class WsManager {
                 timeout: configHelper.baseConfig.timeout,
             })
             socket.on('connect', () => {
-                logger.printLog(`connected to ${url} `)
+                logger.info(`connected to ${url} `)
                 return resolve(socket)
             })
             socket.on('connect_error', (data: any) => {

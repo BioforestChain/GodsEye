@@ -40,7 +40,7 @@ export const decodeByContext = (ctx: KoaContext) => {
         const userInfo = decode(token as string)
         return userInfo as BFChainGodEyes.UserInfo
     } catch (err) {
-        logger.printLog(`获取用户信息失败`)
+        logger.error(`获取用户信息失败`)
         throw err
     }
 }

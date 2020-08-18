@@ -1,29 +1,29 @@
 import Koa from 'koa'
 import bodyparser from 'koa-bodyparser'
-import { helper } from './helpers/moduleMap'
-import { Router } from './router'
-import { GenResult } from './middleware/genResult'
-import { CheckAuthority } from './middleware/checkAuthority'
-import { CheckToken } from './middleware/checkToken'
-import { uploadMiddlewareManager } from './middleware/upload'
-import { GetApiTag } from './middleware/getApiOption'
-import { CheckArgs } from './middleware/checkArgs/checkArgs'
-import { Injectable, Resolve } from '@bfchain/util'
-import { configHelper } from './helpers/config/configHelper'
-import { logger } from './logger'
+import cors from '@koa/cors'
 import compress from 'koa-compress'
-import { UserDB } from './db/userDB'
-import { MongoClient } from './db/mongo/mongoClient'
-import { CheckUserStatus } from './middleware/checkUserStatus'
-import { GetUserFromToken } from './middleware/getUserFromToken'
 import * as enforceHttps from 'koa-sslify'
 import * as https from 'https'
 import * as http from 'http'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as cluster from 'cluster'
-import cors from '@koa/cors'
 import * as os from 'os'
+import { helper } from './helpers/moduleMap'
+import { Router } from './router'
+import { Injectable, Resolve } from '@bfchain/util'
+import { configHelper } from './helpers/config/configHelper'
+import { logger } from './logger'
+import { UserDB } from './db/userDB'
+import { MongoClient } from './db/mongo/mongoClient'
+import { GenResult } from './middleware/genResult'
+import { CheckAuthority } from './middleware/checkAuthority'
+import { CheckToken } from './middleware/checkToken'
+import { uploadMiddlewareManager } from './middleware/upload'
+import { GetApiTag } from './middleware/getApiOption'
+import { CheckArgs } from './middleware/checkArgs/checkArgs'
+import { CheckUserStatus } from './middleware/checkUserStatus'
+import { GetUserFromToken } from './middleware/getUserFromToken'
 
 @Injectable()
 export class BFChainGodEyes {
@@ -40,7 +40,7 @@ export class BFChainGodEyes {
     ) {
         const app = new Koa()
 
-        const options = {
+        const httpsOptions = {
             key: fs.readFileSync(path.resolve(process.cwd(), './ssl/privatekey.pem')),
             cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
         }
@@ -73,23 +73,11 @@ export class BFChainGodEyes {
         app.use(koaRouter.routes())
         app.use(koaRouter.allowedMethods())
         const port = configHelper.baseConfig.ports.port
-        //把配置中的用户插入到数据库,重复的可能会报错,但是问题不大
+        //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
-            https.createServer(options, app.callback()).listen(port)
-            // app.listen(port + 1000, () => {
-            //     logger.printLog(`listening port: ${port + 1000}`)
-            // })
+            https.createServer(httpsOptions, app.callback()).listen(port)
             http.createServer(app.callback()).listen(Number(port) + 100)
         })
-        // .catch(e => {
-        //     if (e.code !== 11000) logger.error(e)
-        //     // app.listen(port + 1000, () => {
-        //     //     logger.printLog(`listening port: ${port + 1000}`)
-        //     // })
-
-        //     http.createServer(app.callback()).listen(3011)
-        //     // https.createServer(options, app.callback()).listen(port)
-        // })
     }
 }
 
