@@ -1,0 +1,17 @@
+{
+  "name": "static_https_server",
+  "version": "1.0.0",
+  "description": "",
+  "bin": "./main.js",
+  "main": "main.js",
+  "scripts": {
+    "start": "node ./main.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "koa": "^2.13.0",
+    "koa-sslify": "^4.0.3",
+    "koa-static": "^5.0.0"
+  }
+}

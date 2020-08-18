@@ -34,14 +34,18 @@ export enum USER_STATUS {
 }
 
 export enum NODE_LIST_TYPE {
-    /**已關閉 */
-    CLOSED = 0,
-    /**運行並綁定了受托人 */
-    RUN_AND_HAVE_DELEGATES = 1,
-    /**未綁定受托人但是有身份 */
-    RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY = 2,
-    /**未綁定受托人且沒有身份 */
-    RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
+    // /**已關閉 */
+    // CLOSED = 0,
+    // /**運行並綁定了受托人 */
+    // RUN_AND_HAVE_DELEGATES = 1,
+    // /**未綁定受托人但是有身份 */
+    // RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY = 2,
+    // /**未綁定受托人且沒有身份 */
+    // RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
+    /**有身份 */
+    HAVE_IDENTITY = 0,
+    /**无身份 */
+    HAVE_NOT_IDENTITY = 1,
 }
 
 /**
@@ -184,8 +188,8 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     BINDING_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
     /**获取身份密钥 */
     GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 2 },
-    // /**設置身份密钥 */
-    // SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 2 },
+    /**設置身份密钥 */
+    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 2 },
     /**删除身份 */
     DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 2 },
     /**关闭节点 */

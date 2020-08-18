@@ -92,11 +92,12 @@ export class RemoteOp {
                 await this.__checkRule.host(host, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
                 })
-                if (name)
+                if (name) {
                     //名称可选
                     await this.__checkRule.stringOfLength2_16(name, ctx).catch(e => {
                         throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_NAME)
                     })
+                }
                 await this.__checkRule.nodePassword(password, ctx).catch(e => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
                 })
@@ -403,15 +404,26 @@ export class RemoteOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
-    // /**
-    //  * 修改身份密钥
-    //  */
-    // @bindThis
-    // async setIdentitySecerts(ctx: KoaContext) {
-    //     const { hostname, magic, accounts } = ctx.request.body
-    //     const { uid } = ctx.userInfo!
-    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-    // }
+    /**
+     * 修改身份密钥
+     */
+    @bindThis
+    async setIdentitySecertsAndNodePassword(ctx: KoaContext) {
+        const { hostname, magic, accounts, newPassword } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const func = async (address: string, secret: string) => {
+            await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+        }
+        const promiseArr = []
+        for (let address in accounts) {
+            promiseArr.push(func(address, accounts[address]))
+        }
+        await this.__nodeDB.model.updateOne({ hostname, creator: uid }, { $set: { password: newPassword } })
+        await Promise.all(promiseArr)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
 
     /**
      * 批量刪除節點
@@ -436,42 +448,52 @@ export class RemoteOp {
             { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1, name: 1 }
         )
         const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
-            let result: { type: NODE_LIST_TYPE; hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[]; name?: string } = {
-                type: NODE_LIST_TYPE.RUN_AND_HAVE_DELEGATES,
+            let result: {
+                type: NODE_LIST_TYPE
+                hostname: string
+                port: number
+                createdAt: Date
+                updatedAt: Date
+                delegates: string[]
+                name?: string
+                password: string
+            } = {
+                type: NODE_LIST_TYPE.HAVE_NOT_IDENTITY,
                 hostname: node ? node.hostname : '',
                 port: node.port,
                 createdAt: (node as any).createdAt,
                 updatedAt: (node as any).updatedAt,
                 delegates: [],
                 name: node.name,
+                password: node.password,
             }
-            try {
-                const apiResult = await this.__nodeManageApi.request(
-                    node.hostname,
-                    node.port,
-                    {
-                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                        verifyKey: node.password,
-                    },
-                    CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
-                )
-                if (!apiResult.success || !apiResult.result!.delegates || !apiResult.result!.delegates.length) {
-                    const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic, nodeCreator: uid }, {}, { _id: 0, hostname: 1 })
-                    if (haveData) {
-                        result.type = NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY
-                        return result
-                    } else {
-                        result.type = NODE_LIST_TYPE.RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY
-                        return result
-                    }
-                }
-                result.delegates = apiResult.result!.delegates
+            // try {
+            //     const apiResult = await this.__nodeManageApi.request(
+            //         node.hostname,
+            //         node.port,
+            //         {
+            //             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+            //             verifyKey: node.password,
+            //         },
+            //         CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+            //     )
+            //     if (!apiResult.success || !apiResult.result!.delegates || !apiResult.result!.delegates.length) {
+            const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic, nodeCreator: uid }, {}, { _id: 0, hostname: 1 })
+            if (haveData) {
+                result.type = NODE_LIST_TYPE.HAVE_IDENTITY
                 return result
-            } catch (e) {
-                //這裏報錯就是連接出錯,所以置爲已關閉
-                result.type = NODE_LIST_TYPE.CLOSED
+            } else {
+                result.type = NODE_LIST_TYPE.HAVE_NOT_IDENTITY
                 return result
             }
+            //     }
+            //     result.delegates = apiResult.result!.delegates
+            //     return result
+            // } catch (e) {
+            //     //這裏報錯就是連接出錯,所以置爲已關閉
+            //     result.type = NODE_LIST_TYPE.CLOSED
+            //     return result
+            // }
         }
         const promiseArr = []
         for (let node of myNodes) {
@@ -481,13 +503,14 @@ export class RemoteOp {
         const results = await Promise.all(promiseArr)
         for (let result of results) {
             if (!resData[result.type]) resData[result.type] = []
-            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[]; name?: string } = {
+            let obj: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[]; name?: string; password: string } = {
                 hostname: result.hostname,
                 port: result.port,
                 createdAt: result.createdAt,
                 updatedAt: result.updatedAt,
                 delegates: result.delegates,
                 name: result.name,
+                password: result.password,
             }
             resData[result.type].push(obj)
         }

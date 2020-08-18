@@ -57,7 +57,7 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
             const obj = { chat_id: GROUPID, msg_type: "text", content: { text: msg } };
             await this.portRequest(SENDMSG_URL, authHeaders, JSON.stringify(obj));
         } catch (err) {
-            logger.printLog(`send ${msg} error `, err);
+            logger.error(`send ${msg} error `, err);
         }
     }
 }

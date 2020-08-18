@@ -24,10 +24,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
     async saveFromConfig() {
         const configUsers = configHelper.baseConfig.userInfo
         if (configUsers && configUsers instanceof Array && configUsers.length) {
-            const insertUsers = configUsers.map(async u => {
-                // const hash = crypto.createHash('sha256')
-                // hash.update(u.password)
-                // u.password = hash.digest('hex')
+            configUsers.map(async u => {
                 u.password = UserDB.encryptPassword(u.password)
                 u.uid = this._randomStringHelper.generateUidByEmail(u.email)
                 await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
