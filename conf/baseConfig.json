@@ -22,7 +22,7 @@
         "groupNum": 4
     },
     "//timeout": "区块链链接超时时间，单位毫秒",
-    "timeout": 20000,
+    "timeout": 10000,
     "//isOpenLarkEmit": "是否开启飞书推送",
     "isOpenLarkEmit": false,
     "//userInfo": "用户信息，暂时以明文形式,authority可为user或admin,admin具有修改节点密码的功能，user仅有调用接口的能力,name为用户名称",
@@ -31,49 +31,56 @@
             "email": "ysl@bnqkl.dev",
             "password": "Qq1234",
             "name": "杨税令",
-            "role": 13,
+            "role": 12,
             "status": 0
         },
         {
             "email": "zengpeilin@bnqkl.net",
             "password": "Qq1234",
             "name": "曾培林",
-            "role": 5,
+            "role": 6,
             "status": 0
         },
         {
             "email": "test2@bnqkl.net",
             "password": "Qq1234",
             "name": "测试2",
-            "role": 5,
+            "role": 6,
             "status": 0
         },
         {
             "email": "test11@bnqkl.net",
             "password": "Qq1234",
             "name": "测试11",
-            "role": 5,
+            "role": 6,
             "status": 1
         },
         {
             "email": "test12@bnqkl.net",
             "password": "Qq1234",
             "name": "测试12",
-            "role": 5,
+            "role": 6,
             "status": 1
         },
         {
             "email": "test13@bnqkl.net",
             "password": "Qq1234",
             "name": "测试13",
-            "role": 5,
+            "role": 6,
             "status": 1
         },
         {
             "email": "wenyuqiang@bnqkl.net11",
             "password": "Qq1234",
             "name": "温宇强1",
-            "role": 2,
+            "role": 3,
+            "status": 0
+        },
+        {
+            "email": "wenyuqiang@bnqkl.net",
+            "password": "Qq1234",
+            "name": "温宇强",
+            "role": 6,
             "status": 0
         }
     ],

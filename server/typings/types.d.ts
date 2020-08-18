@@ -32,6 +32,8 @@ declare namespace BFChainGodEyes {
         status: import('../common').USER_STATUS
         /**uid */
         uid: string
+        /**绑定的magic数组,管理员目前只有一个元素,超级管理员没有(空数组),节点管理员可有多个 */
+        bindingMagics: string[]
     }
 
     /**验证码信息 */

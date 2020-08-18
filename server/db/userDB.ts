@@ -1,7 +1,7 @@
 import { Injectable } from '@bfchain/util'
 import { configHelper } from '../helpers/config/configHelper'
 import crypto from 'crypto'
-import { Database } from './database'
+import { Database } from './mongo/database'
 import { logger } from '../logger'
 import { ROLE, USER_STATUS } from '../common'
 import { MongoClient } from './mongo/MongoClient'
@@ -26,6 +26,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
         if (configUsers && configUsers instanceof Array && configUsers.length) {
             configUsers.map(async u => {
                 u.password = UserDB.encryptPassword(u.password)
+                u.bindingMagics = []
                 u.uid = this._randomStringHelper.generateUidByEmail(u.email)
                 await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
                 return u
@@ -54,7 +55,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
 
     async addUser(insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS }) {
         const uid = this._randomStringHelper.generateUidByEmail(insertUser.email)
-        const user = Object.assign(insertUser, { uid })
+        const user = Object.assign(insertUser, { uid }, { bindingMagics: [] })
         user.password = UserDB.encryptPassword(user.password)
         await this.model.insertMany([user])
     }

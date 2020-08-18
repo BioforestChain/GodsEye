@@ -2,13 +2,13 @@ import Koa from 'koa'
 import bodyparser from 'koa-bodyparser'
 import cors from '@koa/cors'
 import compress from 'koa-compress'
-import * as enforceHttps from 'koa-sslify'
 import * as https from 'https'
 import * as http from 'http'
 import * as fs from 'fs'
 import * as path from 'path'
-import * as cluster from 'cluster'
 import * as os from 'os'
+import * as cluster from 'cluster'
+import * as enforceHttps from 'koa-sslify'
 import { helper } from './helpers/moduleMap'
 import { Router } from './router'
 import { Injectable, Resolve } from '@bfchain/util'
@@ -55,7 +55,7 @@ export class BFChainGodEyes {
         app.use(
             cors({
                 keepHeadersOnError: true,
-                origin: '*'
+                origin: '*',
             })
         )
         app.use(this.__genResult.middleware)
@@ -75,6 +75,7 @@ export class BFChainGodEyes {
         const port = configHelper.baseConfig.ports.port
         //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
+            logger.info('server start!')
             https.createServer(httpsOptions, app.callback()).listen(port)
             http.createServer(app.callback()).listen(Number(port) + 100)
         })

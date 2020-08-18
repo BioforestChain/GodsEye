@@ -30,6 +30,8 @@ export class Router {
             { urlOption: API_OPTION.GET_CHAIN_LIST, handler: this.__localOp.getChainList },
             // { urlOption: API_OPTION.GET_CHAIN, handler: this.__localOp.getChain },
             { urlOption: API_OPTION.DELETE_CHAIN, handler: this.__localOp.deleteChain },
+            { urlOption: API_OPTION.BIND_CHAIN, handler: this.__localOp.bindChainBatch },
+            { urlOption: API_OPTION.UNBIND_CHAIN, handler: this.__localOp.unbindChainBatch },
 
             { urlOption: API_OPTION.ADD_NODE, handler: this.__remoteOp.addNodeInfo },
             { urlOption: API_OPTION.ADD_NODE_BATCH, handler: this.__remoteOp.addNodeInfoBatch },
@@ -40,7 +42,7 @@ export class Router {
             { urlOption: API_OPTION.ADD_IDENTITY_BATCH, handler: this.__remoteOp.addIdentityBatch },
             { urlOption: API_OPTION.GET_IDENTITY_SECRET_BATCH, handler: this.__remoteOp.getIdentitySecerts },
             { urlOption: API_OPTION.SET_IDENTITY_SECRET_BATCH, handler: this.__remoteOp.setIdentitySecertsAndNodePassword },
-            { urlOption: API_OPTION.BINDING_IDENTITY_BATCH, handler: this.__remoteOp.bindingIdentityBatch },
+            { urlOption: API_OPTION.BIND_IDENTITY_BATCH, handler: this.__remoteOp.bindingIdentityBatch },
             { urlOption: API_OPTION.DELETE_IDENTITY, handler: this.__remoteOp.delIdentity },
             { urlOption: API_OPTION.CLOSE_NODE_BATCH, handler: this.__remoteOp.closeNodeBatch },
             { urlOption: API_OPTION.PROXY_NODE, handler: this.__remoteOp.proxy },

@@ -1,6 +1,6 @@
 import { Injectable } from '@bfchain/util'
 import { baseUtil } from '../helpers/utils'
-import { Database } from './database'
+import { Database } from './mongo/database'
 import { MongoClient } from './mongo/MongoClient'
 
 @Injectable()

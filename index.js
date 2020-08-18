@@ -4,6 +4,7 @@ const nodemon = require('nodemon')
 const mongoose = require('mongoose')
 const platform = process.platform
 const mongoDbUrl = `mongodb://bnqkl:bfchain2019@127.0.0.1:27027/god_eyes?authSource=admin`
+process.env.NODE_ENV = 'dev'
 
 const closeMongo = async () => {
   try {

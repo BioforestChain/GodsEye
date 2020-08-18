@@ -1,7 +1,7 @@
 import { Injectable } from '@bfchain/util'
 import { FilterQuery, Model, Document } from 'mongoose'
 import { CollectionInsertManyOptions } from 'mongodb'
-import { mongoApi } from './mongo/mongoApi'
+import { mongoApi } from './mongoApi'
 
 @Injectable()
 export abstract class Database<T extends Document> {
