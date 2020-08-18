@@ -1,39 +1,19 @@
 server-account-add {
-  ion-content {
-    --background: #F5F8FF;
-    .title {
-      margin-bottom: 2.5rem;
-    }
-    .role-type {
-      margin-left: 1.33rem;
-      background: rgba(21, 22, 26, .07);
-      border-radius: 2rem;
-      width: auto;
-      display: inline-flex;
-      align-items: center;
-      span {
-        font-size: 1.3rem;
-        color: $color-gray;
-        display: inline-block;
-        padding: .4rem 1.33rem;
-        &.active {
-          color: $color-main;
-          font-weight: $semi-bold;
-          background: #fff;
-          border-radius: 1.166667rem;
-        }
-      }
-    }
+  ion-content.common {
+    background-color: #fff;
+    
     form {
       width: 28.58rem;
       padding: 1.67rem;
       margin: 1rem auto 0;
+      padding-top: .5rem;
       background: #fff;
       mat-form-field {
         width: 100%;
       }
       button {
         float: left;
+        margin-top: $size-16;
       }
     }
   }

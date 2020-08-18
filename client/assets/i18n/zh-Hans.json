@@ -162,7 +162,7 @@
 
     "accountManagement":"账号管理",
     "accountDetail":"账号详情",
-    "addAccount":"新增账号",
+    "addAccount":"新增管理员",
     "addAccountNameHint":"（2-12个字符）",
     "addAccountSuccess":"新增账号成功",
     "adminAlreadyExists":"管理员名称已存在",

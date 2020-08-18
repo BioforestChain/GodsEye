@@ -17,13 +17,10 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 })
 export class ServerAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
-  ADMIN = 'a_adminName'
-  USER = 'a_normalUserName'
   get nameKey() {
-    const n = this.role === UserRole.SuperAdmin ? this.ADMIN : this.USER
-    return FanyiPipe.transform(n)
+    return FanyiPipe.transform('a_adminName')
   }
-  public role = UserRole.SuperAdmin
+  public newAdminRole = UserRole.ChainAdmin
   public form = new FormGroup({
     name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
     email: new FormControl('wenyuqiang@bnqkl.net11', [Validators.required, Validators.pattern(emailReg)]),
@@ -39,10 +36,10 @@ export class ServerAccountAdd implements ViewWillEnter {
   ionViewWillEnter() {
     if (this.appService.userIsSuperAdmin) {
       this.isSuperAdmin = true
-      this.role = UserRole.SuperAdmin
+      this.newAdminRole = UserRole.ChainAdmin
     } else if (this.appService.userIsChainAdmin) {
       this.isSuperAdmin = false
-      this.role = UserRole.ChainAdmin
+      this.newAdminRole = UserRole.NodeAdmin
     } else {
       this.snackBar.error('a_noPermission')
       this.router.navigate(['server', 'account-manage'])
@@ -53,16 +50,16 @@ export class ServerAccountAdd implements ViewWillEnter {
     if (this.form.status === 'INVALID') return
 
     const value = this.form.value
-    const res = await this.api.addUser(Object.assign({}, { role: this.role }, value))
+    const res = await this.api.addUser(Object.assign({}, { role: this.newAdminRole }, value))
     if (res.code === 0) {
       this.snackBar.success('addAccountSuccess')
       this.router.navigate(['server', 'account-manage'])
     } else {
       let msg = `r_${res.code}`
       if (res.code === 10115) {
-        if (this.role === UserRole.SuperAdmin) {
+        if (this.newAdminRole === UserRole.SuperAdmin) {
           msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_adminName') })
-        } else if (this.role === UserRole.ChainAdmin) {
+        } else if (this.newAdminRole === UserRole.ChainAdmin) {
           msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_normalUserName') })
         }
       }
