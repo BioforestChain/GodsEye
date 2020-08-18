@@ -3,6 +3,7 @@ import { Ajax , Config } from '@helpers/ajax'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, host, port } from '@helpers/constants'
+import { UserRole } from './app.service'
 
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 
@@ -89,7 +90,7 @@ export class Api {
   shutdown(params: { password: string }) {
     return this.ajax.post('/shutDown', params)
   }
-  addUser(params: { role: string, email: string, name: string }) {
+  addUser(params: { role: UserRole, email: string, name: string }) {
     return this.ajax.post('/user', params)
   }
   delUser(params: { email: string }) {
