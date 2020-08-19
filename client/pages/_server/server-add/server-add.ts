@@ -27,7 +27,7 @@ export class ServerAdd implements ViewWillEnter {
     private loadingController: LoadingController
   ) {}
   get remainingLengthHint() {
-    const v = this.addServerForm.controls['serverIp'].value
+    const v = this.addServerForm.controls['serverHost'].value
     let c: number = v ? v.length : 0
     return `(${c}/40)`
   }
@@ -87,7 +87,7 @@ export class ServerAdd implements ViewWillEnter {
   }
   addServerForm = new FormGroup({
     serverName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(4)]),
-    serverIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
+    serverHost: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
   })
 
   get canSubmit() {
@@ -98,25 +98,25 @@ export class ServerAdd implements ViewWillEnter {
   }
   async validateAndGetServer() {
     try {
-      const { serverName, serverIp } = this.addServerForm.value
+      const { serverName, serverHost } = this.addServerForm.value
 
-      const parts: string[] = serverIp.split(':')
+      const parts: string[] = serverHost.split(':')
       if (parts.length > 2) {
-        throw { control: 'serverIp', error: { pattern: true } }
+        throw { control: 'serverHost', error: { pattern: true } }
       }
       let port = undefined
       if (parts.length > 1) {
         port = Number.parseInt(parts[1])
         if (Number.isNaN(port) || port <= 0 || port > 65535) {
-          throw { control: 'serverIp', error: { port: true } }
+          throw { control: 'serverHost', error: { port: true } }
         }
       }
 
-      const s = { name: serverName, ip: parts[0], port, createTime: Date.now(), userCount: 0, managerCount: 0, chainCount: 0 } as Server
+      const s = { name: serverName, host: serverHost, createTime: Date.now() } as Server
       if (await this.serverService.nameExists(s.name)) {
         throw { control: 'serverName', error: { exists: true } }
-      } else if (await this.serverService.hostExists(s.ip, s.port)) {
-        throw { control: 'serverIp', error: { exists: true } }
+      } else if (await this.serverService.hostExists(s.host)) {
+        throw { control: 'serverHost', error: { exists: true } }
       }
 
       return s
