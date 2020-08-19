@@ -1,27 +1,28 @@
 import { Message, Type, Field } from '@bfchain/protobuf'
 
-@Type.d('db-server')
-export class UIServerModule extends Message<UIServerModule> {
+@Type.d('server')
+export class UIServerModel extends Message<UIServerModel> {
   static INC = 1
-  @Field.d(UIServerModule.INC++, 'string')
+  @Field.d(UIServerModel.INC++, 'string')
   name!: string
-  @Field.d(UIServerModule.INC++, 'string')
+  @Field.d(UIServerModel.INC++, 'string')
   host!: string
-  @Field.d(UIServerModule.INC++, 'uint32')
+  @Field.d(UIServerModel.INC++, 'uint32')
   createTime!: number
 }
 
-@Type.d('db-node')
-export class UINodesModule extends Message<UINodesModule> {
+@Type.d('node')
+export class UINodesModel extends Message<UINodesModel> {
   static INC = 1
-  @Field.d(UINodesModule.INC++, 'string')
-  server!: string
-  @Field.d(UINodesModule.INC++, 'string')
+  @Field.d(UINodesModel.INC++, 'string')
+  serverName!: string
+  @Field.d(UINodesModel.INC++, 'string')
   email!: string
-  @Field.d(UINodesModule.INC++, 'string')
+  @Field.d(UINodesModel.INC++, 'string')
   magic!: string
-  @Field.d(UINodesModule.INC++, 'string')
+  @Field.d(UINodesModel.INC++, 'string')
   host!: string
-  @Field.d(UINodesModule.INC++, 'string')
+  @Field.d(UINodesModel.INC++, 'string')
   systemKey!: string
 }
+

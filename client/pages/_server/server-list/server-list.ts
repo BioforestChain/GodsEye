@@ -1,23 +1,21 @@
-import { Component, OnInit, AfterViewChecked, OnDestroy } from '@angular/core'
-import { Router, ActivatedRoute, NavigationEnd } from '@angular/router'
-import { Location } from '@angular/common'
-import { FormControl, Validators, FormGroupDirective, NgForm, RequiredValidator, Validator, AbstractControl, ValidationErrors, FormGroup } from '@angular/forms'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { Component } from '@angular/core'
+import { Router } from '@angular/router'
+import { LoadingController, ViewWillEnter } from '@ionic/angular'
 
 import './server-list.scss'
 
-import { ServerService, Server, SelectedServer } from '@app/server.service'
-import { ipReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
-import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { Api } from '@app/app.api'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { DBServers, Server } from '@helpers/db'
+import { AppService } from '@app/app.service'
 
-interface ServerInfo extends SelectedServer {
+interface ServerInfo extends Server {
   managerCount: number
   userCount: number
   chainCount: number
+  status?: 'on' | 'off'
 }
 
 @Component({
@@ -29,7 +27,8 @@ export class ServerList implements ViewWillEnter {
     private router: Router,
     private snackBar: SnackBar,
     private loadingController: LoadingController,
-    private serverService: ServerService,
+    private dbServers: DBServers,
+    private appService: AppService,
     private api: Api,
     private confirm: Confirm
   ) {}
@@ -41,21 +40,20 @@ export class ServerList implements ViewWillEnter {
 
   servers: ServerInfo[] = []
 
-  getStatIconSuffix(s: ServerInfo) {
-    if (s.status === 'on') {
+  getStatIconSuffix(serverInfo: ServerInfo) {
+    if (serverInfo.status === 'on') {
       return '_nor'
-    } else if (s.status === 'off') {
+    } else if (serverInfo.status === 'off') {
       return '_dis'
     }
     return ''
   }
-  handleServerClick(s: ServerInfo) {
-    if (s.status === 'off') {
+  handleServerClick(serverInfo: ServerInfo) {
+    if (serverInfo.status === 'off') {
       return
     }
-    this.serverService.selectServer(s).then(() => {
-      this.router.navigateByUrl('/login')
-    })
+    this.appService.setServerInfo(serverInfo)
+    this.router.navigateByUrl('/login')
   }
   buildQueryTask(url): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -66,29 +64,23 @@ export class ServerList implements ViewWillEnter {
           return Promise.reject(res)
         }
       }
-      this.api
-        .getServerInfo(url, { callback: ajaxCallback })
-        .then(info => resolve(info))
-        .catch(e => reject(e))
+      this.api.getServerInfo(url, { callback: ajaxCallback }).then(info => resolve(info)).catch(e => reject(e))
     })
   }
   async updateInfoFromServer() {
     // 从服务器加载信息
-    const tasks = this.servers.map(s => {
-      const url = `${this.serverService.getServerHost(s)}/serverInfo`
-      console.log(url)
-      return this.buildQueryTask(url)
-        .then(info => {
-          const { data } = info
-          s.managerCount = data.managerCount
-          s.chainCount = data.chainCount
-          s.userCount = data.userCount
-          s.status = 'on'
-        })
-        .catch(e => {
-          s.status = 'off'
-          console.warn(`warn: server info update (from server) fail: ${s.name}`)
-        })
+    const tasks = this.servers.map(server => {
+      const url = `//${server.host}/serverInfo`
+      // console.log(url)
+      return this.buildQueryTask(url).then(({ data }) => {
+        server.managerCount = data.managerCount
+        server.chainCount = data.chainCount
+        server.userCount = data.userCount
+        server.status = 'on'
+      }).catch(e => {
+        server.status = 'off'
+        console.warn(`warn: server info update (from server) fail: ${server.name}, error info: ${e}`)
+      })
     })
     await Promise.all(tasks)
     const servers = this.servers
@@ -100,11 +92,11 @@ export class ServerList implements ViewWillEnter {
   @asyncLoadingGenerator()
   async reloadServers() {
     try {
-      const x = await this.serverService.getServers()
-      if (x.length === 0) {
+      const servers = await this.dbServers.getServers()
+      if (servers.length === 0) {
         this.router.navigateByUrl('/server/add/bind')
       }
-      this.servers = x.map((s: any) => {
+      this.servers = servers.map((s: any) => {
         return { ...s, status: 'off', managerCount: '--', userCount: '--', chainCount: '--' } as ServerInfo
       })
       this.updateInfoFromServer()
@@ -116,14 +108,6 @@ export class ServerList implements ViewWillEnter {
   }
 
   async handleAddServer() {
-    try {
-      const success = await this.router.navigate(['server', 'add', 'add'])
-      if (!success) {
-        throw new Error('navicate failed')
-      }
-    } catch (e) {
-      const msg = `${FanyiPipe.transform('add')}${FanyiPipe.transform('failed')}`
-      this.snackBar.open(msg, 'close')
-    }
+    this.router.navigate(['server', 'add', 'add'])
   }
 }

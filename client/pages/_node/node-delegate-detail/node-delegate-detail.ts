@@ -1,20 +1,19 @@
-import { Component, ViewChild, Input } from '@angular/core'
-import './delegate-detail.scss'
+import { Component } from '@angular/core'
+import './node-delegate-detail.scss'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
-import { ServerService } from '@app/server.service'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import moment from 'moment'
 
 @Component({
-  selector: 'delegate-detail',
-  templateUrl: 'delegate-detail.html',
+  selector: 'node-delegate-detail',
+  templateUrl: 'node-delegate-detail.html',
 })
-export class DelegateDetail implements ViewWillEnter {
+export class NodeDelegateDetail implements ViewWillEnter {
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -22,7 +21,6 @@ export class DelegateDetail implements ViewWillEnter {
     private snackBar: SnackBar,
     private confirm: Confirm,
     private appService: AppService,
-    private serverService: ServerService,
     private loadingController: LoadingController
   ) {}
   delegate = {
@@ -38,13 +36,15 @@ export class DelegateDetail implements ViewWillEnter {
     name: '',
     hostname: '',
   }
+  host
+  address
   async ionViewWillEnter() {
-    const delegateInfo = this.appService.getDelegateInfo()
-    const nodeInfo = this.appService.getNodeInfo()
-    this.node.name=nodeInfo.name
-    this.node.hostname=nodeInfo.hostname
-    this.delegate.address = delegateInfo.address
-    this.delegate.joinTime = moment(delegateInfo.createTime).format('YYYY-MM-DD')
+    this.host = this.route.snapshot.paramMap.get('host')
+    this.address = this.route.snapshot.paramMap.get('address')
+    // this.node.name=nodeInfo.name
+    // this.node.hostname=nodeInfo.hostname
+    // this.delegate.address = delegateInfo.address
+    // this.delegate.joinTime = moment(delegateInfo.createTime).format('YYYY-MM-DD')
   }
   chainInfo = this.appService.getChainInfo()
 
@@ -59,7 +59,7 @@ export class DelegateDetail implements ViewWillEnter {
     }
     return seg.reverse().join(',')
   }
- 
+
   @asyncLoadingGenerator()
   async doDelete() {
     const { magic } = this.chainInfo

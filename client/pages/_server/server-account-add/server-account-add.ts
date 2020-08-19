@@ -6,10 +6,11 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
-import { AppService, UserRole } from '@app/app.service'
+import { AppService } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { USER_ROLE } from '@helpers/constants'
 
 @Component({
   selector: 'server-account-add',
@@ -20,7 +21,7 @@ export class ServerAccountAdd implements ViewWillEnter {
   get nameKey() {
     return FanyiPipe.transform('a_adminName')
   }
-  public newAdminRole = UserRole.ChainAdmin
+  public newAdminRole = USER_ROLE.ChainAdmin
   public form = new FormGroup({
     name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
     email: new FormControl('wenyuqiang@bnqkl.net11', [Validators.required, Validators.pattern(emailReg)]),
@@ -36,10 +37,10 @@ export class ServerAccountAdd implements ViewWillEnter {
   ionViewWillEnter() {
     if (this.appService.userIsSuperAdmin) {
       this.isSuperAdmin = true
-      this.newAdminRole = UserRole.ChainAdmin
+      this.newAdminRole = USER_ROLE.ChainAdmin
     } else if (this.appService.userIsChainAdmin) {
       this.isSuperAdmin = false
-      this.newAdminRole = UserRole.NodeAdmin
+      this.newAdminRole = USER_ROLE.NodeAdmin
     } else {
       this.snackBar.error('a_noPermission')
       this.router.navigate(['server', 'account-manage'])

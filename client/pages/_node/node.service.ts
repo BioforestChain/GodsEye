@@ -1,12 +1,10 @@
-import { Injectable, OnInit } from '@angular/core'
+import { Injectable } from '@angular/core'
 import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import { ServerService } from '@app/server.service'
-import db from '@helpers/db'
-import { ViewWillEnter } from '@ionic/angular'
 import { cryptoSha256 } from '@helpers/utils'
+import { DBNodes } from '@helpers/db'
 
 export interface NodeDetail {
   createAt: string,
@@ -43,9 +41,10 @@ export class NodeService {
   constructor(
     private appService: AppService,
     private api: Api,
-    private serverService: ServerService,
+    private dbNodes: DBNodes,
   ) {
   }
+  serverInfo = this.appService.getServerInfo()
 
   async updateNodeList() {
     const res = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
@@ -65,7 +64,7 @@ export class NodeService {
     for (let i = 0, l = this.nodeList.opened.length; i < l; i++) {
       if (!this.nodeList.opened[i].delay) {
 
-        await this.aa(i)
+        await this.getNodeDetailAjax(i)
       }
     }
   }
@@ -73,56 +72,47 @@ export class NodeService {
     for (let i = 0, l = this.nodeList.opened.length; i < l; i++) {
       if (!this.nodeList.opened[i].hostname === ip) {
         if (this.nodeList.opened[i].delay) {
-          await this.aa(i)
+          await this.getNodeDetailAjax(i)
           return this.nodeList.opened[i]
         }
       }
     }
   }
-  async aa(i) {
-    const a: any = new Date()
-    try {
-      const detail = this.nodeList.opened[i]
-      const { password } = await this.getNode(detail.hostname)
-      const res = await this.api.proxyNode({
-        hostname: detail.hostname,
-        data: {
-          verifyType: '001',
-          verifyKey: await cryptoSha256(password),
-        },
-        port: detail.port,
-        apiPath: 'post/api/system/getSystemNodeInfo',
-      })
+
+  async getNodeDetailAjax(i) {
+    const a = new Date().getTime()
+    const detail = this.nodeList.opened[i]
+    const { password } = await this.getNode(detail.hostname)
+    const verifyKey = await cryptoSha256(password)
+    const res = await this.api.getSystemNodeInfo({
+      hostname: detail.hostname,
+      port: detail.port,
+      data: { verifyType: '001', verifyKey },
+    }, { callback: (res) => {
       if (res.code === 0) {
         if (res.data.success) {
           Object.assign(this.nodeList.opened[i], res.data.result.nodeInfo)
+          const b = new Date().getTime()
+          Object.assign(this.nodeList.opened[i], { delay: (b - a) + 'ms' })
+          this.nodeListSubject.next(this.nodeList)
         }
       }
-    } finally {
-      const b: any = new Date()
-      Object.assign(this.nodeList.opened[i], { delay: (b - a) + 'ms' })
-      this.nodeListSubject.next(this.nodeList)
-    }
+    }})
   }
 
-
-  async getNode(ip: string) {
-    const server = await this.serverService.getCurrentServer()
+  async getNode(host: string) {
     const magic = this.appService.getChainInfo().magic
-    const node = await db.nodes.where({ serverName: server.name, magic, ip }).first()
+    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, magic, host })
     return node
   }
   async getNodes() {
-    const server = await this.serverService.getCurrentServer()
-    const magic = this.appService.getChainInfo().magic
-    const nodes = await db.nodes.where({ serverName: server.name, magic })
+    const nodes = await this.dbNodes.getNodes()
     return nodes
   }
 
   async addNode(node: { ip: string, password: string }) {
-    const s = await this.serverService.getCurrentServer()
     const magic = this.appService.getChainInfo().magic
-    const entity = { serverName: s.name, magic, ...node }
-    await db.nodes.put(entity)
+    const entity = { serverName: this.serverInfo.name, magic, ...node }
+    await this.dbNodes.addNode(entity)
   }
 }

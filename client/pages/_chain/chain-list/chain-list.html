@@ -33,14 +33,14 @@
     </div>
   </mat-sidenav>
 
-  <mat-sidenav-content *ngIf="server && userInfo">
+  <mat-sidenav-content *ngIf="serverInfo && userInfo">
     <ion-header mode="ios" class="common">
       <ion-toolbar mode="md">
         <ion-buttons slot="start">
           <div (click)="sidenav.toggle()" class="i-icon icon_nav_Navmenu_18"></div>
         </ion-buttons>
         <ion-title>
-          {{ server.name }}
+          {{ serverInfo.name }}
         </ion-title>
       </ion-toolbar>
     </ion-header>

@@ -95,15 +95,11 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   }
   @asyncLoadingGenerator()
   async doGetCode() {
-    try {
-      const res = await this.api.getVerificationCode({ email: this.email })
-      if (res.code === 0) {
-        this.startTimer()
-      } else {
-        this.snackBar.error(`r_${res.code}`)
-      }
-    } catch (e) {
-    } finally {
+    const res = await this.api.getVerificationCode({ email: this.email })
+    if (res.code === 0) {
+      this.startTimer()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
   }
   async getCode() {

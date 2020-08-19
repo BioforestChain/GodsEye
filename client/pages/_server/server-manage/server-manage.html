@@ -5,9 +5,9 @@
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
-    <div class="common-card" *ngIf="server">
-      <div class="header">{{ server.name }}</div>
-      <div class="ip">IP:{{ formatServerIp(server) }}</div>
+    <div class="common-card" *ngIf="serverInfo">
+      <div class="header">{{ serverInfo.name }}</div>
+      <div class="ip">IP:{{ serverInfo.host }}</div>
     </div>
     <button mat-button class="normal" routerLink="../shutdown">{{ 'shutdownServer' | fanyi }}</button>
 </ion-content>
