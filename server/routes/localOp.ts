@@ -3,13 +3,14 @@ import { Injectable, bindThis } from '@bfchain/util'
 import * as fs from 'fs'
 import { logger } from '../logger'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
+import { UserDB } from '../db/userDB'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
-import { RESPONSE_CODE } from '../common'
-import { CustomError } from '../helpers/moduleError/customError'
+import { RESPONSE_CODE, ROLE } from '../common'
+import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 
 @Injectable()
 export class LocalOp {
-    constructor(private __gensisBlockInfoDB: GensisBlockInfoDB) {}
+    constructor(private __gensisBlockInfoDB: GensisBlockInfoDB, private __userDB: UserDB) {}
 
     /**
      * 添加链
@@ -96,6 +97,90 @@ export class LocalOp {
     async deleteChain(ctx: KoaContext) {
         const query = ctx.request.body
         const result = await this.__gensisBlockInfoDB.dbDelete({ 'gensisBlock.magic': query.magic })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 绑定链
+     * @param ctx
+     */
+    @bindThis
+    async bindChainBatch(ctx: KoaContext) {
+        const { bindDatas } = ctx.request.body
+        const { role, bindingMagics } = ctx.userInfo!
+        const func = async (email: string, magic: string) => {
+            const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
+            if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
+            const targetRole = targetUser.role
+            try {
+                if (role === ROLE.SUPER_ADMIN) {
+                    if (targetRole !== ROLE.ADMIN) throw 'should be admin'
+                } else if (role === ROLE.ADMIN) {
+                    if (targetRole !== ROLE.USER) throw 'should be user'
+                    if (!bindingMagics.includes(magic)) throw 'should be my bindingMagics'
+                } else {
+                    throw `your role wrong`
+                }
+            } catch (e) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
+            }
+            const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
+            if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
+            if (targetRole === ROLE.ADMIN) {
+                //如果对管理员操作,需要把原来绑定这个链的管理员给自动解绑了
+                await this.__userDB.model.updateOne({ bindingMagics: magic, role: ROLE.ADMIN }, { $pull: { bindingMagics: magic } })
+                await this.__userDB.model.updateOne({ email }, { $set: { bindingMagics: [magic] } })
+            } else if (targetRole === ROLE.USER) {
+                await this.__userDB.model.updateOne({ email }, { $push: { bindingMagics: magic } })
+            }
+            return email
+        }
+        const promiseArr = []
+        for (let email in bindDatas) {
+            promiseArr.push(func(email, bindDatas[email]))
+        }
+        await Promise.all(promiseArr)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 解绑链
+     * @param ctx
+     */
+    @bindThis
+    async unbindChainBatch(ctx: KoaContext) {
+        const { unbindDatas } = ctx.request.body
+        const { role, bindingMagics } = ctx.userInfo!
+        const func = async (email: string, magic: string) => {
+            const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
+            if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
+            const targetRole = targetUser.role
+            try {
+                if (role === ROLE.SUPER_ADMIN) {
+                    if (targetRole !== ROLE.ADMIN) throw 'should be admin'
+                } else if (role === ROLE.ADMIN) {
+                    if (targetRole !== ROLE.USER) throw 'should be user'
+                    if (!bindingMagics.includes(magic)) throw 'should be my bindingMagics'
+                } else {
+                    throw `your role wrong`
+                }
+            } catch (e) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
+            }
+            const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
+            if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
+            if (targetRole === ROLE.ADMIN) {
+                await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
+            } else if (targetRole === ROLE.USER) {
+                await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
+            }
+            return email
+        }
+        const promiseArr = []
+        for (let email in unbindDatas) {
+            promiseArr.push(func(email, unbindDatas[email]))
+        }
+        await Promise.all(promiseArr)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
     // /**

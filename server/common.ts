@@ -12,11 +12,11 @@ export enum HTTP_STATUS_CODE {
 
 export enum ROLE {
     /**超级管理员 */
-    SUPER_ADMIN = 13,
+    SUPER_ADMIN = 12,
     /**管理员 */
-    ADMIN = 5,
+    ADMIN = 6,
     /**用户 */
-    USER = 2,
+    USER = 3,
 }
 
 export enum VERIFICATION_CODE_STATUS {
@@ -126,6 +126,8 @@ export enum RESPONSE_CODE {
     INVALID_HOST = 10134,
     /**添加节点失败 */
     ADD_NODE_FAIL = 10135,
+    /**无该链权限 */
+    NO_CHAIN_PERMISSION = 10136,
 }
 
 export enum HTTP_METHODS {
@@ -136,22 +138,23 @@ export enum HTTP_METHODS {
 }
 
 export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
+    //在当前权限设定下 8为超管专用 6为管理员专用 4为超管,管理用共用 3和1为用户专用 2为用户,管理员共用
     /**登录 */
     LOGIN: { method: HTTP_METHODS.POST, path: '/login', auth: 0 },
     /**注销 */
     LOGOUT: { method: HTTP_METHODS.GET, path: '/logout', auth: 0 },
     /**关机 */
-    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 4 },
+    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 8 },
     /**添加用户 */
     ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 4 },
     /**添加链 */
-    ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 4 },
+    ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 8 },
     /**查看链列表 */
     GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: '/chain/list', auth: 0 },
     /**查看链 */
     GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 0 },
     /**删除链 */
-    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 4 },
+    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 8 },
     /**获取验证码 */
     GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: '/verificationCode', auth: 0 },
     /**验证验证码 */
@@ -171,33 +174,37 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**获取用户详情 */
     GET_USER: { method: HTTP_METHODS.GET, path: '/user', auth: 0 },
     /**新增节点 */
-    ADD_NODE: { method: HTTP_METHODS.POST, path: '/node', auth: 2 },
+    ADD_NODE: { method: HTTP_METHODS.POST, path: '/node', auth: 6 },
     /**批量新增节点 */
-    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: '/node/batch', auth: 2 },
+    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: '/node/batch', auth: 6 },
     /**獲取節點列表 */
     GET_NODE_LIST: { method: HTTP_METHODS.GET, path: '/node/list', auth: 2 },
     /**批量刪除节点 */
-    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 2 },
+    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 6 },
     /**添加身份 */
-    ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 2 },
+    ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 6 },
     /**获取身份列表 */
     GET_IDENTITY_LIST: { method: HTTP_METHODS.GET, path: '/node/identity/list', auth: 2 },
     /**批量添加身份 */
-    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/batch', auth: 2 },
+    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/batch', auth: 6 },
     /**批量绑定身份 */
-    BINDING_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
+    BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
     /**获取身份密钥 */
-    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 2 },
+    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 6 },
     /**設置身份密钥 */
-    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 2 },
+    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 6 },
     /**删除身份 */
-    DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 2 },
+    DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 6 },
     /**关闭节点 */
-    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 2 },
+    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 6 },
     /**代理节点 */
-    PROXY_NODE: { method: HTTP_METHODS.POST, path: '/node/proxy', auth: 2 },
+    PROXY_NODE: { method: HTTP_METHODS.POST, path: '/node/proxy', auth: 6 },
     /**批量修改节点密码 */
-    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 2 },
+    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 6 },
+    /**绑定链 */
+    BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
+    /**解绑链 */
+    UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -278,7 +285,7 @@ export const REGEX_OBJECT = {
 export const VERIFICATION_CODE_VALID_TIME = 5 * 60 * 1000
 /**验证码获取间隔 */
 export const GET_VERIFICATION_CODE_INTERCAL_TIME = 60 * 1000
-/**服务器基础信息持续时间 */
+/**服务器基础信息缓存持续时间 */
 export const SERVER_INFO_CACHE_DURATION_TIME = 60 * 1000
 /**token有效时间 单位秒 */
 export const TOKEN_EXPIRES = 60 * 60

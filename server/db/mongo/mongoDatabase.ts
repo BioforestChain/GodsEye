@@ -56,6 +56,7 @@ function initDataBase(mongoDb: MongoModel) {
             name: { type: String, required: true },
             role: { type: Number, required: true }, //角色
             status: { type: Number, required: true }, //账户状态
+            bindingMagics: { type: Array, required: true }, //绑定的角色数组
             // createdAt: Number,
             // updatedAt: Number,
             // verificationCode: { type: verificationCodeSchema, required: false },
@@ -73,6 +74,7 @@ function initDataBase(mongoDb: MongoModel) {
     // userSchema.index({ email: 1 }, { unique: true })
     userSchema.index({ name: 1 }, { unique: true })
     userSchema.index({ uid: 1 }, { unique: true })
+    userSchema.index({ bindingMagics: 1 })
     userSchema.index({ email: 1, password: 1 }) //这个复合索引可以免费获得 email:1 索引,隐式索引
     mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
 

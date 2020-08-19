@@ -258,7 +258,7 @@ export class CheckRule {
         const myRole = ctx.userInfo!.role
         const newUserRole = arg
         if (myRole === ROLE.SUPER_ADMIN) {
-            if (newUserRole !== ROLE.USER && newUserRole !== ROLE.ADMIN) throw 'should be user or admin'
+            if (newUserRole !== ROLE.ADMIN) throw 'should be admin'
         } else if (myRole === ROLE.ADMIN) {
             if (newUserRole !== ROLE.USER) throw 'should be user'
         } else {
@@ -485,7 +485,7 @@ export class CheckModel {
                 data: crco([nodeChangePassword]),
                 magic: crco([stringOfLengthGT0]),
             },
-            BINDING_IDENTITY_BATCH: {
+            BIND_IDENTITY_BATCH: {
                 hostnames: crco([notEmptyStringArray]),
                 magic: crco([stringOfLengthGT0]),
             },
@@ -511,6 +511,12 @@ export class CheckModel {
             },
             GET_NODE_LIST: {
                 magic: crco([stringOfLengthGT0]),
+            },
+            BIND_CHAIN: {
+                bindDatas: crco([object]),
+            },
+            UNBIND_CHAIN: {
+                unbindDatas: crco([object]),
             },
         }
         return ruleConfigs
