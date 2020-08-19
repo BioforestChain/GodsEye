@@ -80,7 +80,11 @@ export class LoginReset {
           this.snackBar.success('l_passwordModifySuccess')
           this.router.navigate(['login', 'account'], { replaceUrl: true })
         } else {
-          this.snackBar.error(`r_${res.code}`)
+          let msg=`r_${res.code}`
+          if(res.code===10103){
+            msg=`a_oldPasswordError`
+          }
+          this.snackBar.error(msg)
         }
       } else {
         const newPassword = await cryptoSha256(this.form.value.newPassword)
@@ -90,11 +94,7 @@ export class LoginReset {
           this.snackBar.success('l_passwordResetSuccess')
           this.router.navigate(['login', 'account'], { replaceUrl: true })
         } else {
-          let msg=`r_${res.code}`
-          if(res.code===10103){
-            msg=`a_oldPasswordError`
-          }
-          this.snackBar.error(msg)
+          this.snackBar.error(`r_${res.code}`)
         }
       }
     } catch (e) {
