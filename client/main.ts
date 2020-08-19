@@ -43,14 +43,18 @@ function main() {
   }).catch((err) => console.error(err))
 }
 function _appendVersionInfo() {
-  if (process.env.NODE_ENV === 'development') {
+  if (location.search.indexOf('debug') > 0) {
+    localStorage.setItem('debug', '1')
+  }
+  const debug = localStorage.getItem('debug')
+  if (debug === '1') {
     const versionDiv = document.createElement('div')
     versionDiv.style.position = 'absolute'
     versionDiv.style.color = 'gray'
     versionDiv.style.right = '0px'
     versionDiv.style.bottom = '0px'
     versionDiv.style.zIndex = '9999'
-    versionDiv.innerText = 'v0.3.0 build 20200819'
+    versionDiv.innerText = 'v0.3.1 build 20200819'
     document.body.appendChild(versionDiv)
   }
 }
