@@ -72,7 +72,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
   }
   goDetail(item) {
     // console.log(magic)
-    if (this.userInfo.role === 2) {
+    if (!this.appService.userIsSuperAdmin) {
       this.appService.setChainInfo(item)
       this.router.navigate(['node'])
     }
