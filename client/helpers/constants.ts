@@ -22,15 +22,24 @@ export const host = HOST
 //   { value: 'linux', name: 'linux' }
 // ]
 
-//用户身份
-export enum ROLE {
-  /**超级管理员 */
-  SUPER_ADMIN = 13,
-  /**管理员 */
-  ADMIN = 5,
-  /**用户 */
-  USER = 2,
+export enum USER_ROLE {
+  // 节点管理员
+  NodeAdmin = 2,
+  // 链管理员
+  ChainAdmin = 5,
+  // 超级管理员
+  SuperAdmin = 13
 }
+
+//用户身份
+// export enum ROLE {
+//   /**超级管理员 */
+//   SUPER_ADMIN = 13,
+//   /**管理员 */
+//   ADMIN = 5,
+//   /**用户 */
+//   USER = 2,
+// }
 
 //用户状态
 export enum USER_STATUS {
@@ -51,6 +60,13 @@ export enum NODE_LIST_TYPE {
   /**未綁定受托人且沒有身份 */
   RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
 }
+// enum NODE_LIST_TYPE {
+//   /**有身份 */
+//   HAVE_IDENTITY = 0,
+//   /**无身份 */
+//   HAVE_NOT_IDENTITY = 1,
+// }
+
 
 //添加節點狀態
 export enum ADD_NODE_STATUS {

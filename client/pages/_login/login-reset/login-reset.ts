@@ -69,36 +69,31 @@ export class LoginReset {
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
+    if (this.email === 'null') {
+      const oldPassword = await cryptoSha256(this.form.value.oldPassword)
+      const newPassword = await cryptoSha256(this.form.value.newPassword)
+      const res = await this.api.changePassword({ oldPassword, newPassword })
 
-    try {
-      if (this.email === 'null') {
-        const oldPassword = await cryptoSha256(this.form.value.oldPassword)
-        const newPassword = await cryptoSha256(this.form.value.newPassword)
-        const res = await this.api.changePassword({ oldPassword, newPassword })
-
-        if (res.code === 0) {
-          this.snackBar.success('l_passwordModifySuccess')
-          this.router.navigate(['login', 'account'], { replaceUrl: true })
-        } else {
-          let msg=`r_${res.code}`
-          if(res.code===10103){
-            msg=`a_oldPasswordError`
-          }
-          this.snackBar.error(msg)
-        }
+      if (res.code === 0) {
+        this.snackBar.success('l_passwordModifySuccess')
+        this.router.navigate(['login', 'account'], { replaceUrl: true })
       } else {
-        const newPassword = await cryptoSha256(this.form.value.newPassword)
-        const res = await this.api.resetPassword({ email: this.email, newPassword })
-
-        if (res.code === 0) {
-          this.snackBar.success('l_passwordResetSuccess')
-          this.router.navigate(['login', 'account'], { replaceUrl: true })
-        } else {
-          this.snackBar.error(`r_${res.code}`)
+        let msg=`r_${res.code}`
+        if(res.code===10103){
+          msg=`a_oldPasswordError`
         }
+        this.snackBar.error(msg)
       }
-    } catch (e) {
-    } finally {
+    } else {
+      const newPassword = await cryptoSha256(this.form.value.newPassword)
+      const res = await this.api.resetPassword({ email: this.email, newPassword })
+
+      if (res.code === 0) {
+        this.snackBar.success('l_passwordResetSuccess')
+        this.router.navigate(['login', 'account'], { replaceUrl: true })
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
     }
   }
 }

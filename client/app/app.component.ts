@@ -1,7 +1,6 @@
 import { Component } from '@angular/core'
 
 import { TranslateService } from '@ngx-translate/core'
-import { ServerService } from './server.service'
 
 @Component({
   selector: 'app',
@@ -13,15 +12,11 @@ import { ServerService } from './server.service'
 })
 export class AppComponent {
   // @ViewChild(Menu, { static: false }) menu!: Menu
-  constructor(public translate: TranslateService,private serverService:ServerService) {
+  constructor(public translate: TranslateService) {
     global['translate'] = translate
     // global['snackBar'] = snackBar
     // api.login({});
     this.initTranslate()
-    this.loadCurrentServer()
-  }
-  async loadCurrentServer(){
-    await this.serverService.getCurrentServer()
   }
 
   initTranslate() {

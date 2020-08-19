@@ -83,7 +83,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
 
   }
   gotoDetail(item){
-    this.appService.setNodeInfo(item)
     this.router.navigate(['node','detail',item.hostname])
   }
   ngOnDestroy() {

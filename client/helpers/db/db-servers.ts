@@ -1,38 +1,37 @@
 import { Injectable } from '@angular/core'
 import { DBBase } from './base'
-import { UIServerModule } from '@helpers/db/model'
+import { UIServerModel } from '@helpers/db/model'
 
-export interface DbServer {
+export interface Server {
   name: string
   host: string
   createTime: number
 }
+
 @Injectable()
 export class DBServers {
   constructor(private dbBase: DBBase) {}
+  private store = this.dbBase.get('servers', '&name,&host,s')
 
-  private store = this.dbBase.get('servers', '&name,host,createTime')
-  get inner(){
-    return this.store
-  }
   async addServer(server) {
     server.createTime = new Date().getTime()
-    await this.store.put(this.serialize(server), server.name)
+    const s = UIServerModel.fromObject(server)
+    await this.store.put({ name: server.name, host: server.host, s: this.serialize(s) })
   }
 
   async getServers() {
-    const s = await this.store.toArray()
-    return this.deserialize(s)
-    // serverTable().each((item, cursor) => {
-    //   servers.push(item as Server)
-    // })
+    const servers = await this.store.toArray()
+    return servers.map(item => this.deserialize(item.s)) as Server[]
+  }
+  async exists(obj) {
+    const server = await this.store.get(obj)
+    return !!server;
+  }
+  private serialize(obj: UIServerModel) {
+    return UIServerModel.encode(obj).finish()
   }
 
-  private serialize(obj: UIServerModule) {
-    return UIServerModule.encode(obj).finish()
-  }
-
-  private deserialize(buf: Uint8Array[]) {
-    return buf.map(item => UIServerModule.decode(item))
+  private deserialize(server) {
+    return UIServerModel.decode(server).toJSON()
   }
 }

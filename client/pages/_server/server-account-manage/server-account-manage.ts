@@ -1,13 +1,13 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core'
+import { Component, ViewChild } from '@angular/core'
 
 import './server-account-manage.scss'
 import { Api } from '@app/app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, ViewWillEnter } from '@ionic/angular'
-import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox'
+import { MatCheckbox } from '@angular/material/checkbox'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { UserRole } from '@app/app.service'
+import { USER_ROLE } from '@helpers/constants'
 
 @Component({
   selector: 'server-account-manage',
@@ -28,16 +28,16 @@ export class ServerAccountManage implements ViewWillEnter {
   ionViewWillEnter() {
     this.initList()
   }
-  notNodeAdmin(role:UserRole){
-    return role!==UserRole.NodeAdmin
+  notNodeAdmin(role:USER_ROLE){
+    return role!==USER_ROLE.NodeAdmin
   }
-  getRole(role: UserRole) {
+  getRole(role: USER_ROLE) {
     switch (role) {
-      case UserRole.NodeAdmin:
+      case USER_ROLE.NodeAdmin:
         return 'user'
-      case UserRole.ChainAdmin:
+      case USER_ROLE.ChainAdmin:
         return 'admin'
-      case UserRole.SuperAdmin:
+      case USER_ROLE.SuperAdmin:
         return 'superAdmin'
       default:
         return 'unknown'
@@ -93,18 +93,13 @@ export class ServerAccountManage implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async handleDeleteUsers() {
-    try {
-      const emails = []
-      this.otherList.forEach(v => {
-        const e = v.data.filter(x => x.checked).map(x => x.email)
-        emails.push(...e)
-      })
-      console.log(emails)
-      this.snackBar.error('Unimplemented')
-    } catch (e) {
-      console.error(e)
-    } finally {
-    }
+    const emails = []
+    this.otherList.forEach(v => {
+      const e = v.data.filter(x => x.checked).map(x => x.email)
+      emails.push(...e)
+    })
+    console.log(emails)
+    this.snackBar.error('Unimplemented')
   }
 }
 

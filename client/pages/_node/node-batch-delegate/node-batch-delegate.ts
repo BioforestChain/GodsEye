@@ -7,7 +7,6 @@ import { Router, ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { LoadingController, ViewWillEnter,ViewWillLeave } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { ServerService } from '@app/server.service'
 import { NodeService } from '../node.service'
 
 interface SuccessResponseData {
@@ -35,7 +34,6 @@ export class NodeBatchDelegate implements ViewWillEnter,ViewWillLeave {
     private route: ActivatedRoute,
     public router: Router,
     private appService: AppService,
-    private serverService: ServerService,
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}

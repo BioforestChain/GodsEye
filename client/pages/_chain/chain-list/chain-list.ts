@@ -6,11 +6,9 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
 import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
-import { ServerService, SelectedServer } from '@app/server.service'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
-import { AppService, UserInfo } from '@app/app.service'
-import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { AppService, ServerInfo, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SliderOperate } from '@components/slider-operate/slider-operate'
 
@@ -20,19 +18,21 @@ import { SliderOperate } from '@components/slider-operate/slider-operate'
 })
 export class ChainList implements ViewWillEnter,ViewWillLeave {
   public list: { magic: string; createdAt: string; bnid: string }[]
-  server: SelectedServer
+  serverInfo: ServerInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
   @ViewChildren('op') ops: QueryList<SliderOperate>
+
   constructor(
     private api: Api,
     public appService: AppService,
     private snackBar: SnackBar,
     private router: Router,
     private loadingController: LoadingController,
-    private serverService: ServerService,
-    private confirm: Confirm
-  ) {}
+    private confirm: Confirm,
+  ) {
+  }
+
   ionViewWillLeave(): void {
     this.list = []
   }
@@ -60,10 +60,6 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async getChainList() {
-    this.server = await this.serverService.getCurrentServer()
-    if (!this.server) {
-      this.router.navigate(['server'])
-    }
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos.map(item => {
       item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
@@ -96,33 +92,29 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
       })
   }
   selectChain(magic: string) {
-    this.ops
-      .filter(x => x.key !== magic)
-      .forEach(x => {
-        x.slideReset()
-      })
+    this.ops.filter(x => x.key !== magic).forEach(x => {
+      x.slideReset()
+    })
   }
+
   logout() {
-    const sub = this.confirm
-      .open({
-        type: 'regular',
-        title: 'logoutServer',
-        content: 'logoutServerConfirm',
-        btn1: 'cancel',
-        btn2: 'confirm',
-      })
-      .afterClosed()
-      .subscribe(async res => {
-        sub.unsubscribe()
-        if (res) {
-          const res = await this.api.logout()
-          if (res.code === 0) {
-            await this.sidenav.close()
-            this.router.navigate(['server'],{replaceUrl:true})
-          } else {
-            this.snackBar.error(`r_${res.code}`)
-          }
+    const sub = this.confirm.open({
+      type: 'regular',
+      title: 'logoutServer',
+      content: 'logoutServerConfirm',
+      btn1: 'cancel',
+      btn2: 'confirm',
+    }).afterClosed().subscribe(async res => {
+      sub.unsubscribe()
+      if (res) {
+        const res = await this.api.logout()
+        if (res.code === 0) {
+          await this.sidenav.close()
+          this.router.navigate(['server'], { replaceUrl: true })
+        } else {
+          this.snackBar.error(`r_${res.code}`)
         }
-      })
+      }
+    })
   }
 }

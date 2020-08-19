@@ -6,7 +6,6 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { Location } from '@angular/common'
 import { AppService } from '@app/app.service'
-import { ServerService } from '@app/server.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import moment from 'moment'
@@ -35,7 +34,6 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private confirm: Confirm,
     private appService: AppService,
-    private serverService: ServerService,
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
@@ -43,7 +41,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     this.pageStatus = 'detail'
   }
   chainInfo = this.appService.getChainInfo()
-  hostname
+  host: string
   action: 'bind' | 'close' = 'bind'
   node:NodeDetailInfo
   unboundDelegates
@@ -52,8 +50,8 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
 
   async ionViewWillEnter() {
     this.chainInfo = this.appService.getChainInfo()
-    this.hostname = this.route.snapshot.paramMap.get('host')
-    const node = await this.nodeService.getNodeDetail(this.hostname)
+    this.host = this.route.snapshot.paramMap.get('host')
+    const node = await this.nodeService.getNodeDetail(this.host)
     console.log(node)
     if (node) {
       this.node = node
@@ -71,9 +69,8 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   async reloadDelegates() {
     let res
     try {
-      const { hostname } = this
       const magic = this.chainInfo.magic
-      res = await this.api.getNodeIdentity({ hostname, magic })
+      res = await this.api.getNodeIdentity({ hostname: this.host, magic })
       const data = res.data as ApiResponse
       this.unboundDelegates = data.unboundAccounts
     } catch (e) {
@@ -89,7 +86,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async doDeleteNode() {
     const res = await this.api.batchDeleteNode({
-      hostnames: [this.hostname],
+      hostnames: [this.host],
       magic: this.chainInfo.magic,
     })
     if (res.code === 0) {
@@ -116,7 +113,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async doShutdownNode() {
     const res = await this.api.batchNodeClose({
-      hostnames: [this.hostname],
+      hostnames: [this.host],
       magic: this.chainInfo.magic,
     })
     this.result = res.data
@@ -157,10 +154,10 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     this.pageStatus = 'result'
   }
   handleDelegateClick(s: AccountInfo) {
-    this.appService.setDelegateInfo({
-      address: s.address,
-      createTime: s.createdAt,
-    })
-    this.router.navigate(['node', 'delegate-detail'])
+    // this.appService.setDelegateInfo({
+    //   address: s.address,
+    //   createTime: s.createdAt,
+    // })
+    this.router.navigate(['node', 'delegate-detail', this.host, s.address])
   }
 }

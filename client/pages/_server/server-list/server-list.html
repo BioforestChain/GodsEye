@@ -17,7 +17,7 @@
       </div>
     </div>
     <div class="card-content">
-      <div class="ip">IP:{{ formatServerIp(s) }}</div>
+      <div class="ip">IP:{{ s.host }}</div>
       <div class="stat">
         <stat-item [className]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
         <stat-item [className]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>

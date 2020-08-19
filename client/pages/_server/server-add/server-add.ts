@@ -5,11 +5,11 @@ import { LoadingController, ViewWillEnter } from '@ionic/angular'
 
 import './server-add.scss'
 import { Api } from '@app/app.api'
-import { ServerService, Server } from '@app/server.service'
 import { ipReg, ipPortReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { DBServers } from '@helpers/db'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -22,7 +22,7 @@ export class ServerAdd implements ViewWillEnter {
     private api: Api,
     private router: Router,
     private route: ActivatedRoute,
-    private serverService: ServerService,
+    private dbServers: DBServers,
     private snackBar: SnackBar,
     private loadingController: LoadingController
   ) {}
@@ -47,7 +47,7 @@ export class ServerAdd implements ViewWillEnter {
         resolve({ length: true })
       }
 
-      this.serverService.getServers().then(list => {
+      this.dbServers.getServers().then(list => {
         if (list.some(x => x.name === v)) {
           resolve({ exists: true })
         } else {
@@ -75,7 +75,7 @@ export class ServerAdd implements ViewWillEnter {
       if (!ipReg.test(parts[0])) {
         resolve({ invalid: true })
       }
-      this.serverService.getServers().then(list => {
+      this.dbServers.getServers().then(list => {
         const predicate = x => x.ip === parts[0] && x.port === port
         if (list.some(predicate)) {
           resolve({ exists: true })
@@ -112,13 +112,12 @@ export class ServerAdd implements ViewWillEnter {
         }
       }
 
-      const s = { name: serverName, host: serverHost, createTime: Date.now() } as Server
-      if (await this.serverService.nameExists(s.name)) {
+      const s = { name: serverName, host: serverHost }
+      if (await this.dbServers.exists({ name: serverName })) {
         throw { control: 'serverName', error: { exists: true } }
-      } else if (await this.serverService.hostExists(s.host)) {
+      } else if (await this.dbServers.exists({ host: serverHost })) {
         throw { control: 'serverHost', error: { exists: true } }
       }
-
       return s
     } catch (e) {
       this.addServerForm.controls[e.control].setErrors(e.error)
@@ -132,7 +131,7 @@ export class ServerAdd implements ViewWillEnter {
     try {
       const s = await this.validateAndGetServer()
       if (s) {
-        await this.serverService.addServer(s)
+        await this.dbServers.addServer(s)
         this.addServerForm.reset()
         this.router.navigate(['server'])
       }
