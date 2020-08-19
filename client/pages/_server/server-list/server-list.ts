@@ -14,7 +14,11 @@ import { Api } from '@app/app.api'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
-type ServerInfo = SelectedServer
+interface ServerInfo extends SelectedServer {
+  managerCount: number
+  userCount: number
+  chainCount: number
+}
 
 @Component({
   selector: 'server-list',
@@ -37,9 +41,6 @@ export class ServerList implements ViewWillEnter {
 
   servers: ServerInfo[] = []
 
-  formatServerIp(s: ServerInfo) {
-    return this.serverService.formatServerIp(s)
-  }
   getStatIconSuffix(s: ServerInfo) {
     if (s.status === 'on') {
       return '_nor'
@@ -83,7 +84,6 @@ export class ServerList implements ViewWillEnter {
           s.chainCount = data.chainCount
           s.userCount = data.userCount
           s.status = 'on'
-          return this.serverService.updateServer(s)
         })
         .catch(e => {
           s.status = 'off'
@@ -104,11 +104,12 @@ export class ServerList implements ViewWillEnter {
       if (x.length === 0) {
         this.router.navigateByUrl('/server/add/bind')
       }
-      this.servers = x.map(s => {
-        return { ...s, status: 'off' } as ServerInfo
+      this.servers = x.map((s: any) => {
+        return { ...s, status: 'off', managerCount: '--', userCount: '--', chainCount: '--' } as ServerInfo
       })
       this.updateInfoFromServer()
     } catch (e) {
+      console.error(e)
       this.snackBar.open('loadServerFail', 'close')
     } finally {
     }

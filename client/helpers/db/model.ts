@@ -6,9 +6,7 @@ export class UIServerModule extends Message<UIServerModule> {
   @Field.d(UIServerModule.INC++, 'string')
   name!: string
   @Field.d(UIServerModule.INC++, 'string')
-  ip!: string
-  @Field.d(UIServerModule.INC++, 'uint32')
-  port!: number
+  host!: string
   @Field.d(UIServerModule.INC++, 'uint32')
   createTime!: number
 }

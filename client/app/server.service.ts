@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core'
-import db from '@helpers/db'
-import { DbServer } from '@helpers/db'
+import { DBServers, DbServer } from '@helpers/db'
 import { Api } from './app.api'
 import { env } from '@helpers/constants'
 
@@ -10,15 +9,12 @@ export interface SelectedServer extends Server {
   status: ServerStatus
 }
 
-function serverTable() {
-  return db.servers
-}
 const LOCAL_STORAGE_KEY = 'selectedServer'
 
 @Injectable()
 export class ServerService {
   private _selectedServer: SelectedServer
-  constructor(private api: Api) {}
+  constructor(private api: Api, private db: DBServers) {}
   async getCurrentServer() {
     if (env === 'development') {
       const t = localStorage.getItem(LOCAL_STORAGE_KEY)
@@ -30,15 +26,9 @@ export class ServerService {
     return this._selectedServer
   }
   getServerHost(s: SelectedServer) {
-    return `//${this.formatServerIp(s)}`
+    return `//${s.host}`
   }
-  formatServerIp(s: SelectedServer) {
-    let host = `${s.ip}`
-    if (s.port) {
-      host += `:${s.port}`
-    }
-    return host
-  }
+
   async selectServer(s: SelectedServer) {
     this.api.setServerIp(this.getServerHost(s))
     this._selectedServer = s
@@ -47,38 +37,15 @@ export class ServerService {
     }
   }
   async addServer(s: Server) {
-    return await serverTable().put(s, s.name)
-  }
-  async updateServer(s: Server) {
-    return await serverTable().update(s.name, s)
+    return this.db.addServer(s)
   }
   async getServers() {
-    const servers: Server[] = []
-    await serverTable().each((item, cursor) => {
-      servers.push(item as Server)
-    })
-    return servers
+    return this.db.getServers()
   }
   async nameExists(name: string) {
-    return await this._existsBy(x => x.name === name)
+    return await this.db.inner.get(name)
   }
-  async hostExists(ip: string, port?: number) {
-    return await this._existsBy(x => {
-      let r = x.ip === ip
-      if ((x.port && !port) || (!x.port && port)) {
-        r = false
-      }
-
-      if (x.port && port) {
-        r = r && x.port === port
-      }
-      return r
-    })
-  }
-  private async _existsBy(predict: (x: Server) => boolean) {
-    const c = await serverTable()
-      .filter(predict)
-      .count()
-    return c > 0
+  async hostExists(host: string) {
+    return await this.db.inner.get(host)
   }
 }

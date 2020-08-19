@@ -2,24 +2,19 @@ import { Injectable } from '@angular/core'
 import { DBBase } from './base'
 import { UIServerModule } from '@helpers/db/model'
 
-
-interface Server {
+export interface DbServer {
   name: string
-  ip: string
+  host: string
   createTime: number
-  chainCount: number
-  managerCount: number
-  userCount: number
 }
 @Injectable()
 export class DBServers {
-  constructor(
-    private dbBase: DBBase,
-  ) {
-  }
+  constructor(private dbBase: DBBase) {}
 
   private store = this.dbBase.get('servers', '&name,host,createTime')
-
+  get inner(){
+    return this.store
+  }
   async addServer(server) {
     server.createTime = new Date().getTime()
     await this.store.put(this.serialize(server), server.name)
@@ -38,7 +33,6 @@ export class DBServers {
   }
 
   private deserialize(buf: Uint8Array[]) {
-    return buf.map((item) => UIServerModule.decode(item))
+    return buf.map(item => UIServerModule.decode(item))
   }
 }
-
