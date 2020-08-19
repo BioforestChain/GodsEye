@@ -6,7 +6,7 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
-import { AppService,UserRole } from '@app/app.service'
+import { AppService, UserRole } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
@@ -57,11 +57,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     } else {
       let msg = `r_${res.code}`
       if (res.code === 10115) {
-        if (this.newAdminRole === UserRole.SuperAdmin) {
-          msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_adminName') })
-        } else if (this.newAdminRole === UserRole.ChainAdmin) {
-          msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_normalUserName') })
-        }
+        msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_adminName') })
       }
       this.snackBar.error(msg)
     }

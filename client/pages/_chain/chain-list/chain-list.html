@@ -1,12 +1,12 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav" *ngIf="server && userInfo">
-      <a class="sidenav-header" [routerLink]="!appService.userIsSuperAdmin ? '#' : '/server/manage'">
+      <a class="sidenav-header" [routerLink]="appService.userIsNodeAdmin ? '#' : '/server/manage'">
         <div class="info">
           <div>{{ server.name }}</div>
           <div class="ip">IP:{{ server.ip }}</div>
         </div>
-        <a *ngIf="appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
+        <a *ngIf="!appService.userIsNodeAdmin"><span class="i-icon icon_more"></span></a>
       </a>
       <div class="sidenav-content">
         <div class="stat">
@@ -52,7 +52,7 @@
               <p>Magic: {{ item.magic }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
               <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
-              <a class="chain-list-detail" *ngIf="userInfo.role === 2"><span class="i-icon icon_more"></span></a>
+              <a class="chain-list-detail" *ngIf="!appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
             </div>
           </slider-operate>
         </li>

@@ -42,8 +42,21 @@ function main() {
     return modRef
   }).catch((err) => console.error(err))
 }
+function _appendVersionInfo() {
+  if (process.env.NODE_ENV === 'development') {
+    const versionDiv = document.createElement('div')
+    versionDiv.style.position = 'absolute'
+    versionDiv.style.color = 'gray'
+    versionDiv.style.right = '0px'
+    versionDiv.style.bottom = '0px'
+    versionDiv.style.zIndex = '9999'
+    versionDiv.innerText = 'v0.3.0 build 20200819'
+    document.body.appendChild(versionDiv)
+  }
+}
 function _domReadyHandler() {
   document.removeEventListener('DOMContentLoaded', _domReadyHandler, false)
+  _appendVersionInfo()
   main()
 }
 
