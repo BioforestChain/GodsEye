@@ -43,6 +43,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     this.input.nativeElement.focus()
   }
   async inputChange(event) {
+    event.currentTarget.value = event.currentTarget.value.replace(/[\u4E00-\u9FA5]|[\uFE30-\uFFA0]/g, '')
     this.code = event.target.value
     if (this.code && this.code[5]) {
       await this.doSendCode()
