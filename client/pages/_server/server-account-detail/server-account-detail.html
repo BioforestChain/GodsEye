@@ -13,6 +13,11 @@
       <div class="avatar">{{ userInfo.name[0].toUpperCase() }}</div>
       <p class="name">{{ userInfo.name }}</p>
       <p class="email">{{ userInfo.email }}</p>
+      <p class="magic">Magic: {{ magic||'暂无' }}</p>
     </div>
+  </div>
+  <div class="button-only" *ngIf="appService.userIsSuperAdmin">
+    <button *ngIf="magic" mat-button class="normal" (click)="handleUnbindMagic()">解除绑定链</button>
+    <button *ngIf=" userInfo && !magic" mat-button class="normal" (click)="handleBindMagic()">绑定链</button>
   </div>
 </ion-content>
