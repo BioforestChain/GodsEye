@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-list.scss'
 import { ViewWillEnter, ViewWillLeave } from '@ionic/angular'
-import { debounceTime, last, takeLast } from 'rxjs/operators'
+import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
@@ -23,10 +23,17 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   @ViewChild('listBody') listBody
   showStickMenu = false
   fixListHeader = false
-  nodeListClosed
   nodeListAll
-  noIdentityCount=0
-  noDelegateCount=0
+  nodeListClose = []
+  nodeListOpen = []
+  nodeListInvalid = []
+  get noIdentityCount() {
+    return this.nodeListOpen.filter(item => item.status === NODE_LIST_TYPE.NOT_IDENTITY)
+  }
+  get noDelegateCount() {
+    return this.nodeListOpen.filter(item => item.status === NODE_LIST_TYPE.NOT_BIND_IDENTITY)
+
+  }
   nodeListActive: 1 | 2 | 3 = 1
   scrollSub: Subscription
   nodeListSub: Subscription
@@ -37,10 +44,10 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ionViewWillEnter() {
     this.nodeService.updateNodeList()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListClosed = nodeList.closed
-      this.nodeListAll = nodeList.all
-      this.noIdentityCount = nodeList.noIdentity.length
-      this.noDelegateCount = nodeList.noDelegate.length
+      this.nodeListAll = nodeList
+      this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
+      this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
+      this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
     })
   }
   ionViewWillLeave() {

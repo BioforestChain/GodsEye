@@ -26,3 +26,7 @@ export class UINodesModel extends Message<UINodesModel> {
   systemKey!: string
 }
 
+export const dbSchema = {
+  servers: '&name,&host,s',
+  nodes: 'host,serverName,magic,[serverName+magic+host],s'
+}

@@ -51,21 +51,32 @@ export enum USER_STATUS {
 
 //節點列表類型
 export enum NODE_LIST_TYPE {
+  /**加载中 */
+  ALL = 0,
+  /**全部 */
+  OPEN = 1,
   /**已關閉 */
-  CLOSED = 0,
-  /**運行並綁定了受托人 */
-  RUN_AND_HAVE_DELEGATES = 1,
-  /**未綁定受托人但是有身份 */
-  RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY = 2,
-  /**未綁定受托人且沒有身份 */
-  RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
+  CLOSED = 2,
+  /**有身份 */
+  IDENTITY = 3,
+  /**无身份 */
+  NOT_IDENTITY = 4,
+  /**未綁定但是有身份 */
+  BIND_IDENTITY = 5,
+  /**未綁定且沒有身份 */
+  NOT_BIND_IDENTITY = 6,
+
+  /**失效 */
+  INVALID = 10,
+
 }
-// enum NODE_LIST_TYPE {
-//   /**有身份 */
-//   HAVE_IDENTITY = 0,
-//   /**无身份 */
-//   HAVE_NOT_IDENTITY = 1,
-// }
+
+export enum NODE_LIST_TYPE_API {
+  /**有身份 */
+  HAVE_IDENTITY = 0,
+  /**无身份 */
+  HAVE_NOT_IDENTITY = 1,
+}
 
 
 //添加節點狀態
