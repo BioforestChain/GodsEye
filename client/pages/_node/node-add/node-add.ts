@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core'
 
-import { IonContent, LoadingController } from '@ionic/angular'
+import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 
 import './node-add.scss'
 import { Api } from '@app/app.api'
@@ -8,7 +8,7 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
-import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms'
+import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { cryptoSha256, getAddressFromSecret, ipPortReg, ipReg, passwordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
@@ -19,7 +19,7 @@ import { ADD_NODE_STATUS } from '@helpers/constants'
   selector: 'node-add',
   templateUrl: 'node-add.html',
 })
-export class NodeAdd implements OnDestroy {
+export class NodeAdd implements ViewDidEnter, ViewWillLeave {
   pageStatus: 'input' | 'result' = 'input'
   mode: 'batch' | 'single' = 'batch'
   result = {
@@ -55,20 +55,30 @@ export class NodeAdd implements OnDestroy {
     return this.form.status === 'VALID'
   }
   secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
-
+  @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     nodeIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
     nodePassword: new FormControl('', [Validators.required]),
     nodeName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
-  ngAfterViewInit() {
+  ionViewDidEnter() {
     this.nodeInput.nativeElement.onchange = event => {
       this.node = event.target.files[0]
       this.errorMessage = null
     }
   }
-
+  ionViewWillLeave() {
+    if (this.nodeInput) {
+      this.nodeInput.nativeElement.onchange = null
+      this.nodeInput.nativeElement.value = ''
+    }
+    if (this.formDirective) {
+      this.formDirective.resetForm()
+    }
+    this.step = 1
+    this.node = null
+  }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
     const index = this.secretKeys.length + 1
@@ -104,6 +114,13 @@ export class NodeAdd implements OnDestroy {
       this.errorList = this.result.bindFailInfo
     }
     this.step = 3
+  }
+  back() {
+    if (this.step === 3) {
+      this.step = 2
+    } else {
+      this.router.navigate(['node', 'list'])
+    }
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -213,14 +230,6 @@ export class NodeAdd implements OnDestroy {
       }
     } catch (e) {
       this.errorMessage = e
-    }
-  }
-
-  ngOnDestroy() {
-    try {
-      this.nodeInput.nativeElement.onchange = null
-    } catch (e) {
-      console.log('node input no init')
     }
   }
 }

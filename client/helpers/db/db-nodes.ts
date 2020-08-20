@@ -16,7 +16,7 @@ export class DBNodes {
   ) {
   }
 
-  private store = this.dbBase.get('nodes', 'host,serverName,magic,[serverName+magic+host],s')
+  private store = this.dbBase.get('nodes')
 
   async addNode(node) {
     node.createTime = new Date().getTime()

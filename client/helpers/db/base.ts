@@ -14,7 +14,7 @@ export class DBBase {
     this.db.version(this.version).stores(dbSchema)
   }
 
-  get(store: string, schema: string) {
+  get(store: string) {
     if (!this.dbMap.get(store)) {
       this.dbMap.set(store, this.db.table(store))
     }

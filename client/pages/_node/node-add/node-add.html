@@ -1,6 +1,6 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>{{ (pageStatus==='input'?'n_newNode':'n_addComplete') | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -37,7 +37,7 @@
 
       <!-- 单个添加 -->
       <div class="single" *ngIf="mode==='single'">
-        <form class="common" [formGroup]="form" autocomplete="off">
+        <form class="common" [formGroup]="form" #formDirective autocomplete="off">
           <mat-form-field floatLabel="always">
             <div class="label">{{ 'nodeIpAddress' | fanyi }}</div>
             <mat-label></mat-label>
@@ -127,7 +127,7 @@
       <li (click)="showFail('failInfo')">新增失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
       <li (click)="showFail('bindFailInfo')">新增成功，绑定失败<p>{{ result.bindFailInfoCount }}<span *ngIf="result.bindFailInfoCount > 0" class="i-icon icon_more"></span></p></li>
     </ul>
-    <button mat-button class="normal" routerLink="../node">完成</button>
+    <button mat-button class="normal" routerLink="../../node">完成</button>
   </div>
   <div class="result-list-page" *ngIf="step === 3">
     <ul>
@@ -136,6 +136,6 @@
         <span>{{ (item.code ? ('r_' + item.code) : '未知错误') | fanyi }}</span>
       </li>
     </ul>
-    <button mat-button class="normal" routerLink="../node">返回节点管理</button>
+    <button mat-button class="normal" routerLink="../../node">返回节点管理</button>
   </div>
 </ion-content>

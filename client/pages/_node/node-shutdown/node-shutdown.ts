@@ -1,7 +1,5 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-shutdown.scss'
-import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { passwordReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { AppService } from '@app/app.service'
@@ -10,6 +8,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
+import { NODE_LIST_TYPE } from '@helpers/constants'
 
 @Component({
   selector: 'node-shutdown',
@@ -45,7 +44,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListOpened = nodeList.opened
+      this.nodeListOpened = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
     })
   }
   ionViewWillLeave() {
@@ -53,7 +52,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   get selectAll() {
     try {
-      if (this.selectionList.selectedOptions.selected.length === this.nodeListOpened.length && this.nodeListOpened.length.length !== 0) {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeListOpened.length && this.nodeListOpened.length !== 0) {
         return 'checked'
       }
     } catch (e) {
@@ -83,5 +82,12 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   showFail() {
     if (this.result.failCount > 0) this.step = 3
+  }
+  back() {
+    if (this.step === 3) {
+      this.step = 2
+    } else {
+      this.router.navigate(['node', 'list'])
+    }
   }
 }

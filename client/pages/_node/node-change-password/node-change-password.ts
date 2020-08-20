@@ -11,6 +11,7 @@ import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { Subscription } from 'rxjs'
+import { NODE_LIST_TYPE } from '@helpers/constants'
 
 @Component({
   selector: 'node-change-password',
@@ -85,7 +86,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListAll = nodeList.all
+      this.nodeListAll = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
     })
   }
   ionViewWillLeave() {
@@ -93,7 +94,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   }
   get selectAll() {
     try {
-      if (this.selectionList.selectedOptions.selected.length === this.nodeListAll.length && this.nodeListAll.length.length !== 0) {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeListAll.length && this.nodeListAll.length !== 0) {
         return 'checked'
       }
     } catch (e) {
@@ -160,5 +161,12 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   }
   showFail() {
     if (this.result.failCount > 0) this.step = 4
+  }
+  back() {
+    if (this.step === 4) {
+      this.step = 3
+    } else {
+      this.router.navigate(['node', 'list'])
+    }
   }
 }

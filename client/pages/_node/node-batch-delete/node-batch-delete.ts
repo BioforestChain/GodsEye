@@ -32,7 +32,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListAll = nodeList.all
+      this.nodeListAll = nodeList
     })
   }
   ionViewWillLeave() {
