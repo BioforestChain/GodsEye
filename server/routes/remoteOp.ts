@@ -55,6 +55,22 @@ export class RemoteOp {
             throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
         })
         if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+        //检查链是否匹配
+        const nodeSystemInfo = await this.__nodeManageApi
+            .request(
+                hostname,
+                port,
+                {
+                    verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                    verifyKey: password,
+                },
+                CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
+            )
+            .catch(e => {
+                throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
+            })
+        if (!nodeSystemInfo.success || !nodeSystemInfo.result.nodeInfo || nodeSystemInfo.result.nodeInfo.magic !== magic)
+            throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
         await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
@@ -114,6 +130,22 @@ export class RemoteOp {
                 //验证节点密码
                 const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
                 if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+                //检查链是否匹配
+                const nodeSystemInfo = await this.__nodeManageApi
+                    .request(
+                        hostname,
+                        port,
+                        {
+                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                            verifyKey: password,
+                        },
+                        CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
+                    )
+                    .catch(e => {
+                        throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
+                    })
+                if (!nodeSystemInfo.success || !nodeSystemInfo.result.nodeInfo || nodeSystemInfo.result.nodeInfo.magic !== magic)
+                    throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
                 await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
             } catch (e) {
                 logger.error(`host:${host} e:${e}`)

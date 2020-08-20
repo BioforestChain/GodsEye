@@ -287,7 +287,7 @@ export class BaseOp {
     @bindThis
     async getUserList(ctx: KoaContext) {
         const { role, email } = ctx.userInfo!
-        const project = { _id: 0, name: 1, email: 1, role: 1 }
+        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1 }
         const me = await this.__userDB.getOneData({ email }, {}, project)
         let otherList: any[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
