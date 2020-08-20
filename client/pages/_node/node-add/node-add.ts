@@ -126,7 +126,20 @@ export class NodeAdd implements OnDestroy {
     }
     const res = await this.api.addNode(params)
     if (res.code === 0) {
-      this.showResDetail(res)
+      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
+        this.snackBar.success('添加节点成功')
+        await this.nodeService.addNode({ ip: params.host, password: value.password })
+        this.router.navigate(['node', 'list'])
+      }
+      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
+        this.snackBar.error('添加节点失败')
+      }
+      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
+        this.snackBar.success('添加节点成功,但没绑定受托人')
+        await this.nodeService.addNode({ ip: params.host, password: value.password })
+        this.router.navigate(['node', 'list'])
+      }
+      // this.showResDetail(res)
       await this.nodeService.addNode({ ip: params.host, password: value.password })
     } else {
       this.snackBar.error(`r_${res.code}`)

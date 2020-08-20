@@ -236,7 +236,7 @@ node-list {
         }
         padding: $size-16;
         width: 28.58rem;
-        height: 10.92rem;
+        //height: 10.92rem;
         background-color: #fff;
         margin-bottom: $size-8;
         &:last-child {
@@ -250,7 +250,7 @@ node-list {
             font-size: 1.5rem;
             color: $color-dark;
             font-weight: $semi-bold;
-            width: 15rem;
+            width: 20rem;
             @extend .ellipsis-text;
           }
           .state {

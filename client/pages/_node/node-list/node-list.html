@@ -48,42 +48,50 @@
       <div class="list-content">
         <ul class="list-content-head" [class.fix]="fixListHeader" #listHeader>
           <li *ngIf="nodeListAll && nodeListAll.length > 0" [class.active]="nodeListActive === 1" (click)="nodeListActive = 1">全部节点</li>
-          <li *ngIf="nodeListClosed && nodeListClosed.length > 0" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭</li>
+          <li *ngIf="nodeListClose && nodeListClose.length > 0" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭</li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
           <li *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
-              <span class="delay">{{ item.delay || '连接中' }}</span>
+              <span *ngIf="item.status === 0" class="delay connect">{{ '连接中' }}</span>
+              <span *ngIf="item.status === 1" class="delay connect">{{ item.delay }}</span>
+              <span *ngIf="item.status === 2" class="delay connect">{{ '已关闭' }}</span>
+              <span *ngIf="item.status === 10" class="delay connect">{{ '已失效' }}</span>
             </div>
-            <div class="address">{{ item.delegates[0] || '' + '(' + item.delegates.length + ')' }}</div>
+            <div class="address">
+              <div *ngIf="item.addressList && item.addressList.length > 0">
+                <p>{{item.addressList[0].username}}</p>
+                <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
+              </div>
+            </div>
             <div class="line"></div>
             <div class="equity">
-              <p>666.00000008</p>
+              <p>{{ item.accumulativeReward ? ('item.accumulativeReward' | amountEuler) : '--'  }}</p>
               <span>累计收益</span>
             </div>
             <div class="height">
-              <p>555</p>
+              <p>{{ item.height || '--' }}</p>
               <span>当前高度</span>
             </div>
           </li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 2">
-          <li *ngFor="let item of nodeListClosed" [routerLink]="['node', 'detail', item.hostname]">
+          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname]">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
 <!--              <span class="delay">55ms</span>-->
             </div>
-            <div class="address">{{ item.delegates[0] || '' + item.delegates.length }}</div>
+            <div class="address"></div>
             <div class="line"></div>
             <div class="equity">
-              <p>666.00000008</p>
+              <p>--</p>
               <span>累计收益</span>
             </div>
             <div class="height">
-              <p>555</p>
+              <p>--</p>
               <span>当前高度</span>
             </div>
           </li>

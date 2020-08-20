@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewChildren, QueryList } from '@angular/core'
+import { Component, ViewChild, ViewChildren, QueryList } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'

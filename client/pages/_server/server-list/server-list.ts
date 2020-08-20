@@ -9,14 +9,7 @@ import { Api } from '@app/app.api'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DBServers, Server } from '@helpers/db'
-import { AppService } from '@app/app.service'
-
-interface ServerInfo extends Server {
-  managerCount: number
-  userCount: number
-  chainCount: number
-  status?: 'on' | 'off'
-}
+import { AppService, ServerInfo } from '@app/app.service'
 
 @Component({
   selector: 'server-list',

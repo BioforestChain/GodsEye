@@ -1,21 +1,21 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
-    <div class="sidenav" *ngIf="server && userInfo">
+    <div class="sidenav" *ngIf="serverInfo && userInfo">
       <a class="sidenav-header" [routerLink]="appService.userIsNodeAdmin ? '#' : '/server/manage'">
         <div class="info">
-          <div>{{ server.name }}</div>
-          <div class="ip">IP:{{ server.ip }}</div>
+          <div>{{ serverInfo.name }}</div>
+          <div class="ip">IP:{{ serverInfo.host }}</div>
         </div>
         <a *ngIf="!appService.userIsNodeAdmin"><span class="i-icon icon_more"></span></a>
       </a>
       <div class="sidenav-content">
         <div class="stat">
           <div class="stat-row">
-            <stat-item [className]="'icon_chain_30' + getStatIconSuffix(server)" [count]="server.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-            <stat-item [className]="'icon_admin_30' + getStatIconSuffix(server)" [count]="server.managerCount" [name]="'admin' | fanyi"></stat-item>
+            <stat-item [className]="'icon_chain_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+            <stat-item [className]="'icon_admin_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.managerCount" [name]="'admin' | fanyi"></stat-item>
           </div>
           <div class="stat-row">
-            <stat-item [className]="'icon_users_30' + getStatIconSuffix(server)" [count]="server.userCount" [name]="'userCount' | fanyi"></stat-item>
+            <stat-item [className]="'icon_users_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.userCount" [name]="'userCount' | fanyi"></stat-item>
           </div>
         </div>
         <div class="menu">
