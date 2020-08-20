@@ -14,11 +14,13 @@ import { MatIconModule } from '@angular/material/icon'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatCheckboxModule } from '@angular/material/checkbox'
+import { MatListModule } from '@angular/material/list'
 import { IonicModule } from '@ionic/angular'
 
 import { ServerComponents } from './server.components'
 import { ServerList } from './server-list/server-list'
 import { ServerAdd } from './server-add/server-add'
+import { ServerAccountChainBind } from './server-account-chain-bind/server-account-chain-bind'
 
 import { StatItem } from './components/stat-item/stat-item'
 import { ServerShutdown } from './server-shutdown/server-shutdown'
@@ -26,6 +28,7 @@ import { ServerAccountManage } from './server-account-manage/server-account-mana
 import { ServerAccountDetail } from './server-account-detail/server-account-detail'
 import { ServerAccountAdd } from './server-account-add/server-account-add'
 import { ServerManage } from './server-manage/server-manage'
+
 
 const routes: Routes = [
   {
@@ -39,6 +42,7 @@ const routes: Routes = [
       { path: 'account-manage', component: ServerAccountManage },
       { path: 'account-detail/:email', component: ServerAccountDetail },
       { path: 'account-add', component: ServerAccountAdd },
+      { path: 'account-chain-bind/:email', component: ServerAccountChainBind },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -46,7 +50,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, StatItem],
+  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, ServerAccountChainBind, StatItem],
   imports: [
     CommonModule,
     ComponentsModule,
@@ -61,6 +65,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     MatToolbarModule,
+    MatListModule,
     IonicModule,
     RouterModule.forChild(routes),
   ],

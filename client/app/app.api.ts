@@ -144,6 +144,9 @@ export class Api {
   getSystemNodeInfo(params: { hostname: string, port: number, data: { verifyType: string, verifyKey: string, }}, config?) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
   }
+  batchBindChain(params: { bindDatas:{ [email: string]: string} }){
+    return this.ajax.put('/user/bindChain/batch', params)
+  }
   // {
   //   balance: string;
   //   reward: string;
