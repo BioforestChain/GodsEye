@@ -81,7 +81,8 @@
             "password": "Qq1234",
             "name": "温宇强",
             "role": 6,
-            "status": 0
+            "status": 0,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         }
     ],
     "//mail": "发邮件的邮箱配置",

@@ -75,6 +75,10 @@ export class LocalOp {
         delete query['offset']
         delete query['limit']
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
+        for (let info of infos) {
+            const user = await this.__userDB.model.findOne({ bindingMagics: info.magic, role: ROLE.ADMIN }, { _id: 0, email: 1, name: 1 }).lean()
+            if (user) info.manager = user
+        }
         const count = await this.__gensisBlockInfoDB.getCounts(query)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })
     }

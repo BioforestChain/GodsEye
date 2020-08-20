@@ -23,9 +23,9 @@ export class MailHelper {
 
     /**
      * 发送验证码邮件
-     * @param to 
-     * @param code 
-     * @param expirationTime 
+     * @param to
+     * @param code
+     * @param expirationTime
      */
     async sendVerificationCodeMail(to: string, code: string, expirationTime: string) {
         const subject = `上帝之眼验证码`
@@ -58,7 +58,7 @@ export class MailHelper {
             text,
         })
 
-        logger.info(`Message sent: ${info.messageId}`)
+        logger.info(`Message sent: to:${to}, content:${text}, messageId:${info.messageId}`)
         return info
     }
 

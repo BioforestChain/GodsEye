@@ -128,6 +128,8 @@ export enum RESPONSE_CODE {
     ADD_NODE_FAIL = 10135,
     /**无该链权限 */
     NO_CHAIN_PERMISSION = 10136,
+    /**链不匹配 */
+    CHAIN_NOT_MATCH = 10137,
 }
 
 export enum HTTP_METHODS {
@@ -212,6 +214,7 @@ export enum CHAIN_API_PATH {
     SET_SYSTEM_DELEGATE_MULTI = 'post/api/system/setSystemDelegateMutli',
     BINDING_ACCOUNT = 'post/api/system/bindingAccount',
     SET_SYSTEM_KEY = 'post/api/system/setSystemKey',
+    GET_SYSTEM_NODE_INFO = 'post/api/system/getSystemNodeInfo',
     SET_SYSTEM_CONFIG = 'post/api/system/setSystemConfig',
     GET_SYSTEM_CONFIG = 'post/api/system/getSystemConfigInfo',
     GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',

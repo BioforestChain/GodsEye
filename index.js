@@ -8,6 +8,9 @@ process.env.NODE_ENV = 'dev'
 
 const closeMongo = async () => {
   try {
+    setTimeout(() => {
+      process.exit(0)
+    }, 10000)
     await mongoose.connect(mongoDbUrl, { useNewUrlParser: true, useUnifiedTopology: true })
     await mongoose.connection.useDb('admin').db.command({ shutdown: 1, force: true })
   } catch (e) {
