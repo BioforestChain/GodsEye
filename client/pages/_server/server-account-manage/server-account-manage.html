@@ -30,6 +30,7 @@
         <div class="detail">
           <p>{{ item2.name }}<span [class]="'role-'+getRole(item2.role)">{{ getRole(item2.role) |fanyi }}</span></p>
           <span>{{ item2.email }}</span>
+          <span>Magic: {{ getMagic(item2)||'暂无' }}</span>
         </div>
         <a [ngClass]="['operation',selectMode?'hidden':'']">
           <span class="i-icon icon_more"></span>

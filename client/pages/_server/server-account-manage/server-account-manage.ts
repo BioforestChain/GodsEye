@@ -16,7 +16,7 @@ import { USER_ROLE } from '@helpers/constants'
 export class ServerAccountManage implements ViewWillEnter {
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private loadingController: LoadingController) {}
   public me: { email: string; role: number; name: string }
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean }[] }[] = []
+  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean, magic:string }[] }[] = []
   selectMode = false
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   @asyncLoadingGenerator()
@@ -30,6 +30,15 @@ export class ServerAccountManage implements ViewWillEnter {
   }
   notNodeAdmin(role:USER_ROLE){
     return role!==USER_ROLE.NodeAdmin
+  }
+  getMagic(user){
+    if(!user){
+      return undefined
+    }
+    if(!user.bindingMagics || user.bindingMagics.length===0){
+      return undefined
+    }
+    return user.bindingMagics[0]
   }
   getRole(role: USER_ROLE) {
     switch (role) {

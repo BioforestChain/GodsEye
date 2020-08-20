@@ -1,0 +1,32 @@
+server-account-chain-bind {
+  ion-content.common {
+    padding: $size-16;
+    mat-list-option.common-card {
+      height: 7.83rem;
+      margin-top: $size-16;
+      width: 28.58rem;
+      .mat-list-text {
+        p {
+          font-size: $size-12;
+          margin-top: $size-4;
+          color: $color-text-assist;
+        }
+        p:first-child {
+          color: $color-dark;
+          font-weight: $semi-bold;
+          font-size: 1.5rem;
+        }
+      }
+    }
+    .button-only {
+      display: flex;
+      justify-content: center;
+      position: fixed;
+      bottom: 3.67rem;
+      width: 100%;
+      button.normal {
+        width: 25.25rem;
+      }
+    }
+  }
+}

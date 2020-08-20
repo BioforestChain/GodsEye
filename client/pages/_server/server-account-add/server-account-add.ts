@@ -11,6 +11,7 @@ import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { USER_ROLE } from '@helpers/constants'
+import { Confirm } from '@helpers/confirm'
 
 @Component({
   selector: 'server-account-add',
@@ -32,6 +33,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     private snackBar: SnackBar,
     private router: Router,
     private appService: AppService,
+    private confirm: Confirm,
     private loadingController: LoadingController
   ) {}
   ionViewWillEnter() {
@@ -53,8 +55,20 @@ export class ServerAccountAdd implements ViewWillEnter {
     const value = this.form.value
     const res = await this.api.addUser(Object.assign({}, { role: this.newAdminRole }, value))
     if (res.code === 0) {
-      this.snackBar.success('addAccountSuccess')
-      this.router.navigate(['server', 'account-manage'])
+      const d = this.confirm.open({
+        type: 'regular',
+        btn2: '绑定链',
+        title: '新增成功',
+        showClose: true,
+        content: '您现在可以进行对链的关联',
+      })
+      d.afterClosed().subscribe(x => {
+        if (x) {
+          this.router.navigate(['server','account-chain-bind',value.email])
+        }else{
+          this.router.navigate(['server','account-manage'])
+        }
+      })
     } else {
       let msg = `r_${res.code}`
       if (res.code === 10115) {

@@ -22,7 +22,6 @@ export class ConfirmDialog {
     @Inject(MAT_DIALOG_DATA) public data: ConfirmDialogData,
   ) {
     if (!this.data.content) this.data.content = '确定吗？'
-    if (!this.data.btn1) this.data.btn1 = '确定'
     if (!this.data.btn2) this.data.btn2 = '取消'
   }
   close(status = false) {

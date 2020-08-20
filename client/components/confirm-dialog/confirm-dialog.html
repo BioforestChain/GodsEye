@@ -25,12 +25,15 @@
       <p>{{ data.content | fanyi }}</p>
     </div>
     <div class="actions">
-      <div>
+      <div *ngIf="data.btn1">
         <button mat-button [disableRipple]="true" (click)="close()">{{ data.btn1 | fanyi }}</button>
       </div>
       <div class="active">
         <button mat-button [disableRipple]="true" (click)="close(true)">{{ data.btn2 | fanyi }}</button>
       </div>
     </div>
+  </div>
+  <div *ngIf="data.showClose" class="close-button">
+    <mat-icon (click)="close()">close</mat-icon>
   </div>
 </div>
