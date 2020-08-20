@@ -17,7 +17,7 @@ export class ServerAccountDetail implements ViewWillEnter {
   userInfo
   email
   isMe
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, private appService: AppService, private confirm: Confirm) {
+  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private route: ActivatedRoute, public appService: AppService, private confirm: Confirm) {
   }
   getRole(role: USER_ROLE) {
     switch (role) {
@@ -30,6 +30,18 @@ export class ServerAccountDetail implements ViewWillEnter {
       default:
         return 'unknown'
     }
+  }
+  get magic(){
+    if(!this.userInfo){
+      return undefined
+    }
+    if(!this.userInfo.bindingMagics){
+      return undefined
+    }
+    if(this.userInfo.bindingMagics.length===0){
+      return undefined
+    }
+    return this.userInfo.bindingMagics[0]
   }
   async ionViewWillEnter() {
     try {
@@ -48,6 +60,23 @@ export class ServerAccountDetail implements ViewWillEnter {
       this.snackBar.error(`r_${res.code}`)
       this.router.navigate(['server', 'account-manage'])
     }
+  }
+  handleBindMagic() {
+    this.router.navigate(['server','account-chain-bind',this.userInfo.email])
+  }
+  handleUnbindMagic(){
+    const sub = this.confirm.open({
+      type: 'regular',
+      content: '是否确定解除绑定链',
+      btn1: 'cancel',
+      btn2: 'confirm',
+      // highlight
+    }).afterClosed().subscribe(async status => {
+      sub.unsubscribe()
+      if (status) {
+        // 解绑
+      }
+    })
   }
   deleteUser() {
     const sub = this.confirm.open({
