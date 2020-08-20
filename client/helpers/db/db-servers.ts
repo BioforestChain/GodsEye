@@ -11,7 +11,7 @@ export interface Server {
 @Injectable()
 export class DBServers {
   constructor(private dbBase: DBBase) {}
-  private store = this.dbBase.get('servers', '&name,&host,s')
+  private store = this.dbBase.get('servers')
 
   async addServer(server) {
     server.createTime = new Date().getTime()
