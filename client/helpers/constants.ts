@@ -24,11 +24,11 @@ export const host = HOST
 
 export enum USER_ROLE {
   // 节点管理员
-  NodeAdmin = 2,
+  NodeAdmin = 3,
   // 链管理员
-  ChainAdmin = 5,
+  ChainAdmin = 6,
   // 超级管理员
-  SuperAdmin = 13
+  SuperAdmin = 12
 }
 
 //用户身份

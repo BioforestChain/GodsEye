@@ -83,7 +83,7 @@ export class ServerList implements ViewWillEnter {
     this.servers = [...onServers, ...offServers]
   }
   @asyncLoadingGenerator()
-  async reloadServers() {
+  async reloadServers(event?) {
     try {
       const servers = await this.dbServers.getServers()
       if (servers.length === 0) {
@@ -97,6 +97,9 @@ export class ServerList implements ViewWillEnter {
       console.error(e)
       this.snackBar.open('loadServerFail', 'close')
     } finally {
+      if(event) {
+        event.target.complete()
+      }
     }
   }
 
