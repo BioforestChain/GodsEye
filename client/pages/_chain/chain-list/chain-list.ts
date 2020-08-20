@@ -18,7 +18,7 @@ import { SliderOperate } from '@components/slider-operate/slider-operate'
 })
 export class ChainList implements ViewWillEnter,ViewWillLeave {
   public list: { magic: string; createdAt: string; bnid: string }[]
-  serverInfo: ServerInfo = this.appService.getServerInfo()
+  serverInfo: any = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
   @ViewChildren('op') ops: QueryList<SliderOperate>

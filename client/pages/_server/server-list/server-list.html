@@ -8,6 +8,10 @@
 
 <ion-content class="common">
   <div slot="fixed" class="common-fab fab-add" (click)="handleAddServer()"></div>
+  <ion-refresher slot="fixed" (ionRefresh)="reloadServers($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
+    </ion-refresher-content>
+  </ion-refresher>
   <div [ngClass]="['common-card', s.status === 'off' ? 'disabled' : '']" *ngFor="let s of servers" (click)="handleServerClick(s)">
     <div class="card-header">
       <div class="title">{{ s.name }}</div>
