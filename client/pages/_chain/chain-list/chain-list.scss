@@ -103,7 +103,7 @@ chain-list {
             padding-top: $size-16;
             padding-left: $size-16;
             width: 28.58rem;
-            height: 7.83rem;
+            height: 9.58rem;
             margin: 0 auto;
             background: #fff;
             position: relative;
@@ -130,6 +130,10 @@ chain-list {
       p:first-child {
         color: $color-dark;
         font-size: 1.5rem;
+      }
+      p.admin {
+        font-size: 1.17rem;
+        color: $color-dark;
       }
       .inflection {
         position: absolute;
