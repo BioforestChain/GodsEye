@@ -145,7 +145,7 @@ export class RemoteOp {
                         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
                     })
                 if (!nodeSystemInfo.success || !nodeSystemInfo.result.nodeInfo || nodeSystemInfo.result.nodeInfo.magic !== magic)
-                    throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
+                    throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
                 await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
             } catch (e) {
                 logger.error(`host:${host} e:${e}`)
