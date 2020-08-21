@@ -17,7 +17,7 @@ import { SliderOperate } from '@components/slider-operate/slider-operate'
   templateUrl: 'chain-list.html',
 })
 export class ChainList implements ViewWillEnter,ViewWillLeave {
-  public list: { magic: string; createdAt: string; bnid: string }[]
+  public list: { magic: string; createdAt: string; bnid: string, manager?: { email: string, name: string} }[]
   serverInfo: any = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
