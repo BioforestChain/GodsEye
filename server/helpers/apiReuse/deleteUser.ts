@@ -12,8 +12,8 @@ export class DeleteUserApi {
      * @param uid
      */
     async execute(uid: string) {
-        await this.__nodeIdentityDB.dbDelete({ creator: uid })
-        await this.__nodeDB.dbDelete({ creator: uid })
+        // await this.__nodeIdentityDB.dbDelete({ creator: uid })
+        // await this.__nodeDB.dbDelete({ creator: uid })
         await this.__userDB.dbDelete({ uid })
     }
 }

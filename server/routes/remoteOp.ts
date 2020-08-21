@@ -44,7 +44,7 @@ export class RemoteOp {
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         //节点名重复了吗
         if (name) {
-            const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic }, {}, { magic: 1, _id: 0 })
+            const nameInfo = await this.__nodeDB.getOneData({ name, magic }, {}, { magic: 1, _id: 0 })
             if (nameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
         }
         //hostname是否已有记录
@@ -121,7 +121,7 @@ export class RemoteOp {
                 })
                 //节点名重复了吗
                 if (name) {
-                    const nameInfo = await this.__nodeDB.getOneData({ creator: uid, name, magic }, {}, { magic: 1, _id: 0 })
+                    const nameInfo = await this.__nodeDB.getOneData({ name, magic }, {}, { magic: 1, _id: 0 })
                     if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
                 }
                 //hostname是否已有记录
@@ -197,7 +197,7 @@ export class RemoteOp {
         let { hostname, accounts, magic } = ctx.request.body
         const { uid, bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
@@ -214,7 +214,7 @@ export class RemoteOp {
         const { uid, bindingMagics } = ctx.userInfo!
         let { magic, hostname, accounts } = ctx.request.body
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
@@ -231,9 +231,9 @@ export class RemoteOp {
         const { hostname, address, magic } = ctx.request.body
         const { uid, bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        await this.__nodeIdentityDB.dbDelete({ address, nodeCreator: uid, hostname, magic })
+        await this.__nodeIdentityDB.dbDelete({ address, hostname, magic })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -245,7 +245,7 @@ export class RemoteOp {
         const { hostname, magic } = ctx.request.query
         const { uid, bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const apiResult = await this.__nodeManageApi.request(
             hostname,
@@ -261,12 +261,12 @@ export class RemoteOp {
         let bindingAccounts: BFChainGodEyesMongoModel.NodeIdentityMongoModel[] = []
         if (delegates && delegates.length) {
             bindingAccounts = await this.__nodeIdentityDB.model.find(
-                { nodeCreator: uid, hostname, magic, address: { $in: delegates } },
+                { hostname, magic, address: { $in: delegates } },
                 { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
             )
         }
         const unboundAccounts = await this.__nodeIdentityDB.model.find(
-            { nodeCreator: uid, hostname, magic, address: { $nin: delegates } },
+            { hostname, magic, address: { $nin: delegates } },
             { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
         )
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { bindingAccounts, unboundAccounts })
@@ -281,9 +281,9 @@ export class RemoteOp {
         const { uid, bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const func = async (hostname: string) => {
-            const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
             if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-            const identities = await this.__nodeIdentityDB.model.find({ hostname, magic, nodeCreator: uid }, { _id: 0, key: 1, address: 1 })
+            const identities = await this.__nodeIdentityDB.model.find({ hostname, magic }, { _id: 0, key: 1, address: 1 })
             const secrets: string[] = []
             const addresses: string[] = []
             for (let identity of identities) {
@@ -322,11 +322,11 @@ export class RemoteOp {
     @bindThis
     async closeNodeBatch(ctx: KoaContext) {
         const { hostnames, magic } = ctx.request.body
-        const { uid, bindingMagics } = ctx.userInfo!
+        const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
         const func = async (hostname: string): Promise<BFChainGodEyes.ApiReturnType> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
             if (!nodeInfo)
                 return {
                     success: false,
@@ -366,7 +366,7 @@ export class RemoteOp {
     @bindThis
     async changePasswordBatch(ctx: KoaContext) {
         const { data, magic } = ctx.request.body
-        const { uid, bindingMagics } = ctx.userInfo!
+        const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
         const func = async (
@@ -376,7 +376,7 @@ export class RemoteOp {
             newEncryptedPassword: string,
             accounts: { [key: string]: string }
         ): Promise<BFChainGodEyes.ApiReturnType> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, creator: uid, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
             if (!nodeInfo)
                 return {
                     success: false,
@@ -400,11 +400,11 @@ export class RemoteOp {
                     },
                     CHAIN_API_PATH.SET_SYSTEM_KEY
                 )
-                await this.__nodeDB.model.updateOne({ hostname, creator: uid }, { $set: { password: newPassword } })
+                await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
                 if (result && result.success) {
                     //只有远程节点修改成功才更新身份的密钥
                     const subFunc = async (address: string, secret: string) => {
-                        await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+                        await this.__nodeIdentityDB.model.updateOne({ address, hostname, magic }, { $set: { key: secret } })
                     }
                     const subPromiseArr = []
                     for (let address in accounts) {
@@ -436,11 +436,11 @@ export class RemoteOp {
     @bindThis
     async getIdentitySecerts(ctx: KoaContext) {
         const { hostname, magic } = ctx.request.query
-        const { uid, bindingMagics } = ctx.userInfo!
+        const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const identities = await this.__nodeIdentityDB.model.find({ hostname, magic, nodeCreator: uid }, { _id: 0, address: 1, key: 1 })
+        const identities = await this.__nodeIdentityDB.model.find({ hostname, magic }, { _id: 0, address: 1, key: 1 })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
@@ -450,18 +450,18 @@ export class RemoteOp {
     @bindThis
     async setIdentitySecertsAndNodePassword(ctx: KoaContext) {
         const { hostname, magic, accounts, newPassword } = ctx.request.body
-        const { uid, bindingMagics } = ctx.userInfo!
+        const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ creator: uid, hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const func = async (address: string, secret: string) => {
-            await this.__nodeIdentityDB.model.updateOne({ address, hostname, nodeCreator: uid, magic }, { $set: { key: secret } })
+            await this.__nodeIdentityDB.model.updateOne({ address, hostname, magic }, { $set: { key: secret } })
         }
         const promiseArr = []
         for (let address in accounts) {
             promiseArr.push(func(address, accounts[address]))
         }
-        await this.__nodeDB.model.updateOne({ hostname, creator: uid }, { $set: { password: newPassword } })
+        await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
         await Promise.all(promiseArr)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
@@ -472,9 +472,9 @@ export class RemoteOp {
     @bindThis
     async delNodeBatch(ctx: KoaContext) {
         const { hostnames, magic } = ctx.request.body
-        const { uid, bindingMagics } = ctx.userInfo!
+        const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        await this.__deleteNodeBatchApi.execute(hostnames, magic, uid)
+        await this.__deleteNodeBatchApi.execute(hostnames, magic)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -484,10 +484,10 @@ export class RemoteOp {
     @bindThis
     async getNodeList(ctx: KoaContext) {
         const { magic } = ctx.request.query
-        const { uid, bindingMagics } = ctx.userInfo!
+        const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const myNodes = await this.__nodeDB.model.find(
-            { creator: uid, magic },
+            { magic },
             { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1, name: 1 }
         )
         const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
@@ -510,7 +510,7 @@ export class RemoteOp {
                 name: node.name,
                 password: node.password,
             }
-            const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic, nodeCreator: uid }, {}, { _id: 0, hostname: 1 })
+            const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic }, {}, { _id: 0, hostname: 1 })
             if (haveData) {
                 result.type = NODE_LIST_TYPE.HAVE_IDENTITY
                 return result
@@ -546,8 +546,17 @@ export class RemoteOp {
      */
     @bindThis
     async proxy(ctx: KoaContext) {
-        const { hostname, port, data, apiPath } = ctx.request.body
-        const result = await this.__nodeManageApi.request(hostname, port, data, apiPath)
+        const { hostname, port, data, apiPath, magic } = ctx.request.body
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        if (data.hasOwnProperty('verifyKey')) {
+            data.verifyKey = nodeInfo.password
+        } else if (data.hasOwnProperty('systemKey')) {
+            data.systemKey = nodeInfo.password
+        }
+        const result = await this.__nodeManageApi.request(hostname, port || nodeInfo.port, data, apiPath)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
     // /**
