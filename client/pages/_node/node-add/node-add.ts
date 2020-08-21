@@ -13,7 +13,7 @@ import { cryptoSha256, getAddressFromSecret, ipPortReg, ipReg, passwordReg } fro
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
-import { ADD_NODE_STATUS } from '@helpers/constants'
+import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
 import { DBNodes } from '@helpers/db'
 
 @Component({
@@ -70,6 +70,9 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     this.nodeInput.nativeElement.onchange = event => {
       this.node = event.target.files[0]
       this.errorMessage = null
+      if(this.node && this.node.size>FILE_SIZE_LIMIT) {
+        this.errorMessage = 'fileSizeExceed'
+      }
     }
   }
   ionViewWillLeave() {
