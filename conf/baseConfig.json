@@ -39,42 +39,48 @@
             "password": "Qq1234",
             "name": "曾培林",
             "role": 6,
-            "status": 0
+            "status": 0,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         },
         {
             "email": "test2@bnqkl.net",
             "password": "Qq1234",
             "name": "测试2",
             "role": 6,
-            "status": 0
+            "status": 0,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         },
         {
             "email": "test11@bnqkl.net",
             "password": "Qq1234",
             "name": "测试11",
             "role": 6,
-            "status": 1
+            "status": 1,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         },
         {
             "email": "test12@bnqkl.net",
             "password": "Qq1234",
             "name": "测试12",
             "role": 6,
-            "status": 1
+            "status": 1,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         },
         {
             "email": "test13@bnqkl.net",
             "password": "Qq1234",
             "name": "测试13",
             "role": 6,
-            "status": 1
+            "status": 1,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         },
         {
             "email": "wenyuqiang@bnqkl.net11",
             "password": "Qq1234",
             "name": "温宇强1",
             "role": 3,
-            "status": 0
+            "status": 0,
+            "bindingMagics":["2SCO1UEE2CS9Q"]
         },
         {
             "email": "wenyuqiang@bnqkl.net",

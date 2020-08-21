@@ -308,7 +308,7 @@ export class BaseOp {
     async getUser(ctx: KoaContext) {
         const { role, email } = ctx.userInfo!
         const targetEmail = ctx.request.query.email
-        const project = { _id: 0, name: 1, email: 1, role: 1 }
+        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1 }
         let returnData
         if (targetEmail === email) {
             //我看我自己,直接返回token资料
