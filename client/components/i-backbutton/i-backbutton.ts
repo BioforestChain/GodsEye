@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core'
-import { Location } from '@angular/common'
 import './i-backbutton.scss'
-import { Router } from '@angular/router'
+import { NavController } from '@ionic/angular'
 
 @Component({
   selector: 'i-backbutton',
@@ -11,13 +10,28 @@ export class IBackButton {
   @Input() href?: string
   @Input() useWhiteIcon?: boolean
   @Input() preventDefault: boolean = false
-  constructor(private router: Router, private location: Location) {}
+  @Input() direction: 'back' | 'forward' | 'root' = 'back'
+
+  constructor(private nav: NavController) {
+  }
+
   handleClick() {
     if (this.preventDefault) return
+    let router
+    if (this.direction === 'back') {
+      router = this.nav.navigateBack
+    }
+    if (this.direction === 'forward') {
+      router = this.nav.navigateForward
+    }
+    if (this.direction === 'root') {
+      router = this.nav.navigateRoot
+    }
+
     if (this.href) {
-      this.router.navigateByUrl(this.href)
+      router.navigateByUrl(this.href)
     } else {
-      this.location.back()
+      this.nav.back()
     }
   }
 }
