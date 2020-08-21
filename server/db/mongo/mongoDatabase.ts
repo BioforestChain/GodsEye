@@ -104,7 +104,7 @@ function initDataBase(mongoDb: MongoModel) {
     )
 
     nodeInfoSchema.index({ hostname: 1, magic: 1 }, { unique: true })
-    nodeInfoSchema.index({ creator: 1, name: 1 }, { unique: true })
+    nodeInfoSchema.index({ magic: 1, name: 1 }, { unique: true })
     mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
 
     // 节点身份信息表

@@ -10,10 +10,9 @@ export class DeleteNodeBatchApi {
      * 根据hostnames删除节点及附属身份
      * @param hostnames
      * @param magic
-     * @param creator
      */
-    async execute(hostnames: string[], magic: string, creator: string) {
-        await this.__nodeIdentityDB.dbDelete({ hostname: { $in: hostnames }, magic, nodeCreator: creator })
-        await this.__nodeDB.dbDelete({ hostname: { $in: hostnames }, magic, creator })
+    async execute(hostnames: string[], magic: string) {
+        await this.__nodeIdentityDB.dbDelete({ hostname: { $in: hostnames }, magic })
+        await this.__nodeDB.dbDelete({ hostname: { $in: hostnames }, magic })
     }
 }

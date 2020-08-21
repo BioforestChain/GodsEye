@@ -72,6 +72,11 @@ export class LocalOp {
     async getChainList(ctx: KoaContext) {
         const query = ctx.request.query
         const { offset, limit } = query
+        const { role, bindingMagics } = ctx.userInfo!
+        //除了超管,其他人只能看到自己绑定的链
+        if (role !== ROLE.SUPER_ADMIN) {
+            query['gensisBlock.magic'] = { $in: bindingMagics }
+        }
         delete query['offset']
         delete query['limit']
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)

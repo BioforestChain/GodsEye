@@ -56,6 +56,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
     async addUser(insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS }) {
         const uid = this._randomStringHelper.generateUidByEmail(insertUser.email)
         const user = Object.assign(insertUser, { uid }, { bindingMagics: [] })
+        user.bindingMagics = []
         user.password = UserDB.encryptPassword(user.password)
         await this.model.insertMany([user])
     }

@@ -508,6 +508,7 @@ export class CheckModel {
                 data: crco([object]),
                 port: crco([numbergte0]),
                 apiPath: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0]),
             },
             GET_NODE_LIST: {
                 magic: crco([stringOfLengthGT0]),
