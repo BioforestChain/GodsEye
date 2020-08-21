@@ -13,7 +13,7 @@
       <div class="avatar">{{ userInfo.name[0].toUpperCase() }}</div>
       <p class="name">{{ userInfo.name }}</p>
       <p class="email">{{ userInfo.email }}</p>
-      <p class="magic">Magic: {{ magic||'暂无' }}</p>
+      <p class="magic" *ngIf="!appService.userIsNodeAdmin">Magic: {{ magic||'暂无' }}</p>
     </div>
   </div>
   <div class="button-only" *ngIf="appService.userIsSuperAdmin">

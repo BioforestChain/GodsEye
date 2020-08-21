@@ -6,6 +6,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Router } from '@angular/router'
 import { LoadingController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { FILE_SIZE_LIMIT } from '@helpers/constants'
 
 
 @Component({
@@ -19,9 +20,9 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
   @ViewChild('licenseInput') licenseInput
   genesisBlock: null | File
   license: null | File
-  errorCode: null | number
+  errorMessage: string | null
   get disabled() {
-    if (this.errorCode) return true
+    if(this.errorMessage) return true
     if (!this.genesisBlock) return true
     if (!this.license) return true
     return false
@@ -29,14 +30,25 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
   constructor(private api: Api, private router: Router, private snackBar: SnackBar,private loadingController:LoadingController) {
   }
   ngAfterViewInit() {
+
     this.genesisBlockInput.nativeElement.onchange = (v) => {
       this.genesisBlock = v.target.files[0] || null
-      this.errorCode = null
+      this.errorMessage = null
+      this.checkSize()
     }
     this.licenseInput.nativeElement.onchange = (v) => {
       this.license = v.target.files[0] || null
-      this.errorCode = null
+      this.errorMessage = null
+      this.checkSize()
     }
+    
+  }
+  checkSize() {
+    ;[this.genesisBlock, this.license].forEach(x => {
+      if (x && (x!.size > FILE_SIZE_LIMIT)) {
+        this.errorMessage = 'fileSizeExceed'
+      }
+    })
   }
   ngOnDestroy() {
     this.genesisBlockInput.nativeElement.onchange = null
@@ -55,7 +67,7 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
       this.router.navigate(['chain', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
-        this.errorCode = res.code
+        this.errorMessage=`r_${res.code}`
       }
       this.snackBar.error(`c_fileUploadFail`)
     }

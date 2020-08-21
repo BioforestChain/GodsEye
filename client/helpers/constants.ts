@@ -88,3 +88,6 @@ export enum ADD_NODE_STATUS {
   /**添加节点成功,但没绑定受托人 */
   ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
 }
+
+/**上传文件最大限制 */
+export const FILE_SIZE_LIMIT = 10 * 1024 * 1024
