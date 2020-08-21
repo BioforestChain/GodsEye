@@ -1,12 +1,12 @@
 import { AfterViewInit, Component, OnDestroy, ViewChild } from '@angular/core'
 import { FormGroupDirective } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { Location } from '@angular/common'
 import { Api } from '@app/app.api'
 
 import './login-verify.scss'
 import { SnackBar } from '@helpers/snackbar'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
@@ -25,9 +25,8 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   private lastVCodeSentTime
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private route: ActivatedRoute,
-    private location: Location,
     private snackBar: SnackBar,
     private loadingController: LoadingController
   ) {
@@ -88,7 +87,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   async doSendCode() {
     const res = await this.api.verificationCode({ email: this.email, code: this.code })
     if (res.code === 0) {
-      this.router.navigate(['login', 'reset', this.email], { replaceUrl: true })
+      this.nav.navigateForward(['login', 'reset', this.email])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -107,7 +106,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
     await this.doGetCode()
   }
   back() {
-    this.location.back()
+    this.nav.back()
   }
   ngOnDestroy() {
     this.timer && clearInterval(this.timer)

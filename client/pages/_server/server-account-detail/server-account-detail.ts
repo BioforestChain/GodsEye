@@ -2,11 +2,11 @@ import { Component, OnInit, ViewChild } from '@angular/core'
 
 import './server-account-detail.scss'
 import { Api } from '@app/app.api'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
-import { ViewWillEnter, LoadingController } from '@ionic/angular'
+import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { USER_ROLE } from '@helpers/constants'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
@@ -21,7 +21,7 @@ export class ServerAccountDetail implements ViewWillEnter {
   constructor(
     private api: Api,
     private snackBar: SnackBar,
-    private router: Router,
+    private nav: NavController,
     private route: ActivatedRoute,
     public appService: AppService,
     private confirm: Confirm,
@@ -56,7 +56,7 @@ export class ServerAccountDetail implements ViewWillEnter {
       this.email = this.route.snapshot.paramMap.get('email')
     } catch (e) {
       this.snackBar.error('a_failedReadDetail')
-      this.router.navigate(['server', 'account-manage'])
+      this.nav.navigateBack(['server', 'account-manage'])
     }
     this.reloadUserDetail()
   }
@@ -70,7 +70,7 @@ export class ServerAccountDetail implements ViewWillEnter {
       }
     } else {
       this.snackBar.error(`r_${res.code}`)
-      this.router.navigate(['server', 'account-manage'])
+      this.nav.navigateBack(['server', 'account-manage'])
     }
   }
   @asyncLoadingGenerator()
@@ -86,7 +86,7 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
   }
   handleBindMagic() {
-    this.router.navigate(['server', 'account-chain-bind', this.userInfo.email])
+    this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email])
   }
   handleUnbindMagic() {
     const sub = this.confirm
@@ -121,7 +121,7 @@ export class ServerAccountDetail implements ViewWillEnter {
           const res = await this.api.delUser({ email: this.email })
           if (res.code === 0) {
             this.snackBar.success(`a_deleteUserSuccess`)
-            this.router.navigate(['server', 'account-manage'])
+            this.nav.navigateBack(['server', 'account-manage'])
           } else {
             this.snackBar.error(`r_${res.code}`)
           }

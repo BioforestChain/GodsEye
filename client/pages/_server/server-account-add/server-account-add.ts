@@ -2,13 +2,12 @@ import { Component, OnInit, ViewChild } from '@angular/core'
 
 import './server-account-add.scss'
 import { Api } from '@app/app.api'
-import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { AppService } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
-import { ViewWillEnter, LoadingController } from '@ionic/angular'
+import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { USER_ROLE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
@@ -31,7 +30,7 @@ export class ServerAccountAdd implements ViewWillEnter {
   constructor(
     private api: Api,
     private snackBar: SnackBar,
-    private router: Router,
+    private nav: NavController,
     private appService: AppService,
     private confirm: Confirm,
     private loadingController: LoadingController
@@ -45,7 +44,7 @@ export class ServerAccountAdd implements ViewWillEnter {
       this.newAdminRole = USER_ROLE.NodeAdmin
     } else {
       this.snackBar.error('a_noPermission')
-      this.router.navigate(['server', 'account-manage'])
+      this.nav.navigateBack(['server', 'account-manage'])
     }
   }
   @asyncLoadingGenerator()
@@ -64,9 +63,9 @@ export class ServerAccountAdd implements ViewWillEnter {
       })
       d.afterClosed().subscribe(x => {
         if (x) {
-          this.router.navigate(['server','account-chain-bind',value.email])
+          this.nav.navigateForward(['server','account-chain-bind',value.email])
         }else{
-          this.router.navigate(['server','account-manage'])
+          this.nav.navigateBack(['server','account-manage'])
         }
       })
     } else {

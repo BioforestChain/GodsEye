@@ -1,13 +1,12 @@
 import { Component, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { Router } from '@angular/router'
 import { Api } from '@app/app.api'
 
 import './login-account.scss'
 import { cryptoSha256, emailReg, passwordReg } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import { SnackBar } from '@helpers/snackbar'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
@@ -20,7 +19,7 @@ export class LoginAccount {
 
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private appService: AppService,
     private snackBar: SnackBar,
     private confirm: Confirm,
@@ -49,15 +48,15 @@ export class LoginAccount {
           btn1: 'l_gotoModify'
         }).afterClosed().subscribe(res => {
           sub.unsubscribe()
-          if (res) this.router.navigate(['login', 'reset', 'null'])
+          if (res) this.nav.navigateForward(['login', 'reset', 'null'])
         })
       } else {
         this.appService.setUserInfo(Object.assign({}, { email }, res.data))
-        this.router.navigate(['chain'], { replaceUrl: true })
+        this.nav.navigateRoot(['chain'])
       }
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
-    // this.router.navigate(['../'])
+    // this.nav.navigateForward(['../'])
   }
 }

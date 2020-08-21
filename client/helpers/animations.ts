@@ -9,13 +9,13 @@ export const slideInOutAnimation =
     ),
     transition(':enter', [
       style({
-        transform: 'translateX(-100%)',
+        transform: 'translateX(100%)',
       }),
       animate('.5s linear'),
     ]),
     transition(':leave', [
       animate('.5s linear', style({
-        transform: 'translateX(100%)',
+        transform: 'translateX(-100%)',
       })),
     ]),
   ])

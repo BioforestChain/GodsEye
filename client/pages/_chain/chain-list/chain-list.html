@@ -19,7 +19,7 @@
           </div>
         </div>
         <div class="menu">
-          <a class="menu-item" [routerLink]="accountManagementUrl" routerDirection="forward">
+          <a class="menu-item" (click)="gotoAccountManagement()">
             <div>{{ 'c_accountManagement' | fanyi }}</div>
             <span class="i-icon icon_more"></span>
           </a>
