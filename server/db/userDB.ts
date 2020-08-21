@@ -24,14 +24,17 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
     async saveFromConfig() {
         const configUsers = configHelper.baseConfig.userInfo
         if (configUsers && configUsers instanceof Array && configUsers.length) {
-            configUsers.map(async u => {
+            let insertArr: BFChainGodEyes.UserInfo[] = []
+            for (let u of configUsers) {
                 u.password = UserDB.encryptPassword(u.password)
                 u.bindingMagics = u.bindingMagics || []
                 u.uid = this._randomStringHelper.generateUidByEmail(u.email)
-                await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
-                return u
-            })
+                const exist = await this.model.findOne({ email: u.email }, { _id: 0, email: 1 })
+                if (!exist) insertArr.push(u)
+                // await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
+            }
             /**失败一个也不影响其他记录的保存 */
+            await this.model.insertMany(insertArr, { ordered: false, rawResult: false })
         }
     }
 

@@ -316,6 +316,18 @@ export class CheckRule {
     }
 
     @bindThis
+    async identityDatas(arg: any, ctx: KoaContext) {
+        await this.object(arg, ctx)
+        for (let hostname in arg) {
+            await this.stringOfLengthGT0(hostname, ctx)
+            const accounts = arg[hostname]
+            await this.object(accounts, ctx).catch(e => {
+                throw `value:${e}`
+            })
+        }
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let hostname in arg) {
@@ -351,6 +363,7 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            identityDatas,
             object,
             array,
             version,
@@ -466,10 +479,11 @@ export class CheckModel {
                 address: crco([stringOfLengthGT0]),
             },
             ADD_IDENTITY_BATCH: {
-                hostname: crco([stringOfLengthGT0]),
-                accounts: crco([object]),
+                // hostname: crco([stringOfLengthGT0]),
+                // accounts: crco([object]),
                 // secrets: crco([notEmptyStringArray]),
                 // addresses: crco([notEmptyStringArray]),
+                identityDatas: crco([identityDatas]),
                 magic: crco([stringOfLengthGT0]),
             },
             ADD_NODE_BATCH: {

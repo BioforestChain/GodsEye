@@ -31,7 +31,7 @@ const alias = {
   // "@bfchain/i18n": "i18n",
 }
 // 随便生成一个试试 = =
-moduleName.forEach((item, index) => (alias[item] = 'i' + index))
+// moduleName.forEach((item, index) => (alias[item] = 'i' + index))
 
 const moduleMap = {}
 let defaultPackageJsonContent
@@ -128,10 +128,9 @@ function clearBuildCache() {
 
 function copyGenesisBlockDir() {
   return new Promise(resolve => {
-    copyFiles(['node_modules/@bfchain/coretools-obtain-genesis-info/build/cjs-es5/genesisInfos/**/*', 'build/src'], { up: 5 }, () => {
-      console.log(`finish to copy GenesisBlock dir...`)
-      resolve()
-    })
+    copyFiles('node_modules/@bfchain/coretools-obtain-genesis-info/build/cjs-es5/genesisInfos/', 'build/src')
+    console.log(`finish to copy GenesisBlock dir...`)
+    resolve()
   })
 }
 
@@ -253,7 +252,7 @@ function restorePackageJson() {
 }
 
 ;(async function bootstrap() {
-  const relativeWorkDir = path.relative(__dirname, `../${workDir}`)
+  const relativeWorkDir = path.resolve(__dirname, `../${workDir}`)
   console.log('relativeWorkDir:', relativeWorkDir)
   await backupFile()
 
@@ -274,21 +273,21 @@ function restorePackageJson() {
   console.log(`start to generator lib.js and terser ...`)
   try {
     childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -m -o ${relativeWorkDir}/libCache`, { stdio: ['inherit', 'inherit', 'pipe'] })
-    fs.unlinkSync(path.resolve(baseDir, 'build/src', 'lib.js'))
-    fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build/src', 'lib.js'))
+    fs.unlinkSync(path.resolve(baseDir, 'build', 'lib.js'))
+    fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build', 'lib.js'))
   } catch (e) {
     console.log(e)
   }
   console.log(`finish to generator lib.js and terser ...`)
 
-  console.log(`start to copy GenesisBlock dir`)
-  await copyGenesisBlockDir()
-  console.log(`finish to copy GenesisBlock dir`)
+  // console.log(`start to copy GenesisBlock dir`)
+  // await copyGenesisBlockDir()
+  // console.log(`finish to copy GenesisBlock dir`)
 
   console.log(`start to run pkg package.json ...`)
   try {
     changePackageJson()
-    childProcess.execSync('pkg package.json -t node12-win-x64', { stdio: ['inherit', 'inherit', 'pipe'] })
+    childProcess.execSync('pkg package.json -t node12-win-x64 --options "max_old_space_size=8172,no_deprecation"', { stdio: ['inherit', 'inherit', 'pipe'] })
     restorePackageJson()
   } catch (e) {
     console.log(e)
