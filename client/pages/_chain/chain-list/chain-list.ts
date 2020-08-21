@@ -36,6 +36,15 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
   ionViewWillLeave(): void {
     this.list = []
   }
+  getManagerName(item) {
+    if(!item) {
+      return undefined
+    }
+    if(!item.manager) {
+      return undefined
+    }
+    return item.manager.name
+  }
   getStatIconSuffix(s: any) {
     if (s.status === 'on') {
       return '_nor'

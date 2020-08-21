@@ -22,6 +22,9 @@ export class ServerAccountChainBind implements ViewWillEnter {
   chainList = []
   email
   selectedMagic
+  get canSubmit() {
+    return this.selectedMagic
+  }
   ionViewWillEnter() {
     this.email = this.route.snapshot.paramMap.get('email')
     this.reloadChainList()
@@ -44,6 +47,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
       bindDatas,
     })
     if (res.code === 0) {
+      this.snackBar.success('绑定成功')
       this.router.navigate(['server','account-manage'])
     } else {
       this.snackBar.error(`r_${res.code}`)
