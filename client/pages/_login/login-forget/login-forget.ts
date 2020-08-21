@@ -1,13 +1,11 @@
 import { AfterViewInit, Component, OnDestroy, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { Router } from '@angular/router'
 import { Api } from '@app/app.api'
-import { MatSnackBar } from '@angular/material/snack-bar'
 
 import './login-forget.scss'
 import { SnackBar } from '@helpers/snackbar'
 import { emailReg } from '@helpers/utils'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, NavController } from '@ionic/angular'
 
 @Component({
   selector: 'login-forget',
@@ -19,7 +17,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
   @ViewChild('emailInput') emailInput
   resetSliderVerify = false
   sub
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar, private loadingController: LoadingController) {}
+  constructor(private api: Api, private nav: NavController, private snackBar: SnackBar, private loadingController: LoadingController) {}
   ngAfterViewInit() {
     this.sub = this.sliderVerify.verify.asObservable().subscribe(async res => {
       this.resetSliderVerify = false
@@ -32,7 +30,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
         })
         ;(await loading).dismiss()
         if (res.code === 0) {
-          this.router.navigate(['login', 'verify', email])
+          this.nav.navigateForward(['login', 'verify', email])
         } else {
           this.snackBar.error(`r_${res.code}`)
         }

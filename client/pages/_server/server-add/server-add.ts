@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core'
 import { Router, ActivatedRoute } from '@angular/router'
 import { FormControl, AbstractControl, ValidationErrors, FormGroup, Validators } from '@angular/forms'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, NavController } from '@ionic/angular'
 
 import './server-add.scss'
 import { Api } from '@app/app.api'
@@ -19,11 +19,11 @@ type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 })
 export class ServerAdd implements ViewWillEnter {
   constructor(
-    private api: Api,
     private router: Router,
     private route: ActivatedRoute,
     private dbServers: DBServers,
     private snackBar: SnackBar,
+    private nav: NavController,
     private loadingController: LoadingController
   ) {}
   get remainingLengthHint() {
@@ -124,7 +124,7 @@ export class ServerAdd implements ViewWillEnter {
     }
   }
   handleClose() {
-    this.router.navigate(['server'])
+    this.nav.navigateBack(['server'])
   }
   @asyncLoadingGenerator()
   async handleSubmit() {
@@ -133,7 +133,7 @@ export class ServerAdd implements ViewWillEnter {
       if (s) {
         await this.dbServers.addServer(s)
         this.addServerForm.reset()
-        this.router.navigate(['server'])
+        this.nav.navigateRoot(['server'])
       }
     } catch (e) {
       let action = 'bind'

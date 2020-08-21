@@ -1,6 +1,6 @@
 import { Component } from '@angular/core'
 import { Router } from '@angular/router'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, NavController } from '@ionic/angular'
 
 import './server-list.scss'
 
@@ -23,7 +23,7 @@ export class ServerList implements ViewWillEnter {
     private dbServers: DBServers,
     private appService: AppService,
     private api: Api,
-    private confirm: Confirm
+    private nav: NavController
   ) {}
   ionViewWillEnter(): void {
     // 禁止返回
@@ -46,7 +46,7 @@ export class ServerList implements ViewWillEnter {
       return
     }
     this.appService.setServerInfo(serverInfo)
-    this.router.navigateByUrl('/login')
+    this.nav.navigateRoot(['login'])
   }
   buildQueryTask(url): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -87,7 +87,7 @@ export class ServerList implements ViewWillEnter {
     try {
       const servers = await this.dbServers.getServers()
       if (servers.length === 0) {
-        this.router.navigateByUrl('/server/add/bind')
+        this.nav.navigateForward(['server', 'add', 'bind'])
       }
       this.servers = servers.map((s: any) => {
         return { ...s, status: 'off', managerCount: '--', userCount: '--', chainCount: '--' } as ServerInfo
@@ -104,6 +104,6 @@ export class ServerList implements ViewWillEnter {
   }
 
   async handleAddServer() {
-    this.router.navigate(['server', 'add', 'add'])
+    this.nav.navigateForward(['server', 'add', 'add'])
   }
 }

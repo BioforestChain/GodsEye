@@ -2,9 +2,9 @@ import { Component } from '@angular/core'
 import moment from 'moment'
 import './server-account-chain-bind.scss'
 import { Api } from '@app/app.api'
-import { Router, ActivatedRoute } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
-import { ViewWillEnter, LoadingController } from '@ionic/angular'
+import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
@@ -15,7 +15,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
   constructor(
     private api: Api,
     private snackBar: SnackBar,
-    private router: Router,
+    private nav: NavController,
     private route: ActivatedRoute,
     private loadingController: LoadingController
   ) {}
@@ -48,7 +48,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
     })
     if (res.code === 0) {
       this.snackBar.success('绑定成功')
-      this.router.navigate(['server','account-manage'])
+      this.nav.navigateBack(['server','account-manage'])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

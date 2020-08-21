@@ -2,9 +2,8 @@ import { Component, ViewChild } from '@angular/core'
 
 import './server-account-manage.scss'
 import { Api } from '@app/app.api'
-import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, NavController } from '@ionic/angular'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { USER_ROLE } from '@helpers/constants'
@@ -14,7 +13,7 @@ import { USER_ROLE } from '@helpers/constants'
   templateUrl: 'server-account-manage.html',
 })
 export class ServerAccountManage implements ViewWillEnter {
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private loadingController: LoadingController) {}
+  constructor(private api: Api, private snackBar: SnackBar, private nav: NavController, private loadingController: LoadingController) {}
   public me: { email: string; role: number; name: string }
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean, magic:string }[] }[] = []
   selectMode = false
@@ -80,10 +79,7 @@ export class ServerAccountManage implements ViewWillEnter {
     if (this.selectMode) {
       item.checked = !item.checked
     } else {
-      console.log(`navigating.`)
-      this.router.navigate(['server', 'account-detail', item.email]).catch(e => {
-        console.log(e)
-      })
+      this.nav.navigateForward(['server', 'account-detail', item.email])
     }
   }
   handleCheckAllChange(checked: boolean) {

@@ -1,13 +1,12 @@
 import { Component, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { Api } from '@app/app.api'
 
 import './login-reset.scss'
 import { cryptoSha256, passwordReg } from '@helpers/utils'
-import { MatSnackBar } from '@angular/material/snack-bar'
 import { SnackBar } from '@helpers/snackbar'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
@@ -43,7 +42,7 @@ export class LoginReset {
   public email
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private route: ActivatedRoute,
     private snackBar: SnackBar,
     private loadingController: LoadingController
@@ -76,7 +75,7 @@ export class LoginReset {
 
       if (res.code === 0) {
         this.snackBar.success('l_passwordModifySuccess')
-        this.router.navigate(['login', 'account'], { replaceUrl: true })
+        this.nav.navigateRoot(['login', 'account'])
       } else {
         let msg=`r_${res.code}`
         if(res.code===10103){
@@ -90,7 +89,7 @@ export class LoginReset {
 
       if (res.code === 0) {
         this.snackBar.success('l_passwordResetSuccess')
-        this.router.navigate(['login', 'account'], { replaceUrl: true })
+        this.nav.navigateRoot(['login', 'account'])
       } else {
         this.snackBar.error(`r_${res.code}`)
       }
