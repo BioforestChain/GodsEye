@@ -83,12 +83,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   toTop() {
     this.scrollContent.scrollToTop(200)
   }
-  async addSecret() {
-
-  }
-  async bindSecret() {
-
-  }
   gotoDetail(item){
     this.router.navigate(['node','detail',item.hostname])
   }

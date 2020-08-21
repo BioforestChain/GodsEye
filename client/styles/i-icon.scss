@@ -184,4 +184,8 @@
     @include a(icon_error_16_hui, 16, 16)
   }
 
+  &.icon_alert {
+    @include a(icon_alert, 14, 14)
+  }
+
 }

@@ -14,6 +14,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
 import { ADD_NODE_STATUS } from '@helpers/constants'
+import { DBNodes } from '@helpers/db'
 
 @Component({
   selector: 'node-add',
@@ -33,6 +34,8 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
   step: 1 | 2 | 3 = 1
   secretPrefix = 'secretKey'
   isShowPassword = false
+  magic = this.appService.getChainInfo().magic
+  serverName = this.appService.getServerInfo().name
 
   constructor(
     private api: Api,
@@ -40,7 +43,8 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private appService: AppService,
-    private nodeService: NodeService
+    private nodeService: NodeService,
+    private dbNodes: DBNodes,
   ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
@@ -78,6 +82,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     }
     this.step = 1
     this.node = null
+    this.errorMessage = null
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
@@ -145,7 +150,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')
-        await this.nodeService.addNode({ ip: params.host, password: value.password })
+        await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
         this.router.navigate(['node', 'list'])
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
@@ -153,11 +158,9 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功,但没绑定受托人')
-        await this.nodeService.addNode({ ip: params.host, password: value.password })
+        await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
         this.router.navigate(['node', 'list'])
       }
-      // this.showResDetail(res)
-      await this.nodeService.addNode({ ip: params.host, password: value.password })
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -216,15 +219,20 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       const res = await this.api.batchAddNode(params)
       if (res.code === 0) {
         this.showResDetail(res)
-        const successList = [].concat(this.result.successInfo, this.result.bindFailInfo)
-        for (const item of json) {
-          if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
-          for (const item2 of successList) {
+        const successList = [];
+        [].concat(this.result.successInfo, this.result.bindFailInfo).forEach(item => {
+          for (const item2 of json) {
             if (item.host === item2.host) {
-              await this.nodeService.addNode({ ip: item.host.split(':')[0], password: item.password })
+              successList.push({
+                password: item2.password,
+                magic: this.magic,
+                serverName: this.serverName,
+                host: item.host.split(':')[0]
+              })
             }
           }
-        }
+        })
+        await this.dbNodes.addNodes(successList)
       } else {
         this.snackBar.error(`r_${res.code}`)
       }
