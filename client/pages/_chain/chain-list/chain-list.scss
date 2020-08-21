@@ -156,15 +156,6 @@ chain-list {
         color: #606266;
       }
     }
-    .empty {
-      height: 18.6667rem;
-      width: 18.6667rem;
-      margin: 6rem auto 0;
-      background: url(/assets/imgs/dummy_status_chain.png) no-repeat;
-      background-size: 18.6667rem 18.6667rem;
-      background-image: image-set(url(/assets/imgs/dummy_status_chain.png) 1x, url(/assets/imgs/dummy_status_chain@2x.png) 2x, url(/assets/imgs/dummy_status_chain@3x.png) 3x);
-
-    }
     .chain-add {
       @extend .common-add-btn;
     }

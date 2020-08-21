@@ -41,7 +41,7 @@
 
 <ion-header mode="ios" class="common" *ngIf="pageStatus==='detail'">
   <ion-toolbar mode="md" class="colored">
-    <a class="change-password" [routerLink]="['node', 'change-password', hostname]">{{ 'modifyPassword' | fanyi }}</a>
+    <a class="change-password" [routerLink]="['node', 'change-password', host]">{{ 'modifyPassword' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'nodeDetail' | fanyi}}</ion-title>
   </ion-toolbar>
@@ -91,7 +91,7 @@
       <div>{{'n_addDelegate'|fanyi}}</div>
     </div>
     <ul>
-      <li *ngFor="let s of node.delegates" class="list-item" (click)="handleDelegateClick(s)">
+      <li *ngFor="let s of node.addressList" class="list-item" (click)="handleDelegateClick(s)">
         <div>
           <!-- <div>{{s.name}}</div> -->
           <div>{{s}}</div>
