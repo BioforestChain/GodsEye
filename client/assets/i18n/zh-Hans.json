@@ -47,7 +47,7 @@
     "r_10134": "不合法的host",
     "r_10135": "添加节点失败",
     "r_10136": "无该链权限",
-    
+    "r_10137": "链不匹配",
 
     "//":"API",
     "api_timeout":"请求超时，请稍后重试...",
@@ -68,7 +68,7 @@
     "#key#maxLength#length#":"{{key}}不能超过{{length}}字符",
     "#key#minLength#length#":"{{key}}不能少于{{length}}字符",
     "fileSizeExceed":"文件大小超出限制",
-    
+
 
     "//":"通用单词",
     "checkAll":"全选",

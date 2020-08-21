@@ -2,7 +2,6 @@ import { Component, ViewChild, ViewChildren, QueryList } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
-import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import * as monent from 'moment'
 import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
@@ -11,6 +10,7 @@ import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, ServerInfo, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SliderOperate } from '@components/slider-operate/slider-operate'
+import { NavController } from '@ionic/angular'
 
 @Component({
   selector: 'chain-list',
@@ -27,9 +27,9 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
     private api: Api,
     public appService: AppService,
     private snackBar: SnackBar,
-    private router: Router,
     private loadingController: LoadingController,
     private confirm: Confirm,
+    private nav: NavController
   ) {
   }
 
@@ -79,7 +79,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
     // console.log(magic)
     if (!this.appService.userIsSuperAdmin) {
       this.appService.setChainInfo(item)
-      this.router.navigate(['node'])
+      this.nav.navigateForward(['node'])
     }
   }
 
@@ -119,7 +119,7 @@ export class ChainList implements ViewWillEnter,ViewWillLeave {
         const res = await this.api.logout()
         if (res.code === 0) {
           await this.sidenav.close()
-          this.router.navigate(['server'], { replaceUrl: true })
+          this.nav.navigateForward(['server'], { replaceUrl: true })
         } else {
           this.snackBar.error(`r_${res.code}`)
         }

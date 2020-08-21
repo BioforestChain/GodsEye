@@ -3,11 +3,9 @@ import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular
 import './chain-add.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
-import { Router } from '@angular/router'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { FILE_SIZE_LIMIT } from '@helpers/constants'
-
 
 @Component({
   selector: 'chain-add',
@@ -27,7 +25,12 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
     if (!this.license) return true
     return false
   }
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar,private loadingController:LoadingController) {
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    private nav: NavController,
+    private loadingController:LoadingController
+  ) {
   }
   ngAfterViewInit() {
 
@@ -64,7 +67,7 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
     const res = await this.api.addChain(fd)
     if (res.code === 0) {
       this.snackBar.success(`上传成功`)
-      this.router.navigate(['chain', 'list'])
+      this.nav.navigateForward(['chain', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorMessage=`r_${res.code}`
