@@ -212,14 +212,39 @@ export class RemoteOp {
     @bindThis
     async addIdentityBatch(ctx: KoaContext) {
         const { uid, bindingMagics } = ctx.userInfo!
-        let { magic, hostname, accounts } = ctx.request.body
+        let { magic, identityDatas /* hostname, accounts */ } = ctx.request.body
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const secrets: string[] = Object.values(accounts)
-        const addresses: string[] = Object.keys(accounts)
-        const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
-        const respData = baseUtil.calcResult(results, '绑定受托人')
+        const func = async (hostname: string, accounts: object) => {
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+            const secrets: string[] = Object.values(accounts)
+            const addresses: string[] = Object.keys(accounts)
+            const results = await this.__addIdentityApi.execute(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+            // const respData = baseUtil.calcResult(results, '绑定受托人')
+            return baseUtil.calcResult(results, '绑定受托人')
+        }
+        const promiseArr = []
+        for (let hostname in identityDatas) {
+            const accounts = identityDatas[hostname]
+            promiseArr.push(func(hostname, accounts))
+        }
+        const results = await Promise.all(promiseArr)
+        const respData: BFChainGodEyes.ApiRetData = {
+            successCount: 0,
+            failCount: 0,
+            succInfo: [],
+            failInfo: [],
+        }
+        for (let result of results) {
+            if (result.successCount === 0) {
+                respData.failCount += result.failCount
+                respData.failInfo.push(...result.failInfo)
+            } else {
+                respData.successCount += result.successCount
+                respData.succInfo.push(...result.succInfo)
+            }
+        }
+
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
