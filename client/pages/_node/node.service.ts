@@ -42,13 +42,13 @@ export class NodeService {
   ) {
   }
   serverInfo = this.appService.getServerInfo()
-
+  chainInfo = this.appService.getChainInfo()
   async updateNodeList() {
     /**
      * 0：加载中； 1：开机； 2：关机； 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * 1：开机 => 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * */
-    const { data } = await this.api.getNodeList({ magic: this.appService.getChainInfo().magic })
+    const { data } = await this.api.getNodeList({ magic: this.chainInfo.magic })
     const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map(item => {
       item.identityStatus = NODE_LIST_TYPE.IDENTITY
       return item
@@ -111,8 +111,7 @@ export class NodeService {
   }
 
   async getNode(host: string) {
-    const magic = this.appService.getChainInfo().magic
-    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, magic, host })
+    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, magic: this.chainInfo.magic, host })
     return node
   }
   async getNodes() {
@@ -121,16 +120,14 @@ export class NodeService {
   }
 
   async addNode(node: { host: string, password: string }) {
-    const magic = this.appService.getChainInfo().magic
-    const entity = { serverName: this.serverInfo.name, magic, ...node }
+    const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, ...node }
     await this.dbNodes.addNode(entity)
   }
   async addNodes(node) {
-    const magic = this.appService.getChainInfo().magic
     node.forEach(item => {
-      item.magic = magic
+      item.magic = this.chainInfo.magic
     })
-    const entity = { serverName: this.serverInfo.name, magic, ...node }
+    const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, ...node }
     await this.dbNodes.addNode(entity)
   }
 }

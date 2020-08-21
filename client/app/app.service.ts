@@ -3,7 +3,6 @@ import { Api } from './app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, USER_ROLE } from '@helpers/constants'
-import { Server } from '@helpers/db'
 
 export interface ServerInfo {
   name: string

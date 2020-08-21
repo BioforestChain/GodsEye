@@ -1,7 +1,7 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav" *ngIf="serverInfo && userInfo">
-      <a class="sidenav-header" [routerLink]="appService.userIsNodeAdmin ? '#' : '/server/manage'">
+      <a class="sidenav-header" [routerLink]="appService.userIsNodeAdmin ? '#' : '/server/manage'" routerDirection="forward">
         <div class="info">
           <div>{{ serverInfo.name }}</div>
           <div class="ip">IP:{{ serverInfo.host }}</div>
@@ -19,7 +19,7 @@
           </div>
         </div>
         <div class="menu">
-          <a class="menu-item" [routerLink]="accountManagementUrl">
+          <a class="menu-item" [routerLink]="accountManagementUrl" routerDirection="forward">
             <div>{{ 'c_accountManagement' | fanyi }}</div>
             <span class="i-icon icon_more"></span>
           </a>
@@ -59,7 +59,7 @@
         </li>
       </ul>
       <div class="empty" *ngIf="list && list.length === 0"></div>
-      <div class="chain-add" routerLink="/chain/add" *ngIf="appService.userIsSuperAdmin"></div>
+      <div class="chain-add" routerLink="/chain/add" routerDirection="forward" *ngIf="appService.userIsSuperAdmin"></div>
     </ion-content>
   </mat-sidenav-content>
 </mat-sidenav-container>
