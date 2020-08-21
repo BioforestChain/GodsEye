@@ -147,6 +147,9 @@ export class Api {
   batchBindChain(params: { bindDatas:{ [email: string]: string} }){
     return this.ajax.put('/user/bindChain/batch', params)
   }
+  batchUnbindChain(params: { unbindDatas:{ [email: string]: string} }){
+    return this.ajax.put('/user/unbindChain/batch', params)
+  }
   // {
   //   balance: string;
   //   reward: string;

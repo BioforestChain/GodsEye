@@ -13,6 +13,6 @@
     </mat-list-option>
   </mat-selection-list>
   <div class="button-only">
-    <button mat-button class="normal" (click)="handleBind()">绑定</button>
+    <button mat-button class="normal" [disabled]="!canSubmit" (click)="handleBind()">绑定</button>
   </div>
 </ion-content>

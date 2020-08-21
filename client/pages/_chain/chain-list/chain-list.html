@@ -50,7 +50,7 @@
           <slider-operate (operate)="deleteChain(item.magic)" [key]="item.magic" (change)="selectChain(item.magic)" [canOperate]="appService.userIsSuperAdmin" #op>
             <div class="chain-content common-card" (click)="goDetail(item)">
               <p>Magic: {{ item.magic }}</p>
-              <p class="admin">{{ 'admin' | fanyi }}: {{ item.manager.name || ('暂无' | fanyi) }}</p>
+              <p class="admin">{{ 'admin' | fanyi }}: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
               <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
               <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
               <a class="chain-list-detail" *ngIf="!appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
