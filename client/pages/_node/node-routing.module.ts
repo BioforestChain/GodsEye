@@ -24,7 +24,6 @@ import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
 import { NodeBatchDelete } from './node-batch-delete/node-batch-delete'
 import { NodeBatchDelegate } from './node-batch-delegate/node-batch-delegate'
-import { NodeDelegateDetail } from './node-delegate-detail/node-delegate-detail'
 
 import { OperationResult } from './components/operation-result/operation-result'
 import { IListPage } from './components/i-list-page/i-list-page'
@@ -32,8 +31,10 @@ import { AddDelegate } from './components/add-delegate/add-delegate'
 import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
-import { NodeConfig } from './node-config/node-config'
 import { NodeService } from './node.service'
+import { NodeInvalid } from './node-invalid/node-invalid'
+import { NodeConfig } from './node-config/node-config'
+import { NodeDelegateDetail } from './node-delegate-detail/node-delegate-detail'
 
 const routes: Routes = [
   {
@@ -49,7 +50,8 @@ const routes: Routes = [
       { path: 'delegate-detail/:host/:address', component: NodeDelegateDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
       { path: 'batch-delegate/:mode', component: NodeBatchDelegate },
-      { path: 'node-config/:mode', component: NodeConfig },
+      { path: 'node-invalid', component: NodeInvalid },
+      { path: 'node-config', component: NodeConfig },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -71,6 +73,7 @@ const routes: Routes = [
     NodeDelegateDetail,
     NodeBatchDelete,
     NodeBatchDelegate,
+    NodeInvalid,
     NodeConfig
   ],
   imports: [

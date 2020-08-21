@@ -84,6 +84,7 @@ export class Ajax {
       delete fetchOptions.headers['Content-type']
     } else  {
       fetchOptions.body = JSON.stringify(params)
+      fetchOptions.headers['Content-type'] = 'application/json'
     }
     return this.advanceFetch(apiUrl, fetchOptions, config)
   }

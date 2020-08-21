@@ -5,7 +5,7 @@ import { UINodesModel } from '@helpers/db/model'
 interface Node {
   serverName: string
   magic: string
-  ip: string
+  host: string
   password: string
 }
 
@@ -24,11 +24,17 @@ export class DBNodes {
     await this.store.put({ serverName: node.serverName, host: node.host, magic: node.magic, s: this.serialize(s) })
   }
   async addNodes(nodes) {
+    let list = []
     nodes.forEach(item => {
-      item.createTime = new Date().getTime()
-      item.s = UINodesModel.fromObject(item)
+      list.push({
+        serverName: item.serverName,
+        host: item.host,
+        magic: item.magic,
+        createTime: new Date().getTime(),
+        s: this.serialize(item)
+      })
     })
-    await this.store.bulkPut(nodes)
+    await this.store.bulkPut(list)
   }
 
   async getNodes() {

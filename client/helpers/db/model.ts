@@ -23,10 +23,10 @@ export class UINodesModel extends Message<UINodesModel> {
   @Field.d(UINodesModel.INC++, 'string')
   host!: string
   @Field.d(UINodesModel.INC++, 'string')
-  systemKey!: string
+  password!: string
 }
 
 export const dbSchema = {
   servers: '&name,&host,s',
-  nodes: 'host,serverName,magic,[serverName+magic+host],s'
+  nodes: 'host,serverName,magic,email,[serverName+magic+host+email],s'
 }

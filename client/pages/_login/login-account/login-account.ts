@@ -28,7 +28,7 @@ export class LoginAccount {
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl('wenyuqiang@bnqkl.net11', [Validators.required, Validators.pattern(emailReg)]),
+    email: new FormControl('zengpeilin@bnqkl.net', [Validators.required, Validators.pattern(emailReg)]),
     password: new FormControl('Qq1234', [Validators.required, Validators.pattern(passwordReg)]),
   })
 

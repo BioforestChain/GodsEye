@@ -86,6 +86,18 @@ node-list {
         top: 1.5rem;
         right: 1.5rem;
       }
+      span {
+        position: absolute;
+        //width: $size-8;
+        //height: $size-8;
+        color: #fff;
+        padding: .17rem .5rem;
+        border-radius: .583333rem;
+        background: $color-danger;
+        font-size: .8333rem;
+        top: 1rem;
+        right: .5rem;
+      }
     }
   }
   .menu-sticky {
@@ -157,6 +169,11 @@ node-list {
       &.admin-manage {
         background-image: url(/assets/imgs/menu/icon_jingangqu_admin.png);
         background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_admin.png) 1x, url(/assets/imgs/menu/icon_jingangqu_admin@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_admin@3x.png) 3x);
+      }
+      &.invalid-node {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_failure.png);
+        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_failure.png) 1x, url(/assets/imgs/menu/icon_jingangqu_failure@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_failure@3x.png) 3x);
+
       }
     }
   }

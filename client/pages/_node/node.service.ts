@@ -120,8 +120,16 @@ export class NodeService {
     return nodes
   }
 
-  async addNode(node: { ip: string, password: string }) {
+  async addNode(node: { host: string, password: string }) {
     const magic = this.appService.getChainInfo().magic
+    const entity = { serverName: this.serverInfo.name, magic, ...node }
+    await this.dbNodes.addNode(entity)
+  }
+  async addNodes(node) {
+    const magic = this.appService.getChainInfo().magic
+    node.forEach(item => {
+      item.magic = magic
+    })
     const entity = { serverName: this.serverInfo.name, magic, ...node }
     await this.dbNodes.addNode(entity)
   }
