@@ -139,7 +139,7 @@ export class NodeBatchIdentity implements ViewWillEnter, ViewDidEnter, ViewWillL
         const { password } = await this.nodeService.getNode(host)
         for (let item2 of item.accounts) {
           const address = await getAddressFromSecret(item2.secret)
-          params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(item2.secret, password)
+          params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(password, item2.secret)
         }
       }
       const res = await this.api.batchAddNodeIdentity(params)
