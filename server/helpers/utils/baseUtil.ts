@@ -141,46 +141,32 @@ export class BaseUtil {
      * @return 成功数量，失败数量，返回给客户端的内容
      */
     calcResult(returnArr: BFChainGodEyes.ApiReturnType[], type: string, slicen = true): BFChainGodEyes.ApiRetData {
-        let succNum = 0
-        let failNum = 0
-        let succInfo: any[] = []
-        let failInfo: BFChainGodEyes.FailInfoType[] = []
+        let successCount = 0
+        let failCount = 0
+        let successInfo: any[] = []
+        let failInfo: any[] = []
         returnArr.map(value => {
             if (value.success === true) {
-                succNum++
-                succInfo.push(Object.assign({ hostname: value.hostname }, value.result))
+                //todo 加address
+                successCount++
+                successInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data })
                 if (slicen) {
-                    logger.info(`${type}成功 `, value.result)
+                    logger.info(`${type}成功 `, value.data)
                 }
             } else {
-                failNum++
-                let error: BFChainGodEyes.FailInfoType
-                if (value.error instanceof Error) {
-                    error = { hostname: value.hostname, message: value.error.message }
-                } else {
-                    error = {
-                        hostname: value.hostname,
-                        uuid: value.error.uuid,
-                        code: value.error.code,
-                        message: this.getErrorString(value.error.code),
-                    }
-                }
-                failInfo.push(error)
+                failCount++
+                failInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data })
                 if (slicen) {
-                    logger.info(`${type}失败 `, error)
+                    logger.info(`${type}失败 `, value.data)
                 }
             }
         })
+        logger.debug(`---------------calcResult end returnArr.length:${returnArr.length} successCount:${successCount} failCount:${failCount}`)
         return {
-            // success: succNum,
-            // errorCount: failNum,
-            // respData: {
-            successCount: succNum,
-            failCount: failNum,
-            // code: RESPONSE_CODE.NORMAL,
-            // msg: `${type}成功${succNum}个，失败${failNum}个`,
-            succInfo: succInfo,
-            failInfo: failInfo,
+            successCount,
+            failCount,
+            successInfo,
+            failInfo,
         }
     }
 

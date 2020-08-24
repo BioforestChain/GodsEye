@@ -80,14 +80,14 @@ export class WsManager {
      * @return ReturnParamsType
      */
     socketEmit(socket: SocketIOClient.Socket, path: string, data: any, hostname: string, port: number) {
-        const url = `http://${hostname}:${configHelper.baseConfig.ports.blockChainPort}`
+        const url = `http://${hostname}:${port}`
         return new Promise<BFChainGodEyes.ApiReturnType>((resolve, reject) => {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
-                    return resolve(Object.assign(result, { hostname }))
+                    return resolve({ success: false, hostname, port, data: result, message: result.errorMessage })
                 }
                 delete result.success
-                resolve({ success: true, hostname, port, result: result })
+                resolve({ success: true, hostname, port, data: result, message: 'success' })
             })
             socket.on('error', (data: any) => {
                 return reject(new Error(`${url} error with data=${data}`))
