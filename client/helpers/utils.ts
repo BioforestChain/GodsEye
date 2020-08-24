@@ -37,13 +37,14 @@ export async function cryptoSha256(value) {
 
 const FROZEN_PK_ADD_WM = new Map()
 
-export async function getAddressFromSecret(secret) {
-  /**根据私钥获取公钥Buffer */
-  /**
-   * 根据主密码生成密钥对
-   *
-   * @param secret 主密码
-   */
+/**根据私钥获取公钥Buffer */
+/**
+ * 根据主密码生成密钥对
+ *
+ * @param secret 主密码
+ * @param bnid 链的BNID
+ */
+export async function getAddressFromSecret(secret, bnid) {
   const secretKeypair = await keypairHelper.create(await browserCryptoHelper.sha256(encodeUTF8ToBinary(secret)));
   const publicKey = secretKeypair.publicKey
   /**根据公钥生成地址的二进制数据 */
@@ -54,8 +55,9 @@ export async function getAddressFromSecret(secret) {
   const tmp = await browserCryptoHelper.sha256(h2);
   const tmp2 = await browserCryptoHelper.sha256(tmp);
   const address = base58.encode(BBuffer.concat([h2, tmp2], h2.length + 4));
-  FROZEN_PK_ADD_WM.set(publicKey, address);
-  return address
+  const finalAddress = `${bnid}${address}`
+  FROZEN_PK_ADD_WM.set(publicKey, finalAddress);
+  return finalAddress
 }
 
 

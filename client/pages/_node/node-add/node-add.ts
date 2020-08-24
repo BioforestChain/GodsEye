@@ -137,7 +137,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     const accounts = {}
     for (const item of Object.keys(value)) {
       if (item.includes(this.secretPrefix)) {
-        const address = await getAddressFromSecret(value[item])
+        const address = await getAddressFromSecret(value[item], this.chainInfo.bnid)
         accounts[address] = await mapp2pProtocolHelper.encrypt(value[item], value.nodePassword)
       }
     }
@@ -201,7 +201,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
         const accounts = {}
         for (const item2 of item.accounts) {
-          const address = await getAddressFromSecret(item2.secret)
+          const address = await getAddressFromSecret(item2.secret, this.chainInfo.bnid)
           accounts[address] = await mapp2pProtocolHelper.encrypt(item2.secret, item.password)
         }
         const node = {

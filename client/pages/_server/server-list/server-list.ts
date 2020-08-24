@@ -93,6 +93,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadServers(event?) {
+    this.alreadySortedOnlineCount = 0
     try {
       const servers = await this.dbServers.getServers()
       if (servers.length === 0) {
