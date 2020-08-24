@@ -65,10 +65,10 @@ module.exports = function({ env }) {
               loader: MiniCssExtractPlugin.loader
             }] : [{
               loader: 'style-loader',
-              options: { insert: function insertAtBodyTop(element) {
-                  const app = document.querySelector('app')
-                  document.body.insertBefore(element, app)
-                } }
+              // options: { insert: function insertAtBodyTop(element) {
+              //     const app = document.querySelector('app')
+              //     document.body.insertBefore(element, app)
+              //   } }
             }],
             {
               loader: 'css-loader',

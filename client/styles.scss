@@ -205,8 +205,7 @@ ion-content.common {
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Roboto', sans-serif;
   font-size: 3.2vw;
   font-weight: $semi-regular;
-  background-color: $color-bg;
-  --background: url(/assets/imgs/bg.png) no-repeat 100% 100%;
+  --background: url(/assets/imgs/bg.png) no-repeat 100% 100% #F5F8FF;
   --background-image: image-set(url(/assets/imgs/bg.png) 1x, url(/assets/imgs/bg@2x.png) 2x, url(/assets/imgs/bg@3x.png) 3x);
   --background-size: 29.58rem 21.25rem;
   &.no-bg-img {
