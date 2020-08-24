@@ -158,6 +158,6 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     //   address: s.address,
     //   createTime: s.createdAt,
     // })
-    this.router.navigate(['node', 'delegate-detail', this.host, s.address])
+    this.router.navigate(['node', 'identity-detail', this.host, s.address])
   }
 }

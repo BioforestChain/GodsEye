@@ -14,7 +14,7 @@
         <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
       </div>
       <!-- 批量添加 -->
-      <div class="batch" *ngIf="mode==='batch'">
+      <div class="batch-input" *ngIf="mode==='batch'">
         <div class="upload">
           <div class="upload-content" #nodeBox>
             <input type="file" #nodeInput accept="application/json" />

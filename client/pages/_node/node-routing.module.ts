@@ -23,18 +23,15 @@ import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
 import { NodeBatchDelete } from './node-batch-delete/node-batch-delete'
-import { NodeBatchDelegate } from './node-batch-delegate/node-batch-delegate'
 
 import { OperationResult } from './components/operation-result/operation-result'
-import { IListPage } from './components/i-list-page/i-list-page'
-import { AddDelegate } from './components/add-delegate/add-delegate'
-import { NodeAddSecret } from './node-add-secret/node-add-secret'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
 import { NodeService } from './node.service'
 import { NodeInvalid } from './node-invalid/node-invalid'
 import { NodeConfig } from './node-config/node-config'
-import { NodeDelegateDetail } from './node-delegate-detail/node-delegate-detail'
+import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
+import { NodeBatchIdentity } from './node-batch-indentity/node-batch-identity'
 
 const routes: Routes = [
   {
@@ -43,13 +40,12 @@ const routes: Routes = [
     children: [
       { path: 'list', component: NodeList },
       { path: 'add/:type', component: NodeAdd },
-      { path: 'add-secret', component: NodeAddSecret },
       { path: 'shutdown', component: NodeShutdown },
       { path: 'change-password/:host', component: NodeChangePassword },
       { path: 'detail/:host', component: NodeDetail },
-      { path: 'delegate-detail/:host/:address', component: NodeDelegateDetail },
+      { path: 'identity-detail/:host/:address', component: NodeIdentityDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
-      { path: 'batch-delegate/:mode', component: NodeBatchDelegate },
+      { path: 'batch-identity', component: NodeBatchIdentity },
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config', component: NodeConfig },
       { path: '**', redirectTo: 'list' },
@@ -64,17 +60,13 @@ const routes: Routes = [
     NodeList,
     NodeAdd,
     OperationResult,
-    IListPage,
-    AddDelegate,
-    NodeAddSecret,
     NodeShutdown,
     NodeChangePassword,
     NodeDetail,
-    NodeDelegateDetail,
     NodeBatchDelete,
-    NodeBatchDelegate,
     NodeInvalid,
-    NodeConfig
+    NodeConfig,
+    NodeBatchIdentity
   ],
   imports: [
     CommonModule,

@@ -1,5 +1,8 @@
 import { Component, HostBinding, OnInit } from '@angular/core'
 import { slideInOutAnimation } from '@helpers/animations'
+
+import './node.components.scss'
+
 @Component({
   selector: 'node',
   template: `

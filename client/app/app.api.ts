@@ -120,7 +120,7 @@ export class Api {
   getNodeIdentity(params: { hostname: string, magic: string }) {
     return this.ajax.get('/node/identity/list', params)
   }
-  batchAddNodeIdentity(params: { hostname: string, magic: string, accounts: { [address:string]: string } }) {
+  batchAddNodeIdentity(params: { magic: string, identityDatas: { [s: string]: { [s: string]: string } } }) {
     return this.ajax.post('/node/identity/batch', params)
   }
   batchBindNodeIdentity(params: { hostnames: string[], magic: string }) {
@@ -141,9 +141,7 @@ export class Api {
   private proxyNode(params: { hostname: string, data: any, port: number, apiPath: string }, config?) {
     return this.ajax.post('/node/proxy', params, {}, config)
   }
-  getSystemNodeInfo(params: { hostname: string, port: number, data: { verifyType: string, verifyKey: string, }}, config?) {
-    return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
-  }
+
   batchBindChain(params: { bindDatas:{ [email: string]: string} }){
     return this.ajax.put('/user/bindChain/batch', params)
   }
@@ -157,10 +155,13 @@ export class Api {
   //   address: string;
   //   username?: string;
   // }
-  getSystemDelegateInfo(params: { hostname: string, data: { address: string, verifyType: string, verifyKey: string }, port: number, }) {
+  getSystemNodeInfo(params: { hostname: string, magic: string, port: number, data: { verifyType: string, verifyKey: string, }}, config?) {
+    return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
+  }
+  getSystemDelegateInfo(params: { hostname: string, magic: string, data: { address: string, verifyType: string, verifyKey: string }, port: number, }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateInfo', ...params })
   }
-  getSystemConfigInfoDetail(params: { hostname: string, data: { verifyType: string, verifyKey: string }, port: number, }) {
+  getSystemConfigInfoDetail(params: { hostname: string, magic: string, data: { verifyType: string, verifyKey: string }, port: number, }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
 }

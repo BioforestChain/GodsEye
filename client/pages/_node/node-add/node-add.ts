@@ -156,10 +156,10 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
         this.router.navigate(['node', 'list'])
       }
-      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
+      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_FAIL) {
         this.snackBar.error('添加节点失败')
       }
-      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
+      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL) {
         this.snackBar.success('添加节点成功,但没绑定受托人')
         await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
         this.router.navigate(['node', 'list'])
@@ -199,11 +199,6 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       }
       for (const item of json) {
         if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
-        // if (!json.ip) return this.errorMessage = '文件格式不对，未读取到 ip'
-        // if (!ipReg.test(json.ip)) return this.errorMessage = 'ip 格式错误'
-        // if (!json.password) return this.errorMessage = '文件格式不对，未读取到节点密码'
-        // if (!passwordReg.test(json.password)) return this.errorMessage = '节点密码格式错误'
-        // if (!Array.isArray(json.secret)) return this.errorMessage = '文件格式不对，未读取到私钥'
         const accounts = {}
         for (const item2 of item.accounts) {
           const address = await getAddressFromSecret(item2.secret)
