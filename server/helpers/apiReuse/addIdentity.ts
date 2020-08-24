@@ -32,14 +32,16 @@ export class AddIdentityApi {
         let apiResults: BFChainGodEyes.ApiReturnType[] = []
         if (secrets && secrets.length && addresses && addresses.length && addresses.length === secrets.length) {
             secrets = [...new Set(secrets)]
-            apiResults = await this.__nodeManageApi.setDelegate(hostname, port, secrets, password)
-            for (let i = 0; i < apiResults.length; i++) {
-                const apiResult = apiResults[i]
-                //密码错误,抛错
-                if (!apiResult.success && apiResult.error && (apiResult.error as any).code === 'BFT_MOB_BUS_MODULES_SYSTEM_1050')
-                    throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+            const results = await this.__nodeManageApi.setDelegate(hostname, port, secrets, password)
+            for (let i = 0; i < results.length; i++) {
+                const apiResult = results[i]
                 const secret = secrets[i]
                 const address = addresses[i]
+                apiResult.data.address = address
+                apiResults.push(apiResult)
+                //密码错误,抛错
+                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === 'BFT_MOB_BUS_MODULES_SYSTEM_1050')
+                    throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
                 const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
                     address,
                     key: secret,

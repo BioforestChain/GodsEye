@@ -144,9 +144,7 @@ declare namespace BFChainGodEyes {
     }
 
     /**矿机api返回类型 */
-    type ApiReturnType =
-        | { success: true; hostname: string; port?: number; result: any }
-        | { success: false; hostname: string; port?: number; error: { code: string; uuid: string } | Error }
+    type ApiReturnType = { success: boolean; hostname: string; data?: any; port: number | undefined; message: string }
 
     /**矿机错误信息类型 */
     type FailInfoType = {
@@ -167,7 +165,7 @@ declare namespace BFChainGodEyes {
         /**失败个数 */
         failCount: number
         /**api调用成功后，节点返回的信息 */
-        succInfo: any[]
+        successInfo: any[]
         /**api调用失败后，节点返回的信息 */
         failInfo: FailInfoType[]
     }

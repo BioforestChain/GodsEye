@@ -69,7 +69,7 @@ export class RemoteOp {
             .catch(e => {
                 throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
             })
-        if (!nodeSystemInfo.success || !nodeSystemInfo.result.nodeInfo || nodeSystemInfo.result.nodeInfo.magic !== magic)
+        if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.magic !== magic)
             throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
         await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
         const secrets: string[] = Object.values(accounts)
@@ -144,7 +144,7 @@ export class RemoteOp {
                     .catch(e => {
                         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
                     })
-                if (!nodeSystemInfo.success || !nodeSystemInfo.result.nodeInfo || nodeSystemInfo.result.nodeInfo.magic !== magic)
+                if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.magic !== magic)
                     throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
                 await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
             } catch (e) {
@@ -232,7 +232,7 @@ export class RemoteOp {
         const respData: BFChainGodEyes.ApiRetData = {
             successCount: 0,
             failCount: 0,
-            succInfo: [],
+            successInfo: [],
             failInfo: [],
         }
         for (let result of results) {
@@ -241,7 +241,7 @@ export class RemoteOp {
                 respData.failInfo.push(...result.failInfo)
             } else {
                 respData.successCount += result.successCount
-                respData.succInfo.push(...result.succInfo)
+                respData.successInfo.push(...result.successInfo)
             }
         }
 
@@ -272,29 +272,26 @@ export class RemoteOp {
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const apiResult = await this.__nodeManageApi.request(
-            hostname,
-            nodeInfo.port,
-            {
-                verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                verifyKey: nodeInfo.password,
-            },
-            CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
-        )
-        if (!apiResult.success) throw new CustomError(RESPONSE_CODE.NODE_REQUEST_FAIL)
-        const delegates: string[] = apiResult.result.delegates
-        let bindingAccounts: BFChainGodEyesMongoModel.NodeIdentityMongoModel[] = []
-        if (delegates && delegates.length) {
-            bindingAccounts = await this.__nodeIdentityDB.model.find(
-                { hostname, magic, address: { $in: delegates } },
-                { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
-            )
-        }
-        const unboundAccounts = await this.__nodeIdentityDB.model.find(
-            { hostname, magic, address: { $nin: delegates } },
-            { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
-        )
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { bindingAccounts, unboundAccounts })
+        // const apiResult = await this.__nodeManageApi.request(
+        //     hostname,
+        //     nodeInfo.port,
+        //     {
+        //         verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+        //         verifyKey: nodeInfo.password,
+        //     },
+        //     CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+        // )
+        // if (!apiResult.success) throw new CustomError(RESPONSE_CODE.NODE_REQUEST_FAIL)
+        // const delegates: string[] = apiResult.data.delegates
+        // let bindingAccounts: BFChainGodEyesMongoModel.NodeIdentityMongoModel[] = []
+        // if (delegates && delegates.length) {
+        const identities = await this.__nodeIdentityDB.model.find({ hostname, magic }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
+        // }
+        // const unboundAccounts = await this.__nodeIdentityDB.model.find(
+        //     { hostname, magic, address: { $nin: delegates } },
+        //     { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
+        // )
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
     /**
@@ -326,7 +323,7 @@ export class RemoteOp {
         const respData: BFChainGodEyes.ApiRetData = {
             successCount: 0,
             failCount: 0,
-            succInfo: [],
+            successInfo: [],
             failInfo: [],
         }
         for (let result of results) {
@@ -335,7 +332,7 @@ export class RemoteOp {
                 respData.failInfo.push(...result.failInfo)
             } else {
                 respData.successCount++
-                respData.succInfo.push(...result.succInfo)
+                respData.successInfo.push(...result.successInfo)
             }
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
@@ -356,7 +353,8 @@ export class RemoteOp {
                 return {
                     success: false,
                     hostname,
-                    error: new Error(`cannot find this node:hostname ${hostname}`),
+                    port: undefined,
+                    message: `cannot find this node:hostname ${hostname}`,
                 }
             try {
                 return await this.__nodeManageApi.request(
@@ -373,7 +371,8 @@ export class RemoteOp {
                 return {
                     success: false,
                     hostname,
-                    error: new Error(`connect error:hostname ${hostname} ${e}`),
+                    port: nodeInfo.port,
+                    message: `connect error:hostname ${hostname} ${e}`,
                 }
             }
         }
@@ -406,13 +405,15 @@ export class RemoteOp {
                 return {
                     success: false,
                     hostname,
-                    error: new Error(`cannot find this node:hostname ${hostname}`),
+                    port: undefined,
+                    message: `cannot find this node:hostname ${hostname}`,
                 }
             if (oldPassword === newPassword)
                 return {
                     success: false,
                     hostname,
-                    error: new Error(`same oldPassword and newPassword:hostname ${hostname}`),
+                    port: nodeInfo.port,
+                    message: `same oldPassword and newPassword:hostname ${hostname}`,
                 }
             try {
                 const result = await this.__nodeManageApi.request(
@@ -442,7 +443,8 @@ export class RemoteOp {
                 return {
                     success: false,
                     hostname,
-                    error: new Error(`connect error:hostname ${hostname} ${e}`),
+                    port: nodeInfo.port,
+                    message: `connect error:hostname ${hostname} ${e}`,
                 }
             }
         }
