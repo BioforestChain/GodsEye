@@ -27,13 +27,6 @@ export class NodeService {
   private nodeListSubject: ReplaySubject<any> = new ReplaySubject(1)
   nodeListObservable = this.nodeListSubject.asObservable()
   nodeList: NodeDetail[] = []
-  nodeDetailList: {
-    host: {
-      accumulativeReward: number,
-      height: number,
-      version: string
-    }
-  }[]
 
   constructor(
     private appService: AppService,
@@ -77,14 +70,14 @@ export class NodeService {
   }
 
   async getNodeDetailAjax(i) {
+    console.log(this.nodeList[i].hostname)
     const a = Date.now()
     const detail = this.nodeList[i]
-    const { password } = await this.getNode(detail.hostname)
-    const verifyKey = await cryptoSha256(password)
     const res = await this.api.getSystemNodeInfo({
+      magic: this.chainInfo.magic,
       hostname: detail.hostname,
       port: detail.port,
-      data: { verifyType: '001', verifyKey },
+      data: { verifyType: '001', verifyKey: '' },
     })
     if (res.code === 0) {
       if (res.data.success) {
@@ -95,7 +88,7 @@ export class NodeService {
           identityStatus = NODE_LIST_TYPE.IDENTITY
         } else {
           bindIdentityStatus = NODE_LIST_TYPE.NOT_BIND_IDENTITY
-          identityStatus = NODE_LIST_TYPE.NOT_IDENTITY
+          identityStatus = this.nodeList[i].identityStatus
         }
         Object.assign(this.nodeList[i], res.data.result.nodeInfo, {
           delay: (b - a) + 'ms',

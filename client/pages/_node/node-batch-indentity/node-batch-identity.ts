@@ -1,0 +1,168 @@
+import { Component, ViewChild } from '@angular/core'
+
+import './node-batch-identity.scss'
+import { Api } from '@app/app.api'
+import { SnackBar } from '@helpers/snackbar'
+import { Router, ActivatedRoute } from '@angular/router'
+import { AppService, ChainInfo } from '@app/app.service'
+import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
+import { NodeService } from '../node.service'
+import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
+import { getAddressFromSecret } from '@helpers/utils'
+import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+
+@Component({
+  selector: 'node-batch-identity',
+  templateUrl: 'node-batch-identity.html',
+})
+export class NodeBatchIdentity implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
+  @ViewChild('selectionList') selectionList
+  @ViewChild('nodeInput') nodeInput
+
+  selectedList: string[]
+  nodeList
+  result
+  nodeListSub
+  step: 1 | 2 | 3 | 4 = 1
+
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    private route: ActivatedRoute,
+    public router: Router,
+    private appService: AppService,
+    private nodeService: NodeService,
+    private loadingController: LoadingController,
+  ) {
+  }
+
+  @asyncLoadingGenerator()
+  async ionViewWillEnter() {
+    this.nodeService.updateNodeList()
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.nodeList = nodeList.filter(item => {
+        return (item.status === NODE_LIST_TYPE.OPEN) &&
+          (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
+          (item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY)
+      })
+    })
+  }
+
+  ionViewDidEnter() {
+    this.nodeInput.nativeElement.onchange = event => {
+      this.file = event.target.files[0]
+      this.errorMessage = null
+      if (this.file && this.file.size > FILE_SIZE_LIMIT) {
+        this.errorMessage = 'fileSizeExceed'
+      }
+    }
+  }
+
+  ionViewWillLeave() {
+    if (this.nodeInput) {
+      this.nodeInput.nativeElement.onchange = null
+      this.nodeInput.nativeElement.value = ''
+    }
+    this.step = 1
+    this.file = null
+    this.errorMessage = null
+    this.nodeListSub.unsubscribe()
+  }
+
+  get selectAll() {
+    try {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !== 0) {
+        return 'checked'
+      }
+    } catch (e) {
+      return 'unchecked'
+    }
+    return 'unchecked'
+  }
+
+  setSelectAll() {
+    if (this.selectionList.selectedOptions.selected.length === this.nodeList.length) {
+      this.selectionList.deselectAll()
+    } else {
+      this.selectionList.selectAll()
+    }
+  }
+
+  @asyncLoadingGenerator()
+  async confirmSelect() {
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    this.step = 2
+  }
+
+  get canSubmit() {
+    if (this.errorMessage) return false
+    if (!this.file) return false
+    return true
+  }
+
+  errorMessage = null
+  file: null | File = null
+  chainInfo: ChainInfo = this.appService.getChainInfo()
+
+  @asyncLoadingGenerator()
+  async submit() {
+    if (!this.file) return
+    try {
+      const json: any = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.readAsText(this.file)
+        reader.onload = function(event) {
+          if (typeof event.target.result === 'string') {
+            try {
+              const res = JSON.parse(event.target.result)
+              resolve(res)
+            } catch (e) {
+              reject('文件解析失败')
+            }
+          } else {
+            reject('文件读取失败')
+          }
+        }
+      })
+      console.log(json)
+
+      if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+      const params = {
+        magic: this.chainInfo.magic,
+        identityDatas: {},
+      }
+      for (let item of json) {
+        const host = item.host.split(':')[0]
+        if (!this.selectedList.includes(host)) continue
+        params.identityDatas[host] = {}
+        const { password } = await this.nodeService.getNode(host)
+        for (let item2 of item.accounts) {
+          const address = await getAddressFromSecret(item2.secret)
+          params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(item2.secret, password)
+        }
+      }
+      const res = await this.api.batchAddNodeIdentity(params)
+      if (res.code === 0) {
+        this.result = res.data
+        this.step = 3
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
+    } catch (e) {
+      this.errorMessage = e
+    }
+  }
+
+  showFail() {
+    if (this.result.failCount > 0) this.step = 3
+  }
+
+  back() {
+    if (this.step === 3) {
+      this.step = 2
+    } else {
+      this.router.navigate(['node', 'list'])
+    }
+  }
+}

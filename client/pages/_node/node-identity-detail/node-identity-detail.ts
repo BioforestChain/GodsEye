@@ -1,5 +1,5 @@
 import { Component } from '@angular/core'
-import './node-delegate-detail.scss'
+import './node-identity-detail.scss'
 import { Api } from '@app/app.api'
 import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
@@ -10,10 +10,10 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import moment from 'moment'
 
 @Component({
-  selector: 'node-delegate-detail',
-  templateUrl: 'node-delegate-detail.html',
+  selector: 'node-identity-detail',
+  templateUrl: 'node-identity-detail.html',
 })
-export class NodeDelegateDetail implements ViewWillEnter {
+export class NodeIdentityDetail implements ViewWillEnter {
   constructor(
     private api: Api,
     private route: ActivatedRoute,

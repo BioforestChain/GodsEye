@@ -27,12 +27,21 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListClose = []
   nodeListOpen = []
   nodeListInvalid = []
-  get noIdentityCount() {
-    return this.nodeListOpen.filter(item => item.status === NODE_LIST_TYPE.NOT_IDENTITY)
-  }
-  get noDelegateCount() {
-    return this.nodeListOpen.filter(item => item.status === NODE_LIST_TYPE.NOT_BIND_IDENTITY)
+  nodeListNoIdentity = []
+  nodeListNoBindIdentity = []
 
+  get noIdentityCount() {
+    return this.nodeListOpen.filter(item => {
+      return item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
+    }).length
+  }
+  get noBindIdentityCount() {
+    console.log(this.nodeListOpen)
+    const a = this.nodeListOpen.filter(item => {
+      return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY
+    }).length
+    console.log(a)
+    return a
   }
   nodeListActive: 1 | 2 | 3 = 1
   scrollSub: Subscription
@@ -48,6 +57,14 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
+      this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
+        return (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
+          (item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY)
+      })
+      this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
+        return (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
+          (item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY)
+      })
     })
   }
   ionViewWillLeave() {
