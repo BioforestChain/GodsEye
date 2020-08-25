@@ -32,12 +32,12 @@
         <div></div>
       </div>
       <div class="bind-info" *ngIf="nodeListNoIdentity.length > 0 || nodeListNoBindIdentity.length > 0">
-        <a class="bind-info-card info" *ngIf="nodeListNoIdentity.length > 0" routerLink="../batch-identity">
+        <a class="bind-info-card info" *ngIf="nodeListNoIdentity.length > 0" routerLink="../identity-batch">
           <b class="i-icon icon_chain_add"></b>
           <p>未添加身份</p>
           <span>{{ nodeListNoIdentity.length }}个节点</span>
         </a>
-        <a class="bind-info-card warn" *ngIf="nodeListNoBindIdentity.length > 0" routerLink="../bind-identity">
+        <a class="bind-info-card warn" *ngIf="nodeListNoBindIdentity.length > 0" routerLink="../identity-bind">
           <b class="i-icon icon_chain_binding"></b>
           <p>未绑定身份</p>
           <span>{{ nodeListNoBindIdentity.length }}个节点</span>
