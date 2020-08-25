@@ -44,7 +44,8 @@ export class DBNodes {
 
   async getNode({ serverName, magic, host }) {
     const node = await this.store.where({ serverName, magic, host }).first()
-    return this.deserialize(node.s) as Node
+    if (node && node.s) return this.deserialize(node.s) as Node
+    return null
   }
   async existKey(obj: { [s: string]: any }) {
     const key = Object.keys(obj)[0]

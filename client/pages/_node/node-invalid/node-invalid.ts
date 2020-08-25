@@ -1,32 +1,164 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { Component, OnInit, ViewChild } from '@angular/core'
 import './node-invalid.scss'
-import { ViewWillEnter, ViewWillLeave } from '@ionic/angular'
-import { debounceTime, last, takeLast } from 'rxjs/operators'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { Subscription } from 'rxjs'
-import { AppService } from '@app/app.service'
+import { AppService, ChainInfo } from '@app/app.service'
 import { Api } from '@app/app.api'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
+import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { cryptoSha256 } from '@helpers/utils'
+import { asyncLoadingGenerator } from '@helpers/decorators'
+import { SnackBar } from '@helpers/snackbar'
 
 
 @Component({
   selector: 'node-invalid',
   templateUrl: 'node-invalid.html',
 })
-export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
-  constructor(private api: Api, private appService: AppService, private router:Router, private nodeService: NodeService) {
+export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
+  @ViewChild('input') input
+  @ViewChild(FormGroupDirective) formDirective
+  public form = new FormGroup({
+    nodePassword: new FormControl('', [Validators.required]),
+  })
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    private route: ActivatedRoute,
+    private router: Router,
+    private appService: AppService,
+    private nodeService: NodeService,
+    private loadingController: LoadingController,
+  ) {
   }
+  nodeList
+  nodeListSub: Subscription
+  step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量
+  selectedAll = false
+  selectedNode
+
+  errorMessage = null
+  file: null | File = null
+  chainInfo: ChainInfo = this.appService.getChainInfo()
+
+  result
+
   ngOnInit() {
   }
   ionViewWillEnter() {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
+    })
+    this.input.nativeElement.onchange = event => {
+      this.file = event.target.files[0]
+      this.errorMessage = null
+      if (this.file && this.file.size > FILE_SIZE_LIMIT) {
+        this.errorMessage = 'fileSizeExceed'
+      }
+    }
+  }
+  selectNode(node) {
+    this.selectedNode = node
+    this.step = 2
+  }
+  selectAll() {
+    this.selectedAll = true
+    this.step = 3
+  }
+  get canSubmit() {
+    if (this.errorMessage) return false
+    if (!this.file) return false
+    return true
+  }
+  @asyncLoadingGenerator()
+  async submitSingle() {
+    if (this.form.status === 'INVALID') return
+    const { nodePassword } = this.form.value
+    const systemKey = await cryptoSha256(nodePassword)
+    const res = await this.api.verifySystemKey({
+      hostname: this.selectedNode.hostname,
+      port: this.selectedNode.port, magic:
+      this.chainInfo.magic,
+      data: { systemKey }
+    })
+    if (res.code === 0) {
+      if (res.data.success) {
+        this.snackBar.success('操作成功')
+        this.nodeService.addNode({ host: this.selectedNode.hostname, password: nodePassword })
+        this.nodeService.updateNodeList()
+        this.router.navigate(['node', 'list'])
+      } else {
+        this.snackBar.error(res.data.message || '操作失败')
+      }
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  @asyncLoadingGenerator()
+  async submit() {
+    if (!this.file) return
+    try {
+      const json: any = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.readAsText(this.file)
+        reader.onload = function(event) {
+          if (typeof event.target.result === 'string') {
+            try {
+              const res = JSON.parse(event.target.result)
+              resolve(res)
+            } catch (e) {
+              reject('文件解析失败')
+            }
+          } else {
+            reject('文件读取失败')
+          }
+        }
+      })
+      console.log(json)
+
+      if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+      const promiseArr = [], nodeArr = []
+      let successCount = 0, failAccount = 0
+      for (const item of json) {
+        const host = item.host.split(':')[0]
+        const node = this.nodeList.filter(item => item.hostname = host)
+        if (!node) continue
+        const systemKey = await cryptoSha256(item.password)
+        promiseArr.push(this.api.verifySystemKey({
+          hostname: this.selectedNode.hostname,
+          port: this.selectedNode.port,
+          magic: this.chainInfo.magic,
+          data: { systemKey }
+        }))
+        nodeArr.push({ host: this.selectedNode.hostname, password: item.password })
+      }
+      const resArr = await Promise.all(promiseArr)
+      for (let i, l = resArr.length; i < l; i++) {
+        if (resArr[i].code === 0 && resArr[i].data.success) {
+          await this.nodeService.addNode(nodeArr[i])
+          successCount++
+        } else {
+          failAccount++
+        }
+      }
+      this.snackBar.success(`成功${successCount}个；失败${failAccount}个`)
+      this.nodeService.updateNodeList()
+      this.router.navigate(['node', 'list'])
+    } catch (e) {
+      console.error(e)
+      this.errorMessage = e
+    }
   }
   ionViewWillLeave() {
+    if (this.input) {
+      this.input.nativeElement.onchange = null
+      this.input.nativeElement.value = ''
+    }
+    this.step = 1
+    this.file = null
+    this.errorMessage = null
+    this.nodeListSub.unsubscribe()
   }
-
-  ngAfterViewInit() {
-  }
-  ngOnDestroy() {
-  }
-
 }

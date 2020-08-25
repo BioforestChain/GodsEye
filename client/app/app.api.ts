@@ -164,6 +164,9 @@ export class Api {
   getSystemConfigInfoDetail(params: { hostname: string, magic: string, port: number, data: { verifyType: string, verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
+  verifySystemKey(params: { hostname: string, magic: string, port: number, data: { systemKey: string } }) {
+    return this.proxyNode({ apiPath: 'post/api/system/verifySystemKey', ...params })
+  }
   setSystemConfig(params: { hostname: string, magic: string, data: { verifyType: string, verifyKey: string, config: any }, port: number}) {
     return this.proxyNode({ apiPath: 'post/api/system/setSystemConfig', ...params })
   }
