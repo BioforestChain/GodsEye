@@ -166,7 +166,7 @@ mat-icon.back-icon {
 
 // 这个是为了去除MatSnackBar的边框
 // 以及让他居中
-.mat-snackbar-container-customized{
+.mat-snackbar-container-customized {
   top: 0;
   bottom: 0;
   left: 0;
@@ -174,7 +174,7 @@ mat-icon.back-icon {
   position: absolute;
   box-shadow: none;
   background: transparent;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -185,6 +185,9 @@ ion-header.common {
     display: flex;
     justify-content: center;
     align-items: center;
+    &:last-of-type {
+      --border-width: 0rem;
+    }
     ion-buttons {
       margin: $size-8;
       margin-left: $size-16;

@@ -53,14 +53,14 @@
           <li *ngIf="nodeListClose && nodeListClose.length > 0" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭</li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
-          <li [ngClass]="[item.status===0?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
+          <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
-              <span *ngIf="item.status === 0" class="delay connect">{{ '连接中' }}</span>
-              <span *ngIf="item.status === 1" [ngClass]="['delay','connect',getDelayStatus(item.delay)]">{{ item.delay }}</span>
-              <span *ngIf="item.status === 2" class="delay connect">{{ '已关闭' }}</span>
-              <span *ngIf="item.status === 10" class="delay connect">{{ '已失效' }}</span>
+              <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
+              <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}</span>
+              <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
+              <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
             </div>
             <div class="address">
               <div *ngIf="item.addressList && item.addressList.length > 0">

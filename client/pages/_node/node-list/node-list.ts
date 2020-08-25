@@ -99,7 +99,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.scrollContent.scrollToTop(200)
   }
   gotoDetail(item){
-    if(item.status===0) { //connecting
+    if(item.status!==1) {
       return
     }
     this.nav.navigateForward(['node','detail',item.hostname])

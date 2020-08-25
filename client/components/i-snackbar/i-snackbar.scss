@@ -11,6 +11,8 @@ i-snackbar {
   .icon {
     .mat-icon {
       font-size: 5rem;
+      width: unset;
+      height: unset;
     }
   }
   .message {
