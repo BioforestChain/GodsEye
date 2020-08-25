@@ -3,7 +3,7 @@ import * as moment from 'moment'
 
 /**
  * @program 日期格式化
- * @return (String) 格式化后的时间文本
+ * @return (String) 格式化后的时间文本.
  * @parameter
  *     timestamp        (number | Date)时间戳或Date
  *     formatStr        (string) 格式化规则

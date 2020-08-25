@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core'
 
-import './node-batch-identity.scss'
+import './node-identity-batch.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router, ActivatedRoute } from '@angular/router'
@@ -13,10 +13,10 @@ import { getAddressFromSecret } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
 @Component({
-  selector: 'node-batch-identity',
-  templateUrl: 'node-batch-identity.html',
+  selector: 'node-identity-batch',
+  templateUrl: 'node-identity-batch.html',
 })
-export class NodeBatchIdentity implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
+export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   @ViewChild('nodeInput') nodeInput
 

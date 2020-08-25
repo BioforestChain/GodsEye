@@ -24,14 +24,15 @@ import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
 import { NodeBatchDelete } from './node-batch-delete/node-batch-delete'
 
-import { OperationResult } from './components/operation-result/operation-result'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
 import { NodeService } from './node.service'
 import { NodeInvalid } from './node-invalid/node-invalid'
 import { NodeConfig } from './node-config/node-config'
+import { NodeIdentityBind } from './node-identity-bind/node-identity-bind'
+import { NodeIdentityBatch } from './node-identity-batch/node-identity-batch'
+import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
-import { NodeBatchIdentity } from './node-batch-indentity/node-batch-identity'
 
 const routes: Routes = [
   {
@@ -45,7 +46,9 @@ const routes: Routes = [
       { path: 'detail/:host', component: NodeDetail },
       { path: 'identity-detail/:host/:address', component: NodeIdentityDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
-      { path: 'batch-identity', component: NodeBatchIdentity },
+      { path: 'identity-batch', component: NodeIdentityBatch },
+      { path: 'identity-add/:host', component: NodeIdentityAdd },
+      { path: 'identity-bind', component: NodeIdentityBind },
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config', component: NodeConfig },
       { path: '**', redirectTo: 'list' },
@@ -59,15 +62,16 @@ const routes: Routes = [
     NodeComponents,
     NodeList,
     NodeAdd,
-    OperationResult,
     NodeShutdown,
     NodeChangePassword,
     NodeDetail,
     NodeBatchDelete,
     NodeInvalid,
     NodeConfig,
-    NodeBatchIdentity,
-    NodeIdentityDetail
+    NodeIdentityDetail,
+    NodeIdentityBatch,
+    NodeIdentityBind,
+    NodeIdentityAdd
   ],
   imports: [
     CommonModule,
