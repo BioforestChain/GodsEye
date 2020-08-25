@@ -1,21 +1,20 @@
 import { Component, HostBinding, OnInit } from '@angular/core'
-import { slideInOutAnimation } from '@helpers/animations'
 
 import './node.components.scss'
+import { NodeService } from '@pages/_node/node.service'
+import { ViewWillEnter } from '@ionic/angular'
 
 @Component({
   selector: 'node',
   template: `
     <ion-router-outlet></ion-router-outlet>
   `,
-  animations: [slideInOutAnimation]
 })
-export class NodeComponents implements OnInit{
-  @HostBinding('@routeAnimation') routeAnimation = true
+export class NodeComponents implements ViewWillEnter{
 
-  constructor() {
+  constructor(private nodeService: NodeService) {
   }
-  async ngOnInit() {
-
+  ionViewWillEnter() {
+    this.nodeService.updateNodeList()
   }
 }

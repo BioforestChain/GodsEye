@@ -7,5 +7,52 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
+  <mat-tab-group animationDuration="200ms">
+    <mat-tab label="启动配置">
+      <form>
+        <div class="title2">基础信息</div>
+        <div class="item-display">
+          <div class="label">节点版本名称</div>
+          <div class="item">
+            BFChain3.1.6
+          </div>
+        </div>
+        <div class="item-toggle">
+          <div class="label">是否启动打块</div>
+          <div class="item">
+            <ion-toggle></ion-toggle>
+          </div>
+        </div>
+        <div class="item-textarea">
+          <div class="label">是否启动打块</div>
+          <div class="item">
+            <ion-textarea></ion-textarea>
+          </div>
+        </div>
+        <div class="item-input disabled">
+          <div class="label">是否启动打块</div>
+          <div class="item">
+            <ion-input></ion-input>
+          </div>
+        </div>
+        <div class="item-select">
+          <div class="label">是否启动打块</div>
+          <div class="item">
+            <ion-select interface="popover">
+              <ion-select-option value="1">11</ion-select-option>
+              <ion-select-option value="">22</ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+      </form>
 
+    </mat-tab>
+    <mat-tab label="访问配置">2</mat-tab>
+    <mat-tab label="websocket配置">3</mat-tab>
+    <mat-tab label="日志配置">4</mat-tab>
+    <mat-tab label="事件配置">5</mat-tab>
+    <mat-tab label="通知配置">6</mat-tab>
+    <mat-tab label="磁盘配置">7</mat-tab>
+    <mat-tab label="其他配置">8</mat-tab>
+  </mat-tab-group>
 </ion-content>

@@ -155,7 +155,7 @@ export class NodeBatchIdentity implements ViewWillEnter, ViewDidEnter, ViewWillL
   }
 
   showFail() {
-    if (this.result.failCount > 0) this.step = 3
+    if (this.result.failCount > 0) this.step = 4
   }
 
   back() {

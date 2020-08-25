@@ -1,4 +1,4 @@
-import { Component, ViewChild, Input } from '@angular/core'
+import { Component } from '@angular/core'
 import './node-detail.scss'
 import { ViewWillEnter, LoadingController, ViewWillLeave } from '@ionic/angular'
 import { Api } from '@app/app.api'
@@ -8,19 +8,9 @@ import { Location } from '@angular/common'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
-import moment from 'moment'
-import { NodeService,NodeDetail as NodeDetailInfo } from '../node.service'
-import { cryptoSha256 } from '@helpers/utils'
+import { NodeService } from '@pages/_node/node.service'
+import { NODE_LIST_TYPE } from '@helpers/constants'
 
-interface AccountInfo {
-  address: string
-  createdAt: string
-  updatedAt: string
-}
-interface ApiResponse {
-  bindingAccounts: AccountInfo[]
-  unboundAccounts: AccountInfo[]
-}
 @Component({
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
@@ -37,76 +27,60 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
-  ionViewWillLeave(): void {
-    this.pageStatus = 'detail'
-  }
+
   chainInfo = this.appService.getChainInfo()
   host: string
-  action: 'bind' | 'close' = 'bind'
-  node:NodeDetailInfo
-  unboundDelegates
-  createdAt
-  updatedAt
-
+  node
+  noBindIdentityList = []
+  addressList: { address: string, username: string }[] = []
+  nodeListSub
   async ionViewWillEnter() {
-    this.chainInfo = this.appService.getChainInfo()
     this.host = this.route.snapshot.paramMap.get('host')
-    const node = await this.nodeService.getNodeDetail(this.host)
-    console.log(node)
-    if (node) {
-      this.node = node
-      this.createdAt = moment(this.node.createAt).format('YYYY-MM-DD')
-      this.updatedAt = moment(this.node.updateAt).format('YYYY-MM-DD')
-    }else{
-      this.snackBar.error(`获取节点失败`)
-      this.location.back()
-      return
-    }
-
-    this.reloadDelegates()
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.node = nodeList.find(item => item.hostname === this.host)
+      if (this.node && this.node.addressList) {
+        this.addressList = this.node.addressList.map(item => item.address)
+        this.getNodeIdentity()
+      }
+    })
+  }
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   @asyncLoadingGenerator()
-  async reloadDelegates() {
-    let res
-    try {
-      const magic = this.chainInfo.magic
-      res = await this.api.getNodeIdentity({ hostname: this.host, magic })
-      const data = res.data as ApiResponse
-      this.unboundDelegates = data.unboundAccounts
-    } catch (e) {
-      this.snackBar.error(`r_${res.code}`)
-      // this.location.back()
+  async getNodeIdentity() {
+    const res = await this.api.getNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic })
+    if (res.code === 0) {
+      res.data.forEach(item => {
+        if (!this.addressList.includes(item.address)) this.noBindIdentityList.push(item)
+      })
     }
-  }
-  showDetailPage() {
-    this.pageStatus = 'detail'
-    this.reloadDelegates()
   }
 
   @asyncLoadingGenerator()
-  async doDeleteNode() {
+  async deleteNode() {
     const res = await this.api.batchDeleteNode({
       hostnames: [this.host],
       magic: this.chainInfo.magic,
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
+      this.nodeService.updateNodeList()
+      this.router.navigate(['node', 'list'])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
   handleDeleteNode() {
-    const d = this.confirm.open({
+    const sub = this.confirm.open({
       type: 'regular',
       btn1: '取消',
       btn2: '确定',
       title: '删除节点',
       content: '确定删除节点',
-    })
-    d.afterClosed().subscribe(x => {
-      if (x) {
-        this.doDeleteNode()
-      }
+    }).afterClosed().subscribe(res => {
+      sub.unsubscribe()
+      if (res) this.deleteNode()
     })
   }
 
@@ -116,48 +90,36 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       hostnames: [this.host],
       magic: this.chainInfo.magic,
     })
-    this.result = res.data
-    this.action = 'close'
-    this.pageStatus = 'result'
+    if (res.code === 0) {
+      if (res.data.successCount === 1) {
+        this.snackBar.success('关闭成功')
+        this.nodeService.updateNodeList()
+        this.router.navigate(['node', 'list'])
+      } else {
+        this.snackBar.error(res.data.failInfo[0].message)
+      }
+    }
   }
   handleShutdownNode() {
-    const d = this.confirm.open({
+    const sub = this.confirm.open({
       type: 'regular',
       btn1: '取消',
       btn2: '确定',
       title: '关闭节点',
       content: '确定关闭节点',
-    })
-    d.afterClosed().subscribe(x => {
-      if (x) {
-        this.doShutdownNode()
-      }
+    }).afterClosed().subscribe(res => {
+      sub.unsubscribe()
+      if (res) this.doShutdownNode()
     })
   }
-  get delayStatus() {
-    if (this.node.delay < 55) {
-      return 'low'
-    } else {
-      return 'high'
-    }
-  }
-  pageStatus: 'detail' | 'result' = 'detail'
-  result: any
   @asyncLoadingGenerator()
   async handleBatchBind() {
     const res = await this.api.batchBindNodeIdentity({
       hostnames: [this.node.hostname],
       magic: this.chainInfo.magic,
     })
-    this.result = res.data
-    this.action = 'bind'
-    this.pageStatus = 'result'
   }
-  handleDelegateClick(s: AccountInfo) {
-    // this.appService.setDelegateInfo({
-    //   address: s.address,
-    //   createTime: s.createdAt,
-    // })
-    this.router.navigate(['node', 'identity-detail', this.host, s.address])
+  handleDelegateClick(address) {
+    this.router.navigate(['node', 'identity-detail', this.host, address])
   }
 }

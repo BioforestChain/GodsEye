@@ -8,7 +8,7 @@ import { DBNodes } from '@helpers/db'
 
 export interface NodeDetail {
   createAt: string,
-  addressList: string[],
+  addressList: { address: string, username: string }[],
   hostname: string,
   name: string,
   port: number,
@@ -61,18 +61,15 @@ export class NodeService {
   pollingNodeDetail() {
     for (let i = 0, l = this.nodeList.length; i < l; i++) {
       if (this.nodeList[i].status === NODE_LIST_TYPE.ALL) {
-        this.getNodeDetailAjax(i)
+        this.getNodeDetailAjax(this.nodeList[i])
       }
     }
   }
   async getNodeDetail(host) {
-    return this.nodeList.find(item => item.hostname === host)
   }
 
-  async getNodeDetailAjax(i) {
-    console.log(this.nodeList[i].hostname)
+  async getNodeDetailAjax(detail) {
     const a = Date.now()
-    const detail = this.nodeList[i]
     const res = await this.api.getSystemNodeInfo({
       magic: this.chainInfo.magic,
       hostname: detail.hostname,
@@ -83,14 +80,14 @@ export class NodeService {
       if (res.data.success) {
         const b = Date.now()
         let bindIdentityStatus, identityStatus, status = NODE_LIST_TYPE.OPEN
-        if (res.data.result.nodeInfo.addressList.length > 0) {
+        if (res.data.data.nodeInfo.addressList.length > 0) {
           bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
           identityStatus = NODE_LIST_TYPE.IDENTITY
         } else {
           bindIdentityStatus = NODE_LIST_TYPE.NOT_BIND_IDENTITY
-          identityStatus = this.nodeList[i].identityStatus
+          identityStatus = detail.identityStatus
         }
-        Object.assign(this.nodeList[i], res.data.result.nodeInfo, {
+        Object.assign(detail, res.data.data.nodeInfo, {
           delay: (b - a) + 'ms',
           status,
           bindIdentityStatus,
@@ -98,9 +95,10 @@ export class NodeService {
         })
         this.nodeListSubject.next(this.nodeList)
       } else {
-        Object.assign(this.nodeList[i], { status: NODE_LIST_TYPE.INVALID })
+        Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
       }
     }
+    return detail
   }
 
   async getNode(host: string) {

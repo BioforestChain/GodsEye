@@ -66,7 +66,8 @@ const routes: Routes = [
     NodeBatchDelete,
     NodeInvalid,
     NodeConfig,
-    NodeBatchIdentity
+    NodeBatchIdentity,
+    NodeIdentityDetail
   ],
   imports: [
     CommonModule,

@@ -154,6 +154,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')
         await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
+        this.nodeService.updateNodeList()
         this.router.navigate(['node', 'list'])
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_FAIL) {
@@ -162,6 +163,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL) {
         this.snackBar.success('添加节点成功,但没绑定受托人')
         await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
+        this.nodeService.updateNodeList()
         this.router.navigate(['node', 'list'])
       }
     } else {
@@ -231,6 +233,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
           }
         })
         await this.dbNodes.addNodes(successList)
+        this.nodeService.updateNodeList()
       } else {
         this.snackBar.error(`r_${res.code}`)
       }
