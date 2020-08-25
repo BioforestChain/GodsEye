@@ -1,15 +1,14 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core'
+import { Component, ViewChild } from '@angular/core'
 
-import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewDidEnter, ViewWillLeave, NavController } from '@ionic/angular'
 
 import './node-add.scss'
 import { Api } from '@app/app.api'
-import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, getAddressFromSecret, ipPortReg, ipReg, passwordReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, ipPortReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
@@ -39,7 +38,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
 
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private appService: AppService,
@@ -127,7 +126,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     if (this.step === 3) {
       this.step = 2
     } else {
-      this.router.navigate(['node', 'list'])
+      this.nav.navigateBack(['node', 'list'])
     }
   }
   @asyncLoadingGenerator()
@@ -155,7 +154,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         this.snackBar.success('添加节点成功')
         await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
         this.nodeService.updateNodeList()
-        this.router.navigate(['node', 'list'])
+        this.nav.navigateBack(['node', 'list'])
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_FAIL) {
         this.snackBar.error('添加节点失败')
@@ -164,7 +163,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         this.snackBar.success('添加节点成功,但没绑定受托人')
         await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
         this.nodeService.updateNodeList()
-        this.router.navigate(['node', 'list'])
+        this.nav.navigateBack(['node', 'list'])
       }
     } else {
       this.snackBar.error(`r_${res.code}`)

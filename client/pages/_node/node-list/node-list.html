@@ -4,14 +4,14 @@
     <ion-title>
       <span class="sticky-title" [class.hide]="showStickMenu">链名称</span>
       <div class="menu-sticky" [class.hide]="!showStickMenu" #stickyMenu>
-        <a class="menu-list batch-config" routerLink="../node-config"></a>
-        <a class="menu-list change-password" routerLink="../change-password/null"></a>
+        <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config"></a>
+        <a class="menu-list change-password"  routerDirection="forward" routerLink="../change-password/null"></a>
         <a class="menu-list admin-manage"></a>
-        <a class="menu-list close-node" routerLink="../shutdown"></a>
+        <a class="menu-list close-node"  routerDirection="forward" routerLink="../shutdown"></a>
         <a class="menu-list batch-delete"></a>
 <!--        <a class="menu-list update-node dot"></a>-->
         <a class="menu-list update-node"></a>
-        <a class="menu-list invalid-node" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>失效节点</a>
+        <a class="menu-list invalid-node"  routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>失效节点</a>
         <div class="to-top" (click)="toTop()">回顶部</div>
       </div>
     </ion-title>
@@ -21,23 +21,23 @@
   <mat-tab-group animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
-        <a class="menu-list batch-config" routerLink="../node-config">批量配置</a>
-        <a class="menu-list change-password" routerLink="../change-password/null">修改密码</a>
+        <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config">批量配置</a>
+        <a class="menu-list change-password"  routerDirection="forward" routerLink="../change-password/null">修改密码</a>
         <a class="menu-list admin-manage">管理员管理</a>
-        <a class="menu-list close-node" routerLink="../shutdown">关闭节点</a>
-        <a class="menu-list batch-delete" routerLink="../batch-delete">批量删除</a>
+        <a class="menu-list close-node"  routerDirection="forward" routerLink="../shutdown">关闭节点</a>
+        <a class="menu-list batch-delete"  routerDirection="forward" routerLink="../batch-delete">批量删除</a>
 <!--        <a class="menu-list update-node dot">升级节点</a>-->
         <a class="menu-list update-node">升级节点</a>
-        <a class="menu-list invalid-node"  routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>失效节点</a>
+        <a class="menu-list invalid-node"   routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>失效节点</a>
         <div></div>
       </div>
       <div class="bind-info" *ngIf="nodeListNoIdentity.length > 0 || nodeListNoBindIdentity.length > 0">
-        <a class="bind-info-card info" *ngIf="nodeListNoIdentity.length > 0" routerLink="../identity-batch">
+        <a class="bind-info-card info" *ngIf="nodeListNoIdentity.length > 0"  routerDirection="forward" routerLink="../identity-batch">
           <b class="i-icon icon_chain_add"></b>
           <p>未添加身份</p>
           <span>{{ nodeListNoIdentity.length }}个节点</span>
         </a>
-        <a class="bind-info-card warn" *ngIf="nodeListNoBindIdentity.length > 0" routerLink="../identity-bind">
+        <a class="bind-info-card warn" *ngIf="nodeListNoBindIdentity.length > 0"  routerDirection="forward" routerLink="../identity-bind">
           <b class="i-icon icon_chain_binding"></b>
           <p>未绑定身份</p>
           <span>{{ nodeListNoBindIdentity.length }}个节点</span>
@@ -58,7 +58,7 @@
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
               <span *ngIf="item.status === 0" class="delay connect">{{ '连接中' }}</span>
-              <span *ngIf="item.status === 1" class="delay connect">{{ item.delay }}</span>
+              <span *ngIf="item.status === 1" [ngClass]="['delay','connect',getDelayStatus(item.delay)]">{{ item.delay }}</span>
               <span *ngIf="item.status === 2" class="delay connect">{{ '已关闭' }}</span>
               <span *ngIf="item.status === 10" class="delay connect">{{ '已失效' }}</span>
             </div>
@@ -80,7 +80,7 @@
           </li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 2">
-          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname + ':' + item.port]">
+          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname + ':' + item.port]" routerDirection="forward">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
@@ -99,7 +99,7 @@
           </li>
         </ul>
       </div>
-      <a class="add-btn" routerLink="../add/null"></a>
+      <a class="add-btn"  routerDirection="forward" routerLink="../add/null"></a>
     </mat-tab>
     <mat-tab label="地址管理"><br><br>Coming Soon ...</mat-tab>
     <mat-tab label="版本管理"><br><br>Coming Soon ...</mat-tab>

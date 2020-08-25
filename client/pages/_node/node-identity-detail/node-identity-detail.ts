@@ -1,14 +1,12 @@
 import { Component } from '@angular/core'
 import './node-identity-detail.scss'
 import { Api } from '@app/app.api'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
-import { LoadingController, ViewWillEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, NavController } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import moment from 'moment'
-import { host } from '@helpers/constants'
 
 @Component({
   selector: 'node-identity-detail',
@@ -18,7 +16,7 @@ export class NodeIdentityDetail implements ViewWillEnter {
   constructor(
     private api: Api,
     private route: ActivatedRoute,
-    private router: Router,
+    private nav: NavController,
     private snackBar: SnackBar,
     private confirm: Confirm,
     private appService: AppService,
@@ -48,7 +46,7 @@ export class NodeIdentityDetail implements ViewWillEnter {
       }
     } catch (e) {
       console.error(e)
-      this.router.navigate(['node'])
+      this.nav.navigateBack(['node'])
     }
   }
 
@@ -61,7 +59,7 @@ export class NodeIdentityDetail implements ViewWillEnter {
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
-      this.router.navigate(['node', 'detail', this.host])
+      this.nav.navigateBack(['node', 'detail', this.host])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

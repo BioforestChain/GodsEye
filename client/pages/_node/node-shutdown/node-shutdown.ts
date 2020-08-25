@@ -1,11 +1,10 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-shutdown.scss'
 import { Api } from '@app/app.api'
-import { ActivatedRoute, Router } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
@@ -33,10 +32,9 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   nodeListSub: Subscription
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private appService: AppService,
     private snackBar: SnackBar,
-    private route: ActivatedRoute,
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {
@@ -87,7 +85,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     if (this.step === 3) {
       this.step = 2
     } else {
-      this.router.navigate(['node', 'list'])
+      this.nav.navigateBack(['node', 'list'])
     }
   }
 }

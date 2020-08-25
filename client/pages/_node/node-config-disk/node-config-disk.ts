@@ -1,13 +1,13 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-config-disk.scss'
-import { ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { debounceTime, last, takeLast } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
-import { Router } from '@angular/router'
+import { Router, ActivatedRoute } from '@angular/router'
 import { AbstractControl, FormControl, Validators, FormGroup } from '@angular/forms'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
@@ -20,7 +20,8 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
   diskPrefix = 'diskKey'
   chainInfo = this.appService.getChainInfo()
   form = new FormGroup({})
-  constructor(private api: Api, private appService: AppService, private router: Router, private nodeService: NodeService) {}
+  host
+  constructor(private api: Api, private appService: AppService, private route: ActivatedRoute, private nav: NavController, private nodeService: NodeService) {}
   get canSubmit() {
     if (this.diskPaths.length === 0) {
       return false
@@ -53,7 +54,9 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     })*/
   }
   ngOnInit() {}
-  ionViewWillEnter() {}
+  ionViewWillEnter() {
+    this.host = this.route.snapshot.paramMap.get('host')
+  }
   ionViewWillLeave() {}
 
   ngAfterViewInit() {}
