@@ -105,6 +105,11 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     })
     const { diskMonitorConfig } = res.data.data
     const { clearPath } = diskMonitorConfig
+    this.diskPaths = []
+    for (const k in this.form.controls) {
+      this.form.removeControl(k)
+    }
+    this.form.updateValueAndValidity()
     for (const p of clearPath) {
       this.addDiskPath(p)
     }
