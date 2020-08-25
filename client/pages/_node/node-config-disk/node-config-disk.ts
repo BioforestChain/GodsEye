@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-config-disk.scss'
-import { ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
+import { ViewWillEnter, ViewWillLeave, NavController, LoadingController } from '@ionic/angular'
 import { debounceTime, last, takeLast } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
@@ -10,6 +10,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AbstractControl, FormControl, Validators, FormGroup } from '@angular/forms'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { SnackBar } from '@helpers/snackbar'
 
 @Component({
   selector: 'node-config-disk',
@@ -18,22 +19,34 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
   diskPaths: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   diskPrefix = 'diskKey'
-  chainInfo = this.appService.getChainInfo()
   form = new FormGroup({})
-  host
-  constructor(private api: Api, private appService: AppService, private route: ActivatedRoute, private nav: NavController, private nodeService: NodeService) {}
+  nodeListSub
+  node
+  chainInfo = this.appService.getChainInfo()
+  constructor(
+    private api: Api,
+    private appService: AppService,
+    private route: ActivatedRoute,
+    private nav: NavController,
+    private snackBar: SnackBar,
+    private nodeService: NodeService,
+    private loadingController: LoadingController
+  ) {}
   get canSubmit() {
     if (this.diskPaths.length === 0) {
       return false
     }
     return this.form.status === 'VALID'
   }
-  addDiskPath() {
+  addDiskPath(value?: string) {
     const c = new FormControl('', [Validators.required])
     const index = this.diskPaths.length + 1
     const name = `${this.diskPrefix}_${index}`
     const item = { name, ctrl: c, removing: false, index }
     this.diskPaths.splice(0, 0, item)
+    if (value) {
+      c.setValue(value)
+    }
     this.form.addControl(name, c)
   }
 
@@ -45,19 +58,60 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     }
   }
   @asyncLoadingGenerator()
-  handleSubmit(){
-    /*
-    this.api.setSystemConfig({
-      hostname:'',
-      magic:this.chainInfo.magic,
-      port
-    })*/
+  async handleSubmit() {
+    const clearPath = Object.keys(this.form.value).map(k => this.form.value[k])
+    const res = await this.api.setSystemConfig({
+      hostname: this.node.hostname,
+      magic: this.node.magic,
+      port: this.node.port,
+      data: {
+        verifyKey: '',
+        verifyType: '001',
+        config: {
+          diskMonitorConfig: {
+            clearPath,
+          },
+        },
+      },
+    })
+    if (res.code === 0) {
+      this.snackBar.success('设置成功')
+      this.reloadConfig(this.node)
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
   }
   ngOnInit() {}
   ionViewWillEnter() {
-    this.host = this.route.snapshot.paramMap.get('host')
+    const host = this.route.snapshot.paramMap.get('host')
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      const node = nodeList.find(item => item.hostname === host)
+      if (node) {
+        this.node = node
+        this.reloadConfig(node)
+      }
+    })
   }
-  ionViewWillLeave() {}
+  @asyncLoadingGenerator()
+  async reloadConfig(node) {
+    const res = await this.api.getSystemConfigInfoDetail({
+      hostname: node.hostname,
+      port: node.port,
+      magic: node.magic,
+      data: {
+        verifyType: '001',
+        verifyKey: '',
+      },
+    })
+    const { diskMonitorConfig } = res.data.data
+    const { clearPath } = diskMonitorConfig
+    for (const p of clearPath) {
+      this.addDiskPath(p)
+    }
+  }
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
+  }
 
   ngAfterViewInit() {}
   ngOnDestroy() {}
