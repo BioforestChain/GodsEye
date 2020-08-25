@@ -1,11 +1,10 @@
-import { AfterViewInit, Component, OnDestroy, ViewChild } from '@angular/core'
+import { Component,  ViewChild } from '@angular/core'
 import './node-identity-bind.scss'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NodeService } from '@pages/_node/node.service'
-import { ActivatedRoute, Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NODE_LIST_TYPE } from '@helpers/constants'
@@ -24,10 +23,9 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
   step: 1 | 2 | 3 = 1
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private appService: AppService,
     private snackBar: SnackBar,
-    private route: ActivatedRoute,
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {
@@ -82,7 +80,7 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
     if (this.step === 3) {
       this.step = 2
     } else {
-      this.router.navigate(['node', 'list'])
+      this.nav.navigateBack(['node', 'list'])
     }
   }
 }

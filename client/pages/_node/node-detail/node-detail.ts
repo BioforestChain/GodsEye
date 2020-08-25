@@ -1,15 +1,14 @@
 import { Component } from '@angular/core'
 import './node-detail.scss'
-import { ViewWillEnter, LoadingController, ViewWillLeave } from '@ionic/angular'
+import { ViewWillEnter, LoadingController, ViewWillLeave, NavController } from '@ionic/angular'
 import { Api } from '@app/app.api'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { Location } from '@angular/common'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
-import { NODE_LIST_TYPE } from '@helpers/constants'
 
 @Component({
   selector: 'node-detail',
@@ -19,8 +18,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   constructor(
     private api: Api,
     private route: ActivatedRoute,
-    private router: Router,
-    private location: Location,
+    private nav: NavController,
     private snackBar: SnackBar,
     private confirm: Confirm,
     private appService: AppService,
@@ -32,8 +30,15 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   host: string
   node
   noBindIdentityList = []
-  addressList: { address: string, username: string }[] = []
+  addressList: { address: string; username: string }[] = []
   nodeListSub
+  get delayStatus() {
+    const d = this.node.delay
+    if (d < 500) return 'low'
+    else if (d >= 500 && d < 3000) return 'medium'
+    if (d > 300) return 'high'
+    return 'low'
+  }
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
@@ -66,22 +71,25 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       this.snackBar.success('删除成功')
       this.nodeService.updateNodeList()
-      this.router.navigate(['node', 'list'])
+      this.nav.navigateBack(['node', 'list'])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
   handleDeleteNode() {
-    const sub = this.confirm.open({
-      type: 'regular',
-      btn1: '取消',
-      btn2: '确定',
-      title: '删除节点',
-      content: '确定删除节点',
-    }).afterClosed().subscribe(res => {
-      sub.unsubscribe()
-      if (res) this.deleteNode()
-    })
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        btn1: '取消',
+        btn2: '确定',
+        title: '删除节点',
+        content: '确定删除节点',
+      })
+      .afterClosed()
+      .subscribe(res => {
+        sub.unsubscribe()
+        if (res) this.deleteNode()
+      })
   }
 
   @asyncLoadingGenerator()
@@ -94,23 +102,26 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       if (res.data.successCount === 1) {
         this.snackBar.success('关闭成功')
         this.nodeService.updateNodeList()
-        this.router.navigate(['node', 'list'])
+        this.nav.navigateBack(['node', 'list'])
       } else {
         this.snackBar.error(res.data.failInfo[0].message)
       }
     }
   }
   handleShutdownNode() {
-    const sub = this.confirm.open({
-      type: 'regular',
-      btn1: '取消',
-      btn2: '确定',
-      title: '关闭节点',
-      content: '确定关闭节点',
-    }).afterClosed().subscribe(res => {
-      sub.unsubscribe()
-      if (res) this.doShutdownNode()
-    })
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        btn1: '取消',
+        btn2: '确定',
+        title: '关闭节点',
+        content: '确定关闭节点',
+      })
+      .afterClosed()
+      .subscribe(res => {
+        sub.unsubscribe()
+        if (res) this.doShutdownNode()
+      })
   }
   @asyncLoadingGenerator()
   async handleBatchBind() {
@@ -120,6 +131,9 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     })
   }
   handleIdentityClick(address) {
-    this.router.navigate(['node', 'identity-detail', this.node.hostname + ':' + this.node.port, address])
+    this.nav.navigateForward(['node', 'identity-detail', this.node.hostname + ':' + this.node.port, address])
+  }
+  handleConfigDisk() {
+    this.nav.navigateForward(['node', 'node-config-disk', this.node.hostname])
   }
 }

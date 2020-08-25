@@ -3,9 +3,8 @@ import { Component, ViewChild } from '@angular/core'
 import './node-identity-batch.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
-import { Router, ActivatedRoute } from '@angular/router'
 import { AppService, ChainInfo } from '@app/app.service'
-import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
@@ -29,8 +28,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
   constructor(
     private api: Api,
     private snackBar: SnackBar,
-    private route: ActivatedRoute,
-    public router: Router,
+    public nav: NavController,
     private appService: AppService,
     private nodeService: NodeService,
     private loadingController: LoadingController,
@@ -162,7 +160,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
     if (this.step === 3) {
       this.step = 2
     } else {
-      this.router.navigate(['node', 'list'])
+      this.nav.navigateBack(['node', 'list'])
     }
   }
 }

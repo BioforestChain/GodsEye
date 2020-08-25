@@ -1,13 +1,13 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, passwordReg } from '@helpers/utils'
+import { cryptoSha256 } from '@helpers/utils'
 import { Api } from '@app/app.api'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { Subscription } from 'rxjs'
@@ -65,7 +65,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   nodeListSub: Subscription
   constructor(
     private api: Api,
-    private router: Router,
+    private nav: NavController,
     private appService: AppService,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
@@ -166,7 +166,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     if (this.step === 4) {
       this.step = 3
     } else {
-      this.router.navigate(['node', 'list'])
+      this.nav.navigateBack(['node', 'list'])
     }
   }
 }

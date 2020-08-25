@@ -11,7 +11,7 @@
     <div class="node-name">{{ node.name }}</div>
     <div class="node-name">{{ node.hostname }}</div>
     <div class="tag-and-delay">
-      <div [ngClass]="['delay']">{{ 'delay' | fanyi }}{{ node.delay }}</div>
+      <div [ngClass]="['delay',delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}</div>
     </div>
     <div class="highlight">
       <div class="detail-item">
@@ -64,7 +64,7 @@
       <span class="i-icon menu-chain"></span>
       <div>{{ 'n_runConfig' | fanyi }}</div>
     </div>
-    <div class="btn">
+    <div class="btn" (click)="handleConfigDisk()">
       <span class="i-icon menu-disk"></span>
       <div>{{ 'n_diskConfig' | fanyi }}</div>
     </div>

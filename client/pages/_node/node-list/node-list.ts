@@ -1,13 +1,12 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-list.scss'
-import { ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
-import { Router } from '@angular/router'
 
 
 @Component({
@@ -46,7 +45,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListActive: 1 | 2 | 3 = 1
   scrollSub: Subscription
   nodeListSub: Subscription
-  constructor(private api: Api, private appService: AppService, private router:Router, private nodeService: NodeService) {
+  constructor(private api: Api, private appService: AppService, private nav: NavController, private nodeService: NodeService) {
   }
   ngOnInit() {
   }
@@ -100,10 +99,15 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.scrollContent.scrollToTop(200)
   }
   gotoDetail(item){
-    this.router.navigate(['node','detail',item.hostname])
+    this.nav.navigateForward(['node','detail',item.hostname])
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
   }
-
+  getDelayStatus(d:number) {
+    if (d < 500) return 'low'
+    else if (d >= 500 && d < 3000) return 'medium'
+    if (d > 300) return 'high'
+    return 'low'
+  }
 }
