@@ -229,7 +229,7 @@
 
     "//":"节点 - 节点详情",
     "nodeDetail":"节点详情",
-    "n_otherConfig":"其他配置",
+    "n_otherConfig":"自定义配置",
     "n_totalIncome":"累计收益",
     "n_currentHeight":"当前高度",
     "n_currentVersion":"当前版本",

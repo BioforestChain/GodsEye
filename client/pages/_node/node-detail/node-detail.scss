@@ -81,7 +81,7 @@ node-detail {
     .tag-and-delay {
       margin-top: $size-8;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
       .tag {
         border-radius: 9px;
