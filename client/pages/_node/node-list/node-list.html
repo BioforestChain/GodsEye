@@ -80,7 +80,7 @@
           </li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 2">
-          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname]">
+          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname + ':' + item.port]">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->

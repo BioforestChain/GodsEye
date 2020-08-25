@@ -119,7 +119,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       magic: this.chainInfo.magic,
     })
   }
-  handleDelegateClick(address) {
-    this.router.navigate(['node', 'identity-detail', this.host, address])
+  handleIdentityClick(address) {
+    this.router.navigate(['node', 'identity-detail', this.node.hostname + ':' + this.node.port, address])
   }
 }
