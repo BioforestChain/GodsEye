@@ -276,6 +276,8 @@ ion-content.common {
   bottom: 5.17rem;
   width: 6.67rem;
   height: 6.67rem;
+  z-index: 1;
+  cursor: pointer;
 }
 // 悬浮按钮 - 添加
 .fab-add{

@@ -158,6 +158,7 @@ chain-list {
     }
     .chain-add {
       @extend .common-add-btn;
+      z-index: 1;
     }
   }
 }

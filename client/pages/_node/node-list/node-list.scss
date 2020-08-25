@@ -247,6 +247,19 @@ node-list {
     .list-content-body {
       padding-left: $size-16;
       li {
+        &.connecting {
+          .detail .ip,
+          .equity *,
+          .height *{
+            &::before {
+              background: $color-text-invalid
+            }
+            color: $color-text-invalid
+          }
+          span.delay.connect{
+            color: $color-success
+          }
+        }
         position: relative;
         &:before {
           @extend .triangle;

@@ -53,7 +53,7 @@
           <li *ngIf="nodeListClose && nodeListClose.length > 0" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭</li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
-          <li *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
+          <li [ngClass]="[item.status===0?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->
