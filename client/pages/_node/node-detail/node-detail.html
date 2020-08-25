@@ -39,24 +39,22 @@
     </div>
   </div>
 
-  <div class="add-secret">
+  <div class="add-identity">
     <div>
       <div class="title">{{ 'n_addDelegate' | fanyi }}</div>
       <a *ngIf="noBindIdentityList && noBindIdentityList.length>0">{{'n_failedDelegates'|fanyi}}</a>
     </div>
-    <div class="add-secret-btn" routerLink="/node/add-secret">
+    <a class="add-secret-btn" [routerLink]="['node', 'add-identity', host]" routerDirection="forward">
       <span class="i-icon icon_add_circle"></span>
       <div>{{ 'n_addDelegate' | fanyi }}</div>
-    </div>
+    </a>
     <ul>
-      <li *ngFor="let item of node.addressList" class="list-item" (click)="handleDelegateClick(item.address)">
+      <li *ngFor="let item of node.addressList" class="list-item" (click)="handleIdentityClick(item.address)">
         <div>
            <div>{{ item.username }}</div>
           <div>{{ item.address }}</div>
         </div>
-        <a>
-          <span class="i-icon icon_more"></span>
-        </a>
+        <a><span class="i-icon icon_more"></span></a>
       </li>
     </ul>
   </div>

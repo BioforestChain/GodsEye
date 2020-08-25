@@ -8,6 +8,7 @@ import { LoadingController, ViewWillEnter } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import moment from 'moment'
+import { host } from '@helpers/constants'
 
 @Component({
   selector: 'node-identity-detail',
@@ -23,71 +24,57 @@ export class NodeIdentityDetail implements ViewWillEnter {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  delegate = {
-    income: 86,
-    balance: 321746545987,
-    currentHeight: 354,
-    blockCount: 325874,
-    name: '张三',
-    joinTime: '2020.06.20',
-    address: 'xxxxxx',
-  }
-  node={
-    name: '',
-    hostname: '',
-  }
   host
+  port
   address
-  async ionViewWillEnter() {
-    this.host = this.route.snapshot.paramMap.get('host')
-    this.address = this.route.snapshot.paramMap.get('address')
-    // this.node.name=nodeInfo.name
-    // this.node.hostname=nodeInfo.hostname
-    // this.delegate.address = delegateInfo.address
-    // this.delegate.joinTime = moment(delegateInfo.createTime).format('YYYY-MM-DD')
-  }
   chainInfo = this.appService.getChainInfo()
-
-  get balance() {
-    if (!this.delegate) {
-      return 0
+  delegateDetail
+  async ionViewWillEnter() {
+    try {
+      const hostname = this.route.snapshot.paramMap.get('host')
+      this.host = hostname.split(':')[0]
+      this.port = Number(hostname.split(':')[1])
+      this.address = this.route.snapshot.paramMap.get('address')
+      const res = await this.api.getSystemDelegateDetail({
+        hostname: this.host,
+        magic: this.chainInfo.magic,
+        data: { address: this.address, verifyType: '001', verifyKey: '' },
+        port: this.port
+      })
+      if (res.code === 0) {
+        this.delegateDetail = res.data.data
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
+    } catch (e) {
+      console.error(e)
+      this.router.navigate(['node'])
     }
-    const b = this.delegate.balance.toString()
-    const seg = []
-    for (let i = b.length; i > 0; i -= 3) {
-      seg.push(b.substr(i - 3 > 0 ? i - 3 : 0, i > 3 ? 3 : i))
-    }
-    return seg.reverse().join(',')
   }
 
   @asyncLoadingGenerator()
   async doDelete() {
-    const { magic } = this.chainInfo
-    const { hostname } = this.node
-    const { address } = this.delegate
     const res = await this.api.deleteNodeIdentity({
-      hostname,
-      magic,
-      address,
+      hostname: this.host,
+      magic: this.chainInfo.magic,
+      address: this.address,
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
+      this.router.navigate(['node', 'detail', this.host])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
   handleDeleteDelegate() {
-    const d = this.confirm.open({
+    const sub = this.confirm.open({
       type: 'regular',
       btn1: '取消',
       btn2: '确定',
       title: '解绑受托人',
       content: '确定解绑受托人',
-    })
-    d.afterClosed().subscribe(x => {
-      if (x) {
-        this.doDelete()
-      }
+    }).afterClosed().subscribe(res => {
+      if (res) this.doDelete()
     })
   }
 }

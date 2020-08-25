@@ -13,6 +13,9 @@ node-detail {
       }
     }
   }
+  ion-content {
+    --padding-bottom: 10rem;
+  }
   .common-list.selection-list {
     .mat-list-option {
       height: 6rem;
@@ -131,7 +134,7 @@ node-detail {
       }
     }
   }
-  .add-secret {
+  .add-identity {
     margin-top: $size-24;
     display: flex;
     flex-direction: column;

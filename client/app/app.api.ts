@@ -158,10 +158,10 @@ export class Api {
   getSystemNodeInfo(params: { hostname: string, magic: string, port: number, data: { verifyType: string, verifyKey: string, }}, config?) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
   }
-  getSystemDelegateInfo(params: { hostname: string, magic: string, data: { address: string, verifyType: string, verifyKey: string }, port: number, }) {
-    return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateInfo', ...params })
+  getSystemDelegateDetail(params: { hostname: string, magic: string, port: number, data: { address: string, verifyType: string, verifyKey: string } }) {
+    return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateDetail', ...params })
   }
-  getSystemConfigInfoDetail(params: { hostname: string, magic: string, data: { verifyType: string, verifyKey: string }, port: number, }) {
+  getSystemConfigInfoDetail(params: { hostname: string, magic: string, port: number, data: { verifyType: string, verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
 }
