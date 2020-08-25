@@ -257,7 +257,18 @@ node-list {
             color: $color-text-invalid
           }
           span.delay.connect{
-            color: $color-success
+            &.status-connecting {
+              color: $color-success;
+            }
+            &.status-connected {
+              color: $color-success;
+            }
+            &.status-invalid {
+              color: $color-label1;
+            }
+            &.status-closed {
+              color: $color-label1;
+            }
           }
         }
         position: relative;
