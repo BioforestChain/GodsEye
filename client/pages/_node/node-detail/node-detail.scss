@@ -77,12 +77,11 @@ node-detail {
     .node-name {
       font-weight: $semi-bold;
       text-overflow: ellipsis;
-      margin-top: $size-4;
     }
     .tag-and-delay {
       margin-top: $size-8;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       .tag {
         border-radius: 9px;

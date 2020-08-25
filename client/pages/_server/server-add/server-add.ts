@@ -86,7 +86,7 @@ export class ServerAdd implements ViewWillEnter {
     })
   }
   addServerForm = new FormGroup({
-    serverName: new FormControl('', [Validators.maxLength(12), Validators.minLength(4)]),
+    serverName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(4)]),
     serverHost: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
   })
 
@@ -113,16 +113,10 @@ export class ServerAdd implements ViewWillEnter {
       }
 
       const s = { name: serverName, host: serverHost }
-      if (serverName) {
-        if (await this.dbServers.exists({ name: serverName })) {
-          throw { control: 'serverName', error: { exists: true } }
-        }
-      }
-      if (await this.dbServers.exists({ host: serverHost })) {
+      if (await this.dbServers.exists({ name: serverName })) {
+        throw { control: 'serverName', error: { exists: true } }
+      } else if (await this.dbServers.exists({ host: serverHost })) {
         throw { control: 'serverHost', error: { exists: true } }
-      }
-      if(!serverName) {
-        s.name=serverHost
       }
       return s
     } catch (e) {

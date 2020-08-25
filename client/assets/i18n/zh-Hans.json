@@ -261,6 +261,10 @@
     "n_bindComplete":"绑定完成",
     "n_bindFailed":"绑定失败",
     "n_addComplete":"添加完成",
-    "n_addFailed":"添加失败"
+    "n_addFailed":"添加失败",
+
+    "//":"节点配置 - 磁盘配置",
+    "n_addDiskPath":"添加磁盘路径",
+    "n_diskPath":"磁盘路径"
 }
 

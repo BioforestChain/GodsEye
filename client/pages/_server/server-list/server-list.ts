@@ -73,18 +73,16 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
         server.chainCount = data.chainCount
         server.userCount = data.userCount
         server.status = 'on'
-        // 更新在线的这条记录
-        const tobeExchanged = this.servers[this.alreadySortedOnlineCount]
-        this.servers[this.alreadySortedOnlineCount++]=server
-        this.servers[index]=tobeExchanged
-
+        this.sortServers()
       }).catch(e => {
         server.status = 'off'
         console.warn(`warn: server info update (from server) fail: ${server.name}, error info: ${e}`)
       })
     })
     await Promise.all(tasks)
-    
+    this.sortServers()
+  }
+  sortServers(){
     const servers = this.servers
     const sortByTime = (a: ServerInfo, b: ServerInfo) => a.createTime - b.createTime
     const onServers = servers.filter(x => x.status === 'on').sort(sortByTime)
