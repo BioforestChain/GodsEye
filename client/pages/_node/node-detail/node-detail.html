@@ -1,100 +1,58 @@
-<ion-header mode="ios" class="common" *ngIf="pageStatus==='result'">
+<ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>{{(action==='bind'?'bindComplete':'closeComplete') | fanyi}}</ion-title>
+    <ion-title>{{ '节点详情' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content *ngIf="pageStatus==='result'">
-  <operation-result
-    [successCount]="result.successCount"
-    [failedItems]="result.failInfo"
-    [msg]="action==='bind'?'bindComplete':'closeComplete'"
-    [action]="action"
-    (done)="pageStatus='detail'"
-    (failedDone)="pageStatus='detail'"
-  ></operation-result>
-</ion-content>
 
-<ion-header mode="ios" class="common" *ngIf="pageStatus==='failedItems'">
-  <ion-toolbar mode="md">
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>{{'绑定失败地址' | fanyi}}</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content *ngIf="pageStatus==='failedItems'">
-  <div class="common-list selection-list">
-    <mat-selection-list #selectionList [multiple]="false">
-      <mat-list-option *ngFor="let item of unboundDelegates" [value]="item.hostname">
-        <div class="content">
-          <p class="hostname">{{item.hostname}}</p>
-          <p class="address">{{item.address||('n_noAddress'|fanyi)}}</p>
-        </div>
-      </mat-list-option>
-    </mat-selection-list>
-    <div class="button-only">
-      <button class="normal" [disabled]="unboundDelegates.length===0" mat-button (click)="handleBatchBind()">{{'n_rebindDelegates'|fanyi}}</button>
-    </div>
-  </div>
-</ion-content>
-
-<ion-header mode="ios" class="common" *ngIf="pageStatus==='detail'">
-  <ion-toolbar mode="md" class="colored">
-    <a class="change-password" [routerLink]="['node', 'change-password', host]">{{ 'modifyPassword' | fanyi }}</a>
-    <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
-    <ion-title>{{'nodeDetail' | fanyi}}</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="common no-bg-img" *ngIf="pageStatus==='detail' && node">
+<ion-content class="common no-bg-img" *ngIf="node">
   <div class="detail">
-    <div class="node-name">{{node.name}}</div>
-    <div class="node-name">{{node.hostname}}</div>
+    <div class="node-name">{{ node.name }}</div>
+    <div class="node-name">{{ node.hostname }}</div>
     <div class="tag-and-delay">
-      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>
-      <div [ngClass]="['delay',delayStatus]">{{'delay'|fanyi}}{{node.delay}}</div>
+      <div [ngClass]="['delay']">{{ 'delay' | fanyi }}{{ node.delay }}</div>
     </div>
     <div class="highlight">
       <div class="detail-item">
-        <span>{{node.accumulativeReward}}</span>
-        <span>{{'n_totalIncome'|fanyi}}</span>
+        <span>{{ node.accumulativeReward ? (node.accumulativeReward | amountEuler) : '--'  }}</span>
+        <span>{{ 'n_totalIncome' | fanyi }}</span>
       </div>
       <div class="detail-item">
-        <span>{{node.height}}</span>
-        <span>{{'n_currentHeight'|fanyi}}</span>
+        <span>{{ node.height }}</span>
+        <span>{{ 'n_currentHeight' | fanyi }}</span>
       </div>
     </div>
     <div class="node-props">
       <div class="detail-item">
-        <span>{{node.version}}</span>
-        <span>{{'n_currentVersion'|fanyi}}</span>
+        <span>{{ node.version }}</span>
+        <span>{{ 'n_currentVersion' | fanyi }}</span>
       </div>
       <div class="detail-item">
-        <span>{{createdAt}}</span>
-        <span>{{'n_createTime'|fanyi}}</span>
+        <span>{{ node.createAt | dateFormat }}</span>
+        <span>{{'n_createTime' | fanyi }}</span>
       </div>
       <div class="detail-item">
-        <span>{{updatedAt}}</span>
-        <span>{{'n_updateTime'|fanyi}}</span>
+        <span>{{ node.updateAt | dateFormat }}</span>
+        <span>{{ 'n_updateTime'| fanyi }}</span>
       </div>
     </div>
   </div>
 
   <div class="add-secret">
     <div>
-      <div class="title">{{'n_addDelegate'|fanyi}}</div>
-      <a (click)="pageStatus='failedItems'" *ngIf="unboundDelegates && unboundDelegates.length>0">{{'n_failedDelegates'|fanyi}}</a>
+      <div class="title">{{ 'n_addDelegate' | fanyi }}</div>
+      <a *ngIf="noBindIdentityList && noBindIdentityList.length>0">{{'n_failedDelegates'|fanyi}}</a>
     </div>
     <div class="add-secret-btn" routerLink="/node/add-secret">
       <span class="i-icon icon_add_circle"></span>
-      <div>{{'n_addDelegate'|fanyi}}</div>
+      <div>{{ 'n_addDelegate' | fanyi }}</div>
     </div>
     <ul>
-      <li *ngFor="let s of node.addressList" class="list-item" (click)="handleDelegateClick(s)">
+      <li *ngFor="let item of node.addressList" class="list-item" (click)="handleDelegateClick(item.address)">
         <div>
-          <!-- <div>{{s.name}}</div> -->
-          <div>{{s}}</div>
+           <div>{{ item.username }}</div>
+          <div>{{ item.address }}</div>
         </div>
         <a>
           <span class="i-icon icon_more"></span>
@@ -106,23 +64,23 @@
   <div class="banner">
     <div class="btn">
       <span class="i-icon menu-chain"></span>
-      <div>{{'n_runConfig'|fanyi}}</div>
+      <div>{{ 'n_runConfig' | fanyi }}</div>
     </div>
     <div class="btn">
       <span class="i-icon menu-disk"></span>
-      <div>{{'n_diskConfig'|fanyi}}</div>
+      <div>{{ 'n_diskConfig' | fanyi }}</div>
     </div>
     <div class="btn" (click)="handleShutdownNode()">
       <span class="i-icon menu-close-2"></span>
-      <div>{{'n_shutdownNode'|fanyi}}</div>
+      <div>{{ 'n_shutdownNode' | fanyi }}</div>
     </div>
     <div class="btn" (click)="handleDeleteNode()">
       <span class="i-icon menu-dle2"></span>
-      <div>{{'n_deleteNode'|fanyi}}</div>
+      <div>{{ 'n_deleteNode' | fanyi }}</div>
     </div>
     <div class="btn">
       <span class="i-icon menu-up"></span>
-      <div>{{'n_upgradeNode'|fanyi}}</div>
+      <div>{{ 'n_upgradeNode' | fanyi }}</div>
     </div>
   </div>
 </ion-content>
