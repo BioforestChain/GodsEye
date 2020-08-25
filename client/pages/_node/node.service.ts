@@ -65,39 +65,42 @@ export class NodeService {
       }
     }
   }
-  async getNodeDetail(host) {
-  }
 
   async getNodeDetailAjax(detail) {
-    const a = Date.now()
-    const res = await this.api.getSystemNodeInfo({
-      magic: this.chainInfo.magic,
-      hostname: detail.hostname,
-      port: detail.port,
-      data: { verifyType: '001', verifyKey: '' },
-    })
-    if (res.code === 0) {
-      if (res.data.success) {
-        const b = Date.now()
-        let bindIdentityStatus, identityStatus, status = NODE_LIST_TYPE.OPEN
-        if (res.data.data.nodeInfo.addressList.length > 0) {
-          bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
-          identityStatus = NODE_LIST_TYPE.IDENTITY
+    const node = await this.getNode(detail.hostname)
+    if (!node) {
+      Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
+    } else {
+      const a = Date.now()
+      const res = await this.api.getSystemNodeInfo({
+        magic: this.chainInfo.magic,
+        hostname: detail.hostname,
+        port: detail.port,
+        data: { verifyType: '001', verifyKey: '' },
+      })
+      if (res.code === 0) {
+        if (res.data.success) {
+          const b = Date.now()
+          let bindIdentityStatus, identityStatus, status = NODE_LIST_TYPE.OPEN
+          if (res.data.data.nodeInfo.addressList.length > 0) {
+            bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
+            identityStatus = NODE_LIST_TYPE.IDENTITY
+          } else {
+            bindIdentityStatus = NODE_LIST_TYPE.NOT_BIND_IDENTITY
+            identityStatus = detail.identityStatus
+          }
+          Object.assign(detail, res.data.data.nodeInfo, {
+            delay: (b - a) + 'ms',
+            status,
+            bindIdentityStatus,
+            identityStatus
+          })
         } else {
-          bindIdentityStatus = NODE_LIST_TYPE.NOT_BIND_IDENTITY
-          identityStatus = detail.identityStatus
+          Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
-        Object.assign(detail, res.data.data.nodeInfo, {
-          delay: (b - a) + 'ms',
-          status,
-          bindIdentityStatus,
-          identityStatus
-        })
-        this.nodeListSubject.next(this.nodeList)
-      } else {
-        Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
       }
     }
+    this.nodeListSubject.next(this.nodeList)
     return detail
   }
 

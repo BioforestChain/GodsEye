@@ -286,6 +286,7 @@ ion-content.common {
 
 .common-list {
   background: $color-bg;
+  padding-top: .92rem;
   .mat-selection-list {
     .mat-list-item {
       background-color: #fff;
@@ -358,7 +359,48 @@ ion-content.common {
         }
       }
     }
-
+  }
+  .item {
+    &:last-child {
+      margin-bottom: 10rem;
+    }
+    padding: $size-16;
+    background-color: #fff;
+    display: flex;
+    flex-direction: row;
+    border-bottom: 1px solid $color-bg;
+    .left {
+      flex: 1;
+      :nth-child(1) {
+        font-size: 1.16667rem;
+        font-weight: $semi-bold;
+      }
+      :nth-child(2) {
+        font-size: $size-12;
+      }
+    }
+    .right {
+      font-size: $size-12;
+      color: $color-gray;
+      display: flex;
+      align-items: center;
+    }
+    .detail {
+      display: flex;
+      align-items: center;
+    }
+  }
+  .bottom-center {
+    height: 8.33rem;
+    background-color: #fff;
+    position: fixed;
+    bottom: 0;
+    text-align: center;
+    width: 100%;
+    button {
+      width: 25.25rem;
+      margin-top: .67rem;
+    }
   }
 }
 .result-page {

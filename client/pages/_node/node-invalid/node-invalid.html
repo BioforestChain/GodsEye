@@ -5,5 +5,61 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-
+  <div class="common-list" *ngIf="step === 1">
+    <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
+      <div class="left">
+        <p>{{item.hostname}}</p>
+        <p>{{item.name}}</p>
+      </div>
+      <a class="detail"><span class="i-icon icon_more"></span></a>
+    </div>
+    <div class="bottom-center">
+      <button (click)="selectAll()" class="normal" mat-button>批量校验密码</button>
+    </div>
+  </div>
+  <div class="single" *ngIf="step === 2">
+    <div class="top">
+      <div class="host">{{ selectedNode.hostname + ':' + selectedNode.port }}</div>
+      <div class="name">{{ selectedNode.name }}</div>
+    </div>
+    <div class="bottom">
+      <form class="common" #formDirective [formGroup]="form">
+        <mat-form-field [floatLabel]="'always'">
+          <div class="label">{{ 'nodePassword' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input autofocus type="password"  formControlName="nodePassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}" />
+          <div *ngIf="form.controls['nodePassword'].value" matSuffix aria-label="Clear" (click)="form.controls['nodePassword'].setValue('')">
+            <span class="i-icon icon_error_16_hui"></span>
+          </div>
+          <mat-error *ngIf="form.controls['nodePassword'].hasError('required')">
+            {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
+          </mat-error>
+        </mat-form-field>
+        <button (click)="submitSingle()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
+      </form>
+    </div>
+  </div>
+  <div [class.hide]="step !== 3">
+    <div class="title">上传节点密码</div>
+    <div class="batch-input">
+      <div class="upload">
+        <div class="upload-content">
+          <input type="file" #input accept="application/json" />
+          <div class="upload-content-info" *ngIf="!file">
+            <span class="i-icon icon_add_20"></span>
+            <p>{{ '导入节点密码文件' | fanyi }}</p>
+          </div>
+          <div class="upload-content-detail" *ngIf="file">
+            <span class="i-icon icon_file"></span>
+            <p>{{ file.name }}</p>
+          </div>
+        </div>
+        <mat-error *ngIf="errorMessage">{{ errorMessage }}</mat-error>
+      </div>
+      <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
+      <div class="upload-btn">
+        <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
+      </div>
+    </div>
+  </div>
 </ion-content>

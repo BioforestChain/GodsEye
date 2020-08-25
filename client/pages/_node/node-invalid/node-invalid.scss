@@ -1,3 +1,28 @@
 node-invalid {
-
+  .hide {
+    display: none;
+  }
+  .single {
+    .top {
+      padding: $size-4 $size-16;
+      height: 6rem;
+      background-color: $color-main;
+      .host {
+        font-size: 1.166667rem;
+        color: #fff;
+      }
+      .name {
+        font-size: $size-12;
+        color: #fff;
+        margin-top: $size-12;
+      }
+    }
+  }
+  form {
+    width: 25.25rem;
+    margin: 3.67rem auto 0;
+    mat-form-field {
+      width: 100%;
+    }
+  }
 }
