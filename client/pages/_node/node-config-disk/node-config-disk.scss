@@ -1,0 +1,50 @@
+node-config-disk {
+  form.common {
+    padding-left: 3rem;
+    padding-right: 3rem;
+    margin-top: $size-32;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 8rem;
+    .removable {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      mat-form-field {
+        min-width: 100%;
+        transition: margin-left 0.2s ease-in-out;
+        &.removing {
+          margin-left: -6rem;
+        }
+      }
+      .remove-button {
+        margin-left: 2rem;
+      }
+    }
+    .disk {
+      display: flex;
+      align-items: center;
+      mat-icon {
+        font-weight: $semi-bold;
+        font-size: $size-20;
+      }
+      input {
+        margin-left: $size-8;
+      }
+      &.add {
+        span {
+          margin-left: $size-4;
+        }
+      }
+      &.remove {
+        div.i-icon {
+          // 看起来才会居中显示
+          margin-top: -0.25rem;
+          width: 1.433333rem; // 不加的话， 图标右边显示不出来
+        }
+      }
+    }
+  } // .form
+}

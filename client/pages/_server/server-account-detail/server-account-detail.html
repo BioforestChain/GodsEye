@@ -6,7 +6,7 @@
     <ion-title>{{'accountDetail' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content class="common no-bg-img">
   <div class="content">
     <div class="detail" *ngIf="userInfo">
       <span class="role" [class]="'role-' + getRole(userInfo.role)">{{ getRole(userInfo.role)|fanyi }}</span>

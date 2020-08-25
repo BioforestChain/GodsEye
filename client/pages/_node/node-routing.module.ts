@@ -34,6 +34,8 @@ import { NodeIdentityBatch } from './node-identity-batch/node-identity-batch'
 import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
 
+import { NodeConfigDisk } from './node-config-disk/node-config-disk'
+
 const routes: Routes = [
   {
     path: '',
@@ -51,6 +53,7 @@ const routes: Routes = [
       { path: 'identity-bind', component: NodeIdentityBind },
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config', component: NodeConfig },
+      { path: 'node-config-disk', component: NodeConfigDisk },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -71,7 +74,8 @@ const routes: Routes = [
     NodeIdentityDetail,
     NodeIdentityBatch,
     NodeIdentityBind,
-    NodeIdentityAdd
+    NodeIdentityAdd,
+    NodeConfigDisk
   ],
   imports: [
     CommonModule,

@@ -1,0 +1,41 @@
+<ion-header mode="ios" class="common" #header>
+  <ion-toolbar mode="md">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>
+      磁盘配置
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common no-bg-img">
+<div class="title">清理路径</div>
+<form class="common" mat-form>
+  <div class="disk add" (click)="addDiskPath()">
+    <span class="i-icon icon_add_circle_blue"></span>
+    <span>{{'n_addDiskPath' | fanyi}}</span>
+  </div>
+  <div class="removable" *ngFor="let s of diskPaths">
+    <mat-form-field floatLabel="always" [ngClass]="[s.removing?'removing':'']">
+      <div class="label">{{ 'n_diskPath' | fanyi }}({{s.index}})</div>
+      <mat-label></mat-label>
+      <div class="disk remove">
+        <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>
+        <input type="text" matInput (click)="s.removing=false" [formControl]="s.ctrl" [placeholder]="'require#key#' | fanyi:{key:'n_diskPath'|fanyi}"
+        />
+      </div>
+      <div *ngIf="s.ctrl.value" matSuffix aria-label="Clear" (click)="s.ctrl.setValue('')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+      <mat-error *ngIf="s.ctrl.hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'n_diskPath' | fanyi } }}
+      </mat-error>
+      <mat-error *ngIf="s.ctrl.hasError('pattern')">
+        {{ 'passwordPatternError' | fanyi }}
+      </mat-error>
+    </mat-form-field>
+    <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteDiskPath(s.name)"></div>
+  </div>
+</form>
+<div class="button-only">
+  <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">{{'save'|fanyi}}</button>
+</div>
+</ion-content>
