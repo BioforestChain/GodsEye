@@ -265,6 +265,11 @@
 
     "//":"节点配置 - 磁盘配置",
     "n_addDiskPath":"添加磁盘路径",
-    "n_diskPath":"磁盘路径"
+    "n_diskPath":"磁盘路径",
+
+    "//":"节点 - 添加身份",
+    "n_newIdentity":"新增身份",
+    "n_newBatchIdentity":"批量新增身份",
+    "n_newSingleIdentity":"新增单身份"
 }
 

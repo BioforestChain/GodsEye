@@ -5,50 +5,221 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AppService, ChainInfo } from '@app/app.service'
-import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
-import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
-import { getAddressFromSecret } from '@helpers/utils'
+import { FILE_SIZE_LIMIT, NODE_LIST_TYPE, ADD_NODE_STATUS } from '@helpers/constants'
+import { getAddressFromSecret, ipPortReg, cryptoSha256 } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import { DBNodes } from '@helpers/db'
+import { AbstractControl, FormGroupDirective, FormGroup, FormControl, Validators } from '@angular/forms'
+
+interface ApiResult<T> {
+  code: number
+  data: T
+}
+interface BatchAddNodeIdentityResult {
+  successCount: number
+  failCount: number
+  succInfo: {
+    hostname: string
+    port: number
+    message: string
+    data: {
+      delegateAddress: string
+      delegateAddTime: number
+      address: string
+    }
+  }[]
+  failInfo: {
+    hostname: string
+    port: number
+    message: string
+    data: {
+      success: false
+      error: Object
+      errorMessage: string
+      address: string
+    }
+  }[]
+}
 
 @Component({
   selector: 'node-identity-add',
   templateUrl: 'node-identity-add.html',
 })
-export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
-  @ViewChild('selectionList') selectionList
-  @ViewChild('nodeInput') nodeInput
-
-  selectedList: string[]
-  nodeList
-  result
-  nodeListSub
-  step: 1 | 2 | 3 | 4 = 1
+export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
+  pageStatus: 'input' | 'result' = 'input'
+  mode: 'batch' | 'single' = 'batch'
+  result: BatchAddNodeIdentityResult
+  step: 1 | 2 | 3 = 1
+  secretPrefix = 'secretKey'
+  isShowPassword = false
+  magic = this.appService.getChainInfo().magic
+  serverName = this.appService.getServerInfo().name
 
   constructor(
     private api: Api,
+    private nav: NavController,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
-    public router: Router,
+    private loadingController: LoadingController,
     private appService: AppService,
     private nodeService: NodeService,
-    private loadingController: LoadingController,
-  ) {
+    private dbNodes: DBNodes
+  ) {}
+  @ViewChild('identityBox') identityBox
+  @ViewChild('identityInput') identityInput
+  identity: null | File
+  errorMessage: null | string
+  get canSubmitBatch() {
+    if (this.errorMessage) return false
+    if (!this.identity) return false
+    return true
+  }
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
+  secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
+  @ViewChild(FormGroupDirective) formDirective
+  form = new FormGroup({
+    nodeIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
+  })
+  chainInfo: ChainInfo = this.appService.getChainInfo()
+  host
+  ionViewDidEnter() {
+    this.form.controls['nodeIp'].disable()
+    const host = this.route.snapshot.paramMap.get('host')
+    if (host !== 'null') {
+      this.form.controls['nodeIp'].setValue(host)
+      this.host = host
+    }
+    this.identityInput.nativeElement.onchange = event => {
+      this.identity = event.target.files[0]
+      this.errorMessage = null
+      if (this.identity && this.identity.size > FILE_SIZE_LIMIT) {
+        this.errorMessage = 'fileSizeExceed'
+      }
+    }
+    this.addSecretKey()
+  }
+  ionViewWillLeave() {
+    if (this.identityInput) {
+      this.identityInput.nativeElement.onchange = null
+      this.identityInput.nativeElement.value = ''
+    }
+    if (this.formDirective) {
+      this.formDirective.resetForm()
+    }
+    this.step = 1
+    this.identity = null
+    this.errorMessage = null
+  }
+  addSecretKey() {
+    const c = new FormControl('', [Validators.required])
+    const index = this.secretKeys.length + 1
+    const name = `${this.secretPrefix}_${index}`
+    const item = { name, ctrl: c, removing: false, index }
+    this.secretKeys.splice(0, 0, item)
+    this.form.addControl(name, c)
+  }
+
+  deleteSecretKey(name: string) {
+    const idx = this.secretKeys.findIndex(x => x.name === name)
+    if (idx >= 0) {
+      this.secretKeys.splice(idx, 1)
+      this.form.removeControl(name)
+    }
+  }
+
+  errorList
+  showFail(flag) {
+    if (flag === 'failInfo') {
+      this.errorList = this.result.failInfo
+    }
+
+    this.step = 3
+  }
+  back() {
+    if (this.step === 3) {
+      this.step = 2
+    } else {
+      this.nav.navigateBack(['node', 'list'])
+    }
+  }
+  async doSubmit(secrets: string[]) {
+    const node = await this.nodeService.getNode(this.host)
+    if (!node) {
+      this.snackBar.error('本地节点不存在')
+      return
+    }
+    const accounts = {}
+    for (const x of secrets) {
+      const address = await getAddressFromSecret(x, this.chainInfo.bnid)
+      accounts[address] = await mapp2pProtocolHelper.encrypt(x, node.password)
+    }
+
+    const params = {
+      magic: this.chainInfo.magic,
+      hostname: this.host,
+      accounts,
+    }
+    const res = await this.api.addNodeIdentity(params)
+    if (res.code === 0) {
+      this.result = res.data
+      this.step = 2
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  @asyncLoadingGenerator()
+  async submit() {
+    if (this.form.status === 'INVALID') return
+    const secrets = Object.keys(this.form.value).map(x => this.form.value[x])
+    await this.doSubmit(secrets)
+  }
+  getErrorMessage(item) {
+    if (item.code) {
+      return `r_${item.code}`
+    }
+    return item.message || '未知错误'
   }
 
   @asyncLoadingGenerator()
-  async ionViewWillEnter() {
+  async submitBatch() {
+    if (!this.identity) return
+    try {
+      const json: any = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.readAsText(this.identity)
+        reader.onload = function(event) {
+          if (typeof event.target.result === 'string') {
+            try {
+              const res = JSON.parse(event.target.result)
+              resolve(res)
+            } catch (e) {
+              reject('文件解析失败')
+            }
+          } else {
+            reject('文件读取失败')
+          }
+        }
+      })
+      console.log(json)
 
+      if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+      const secrets = json.map(x => x.secret).filter(x => x)
+      if (secrets.length === 0) {
+        return (this.errorMessage = '文件格式不对，未读取到身份内容')
+      }
+      await this.doSubmit(secrets)
+    } catch (e) {
+      console.error(e)
+      if (typeof e === 'string') {
+        this.errorMessage = e
+      } else if (e.code) {
+        this.errorMessage = `r_${e.code}`
+      }
+    }
   }
-
-  ionViewDidEnter() {
-
-  }
-
-  ionViewWillLeave() {
-
-  }
-
-
 }

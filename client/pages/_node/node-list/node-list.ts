@@ -65,6 +65,10 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       })
     })
   }
+  async reloadNodes(event){
+    await this.nodeService.updateNodeList()
+    event.target.complete()
+  }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }

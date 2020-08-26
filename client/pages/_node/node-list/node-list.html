@@ -18,6 +18,10 @@
   </ion-toolbar>
 </ion-header>
 <ion-content [scrollEvents]="true" #scrollContent>
+  <ion-refresher slot="fixed" (ionRefresh)="reloadNodes($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
+    </ion-refresher-content>
+  </ion-refresher>
   <mat-tab-group animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
