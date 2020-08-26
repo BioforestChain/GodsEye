@@ -123,19 +123,20 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       let successCount = 0, failAccount = 0
       for (const item of json) {
         const host = item.host.split(':')[0]
-        const node = this.nodeList.filter(item => item.hostname = host)
+        const node = this.nodeList.find(item => item.hostname === host)
         if (!node) continue
         const systemKey = await cryptoSha256(item.password)
         promiseArr.push(this.api.verifySystemKey({
-          hostname: this.selectedNode.hostname,
-          port: this.selectedNode.port,
+          hostname: node.hostname,
+          port: node.port,
           magic: this.chainInfo.magic,
           data: { systemKey }
         }))
-        nodeArr.push({ host: this.selectedNode.hostname, password: item.password })
+        nodeArr.push({ host: node.hostname, password: item.password })
       }
+      if (nodeArr.length === 0) return this.errorMessage = '文件中未发现失效节点'
       const resArr = await Promise.all(promiseArr)
-      for (let i, l = resArr.length; i < l; i++) {
+      for (let i = 0, l = resArr.length; i < l; i++) {
         if (resArr[i].code === 0 && resArr[i].data.success) {
           await this.nodeService.addNode(nodeArr[i])
           successCount++

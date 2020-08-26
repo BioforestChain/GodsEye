@@ -45,4 +45,21 @@
       </div>
     </div>
   </div>
+  <div class="result-page" *ngIf="step === 3">
+    <div class="bg-finish">添加完成</div>
+    <ul>
+      <li>添加成功<p>{{ result.successCount }}</p></li>
+      <li (click)="showFail()">添加失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
+    </ul>
+    <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">完成</button>
+  </div>
+  <div class="result-list-page" *ngIf="step === 4">
+    <ul>
+      <li *ngFor="let item of result.failInfo">
+        <p>{{ item.hostname }}</p>
+        <span>{{ item.message }}</span>
+      </li>
+    </ul>
+    <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">返回节点管理</button>
+  </div>
 </ion-content>

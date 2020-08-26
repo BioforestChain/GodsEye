@@ -143,6 +143,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
       const res = await this.api.batchAddNodeIdentity(params)
       if (res.code === 0) {
         this.result = res.data
+        this.nodeService.updateNodeList()
         this.step = 3
       } else {
         this.snackBar.error(`r_${res.code}`)
