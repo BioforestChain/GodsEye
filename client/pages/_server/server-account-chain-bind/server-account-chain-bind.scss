@@ -1,20 +1,48 @@
 server-account-chain-bind {
   ion-content.common {
     padding: $size-16;
-    mat-list-option.common-card {
-      height: 7.83rem;
+    mat-list-option.common {
       margin-top: $size-16;
-      width: 28.58rem;
+      height: 7.83rem;
+      &.mat-list-single-selected-option,
+      &:hover {
+        background: transparent;
+      }
       .mat-list-text {
-        p {
-          font-size: $size-12;
-          margin-top: $size-4;
-          color: $color-text-assist;
+        padding: 0rem;
+        .card,
+        .card-inner {
+          clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 2rem, calc(100% - 3rem) 0);
         }
-        p:first-child {
-          color: $color-dark;
-          font-weight: $semi-bold;
-          font-size: 1.5rem;
+        .card {
+          display: block;
+          height: 7.83rem;
+          width: 28.58rem;
+          background: #fff;
+          &.active {
+            background: $color-main;
+          }
+
+          .card-inner {
+            position: relative;
+            display: block;
+            top: 1px;
+            left: 1px;
+            width: calc(100% - 2px);
+            height: calc(100% - 2px);
+            background: #fff;
+            padding: $size-12;
+            p {
+              font-size: $size-12;
+              margin-top: $size-4;
+              color: $color-text-assist;
+            }
+            p:first-child {
+              color: $color-dark;
+              font-weight: $semi-bold;
+              font-size: 1.5rem;
+            }
+          }
         }
       }
     }

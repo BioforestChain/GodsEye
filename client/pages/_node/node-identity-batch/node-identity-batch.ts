@@ -134,7 +134,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
         const host = item.host.split(':')[0]
         if (!this.selectedList.includes(host)) continue
         params.identityDatas[host] = {}
-        const { password } = await this.nodeService.getNode(host)
+        const { password } = await this.nodeService.getDbNode(host)
         for (let item2 of item.accounts) {
           const address = await getAddressFromSecret(item2.secret, this.chainInfo.bnid)
           params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(password, item2.secret)

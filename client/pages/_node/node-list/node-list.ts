@@ -45,6 +45,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListActive: 1 | 2 | 3 = 1
   scrollSub: Subscription
   nodeListSub: Subscription
+  chainInfo = this.appService.getChainInfo()
   constructor(private api: Api, private appService: AppService, private nav: NavController, private nodeService: NodeService) {
   }
   ngOnInit() {

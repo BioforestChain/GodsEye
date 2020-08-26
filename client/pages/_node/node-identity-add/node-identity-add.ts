@@ -148,7 +148,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     }
   }
   async doSubmit(secrets: string[]) {
-    const node = await this.nodeService.getNode(this.host)
+    const node = await this.nodeService.getDbNode(this.host)
     if (!node) {
       this.snackBar.error('本地节点不存在')
       return

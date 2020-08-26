@@ -13,7 +13,6 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
 import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
-import { DBNodes } from '@helpers/db'
 
 @Component({
   selector: 'node-add',
@@ -43,7 +42,6 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     private loadingController: LoadingController,
     private appService: AppService,
     private nodeService: NodeService,
-    private dbNodes: DBNodes,
   ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
@@ -152,7 +150,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')
-        await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
+        await this.nodeService.addNode({ host: params.host, password: value.password })
         this.nodeService.updateNodeList()
         this.nav.navigateBack(['node', 'list'])
       }
@@ -161,7 +159,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL) {
         this.snackBar.success('添加节点成功,但没绑定受托人')
-        await this.dbNodes.addNode({ host: params.host, password: value.password, magic: this.magic, serverName: this.serverName })
+        await this.nodeService.addNode({ host: params.host, password: value.password })
         this.nodeService.updateNodeList()
         this.nav.navigateBack(['node', 'list'])
       }
@@ -224,14 +222,12 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
             if (item.host === item2.host) {
               successList.push({
                 password: item2.password,
-                magic: this.magic,
-                serverName: this.serverName,
                 host: item.host.split(':')[0]
               })
             }
           }
         })
-        await this.dbNodes.addNodes(successList)
+        await this.nodeService.addNodes(successList)
         this.nodeService.updateNodeList()
       } else {
         this.snackBar.error(`r_${res.code}`)

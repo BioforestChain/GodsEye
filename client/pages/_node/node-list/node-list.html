@@ -2,7 +2,7 @@
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
     <ion-title>
-      <span class="sticky-title" [class.hide]="showStickMenu">链名称</span>
+      <span class="sticky-title" [class.hide]="showStickMenu">{{chainInfo.magic}}</span>
       <div class="menu-sticky" [class.hide]="!showStickMenu" #stickyMenu>
         <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config"></a>
         <a class="menu-list change-password"  routerDirection="forward" routerLink="../change-password/null"></a>

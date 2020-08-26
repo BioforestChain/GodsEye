@@ -30,7 +30,7 @@ export class NodeIdentityRebind implements ViewWillEnter, ViewWillLeave {
     private api: Api,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
-    private nav: NavController,
+    public nav: NavController,
     private appService: AppService,
     private nodeService: NodeService,
     private loadingController: LoadingController,
@@ -78,7 +78,7 @@ export class NodeIdentityRebind implements ViewWillEnter, ViewWillLeave {
     if (this.step === 3) {
       this.step = 2
     } else {
-      this.nav.navigateBack(['node', 'list'])
+      this.nav.back()
     }
   }
 }

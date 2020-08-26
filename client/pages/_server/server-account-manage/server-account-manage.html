@@ -8,7 +8,7 @@
 <ion-content>
   <ul>
     <li class="item" *ngIf="me">
-      <mat-checkbox [disabled]="true" [ngClass]="[selectMode?'':'hidden']"></mat-checkbox>
+      <!-- <mat-checkbox [disabled]="true" [ngClass]="[selectMode?'':'hidden']"></mat-checkbox> -->
       <a (click)="handleDetailClick(me)">
         <div class="avatar">{{ 'me' | fanyi }}</div>
         <div class="detail">
@@ -45,7 +45,12 @@
     <button mat-button class="normal" routerLink="../account-add" routerDirection="forward">{{ 'addAccount' | fanyi }}</button>
   </div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
-    <mat-checkbox #checkAllRef [ngClass]="[checkAllRef.checked?'active':'']" (change)="handleCheckAllChange(checkAllRef.checked)">
+    <mat-checkbox
+      #checkAllRef
+      [checked]="selectedCount===totalCount"
+      [ngClass]="[selectedCount===totalCount?'active':'']"
+      (change)="handleCheckAllChange(checkAllRef.checked)"
+    >
       {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
     </mat-checkbox>
     <button mat-flat-button (click)="handleDeleteUsers()">确定</button>

@@ -5,11 +5,15 @@
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
-  <mat-selection-list [multiple]="false">
-    <mat-list-option class="common-card" *ngFor="let item of chainList" (click)="selectedMagic=item.magic">
-      <p>Magic: {{ item.magic }}</p>
-      <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
-      <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
+  <mat-selection-list [multiple]="false" [disableRipple]="true">
+    <mat-list-option class="common" *ngFor="let item of chainList" (click)="selectedMagic=item.magic">
+      <div [ngClass]="['card',selectedMagic===item.magic?'active':'']">
+        <div class="card-inner">
+          <p>Magic: {{ item.magic }}</p>
+          <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
+          <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
+        </div>
+      </div>
     </mat-list-option>
   </mat-selection-list>
   <div class="empty" *ngIf="chainList.length === 0">可以绑定的链列表为空</div>

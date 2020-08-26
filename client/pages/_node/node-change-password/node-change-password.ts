@@ -127,7 +127,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     for (const item of this.selectedList) {
       const identitySecretList = await this.api.getIdentitySecret({ magic: this.magic, hostname: item })
       if (!identitySecretList.data || identitySecretList.data.length === 0) continue
-      const { password } = await this.nodeService.getNode(item)
+      const { password } = await this.nodeService.getDbNode(item)
       if (password !== value.oldPassword) {
         this.passwordErrorList.push(item)
         continue
