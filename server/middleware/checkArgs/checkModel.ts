@@ -520,7 +520,7 @@ export class CheckModel {
             PROXY_NODE: {
                 hostname: crco([stringOfLengthGT0]),
                 data: crco([object]),
-                port: crco([numbergte0]),
+                port: crco([numbergte0], undefined, true),
                 apiPath: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
             },

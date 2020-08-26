@@ -40,7 +40,7 @@
             "name": "曾培林",
             "role": 6,
             "status": 0,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         },
         {
             "email": "test2@bnqkl.net",
@@ -48,7 +48,7 @@
             "name": "测试2",
             "role": 6,
             "status": 0,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         },
         {
             "email": "test11@bnqkl.net",
@@ -56,7 +56,7 @@
             "name": "测试11",
             "role": 6,
             "status": 1,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         },
         {
             "email": "test12@bnqkl.net",
@@ -64,7 +64,7 @@
             "name": "测试12",
             "role": 6,
             "status": 1,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         },
         {
             "email": "test13@bnqkl.net",
@@ -72,7 +72,7 @@
             "name": "测试13",
             "role": 6,
             "status": 1,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         },
         {
             "email": "wenyuqiang@bnqkl.net11",
@@ -80,7 +80,7 @@
             "name": "温宇强1",
             "role": 3,
             "status": 0,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         },
         {
             "email": "wenyuqiang@bnqkl.net",
@@ -88,7 +88,7 @@
             "name": "温宇强",
             "role": 6,
             "status": 0,
-            "bindingMagics":["2SCO1UEE2CS9Q"]
+            "bindingMagics":["1OV2Y24Y1O"]
         }
     ],
     "//mail": "发邮件的邮箱配置",

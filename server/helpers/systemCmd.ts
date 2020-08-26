@@ -30,7 +30,7 @@ export class SystemCmd {
                 }
                 return 'GodEyes will shutDown'
             } catch (e) {
-                throw new Error(`shutDown failed. platform ${platform}`)
+                throw new Error(`shutDown failed. platform ${platform},error:${e}`)
             }
         } else {
             return 'You had already exec shutdown'
