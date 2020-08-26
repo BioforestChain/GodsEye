@@ -58,7 +58,7 @@
           </slider-operate>
         </li>
       </ul>
-      <div class="empty" *ngIf="list && list.length === 0"></div>
+      <div class="empty" *ngIf="list && list.length === 0">当前可操作的链列表为空</div>
       <div class="chain-add" routerLink="/chain/add" routerDirection="forward" *ngIf="appService.userIsSuperAdmin"></div>
     </ion-content>
   </mat-sidenav-content>

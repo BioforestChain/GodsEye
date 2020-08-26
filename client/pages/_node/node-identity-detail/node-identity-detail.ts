@@ -59,7 +59,7 @@ export class NodeIdentityDetail implements ViewWillEnter {
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
-      this.nav.navigateBack(['node', 'detail', this.host])
+      this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
