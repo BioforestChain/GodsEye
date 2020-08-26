@@ -1,12 +1,12 @@
 import { Component, OnInit, ViewChild } from '@angular/core'
 import './node-invalid.scss'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { Subscription } from 'rxjs'
 import { AppService, ChainInfo } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { cryptoSha256 } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
@@ -27,7 +27,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     private api: Api,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
-    private router: Router,
+    private nav: NavController,
     private appService: AppService,
     private nodeService: NodeService,
     private loadingController: LoadingController,
@@ -88,7 +88,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
         this.snackBar.success('操作成功')
         this.nodeService.addNode({ host: this.selectedNode.hostname, password: nodePassword })
         this.nodeService.updateNodeList()
-        this.router.navigate(['node', 'list'])
+        this.nav.back()
       } else {
         this.snackBar.error(res.data.message || '操作失败')
       }
@@ -146,7 +146,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       }
       this.snackBar.success(`成功${successCount}个；失败${failAccount}个`)
       this.nodeService.updateNodeList()
-      this.router.navigate(['node', 'list'])
+      this.nav.back()
     } catch (e) {
       console.error(e)
       this.errorMessage = e

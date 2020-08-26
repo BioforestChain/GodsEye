@@ -28,14 +28,10 @@ export class NodeService {
   nodeListObservable = this.nodeListSubject.asObservable()
   nodeList: NodeDetail[] = []
 
-  constructor(
-    private appService: AppService,
-    private api: Api,
-    private dbNodes: DBNodes,
-  ) {
-  }
+  constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes) {}
   serverInfo = this.appService.getServerInfo()
   chainInfo = this.appService.getChainInfo()
+  userInfo = this.appService.getUserInfo()
   async updateNodeList() {
     /**
      * 0：加载中； 1：开机； 2：关机； 3：有受托人 4：无受托人 5：有身份 6：无有身份
@@ -50,7 +46,7 @@ export class NodeService {
       item.identityStatus = NODE_LIST_TYPE.NOT_IDENTITY
       return item
     })
-    this.nodeList =  [].concat(identity, noIdentity).map(item => {
+    this.nodeList = [].concat(identity, noIdentity).map(item => {
       item.status = NODE_LIST_TYPE.ALL
       return item
     })
@@ -67,7 +63,7 @@ export class NodeService {
   }
 
   async getNodeDetailAjax(detail) {
-    const node = await this.getNode(detail.hostname)
+    const node = await this.getDbNode(detail.hostname)
     if (!node) {
       Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
     } else {
@@ -81,7 +77,9 @@ export class NodeService {
       if (res.code === 0) {
         if (res.data.success) {
           const b = Date.now()
-          let bindIdentityStatus, identityStatus, status = NODE_LIST_TYPE.OPEN
+          let bindIdentityStatus,
+            identityStatus,
+            status = NODE_LIST_TYPE.OPEN
           if (res.data.data.nodeInfo.addressList.length > 0) {
             bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
             identityStatus = NODE_LIST_TYPE.IDENTITY
@@ -90,10 +88,10 @@ export class NodeService {
             identityStatus = detail.identityStatus
           }
           Object.assign(detail, res.data.data.nodeInfo, {
-            delay: (b - a) + 'ms',
+            delay: b - a + 'ms',
             status,
             bindIdentityStatus,
-            identityStatus
+            identityStatus,
           })
         } else {
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
@@ -104,24 +102,23 @@ export class NodeService {
     return detail
   }
 
-  async getNode(host: string) {
-    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, magic: this.chainInfo.magic, host })
+  async getDbNode(host: string) {
+    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, host })
     return node
   }
-  async getNodes() {
+  async getDbNodes() {
     const nodes = await this.dbNodes.getNodes()
     return nodes
   }
 
-  async addNode(node: { host: string, password: string }) {
-    const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, ...node }
+  async addNode(node: { host: string; password: string }) {
+    const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...node }
     await this.dbNodes.addNode(entity)
   }
   async addNodes(node) {
-    node.forEach(item => {
-      item.magic = this.chainInfo.magic
+    const entities = node.map(x => {
+      return { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...x }
     })
-    const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, ...node }
-    await this.dbNodes.addNode(entity)
+    await this.dbNodes.addNodes(entities)
   }
 }

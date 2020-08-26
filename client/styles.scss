@@ -293,12 +293,12 @@ ion-content.common {
   padding-top: .92rem;
   .mat-selection-list {
     .mat-list-item {
-      background-color: #fff;
+      background-color: #fff !important;
       margin-bottom: 1px;
       height: 5rem;
     }
     .mat-list-item-content-reverse {
-      flex-direction: row;
+      flex-direction: row !important;
       border-bottom: 1px solid $color-bg;
     }
     .mat-list-text {
