@@ -13,7 +13,7 @@ import { NodeService } from '../node.service'
   selector: 'node-identity-rebind',
   templateUrl: 'node-identity-rebind.html',
 })
-export class NodeIdentityRebind implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
+export class NodeIdentityRebind implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   @ViewChild('nodeInput') nodeInput
 
