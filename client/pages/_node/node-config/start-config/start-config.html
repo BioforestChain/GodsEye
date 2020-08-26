@@ -1,0 +1,58 @@
+<form #formDirective [formGroup]="form">
+  <div class="title2">基础信息<span class="i-icon icon_alert"></span></div>
+  <div class="item-display">
+    <div class="label">节点版本名称</div>
+    <div class="item">
+      BFChain3.1.6
+    </div>
+  </div>
+  <div class="item-toggle">
+    <div class="label">是否启动打块</div>
+    <div class="item">
+      <ion-toggle formControlName="generateBlockEnable"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-textarea">
+    <div class="label">区块备注</div>
+    <div class="item">
+      <ion-textarea formControlName="remark" rows="4" placeholder="输入你想要备注的内容"></ion-textarea>
+    </div>
+  </div>
+  <div class="title2">节点启动配置<span class="i-icon icon_alert"></span></div>
+  <div class="item-toggle">
+    <div class="label">关键点保留轮次启动</div>
+    <div class="item">
+      <ion-toggle formControlName="useCheckPoint"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">开始保留轮次</div>
+    <div class="item">
+      <ion-input formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+    </div>
+  </div>
+  <div class="item-split"></div>
+  <div class="item-input">
+    <div class="label">节点主动连接上限</div>
+    <div class="item">
+      <ion-input formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
+    </div>
+  </div>
+  <div class="item-split"></div>
+  <div class="item-popup">
+    <div class="label">初始可信节点白名单</div>
+    <span class="i-icon icon_more"></span>
+  </div>
+  <!--        <div class="item-select">-->
+  <!--          <div class="label">开始保留轮次</div>-->
+  <!--          <div class="item">-->
+  <!--            <ion-select interface="action-sheet">-->
+  <!--              <ion-select-option value="1">11</ion-select-option>-->
+  <!--              <ion-select-option value="">22</ion-select-option>-->
+  <!--            </ion-select>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <div class="btn">
+    <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
+  </div>
+</form>

@@ -36,6 +36,8 @@ import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
 
 import { NodeConfigDisk } from './node-config-disk/node-config-disk'
 import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
+import { NodeConfigComponent } from './node-config/node-config.component'
+import { NodeConfigService } from './node-config/node-config.service'
 
 const routes: Routes = [
   {
@@ -78,7 +80,8 @@ const routes: Routes = [
     NodeIdentityBind,
     NodeIdentityRebind,
     NodeIdentityAdd,
-    NodeConfigDisk
+    NodeConfigDisk,
+    ...NodeConfigComponent
   ],
   imports: [
     CommonModule,
@@ -99,7 +102,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes),
   ],
-  providers: [NodeService],
+  providers: [NodeService, NodeConfigService],
 })
 export class NodeRoutingModule {
   constructor() {}

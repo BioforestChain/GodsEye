@@ -138,7 +138,7 @@ export class Api {
   batchNodeChangePassword(params: { data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address:string]: string } } }, magic: string }) {
     return this.ajax.put('/node/changePassword/batch', params)
   }
-  private proxyNode(params: { hostname: string, data: any, port: number, apiPath: string }, config?) {
+  private proxyNode(params: { hostname: string, data: any, port?: number, apiPath: string }, config?) {
     return this.ajax.post('/node/proxy', params, {}, config)
   }
 
@@ -161,7 +161,7 @@ export class Api {
   getSystemDelegateDetail(params: { hostname: string, magic: string, port: number, data: { address: string, verifyType: string, verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateDetail', ...params })
   }
-  getSystemConfigInfoDetail(params: { hostname: string, magic: string, port: number, data: { verifyType: string, verifyKey: string } }) {
+  getSystemConfigInfoDetail(params: { hostname: string, magic: string, port?: number, data: { verifyType: string, verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
   verifySystemKey(params: { hostname: string, magic: string, port: number, data: { systemKey: string } }) {

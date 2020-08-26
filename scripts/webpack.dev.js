@@ -51,7 +51,7 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
     publicPath: 'http://localhost:7000/',
     historyApiFallback: {
       verbose: true,
-      disableDotRule: false
+      disableDotRule: true
     },
     watchOptions: {
       aggregateTimeout: 300,

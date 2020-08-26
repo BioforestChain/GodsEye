@@ -1,56 +1,34 @@
 <ion-header mode="ios" class="common" #header>
   <ion-toolbar mode="md">
     <ion-buttons slot="start"><i-backbutton href="/node"></i-backbutton></ion-buttons>
-    <ion-title></ion-title>
+    <ion-title>节点配置</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <mat-tab-group animationDuration="200ms">
+  <mat-tab-group class="config-tab" animationDuration="200ms">
     <mat-tab label="启动配置">
-      <form>
-        <div class="title2">基础信息</div>
-        <div class="item-display">
-          <div class="label">节点版本名称</div>
-          <div class="item">
-            BFChain3.1.6
-          </div>
-        </div>
-        <div class="item-toggle">
-          <div class="label">是否启动打块</div>
-          <div class="item">
-            <ion-toggle></ion-toggle>
-          </div>
-        </div>
-        <div class="item-textarea">
-          <div class="label">是否启动打块</div>
-          <div class="item">
-            <ion-textarea></ion-textarea>
-          </div>
-        </div>
-        <div class="item-input disabled">
-          <div class="label">是否启动打块</div>
-          <div class="item">
-            <ion-input></ion-input>
-          </div>
-        </div>
-        <div class="item-select">
-          <div class="label">是否启动打块</div>
-          <div class="item">
-            <ion-select interface="popover">
-              <ion-select-option value="1">11</ion-select-option>
-              <ion-select-option value="">22</ion-select-option>
-            </ion-select>
-          </div>
-        </div>
-      </form>
-
+      <start-config></start-config>
     </mat-tab>
-    <mat-tab label="访问配置">2</mat-tab>
-    <mat-tab label="websocket配置">3</mat-tab>
-    <mat-tab label="日志配置">4</mat-tab>
-    <mat-tab label="事件配置">5</mat-tab>
-    <mat-tab label="通知配置">6</mat-tab>
-    <mat-tab label="磁盘配置">7</mat-tab>
-    <mat-tab label="其他配置">8</mat-tab>
+    <mat-tab label="访问配置">
+      <flow-control-config></flow-control-config>
+    </mat-tab>
+    <mat-tab label="网络配置">
+      <network-config></network-config>
+    </mat-tab>
+    <mat-tab label="日志配置">
+      <log-config></log-config>
+    </mat-tab>
+    <mat-tab label="事件配置">
+      <transaction-config></transaction-config>
+    </mat-tab>
+    <mat-tab label="通知配置">
+      <notice-config></notice-config>
+    </mat-tab>
+    <mat-tab label="磁盘配置">
+      <disk-monitor-config></disk-monitor-config>
+    </mat-tab>
+    <mat-tab label="其他配置">
+      <other-config></other-config>
+    </mat-tab>
   </mat-tab-group>
 </ion-content>
