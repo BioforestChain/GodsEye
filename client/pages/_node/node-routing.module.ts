@@ -56,7 +56,7 @@ const routes: Routes = [
       { path: 'identity-bind', component: NodeIdentityBind },
       { path: 'identity-rebind/:host', component: NodeIdentityRebind },
       { path: 'node-invalid', component: NodeInvalid },
-      { path: 'node-config', component: NodeConfig },
+      { path: 'node-config/:host', component: NodeConfig },
       { path: 'node-config-disk/:host', component: NodeConfigDisk },
       { path: '**', redirectTo: 'list' },
     ],

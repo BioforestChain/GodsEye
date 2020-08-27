@@ -4,7 +4,7 @@
     <ion-title>
       <span class="sticky-title" [class.hide]="showStickMenu">{{chainInfo.magic}}</span>
       <div class="menu-sticky" [class.hide]="!showStickMenu" #stickyMenu>
-        <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config"></a>
+        <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config/null"></a>
         <a class="menu-list change-password"  routerDirection="forward" routerLink="../change-password/null"></a>
         <a class="menu-list admin-manage"></a>
         <a class="menu-list close-node"  routerDirection="forward" routerLink="../shutdown"></a>
@@ -25,7 +25,7 @@
   <mat-tab-group animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
-        <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config">批量配置</a>
+        <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config/null">批量配置</a>
         <a class="menu-list change-password"  routerDirection="forward" routerLink="../change-password/null">修改密码</a>
         <a class="menu-list admin-manage">管理员管理</a>
         <a class="menu-list close-node"  routerDirection="forward" routerLink="../shutdown">关闭节点</a>

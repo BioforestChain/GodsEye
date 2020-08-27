@@ -7,9 +7,12 @@ import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { ReplaySubject } from 'rxjs'
 
 @Injectable()
 export class NodeConfigService {
+  private configSubject: ReplaySubject<any> = new ReplaySubject(1)
+  configObservable = this.configSubject.asObservable()
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -24,7 +27,7 @@ export class NodeConfigService {
   host
   chainInfo
   @asyncLoadingGenerator()
-  async iRouterWillEnter() {
+  async updateService() {
     this.chainInfo = this.appService.getChainInfo()
     this.host = this.route.snapshot.paramMap.get('host')
     if (this.host) {
@@ -33,6 +36,8 @@ export class NodeConfigService {
         magic: this.chainInfo.magic,
         data: { verifyType: '001', verifyKey: '' }
       })
+    } else {
+      const res = await this.api.getCustomConfig({ magic: this.chainInfo.magic, name: 'default' })
     }
   }
   async

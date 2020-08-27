@@ -170,4 +170,11 @@ export class Api {
   setSystemConfig(params: { hostname: string, magic: string, data: { verifyType: string, verifyKey: string, config: any }, port: number}) {
     return this.proxyNode({ apiPath: 'post/api/system/setSystemConfig', ...params })
   }
+  getCustomConfig(params: { magic: string, name: string }) {
+    return this.ajax.get('/chain/customConfig', params)
+  }
+  setCustomConfig(params: { magic: string, name: string, config: { [s: string]: any } }) {
+    return this.ajax.put('/chain/customConfig', params)
+  }
+
 }

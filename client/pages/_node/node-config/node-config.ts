@@ -21,24 +21,24 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
   selector: 'node-config',
   templateUrl: 'node-config.html',
 })
-export class NodeConfig implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
+export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   constructor(
     private nodeConfigService: NodeConfigService,
     private modal: ModalController,
   ) {
   }
-  ngOnInit() {
-  }
+  config
+  configSub
   async ionViewWillEnter() {
-    await this.nodeConfigService.iRouterWillEnter()
+    await this.nodeConfigService.updateService()
+    this.nodeConfigService.configObservable.subscribe(config => {
+      this.config = config
+    })
   }
   ionViewWillLeave() {
+    if (this.configSub) this.configSub.unsubscribe()
   }
 
-  ngAfterViewInit() {
-  }
-  ngOnDestroy() {
-  }
   syncConfigModal
   async openSyncConfigModal() {
     this.syncConfigModal = await this.modal.create({
