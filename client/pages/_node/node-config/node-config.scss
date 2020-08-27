@@ -1,24 +1,30 @@
 node-config {
+  .sync-btn {
+    float: right;
+    font-size: 1.16667rem;
+    line-height: 1.16667rem;
+    margin-right: 1.16667rem;
+    margin-top: 0.7rem;
+  }
   ion-content {
     .config-tab {
-      .mat-tab-header-pagination {
-        z-index: 11;
-      }
-      mat-tab-header {
-        overflow-y: auto;
-        background: #fff;
-        box-shadow: 0 2px 7px 0 rgba(21,22,26,0.10);
-        border-bottom: 0;
-        position: fixed;
-        top: 44px;
-        z-index: 10;
-        .mat-tab-list {
-
-        }
-      }
-      .mat-tab-body-wrapper {
-        padding-top: 44px;
-      }
+      //.mat-tab-header-pagination {
+      //  z-index: 11;
+      //}
+      //mat-tab-header {
+      //  overflow-y: auto;
+      //  background: #fff;
+      //  box-shadow: 0 2px 7px 0 rgba(21,22,26,0.10);
+      //  border-bottom: 0;
+      //  position: fixed;
+      //  top: 44px;
+      //  z-index: 10;
+      //  .mat-tab-list {
+      //  }
+      //}
+      //.mat-tab-body-wrapper {
+      //  padding-top: 44px;
+      //}
       .mat-tab-label {
         font-size: 1.16667rem;
         padding: $size-16;
@@ -46,6 +52,12 @@ node-config {
         height: 4.17rem;
         border-bottom: 1px solid #F5F8FF;
         padding: 0 $size-16;
+        mat-error {
+          margin-bottom: 1rem;
+          display: block;
+          font-size: $size-12;
+          color: $color-danger;
+        }
       }
       .title2 {
         position: relative;
@@ -100,6 +112,13 @@ node-config {
         display: block;
         height: unset;
         padding-top: 1.42rem;
+        .item {
+          display: flex;
+          align-items: center;
+          .unit {
+            font-size: $size-16;
+          }
+        }
       }
       .item-select {
         // 影子节点，不生效

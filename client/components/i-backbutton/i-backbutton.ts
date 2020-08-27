@@ -17,7 +17,6 @@ export class IBackButton {
   }
 
   handleClick() {
-    debugger
     if (this.preventDefault) return
     this.nav.setDirection(this.direction)
 
