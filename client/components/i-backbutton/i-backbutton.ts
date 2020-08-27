@@ -17,9 +17,10 @@ export class IBackButton {
   }
 
   handleClick() {
+    debugger
     if (this.preventDefault) return
     this.nav.setDirection(this.direction)
-    
+
     if (this.href) {
       this.router.navigateByUrl(this.href)
     } else {

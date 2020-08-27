@@ -1,5 +1,6 @@
 import { Component, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 
 @Component({
   selector: 'start-config',
@@ -15,6 +16,7 @@ export class StartConfig {
     maxChannelNumber: new FormControl(120, [Validators.required]),
   })
   constructor(
+    private nodeConfigService: NodeConfigService
   ) {
   }
 }

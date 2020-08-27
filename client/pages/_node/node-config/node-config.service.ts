@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { LoadingController, NavController } from '@ionic/angular'
+import { LoadingController, ModalController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NodeService } from '@pages/_node/node.service'
@@ -24,7 +24,7 @@ export class NodeConfigService {
   host
   chainInfo
   @asyncLoadingGenerator()
-  async update() {
+  async iRouterWillEnter() {
     this.chainInfo = this.appService.getChainInfo()
     this.host = this.route.snapshot.paramMap.get('host')
     if (this.host) {
@@ -35,7 +35,10 @@ export class NodeConfigService {
       })
     }
   }
+  async
+  @asyncLoadingGenerator()
   async save() {
 
   }
+
 }
