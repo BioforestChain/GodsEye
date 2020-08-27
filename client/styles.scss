@@ -202,6 +202,13 @@ ion-header.common {
       font-size: 1.5rem;
       padding: 0rem;
     }
+    .title-right {
+      float: right;
+      font-size: 1.16667rem;
+      line-height: 1.16667rem;
+      margin-right: 1.16667rem;
+      margin-top: 0.7rem;
+    }
   }
 }
 ion-content.common {
@@ -247,6 +254,43 @@ ion-content.common {
     justify-content: center;
     font-size: 1.16667rem;
     color: $color-gray;
+  }
+}
+
+mat-checkbox.common {
+  margin-right: $size-16;
+  &.active {
+    .mat-checkbox-frame {
+      border-color: $color-main;
+    }
+  }
+  .mat-checkbox-frame {
+    border-radius: 50%;
+  }
+
+  .mat-checkbox-checkmark-path {
+    stroke: $color-main !important;
+  }
+  .mat-checkbox-layout {
+    .mat-checkbox-inner-container {
+      width: $size-20;
+      height: $size-20;
+      .mat-checkbox-background {
+        background-color: transparent;
+        .mat-checkbox-checkmark {
+          margin-top: 0.2rem;
+          margin-left: 0.25rem;
+          width: 70%;
+          .mat-checkbox-checkmark-path {
+            stroke-width: 4px;
+          }
+        }
+      }
+    }
+  }
+
+  &.hidden {
+    display: none;
   }
 }
 

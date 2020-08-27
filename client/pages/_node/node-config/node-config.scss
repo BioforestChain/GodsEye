@@ -1,11 +1,4 @@
 node-config {
-  .sync-btn {
-    float: right;
-    font-size: 1.16667rem;
-    line-height: 1.16667rem;
-    margin-right: 1.16667rem;
-    margin-top: 0.7rem;
-  }
   ion-content {
     .config-tab {
       //.mat-tab-header-pagination {
@@ -131,6 +124,15 @@ node-config {
         //  margin-top: .7rem;
         //}
       }
+      .item-popup {
+        .item {
+          display: flex;
+          align-items: center;
+          .i-icon {
+            margin-left: 1rem;
+          }
+        }
+      }
     }
     .btn {
       height: 10rem;
@@ -145,6 +147,46 @@ node-config {
         width: 25.25rem;
       }
     }
-
+  }
+}
+modal-req-check-white-list {
+  .hide {
+    display: none !important;
+  }
+  ion-content {
+    --background: #f5f8ff;
+  }
+  .list {
+    ul {
+      margin-top: 1rem;
+      li.peer {
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        height: 4.17rem;
+        padding: 0 1.33rem;
+        font-size: $size-16;
+        font-weight: $semi-bold;
+        border-bottom: 1px solid $color-bg;
+        mat-checkbox {
+          margin-right: $size-8;
+        }
+      }
+      li.add {
+        color: #606266;
+        font-size: 1.5rem;
+        span {
+          margin-right: $size-8;
+        }
+      }
+    }
+    button.confirm-btn {
+      width: 25.25rem;
+      position: fixed;
+      bottom: 3.5rem;
+      left: 0;
+      right: 0;
+      margin: auto;
+    }
   }
 }

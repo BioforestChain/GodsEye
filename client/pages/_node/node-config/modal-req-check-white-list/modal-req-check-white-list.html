@@ -1,9 +1,26 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
+    <a class="title-right" [class.hide]="step === 2" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '删除' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>同步配置</ion-title>
+    <ion-title>初始连接节点</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  modal-req-check-white-list
+  <div class="list common-list selection-list" *ngIf="step === 1">
+    <ul>
+      <li (click)="step = 2" class="peer add" [class.hide]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
+      <li class="peer" *ngFor="let item of peers; let i = index">
+        <mat-checkbox [(ngModel)]="modelList[i]" class="common" [class.hide]="!selectMode"></mat-checkbox>
+        <div class="detail">{{ item }}</div>
+      </li>
+    </ul>
+    <div class="common-list-bottom" [class.hide]="!selectMode">
+      <div class="common-list-all" *ngIf="peers && peers.length > 0" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectLength === peers.length ? 'checked' : 'unchecked'"></mat-pseudo-checkbox>全选（{{selectLength}}/{{ modelList.length }}）</div>
+      <button mat-button class="normal" [disabled]="peers && peers.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
+    </div>
+    <button [class.hide]="selectMode" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
+  </div>
+  <div [class.hide]="step !== 2">
+
+  </div>
 </ion-content>

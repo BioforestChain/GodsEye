@@ -8,42 +8,6 @@ server-account-manage {
   }
   ion-content {
     --background: #f5f8ff;
-    mat-checkbox {
-      margin-right: $size-16;
-      &.active {
-        .mat-checkbox-frame {
-          border-color: $color-main;
-        }
-      }
-      .mat-checkbox-frame {
-        border-radius: 50%;
-      }
-
-      .mat-checkbox-checkmark-path {
-        stroke: $color-main !important;
-      }
-      .mat-checkbox-layout {
-        .mat-checkbox-inner-container {
-          width: $size-20;
-          height: $size-20;
-          .mat-checkbox-background {
-            background-color: transparent;
-            .mat-checkbox-checkmark {
-              margin-top: 0.2rem;
-              margin-left: 0.25rem;
-              width: 70%;
-              .mat-checkbox-checkmark-path {
-                stroke-width: 4px;
-              }
-            }
-          }
-        }
-      }
-
-      &.hidden {
-        display: none;
-      }
-    }
 
     ul {
       li.item {

@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { Subscription } from 'rxjs'
 import { NodeConfigService } from '../node-config.service'
+import { ModalController } from '@ionic/angular'
+import { ModalReqCheckWhiteList } from '../modal-req-check-white-list/modal-req-check-white-list'
 
 @Component({
   selector: 'start-config',
@@ -18,12 +20,14 @@ export class StartConfig implements OnInit, OnDestroy {
     peers: new FormControl([])
   })
   constructor(
-    private nodeConfigService: NodeConfigService
+    private nodeConfigService: NodeConfigService,
+    private modal: ModalController
   ) {
   }
   host
   config
   configSub: Subscription
+  peersModal
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
@@ -36,8 +40,18 @@ export class StartConfig implements OnInit, OnDestroy {
     const startConfig = this.form.value
     this.nodeConfigService.save({ startConfig })
   }
-
+  async openPeersModal() {
+    this.peersModal = await this.modal.create({
+      component: ModalReqCheckWhiteList,
+      componentProps: {
+        peers: /*this.form.controls['peers'].value*/ ['192.168.110.191', '192.168.110.191','192.168.110.191']
+      },
+      mode: 'ios',
+    })
+    await this.peersModal.present()
+  }
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()
+    if (this.peersModal) this.peersModal.dismiss()
   }
 }
