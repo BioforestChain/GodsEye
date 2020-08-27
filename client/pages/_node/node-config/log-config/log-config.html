@@ -1,6 +1,50 @@
 <form #formDirective [formGroup]="form">
-  start-config
+  <div class="title2">日志配置</div>
+    <div class="item-select">
+      <div class="label">控制台日志等级</div>
+      <div class="item">
+        <ion-select interface="action-sheet" formControlName="consoleLogLevel">
+          <ion-select-option *ngFor="let item of loggerLevelOptions" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+    </div>
+  <div class="item-split"></div>
+    <div class="item-select">
+      <div class="label">文件日志等级</div>
+      <div class="item">
+        <ion-select interface="action-sheet" formControlName="fileLogLevel">
+          <ion-select-option *ngFor="let item of loggerLevelOptions" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+    </div>
+  <div class="item-split"></div>
+  <div class="item-toggle">
+    <div class="label">自动清理</div>
+    <div class="item">
+      <ion-toggle formControlName="fileLogDateExpire"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-input" [class.disabled]="fileLogDateExpire">
+    <div class="label">单日志文件大小上限</div>
+    <div class="item">
+      <ion-input type="number" [disabled]="fileLogDateExpire" formControlName="fileLogLimit" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <span class="unit">MB</span>
+    </div>
+  </div>
+  <div class="item-input" [class.disabled]="fileLogDateExpire">
+    <div class="label">日志备份分割数</div>
+    <div class="item">
+      <ion-input type="number" [disabled]="fileLogDateExpire" formControlName="fileLogBackup" placeholder="请输入连接上限(1-无限大)"></ion-input>
+    </div>
+  </div>
+  <div class="item-input" [class.disabled]="fileLogDateExpire">
+    <div class="label">日志清理时保留天数</div>
+    <div class="item">
+      <ion-input type="number" [disabled]="fileLogDateExpire" formControlName="fileLogDaysToKeep" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <span class="unit">天</span>
+    </div>
+  </div>
   <div class="btn">
-    <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
   </div>
 </form>

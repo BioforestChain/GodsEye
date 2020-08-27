@@ -1,6 +1,118 @@
 <form #formDirective [formGroup]="form">
-  transaction-config
+  <div class="title2">事件配置</div>
+  <div class="item-input">
+    <div class="label">接收事件的每字节手续费</div>
+    <div class="item" formGroupName="minFeePerByte">
+      <ion-input type="number" formControlName="denominator" placeholder="请输入最低手续费（最低0.00000001）"></ion-input>
+      <div class="unit">本</div>
+    </div>
+  </div>
+  <div class="item-split"></div>
+  <div class="item-toggle">
+    <div class="label">是否接收投票</div>
+    <div class="item">
+      <ion-toggle formControlName="receiveVoteEnable"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">每轮可处理的最大投票交易数</div>
+    <div class="item">
+      <ion-input type="number" formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
+      <div class="unit">个</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">区块事件阀值</div>
+    <div class="item">
+      <ion-input type="number" formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
+      <div class="unit">个</div>
+    </div>
+  </div>
+  <div class="item-split"></div>
+
+  <div class="item-toggle">
+    <div class="label">自动投票</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-toggle formControlName="enable"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-toggle">
+    <div class="label">是否使用配置手续费</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-toggle formControlName="useConfigFee"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">投票所使用的手续费</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="fee" placeholder="请输入每笔投票手续费"></ion-input>
+      <div class="unit">本</div>
+    </div>
+  </div>
+  <div class="item-toggle">
+    <div class="label">是否优先保证推荐人个数</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-toggle formControlName="priorRecommendedNumber"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">选出的推荐人数量上限</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="maxNumberOfRecommended" placeholder="请输入数量上限"></ion-input>
+      <div class="unit">轮</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">投票区块轮次范围</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="numberOfRounds" placeholder="投票区块范围1-无穷大"></ion-input>
+      <div class="unit">轮</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">最小可被推荐的在线率</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="minBeSelectProductivity" placeholder="请输入数值（1-100）"></ion-input>
+      <div class="unit">%</div>
+    </div>
+  </div>
+  <div class="title2">以下配置的总和为100%</div>
+  <div class="item-input">
+    <div class="label">以在线率优先占比</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="productivityPercent" placeholder="请输入数值（1-80）"></ion-input>
+      <div class="unit">%</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">以打块数优先占比</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="forgedBlocksPercent" placeholder="请输入数值（1-80）"></ion-input>
+      <div class="unit">%</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">以处理事件数优先占比</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="applyTxPercent" placeholder="请输入数值（1-80）"></ion-input>
+      <div class="unit">%</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">以得票数优先占比</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="votePercent" placeholder="请输入数值（1-80）"></ion-input>
+      <div class="unit">%</div>
+    </div>
+  </div>
+  <div class="item-input">
+    <div class="label">以新受托人优先占比</div>
+    <div class="item" formGroupName="autoVote">
+      <ion-input type="number" formControlName="newDelegatePercent" placeholder="请输入数值（1-80）"></ion-input>
+      <div class="unit">%</div>
+    </div>
+  </div>
   <div class="btn">
-    <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
   </div>
 </form>
