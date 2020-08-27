@@ -42,7 +42,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     }
   }
   setupSwipers() {
-    const canOperate = true
+    const canOperate = this.appService.userIsSuperAdmin
     for (const x of this.list) {
       const swiper = new Swiper(`.swiper-container[data-key='${x.magic}']`, {
         slidesPerView: 'auto',
