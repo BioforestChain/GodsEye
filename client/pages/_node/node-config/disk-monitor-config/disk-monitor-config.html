@@ -1,6 +1,39 @@
 <form #formDirective [formGroup]="form">
-  DiskMonitorConfig
+  <div class="title2">磁盘设置<span class="i-icon icon_alert"></span></div>
+  <div class="item-toggle">
+    <div class="label">是否自动清理</div>
+    <div class="item">
+      <ion-toggle formControlName="enable"></ion-toggle>
+    </div>
+  </div>
+  <!-- <div class="item-toggle">
+    <div class="label">清理时是否包含子路径</div>
+    <div class="item">
+      <ion-toggle formControlName="generateBlockEnable"></ion-toggle>
+    </div>
+  </div> -->
+  <div class="item-input">
+    <div class="label">检查磁盘周期</div>
+    <div class="item">
+      <ion-input type="number" formControlName="checkInterval" placeholder="输入周期(1-无穷大)"></ion-input>
+      <span class="unit">H</span>
+    </div>
+    <mat-error *ngIf="form.controls['clearWhenFreeSpaceLowerThan'].hasError('min')">
+      {{ 'invalid#key#' | fanyi: { key: '检查磁盘周期' } }}
+    </mat-error>
+  </div>
+  <div class="item-input">
+    <div class="label">清理条件:磁盘可用空间低于(整个磁盘)X%</div>
+    <div class="item">
+      <ion-input type="number" formControlName="clearWhenFreeSpaceLowerThan" placeholder="可用空间低于%(1-100)"></ion-input>
+      <span class="unit">%</span>
+    </div>
+    <mat-error *ngIf="form.controls['clearWhenFreeSpaceLowerThan'].hasError('min') || form.controls['clearWhenFreeSpaceLowerThan'].hasError('max')">
+      {{ 'invalid#key#' | fanyi: { key: '清理条件' } }}
+    </mat-error>
+  </div>
+
   <div class="btn">
-    <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
   </div>
 </form>
