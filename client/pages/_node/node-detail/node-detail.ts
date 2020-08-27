@@ -4,7 +4,6 @@ import { ViewWillEnter, LoadingController, ViewWillLeave, NavController } from '
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
-import { Location } from '@angular/common'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
@@ -71,7 +70,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       this.snackBar.success('删除成功')
       this.nodeService.updateNodeList()
-      this.nav.navigateBack(['node', 'list'])
+      this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -102,7 +101,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       if (res.data.successCount === 1) {
         this.snackBar.success('关闭成功')
         this.nodeService.updateNodeList()
-        this.nav.navigateBack(['node', 'list'])
+        this.nav.back()
       } else {
         this.snackBar.error(res.data.failInfo[0].message)
       }

@@ -8,7 +8,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, getAddressFromSecret, ipPortReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, hostReg, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
@@ -58,9 +58,9 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
   secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    nodeIp: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
-    nodePassword: new FormControl('', [Validators.required]),
-    nodeName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
+    nodeIp: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
+    nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
+    nodeName: new FormControl('', [Validators.maxLength(12), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   ionViewDidEnter() {
@@ -124,7 +124,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     if (this.step === 3) {
       this.step = 2
     } else {
-      this.nav.navigateBack(['node', 'list'])
+      this.nav.back()
     }
   }
   @asyncLoadingGenerator()
@@ -146,13 +146,16 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       name: value.nodeName,
       accounts,
     }
+    if (!value.nodeName || value.nodeName.length === 0) {
+      delete params.name
+    }
     const res = await this.api.addNode(params)
     if (res.code === 0) {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')
         await this.nodeService.addNode({ host: params.host, password: value.password })
         this.nodeService.updateNodeList()
-        this.nav.navigateBack(['node', 'list'])
+        this.nav.back()
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_FAIL) {
         this.snackBar.error('添加节点失败')
@@ -161,7 +164,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         this.snackBar.success('添加节点成功,但没绑定受托人')
         await this.nodeService.addNode({ host: params.host, password: value.password })
         this.nodeService.updateNodeList()
-        this.nav.navigateBack(['node', 'list'])
+        this.nav.back()
       }
     } else {
       this.snackBar.error(`r_${res.code}`)
