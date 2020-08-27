@@ -1,28 +1,31 @@
-import { Component, ViewChild, ViewChildren, QueryList } from '@angular/core'
+import { Component, ViewChild, ViewChildren, QueryList, AfterViewInit } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
-import * as monent from 'moment'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave, ViewDidEnter } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
-import { AppService, ServerInfo, UserInfo } from '@app/app.service'
+import { AppService, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { SliderOperate } from '@components/slider-operate/slider-operate'
 import { NavController } from '@ionic/angular'
 
+import Swiper from 'swiper'
+import 'swiper/swiper.scss'
 @Component({
   selector: 'chain-list',
   templateUrl: 'chain-list.html',
 })
 export class ChainList implements ViewWillEnter, ViewWillLeave {
-  public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
+  public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[] = []
   serverInfo: any = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
-  @ViewChildren('op') ops: QueryList<SliderOperate>
+  @ViewChildren('slide') slides: QueryList<HTMLDivElement>
+  queryListSub
 
+  swipers = new Map<string, Swiper>()
+  lastSwiper: Swiper
   constructor(
     private api: Api,
     public appService: AppService,
@@ -34,6 +37,43 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
 
   ionViewWillLeave() {
     this.list = []
+    if (this.queryListSub) {
+      this.queryListSub.unsubscribe()
+    }
+  }
+  setupSwipers() {
+    const canOperate = true
+    for (const x of this.list) {
+      const swiper = new Swiper(`.swiper-container[data-key='${x.magic}']`, {
+        slidesPerView: 'auto',
+        allowSlideNext: canOperate,
+        allowSlidePrev: canOperate,
+        on: {
+          reachEnd: () => {
+            if (this.lastSwiper) {
+              this.lastSwiper.slideReset()
+            }
+            this.lastSwiper = swiper
+          },
+        },
+      })
+
+      this.swipers.set(x.magic, swiper)
+    }
+  }
+  destroySwipers() {
+    if (this.swipers) {
+      this.swipers.forEach(x => {
+        if (x) {
+          x.destroy(true, true)
+        }
+      })
+      this.swipers.clear()
+    }
+    if (this.lastSwiper) {
+      this.lastSwiper.destroy(true, true)
+      this.lastSwiper = null
+    }
   }
   getManagerName(item) {
     if (!item) {
@@ -65,14 +105,15 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   ionViewWillEnter() {
     this.userInfo = this.appService.getUserInfo()
     this.getChainList()
+    this.queryListSub = this.slides.changes.subscribe((x: QueryList<any>) => {
+      this.destroySwipers()
+      this.setupSwipers()
+    })
   }
   @asyncLoadingGenerator()
   async getChainList() {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
-    this.list = res.data.infos.map(item => {
-      item.createdAt = monent(item.createdAt).format('YYYY.MM.DD')
-      return item
-    })
+    this.list = res.data.infos
   }
   goDetail(item) {
     // console.log(magic)
@@ -89,22 +130,17 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
       .subscribe(async res => {
         sub.unsubscribe()
         if (res) {
-          await this.sidenav.close()
-          const res = await this.api.deleteChain({ magic })
-          if (res.code === 0) {
+          const r = await this.api.deleteChain({ magic })
+          if (r.code === 0) {
             this.snackBar.success(`操作成功`)
+            this.lastSwiper.destroy(true, true)
+            this.swipers.delete(magic)
+            this.lastSwiper = null
             this.getChainList()
           } else {
-            this.snackBar.error(`r_${res.code}`)
+            this.snackBar.error(`r_${r.code}`)
           }
         }
-      })
-  }
-  selectChain(magic: string) {
-    this.ops
-      .filter(x => x.key !== magic)
-      .forEach(x => {
-        x.slideReset()
       })
   }
 

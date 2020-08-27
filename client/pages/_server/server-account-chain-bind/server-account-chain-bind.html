@@ -10,7 +10,7 @@
       <div [ngClass]="['card',selectedMagic===item.magic?'active':'']">
         <div class="card-inner">
           <p>Magic: {{ item.magic }}</p>
-          <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt }}</p>
+          <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
           <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
         </div>
       </div>
