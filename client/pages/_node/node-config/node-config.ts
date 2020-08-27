@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-config.scss'
-import { LoadingController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, ModalController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { debounceTime, last, takeLast } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
@@ -13,6 +13,8 @@ import { Confirm } from '@helpers/confirm'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { emailReg, passwordReg } from '@helpers/utils'
 import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
+import { ModalSyncConfig } from '@pages/_node/node-config/modal-sync-config/modal-sync-config'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 
 @Component({
@@ -22,12 +24,13 @@ import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 export class NodeConfig implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
   constructor(
     private nodeConfigService: NodeConfigService,
+    private modal: ModalController,
   ) {
   }
   ngOnInit() {
   }
   async ionViewWillEnter() {
-    await this.nodeConfigService.update()
+    await this.nodeConfigService.iRouterWillEnter()
   }
   ionViewWillLeave() {
   }
@@ -36,7 +39,19 @@ export class NodeConfig implements OnInit, ViewWillEnter, ViewWillLeave, AfterVi
   }
   ngOnDestroy() {
   }
-
+  syncConfigModal
+  async openSyncConfigModal() {
+    this.syncConfigModal = await this.modal.create({
+      component: ModalSyncConfig,
+      componentProps: {},
+      mode: 'md'
+    })
+    await this.syncConfigModal.present()
+  }
+  @asyncLoadingGenerator()
+  async setConfigToNode(nodeList) {
+    console.log(nodeList)
+  }
 }
 
 const config = {
