@@ -29,7 +29,6 @@
       <ion-input type="number" formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">个</span>
     </div>
-    <mat-error>121212</mat-error>
   </div>
   <div class="item-split"></div>
   <div class="item-input">
@@ -39,9 +38,9 @@
     </div>
   </div>
   <div class="item-split"></div>
-  <div class="item-popup">
-    <div class="label">初始可信节点白名单</div>
-    <span class="i-icon icon_more"></span>
+  <div class="item-popup" (click)="openPeersModal()">
+    <div class="label">初始连接节点</div>
+    <div class="item">{{ form.controls['peers'].value.length }}<span class="i-icon icon_more"></span></div>
   </div>
   <!--        <div class="item-select">-->
   <!--          <div class="label">开始保留轮次</div>-->

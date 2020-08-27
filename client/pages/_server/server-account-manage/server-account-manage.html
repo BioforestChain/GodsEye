@@ -25,7 +25,7 @@
   <ul *ngFor="let item of otherList">
     <li class="letter">{{ item.letter.toUpperCase() }}</li>
     <li class="item" *ngFor="let item2 of item.data">
-      <mat-checkbox [(ngModel)]="item2.checked" [ngClass]="[selectMode?'':'hidden',item2.checked?'active':'']"></mat-checkbox>
+      <mat-checkbox [(ngModel)]="item2.checked" [ngClass]="[selectMode ? '' : 'hidden', item2.checked ? 'active' : '', 'common']"></mat-checkbox>
       <a class="op" (click)="handleDetailClick(item2)">
         <div class="avatar">{{ item2.name[0] }}</div>
         <div class="detail">
