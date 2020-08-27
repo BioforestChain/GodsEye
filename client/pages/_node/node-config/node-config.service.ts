@@ -26,6 +26,7 @@ export class NodeConfigService {
   }
   host
   chainInfo
+  config
   @asyncLoadingGenerator()
   async updateService() {
     this.chainInfo = this.appService.getChainInfo()
@@ -38,12 +39,27 @@ export class NodeConfigService {
       })
     } else {
       const res = await this.api.getCustomConfig({ magic: this.chainInfo.magic, name: 'default' })
+      if (res.code === 0) {
+        console.log(res.data.config)
+        this.config = res.data.config
+        this.configSubject.next(this.config)
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+        this.nav.navigateBack(['node', 'list'])
+      }
     }
   }
-  async
   @asyncLoadingGenerator()
-  async save() {
+  async save(config) {
+    if (this.host) {
 
+    } else {
+      const res = await this.api.setCustomConfig({ magic: this.chainInfo.magic, name: 'default', config })
+      if (res.code === 0) {
+        this.snackBar.success(`保存成功`)
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
+    }
   }
-
 }

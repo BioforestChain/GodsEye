@@ -28,7 +28,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   ) {
   }
   config
-  configSub
+  configSub: Subscription
   async ionViewWillEnter() {
     await this.nodeConfigService.updateService()
     this.nodeConfigService.configObservable.subscribe(config => {

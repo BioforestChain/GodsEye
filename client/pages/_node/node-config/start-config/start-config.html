@@ -2,7 +2,7 @@
   <div class="title2">基础信息<span class="i-icon icon_alert"></span></div>
   <div class="item-display">
     <div class="label">节点版本名称</div>
-    <div class="item">BFChain3.1.6</div>
+    <div class="item" *ngIf="host">BFChain3.1.6</div>
   </div>
   <div class="item-toggle">
     <div class="label">是否启动打块</div>
@@ -26,16 +26,16 @@
   <div class="item-input" >
     <div class="label">开始保留轮次</div>
     <div class="item">
-      <ion-input formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input type="number" formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">个</span>
     </div>
     <mat-error>121212</mat-error>
   </div>
   <div class="item-split"></div>
-  <div class="item-input disabled">
+  <div class="item-input">
     <div class="label">节点主动连接上限</div>
     <div class="item">
-      <ion-input disabled formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input type="number" formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
     </div>
   </div>
   <div class="item-split"></div>
@@ -53,6 +53,6 @@
   <!--          </div>-->
   <!--        </div>-->
   <div class="btn">
-    <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
   </div>
 </form>
