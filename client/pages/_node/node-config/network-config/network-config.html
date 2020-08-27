@@ -1,6 +1,12 @@
 <form #formDirective [formGroup]="form">
-  network-config
+  <div class="title2">网络配置</div>
+  <div class="item-toggle">
+    <div class="label">是否开启grpc</div>
+    <div class="item">
+      <ion-toggle formControlName="grpcEnable"></ion-toggle>
+    </div>
+  </div>
   <div class="btn">
-    <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
   </div>
 </form>

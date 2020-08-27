@@ -1,5 +1,44 @@
 <form #formDirective [formGroup]="form">
-  flow-control-config
+  <dit class="title2">节点接口访问设置</dit>
+  <div class="item-toggle">
+    <div class="label">访问次数限制</div>
+    <div class="item" formGroupName="requestLimit">
+      <ion-toggle formControlName="enable"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-popup" (click)="openModal()">
+    <div class="label">接口请求次数上限管理</div>
+    <div class="item"><span class="i-icon icon_more"></span></div>
+  </div>
+  <div class="item-input" >
+    <div class="label">周期设置</div>
+    <div class="item" formGroupName="requestLimit">
+      <ion-input type="number" formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <span class="unit">min</span>
+    </div>
+  </div>
+
+  <dit class="title2">流量访问设置</dit>
+  <div class="item-toggle">
+    <div class="label">流量限制</div>
+    <div class="item" formGroupName="flowRequestLimit">
+      <ion-toggle formControlName="enable"></ion-toggle>
+    </div>
+  </div>
+  <div class="item-input" >
+    <div class="label">限制流量上限</div>
+    <div class="item" formGroupName="flowRequestLimit">
+      <ion-input type="number" formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <span class="unit">MB</span>
+    </div>
+  </div>
+  <div class="item-input" >
+    <div class="label">周期设置</div>
+    <div class="item" formGroupName="flowRequestLimit">
+      <ion-input type="number" formControlName="time" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <span class="unit">min</span>
+    </div>
+  </div>
   <div class="btn">
     <button class="normal" mat-button >{{ 'save' | fanyi }}</button>
   </div>
