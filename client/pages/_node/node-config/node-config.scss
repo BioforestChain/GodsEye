@@ -58,6 +58,9 @@ node-config {
           font-size: $size-12;
           color: $color-danger;
         }
+        &.disabled {
+          color: #CED3DB;
+        }
       }
       .title2 {
         position: relative;
