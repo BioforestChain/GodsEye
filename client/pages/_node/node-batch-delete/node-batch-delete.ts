@@ -8,6 +8,7 @@ import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
+import { Confirm } from '@helpers/confirm'
 @Component({
   selector: 'node-batch-delete',
   templateUrl: 'node-batch-delete.html',
@@ -23,6 +24,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private snackBar: SnackBar,
     private nodeService: NodeService,
+    private confirm: Confirm,
     private loadingController: LoadingController
   ) {
   }
@@ -53,10 +55,10 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
       this.selectionList.selectAll()
     }
   }
+
   @asyncLoadingGenerator()
-  async confirmSelect() {
-    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const res = await this.api.batchDeleteNode({ magic: this.appService.getChainInfo().magic, hostnames: this.selectedList })
+  private async doDeleteNodes(hostnames){
+    const res = await this.api.batchDeleteNode({ magic: this.appService.getChainInfo().magic, hostnames })
     if (res.code === 0) {
       this.snackBar.error(`删除成功`)
       this.nodeService.updateNodeList()
@@ -64,5 +66,22 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
+  }
+
+  async confirmSelect() {
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    const sub = this.confirm
+    .open({
+      type: 'regular',
+      btn1: '取消',
+      btn2: '确定',
+      title: '删除节点',
+      content: '是否移除所选择的节点？',
+    })
+    .afterClosed()
+    .subscribe(res => {
+      sub.unsubscribe()
+      if (res) this.doDeleteNodes(this.selectedList)
+    })
   }
 }
