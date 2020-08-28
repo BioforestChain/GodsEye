@@ -9,23 +9,12 @@ declare type MongoModel = import('mongoose').Connection & {
     modVerificationCode: import('mongoose').Model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>
     modCachePersistence: import('mongoose').Model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>
     modNodeIdentity: import('mongoose').Model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>
+    modNodeManageConfig: import('mongoose').Model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>
 }
 
 declare namespace BFChainGodEyesMongoModel {
     //版本信息
-    type VersionInfoInsertModel = {
-        id: string
-        version: string
-        versionNumber: number
-        use: number
-        type: number
-        height: number
-        os: string
-        totalSize: number
-        files: Upgrade.PackageFile[]
-        i18n: Upgrade.I18n
-    }
-
+    type VersionInfoInsertModel = BFChainGodEyes.Version
     type VersionInfoMongoModel = VersionInfoInsertModel & MongooseDocument
     //验证码信息
     type VerificationInfoInsertModel = BFChainGodEyes.VerificationCodeInfo
@@ -34,6 +23,10 @@ declare namespace BFChainGodEyesMongoModel {
     //用户信息
     type UserInfoInsertModel = BFChainGodEyes.UserInfo
     type UserInfoMongoModel = UserInfoInsertModel & MongooseDocument
+
+    //节点管理配置
+    type NodeManageConfigInsertModel = BFChainGodEyes.NodeManageConfig
+    type NodeManageConfigMongoModel = NodeManageConfigInsertModel & MongooseDocument
 
     //节点信息
     type NodeInfoInsertModel = BFChainGodEyes.NodeInfo
@@ -52,7 +45,6 @@ declare namespace BFChainGodEyesMongoModel {
     interface BlockRemarkModel extends BlockRemarkJSON {
         rate: string
     }
-
     interface BlocksInsertModel<BlockRemarkModel> extends BFChainCore.BlockJSON<BlockRemarkModel> {
         toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON<BlockRemarkJSON>
     }

@@ -130,6 +130,8 @@ export enum RESPONSE_CODE {
     NO_CHAIN_PERMISSION = 10136,
     /**链不匹配 */
     CHAIN_NOT_MATCH = 10137,
+    /**该链自定义配置不存在 */
+    CHAIN_CUSTOM_CONFIG_NOT_EXIST = 10138,
 }
 
 export enum HTTP_METHODS {
@@ -157,6 +159,10 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 0 },
     /**删除链 */
     DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 8 },
+    /**获取链自定义配置 */
+    GET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.GET, path: '/chain/customConfig', auth: 2 },
+    /**设置链自定义配置 */
+    SET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.PUT, path: '/chain/customConfig', auth: 2 },
     /**获取验证码 */
     GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: '/verificationCode', auth: 0 },
     /**验证验证码 */

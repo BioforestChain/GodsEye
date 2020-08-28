@@ -30,6 +30,8 @@ export class Router {
             { urlOption: API_OPTION.GET_CHAIN_LIST, handler: this.__localOp.getChainList },
             // { urlOption: API_OPTION.GET_CHAIN, handler: this.__localOp.getChain },
             { urlOption: API_OPTION.DELETE_CHAIN, handler: this.__localOp.deleteChain },
+            { urlOption: API_OPTION.GET_CHAIN_CUSTOM_CONFIG, handler: this.__localOp.getChainCustomConfig },
+            { urlOption: API_OPTION.SET_CHAIN_CUSTOM_CONFIG, handler: this.__localOp.setChainCustomConfig },
             { urlOption: API_OPTION.BIND_CHAIN, handler: this.__localOp.bindChainBatch },
             { urlOption: API_OPTION.UNBIND_CHAIN, handler: this.__localOp.unbindChainBatch },
 

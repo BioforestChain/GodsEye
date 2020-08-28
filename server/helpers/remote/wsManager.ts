@@ -87,19 +87,24 @@ export class WsManager {
             }, configHelper.baseConfig.timeout)
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
+                    clearTimeout(timeout)
                     return resolve({ success: false, hostname, port, data: result, message: result.errorMessage })
                 }
                 delete result.success
+                clearTimeout(timeout)
                 return resolve({ success: true, hostname, port, data: result, message: 'success' })
             })
             socket.on('error', (data: any) => {
+                clearTimeout(timeout)
                 return reject(new Error(`${url} error with data=${data}`))
             })
             socket.on('close', (data: any) => {
+                clearTimeout(timeout)
                 return reject(new Error(`${url} close with data=${data}`))
             })
             socket.on('disconnect', () => {
                 this._disconnect(url)
+                clearTimeout(timeout)
                 return reject(new Error(`url ${url} disconnected `))
             })
         })

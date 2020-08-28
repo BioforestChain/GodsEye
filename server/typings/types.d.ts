@@ -246,9 +246,7 @@ declare namespace BFChainGodEyes {
             [ip: string]: string[]
         }
     }
-}
 
-declare namespace Upgrade {
     /** 版本信息 */
     type Version = {
         ip: string
@@ -267,6 +265,15 @@ declare namespace Upgrade {
         i18n: I18n
     }
 
+    /**节点管理配置 */
+    type NodeManageConfig = {
+        magic: string
+        name: string
+        config: object
+    }
+}
+
+declare namespace Upgrade {
     type I18n = {
         content: {
             'zh-Hans': string
