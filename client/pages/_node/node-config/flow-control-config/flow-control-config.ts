@@ -17,25 +17,58 @@ export class FlowControlConfig {
       count: new FormControl(120, [Validators.required]),
       time: new FormControl(60000, [Validators.required]),
       apiRequestInterface: new FormControl({
-        value: {}
-      })
+        value: {},
+      }),
     }),
     flowRequestLimit: this.fb.group({
       enable: new FormControl(true),
       count: new FormControl(120, [Validators.required]),
       time: new FormControl(60000, [Validators.required]),
-    })
+    }),
   })
-  constructor(
-    private nodeConfigService: NodeConfigService,
-    private modal: ModalController,
-    private fb: FormBuilder,
-  ) {
-  }
+  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private fb: FormBuilder) {}
   host
   config
   configSub: Subscription
   peersModal
+  get enableRequestLimit() {
+    return this.form.get('requestLimit.enable').value
+  }
+  set enableRequestLimit(v) {
+    this.handleToggleChange('requestLimit.enable', v)
+  }
+  get enableRequestFlowLimit() {
+    return this.form.get('flowRequestLimit.enable').value
+  }
+  set enableRequestFlowLimit(v) {
+    this.handleToggleChange('flowRequestLimit.enable', v)
+  }
+  handleToggleChange(name: string, checked) {
+    switch (name) {
+      case 'requestLimit.enable':
+        {
+          this.setControlFor(this.form.get('requestLimit') as FormGroup, x => x !== 'enable', checked)
+        }
+        break
+      case 'flowRequestLimit.enable':
+        {
+          this.setControlFor(this.form.get('flowRequestLimit') as FormGroup, x => x !== 'enable', checked)
+        }
+        break
+    }
+  }
+  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
+    const ctrls = fg.controls
+    Object.keys(ctrls).forEach(k => {
+      if (predict(k)) {
+        if (enable) {
+          ctrls[k].enable()
+        } else {
+          ctrls[k].disable()
+        }
+      }
+    })
+  }
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
@@ -49,14 +82,15 @@ export class FlowControlConfig {
     this.nodeConfigService.save({ flowControlConfig })
   }
   async openModal() {
+    if (!this.enableRequestLimit) return
     this.peersModal = await this.modal.create({
       component: ModalApiRequestInterface,
       componentProps: {
         apiRequestInterface: {
           '/api/1': 10,
           '/api/2': 10,
-          '/api/3': 10
-        }/*this.form.controls['peers'].value*/
+          '/api/3': 10,
+        } /*this.form.controls['peers'].value*/,
       },
       mode: 'ios',
     })

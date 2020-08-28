@@ -1,4 +1,4 @@
-<form [formGroup]="form">
+<form [formGroup]="form" #formDirective>
   <div class="title2">服务市场配置<span class="i-icon icon_alert"></span></div>
   <div class="item-toggle">
     <div class="label">服务市场开启</div>
@@ -6,67 +6,68 @@
       <ion-toggle formControlName="serviceMarket"></ion-toggle>
     </div>
   </div>
-</form>
-<form [formGroup]="coreForProcessForm">
-  <div class="title2">进程配置<span class="i-icon icon_alert"></span></div>
-  <div class="item-toggle">
-    <div class="label">自定义配置</div>
-    <div class="item">
-      <ion-toggle formControlName="forceUseConfig"></ion-toggle>
-    </div>
-  </div>
-  <div class="item-input">
-    <div class="label">交易处理并发进程数</div>
-    <div class="item">
-      <ion-input formControlName="coreNumForDealTransaction" placeholder="请输入进程数(1或2)"></ion-input>
-      <span class="unit">倍</span>
-    </div>
-    <mat-error
-      *ngIf="coreForProcessForm.controls['coreNumForDealTransaction'].hasError('min') ||
-       coreForProcessForm.controls['coreNumForDealTransaction'].hasError('max')"
-    >
-      {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
-    </mat-error>
-  </div>
-  <div class="item-input">
-    <div class="label">账务缓存并发进程数</div>
-    <div class="item">
-      <ion-input formControlName="coreNumForMemInfo" placeholder="请输入进程数(1或2)"></ion-input>
-      <span class="unit">倍</span>
-    </div>
-    <mat-error
-      *ngIf="coreForProcessForm.controls['coreNumForMemInfo'].hasError('min') ||
-     coreForProcessForm.controls['coreNumForMemInfo'].hasError('max')"
-    >
-      {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
-    </mat-error>
-  </div>
-  <div class="item-input">
-    <div class="label">未处理事件并发进程数</div>
-    <div class="item">
-      <ion-input formControlName="coreNumForUntreatedTrs" placeholder="请输入进程数(1或2)"></ion-input>
-      <span class="unit">倍</span>
-    </div>
-    <mat-error
-      *ngIf="coreForProcessForm.controls['coreNumForUntreatedTrs'].hasError('min') ||
-       coreForProcessForm.controls['coreNumForUntreatedTrs'].hasError('max')"
-    >
-      {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
-    </mat-error>
-  </div>
-</form>
 
-<form *ngIf="chainPort">
-  <div class="title2">端口配置<span class="i-icon icon_alert"></span></div>
-
-  <div class="item-display" *ngFor="let p of ports">
-    <div class="label">{{p.name | fanyi}}</div>
-    <div class="item">
-      {{chainPort[p.field]}}
+  <div formGroupName="coreForProcess">
+    <div class="title2">进程配置<span class="i-icon icon_alert"></span></div>
+    <div class="item-toggle">
+      <div class="label">自定义配置</div>
+      <div class="item">
+        <ion-toggle [(ngModel)]="enableCoreConfig" formControlName="forceUseConfig"></ion-toggle>
+      </div>
+    </div>
+    <div class="item-input" [class.disabled]="!enableCoreConfig">
+      <div class="label">交易处理并发进程数</div>
+      <div class="item">
+        <ion-input type="number" formControlName="coreNumForDealTransaction" placeholder="请输入进程数(1或2)"></ion-input>
+        <span class="unit">倍</span>
+      </div>
+      <mat-error
+        *ngIf="form.get('coreForProcess.coreNumForDealTransaction').hasError('min') ||
+       form.get('coreForProcess.coreNumForDealTransaction').hasError('max')"
+      >
+        {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
+      </mat-error>
+    </div>
+    <div class="item-input" [class.disabled]="!enableCoreConfig">
+      <div class="label">账务缓存并发进程数</div>
+      <div class="item">
+        <ion-input type="number" formControlName="coreNumForMemInfo" placeholder="请输入进程数(1或2)"></ion-input>
+        <span class="unit">倍</span>
+      </div>
+      <mat-error
+        *ngIf="form.get('coreForProcess.coreNumForMemInfo').hasError('min') ||
+     form.get('coreForProcess.coreNumForMemInfo').hasError('max')"
+      >
+        {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
+      </mat-error>
+    </div>
+    <div class="item-input" [class.disabled]="!enableCoreConfig">
+      <div class="label">未处理事件并发进程数</div>
+      <div class="item">
+        <ion-input type="number" formControlName="coreNumForUntreatedTrs" placeholder="请输入进程数(1或2)"></ion-input>
+        <span class="unit">倍</span>
+      </div>
+      <mat-error
+        *ngIf="form.get('coreForProcess.coreNumForUntreatedTrs').hasError('min') ||
+       form.get('coreForProcess.coreNumForUntreatedTrs').hasError('max')"
+      >
+        {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
+      </mat-error>
     </div>
   </div>
-</form>
 
-<div class="btn">
-  <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
-</div>
+  <div *ngIf="chainPort">
+    <div class="title2">端口配置<span class="i-icon icon_alert"></span></div>
+
+    <div class="item-display" *ngFor="let p of ports">
+      <div class="label">{{p.name | fanyi}}</div>
+      <div class="item">
+        {{chainPort[p.field]}}
+      </div>
+    </div>
+  </div>
+
+  <div class="btn">
+    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
+  </div>
+</form>
