@@ -30,13 +30,20 @@ export class NodeConfigService {
   @asyncLoadingGenerator()
   async updateService() {
     this.chainInfo = this.appService.getChainInfo()
-    this.host = this.route.snapshot.paramMap.get('host')
     if (this.host) {
       const res = await this.api.getSystemConfigInfoDetail({
         hostname: this.host,
         magic: this.chainInfo.magic,
         data: { verifyType: '001', verifyKey: '' }
       })
+      if (res.code === 0 && res.data.success) {
+        console.log(res.data.data)
+        this.config = res.data.data
+        this.configSubject.next(this.config)
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+        this.nav.navigateBack(['node', 'list'])
+      }
     } else {
       const res = await this.api.getCustomConfig({ magic: this.chainInfo.magic, name: 'default' })
       if (res.code === 0) {
@@ -52,11 +59,28 @@ export class NodeConfigService {
   @asyncLoadingGenerator()
   async save(config) {
     if (this.host) {
-
+      const res = await this.api.setSystemConfig({
+        hostname: this.host,
+        magic: this.chainInfo.magic,
+        data: { verifyType: '001', verifyKey: '', config }
+      })
+      if (res.code === 0) {
+        if (res.data.success) {
+          this.snackBar.success('配置成功')
+          Object.assign(this.config, config)
+          this.configSubject.next(this.config)
+        } else {
+          this.snackBar.error(res.data.message)
+        }
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
     } else {
       const res = await this.api.setCustomConfig({ magic: this.chainInfo.magic, name: 'default', config })
       if (res.code === 0) {
         this.snackBar.success(`保存成功`)
+        Object.assign(this.config, config)
+        this.configSubject.next(this.config)
       } else {
         this.snackBar.error(`r_${res.code}`)
       }

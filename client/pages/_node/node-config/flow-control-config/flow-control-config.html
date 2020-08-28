@@ -11,6 +11,13 @@
     <div class="item"><span class="i-icon icon_more"></span></div>
   </div>
   <div class="item-input" >
+    <div class="label">限制流量上限</div>
+    <div class="item" formGroupName="requestLimit">
+      <ion-input type="number" formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <span class="unit">MB</span>
+    </div>
+  </div>
+  <div class="item-input" >
     <div class="label">周期设置</div>
     <div class="item" formGroupName="requestLimit">
       <ion-input type="number" formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
