@@ -20,7 +20,7 @@
   <div class="item-toggle">
     <div class="label">关键点保留轮次启动</div>
     <div class="item">
-      <ion-toggle [(ngModel)]="enableCheckpoint" formControlName="useCheckPoint"></ion-toggle>
+      <ion-toggle [checked]="enableCheckpoint" formControlName="useCheckPoint"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableCheckpoint">
