@@ -48,7 +48,7 @@
     <mat-checkbox
       #checkAllRef
       [checked]="selectedCount===totalCount"
-      [ngClass]="[selectedCount===totalCount?'active':'']"
+      [ngClass]="[selectedCount===totalCount?'active':'','common']"
       (change)="handleCheckAllChange(checkAllRef.checked)"
     >
       {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})

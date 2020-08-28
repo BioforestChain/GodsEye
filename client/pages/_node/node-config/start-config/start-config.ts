@@ -19,6 +19,7 @@ export class StartConfig implements OnInit, OnDestroy {
     maxChannelNumber: new FormControl(1, [Validators.required]),
     peers: new FormControl([])
   })
+  // peers=[]
   constructor(
     private nodeConfigService: NodeConfigService,
     private modal: ModalController
@@ -44,11 +45,14 @@ export class StartConfig implements OnInit, OnDestroy {
     this.peersModal = await this.modal.create({
       component: ModalReqCheckWhiteList,
       componentProps: {
-        peers: /*this.form.controls['peers'].value*/ ['192.168.110.191', '192.168.110.191','192.168.110.191']
+        peers: this.form.controls['peers'].value
       },
       mode: 'ios',
     })
     await this.peersModal.present()
+    const {data} = await this.peersModal.onWillDismiss()
+    this.form.controls['peers'].setValue(data)
+    //this.peers=data
   }
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()
