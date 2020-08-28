@@ -5,22 +5,96 @@
     <ion-title>初始连接节点</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content class="common">
   <div class="list common-list selection-list" *ngIf="step === 1">
     <ul>
-      <li (click)="step = 2" class="peer add" [class.hide]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
-      <li class="peer" *ngFor="let item of peers; let i = index">
-        <mat-checkbox [(ngModel)]="modelList[i]" class="common" [class.hide]="!selectMode"></mat-checkbox>
-        <div class="detail">{{ item }}</div>
+      <li (click)="switchToAddNodePage()" class="peer add" [class.hide]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
+      <li class="peer" *ngFor="let item of _localList">
+        <mat-checkbox [(ngModel)]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hide]="!selectMode"></mat-checkbox>
+        <div class="detail" (click)="item.selected=!item.selected">{{ item.item }}</div>
       </li>
     </ul>
     <div class="common-list-bottom" [class.hide]="!selectMode">
-      <div class="common-list-all" *ngIf="peers && peers.length > 0" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectLength === peers.length ? 'checked' : 'unchecked'"></mat-pseudo-checkbox>全选（{{selectLength}}/{{ modelList.length }}）</div>
-      <button mat-button class="normal" [disabled]="peers && peers.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
+      <mat-checkbox
+        #checkAllRef
+        (change)="handleCheckAllChange(checkAllRef.checked)"
+        [checked]="selectLength === _localList.length"
+        [ngClass]="['common-list-all','common',selectLength === _localList.length?'active':'']"
+        >全选（{{selectLength}}/{{ _localList.length }}）</mat-checkbox
+      >
+      <button mat-button class="normal" [disabled]="_localList && _localList.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
     <button [class.hide]="selectMode" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
   </div>
   <div [class.hide]="step !== 2">
+    <div class="title">{{ 'n_newNode' | fanyi }}</div>
+    <div class="add-type">
+      <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
+      <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
+    </div>
+    <!-- 批量添加 -->
+    <div [ngClass]="['batch-input',mode!=='batch'?'hide':'']">
+      <div class="upload">
+        <div class="upload-content" #nodeBox>
+          <input type="file" #nodeInput accept="application/json" />
+          <div class="upload-content-info" *ngIf="!node">
+            <span class="i-icon icon_add_20"></span>
+            <p>{{ 'n_importFormatHint' | fanyi }}</p>
+          </div>
+          <div class="upload-content-detail" *ngIf="node">
+            <span class="i-icon icon_file"></span>
+            <p>{{ node.name }}</p>
+          </div>
+        </div>
+        <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
+      </div>
+      <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
+      <div class="upload-btn">
+        <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
+      </div>
+    </div>
 
+    <!-- 单个添加 -->
+    <div [ngClass]="['single',mode!=='single'?'hide':'']">
+      <form class="common" [formGroup]="form" #formDirective autocomplete="off">
+        <div class="secret add" (click)="addHost()">
+          <span class="i-icon icon_add_circle_blue"></span>
+          <span>{{'nodeIpAddress' | fanyi}}</span>
+        </div>
+        <div class="removable" *ngFor="let s of hosts">
+          <mat-form-field floatLabel="always" [ngClass]="[s.removing?'removing':'']">
+            <div class="label">{{ 'nodeIpAddress' | fanyi }}({{s.index}})</div>
+            <mat-label></mat-label>
+            <div class="secret remove">
+              <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>
+              <input
+                type="text"
+                matInput
+                (click)="s.removing=false"
+                [formControl]="s.ctrl"
+                [placeholder]="'require#key#' | fanyi:{key:'nodeIpAddress'|fanyi}"
+              />
+            </div>
+            <div *ngIf="s.ctrl.value" matSuffix aria-label="Clear" (click)="s.ctrl.setValue('')">
+              <span class="i-icon icon_error_16_hui"></span>
+            </div>
+            <mat-error *ngIf="s.ctrl.hasError('required')">
+              {{ 'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
+            </mat-error>
+            <mat-error *ngIf="s.ctrl.hasError('exists')">
+              {{ 'repeat#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
+            </mat-error>
+            <mat-error *ngIf="s.ctrl.hasError('pattern')">
+              {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
+            </mat-error>
+            <mat-error *ngIf="s.ctrl.hasError('port')">
+              {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
+            </mat-error>
+          </mat-form-field>
+          <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteHost(s.name)"></div>
+        </div>
+      </form>
+      <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
+    </div>
   </div>
 </ion-content>
