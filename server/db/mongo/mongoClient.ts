@@ -2,7 +2,7 @@ import { Injectable } from '@bfchain/util'
 import { configHelper } from '../../helpers/config/configHelper'
 import { logger } from '../../logger'
 import { connect, connection } from 'mongoose'
-import { initDataBase } from './mongoDatabase'
+import { initDataBase } from './mongoSchema'
 
 // @Injectable({ singleton: true })
 @Injectable('mongoClient')

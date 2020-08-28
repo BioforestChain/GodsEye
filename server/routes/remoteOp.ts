@@ -279,7 +279,8 @@ export class RemoteOp {
         //         verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
         //         verifyKey: nodeInfo.password,
         //     },
-        //     CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+        //     // CHAIN_API_PATH.GET_SYSTEM_DELEGATE_MUTLI
+        //     CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
         // )
         // if (!apiResult.success) throw new CustomError(RESPONSE_CODE.NODE_REQUEST_FAIL)
         // const delegates: string[] = apiResult.data.delegates

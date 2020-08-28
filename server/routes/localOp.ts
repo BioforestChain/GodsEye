@@ -1,16 +1,24 @@
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
+import { BaseUtil } from '../helpers/utils/baseUtil'
 import * as fs from 'fs'
 import { logger } from '../logger'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { UserDB } from '../db/userDB'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
 import { RESPONSE_CODE, ROLE } from '../common'
+import { NodeManageConfigDB } from '../db/nodeManageConfigDB'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
+import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
 
 @Injectable()
 export class LocalOp {
-    constructor(private __gensisBlockInfoDB: GensisBlockInfoDB, private __userDB: UserDB) {}
+    constructor(
+        private __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __userDB: UserDB,
+        private __nodeManageConfigDB: NodeManageConfigDB,
+        private __baseUtil: BaseUtil
+    ) {}
 
     /**
      * 添加链
@@ -50,6 +58,8 @@ export class LocalOp {
             throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
         }
 
+        const configDoc = new this.__nodeManageConfigDB.model({ magic: genesisBlockJson.magic, name: 'default', config: NODE_MANAGE_DEFAULT_CONFIG })
+        await configDoc.save()
         const uid = ctx.userInfo!.uid
         const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
         await doc.save()
@@ -105,7 +115,37 @@ export class LocalOp {
     @bindThis
     async deleteChain(ctx: KoaContext) {
         const query = ctx.request.body
+        await this.__nodeManageConfigDB.dbDelete({ magic: query.magic })
         const result = await this.__gensisBlockInfoDB.dbDelete({ 'gensisBlock.magic': query.magic })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取链的自定义配置
+     * @param ctx
+     */
+    @bindThis
+    async getChainCustomConfig(ctx: KoaContext) {
+        const { magic, name } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__nodeManageConfigDB.model.findOne({ magic, name }, { _id: 0, magic: 1, name: 1, config: 1 })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    /**
+     * 设置链的自定义配置
+     * @param ctx
+     */
+    @bindThis
+    async setChainCustomConfig(ctx: KoaContext) {
+        const { magic, name, config } = ctx.request.body
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__nodeManageConfigDB.model.findOne({ magic, name }, { _id: 0, config: 1 })
+        if (!result) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_CUSTOM_CONFIG_NOT_EXIST)
+        this.__baseUtil.mergeO2ToO1(result.config, config)
+        await this.__nodeManageConfigDB.model.updateOne({ magic, name }, { $set: { config: result.config } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 

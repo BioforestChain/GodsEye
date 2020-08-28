@@ -24,6 +24,7 @@ export class WsManager {
                 reconnection: false,
                 timeout: configHelper.baseConfig.timeout,
             })
+            this._sockets.set(url, socket)
             socket.on('connect', () => {
                 logger.info(`connected to ${url} `)
                 return resolve(socket)
@@ -64,7 +65,6 @@ export class WsManager {
         let socket = this._sockets.get(url)
         if (!socket) {
             socket = await this._init(url)
-            this._sockets.set(url, socket)
         }
         //todo 对连接池的连接数量进行管理,在这里可以回收
         return socket
@@ -80,23 +80,31 @@ export class WsManager {
      * @return ReturnParamsType
      */
     socketEmit(socket: SocketIOClient.Socket, path: string, data: any, hostname: string, port: number) {
-        const url = `http://${hostname}:${port}`
         return new Promise<BFChainGodEyes.ApiReturnType>((resolve, reject) => {
+            const url = `http://${hostname}:${port}`
+            const timeout = setTimeout(() => {
+                reject(new Error(`${url} timeout`))
+            }, configHelper.baseConfig.timeout)
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
+                    clearTimeout(timeout)
                     return resolve({ success: false, hostname, port, data: result, message: result.errorMessage })
                 }
                 delete result.success
-                resolve({ success: true, hostname, port, data: result, message: 'success' })
+                clearTimeout(timeout)
+                return resolve({ success: true, hostname, port, data: result, message: 'success' })
             })
             socket.on('error', (data: any) => {
+                clearTimeout(timeout)
                 return reject(new Error(`${url} error with data=${data}`))
             })
             socket.on('close', (data: any) => {
+                clearTimeout(timeout)
                 return reject(new Error(`${url} close with data=${data}`))
             })
             socket.on('disconnect', () => {
                 this._disconnect(url)
+                clearTimeout(timeout)
                 return reject(new Error(`url ${url} disconnected `))
             })
         })

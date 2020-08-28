@@ -188,6 +188,27 @@ export class BaseUtil {
     }
 
     /**
+     * 把o2合并到o1中
+     * @param {*} o1
+     * @param {*} o2
+     */
+    mergeO2ToO1(o1: any, o2: any) {
+        for (let key in o2) {
+            const value = o2[key]
+            //如果o1没这个key 那么直接覆盖
+            if (!o1.hasOwnProperty(key)) o1[key] = value
+            else {
+                if (Object.prototype.toString.call(value) === '[object Object]' && Object.prototype.toString.call(o1[key]) === '[object Object]') {
+                    //如果o1,o2都有这个key ,并且都为object
+                    this.mergeO2ToO1(o1[key], o2[key])
+                } else {
+                    o1[key] = value
+                }
+            }
+        }
+    }
+
+    /**
      * 计算包含汉字的字符串长度,一个汉字长度=2
      * @param str
      */

@@ -14,7 +14,7 @@ export class GetApiTag implements BFChainGodEyes.MiddlewareInterface {
         const method = ctx.method
         for (let key in API_OPTION) {
             const urlOption = API_OPTION[key]
-            if (urlOption.method === method && urlOption.path === originalUrl) {
+            if (urlOption.method === method && urlOption.path.toLowerCase() === originalUrl.toLowerCase()) {
                 ctx.apiTag = key
                 break
             }

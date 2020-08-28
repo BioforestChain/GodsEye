@@ -30,7 +30,7 @@ function initDataBase(mongoDb: MongoModel) {
     const verificationCodeSchema = new Schema<BFChainGodEyesMongoModel.VerificationInfoInsertModel>(
         {
             /**邮箱 */
-            email: { type: String },
+            email: { type: String, required: true },
             /**代码 */
             code: { type: String, required: true },
             /**过期时间戳 */
@@ -44,9 +44,28 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
     verificationCodeSchema.index({ email: 1 }, { unique: true })
-    // verificationCodeSchema.index({ email: 1, status: 1 })
     verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` })
     mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>('verificationCodes', verificationCodeSchema)
+
+    /**节点管理配置 */
+    const nodeManageConfigSchema = new Schema<BFChainGodEyesMongoModel.NodeManageConfigInsertModel>(
+        {
+            /**名字 */
+            name: { type: String, required: true },
+            /**magic */
+            magic: { type: String, required: true },
+            /**配置 */
+            config: { type: Object, required: true },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+            minimize: false,
+        }
+    )
+    nodeManageConfigSchema.index({ magic: 1, name: 1 }, { unique: true })
+    mongoDb.modNodeManageConfig = mongoDb.model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>('nodeManageConfigs', nodeManageConfigSchema)
+
     // 用户信息表
     const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
         {
@@ -192,7 +211,7 @@ function initDataBase(mongoDb: MongoModel) {
         {
             license: { type: licenseSchema, required: true },
             gensisBlock: { type: blockMongoSchema, required: true },
-            creator: String,
+            creator: { type: String, required: true },
         },
         {
             // timestamps: {

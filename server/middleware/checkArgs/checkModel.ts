@@ -423,6 +423,15 @@ export class CheckModel {
             DELETE_CHAIN: {
                 magic: crco([stringOfLengthGT0]),
             },
+            GET_CHAIN_CUSTOM_CONFIG: {
+                magic: crco([stringOfLengthGT0]),
+                name: crco([stringOfLengthGT0]),
+            },
+            SET_CHAIN_CUSTOM_CONFIG: {
+                magic: crco([stringOfLengthGT0]),
+                name: crco([stringOfLengthGT0]),
+                config: crco([object]),
+            },
             GET_VERIFICATION_CODE: {
                 email: crco([email], [RESPONSE_CODE.UNQUALIFIED_USER_EMAIL], true),
             },
@@ -520,7 +529,7 @@ export class CheckModel {
             PROXY_NODE: {
                 hostname: crco([stringOfLengthGT0]),
                 data: crco([object]),
-                port: crco([numbergte0]),
+                port: crco([numbergte0], undefined, true),
                 apiPath: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
             },
