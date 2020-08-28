@@ -20,10 +20,10 @@
   <div class="item-toggle">
     <div class="label">关键点保留轮次启动</div>
     <div class="item">
-      <ion-toggle formControlName="useCheckPoint"></ion-toggle>
+      <ion-toggle [(ngModel)]="enableCheckpoint" formControlName="useCheckPoint"></ion-toggle>
     </div>
   </div>
-  <div class="item-input" >
+  <div class="item-input" [class.disabled]="!enableCheckpoint">
     <div class="label">开始保留轮次</div>
     <div class="item">
       <ion-input type="number" formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>

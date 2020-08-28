@@ -25,16 +25,35 @@ export class LogConfig implements OnInit, OnDestroy {
   host
   config
   configSub: Subscription
-  get fileLogDateExpire() {
-    try {
-      return this.form.controls['fileLogDateExpire'].value
-    } catch (e) {
-      return false
+  constructor(private nodeConfigService: NodeConfigService) {}
+  get enableLogAutoClear() {
+    return this.form.get('fileLogDateExpire').value
+  }
+  set enableLogAutoClear(v) {
+    this.handleToggleChange('fileLogDateExpire', v)
+  }
+  handleToggleChange(name: string, checked) {
+    if (name === 'enable') {
+      this.setControlFor(
+        this.form,
+        x => {
+          return ['fileLogLimit', 'fileLogBackup', 'fileLogDaysToKeep'].includes(x)
+        },
+        checked
+      )
     }
   }
-  constructor(
-    private nodeConfigService: NodeConfigService,
-  ) {
+  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
+    const ctrls = fg.controls
+    Object.keys(ctrls).forEach(k => {
+      if (predict(k)) {
+        if (enable) {
+          ctrls[k].enable()
+        } else {
+          ctrls[k].disable()
+        }
+      }
+    })
   }
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {

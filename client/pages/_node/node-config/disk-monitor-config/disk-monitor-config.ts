@@ -29,6 +29,35 @@ export class DiskMonitorConfig {
       }
     })
   }
+  get enableAutoClear() {
+    return this.form.get('enable').value
+  }
+  set enableAutoClear(v) {
+    this.handleToggleChange('enable', v)
+  }
+  handleToggleChange(name: string, checked) {
+    if (name === 'enable') {
+      this.setControlFor(
+        this.form,
+        x => {
+          return x.startsWith('c')
+        },
+        checked
+      )
+    }
+  }
+  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
+    const ctrls = fg.controls
+    Object.keys(ctrls).forEach(k => {
+      if (predict(k)) {
+        if (enable) {
+          ctrls[k].enable()
+        } else {
+          ctrls[k].disable()
+        }
+      }
+    })
+  }
   setupForm(config) {
     Object.keys(config).forEach(k => {
       if (!this.form.controls[k]) {

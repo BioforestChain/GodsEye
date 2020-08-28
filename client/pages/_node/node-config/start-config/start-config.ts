@@ -17,18 +17,41 @@ export class StartConfig implements OnInit, OnDestroy {
     useCheckPoint: new FormControl(false),
     numberOfReservedCheckPoint: new FormControl(1, [Validators.required]),
     maxChannelNumber: new FormControl(1, [Validators.required]),
-    peers: new FormControl([])
+    peers: new FormControl([]),
   })
   // peers=[]
-  constructor(
-    private nodeConfigService: NodeConfigService,
-    private modal: ModalController
-  ) {
-  }
+  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController) {}
   host
   config
   configSub: Subscription
   peersModal
+  get enableCheckpoint() {
+    return this.form.get('useCheckPoint').value
+  }
+  set enableCheckpoint(v) {
+    this.handleToggleChange('useCheckPoint', v)
+  }
+  handleToggleChange(name: string, checked) {
+    switch (name) {
+      case 'useCheckPoint':
+        {
+          this.setControlFor(this.form, x => x === 'numberOfReservedCheckPoint', checked)
+        }
+        break
+    }
+  }
+  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
+    const ctrls = fg.controls
+    Object.keys(ctrls).forEach(k => {
+      if (predict(k)) {
+        if (enable) {
+          ctrls[k].enable()
+        } else {
+          ctrls[k].disable()
+        }
+      }
+    })
+  }
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
@@ -45,12 +68,12 @@ export class StartConfig implements OnInit, OnDestroy {
     this.peersModal = await this.modal.create({
       component: ModalReqCheckWhiteList,
       componentProps: {
-        peers: this.form.controls['peers'].value
+        peers: this.form.controls['peers'].value,
       },
       mode: 'ios',
     })
     await this.peersModal.present()
-    const {data} = await this.peersModal.onWillDismiss()
+    const { data } = await this.peersModal.onWillDismiss()
     this.form.controls['peers'].setValue(data)
     //this.peers=data
   }

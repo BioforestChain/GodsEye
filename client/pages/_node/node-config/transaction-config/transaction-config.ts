@@ -9,6 +9,31 @@ import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 })
 export class TransactionConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
+  get enableReceiveVote() {
+    return this.form.get('receiveVoteEnable').value
+  }
+  set enableReceiveVote(v) {
+    this.handleToggleChange('receiveVoteEnable', v)
+  }
+  get enableAutoVote() {
+    return this.form.get('autoVote.enable').value
+  }
+  set enableAutoVote(v) {
+    this.handleToggleChange('autoVote.enable', v)
+  }
+  get useConfigFee() {
+    return this.enableAutoVote && this.form.get('autoVote.useConfigFee').value
+  }
+  set useConfigFee(v) {
+    this.handleToggleChange('autoVote.useConfigFee', v)
+  }
+  get enablePriorRecommendedNumber() {
+    return this.enableAutoVote && this.form.get('autoVote.priorRecommendedNumber').value
+  }
+  set enablePriorRecommendedNumber(v) {
+    this.handleToggleChange('autoVote.priorRecommendedNumber', v)
+  }
+
   form = new FormGroup({
     minFeePerByte: this.fb.group({
       numerator: new FormControl(1),
@@ -32,11 +57,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
       newDelegatePercent: new FormControl(5, [Validators.required]),
     }),
   })
-  constructor(
-    private fb: FormBuilder,
-    private nodeConfigService: NodeConfigService,
-  ) {
-  }
+  constructor(private fb: FormBuilder, private nodeConfigService: NodeConfigService) {}
   config
   configSub: Subscription
   async ngOnInit() {
@@ -48,6 +69,58 @@ export class TransactionConfig implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()
   }
+  handleToggleChange(name: string, checked) {
+    switch (name) {
+      case 'receiveVoteEnable':
+        {
+          this.setControlFor(
+            this.form,
+            x => {
+              return ['maxTransactionLimitForVote', 'transactionsLimitPerBlock'].includes(x)
+            },
+            checked
+          )
+        }
+        break
+      case 'autoVote.enable':
+        {
+          this.useConfigFee = false
+          this.enablePriorRecommendedNumber = false
+        }
+        break
+      case 'autoVote.useConfigFee':
+        {
+          const fg = this.form.get('autoVote') as FormGroup
+          this.setControlFor(fg, x => x === 'fee', checked)
+        }
+        break
+      case 'autoVote.priorRecommendedNumber':
+        {
+          const fg = this.form.get('autoVote') as FormGroup
+          this.setControlFor(
+            fg,
+            x => {
+              return x.endsWith('Percent') || x === 'numberOfRounds'
+            },
+            checked
+          )
+        }
+        break
+    }
+  }
+  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
+    const ctrls = fg.controls
+    Object.keys(ctrls).forEach(k => {
+      if (predict(k)) {
+        if (enable) {
+          ctrls[k].enable()
+        } else {
+          ctrls[k].disable()
+        }
+      }
+    })
+  }
+
   save() {
     if (this.form.status === 'INVALID') return
     const transactionConfig = this.form.value
