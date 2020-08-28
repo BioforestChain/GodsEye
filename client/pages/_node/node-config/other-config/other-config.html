@@ -12,7 +12,7 @@
     <div class="item-toggle">
       <div class="label">自定义配置</div>
       <div class="item">
-        <ion-toggle [(ngModel)]="enableCoreConfig" formControlName="forceUseConfig"></ion-toggle>
+        <ion-toggle [checked]="enableCoreConfig" formControlName="forceUseConfig"></ion-toggle>
       </div>
     </div>
     <div class="item-input" [class.disabled]="!enableCoreConfig">

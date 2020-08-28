@@ -15,7 +15,7 @@
   <div class="item-toggle">
     <div class="label">是否开启邮件通知</div>
     <div class="item">
-      <ion-toggle [(ngModel)]="enable" formControlName="enable" ></ion-toggle>
+      <ion-toggle [checked]="enable" formControlName="enable" ></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enable">

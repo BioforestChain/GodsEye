@@ -11,7 +11,7 @@
   <div class="item-toggle">
     <div class="label">是否接收投票</div>
     <div class="item">
-      <ion-toggle [(ngModel)]="enableReceiveVote" formControlName="receiveVoteEnable"></ion-toggle>
+      <ion-toggle [checked]="enableReceiveVote" formControlName="receiveVoteEnable"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableReceiveVote">
@@ -33,13 +33,13 @@
   <div class="item-toggle">
     <div class="label">自动投票</div>
     <div class="item" formGroupName="autoVote">
-      <ion-toggle [(ngModel)]="enableAutoVote" formControlName="enable"></ion-toggle>
+      <ion-toggle [checked]="enableAutoVote" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
     <div class="label">是否使用配置手续费</div>
     <div class="item" formGroupName="autoVote">
-      <ion-toggle [(ngModel)]="useConfigFee" [disabled]="!enableAutoVote" formControlName="useConfigFee"></ion-toggle>
+      <ion-toggle [checked]="useConfigFee" [attr.disabled]="!enableAutoVote" formControlName="useConfigFee"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!useConfigFee">
@@ -52,7 +52,7 @@
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
     <div class="label">是否优先保证推荐人个数</div>
     <div class="item" formGroupName="autoVote">
-      <ion-toggle [(ngModel)]="enablePriorRecommendedNumber" [disabled]="!enableAutoVote" formControlName="priorRecommendedNumber"></ion-toggle>
+      <ion-toggle [checked]="enablePriorRecommendedNumber" [attr.disabled]="!enableAutoVote" formControlName="priorRecommendedNumber"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">

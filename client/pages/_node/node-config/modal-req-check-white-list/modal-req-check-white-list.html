@@ -10,7 +10,7 @@
     <ul>
       <li (click)="switchToAddNodePage()" class="peer add" [class.hide]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
       <li class="peer" *ngFor="let item of _localList">
-        <mat-checkbox [(ngModel)]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hide]="!selectMode"></mat-checkbox>
+        <mat-checkbox [checked]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hide]="!selectMode"></mat-checkbox>
         <div class="detail" (click)="item.selected=!item.selected">{{ item.item }}</div>
       </li>
     </ul>
