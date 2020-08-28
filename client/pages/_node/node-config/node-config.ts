@@ -25,11 +25,18 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   constructor(
     private nodeConfigService: NodeConfigService,
     private modal: ModalController,
+    private route: ActivatedRoute,
   ) {
   }
   config
+  host
   configSub: Subscription
   async ionViewWillEnter() {
+    const host = this.route.snapshot.paramMap.get('host')
+    if (host !== 'null') {
+      this.nodeConfigService.host = host
+      this.host = host
+    }
     await this.nodeConfigService.updateService()
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config

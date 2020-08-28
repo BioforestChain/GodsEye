@@ -16,7 +16,9 @@ export class FlowControlConfig {
       enable: new FormControl(true),
       count: new FormControl(120, [Validators.required]),
       time: new FormControl(60000, [Validators.required]),
-      // apiRequestInterface: new FormControl({})
+      apiRequestInterface: new FormControl({
+        value: {}
+      })
     }),
     flowRequestLimit: this.fb.group({
       enable: new FormControl(true),
@@ -50,7 +52,11 @@ export class FlowControlConfig {
     this.peersModal = await this.modal.create({
       component: ModalApiRequestInterface,
       componentProps: {
-        peers: {}/*this.form.controls['peers'].value*/
+        apiRequestInterface: {
+          '/api/1': 10,
+          '/api/2': 10,
+          '/api/3': 10
+        }/*this.form.controls['peers'].value*/
       },
       mode: 'ios',
     })

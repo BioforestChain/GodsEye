@@ -1,9 +1,31 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
+    <a class="title-right" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '编辑' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>同步配置</ion-title>
+    <ion-title>接口请求次数上限管理</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  modal-api-request-interface
+  <div class="list common-list selection-list" [class.edit]="selectMode">
+    <div class="list-header">
+      <div class="name">接口名称</div>
+      <div class="count">请求次数上限</div>
+    </div>
+    <ul>
+      <li class="peer" *ngFor="let item of apiRequestInterface; let i = index">
+        <mat-checkbox [(ngModel)]="modelList[i]" class="common" [class.hide]="!selectMode"></mat-checkbox>
+        <div class="name">{{ item.apiName }}</div>
+        <div class="count" *ngIf="!selectMode">{{ item.count }}</div>
+        <div class="count" *ngIf="selectMode">
+          <span>+</span>
+          <ion-input type="number"></ion-input>
+          <span>-</span>
+        </div>
+      </li>
+    </ul>
+    <div class="common-list-bottom" [class.hide]="!selectMode">
+      <div class="common-list-all" *ngIf="apiRequestInterface && apiRequestInterface.length > 0" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectLength === apiRequestInterface.length ? 'checked' : 'unchecked'"></mat-pseudo-checkbox>全选（{{selectLength}}/{{ modelList.length }}）</div>
+      <button mat-button class="normal" [disabled]="apiRequestInterface && apiRequestInterface.length === 0" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
+    </div>
+  </div>
 </ion-content>

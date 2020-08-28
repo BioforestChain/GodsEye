@@ -61,6 +61,7 @@ node-config {
         height: 4.17rem;
         padding: 0 $size-16;
         padding-top: 2rem;
+        display: block;
         span {
           position: absolute;
           margin-left: .33rem;
@@ -149,7 +150,7 @@ node-config {
     }
   }
 }
-modal-req-check-white-list {
+modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
   .hide {
     display: none !important;
   }
@@ -157,6 +158,19 @@ modal-req-check-white-list {
     --background: #f5f8ff;
   }
   .list {
+    div.list-header {
+      padding: 0 1.33rem;
+      display: flex;
+      .name {
+        font-size: 1.16667rem;
+        color: #333;
+        flex: 1;
+      }
+      .count {
+        width: 10rem;
+        text-align: right;
+      }
+    }
     ul {
       margin-top: 1rem;
       li.peer {
@@ -170,6 +184,14 @@ modal-req-check-white-list {
         border-bottom: 1px solid $color-bg;
         mat-checkbox {
           margin-right: $size-8;
+        }
+        .name {
+          font-size: 1.16667rem;
+          flex: 1;
+        }
+        .count {
+          width: 10rem;
+          text-align: center;
         }
       }
       li.add {
@@ -188,5 +210,32 @@ modal-req-check-white-list {
       right: 0;
       margin: auto;
     }
+    &.edit {
+      .count {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        span {
+          color: $color-main;
+        }
+      }
+      ion-input {
+        width: 5.17rem;
+        --background: #f5f8ff;
+      }
+    }
+  }
+  .empty {
+    width: 18.66667rem;
+    height: 13.34rem;
+    margin: 3rem auto;
+    background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
+    background-size: 18.6667rem 9.5rem;
+    background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 1.16667rem;
+    color: $color-gray;
   }
 }
