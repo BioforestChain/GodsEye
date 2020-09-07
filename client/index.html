@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
-  <title>上帝之眼 v0.6.1 build 20200907</title>
+  <title>上帝之眼</title>
   <base href="/">
 
   <meta name="color-scheme" content="light dark" />
@@ -17,6 +17,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 </head>
 <script>
+  // @ts-ignore
+  document.title=`上帝之眼 v${BUILD_VERSION}`
+  
   // to fix some package like protobuf.js global is not defined
   global = self;
   globalThis = self;

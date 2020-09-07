@@ -18,7 +18,7 @@ import 'swiper/swiper.scss'
 })
 export class ChainList implements ViewWillEnter, ViewWillLeave {
   public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[] = []
-  serverInfo: any = this.appService.getServerInfo()
+  serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
   @ViewChildren('slide') slides: QueryList<HTMLDivElement>
@@ -105,18 +105,33 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     await this.sidenav.close()
     this.nav.navigateRoot(url)
   }
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
     this.userInfo = this.appService.getUserInfo()
+    await this.reloadServerInfo()
     this.getChainList()
     this.queryListSub = this.slides.changes.subscribe((x: QueryList<any>) => {
       this.destroySwipers()
-      this.setupSwipers()
+      setTimeout(() => {
+        this.setupSwipers()
+      }, 500)
     })
   }
   @asyncLoadingGenerator()
   async getChainList() {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos
+  }
+  @asyncLoadingGenerator()
+  async reloadServerInfo() {
+    const ajaxCallback = (res, statusCode) => {
+      if (res.code === 0) {
+        return Promise.resolve(res)
+      } else {
+        return Promise.reject(res)
+      }
+    }
+    const res = await this.api.getServerInfo(`//${this.serverInfo.host}/serverInfo`, { callback: ajaxCallback })
+    this.serverInfo = { ...this.serverInfo, ...res.data }
   }
   goDetail(item) {
     // console.log(magic)
@@ -140,6 +155,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
             this.swipers.delete(magic)
             this.lastSwiper = null
             this.getChainList()
+            await this.reloadServerInfo()
           } else {
             this.snackBar.error(`r_${r.code}`)
           }
