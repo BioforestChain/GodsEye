@@ -9,6 +9,7 @@ import { Api } from '@app/app.api'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DBServers } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
+import { Confirm } from '@helpers/confirm'
 
 @Component({
   selector: 'server-list',

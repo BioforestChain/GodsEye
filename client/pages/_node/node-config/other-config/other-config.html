@@ -1,5 +1,5 @@
 <form [formGroup]="form" #formDirective>
-  <div class="title2">服务市场配置<span class="i-icon icon_alert"></span></div>
+  <div class="title2">服务市场配置<span class="i-icon icon_alert" appHint [hintTitle]="'服务市场配置'" [hintContent]="'可配置是否打开服务市场，配置相关进程并发上限值，查看相关端口'"></span></div>
   <div class="item-toggle">
     <div class="label">服务市场开启</div>
     <div class="item">
@@ -8,7 +8,7 @@
   </div>
 
   <div formGroupName="coreForProcess">
-    <div class="title2">进程配置<span class="i-icon icon_alert"></span></div>
+    <div class="title2">进程配置</div>
     <div class="item-toggle">
       <div class="label">自定义配置</div>
       <div class="item">
@@ -57,7 +57,7 @@
   </div>
 
   <div *ngIf="chainPort">
-    <div class="title2">端口配置<span class="i-icon icon_alert"></span></div>
+    <div class="title2">端口配置</div>
 
     <div class="item-display" *ngFor="let p of ports">
       <div class="label">{{p.name | fanyi}}</div>

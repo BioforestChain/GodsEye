@@ -1,5 +1,5 @@
 confirm-dialog {
-  .floating-confirm-dialog {
+  .floating-confirm-dialog, .floating-tip-dialog {
     width: 22.08rem;
     background: transparent;
     display: flex;
@@ -64,6 +64,28 @@ confirm-dialog {
       color: #fff;
     }
   }
+  .floating-tip-dialog {
+    div.dialog-title {
+      & > span {
+        padding:$size-4;
+      }
+      div.highlight {
+        margin-top: -1.2rem;
+        width: 100%;
+        height: $size-8;
+        background-color: $color-main;
+        opacity: .6;
+        display: block;
+      }
+    }
+    div.dialog-content{
+      p {
+        line-height: $size-24;
+        font-size: $size-16;
+      }
+    }
+  }
+
   .regular-confirm-dialog {
     width: 22.92rem;
     background: transparent;

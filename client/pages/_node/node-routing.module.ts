@@ -38,6 +38,7 @@ import { NodeConfigDisk } from './node-config-disk/node-config-disk'
 import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
 import { NodeConfigComponent } from './node-config/node-config.component'
 import { NodeConfigService } from './node-config/node-config.service'
+import { HintDirective } from '@helpers/hint.directive'
 
 const routes: Routes = [
   {
@@ -81,7 +82,8 @@ const routes: Routes = [
     NodeIdentityRebind,
     NodeIdentityAdd,
     NodeConfigDisk,
-    ...NodeConfigComponent
+    ...NodeConfigComponent,
+    HintDirective,
   ],
   imports: [
     CommonModule,

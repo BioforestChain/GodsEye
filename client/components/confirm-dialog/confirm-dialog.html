@@ -16,6 +16,23 @@
   </div>
 </div>
 
+<div class="floating-tip-dialog" *ngIf="data.type === 'float-tip'">
+  <div class="wrapper">
+    <div mat-dialog-title>
+      <div class="dialog-title">
+        <span>{{ ( data.title || '' ) | fanyi }} </span>
+        <div class="highlight"></div>
+      </div>
+    </div>
+    <div mat-dialog-content>
+      <p class="dialog-content">{{ data.content | fanyi }}</p>
+    </div>
+  </div>
+  <div class="close-button">
+    <mat-icon (click)="close()">close</mat-icon>
+  </div>
+</div>
+
 <div class="regular-confirm-dialog" *ngIf="data.type === 'regular'">
   <div class="wrapper">
     <div mat-dialog-title>
