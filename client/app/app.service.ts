@@ -63,7 +63,7 @@ export class AppService {
   getServerInfo() {
     if (!this.serverInfo) {
       this.snackBar.error('tip_invalidServer')
-      this.router.navigate(['login'])
+      this.router.navigate(['server'])
     }
     return this.serverInfo
   }
@@ -86,13 +86,13 @@ export class AppService {
     this.userInfo = null
   }
   get userIsNodeAdmin() {
-    return this.userInfo && this.userInfo.role===USER_ROLE.NodeAdmin
+    return this.userInfo && this.userInfo.role === USER_ROLE.NodeAdmin
   }
   get userIsChainAdmin() {
-    return this.userInfo && this.userInfo.role===USER_ROLE.ChainAdmin
+    return this.userInfo && this.userInfo.role === USER_ROLE.ChainAdmin
   }
   get userIsSuperAdmin() {
-    return this.userInfo && this.userInfo.role===USER_ROLE.SuperAdmin
+    return this.userInfo && this.userInfo.role === USER_ROLE.SuperAdmin
   }
 
   getChainInfo() {
