@@ -1,5 +1,5 @@
 <form #formDirective [formGroup]="form">
-  <div class="title2">通知配置<span class="i-icon icon_alert"></span></div>
+  <div class="title2">通知配置<span class="i-icon icon_alert" appHint [hintTitle]="'通知配置'" [hintContent]="'设置通知接收的邮箱，某些事件接收通知的周期，以及相关参数提醒临界值'"></span></div>
 
   <div class="item-input">
     <div class="label">通知时间周期</div>

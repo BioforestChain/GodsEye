@@ -1,5 +1,5 @@
 <form #formDirective [formGroup]="form">
-  <div class="title2">磁盘设置<span class="i-icon icon_alert"></span></div>
+  <div class="title2">磁盘设置<span class="i-icon icon_alert" appHint [hintTitle]="'磁盘设置'" [hintContent]="'可配置磁盘存储空间清理的临界值，周期等'"></span></div>
   <div class="item-toggle">
     <div class="label">是否自动清理</div>
     <div class="item">

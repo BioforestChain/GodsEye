@@ -4,7 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
 import './confirm-dialog.scss'
 
 export interface ConfirmDialogData {
-  type: 'float' | 'regular'
+  type: 'float' | 'regular' | 'float-tip'
   title?: string
   content: string
   showClose?: boolean,
