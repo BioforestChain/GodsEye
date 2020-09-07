@@ -38,7 +38,7 @@ node-config {
       padding-bottom: 10rem;
     }
     form,form>div {
-      
+
       font-size: 1.16667rem;
       color: #15161A;
       > [class^=item-] {
@@ -205,6 +205,26 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
         }
       }
     }
+    .api-list {
+      margin-bottom: 5rem;
+      .count.disabled {
+        position: relative;
+        &:before {
+          content: "";
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          left: 0;
+          top: 0;
+          background-color: rgba(255, 255, 255, 0.6);
+          z-index: 12;
+        }
+      }
+    }
+    .common-list-bottom {
+      background-color: #fff;
+      z-index: 13;
+    }
     button.confirm-btn {
       width: 25.25rem;
       position: fixed;
@@ -219,11 +239,35 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
         justify-content: space-between;
         align-items: center;
         span {
+          width: 2rem;
+          height: 2rem;
           color: $color-main;
+          position: relative;
+          &:before, &:after {
+            cursor: pointer;
+            content: "";
+            width: 1rem;
+            height: .17rem;
+            background-color: $color-main;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            margin: auto;
+          }
+          &:last-child:after {
+            height: 1rem;
+            width: .17rem;
+          }
         }
       }
       ion-input {
+        flex: unset;
         width: 5.17rem;
+        height: 2rem;
+        font-size: 1.16668rem;
+        color: $color-dark;
         --background: #f5f8ff;
       }
     }

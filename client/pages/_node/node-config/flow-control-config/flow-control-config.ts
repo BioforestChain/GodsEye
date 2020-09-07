@@ -86,15 +86,13 @@ export class FlowControlConfig {
     this.peersModal = await this.modal.create({
       component: ModalApiRequestInterface,
       componentProps: {
-        apiRequestInterface: {
-          '/api/1': 10,
-          '/api/2': 10,
-          '/api/3': 10,
-        } /*this.form.controls['peers'].value*/,
+        apiRequestInterface: (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface'].value
       },
       mode: 'ios',
     })
     await this.peersModal.present()
+    const { data } = await this.peersModal.onWillDismiss()
+    ;(this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface'].setValue(data)
   }
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()
