@@ -51,7 +51,10 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
         on: {
           reachEnd: () => {
             if (this.lastSwiper) {
-              this.lastSwiper.slideReset()
+              const lastKey = this.lastSwiper.el.dataset['key']
+              if (lastKey !== swiper.el.dataset['key']) {
+                this.lastSwiper.slideReset()
+              }
             }
             this.lastSwiper = swiper
           },
