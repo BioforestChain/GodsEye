@@ -14,3 +14,5 @@
 2. 将身份的密钥拷贝至 delegatesSecret 中
 3. 将 ip 列表拷贝到 ips 中
 4. 运行 godeyes.exe, 根据配置的 ip 打开网址 http://127.0.0.1:port
+
+### https 服务器需要给浏览器加配置 --ignore-certificate-errors --allow-running-insecure-content
