@@ -82,8 +82,8 @@ const routes: Routes = [
     NodeIdentityRebind,
     NodeIdentityAdd,
     NodeConfigDisk,
-    ...NodeConfigComponent,
     HintDirective,
+    ...NodeConfigComponent,
   ],
   imports: [
     CommonModule,
