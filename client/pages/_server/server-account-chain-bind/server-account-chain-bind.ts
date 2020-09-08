@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { AppService } from '@app/app.service'
 
 @Component({
   selector: 'server-account-chain-bind',
@@ -16,6 +17,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
     private snackBar: SnackBar,
     private nav: NavController,
     private route: ActivatedRoute,
+    private appService: AppService,
     private loadingController: LoadingController
   ) {}
   chainList = []
@@ -31,7 +33,8 @@ export class ServerAccountChainBind implements ViewWillEnter {
   @asyncLoadingGenerator()
   async reloadChainList() {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
-    this.chainList = res.data.infos.filter(x => !x.manager)
+    const filter = this.appService.userIsSuperAdmin ? x => !x.manager : x => x
+    this.chainList = res.data.infos.filter(filter)
   }
   @asyncLoadingGenerator()
   async handleBind() {
