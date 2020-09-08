@@ -39,6 +39,7 @@ import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
 import { NodeConfigComponent } from './node-config/node-config.component'
 import { NodeConfigService } from './node-config/node-config.service'
 import { HintDirective } from '@helpers/hint.directive'
+import { InputIntegerDirective } from '@helpers/input-integer.directive'
 
 const routes: Routes = [
   {
@@ -83,6 +84,7 @@ const routes: Routes = [
     NodeIdentityAdd,
     NodeConfigDisk,
     HintDirective,
+    InputIntegerDirective,
     ...NodeConfigComponent,
   ],
   imports: [

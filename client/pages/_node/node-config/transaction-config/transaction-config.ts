@@ -1,7 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
-import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators, AbstractControl } from '@angular/forms'
 import { Subscription } from 'rxjs'
 import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
+import { asyncLoadingGenerator } from '@helpers/decorators'
+import { LoadingController } from '@ionic/angular'
 
 @Component({
   selector: 'transaction-config',
@@ -57,14 +59,55 @@ export class TransactionConfig implements OnInit, OnDestroy {
       newDelegatePercent: new FormControl(5, [Validators.required]),
     }),
   })
-  constructor(private fb: FormBuilder, private nodeConfigService: NodeConfigService) {}
+  constructor(private fb: FormBuilder, private nodeConfigService: NodeConfigService, private loadingController: LoadingController) {}
   config
   configSub: Subscription
+  percents: AbstractControl[] = []
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       if (config) this.form.setValue(config.transactionConfig)
     })
+    const autoVoteFG = this.form.controls['autoVote'] as FormGroup
+    this.percents.push(autoVoteFG.controls['productivityPercent'])
+    this.percents.push(autoVoteFG.controls['forgedBlocksPercent'])
+    this.percents.push(autoVoteFG.controls['applyTxPercent'])
+    this.percents.push(autoVoteFG.controls['votePercent'])
+    this.percents.push(autoVoteFG.controls['newDelegatePercent'])
+  }
+  
+  adjustRate(event, idx) {
+    const ev = event.target.value
+    let v: number = 0
+    if (typeof ev === 'number') {
+      v = ev
+    } else {
+      v = parseInt(ev.replace(/[^\d]/g, ''))
+    }
+    if (v > 100) {
+      v = 100
+    }
+    event.target.value = v
+    this.percents[idx].setValue(v)
+    this.doAdjustRate(event, idx + 1 === this.percents.length ? 0 : idx + 1, v)
+  }
+  doAdjustRate(event, idx: number, v: number) {
+    const total = this.percents.map(x => parseInt(x.value)).reduce((acc, cur) => acc + cur)
+    const nextV = parseInt(this.percents[idx].value)
+    if (total > 100) {
+      let nv = nextV - (total - 100)
+      if (nv < 0) {
+        event.target.value = `${parseInt(event.target.value) + nv}`
+        nv = 0
+      }
+      this.percents[idx].setValue(`${nv}`)
+    } else if (total < 100) {
+      let nv = nextV + (100 - total)
+      if (nv > 100) {
+        nv = 100
+      }
+      this.percents[idx].setValue(`${nv}`)
+    }
   }
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()

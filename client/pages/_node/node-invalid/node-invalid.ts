@@ -6,7 +6,6 @@ import { AppService, ChainInfo } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
-import { ActivatedRoute } from '@angular/router'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { cryptoSha256 } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
@@ -26,7 +25,6 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
   constructor(
     private api: Api,
     private snackBar: SnackBar,
-    private route: ActivatedRoute,
     private nav: NavController,
     private appService: AppService,
     private nodeService: NodeService,
@@ -71,6 +69,14 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     if (this.errorMessage) return false
     if (!this.file) return false
     return true
+  }
+  back() {
+    if(this.step === 2) {
+      this.step = 1
+    }
+    else if(this.step === 1 || this.step === 3) {
+      this.nav.back()
+    }
   }
   @asyncLoadingGenerator()
   async submitSingle() {
