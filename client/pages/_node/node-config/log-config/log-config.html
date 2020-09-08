@@ -27,20 +27,20 @@
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">单日志文件大小上限</div>
     <div class="item">
-      <ion-input type="number" formControlName="fileLogLimit" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input appInputInteger formControlName="fileLogLimit" placeholder="请输入连接上限(1-无限大)"></ion-input>
       <span class="unit">MB</span>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">日志备份分割数</div>
     <div class="item">
-      <ion-input type="number" formControlName="fileLogBackup" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input appInputInteger formControlName="fileLogBackup" placeholder="请输入连接上限(1-无限大)"></ion-input>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">日志清理时保留天数</div>
     <div class="item">
-      <ion-input type="number" formControlName="fileLogDaysToKeep" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input appInputInteger formControlName="fileLogDaysToKeep" placeholder="请输入连接上限(1-无限大)"></ion-input>
       <span class="unit">天</span>
     </div>
   </div>
