@@ -3,7 +3,7 @@ server-list {
     margin-left: 1.33rem;
   }
   ion-content.common {
-    padding: auto 1.33rem;
+    padding: 0 1.33rem;
   }
   .common-card {
     &.disabled {
@@ -32,22 +32,25 @@ server-list {
       display: flex;
       flex-direction: row;
       justify-content: flex-start;
-      margin-left: 0rem;
+      margin-left: 0;
       align-items: center;
       .title {
-        margin-top: 0rem;
+        margin-top: 0;
         font-size: 1.5rem;
       }
       .status {
         margin-left: 0.67rem;
         padding: 0.25rem 0.5rem;
-        font-size: 0.83rem;
+        font-size: 0.8333rem;
         border-radius: 8px;
         display: flex;
         align-items: center;
-        border: 1px solid #c8ccd320;
+        border: 1px solid rgba(200, 204, 211, .2);
+        color: #ced3d8;
+        background-color: rgba(206, 211, 216, .1);
         &.is-active {
-          border: 1px solid #364afe20;
+          background-color: rgba(54, 74, 254, .1);
+          border: 1px solid rgba(54, 74, 254, .2);
           & > span {
             color: #364afe;
             opacity: 0.8;
@@ -57,13 +60,14 @@ server-list {
     }
     .card-content {
       padding: $size-16;
-      padding-top: 0rem;
+      padding-top: 0;
       .ip {
         font-size: 1rem;
         color: $color-text-subheading;
         margin-top: 0.67rem;
         padding-bottom: 1rem;
         border-bottom: 1px solid $color-bg;
+        line-height: 1;
       }
       .stat {
         margin-top: 1rem;

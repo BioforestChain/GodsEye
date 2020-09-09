@@ -97,7 +97,7 @@ button.normal {
   box-shadow: 0 12px 8px -5px rgba(54, 74, 254, 0.20);
   border-radius: $size-4;
   height: 4.17rem;
-  font-size: 1.5rem;
+  font-size: $size-16;
   width: 100%;
   span {
     color: #fff;
@@ -141,7 +141,16 @@ form.common {
         }
       }
     }
+    .mat-form-field-appearance-legacy .mat-form-field-underline {
+      background-color: #e3e7ee;
+    }
   }
+  mat-form-field.mat-focused {
+    .mat-form-field-appearance-legacy .mat-form-field-ripple {
+      height: 1px;
+    }
+  }
+
 }
 ion-content.bg1 {
   --background: url(/assets/imgs/bg.png) no-repeat 100% 100%;
