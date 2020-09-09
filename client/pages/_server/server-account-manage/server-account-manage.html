@@ -53,6 +53,6 @@
     >
       {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
     </mat-checkbox>
-    <button mat-flat-button (click)="handleDeleteUsers()">确定</button>
+    <button mat-flat-button [disabled]="selectedCount === 0" (click)="handleDeleteUsers()">确定</button>
   </div>
 </ion-content>

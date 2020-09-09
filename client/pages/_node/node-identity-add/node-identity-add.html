@@ -42,21 +42,21 @@
             <div class="label">{{ 'nodeIpAddress' | fanyi }}</div>
             <mat-label></mat-label>
             <input type="text" matInput maxlength="40" formControlName="nodeIp" [placeholder]="'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi }" />
-            <div *ngIf="form.value.nodeIp" matSuffix aria-label="Clear" (click)="form.controls['nodeIp'].setValue('')">
-              <span class="i-icon icon_error_16_hui"></span>
-            </div>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('required')">
-              {{ 'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('exists')">
-              {{ 'repeat#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('pattern')">
-              {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('port')">
-              {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
-            </mat-error>
+<!--            <div *ngIf="form.value.nodeIp" matSuffix aria-label="Clear" (click)="form.controls['nodeIp'].setValue('')">-->
+<!--              <span class="i-icon icon_error_16_hui"></span>-->
+<!--            </div>-->
+<!--            <mat-error *ngIf="form.controls['nodeIp'].hasError('required')">-->
+<!--              {{ 'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}-->
+<!--            </mat-error>-->
+<!--            <mat-error *ngIf="form.controls['nodeIp'].hasError('exists')">-->
+<!--              {{ 'repeat#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}-->
+<!--            </mat-error>-->
+<!--            <mat-error *ngIf="form.controls['nodeIp'].hasError('pattern')">-->
+<!--              {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}-->
+<!--            </mat-error>-->
+<!--            <mat-error *ngIf="form.controls['nodeIp'].hasError('port')">-->
+<!--              {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}-->
+<!--            </mat-error>-->
           </mat-form-field>
 
           <!-- <div class="identity">{{ '身份密钥' | fanyi }}</div> -->

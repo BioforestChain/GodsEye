@@ -8,6 +8,7 @@ import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '
 import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
+import { Confirm } from '@helpers/confirm'
 
 @Component({
   selector: 'node-shutdown',
@@ -36,6 +37,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private snackBar: SnackBar,
     private nodeService: NodeService,
+    private confirm: Confirm,
     private loadingController: LoadingController
   ) {
   }
@@ -65,8 +67,23 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
       this.selectionList.selectAll()
     }
   }
+  confirmSelect() {
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        btn1: '取消',
+        btn2: '确定',
+        title: '关闭节点',
+        content: '确定关闭节点',
+      })
+      .afterClosed()
+      .subscribe(res => {
+        sub.unsubscribe()
+        if (res) this.shutdown()
+      })
+  }
   @asyncLoadingGenerator()
-  async confirmSelect() {
+  async shutdown() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.batchNodeClose({ magic: this.appService.getChainInfo().magic, hostnames: this.selectedList })
     if (res.code === 0) {

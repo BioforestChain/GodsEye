@@ -60,7 +60,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   private async doDeleteNodes(hostnames){
     const res = await this.api.batchDeleteNode({ magic: this.appService.getChainInfo().magic, hostnames })
     if (res.code === 0) {
-      this.snackBar.error(`删除成功`)
+      this.snackBar.success(`删除成功`)
       this.nodeService.updateNodeList()
       this.nav.navigateBack(['node'])
     } else {

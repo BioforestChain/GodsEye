@@ -13,7 +13,7 @@
           <p>{{item.hostname}}</p>
           <p>{{item.name}}</p>
         </div>
-        <div class="right">{{ item.delay || '' }}</div>
+        <div class="right">{{ item.delay || '--' }}ms</div>
       </mat-list-option>
     </mat-selection-list>
     <div class="common-list-bottom">
@@ -37,7 +37,7 @@
             <p>{{ file.name }}</p>
           </div>
         </div>
-        <mat-error *ngIf="errorMessage">{{ errorMessage }}</mat-error>
+        <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
       </div>
       <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
       <div class="upload-btn">
