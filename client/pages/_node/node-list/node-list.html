@@ -106,7 +106,38 @@
       </div>
       <a class="add-btn"  routerDirection="forward" routerLink="../add/null"></a>
     </mat-tab>
-    <mat-tab label="版本管理"><br><br>Coming Soon ...</mat-tab>
+    <mat-tab label="版本管理">
+      <ul class="version-list">
+        <li *ngFor="let item of versionList">
+          <div class="swiper-container" [attr.data-key]="item.version" #slide>
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">
+                <div class="version-content common-card" (click)="goVersionDetail(item)">
+                  <p class="title">版本号: V{{ item.version }}</p>
+                  <div>
+                    <p>发布区块高度: {{item.height}}</p>
+                    <p>上传版本时间: {{item.time}}</p>
+                  </div>
+                  <div>
+                    <p>应用类型: {{item.appType}}</p>
+                    <p>操作系统: {{item.os}}</p>
+                  </div>
+                  <div>
+                    <p>版本类型: {{item.type}}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide">
+                <span *ngIf="appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item.version)"></span>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
+      <div slot="fixed" class="common-fab fab-add" routerLink="/node/node-version-detail/add/null" routerDirection="forward"></div>
+      
+    </mat-tab>
     <mat-tab label="数据分析"><br><br>Coming Soon ...</mat-tab>
   </mat-tab-group>
 </ion-content>

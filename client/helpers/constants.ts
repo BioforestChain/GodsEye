@@ -92,3 +92,6 @@ export enum ADD_NODE_STATUS {
 
 /**上传文件最大限制 */
 export const FILE_SIZE_LIMIT = 10 * 1024 * 1024
+
+/**上传图片文件最大限制 */
+export const IMAGE_FILE_SIZE_LIMIT = 1 * 1024 * 1024

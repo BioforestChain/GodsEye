@@ -1,0 +1,133 @@
+<ion-header mode="ios" class="common" #header>
+  <ion-toolbar mode="md" [ngClass]="[usingMode==='view'?'colored':'']">
+    <a class="edit" *ngIf="usingMode==='view'" [routerLink]="'/node/node-version-detail/edit/'+version" routerDirection="forward">编辑</a>
+    <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="usingMode==='view'"></i-backbutton></ion-buttons>
+    <ion-title>{{title}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common no-bg-img">
+  <div class="view-detail" *ngIf="usingMode==='view'">
+    <div class="version-info">
+      <span>版本号：V{{versionInfo.version}}</span>
+    </div>
+    <form>
+      <div class="item-display">
+        <div class="label">区块高度</div>
+        <div class="item">{{versionInfo.height}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">安装包</div>
+        <div class="item">{{versionInfo.file}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">操作系统</div>
+        <div class="item">{{versionInfo.os}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">更新人</div>
+        <div class="item">{{versionInfo.operator}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">上传版本时间</div>
+        <div class="item">{{versionInfo.uploadTime}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">发布版本时间</div>
+        <div class="item">{{versionInfo.releaseTime}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">更新内容</div>
+        <div class="item">{{versionInfo.remark}}</div>
+      </div>
+    </form>
+  </div>
+
+  <form #formDirective [formGroup]="form" *ngIf="usingMode!=='view'">
+    <div class="item-input" [class.disabled]="usingMode==='edit'">
+      <div class="label">版本号</div>
+      <div class="item">
+        <ion-input formControlName="version" placeholder="请输入版本号"></ion-input>
+      </div>
+    </div>
+
+    <div class="item-upload">
+      <div class="label">安装包</div>
+      <div class="item">
+        <div class="upload-content" #uploadBox>
+          <input type="file" #fileInput accept="application/json" />
+          <div class="upload-content-info" *ngIf="!file">
+            <span class="i-icon icon_add_20"></span>
+            <p>导入文件.json格式</p>
+          </div>
+          <div class="upload-content-detail" *ngIf="file">
+            <span class="i-icon icon_file"></span>
+            <p>{{ file.name }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-select">
+      <div class="label">应用类型</div>
+      <div class="item">
+        <ion-select interface="action-sheet" formControlName="appType">
+          <ion-select-option *ngFor="let item of appTypes" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+      <mat-error *ngIf="form.controls['appType'].hasError('required')">应用类型必须要填</mat-error>
+    </div>
+    <div class="item-select">
+      <div class="label">操作系统类型</div>
+      <div class="item">
+        <ion-select interface="action-sheet" formControlName="os">
+          <ion-select-option *ngFor="let item of osTypes" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+      <mat-error *ngIf="form.controls['os'].hasError('required')">操作系统类型必须要填</mat-error>
+    </div>
+    <div class="item-select">
+      <div class="label">版本类型</div>
+      <div class="item">
+        <ion-select interface="action-sheet" formControlName="type">
+          <ion-select-option *ngFor="let item of versionTypes" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+      <mat-error *ngIf="form.controls['type'].hasError('required')">版本类型必须要填</mat-error>
+    </div>
+    <div class="item-textarea">
+      <div class="label">更新内容</div>
+      <div class="item">
+        <ion-textarea formControlName="remark" rows="4" maxlength="2000" placeholder="请输入更新内容"></ion-textarea>
+        <span class="stat">{{form.controls['remark'].value.length}}/2000</span>
+      </div>
+    </div>
+
+    <div class="item-img-upload">
+      <div class="label">更新内容截图（非必填）</div>
+      <div class="item">
+        <div class="hint">导入文件时，大小限制为1M</div>
+        <div class="upload">
+          <div [ngClass]="['upload-btn',canAddImage?'':'hidden']">
+            <input type="file" multiple #imageInput accept="image/jpeg;image/png;" />
+            <span class="i-icon icon_add_20"></span>
+          </div>
+          <div class="upload-image" *ngFor="let item of uploadImages">
+            <img [src]="item.dataUrl" />
+            <span class="close-btn i-icon icon_error_18_white" (click)="removeImage(item.index)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-input">
+      <div class="label">更新区块高度</div>
+      <div class="item">
+        <ion-input appInputInteger formControlName="updateBlockHeight" placeholder="请输入区块高度(1无穷大)"></ion-input>
+      </div>
+    </div>
+
+    <div class="button-only">
+      <button class="normal" mat-button [disabled]="!canSubmit">发布</button>
+    </div>
+  </form>
+</ion-content>
