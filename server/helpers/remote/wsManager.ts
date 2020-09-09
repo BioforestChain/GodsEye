@@ -30,21 +30,26 @@ export class WsManager {
                 return resolve(socket)
             })
             socket.on('connect_error', (data: any) => {
+                this._disconnect(url)
                 return reject(new Error(`${url} connect_error with data=${data}`))
             })
             socket.on('connect_timeout', (data: any) => {
+                this._disconnect(url)
                 return reject(new Error(`${url} connect_timeout with data=${data}`))
             })
             socket.on('reconnect_attempt', (data: any) => {
                 return reject(new Error(`${url} reconnect_attempt with data=${data}`))
             })
             socket.on('reconnect_error', (data: any) => {
+                this._disconnect(url)
                 return reject(new Error(`${url} reconnect_error with data=${data}`))
             })
             socket.on('error', (data: any) => {
+                this._disconnect(url)
                 return reject(new Error(`${url} error with data=${data}`))
             })
             socket.on('close', (data: any) => {
+                this._disconnect(url)
                 return reject(new Error(`${url} close with data=${data}`))
             })
             socket.on('disconnect', () => {
@@ -83,6 +88,7 @@ export class WsManager {
         return new Promise<BFChainGodEyes.ApiReturnType>((resolve, reject) => {
             const url = `http://${hostname}:${port}`
             const timeout = setTimeout(() => {
+                this._disconnect(url)
                 reject(new Error(`${url} timeout`))
             }, configHelper.baseConfig.timeout)
             socket.emit(path, data, (result: any) => {
