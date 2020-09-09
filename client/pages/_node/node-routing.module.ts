@@ -38,6 +38,9 @@ import { NodeConfigDisk } from './node-config-disk/node-config-disk'
 import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
 import { NodeConfigComponent } from './node-config/node-config.component'
 import { NodeConfigService } from './node-config/node-config.service'
+
+import { NodeVersionDetail } from './node-version-detail/node-version-detail'
+
 import { HintDirective } from '@helpers/hint.directive'
 import { InputIntegerDirective } from '@helpers/input-integer.directive'
 
@@ -60,6 +63,7 @@ const routes: Routes = [
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config/:host', component: NodeConfig },
       { path: 'node-config-disk/:host', component: NodeConfigDisk },
+      { path: 'node-version-detail/:mode/:version', component: NodeVersionDetail },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -83,6 +87,8 @@ const routes: Routes = [
     NodeIdentityRebind,
     NodeIdentityAdd,
     NodeConfigDisk,
+    NodeVersionDetail,
+    
     HintDirective,
     InputIntegerDirective,
     ...NodeConfigComponent,

@@ -8,7 +8,6 @@ import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 
-
 @Component({
   selector: 'node-list',
   templateUrl: 'node-list.html',
@@ -29,6 +28,23 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListNoIdentity = []
   nodeListNoBindIdentity = []
 
+  versionList = [
+    { version: '1.0.2', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 2222 },
+    { version: '1.0.3', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+    { version: '1.0.4', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+    { version: '1.0.5', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+    { version: '1.0.6', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+    { version: '1.0.7', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+    { version: '1.0.8', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+    { version: '1.0.9', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
+  ]
+  goVersionDetail(v) {
+    if (!this.appService.userIsSuperAdmin) {
+      this.nav.navigateForward(['node', 'node-version-detail', 'view',v.version])
+    }
+  }
+  deleteVersion(v) {}
+
   get noIdentityCount() {
     return this.nodeListOpen.filter(item => {
       return item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
@@ -46,10 +62,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   scrollSub: Subscription
   nodeListSub: Subscription
   chainInfo = this.appService.getChainInfo()
-  constructor(private api: Api, private appService: AppService, private nav: NavController, private nodeService: NodeService) {
-  }
-  ngOnInit() {
-  }
+  constructor(private api: Api, public appService: AppService, private nav: NavController, private nodeService: NodeService) {}
+  ngOnInit() {}
   ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeListAll = nodeList
@@ -57,16 +71,14 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
       this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
-        return (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
-          (item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY)
+        return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
       })
       this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
-        return (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
-          (item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY)
+        return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
     })
   }
-  async reloadNodes(event){
+  async reloadNodes(event) {
     await this.nodeService.updateNodeList()
     event.target.complete()
   }
@@ -103,16 +115,16 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   toTop() {
     this.scrollContent.scrollToTop(200)
   }
-  gotoDetail(item){
-    if(item.status!==1) {
+  gotoDetail(item) {
+    if (item.status !== 1) {
       return
     }
-    this.nav.navigateForward(['node','detail',item.hostname])
+    this.nav.navigateForward(['node', 'detail', item.hostname])
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
   }
-  getDelayStatus(d:number) {
+  getDelayStatus(d: number) {
     if (d < 500) return 'low'
     else if (d >= 500 && d < 3000) return 'medium'
     if (d > 300) return 'high'

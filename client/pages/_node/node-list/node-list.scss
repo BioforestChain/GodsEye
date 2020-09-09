@@ -65,7 +65,11 @@ node-list {
     .menu-list {
       background: url(/assets/imgs/menu/icon_jingangqu_upgrade.png) no-repeat center center;
       background-size: 5rem 5rem;
-      background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x, url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x);
+      background-image: image-set(
+        url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x,
+        url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x,
+        url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x
+      );
       font-size: 1.16667rem;
       color: #333;
       display: flex;
@@ -94,32 +98,32 @@ node-list {
         padding: .17rem .5rem;
         border-radius: 5rem;
         background: $color-danger;
-        font-size: .8333rem;
+        font-size: 0.8333rem;
         top: 1rem;
-        right: .5rem;
+        right: 0.5rem;
       }
     }
   }
   .menu-sticky {
     height: 3.67rem;
     display: flex;
-     .menu-list {
-       background-repeat: no-repeat;
-       background-position: center .25rem;
-       background-size: 3.67rem 3.67rem;
-       width: 3.67rem;
-       height: 3.67rem;
-       position: relative;
-       &.dot:before {
-         content: '';
-         position: absolute;
-         width: $size-8;
-         height: $size-8;
-         border-radius: $size-8;
-         background: $color-danger;
-         top: .55rem;
-         right: .55rem;
-       }
+    .menu-list {
+      background-repeat: no-repeat;
+      background-position: center 0.25rem;
+      background-size: 3.67rem 3.67rem;
+      width: 3.67rem;
+      height: 3.67rem;
+      position: relative;
+      &.dot:before {
+        content: '';
+        position: absolute;
+        width: $size-8;
+        height: $size-8;
+        border-radius: $size-8;
+        background: $color-danger;
+        top: 0.55rem;
+        right: 0.55rem;
+      }
     }
     .to-top {
       width: 3rem;
@@ -131,49 +135,77 @@ node-list {
       align-items: flex-end;
       position: relative;
       &:before {
-        content:'';
+        content: '';
         position: absolute;
-        top: .95rem;
+        top: 0.95rem;
         left: 1.1rem;
         width: 0;
         height: 0;
-        border-left: .45rem solid transparent;
-        border-right: .45rem solid transparent;
-        border-bottom: .7rem solid #364AFE;
+        border-left: 0.45rem solid transparent;
+        border-right: 0.45rem solid transparent;
+        border-bottom: 0.7rem solid #364afe;
       }
     }
   }
-  .menu, .menu-sticky {
+  .menu,
+  .menu-sticky {
     .menu-list {
       cursor: pointer;
       &.update-node {
         background-image: url(/assets/imgs/menu/icon_jingangqu_upgrade.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x, url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x
+        );
       }
       &.close-node {
         background-image: url(/assets/imgs/menu/icon_jingangqu_close.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_close.png) 1x, url(/assets/imgs/menu/icon_jingangqu_close@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_close@3x.png) 3x);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_close.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_close@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_close@3x.png) 3x
+        );
       }
       &.change-password {
         background-image: url(/assets/imgs/menu/icon_jingangqu_password.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_password.png) 1x, url(/assets/imgs/menu/icon_jingangqu_password@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_password@3x.png) 3x);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_password.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_password@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_password@3x.png) 3x
+        );
       }
       &.batch-delete {
         background-image: url(/assets/imgs/menu/icon_jingangqu_del.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_del.png) 1x, url(/assets/imgs/menu/icon_jingangqu_del@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_del@3x.png) 3x);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_del.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_del@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_del@3x.png) 3x
+        );
       }
       &.batch-config {
         background-image: url(/assets/imgs/menu/icon_jingangqu_configure.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_configure.png) 1x, url(/assets/imgs/menu/icon_jingangqu_configure@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_configure@3x.png) 3x);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_configure.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_configure@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_configure@3x.png) 3x
+        );
       }
       &.admin-manage {
         background-image: url(/assets/imgs/menu/icon_jingangqu_admin.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_admin.png) 1x, url(/assets/imgs/menu/icon_jingangqu_admin@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_admin@3x.png) 3x);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_admin.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_admin@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_admin@3x.png) 3x
+        );
       }
       &.invalid-node {
         background-image: url(/assets/imgs/menu/icon_jingangqu_failure.png);
-        background-image: image-set(url(/assets/imgs/menu/icon_jingangqu_failure.png) 1x, url(/assets/imgs/menu/icon_jingangqu_failure@2x.png) 2x, url(/assets/imgs/menu/icon_jingangqu_failure@3x.png) 3x);
-
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_failure.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_failure@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_failure@3x.png) 3x
+        );
       }
     }
   }
@@ -188,7 +220,7 @@ node-list {
       padding-left: 4.5rem;
       width: 13.83rem;
       height: 5.17rem;
-      box-shadow: 0 12px 12px -10px rgba(21,22,26,0.06);
+      box-shadow: 0 12px 12px -10px rgba(21, 22, 26, 0.06);
       border-radius: 2px;
       background-color: #fff;
       b {
@@ -198,17 +230,17 @@ node-list {
       }
       p {
         font-size: $size-16;
-        color: #28B4FF;
+        color: #28b4ff;
         margin-top: 1rem;
         font-weight: $semi-bold;
       }
       span {
         font-size: 1.16666rem;
-        color: #8F939A;
+        color: #8f939a;
       }
       &.warn {
         p {
-          color: #FF9135;
+          color: #ff9135;
         }
       }
     }
@@ -227,13 +259,13 @@ node-list {
         top: 44px;
         background-color: #fff;
         z-index: 10;
-        box-shadow: 0 2px 7px 0 rgba(21,22,26,0.10);
+        box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
       }
       li {
         font-size: 1.1667rem;
         color: $color-gray;
         padding-right: 2rem;
-        transition: all .2s;
+        transition: all 0.2s;
         height: 2rem;
         display: flex;
         align-items: flex-end;
@@ -250,13 +282,13 @@ node-list {
         &.connecting {
           .detail .ip,
           .equity *,
-          .height *{
+          .height * {
             &::before {
-              background: $color-text-invalid
+              background: $color-text-invalid;
             }
-            color: $color-text-invalid
+            color: $color-text-invalid;
           }
-          span.delay.connect{
+          span.delay.connect {
             &.status-connecting {
               color: $color-success;
             }
@@ -295,12 +327,12 @@ node-list {
             @extend .ellipsis-text;
           }
           .state {
-            padding: .3rem .6rem;
+            padding: 0.3rem 0.6rem;
             font-size: 1rem;
             color: $color-main;
             transform: scale(0.8333);
-            border: 1px solid rgba(54, 74, 254, .2);
-            border-radius: .75rem;
+            border: 1px solid rgba(54, 74, 254, 0.2);
+            border-radius: 0.75rem;
           }
           .delay {
             float: right;
@@ -320,16 +352,17 @@ node-list {
           }
         }
         .address {
-          margin-top: .8rem;
+          margin-top: 0.8rem;
           font-size: $size-12;
-          color: #8F939A;
+          color: #8f939a;
         }
         .line {
           height: 1px;
-          background: #F5F8FF;
-          margin: .9rem 0;
+          background: #f5f8ff;
+          margin: 0.9rem 0;
         }
-        .equity, .height {
+        .equity,
+        .height {
           display: inline-block;
           width: 50%;
           p {
@@ -342,10 +375,10 @@ node-list {
               content: '';
               position: absolute;
               left: 0;
-              top: .6rem;
-              width: .33rem;
-              height: .33rem;
-              background: #FF9135;
+              top: 0.6rem;
+              width: 0.33rem;
+              height: 0.33rem;
+              background: #ff9135;
             }
           }
           span {
@@ -355,7 +388,7 @@ node-list {
           }
         }
         .height p:before {
-          background: #28B4FF;
+          background: #28b4ff;
         }
       }
     }
@@ -366,7 +399,11 @@ node-list {
     margin: 3rem auto;
     background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
     background-size: 18.6667rem 9.5rem;
-    background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
+    background-image: image-set(
+      url(/assets/imgs/dummy_status_no_chain.png) 1x,
+      url(/assets/imgs/dummy_status_no_chain@2x.png) 2x,
+      url(/assets/imgs/dummy_status_no_chain@3x.png) 3x
+    );
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -375,5 +412,30 @@ node-list {
   }
   .add-btn {
     @extend .common-add-btn;
+  }
+
+  // version
+  .version-list {
+    .version-content {
+      padding-bottom: $size-16;
+      & > div {
+        display: flex;
+
+        justify-content: space-between;
+        margin: 0 $size-16;
+        margin-top: $size-8;
+        &:first-of-type {
+          margin-bottom: $size-24;
+          font-weight: $semi-bold;
+          p {
+            color: $color-text-heading;
+          }
+        }
+        p {
+          font-size: $size-12;
+          color: $color-text-assist;
+        }
+      }
+    }
   }
 }
