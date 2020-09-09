@@ -126,7 +126,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const params = {}
     for (const item of this.selectedList) {
       const identitySecretList = await this.api.getIdentitySecret({ magic: this.magic, hostname: item })
-      if (!identitySecretList.data || identitySecretList.data.length === 0) continue
+      // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
       const { password } = await this.nodeService.getDbNode(item)
       if (password !== value.oldPassword) {
         this.passwordErrorList.push(item)
@@ -152,7 +152,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       this.result = res.data
       this.step = 3
-      for (const item of res.data.succInfo) {
+      for (const item of res.data.successInfo) {
         await this.nodeService.addNode({ host: item.hostname, password: value.newPassword })
       }
     } else {
@@ -166,7 +166,11 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     if (this.step === 4) {
       this.step = 3
     } else {
-      this.nav.navigateBack(['node', 'list'])
+      if (this.host) {
+        this.nav.navigateBack(['node', 'detail', this.host])
+      } else {
+        this.nav.navigateBack(['node', 'list'])
+      }
     }
   }
 }

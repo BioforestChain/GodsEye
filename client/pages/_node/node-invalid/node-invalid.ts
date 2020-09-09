@@ -7,7 +7,7 @@ import { Api } from '@app/app.api'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256 } from '@helpers/utils'
+import { cryptoSha256, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
 
@@ -20,8 +20,9 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
   @ViewChild('input') input
   @ViewChild(FormGroupDirective) formDirective
   public form = new FormGroup({
-    nodePassword: new FormControl('', [Validators.required]),
+    nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
   })
+  public isShowPassword = false
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -71,10 +72,9 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     return true
   }
   back() {
-    if(this.step === 2) {
+    if(this.step === 2 || this.step === 3) {
       this.step = 1
-    }
-    else if(this.step === 1 || this.step === 3) {
+    } else if(this.step === 1) {
       this.nav.back()
     }
   }

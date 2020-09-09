@@ -60,7 +60,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
   form = new FormGroup({
     nodeIp: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
     nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
-    nodeName: new FormControl('', [Validators.maxLength(12), Validators.minLength(2)]),
+    nodeName: new FormControl('', [Validators.maxLength(16), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   ionViewDidEnter() {

@@ -1,7 +1,7 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md" class="colored">
     <a class="title-right" [routerLink]="'../../change-password/' + host">{{ '修改密码' | fanyi }}</a>
-    <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton href="/node/list" [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{ '节点详情' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -13,7 +13,7 @@
     <div class="node-name">{{ node.hostname }}</div>
     <div class="tag-and-delay">
 <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
-      <div [ngClass]="['delay',delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}</div>
+      <div [ngClass]="['delay',delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}ms</div>
     </div>
     <div class="highlight">
       <div class="detail-item">

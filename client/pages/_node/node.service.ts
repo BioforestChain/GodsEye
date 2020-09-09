@@ -88,7 +88,7 @@ export class NodeService {
             identityStatus = detail.identityStatus
           }
           Object.assign(detail, res.data.data.nodeInfo, {
-            delay: b - a + 'ms',
+            delay: b - a,
             status,
             bindIdentityStatus,
             identityStatus,
