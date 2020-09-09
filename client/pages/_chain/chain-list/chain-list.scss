@@ -31,7 +31,7 @@ chain-list {
         align-items: center;
         outline: none;
         .info {
-          font-size: $size-20;
+          font-size: 1.5rem;
           font-weight: $semi-median;
           .ip {
             font-size: $size-12;
@@ -100,13 +100,16 @@ chain-list {
         .swiper-slide {
           width: 100%;
           .chain-content {
-            padding-top: $size-16;
-            padding-left: $size-16;
+            padding: $size-16;
             width: 28.58rem;
             height: 9.58rem;
             margin: 0 auto;
             background: #fff;
             position: relative;
+            color: #8f939a;
+            .magic, .admin {
+              color: $color-dark;
+            }
           }
           &:last-child {
             width: 5.67rem;

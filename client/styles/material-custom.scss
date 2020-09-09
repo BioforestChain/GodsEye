@@ -34,7 +34,7 @@ $underline-focused-color: $color-main;
 .mat-form-field.mat-focused {
   .mat-form-field-ripple {
     background-color: $underline-focused-color;
-
+    height: 1px;
     //&.mat-accent {
     //  background-color: #77869E;
     //}
@@ -43,6 +43,9 @@ $underline-focused-color: $color-main;
       background-color: $underline-color-warn;
     }
   }
+}
+.mat-form-field-appearance-legacy .mat-form-field-subscript-wrapper {
+  margin-top: $size-4;
 }
 .mat-input-element {
   caret-color: #77869E;
