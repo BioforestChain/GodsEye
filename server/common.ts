@@ -132,6 +132,8 @@ export enum RESPONSE_CODE {
     CHAIN_NOT_MATCH = 10137,
     /**该链自定义配置不存在 */
     CHAIN_CUSTOM_CONFIG_NOT_EXIST = 10138,
+    /**该版本已存在 */
+    VERSION_ALREADY_EXIST = 10139,
 }
 
 export enum HTTP_METHODS {
@@ -213,6 +215,8 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
     /**解绑链 */
     UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
+    // /**上传安装包 */
+    // UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -267,8 +271,26 @@ export enum VERSION_USE {
  * 版本用途
  */
 export enum VERSION_TYPE {
-    NORMAL = 1, //普通更新
-    FORCE = 2, //强制更新
+    /**正式版 */
+    STABLE = 1,
+    /**尝鲜版 */
+    BETA = 2,
+}
+/**
+ * 安装包所属平台
+ */
+export enum PACKAGE_OS {
+    WIN32 = 'win32',
+    LINUX = 'linux',
+    IOS = 'ios',
+    ANDROID = 'android',
+}
+/**
+ * 安装包所属平台
+ */
+export enum PACKAGE_TYPE {
+    PC = 1,
+    MOBILE = 2,
 }
 
 export const MAIN_DB_NAME = 'god_eyes'
@@ -309,7 +331,7 @@ const confRootPath = path.join(appRootPath, 'conf')
  */
 export const CONFIG_PATH = {
     /**基础配置路径 */
-    baseConfigPath: path.join(confRootPath, `baseConfig.json`),
+    baseConfigPath: path.join(confRootPath, `${process.env.NODE_ENV}-baseConfig.json`),
     // /**身份与ip配置路径 */
     // ip_secret_ConfigPath: path.join(confRootPath, `${netType}-ip-secret.json`),
     // /**身份私钥配置路径 */

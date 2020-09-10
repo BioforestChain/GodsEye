@@ -19,18 +19,6 @@ const packageOptions: body.IKoaBodyOptions = {
             if (!fs.existsSync(fileSavePath)) fs.mkdirSync(fileSavePath)
         },
     },
-    onError: (e: Error, ctx: Context) => {
-        //貌似不管用
-        // if (ctx.request.files) {
-        //     for (const filename in ctx.request.files) {
-        //         const file = ctx.request.files[filename];
-        //         fs.unlink(file.path, e1 => {
-        //             throw e1;
-        //         });
-        //     }
-        // }
-        throw e
-    },
 }
 
 const insertNodeInfosOptions: body.IKoaBodyOptions = {
@@ -123,6 +111,10 @@ export const uploadMiddlewareManager = async (ctx: KoaContext, next: KoaNext) =>
             await bodyPlus(addChainOptions, ctx, next)
             break
         }
+        case 'UPLOAD_PACKAGE': {
+            await bodyPlus(packageOptions, ctx, next)
+            break
+        }
         // case 'ADD_IDENTITY_BATCH':{
         //     await bodyPlus(addIdentityOptions, ctx, next)
         //     break
@@ -136,14 +128,3 @@ export const uploadMiddlewareManager = async (ctx: KoaContext, next: KoaNext) =>
         }
     }
 }
-//     if (method === 'POST') {
-//         if (targetUrl === '/api/admin/upload') await packageUploadMiddleware(ctx, next)
-//         else if (targetUrl === '/api/admin/nodeInfo/upload') await insertNodeInfosMiddleware(ctx, next)
-//         else if (targetUrl === '/api/admin/nodeAdmin/upload') await setNodesAdminsMiddleware(ctx, next)
-//         else {
-//             await next()
-//         }
-//     } else {
-//         await next()
-//     }
-// }

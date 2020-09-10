@@ -1,3 +1,6 @@
+// process.env.NODE_ENV = 'prod'
+process.env.NODE_ENV = process.env.NODE_ENV || 'dev'
+
 import Koa from 'koa'
 import bodyparser from 'koa-bodyparser'
 import cors from '@koa/cors'
@@ -13,6 +16,7 @@ import { helper } from './helpers/moduleMap'
 import { Router } from './router'
 import { Injectable, Resolve } from '@bfchain/util'
 import { configHelper } from './helpers/config/configHelper'
+import * as serve from 'koa-static'
 import { logger } from './logger'
 import { UserDB } from './db/userDB'
 import { MongoClient } from './db/mongo/mongoClient'
@@ -45,6 +49,7 @@ export class BFChainGodEyes {
             cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
         }
 
+        app.use(serve.default('./static'))
         //todo 不知道为啥没用
         // app.use(enforceHttps.default())
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require('zlib').Z_SYNC_FLUSH }))
@@ -72,12 +77,12 @@ export class BFChainGodEyes {
         const koaRouter = this.__router.getKoaRouter()
         app.use(koaRouter.routes())
         app.use(koaRouter.allowedMethods())
-        const port = configHelper.baseConfig.ports.port
+        const { httpsPort, httpPort } = configHelper.baseConfig.ports
         //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
-            logger.info('server start!')
-            https.createServer(httpsOptions, app.callback()).listen(port)
-            http.createServer(app.callback()).listen(Number(port) + 100)
+            https.createServer(httpsOptions, app.callback()).listen(httpsPort)
+            http.createServer(app.callback()).listen(httpPort)
+            logger.info(`server start! http port:${httpPort}, https port:${httpsPort}, NODE_ENV:${process.env.NODE_ENV}`)
         })
     }
 }

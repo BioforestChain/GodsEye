@@ -1,5 +1,4 @@
 import * as fs from 'fs'
-import { BNID_TYPE } from '@bfchain/core'
 import { cacheGetter } from '@bfchain/util'
 import { MAIN_DB_NAME, CONFIG_PATH } from '../../common'
 
