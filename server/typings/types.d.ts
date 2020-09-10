@@ -57,10 +57,8 @@ declare namespace BFChainGodEyes {
     }
     /** /conf/baseConfig.json */
     type BaseConfig = {
-        /**节点管理密码 */
-        systemKey: string
-        /**允许一个节点绑定多个身份 */
-        allowMultiDelegate: boolean
+        /**是否开启静态服务器 */
+        turnOnStaticServer: boolean
         /**用户信息 */
         userInfo: UserInfo[]
         /**发邮件的配置 */
@@ -79,23 +77,8 @@ declare namespace BFChainGodEyes {
             /**mongodb端口号 */
             mongo: number
         }
-        /**节点广播配置 */
-        broadcast: {
-            /**是否开启手动配置（默认关闭） */
-            manual: boolean
-            /**区块是否启用 */
-            blockEnable: boolean
-            /**事件是否启用 */
-            trEnable: boolean
-            /**受保护的节点数（外部无法访问的节点） */
-            protectNum: number
-            /**广播分组数 */
-            groupNum: number
-        }
         /**连接超时时间，毫秒 */
         timeout: number
-        /**isOpenLarkEmit */
-        isOpenLarkEmit: boolean
         mongoDb: {
             /**是否允许外部连接 */
             externalConnection: true
@@ -268,7 +251,7 @@ declare namespace BFChainGodEyes {
         os: import('../common').PACKAGE_OS
         content: string
         uploaderName: string
-        magic:string
+        magic: string
     }
 
     /**节点管理配置 */

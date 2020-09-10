@@ -1,4 +1,4 @@
-// process.env.NODE_ENV = 'prod'
+process.env.NODE_ENV = 'prod'
 process.env.NODE_ENV = process.env.NODE_ENV || 'dev'
 
 import Koa from 'koa'
@@ -49,7 +49,9 @@ export class BFChainGodEyes {
             cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
         }
 
-        app.use(serve.default('./static'))
+        if (configHelper.baseConfig.turnOnStaticServer) {
+            app.use(serve.default('./static'))
+        }
         //todo 不知道为啥没用
         // app.use(enforceHttps.default())
         app.use(compress({ filter: (content_type: any) => /text/i.test(content_type), threshold: 2048, flush: require('zlib').Z_SYNC_FLUSH }))

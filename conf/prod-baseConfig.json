@@ -1,76 +1,59 @@
 {
-    "//systemKey": "节点管理密码",
-    "systemKey": "Bfchain2020",
-    "//allowMultiDelegate": "允许一个节点绑定多个身份(这是一个后门接口,以便不时之需,正式上线应该没有这个东西),设置为false,则需要在ips.json与delegateSecret.json中配置。设置为true时直接在ip-delegate配置某台节点需要绑定解绑的身份数量",
-    "allowMultiDelegate": false,
-    "//ports": "端口号配置,port: 上帝之眼的https端口号,httpPort: 上帝之眼的http端口号,mongo: mongodb的端口",
-    "ports": {
-        "httpsPort": 443,
-        "httpPort": 80, 
-        "mongo": 27027
-    },
-    "//broadcast": "节点广播配置",
-    "broadcast": {
-        "//manual": "是否开启手动配置（默认关闭）",
-        "manual": true,
-        "//blockEnable": "区块是否启用",
-        "blockEnable": false,
-        "//trEnable": "事件是否启用",
-        "trEnable": true,
-        "//protectNum": "受保护的节点数（外部无法访问的节点）",
-        "protectNum": 1,
-        "//groupNum": "广播分组数",
-        "groupNum": 4
-    },
-    "//timeout": "区块链链接超时时间，单位毫秒",
-    "timeout": 10000,
-    "//isOpenLarkEmit": "是否开启飞书推送",
-    "isOpenLarkEmit": false,
-    "//userInfo": "用户信息，暂时以明文形式,role可为12(超级管理员),6(管理员),3(节点管理员),name为用户名称,status:0为正常,1为未激活",
-    "userInfo": [
-        {
-            "email": "ysl@bnqkl.dev",
-            "password": "Qq1234",
-            "name": "杨税令",
-            "role": 12,
-            "status": 0
-        }
-    ],
-    "//mail": "发邮件的邮箱配置",
-    "mail": {
-        "host": "xmn-mail-vps01.bnqkl.net",
-        "port": 587,
-        "user": "godeyes-service@bnqkl.net",
-        "pass": "Abc12345"
-    },
-    "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",
-    "mongoDb": {
-        "externalConnection": true,
-        "user": {
-            "user": "bnqkl",
-            "pwd": "bfchain2019"
-        },
-        "//limitPerQuery": "分页查询一次性最大查询条数",
-        "limitPerQuery": 10000,
-        "//cmdLimitPerQuery": "命令行分页查询一次性最大查询条数",
-        "cmdLimitPerQuery": 20,
-        "//limitPerInsert": "分页插入一次性最大插入条数",
-        "limitPerInsert": 10000,
-        "dbPath": {
-            "win32": "dbdata\\db",
-            "linux": "dbdata/db",
-            "darwin": "dbdata/db",
-            "freebsd": "",
-            "aix": ""
-        },
-        "logPath": {
-            "win32": "dbdata\\log",
-            "linux": "dbdata/log",
-            "darwin": "dbdata/log",
-            "freebsd": "",
-            "aix": ""
-        },
-        "//timeout": "超时时间",
-        "timeout": 6000000
+  "//turnOnStaticServer": "是否开启静态服务器",
+  "turnOnStaticServer": true,
+  "//ports": "端口号配置,port: 上帝之眼的https端口号,httpPort: 上帝之眼的http端口号,mongo: mongodb的端口",
+  "ports": {
+    "httpsPort": 443,
+    "httpPort": 80,
+    "mongo": 27027
+  },
+  "//timeout": "区块链链接超时时间，单位毫秒",
+  "timeout": 10000,
+  "//userInfo": "用户信息，暂时以明文形式,role可为12(超级管理员),6(管理员),3(节点管理员),name为用户名称,status:0为正常,1为未激活",
+  "userInfo": [
+    {
+      "email": "ysl@bnqkl.dev",
+      "password": "Qq1234",
+      "name": "杨税令",
+      "role": 12,
+      "status": 0
     }
+  ],
+  "//mail": "发邮件的邮箱配置",
+  "mail": {
+    "host": "xmn-mail-vps01.bnqkl.net",
+    "port": 587,
+    "user": "godeyes-service@bnqkl.net",
+    "pass": "Abc12345"
+  },
+  "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",
+  "mongoDb": {
+    "externalConnection": true,
+    "user": {
+      "user": "bnqkl",
+      "pwd": "bfchain2019"
+    },
+    "//limitPerQuery": "分页查询一次性最大查询条数",
+    "limitPerQuery": 10000,
+    "//cmdLimitPerQuery": "命令行分页查询一次性最大查询条数",
+    "cmdLimitPerQuery": 20,
+    "//limitPerInsert": "分页插入一次性最大插入条数",
+    "limitPerInsert": 10000,
+    "dbPath": {
+      "win32": "dbdata\\db",
+      "linux": "dbdata/db",
+      "darwin": "dbdata/db",
+      "freebsd": "",
+      "aix": ""
+    },
+    "logPath": {
+      "win32": "dbdata\\log",
+      "linux": "dbdata/log",
+      "darwin": "dbdata/log",
+      "freebsd": "",
+      "aix": ""
+    },
+    "//timeout": "超时时间",
+    "timeout": 6000000
+  }
 }
