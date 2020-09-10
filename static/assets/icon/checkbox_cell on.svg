@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <title>1.element/checkbox_cell on</title>
-    <g id="1.element/checkbox_cell-on" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <path d="M10,0 C15.5228475,0 20,4.4771525 20,10 C20,15.5228475 15.5228475,20 10,20 C4.4771525,20 0,15.5228475 0,10 C0,4.4771525 4.4771525,0 10,0 Z M10,2 C5.581722,2 2,5.581722 2,10 C2,14.418278 5.581722,18 10,18 C14.418278,18 18,14.418278 18,10 C18,5.581722 14.418278,2 10,2 Z" id="椭圆形" fill="#364AFE" fill-rule="nonzero"></path>
-        <polygon id="路径-6" fill="#364AFE" fill-rule="nonzero" points="14.2755351 6.29289322 15.6897486 7.70710678 8.98264184 14.4142136 5.29289322 10.7244649 6.70710678 9.31025138 8.982 11.585"></polygon>
-    </g>
-</svg>
