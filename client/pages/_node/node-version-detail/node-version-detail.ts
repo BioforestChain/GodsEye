@@ -41,7 +41,6 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     if (this.usingMode === 'view') {
       return
     }
-
     this.fileInput.nativeElement.onchange = v => {
       const f = v.target.files[0] || null
       if (f.size > FILE_SIZE_LIMIT) {
@@ -132,12 +131,13 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     return true
   }
 
-  ngOnInit() {}
-  ionViewWillEnter() {
+  ngOnInit() {
     const m = this.route.snapshot.paramMap.get('mode')
     if (m === 'view' || m === 'edit' || m === 'add') {
       this.usingMode = m
     }
+  }
+  ionViewWillEnter() {
     this.version = this.route.snapshot.paramMap.get('version')
     if (this.version === 'null') {
       this.version = ''

@@ -108,7 +108,7 @@
         <div class="hint">导入文件时，大小限制为1M</div>
         <div class="upload">
           <div [ngClass]="['upload-btn',canAddImage?'':'hidden']">
-            <input type="file" multiple #imageInput accept="image/jpeg;image/png;" />
+            <input type="file" multiple #imageInput accept=".jpg,.png" />
             <span class="i-icon icon_add_20"></span>
           </div>
           <div class="upload-image" *ngFor="let item of uploadImages">
