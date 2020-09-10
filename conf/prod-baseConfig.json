@@ -3,8 +3,8 @@
   "turnOnStaticServer": true,
   "//ports": "端口号配置,port: 上帝之眼的https端口号,httpPort: 上帝之眼的http端口号,mongo: mongodb的端口",
   "ports": {
-    "httpsPort": 443,
-    "httpPort": 80,
+    "httpsPort": 3000,
+    "httpPort": 880,
     "mongo": 27027
   },
   "//timeout": "区块链链接超时时间，单位毫秒",
