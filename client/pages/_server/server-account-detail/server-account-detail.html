@@ -14,7 +14,10 @@
       <div class="avatar">{{ userInfo.name[0].toUpperCase() }}</div>
       <p class="name">{{ userInfo.name }}</p>
       <p class="email">{{ userInfo.email }}</p>
-      <p class="magic" *ngIf="!appService.userIsNodeAdmin">Magic: {{ magic||'暂无' }}</p>
+      <p class="magic" *ngIf="!magic">Magic: 暂无</p>
+      <div class="magics">
+        <p class="magic" *ngFor="let m of userInfo.bindingMagics">Magic: {{ m }}</p>
+      </div>
     </div>
   </div>
   <div class="button-only" *ngIf="appService.userIsSuperAdmin && !isMe">
@@ -22,7 +25,7 @@
     <button *ngIf=" userInfo && !magic" mat-button class="normal" (click)="handleBindMagic()">绑定链</button>
   </div>
   <div class="button-only" *ngIf="appService.userIsChainAdmin && !isMe">
-    <button *ngIf="magic" mat-button class="normal" (click)="handleUnbindMagic()">解除节点管理员</button>
-    <button *ngIf=" userInfo && !magic" mat-button class="normal" (click)="handleAssociate()">绑定节点管理员</button>
+    <button *ngIf="isChainBound" mat-button class="normal" (click)="handleUnbindMagic()">解除节点管理员</button>
+    <button *ngIf=" userInfo && !isChainBound" mat-button class="normal" (click)="handleAssociateMagic()">绑定节点管理员</button>
   </div>
 </ion-content>
