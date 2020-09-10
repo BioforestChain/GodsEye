@@ -77,7 +77,7 @@
           <mat-form-field floatLabel="always">
             <div class="label">{{ 'nodeName' | fanyi }}</div>
             <mat-label></mat-label>
-            <input type="text" matInput maxlength="12" formControlName="nodeName" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
+            <input type="text" matInput maxlength="16" formControlName="nodeName" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
             <div *ngIf="form.value.nodeName" matSuffix aria-label="Clear" (click)="form.controls['nodeName'].setValue('')">
               <span class="i-icon icon_error_16_hui"></span>
             </div>
@@ -87,7 +87,7 @@
             <mat-error *ngIf="form.controls['nodeName'].hasError('maxlength') || form.controls['nodeName'].hasError('minlength')">
               {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
             </mat-error>
-            <mat-hint>2-12个字符</mat-hint>
+            <mat-hint>2-16个字符</mat-hint>
           </mat-form-field>
 
           <div class="secret add" (click)="addSecretKey()">
