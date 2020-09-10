@@ -12,21 +12,34 @@
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
     </ion-refresher-content>
   </ion-refresher>
-  <div [ngClass]="['common-card', s.status === 'off' ? 'disabled' : '']" *ngFor="let s of servers" (click)="handleServerClick(s)">
-    <div class="card-header">
-      <div class="title">{{ s.name }}</div>
-      <div [ngClass]="['status', s.status === 'on' ? 'is-active' : '']">
-        <span *ngIf="s.status === 'on'">{{ 'poweron' | fanyi }}</span>
-        <span *ngIf="s.status === 'off'">{{ 'poweroff' | fanyi }}</span>
+  <div *ngFor="let s of servers" >
+    <div class="swiper-container" [attr.data-key]="s.name" #slide>
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <div [ngClass]="['common-card', s.status === 'off' ? 'disabled' : '']" (click)="handleServerClick(s)">
+            <div class="card-header">
+              <div class="title">{{ s.name }}</div>
+              <div [ngClass]="['status', s.status === 'on' ? 'is-active' : '']">
+                <span *ngIf="s.status === 'on'">{{ 'poweron' | fanyi }}</span>
+                <span *ngIf="s.status === 'off'">{{ 'poweroff' | fanyi }}</span>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="ip">IP:{{ s.host }}</div>
+              <div class="stat">
+                <stat-item [className]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+                <stat-item [className]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
+                <stat-item [className]="'icon_users_30' + getStatIconSuffix(s)" [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <span class="i-icon icon_delete_circle_40" (click)="deleteServer(s.name)"></span>
+        </div>
       </div>
     </div>
-    <div class="card-content">
-      <div class="ip">IP:{{ s.host }}</div>
-      <div class="stat">
-        <stat-item [className]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-        <stat-item [className]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
-        <stat-item [className]="'icon_users_30' + getStatIconSuffix(s)" [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
-      </div>
-    </div>
+
+    
   </div>
 </ion-content>

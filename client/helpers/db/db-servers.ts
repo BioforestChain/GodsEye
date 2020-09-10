@@ -19,6 +19,10 @@ export class DBServers {
     await this.store.put({ name: server.name, host: server.host, s: this.serialize(s) })
   }
 
+  async deleteServer(name: string){
+    await this.store.delete(name)
+  }
+
   async getServers() {
     const servers = await this.store.toArray()
     return servers.map(item => this.deserialize(item.s)) as Server[]
