@@ -95,6 +95,9 @@ export class Api {
   delUser(params: { email: string }) {
     return this.ajax.delete('/user', params)
   }
+  batchDeleteUser(params: { emails: string[] }) {
+    return this.ajax.delete('/user/batch', params)
+  }
   getUser(params: { email: string }) {
     return this.ajax.get('/user', params)
   }
