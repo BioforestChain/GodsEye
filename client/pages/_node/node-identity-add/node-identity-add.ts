@@ -54,6 +54,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
   result: BatchAddNodeIdentityResult
   step: 1 | 2 | 3 = 1
   secretPrefix = 'secretKey'
+  secretIndex = 0
   isShowPassword = false
   magic = this.appService.getChainInfo().magic
   serverName = this.appService.getServerInfo().name
@@ -114,10 +115,12 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     this.step = 1
     this.identity = null
     this.errorMessage = null
+    this.secretIndex=0
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
-    const index = this.secretKeys.length + 1
+    this.secretIndex++
+    const index = this.secretIndex
     const name = `${this.secretPrefix}_${index}`
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
@@ -125,6 +128,9 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
   }
 
   deleteSecretKey(name: string) {
+    if(this.secretKeys.length===1){
+      return
+    }
     const idx = this.secretKeys.findIndex(x => x.name === name)
     if (idx >= 0) {
       this.secretKeys.splice(idx, 1)

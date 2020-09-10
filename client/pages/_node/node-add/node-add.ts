@@ -31,10 +31,11 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
   }
   step: 1 | 2 | 3 = 1
   secretPrefix = 'secretKey'
+  secretIndex = 0
   isShowPassword = false
   magic = this.appService.getChainInfo().magic
   serverName = this.appService.getServerInfo().name
-
+  
   constructor(
     private api: Api,
     private nav: NavController,
@@ -83,10 +84,12 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     this.step = 1
     this.node = null
     this.errorMessage = null
+    this.secretIndex=0
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
-    const index = this.secretKeys.length + 1
+    this.secretIndex++
+    const index = this.secretIndex
     const name = `${this.secretPrefix}_${index}`
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
