@@ -51,6 +51,7 @@ export class MailHelper {
      * @param {string} text
      */
     public async sendTextMail(to: string, subject: string, text: string) {
+        logger.info(`Message sent: to:${to}, content:${text}`)
         const info = await this._transporter.sendMail({
             from: configHelper.mail.user,
             to,
@@ -58,7 +59,6 @@ export class MailHelper {
             text,
         })
 
-        logger.info(`Message sent: to:${to}, content:${text}, messageId:${info.messageId}`)
         return info
     }
 
