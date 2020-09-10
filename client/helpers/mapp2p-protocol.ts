@@ -1,5 +1,4 @@
 import { BBuffer as Buffer } from "@bfchain/util-buffer";
-import { getHexFromArrayBuffer, parseHexToArrayBuffer } from '@bfchain/util-encoding-hex'
 
 export class Mapp2pProtocolHelper {
   textDecoder = new TextDecoder();
@@ -44,14 +43,14 @@ export class Mapp2pProtocolHelper {
     res.set(version, 0);
     res.set(counter, version.length);
     res.set(encryptText, version.length + counter.length);
-    return getHexFromArrayBuffer(res);
+    return this.Uint8ArrayToBase64(res)
   }
   /**对文本进行解密 */
   async decrypt(password: string, decrypt_content: any) {
     const key = await this.getCryptoKey(password);
     const encrypt_arraybuffer =
       typeof decrypt_content === "string"
-        ? parseHexToArrayBuffer(decrypt_content)
+        ? this.base64ToArrayBuffer(decrypt_content)
         : decrypt_content instanceof ArrayBuffer
         ? decrypt_content
         : decrypt_content.buffer;
