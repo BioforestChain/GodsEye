@@ -125,8 +125,14 @@ export class ServerAccountManage implements ViewWillEnter {
       const e = v.data.filter(x => x.checked).map(x => x.email)
       emails.push(...e)
     })
-    console.log(emails)
-    this.snackBar.error('Unimplemented')
+    const res = await this.api.batchDeleteUser({ emails })
+    if (res.code === 0) {
+      this.snackBar.success('删除成功')
+      this.selectMode = false
+      this.initList()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
   }
 }
 
