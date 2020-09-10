@@ -34,6 +34,7 @@ export class Router {
             { urlOption: API_OPTION.SET_CHAIN_CUSTOM_CONFIG, handler: this.__localOp.setChainCustomConfig },
             { urlOption: API_OPTION.BIND_CHAIN, handler: this.__localOp.bindChainBatch },
             { urlOption: API_OPTION.UNBIND_CHAIN, handler: this.__localOp.unbindChainBatch },
+            // { urlOption: API_OPTION.UPLOAD_PACKAGE, handler: this.__localOp.postPackage },
 
             { urlOption: API_OPTION.ADD_NODE, handler: this.__remoteOp.addNodeInfo },
             { urlOption: API_OPTION.ADD_NODE_BATCH, handler: this.__remoteOp.addNodeInfoBatch },

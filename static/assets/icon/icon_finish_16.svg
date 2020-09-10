@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>icon_finish_16</title>
+    <g id="上帝之眼UI-kit" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="btn_滑动_完成" transform="translate(-270.000000, -17.000000)" fill="#67C23A">
+            <g id="icon_finish_16" transform="translate(270.000000, 17.000000)">
+                <path d="M8,0 C12.418278,0 16,3.581722 16,8 C16,12.418278 12.418278,16 8,16 C3.581722,16 0,12.418278 0,8 C0,3.581722 3.581722,0 8,0 Z M11.5770017,4.45360247 L6.71,9.32 L4.64648743,7.25667901 L3.23227387,8.67089257 L6.7102063,12.148825 L12.9912153,5.86781603 L11.5770017,4.45360247 Z" id="形状"></path>
+            </g>
+        </g>
+    </g>
+</svg>

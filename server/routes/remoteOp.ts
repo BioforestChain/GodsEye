@@ -427,8 +427,8 @@ export class RemoteOp {
                     },
                     CHAIN_API_PATH.SET_SYSTEM_KEY
                 )
-                await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
                 if (result && result.success) {
+                    await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
                     //只有远程节点修改成功才更新身份的密钥
                     const subFunc = async (address: string, secret: string) => {
                         await this.__nodeIdentityDB.model.updateOne({ address, hostname, magic }, { $set: { key: secret } })

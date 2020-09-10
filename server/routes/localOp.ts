@@ -1,12 +1,14 @@
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
 import { BaseUtil } from '../helpers/utils/baseUtil'
+import * as path from 'path'
 import * as fs from 'fs'
 import { logger } from '../logger'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
+import { VersionDB } from '../db/versionDB'
 import { UserDB } from '../db/userDB'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
-import { RESPONSE_CODE, ROLE } from '../common'
+import { RESPONSE_CODE, ROLE, VERSION_TYPE, VERSION_USE, PACKAGE_OS } from '../common'
 import { NodeManageConfigDB } from '../db/nodeManageConfigDB'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
@@ -16,6 +18,7 @@ export class LocalOp {
     constructor(
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __userDB: UserDB,
+        private __versionDB: VersionDB,
         private __nodeManageConfigDB: NodeManageConfigDB,
         private __baseUtil: BaseUtil
     ) {}
@@ -232,38 +235,76 @@ export class LocalOp {
         await Promise.all(promiseArr)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
-    // /**
-    //  * 获取版本信息
-    //  */
-    // @bindThis
-    // async getVersion(ctx: KoaContext) {
-    //     const query = ctx.request.query
-    //     const _getVersion = async (): Promise<BFChainGodEyes.ResponseData> => {
-    //         try {
-    //             const use: number = query.use || VERSION_USE.BFCHAIN
-    //             if (query.version) {
-    //                 // 获取对应版本
-    //                 const version = await this.__versionDB.getVersion(query.version, use)
-    //                 return { status: 1, upgrade: version }
-    //             } else {
-    //                 // 获取最新版本
-    //                 const latest = await this.__versionDB.getLatestVersion(use)
-    //                 // TODO: 排序
-    //                 if (latest) {
-    //                     return { status: 1, upgrade: latest }
-    //                 }
-    //                 throw new Error('no version info in db')
-    //             }
-    //         } catch (e) {
-    //             return { status: 0, error: e }
-    //         }
-    //     }
 
-    //     const respData = await _getVersion()
-    //     // const msg = `获取版本信息：${wrapMessage(respData)}`;
-    //     // logger.printLog(msg);
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', respData)
-    // }
+    /**
+     * 获取版本信息
+     */
+    @bindThis
+    async getVersion(ctx: KoaContext) {
+        const { os, use, version, magic } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo)
+    }
+
+    /**
+     * 获取最新版本信息
+     */
+    @bindThis
+    async getLatestVersion(ctx: KoaContext) {
+        const { os, use, magic } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const versionInfo = await this.__versionDB.getLatestVersion(use, os, magic)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo)
+    }
+
+    /**
+     * 上传安装包
+     */
+    @bindThis
+    async postPackage(ctx: KoaContext) {
+        const { version, packageType, os, use, versionType, content, height, magic } = ctx.request.body
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const versionNumber = this.__baseUtil.getVersionNumber(version)
+        const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber }, { _id: false, versionNumber: 1 })
+        if (isExistVersion) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_ALREADY_EXIST, `version:${version} use:${use} os:${os} already exist`)
+        const packageFiles = ctx.request.files!['packageFiles'] as any
+        const pictures = ctx.request.files!['pictures'] as any
+        const errorFiles = []
+        const files = []
+        let totalSize = 0
+        const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        const versionFormatStr = this.__baseUtil.getVersion(version)
+        const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/`)
+        const packageSavePath = path.join(fileSaveRootPath, './package')
+        const pictureSavePath = path.join(fileSaveRootPath, './picture')
+        if (!fs.existsSync(packageSavePath)) fs.mkdirSync(packageSavePath, { recursive: true })
+        if (!fs.existsSync(pictureSavePath)) fs.mkdirSync(pictureSavePath, { recursive: true })
+
+        for (const file of packageFiles) {
+            if (!file.name.endsWith('.zip')) errorFiles.push(file.name)
+            fs.renameSync(file.path, path.join(packageSavePath, file.name))
+            files.push({ size: file.size, hash: file.hash!, name: file.name })
+            totalSize += file.size
+        }
+        if (errorFiles.length) {
+            throw new Error(`${errorFiles.join(',')} not zip file`)
+        }
+        const errorPictures = []
+        for (let i = 0; i < pictures.length; i++) {
+            const file = pictures[i]
+            if (!file.name.endsWith('.jpg') && !file.name.endsWith('.png')) errorPictures.push(file.name)
+            fs.renameSync(file.path, path.join(pictureSavePath, file.name))
+        }
+        if (errorPictures.length) {
+            //todo 删除文件!!!!!!!!!!!!!!!!!!!!
+            throw new Error(`${errorPictures.join(',')} not png or jpg file`)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
 
     // @bindThis
     // async queryVersion(ctx: KoaContext) {

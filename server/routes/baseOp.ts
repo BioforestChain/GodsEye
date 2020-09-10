@@ -56,7 +56,13 @@ export class BaseOp {
         // let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
         // if (invalidUserMap) invalidUserMap.delete(user.uid)
         // this.__logOpHelper.loginMessage(user.name)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { name: user.name, role: user.role, status: user.status, token: token })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, {
+            bindingMagics: user.bindingMagics,
+            name: user.name,
+            role: user.role,
+            status: user.status,
+            token: token,
+        })
     }
 
     /**
@@ -187,10 +193,14 @@ export class BaseOp {
     //  * 获取用户信息
     //  */
     // @bindThis
-    // userInfo(ctx: KoaContext) {
-    //     const token = ctx.cookies.get('jwt')
-    //     const userInfo = decode(token as string)
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, username: userInfo.username, role: userInfo.role })
+    // async userInfo(ctx: KoaContext) {
+    //     const user = ctx.userInfo!
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, {
+    //         bindingMagics: user.bindingMagics,
+    //         name: user.name,
+    //         role: user.role,
+    //         status: user.status,
+    //     })
     // }
 
     /**
@@ -306,13 +316,13 @@ export class BaseOp {
      */
     @bindThis
     async getUser(ctx: KoaContext) {
-        const { role, email } = ctx.userInfo!
+        const { role, email, bindingMagics, name } = ctx.userInfo!
         const targetEmail = ctx.request.query.email
         const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1 }
         let returnData
         if (targetEmail === email) {
             //我看我自己,直接返回token资料
-            returnData = { name: ctx.userInfo!.name, email, role }
+            returnData = { name, email, role, bindingMagics }
         } else {
             //普通用户不能看别人资料,管理员可以看普通用户
             if (role === ROLE.USER) {

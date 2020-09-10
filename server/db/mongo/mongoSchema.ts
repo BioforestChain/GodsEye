@@ -6,15 +6,20 @@ function initDataBase(mongoDb: MongoModel) {
     const versionInfoSchema = new Schema<BFChainGodEyesMongoModel.VersionInfoInsertModel>(
         {
             id: { type: String, unique: true },
-            version: { type: String }, //版本号
-            versionNumber: { type: Number },
-            use: { type: Number, default: 1 }, //版本用途（1.节点程序 2.升级程序）
-            type: { type: Number, default: 1 }, //版本类型（1.普通更新版本 2.强制更新版本）
-            height: Number, //强制更新高度
-            totalSize: Number, //总大小（B）
+            version: { type: String, required: true }, //版本号
+            versionNumber: { type: Number, required: true },
+            use: { type: Number, default: 1, required: true }, //版本用途（1.节点程序 2.升级程序）
+            packageType: { type: Number, default: 1, required: true }, //安装包类型(1.pc 2.mobile)
+            versionType: { type: Number, default: 1, required: true }, //版本类型（1.正式版 2.尝鲜版）
+            height: { type: Number, required: true }, //更新高度
+            totalSize: { type: Number, required: true }, //总大小（B）
             files: [new Schema({ name: String, hash: String, size: Number }, { _id: false })],
-            os: String,
-            i18n: { content: { 'zh-Hans': String, eng: String }, description: { 'zh-Hans': String, eng: String } }, //国际化
+            os: { type: String, required: true },
+            content: { type: String, required: true },
+            uploaderName: { type: String, required: true },
+            magic: { type: String, required: true },
+            // description: { type: String, required: true },
+            // i18n: { content: { 'zh-Hans': String, eng: String }, description: { 'zh-Hans': String, eng: String } }, //国际化
         },
         {
             _id: false,
@@ -23,7 +28,7 @@ function initDataBase(mongoDb: MongoModel) {
     )
 
     // versionInfoSchema.index({ id: 1 });
-    versionInfoSchema.index({ versionNumber: -1, use: 1, os: 1 }, { unique: true })
+    versionInfoSchema.index({ versionNumber: -1, magic: 1, use: 1, os: 1 }, { unique: true })
     mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
 
     /**验证码信息表 */

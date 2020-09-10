@@ -72,10 +72,10 @@ declare namespace BFChainGodEyes {
         }
         /**端口号 */
         ports: {
-            /**上帝之眼的端口号 */
-            port: number
-            /**用于管理的链的端口号 */
-            blockChainPort: number
+            /**上帝之眼的https端口号 */
+            httpsPort: number
+            /**上帝之眼的http端口号 */
+            httpPort: number
             /**mongodb端口号 */
             mongo: number
         }
@@ -247,22 +247,28 @@ declare namespace BFChainGodEyes {
         }
     }
 
+    /** 安装包文件 */
+    type PackageFile = {
+        name: string
+        hash: string
+        size: number
+    }
+
     /** 版本信息 */
     type Version = {
-        ip: string
+        id: string
         version: string
         versionNumber: number
-        use: number
-        type: number
-        height: string
+        use: import('../common').VERSION_USE
+        packageType: import('../common').PACKAGE_TYPE
+        versionType: import('../common').VERSION_TYPE
+        height: number
         totalSize: string
-        incSize: string
-        downloaded: boolean
-        install: number
-        upgradeMode: number
-        upgrading: boolean
         files: PackageFile[]
-        i18n: I18n
+        os: import('../common').PACKAGE_OS
+        content: string
+        uploaderName: string
+        magic:string
     }
 
     /**节点管理配置 */
