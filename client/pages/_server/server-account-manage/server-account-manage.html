@@ -28,10 +28,14 @@
       <mat-checkbox [(ngModel)]="item2.checked" [ngClass]="[selectMode ? '' : 'hidden', item2.checked ? 'active' : '', 'common']"></mat-checkbox>
       <a class="op" (click)="handleDetailClick(item2)">
         <div class="avatar">{{ item2.name[0] }}</div>
-        <div class="detail">
+        <div class="detail" *ngIf="appService.userIsSuperAdmin">
           <p>{{ item2.name }}<span [class]="'role-'+getRole(item2.role)">{{ getRole(item2.role) |fanyi }}</span></p>
           <span>{{ item2.email }}</span>
           <span>Magic: {{ getMagic(item2)||'暂无' }}</span>
+        </div>
+        <div class="detail" *ngIf="appService.userIsChainAdmin">
+          <p>{{ item2.name }}<span *ngIf="isChainBound(item2)" [class]="'status-chain-bound'">已绑定</span></p>
+          <span>{{ item2.email }}</span>
         </div>
         <a [ngClass]="['operation',selectMode?'hidden':'']">
           <span class="i-icon icon_more"></span>
@@ -42,7 +46,7 @@
   <div class="empty" *ngIf="otherList.length === 0"></div>
   <div class="offset-bottom" *ngIf="otherList.length !== 0"></div>
   <div *ngIf="me && notNodeAdmin(me.role)" [ngClass]="['add-btn',selectMode?'hidden':'']">
-    <button mat-button class="normal" routerLink="../account-add" routerDirection="forward">{{ 'addAccount' | fanyi }}</button>
+    <button mat-button class="normal" routerLink="../account-add" routerDirection="forward">{{ '新增' + newAccountName }}</button>
   </div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
     <mat-checkbox

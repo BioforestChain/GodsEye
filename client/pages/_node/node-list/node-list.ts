@@ -40,7 +40,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ]
   goVersionDetail(v) {
     if (!this.appService.userIsSuperAdmin) {
-      this.nav.navigateForward(['node', 'node-version-detail', 'view',v.version])
+      this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version])
     }
   }
   deleteVersion(v) {}
@@ -79,8 +79,11 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     })
   }
   async reloadNodes(event) {
-    await this.nodeService.updateNodeList()
-    event.target.complete()
+    try {
+      await this.nodeService.updateNodeList()
+    } finally {
+      event.target.complete()
+    }
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
