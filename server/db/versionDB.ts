@@ -12,10 +12,10 @@ export class VersionDB extends Database<BFChainGodEyesMongoModel.VersionInfoMong
 
     async getVersion(version: string, use: VERSION_USE, os: PACKAGE_OS, magic: string) {
         const versionNumber = baseUtil.getVersionNumber(version)
-        return await this.getOneData({ versionNumber, use, os, magic })
+        return await this.getOneData({ versionNumber, use, os, magic }, {}, { _id: 0 })
     }
 
     async getLatestVersion(use: VERSION_USE, os: PACKAGE_OS, magic: string) {
-        return await this.getOneData({ use, os, magic }, { versionNumber: -1 })
+        return await this.getOneData({ use, os, magic }, { versionNumber: -1 }, { _id: 0 })
     }
 }

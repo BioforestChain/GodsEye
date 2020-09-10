@@ -4,6 +4,7 @@ import { CustomError } from '../../helpers/moduleError/customError'
 import { HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
 import { logger } from '../../logger'
+import * as fs from 'fs'
 
 @Injectable()
 export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
@@ -92,6 +93,14 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         ADD_CHAIN: async (ctx: KoaContext) => {
             return Object.assign(ctx.request.files, ctx.request.body, {})
         },
+        UPLOAD_PACKAGE: async (ctx: KoaContext) => {
+            const args = ctx.request.body
+            args.packageType = Number(args.packageType)
+            args.versionType = Number(args.versionType)
+            args.use = Number(args.use)
+            args.height = Number(args.height)
+            return Object.assign(ctx.request.files, ctx.request.body, {})
+        },
         // ADD_IDENTITY_BATCH: async (ctx: KoaContext) => {
         //     return Object.assign(ctx.request.files, ctx.request.body, {})
         // },
@@ -100,8 +109,14 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         // },
         GET_CHAIN_LIST: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
-            args.limit = Number(args.limit)
-            args.offset = Number(args.offset)
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
+            return args
+        },
+        GET_VERSION_LIST: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             return args
         },
         // 'POST_/api/admin/upload': async (ctx: KoaContext) => {
@@ -117,14 +132,30 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
     private _specialErrorHandleApi: {
         [apiTag: string]: (ctx: KoaContext, err: Error) => Promise<any>
     } = {
-        // 'POST_/api/admin/upload': async (ctx: KoaContext, err: Error) => {
-        //     if (ctx.request.files) {
-        //         for (const filename in ctx.request.files) {
-        //             const file = ctx.request.files[filename]
-        //             logger.info(`delete upload file when check args ${file.path}`)
-        //             if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-        //         }
-        //     }
-        // },
+        ADD_CHAIN: async (ctx: KoaContext, err: Error) => {
+            if (ctx.request.files) {
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename]
+                    logger.debug(`delete upload file when check args ${file.path}`)
+                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+                }
+            }
+        },
+        UPLOAD_PACKAGE: async (ctx: KoaContext, err: Error) => {
+            if (ctx.request.files) {
+                for (const filename in ctx.request.files) {
+                    const file = ctx.request.files[filename] as any
+                    if (file && file.length) {
+                        for (let fi of file) {
+                            logger.debug(`delete upload file when check args ${fi.path}`)
+                            if (fs.existsSync(fi.path)) fs.unlinkSync(fi.path)
+                        }
+                    } else {
+                        logger.debug(`delete upload file when check args ${file.path}`)
+                        if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+                    }
+                }
+            }
+        },
     }
 }

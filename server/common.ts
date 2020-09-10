@@ -134,6 +134,10 @@ export enum RESPONSE_CODE {
     CHAIN_CUSTOM_CONFIG_NOT_EXIST = 10138,
     /**该版本已存在 */
     VERSION_ALREADY_EXIST = 10139,
+    /**安装包文件不合法 */
+    PACKAGE_FILE_ILLEGAL = 10140,
+    /**图片格式不合法 */
+    PICTURE_FILE_ILLEGAL = 10141,
 }
 
 export enum HTTP_METHODS {
@@ -215,8 +219,16 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
     /**解绑链 */
     UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
-    // /**上传安装包 */
-    // UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 2 },
+    /**上传安装包 */
+    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 2 },
+    /**删除版本 */
+    DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: '/version', auth: 6 },
+    /**获取版本列表 */
+    GET_VERSION_LIST: { method: HTTP_METHODS.GET, path: '/version/list', auth: 2 },
+    /**获取版本信息 */
+    GET_VERSION: { method: HTTP_METHODS.GET, path: '/version', auth: 2 },
+    /**获取最新版本 */
+    GET_LATEST_VERSION: { method: HTTP_METHODS.GET, path: '/version/latest', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -304,7 +316,7 @@ export enum CHAIN_NET_TYPE {
 }
 
 export const REGEX_OBJECT = {
-    VERSION: /^v?\d(\d?){2}(\.\d(\d?){2}){2}$/i,
+    VERSION: /^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i,
     HTTP_RANGE: /^bytes=([0-9]+)-/,
     PHONE_NUMBER_STRING: /^1([38][0-9]|4[5-9]|5[0-3,5-9]|66|7[0-8]|9[89])[0-9]{8}$/,
     USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{6,12}$/,

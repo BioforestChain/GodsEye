@@ -3,7 +3,7 @@ import path = require('path')
 import { logger } from '../../logger'
 import { errorCode } from '../moduleError/errorCode'
 import { CustomError } from '../moduleError/customError'
-import uuid from 'uuid'
+import * as uuid from 'uuid'
 import { REGEX_OBJECT, RESPONSE_CODE } from '../../common'
 
 export class BaseUtil {
@@ -22,13 +22,20 @@ export class BaseUtil {
     }
 
     /**
+     * 使用uuidv1生成随机字符串
+     */
+    uuidv1(): string {
+        return uuid.v1()
+    }
+
+    /**
      * 判断版本号的格式是否正确
      * 返回版本号
      * @param {string} version 1.1.0 or v1.1.0 or V1.1.0
      * @returns
      */
     getVersion(version: string) {
-        if (/^v?\d(\d?){2}(\.\d(\d?){2}){2}$/i.test(version) === false) {
+        if (REGEX_OBJECT.VERSION.test(version) === false) {
             throw new Error(`version:${version} is invalid`)
         }
         const vcode = version.toString().replace(/^v/i, '')
@@ -44,14 +51,14 @@ export class BaseUtil {
     getVersionNumber(version: string) {
         const vcode = this.getVersion(version)
         /* 一共分三位：
-         * 大版本号：*1000000
-         * 中版本号：*1000
+         * 大版本号：*100000000
+         * 中版本号：*10000
          * 小版本号：*1
          */
         const vcodeArr = vcode.split('.')
         let res = 0
-        res += (parseInt(vcodeArr[0]) || 0) * 1000000
-        res += (parseInt(vcodeArr[1]) || 0) * 1000
+        res += (parseInt(vcodeArr[0]) || 0) * 100000000
+        res += (parseInt(vcodeArr[1]) || 0) * 10000
         res += parseInt(vcodeArr[2]) || 0
         return res
     }
