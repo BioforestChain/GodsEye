@@ -21,6 +21,7 @@ import { ServerComponents } from './server.components'
 import { ServerList } from './server-list/server-list'
 import { ServerAdd } from './server-add/server-add'
 import { ServerAccountChainBind } from './server-account-chain-bind/server-account-chain-bind'
+import { ServerAccountNodeAdminBind } from './server-account-node-admin-bind/server-account-node-admin-bind'
 
 import { StatItem } from './components/stat-item/stat-item'
 import { ServerShutdown } from './server-shutdown/server-shutdown'
@@ -43,6 +44,7 @@ const routes: Routes = [
       { path: 'account-detail/:email', component: ServerAccountDetail },
       { path: 'account-add', component: ServerAccountAdd },
       { path: 'account-chain-bind/:email', component: ServerAccountChainBind },
+      { path: 'account-node-admin-bind', component: ServerAccountNodeAdminBind },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -50,7 +52,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, ServerAccountChainBind, StatItem],
+  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, ServerAccountChainBind, ServerAccountNodeAdminBind, StatItem],
   imports: [
     CommonModule,
     ComponentsModule,

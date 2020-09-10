@@ -13,9 +13,9 @@
     <span class="i-icon icon_add_circle_blue"></span>
     <span>{{'n_addDiskPath' | fanyi}}</span>
   </div>
-  <div class="removable" *ngFor="let s of diskPaths">
+  <div class="removable" *ngFor="let s of diskPaths;index as i">
     <mat-form-field floatLabel="always" [ngClass]="[s.removing?'removing':'']">
-      <div class="label">{{ 'n_diskPath' | fanyi }}({{s.index}})</div>
+      <div class="label">{{ 'n_diskPath' | fanyi }}({{i+1}})</div>
       <mat-label></mat-label>
       <div class="disk remove">
         <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>

@@ -18,6 +18,7 @@ export class ServerAccountDetail implements ViewWillEnter {
   userInfo
   email
   isMe
+  managingAccountMagic
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -39,6 +40,12 @@ export class ServerAccountDetail implements ViewWillEnter {
         return 'unknown'
     }
   }
+  get isChainBound(){
+    if(this.userInfo && this.userInfo.bindingMagics){
+      return this.userInfo.bindingMagics.includes(this.managingAccountMagic)
+    }
+    return false
+  }
   get magic() {
     if (!this.userInfo) {
       return undefined
@@ -51,9 +58,15 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
     return this.userInfo.bindingMagics[0]
   }
+  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
+      const res = await this.api.getUser({email:this.appService.getUserInfo().email})
+      const magics=res.data.bindingMagics
+      if(magics&&magics.length>0){
+        this.managingAccountMagic=magics[0]
+      }
     } catch (e) {
       this.snackBar.error('a_failedReadDetail')
       this.nav.navigateBack(['server', 'account-manage'])
@@ -89,10 +102,14 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email])
   }
   handleUnbindMagic() {
+    let msg = '是否确定解除绑定的节点管理员？'
+    if (this.appService.userIsSuperAdmin) {
+      msg = '是否确定解除绑定链'
+    }
     const sub = this.confirm
       .open({
         type: 'regular',
-        content: '是否确定解除绑定链',
+        content: msg,
         btn1: 'cancel',
         btn2: 'confirm',
         // highlight
@@ -105,6 +122,27 @@ export class ServerAccountDetail implements ViewWillEnter {
         }
       })
   }
+  @asyncLoadingGenerator()
+  async handleAssociate() {
+    const res = await this.api.getUser({email:this.appService.getUserInfo().email})
+    const magics = res.data.bindingMagics
+    if (magics && magics.length > 0) {
+      const bindDatas = {}
+      bindDatas[this.userInfo.email] = magics[0]
+      const r = await this.api.batchBindChain({
+        bindDatas,
+      })
+      if (r.code === 0) {
+        this.snackBar.success('绑定成功')
+        this.nav.back()
+      } else {
+        this.snackBar.error(`r_${r.code}`)
+      }
+    } else {
+      this.snackBar.error('绑定失败，您当前还没有可管理的链')
+    }
+  }
+
   deleteUser() {
     const sub = this.confirm
       .open({

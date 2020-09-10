@@ -9,15 +9,20 @@
 <ion-content class="common no-bg-img">
   <div class="content">
     <div class="detail" *ngIf="userInfo">
-      <span class="role" [class]="'role-' + getRole(userInfo.role)">{{ getRole(userInfo.role)|fanyi }}</span>
+      <span *ngIf="appService.userIsSuperAdmin" class="role" [class]="'role-' + getRole(userInfo.role)">{{ getRole(userInfo.role)|fanyi }}</span>
+      <span *ngIf="appService.userIsChainAdmin && isChainBound" class="role" [class]="'status-chain-bound'">已绑定</span>
       <div class="avatar">{{ userInfo.name[0].toUpperCase() }}</div>
       <p class="name">{{ userInfo.name }}</p>
       <p class="email">{{ userInfo.email }}</p>
       <p class="magic" *ngIf="!appService.userIsNodeAdmin">Magic: {{ magic||'暂无' }}</p>
     </div>
   </div>
-  <div class="button-only" *ngIf="appService.userIsSuperAdmin">
+  <div class="button-only" *ngIf="appService.userIsSuperAdmin && !isMe">
     <button *ngIf="magic" mat-button class="normal" (click)="handleUnbindMagic()">解除绑定链</button>
     <button *ngIf=" userInfo && !magic" mat-button class="normal" (click)="handleBindMagic()">绑定链</button>
+  </div>
+  <div class="button-only" *ngIf="appService.userIsChainAdmin && !isMe">
+    <button *ngIf="magic" mat-button class="normal" (click)="handleUnbindMagic()">解除节点管理员</button>
+    <button *ngIf=" userInfo && !magic" mat-button class="normal" (click)="handleAssociate()">绑定节点管理员</button>
   </div>
 </ion-content>

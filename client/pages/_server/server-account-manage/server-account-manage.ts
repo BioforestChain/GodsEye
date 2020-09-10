@@ -7,15 +7,22 @@ import { LoadingController, ViewWillEnter, NavController } from '@ionic/angular'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { USER_ROLE } from '@helpers/constants'
+import { AppService } from '@app/app.service'
 
 @Component({
   selector: 'server-account-manage',
   templateUrl: 'server-account-manage.html',
 })
 export class ServerAccountManage implements ViewWillEnter {
-  constructor(private api: Api, private snackBar: SnackBar, private nav: NavController, private loadingController: LoadingController) {}
-  public me: { email: string; role: number; name: string }
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean, magic:string }[] }[] = []
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    public appService: AppService,
+    private nav: NavController,
+    private loadingController: LoadingController
+  ) {}
+  public me: { email: string; role: number; name: string; bindingMagics: string[] }
+  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string }[] }[] = []
   selectMode = false
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   @asyncLoadingGenerator()
@@ -27,17 +34,26 @@ export class ServerAccountManage implements ViewWillEnter {
   ionViewWillEnter() {
     this.initList()
   }
-  notNodeAdmin(role:USER_ROLE){
-    return role!==USER_ROLE.NodeAdmin
+  notNodeAdmin(role: USER_ROLE) {
+    return role !== USER_ROLE.NodeAdmin
   }
-  getMagic(user){
-    if(!user){
+  getMagic(user) {
+    if (!user) {
       return undefined
     }
-    if(!user.bindingMagics || user.bindingMagics.length===0){
+    if (!user.bindingMagics || user.bindingMagics.length === 0) {
       return undefined
     }
     return user.bindingMagics[0]
+  }
+  get newAccountName() {
+    if (this.appService.userIsSuperAdmin) {
+      return '管理员'
+    } else if (this.appService.userIsChainAdmin) {
+      return '节点管理员'
+    } else {
+      return '--'
+    }
   }
   getRole(role: USER_ROLE) {
     switch (role) {
@@ -50,6 +66,12 @@ export class ServerAccountManage implements ViewWillEnter {
       default:
         return 'unknown'
     }
+  }
+  isChainBound(item) {
+    if (!this.me.bindingMagics || this.me.bindingMagics.length === 0) {
+      return false
+    }
+    return item.bindingMagics.includes(this.me.bindingMagics[0])
   }
   get selectedCount() {
     let c = 0
