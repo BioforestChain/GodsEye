@@ -40,8 +40,8 @@ export class ServerAccountDetail implements ViewWillEnter {
         return 'unknown'
     }
   }
-  get isChainBound(){
-    if(this.userInfo && this.userInfo.bindingMagics){
+  get isChainBound() {
+    if (this.userInfo && this.userInfo.bindingMagics) {
       return this.userInfo.bindingMagics.includes(this.managingAccountMagic)
     }
     return false
@@ -62,10 +62,10 @@ export class ServerAccountDetail implements ViewWillEnter {
   async ionViewWillEnter() {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
-      const res = await this.api.getUser({email:this.appService.getUserInfo().email})
-      const magics=res.data.bindingMagics
-      if(magics&&magics.length>0){
-        this.managingAccountMagic=magics[0]
+      const res = await this.api.getUser({ email: this.appService.getUserInfo().email })
+      const magics = res.data.bindingMagics
+      if (magics && magics.length > 0) {
+        this.managingAccountMagic = magics[0]
       }
     } catch (e) {
       this.snackBar.error('a_failedReadDetail')
@@ -98,6 +98,18 @@ export class ServerAccountDetail implements ViewWillEnter {
       this.snackBar.error(`r_${res.code}`)
     }
   }
+  @asyncLoadingGenerator()
+  async doUnassociateMagic() {
+    const unbindDatas = {}
+    unbindDatas[this.userInfo.email] = this.managingAccountMagic
+    const res = await this.api.batchUnbindChain({ unbindDatas })
+    if (res.code === 0) {
+      this.snackBar.success('解绑成功')
+      this.reloadUserDetail()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
   handleBindMagic() {
     this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email])
   }
@@ -118,13 +130,17 @@ export class ServerAccountDetail implements ViewWillEnter {
       .subscribe(async status => {
         sub.unsubscribe()
         if (status) {
-          this.doUnbindMagic()
+          if (this.appService.userIsSuperAdmin) {
+            this.doUnbindMagic()
+          } else if (this.appService.userIsChainAdmin) {
+            this.doUnassociateMagic()
+          }
         }
       })
   }
   @asyncLoadingGenerator()
-  async handleAssociate() {
-    const res = await this.api.getUser({email:this.appService.getUserInfo().email})
+  async handleAssociateMagic() {
+    const res = await this.api.getUser({ email: this.appService.getUserInfo().email })
     const magics = res.data.bindingMagics
     if (magics && magics.length > 0) {
       const bindDatas = {}
