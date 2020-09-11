@@ -4,7 +4,7 @@
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
-  <div class="title">{{ 'addAccount' | fanyi }}</div>
+  <div class="title">{{ '新增' + nameKey }}</div>
   <form class="common" #formDirective [formGroup]="form">
     <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">
       <div class="label">{{ nameKey }}</div>

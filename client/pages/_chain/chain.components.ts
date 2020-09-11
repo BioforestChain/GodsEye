@@ -5,14 +5,8 @@ import { slideInOutAnimation } from '@helpers/animations'
   template: `
     <ion-router-outlet></ion-router-outlet>
   `,
-  animations: [slideInOutAnimation]
 })
-export class ChainComponents implements OnInit{
-  @HostBinding('@routeAnimation') routeAnimation = true
-
-  constructor() {
-  }
-  async ngOnInit() {
-
-  }
+export class ChainComponents implements OnInit {
+  constructor() {}
+  async ngOnInit() {}
 }
