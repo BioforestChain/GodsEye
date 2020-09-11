@@ -246,12 +246,13 @@ declare namespace BFChainGodEyes {
         packageType: import('../common').PACKAGE_TYPE
         versionType: import('../common').VERSION_TYPE
         height: number
-        totalSize: string
+        totalSize: number
         files: PackageFile[]
         os: import('../common').PACKAGE_OS
         content: string
         uploaderName: string
-        magic: string
+        magic?: string
+        images: string[]
     }
 
     /**节点管理配置 */

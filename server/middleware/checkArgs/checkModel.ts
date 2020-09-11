@@ -1,5 +1,5 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
-import { REGEX_OBJECT, ROLE, RESPONSE_CODE } from '../../common'
+import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
 import { baseUtil } from '../../helpers/utils/baseUtil'
 import { UserDB } from '../../db/userDB'
@@ -278,6 +278,12 @@ export class CheckRule {
     }
 
     @bindThis
+    async stringOfLength1_2000(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string' && arg.length >= 1 && arg.length <= 2000
+        if (!result) throw 'should be a string of length between 1~2000'
+    }
+
+    @bindThis
     async stringOfLength2_16(arg: any, ctx: KoaContext) {
         let result = typeof arg === 'string' && arg.length >= 2 && arg.length <= 16
         if (!result) throw 'should be a string of length between 2~16'
@@ -323,6 +329,46 @@ export class CheckRule {
             const accounts = arg[hostname]
             await this.object(accounts, ctx).catch(e => {
                 throw `value:${e}`
+            })
+        }
+    }
+
+    @bindThis
+    async packageType(arg: any, ctx: KoaContext) {
+        arg = Number(arg)
+        if (arg !== PACKAGE_TYPE.MOBILE && arg !== PACKAGE_TYPE.PC) throw 'should be 1 or 2'
+    }
+
+    @bindThis
+    async packageOs(arg: any, ctx: KoaContext) {
+        if (arg !== PACKAGE_OS.ANDROID && arg !== PACKAGE_OS.IOS && arg !== PACKAGE_OS.WIN32 && arg !== PACKAGE_OS.LINUX)
+            throw 'should be win32 or linux or ios or android'
+    }
+
+    @bindThis
+    async versionUse(arg: any, ctx: KoaContext) {
+        arg = Number(arg)
+        if (arg !== VERSION_USE.BFCHAIN && arg !== VERSION_USE.UPGRADE) throw 'should be 1 or 2'
+    }
+
+    @bindThis
+    async versionType(arg: any, ctx: KoaContext) {
+        arg = Number(arg)
+        if (arg !== VERSION_TYPE.BETA && arg !== VERSION_TYPE.STABLE) throw 'should be 1 or 2'
+    }
+
+    @bindThis
+    async fileArrayNotEmpty(arg: any, ctx: KoaContext) {
+        if (!arg || !arg.length) throw 'should be a file array not empty'
+        await this.fileArray(arg, ctx)
+    }
+
+    @bindThis
+    async fileArray(arg: any, ctx: KoaContext) {
+        if (!arg || !(arg.length >= 0)) throw 'should be a file array'
+        for (let file of arg) {
+            await this.file(file, ctx).catch(e => {
+                throw `element ${e}`
             })
         }
     }
@@ -390,6 +436,13 @@ export class CheckModel {
             nodePassword,
             stringArray,
             nodeChangePassword,
+            packageType,
+            packageOs,
+            versionUse,
+            versionType,
+            fileArrayNotEmpty,
+            fileArray,
+            stringOfLength1_2000,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -414,8 +467,8 @@ export class CheckModel {
                 license: crco([file]),
             },
             GET_CHAIN_LIST: {
-                limit: crco([integerGte0]),
-                offset: crco([integerGte0]),
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
             },
             GET_CHAIN: {
                 magic: crco([stringOfLengthGT0]),
@@ -541,6 +594,50 @@ export class CheckModel {
             },
             UNBIND_CHAIN: {
                 unbindDatas: crco([object]),
+            },
+            UPLOAD_PACKAGE: {
+                packageFiles: crco([fileArrayNotEmpty]),
+                pictures: crco([fileArray], undefined, true),
+                version: crco([version]),
+                packageType: crco([packageType]),
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                versionType: crco([versionType]),
+                content: crco([stringOfLength1_2000]),
+                height: crco([numbergte0]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+            },
+            DELETE_VERSION: {
+                id: crco([stringOfLengthGT0]),
+            },
+            GET_VERSION_LIST: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
+            },
+            GET_VERSION: {
+                version: crco([version]),
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+            },
+            GET_LATEST_VERSION: {
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+            },
+            GET_PACKAGE: {
+                version: crco([version]),
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+                filename: crco([stringOfLengthGT0]),
+            },
+            GET_VERSION_IMAGE: {
+                version: crco([version]),
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+                filename: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs

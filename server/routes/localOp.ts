@@ -242,8 +242,6 @@ export class LocalOp {
     @bindThis
     async getVersion(ctx: KoaContext) {
         const { os, use, version, magic } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo)
     }
@@ -254,8 +252,6 @@ export class LocalOp {
     @bindThis
     async getLatestVersion(ctx: KoaContext) {
         const { os, use, magic } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const versionInfo = await this.__versionDB.getLatestVersion(use, os, magic)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo)
     }
@@ -266,57 +262,81 @@ export class LocalOp {
     @bindThis
     async postPackage(ctx: KoaContext) {
         const { version, packageType, os, use, versionType, content, height, magic } = ctx.request.body
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const versionNumber = this.__baseUtil.getVersionNumber(version)
-        const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber }, { _id: false, versionNumber: 1 })
-        if (isExistVersion) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_ALREADY_EXIST, `version:${version} use:${use} os:${os} already exist`)
-        const packageFiles = ctx.request.files!['packageFiles'] as any
-        const pictures = ctx.request.files!['pictures'] as any
-        const errorFiles = []
-        const files = []
-        let totalSize = 0
         const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        if (use === VERSION_USE.BFCHAIN && !magic) throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `magic should be a string`)
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/`)
         const packageSavePath = path.join(fileSaveRootPath, './package')
         const pictureSavePath = path.join(fileSaveRootPath, './picture')
-        if (!fs.existsSync(packageSavePath)) fs.mkdirSync(packageSavePath, { recursive: true })
-        if (!fs.existsSync(pictureSavePath)) fs.mkdirSync(pictureSavePath, { recursive: true })
+        try {
+            const { bindingMagics, name } = ctx.userInfo!
+            if (use === VERSION_USE.BFCHAIN && !bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const versionNumber = this.__baseUtil.getVersionNumber(version)
+            const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber }, { _id: false, versionNumber: 1 })
+            if (isExistVersion) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_ALREADY_EXIST, `version:${version} use:${use} os:${os} already exist`)
+            const packageFiles = ctx.request.files!['packageFiles'] as any
+            const pictures = ctx.request.files!['pictures'] as any
+            const errorFiles = []
+            const files = []
+            let totalSize = 0
+            if (!fs.existsSync(packageSavePath)) fs.mkdirSync(packageSavePath, { recursive: true })
+            if (!fs.existsSync(pictureSavePath)) fs.mkdirSync(pictureSavePath, { recursive: true })
 
-        for (const file of packageFiles) {
-            if (!file.name.endsWith('.zip')) errorFiles.push(file.name)
-            fs.renameSync(file.path, path.join(packageSavePath, file.name))
-            files.push({ size: file.size, hash: file.hash!, name: file.name })
-            totalSize += file.size
+            for (const file of packageFiles) {
+                if (!file.name.endsWith('.zip')) errorFiles.push(file.name)
+                fs.renameSync(file.path, path.join(packageSavePath, file.name))
+                files.push({ size: file.size, hash: file.hash!, name: file.name })
+                totalSize += file.size
+            }
+            if (errorFiles.length) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.PACKAGE_FILE_ILLEGAL, `${errorFiles.join(',')} not zip file`)
+            }
+            const images = []
+            const errorPictures = []
+            for (let i = 0; i < pictures.length; i++) {
+                const file = pictures[i]
+                if (!file.name.endsWith('.jpg') && !file.name.endsWith('.png')) errorPictures.push(file.name)
+                fs.renameSync(file.path, path.join(pictureSavePath, file.name))
+                images.push(file.name)
+            }
+            if (errorPictures.length) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.PICTURE_FILE_ILLEGAL, `${errorPictures.join(',')} not png or jpg file`)
+            }
+            const versionInfo: BFChainGodEyesMongoModel.VersionInfoInsertModel = {
+                id: this.__baseUtil.uuidv1(),
+                content,
+                os,
+                use,
+                versionType,
+                packageType,
+                version: versionFormatStr,
+                height,
+                totalSize,
+                files,
+                versionNumber,
+                magic,
+                uploaderName: name,
+                images,
+            }
+            await this.__versionDB.dbInsert([versionInfo])
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        } catch (e) {
+            this.__baseUtil.deleteDir(fileSaveRootPath)
+            throw e
         }
-        if (errorFiles.length) {
-            throw new Error(`${errorFiles.join(',')} not zip file`)
-        }
-        const errorPictures = []
-        for (let i = 0; i < pictures.length; i++) {
-            const file = pictures[i]
-            if (!file.name.endsWith('.jpg') && !file.name.endsWith('.png')) errorPictures.push(file.name)
-            fs.renameSync(file.path, path.join(pictureSavePath, file.name))
-        }
-        if (errorPictures.length) {
-            //todo 删除文件!!!!!!!!!!!!!!!!!!!!
-            throw new Error(`${errorPictures.join(',')} not png or jpg file`)
-        }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
-    // @bindThis
-    // async queryVersion(ctx: KoaContext) {
-    //     const query = Object.assign({}, ctx.request.query)
-    //     const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0
-    //     const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10
-    //     delete query['offset']
-    //     delete query['limit']
-    //     const infos = await this.__versionDB.getDataByOffsetAndLimit(query, { _id: 0 }, {}, offset, limit)
-    //     const count = await this.__versionDB.getCounts(query)
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { data: { count, infos }, status: 1, msg: 'query version success' })
-    // }
+    @bindThis
+    async getVersionList(ctx: KoaContext) {
+        const query = Object.assign({}, ctx.request.query)
+        const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0
+        const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10
+        delete query['offset']
+        delete query['limit']
+        const infos = await this.__versionDB.getDataByOffsetAndLimit(query, { _id: 0 }, {}, offset, limit)
+        const count = await this.__versionDB.getCounts(query)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })
+    }
 
     // @bindThis
     // async updateVersion(ctx: KoaContext) {
@@ -326,48 +346,74 @@ export class LocalOp {
     //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'update version success' })
     // }
 
-    // @bindThis
-    // async deleteVersion(ctx: KoaContext) {
-    //     const body = Object.assign({}, ctx.request.body)
-    //     const res = await this.__versionDB.findOneAndDelete({ id: body.id })
-    //     const useDir = res.use === 1 ? 'bfchain' : 'upgrade'
-    //     const fileDir = path.join(process.cwd(), 'packages', res.os, useDir, res.version)
-    //     baseUtil.deleteDir(fileDir)
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'delete version success' })
-    // }
+    @bindThis
+    async deleteVersion(ctx: KoaContext) {
+        const { id } = ctx.request.body
+        const versionInfo = await this.__versionDB.model.findOneAndDelete({ id })
+        if (versionInfo) {
+            const { use, os, magic, version } = versionInfo
+            const versionFormatStr = this.__baseUtil.getVersion(version)
+            const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+            const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/`)
+            this.__baseUtil.deleteDir(fileSaveRootPath)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
 
-    // /**
-    //  * 下载更新包
-    //  */
-    // @bindThis
-    // async getPackage(ctx: KoaContext) {
-    //     const data: { use: VERSION_USE; version: string; fileName: string; os: string } = ctx.request.query
+    /**
+     * 下载更新包
+     */
+    @bindThis
+    async getPackage(ctx: KoaContext) {
+        const { use, version, filename, os, magic } = ctx.request.query
 
-    //     const _getPackage = async () => {
-    //         const use = Number(data.use) || VERSION_USE.BFCHAIN
+        // 获取对应版本
+        const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
+        if (!versionInfo) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_NOT_EXIST)
+        const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        const versionFormatStr = this.__baseUtil.getVersion(version)
+        const filePath = path.join(
+            process.cwd(),
+            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/package/${filename}`
+        )
+        if (!fs.existsSync(filePath)) {
+            logger.error(`err requst filePath:${filePath}`)
+            throw new CustomError(RESPONSE_CODE.FILE_NOT_EXIST, `err requst filePath:${filePath}`)
+        }
+        const fullPath = path.resolve(filePath)
 
-    //         // 获取对应版本
-    //         const version = await this.__versionDB.getVersion(data.version, use)
-    //         if (!version) {
-    //             throw `not have this version`
-    //         }
-    //         const filePath = path.join(
-    //             process.cwd(),
-    //             '/packages/' + data.os + '/' + String.prototype.toLocaleLowerCase.call(VERSION_USE[use]) + '/' + version.version + '/' + data.fileName
-    //         )
-    //         if (!fs.existsSync(filePath)) {
-    //             logger.error(`err requst filePath:${filePath}`)
-    //             throw `files not exist`
-    //         }
-    //         return path.resolve(filePath)
-    //     }
+        //send file
+        ctx.type = 'application/x-zip-compressed'
+        const startPos = this.__baseUtil.getHttpRangeStart(ctx.headers.range)
+        ctx.body = fs.createReadStream(fullPath, { start: startPos })
+    }
 
-    //     const respData = await _getPackage()
-    //     //send file
-    //     ctx.type = 'application/x-zip-compressed'
-    //     const startPos = baseUtil.getHttpRangeStart(ctx.headers.range)
-    //     ctx.body = fs.createReadStream(respData, { start: startPos })
-    // }
+    /**
+     * 获取图片
+     */
+    @bindThis
+    async getVersionImage(ctx: KoaContext) {
+        const { use, version, filename, os, magic } = ctx.request.query
+
+        // 获取对应版本
+        const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
+        if (!versionInfo) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_NOT_EXIST)
+        const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        const versionFormatStr = this.__baseUtil.getVersion(version)
+        const filePath = path.join(
+            process.cwd(),
+            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/picture/${filename}`
+        )
+        if (!fs.existsSync(filePath)) {
+            logger.error(`err requst filePath:${filePath}`)
+            throw new CustomError(RESPONSE_CODE.FILE_NOT_EXIST, `err requst filePath:${filePath}`)
+        }
+        const fullPath = path.resolve(filePath)
+
+        //send file
+        ctx.type = fullPath.endsWith('.jpg') ? 'image/jpeg' : 'image/png'
+        ctx.body = fs.createReadStream(fullPath)
+    }
 
     // /**
     //  * 上传更新包
