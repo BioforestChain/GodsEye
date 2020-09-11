@@ -75,6 +75,7 @@ module.exports = function({ env }) {
               loader: 'css-loader',
               options: { sourceMap: false }
             },
+            'postcss-loader',
             {
               loader: 'sass-loader',
               options: {

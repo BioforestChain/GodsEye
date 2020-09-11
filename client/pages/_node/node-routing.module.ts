@@ -43,6 +43,7 @@ import { NodeVersionDetail } from './node-version-detail/node-version-detail'
 
 import { HintDirective } from '@helpers/hint.directive'
 import { InputIntegerDirective } from '@helpers/input-integer.directive'
+import { MatProgressBarModule } from '@angular/material/progress-bar'
 
 const routes: Routes = [
   {
@@ -88,7 +89,7 @@ const routes: Routes = [
     NodeIdentityAdd,
     NodeConfigDisk,
     NodeVersionDetail,
-    
+
     HintDirective,
     InputIntegerDirective,
     ...NodeConfigComponent,
@@ -109,6 +110,7 @@ const routes: Routes = [
     MatTabsModule,
     MatCheckboxModule,
     MatListModule,
+    MatProgressBarModule,
     IonicModule,
     RouterModule.forChild(routes),
   ],

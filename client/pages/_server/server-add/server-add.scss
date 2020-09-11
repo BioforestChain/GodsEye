@@ -1,18 +1,25 @@
 server-add {
   ion-content::part(background) {
-    background: url(/assets/imgs/login_bg.png) no-repeat 100% 100%;
-    background-size: 100% 100%;
+    background: url(/assets/imgs/login_bg.png) no-repeat;
+    background-size: 31.25rem 67.6667rem;
     background-image: image-set(url(/assets/imgs/login_bg.png) 1x, url(/assets/imgs/login_bg@2x.png) 2x, url(/assets/imgs/login_bg@3x.png) 3x);
+  }
+  @media screen and (min-height: 36rem){
+    ion-content::part(background) {
+      background-position: top center;
+      background-size: 100% 100%;
+      //background-size: 31.25rem 67.6667rem;
+    }
   }
 
   .close-bar {
-    height: 3.67rem;
-    display: flex;
-    flex-direction: row-reverse;
-    padding: 1.25rem 1.5rem;
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
   }
   .content {
-    padding: 0rem 3rem;
+    margin-top: 3.67rem;
+    padding: 0 3rem;
     display: flex;
     flex-direction: column;
     position: absolute;
@@ -36,7 +43,6 @@ server-add {
       flex-direction: column;
     }
     button.normal {
-      padding: auto 0rem;
       width: 25.25rem;
       margin-top: $size-40;
     }
