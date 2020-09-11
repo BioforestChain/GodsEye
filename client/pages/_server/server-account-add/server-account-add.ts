@@ -19,6 +19,9 @@ import { Confirm } from '@helpers/confirm'
 export class ServerAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
   get nameKey() {
+    if(this.appService.userIsChainAdmin){
+      return '节点管理员'
+    }
     return FanyiPipe.transform('a_adminName')
   }
   public newAdminRole = USER_ROLE.ChainAdmin
@@ -54,7 +57,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     const value = this.form.value
     const res = await this.api.addUser(Object.assign({}, { role: this.newAdminRole }, value))
     if (res.code === 0) {
-      let msg = '新增节点管理员成功。您现在可单击<绑定节点管理员>按钮的选择节点管理员与您一起管理节点。'
+      let msg = '新增节点管理员成功。您现在可单击<绑定节点管理员>按钮选择节点管理员与您一起管理节点。'
       let btnText = '绑定节点管理员'
       if (this.appService.userIsSuperAdmin) {
         msg = '您现在可以进行对链的关联'

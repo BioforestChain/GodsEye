@@ -166,11 +166,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     if (this.step === 4) {
       this.step = 3
     } else {
-      if (this.host) {
-        this.nav.navigateBack(['node', 'detail', this.host])
-      } else {
-        this.nav.navigateBack(['node', 'list'])
-      }
+      this.nav.back()
     }
   }
 }
