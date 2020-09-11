@@ -138,6 +138,10 @@ export enum RESPONSE_CODE {
     PACKAGE_FILE_ILLEGAL = 10140,
     /**图片格式不合法 */
     PICTURE_FILE_ILLEGAL = 10141,
+    /**版本不存在 */
+    VERSION_NOT_EXIST = 10142,
+    /**文件不存在 */
+    FILE_NOT_EXIST = 10143,
 }
 
 export enum HTTP_METHODS {
@@ -146,6 +150,25 @@ export enum HTTP_METHODS {
     DELETE = 'DELETE',
     GET = 'GET',
 }
+
+/**未登录可以访问的apiTag */
+export const NO_LOGIN_CAN_CALL_APIS = [
+    'LOGIN',
+    'LOGOUT',
+    'GET_VERIFICATION_CODE',
+    'RESET_USER_PASSWORD',
+    'GET_SERVER_BASE_INFO',
+    'VERIFY_VERIFICATION_CODE',
+    'GET_VERSION_LIST',
+    'GET_VERSION',
+    'GET_LATEST_VERSION',
+    'GET_LATEST_VERSION',
+    'GET_VERSION_IMAGE',
+    'GET_PACKAGE',
+]
+
+/**未激活的用户可以访问的接口标签 */
+export const UNACTICATED_CAN_CALL_APIS = ['CHANGE_USER_PASSWORD']
 
 export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     //在当前权限设定下 8为超管专用 6为管理员专用 4为超管,管理用共用 3和1为用户专用 2为用户,管理员共用
@@ -220,15 +243,19 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**解绑链 */
     UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
     /**上传安装包 */
-    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 2 },
+    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 6 },
     /**删除版本 */
     DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: '/version', auth: 6 },
     /**获取版本列表 */
-    GET_VERSION_LIST: { method: HTTP_METHODS.GET, path: '/version/list', auth: 2 },
+    GET_VERSION_LIST: { method: HTTP_METHODS.GET, path: '/version/list', auth: 0 },
     /**获取版本信息 */
-    GET_VERSION: { method: HTTP_METHODS.GET, path: '/version', auth: 2 },
+    GET_VERSION: { method: HTTP_METHODS.GET, path: '/version', auth: 0 },
     /**获取最新版本 */
-    GET_LATEST_VERSION: { method: HTTP_METHODS.GET, path: '/version/latest', auth: 2 },
+    GET_LATEST_VERSION: { method: HTTP_METHODS.GET, path: '/version/latest', auth: 0 },
+    /**下载安装包 */
+    GET_PACKAGE: { method: HTTP_METHODS.GET, path: '/package', auth: 0 },
+    /**获取版本图片 */
+    GET_VERSION_IMAGE: { method: HTTP_METHODS.GET, path: '/version/image', auth: 0 },
 }
 
 export enum CHAIN_API_PATH {

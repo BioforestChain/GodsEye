@@ -251,7 +251,8 @@ declare namespace BFChainGodEyes {
         os: import('../common').PACKAGE_OS
         content: string
         uploaderName: string
-        magic: string
+        magic?: string
+        images: string[]
     }
 
     /**节点管理配置 */

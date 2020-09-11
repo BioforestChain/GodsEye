@@ -39,6 +39,8 @@ export class Router {
             { urlOption: API_OPTION.GET_VERSION_LIST, handler: this.__localOp.getVersionList },
             { urlOption: API_OPTION.GET_VERSION, handler: this.__localOp.getVersion },
             { urlOption: API_OPTION.GET_LATEST_VERSION, handler: this.__localOp.getLatestVersion },
+            { urlOption: API_OPTION.GET_PACKAGE, handler: this.__localOp.getPackage },
+            { urlOption: API_OPTION.GET_VERSION_IMAGE, handler: this.__localOp.getVersionImage },
 
             { urlOption: API_OPTION.ADD_NODE, handler: this.__remoteOp.addNodeInfo },
             { urlOption: API_OPTION.ADD_NODE_BATCH, handler: this.__remoteOp.addNodeInfoBatch },

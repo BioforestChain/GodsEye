@@ -17,7 +17,8 @@ function initDataBase(mongoDb: MongoModel) {
             os: { type: String, required: true },
             content: { type: String, required: true },
             uploaderName: { type: String, required: true },
-            magic: { type: String, required: true },
+            magic: { type: String, required: false },
+            images: { type: Array, required: true },
             // description: { type: String, required: true },
             // i18n: { content: { 'zh-Hans': String, eng: String }, description: { 'zh-Hans': String, eng: String } }, //国际化
         },

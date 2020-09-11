@@ -605,7 +605,7 @@ export class CheckModel {
                 versionType: crco([versionType]),
                 content: crco([stringOfLength1_2000]),
                 height: crco([numbergte0]),
-                magic: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0], undefined, true),
             },
             DELETE_VERSION: {
                 id: crco([stringOfLengthGT0]),
@@ -618,12 +618,26 @@ export class CheckModel {
                 version: crco([version]),
                 os: crco([packageOs]),
                 use: crco([versionUse]),
-                magic: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0], undefined, true),
             },
             GET_LATEST_VERSION: {
                 os: crco([packageOs]),
                 use: crco([versionUse]),
-                magic: crco([stringOfLengthGT0]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+            },
+            GET_PACKAGE: {
+                version: crco([version]),
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+                filename: crco([stringOfLengthGT0]),
+            },
+            GET_VERSION_IMAGE: {
+                version: crco([version]),
+                os: crco([packageOs]),
+                use: crco([versionUse]),
+                magic: crco([stringOfLengthGT0], undefined, true),
+                filename: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs
