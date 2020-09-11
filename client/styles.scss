@@ -144,10 +144,16 @@ form.common {
     .mat-form-field-appearance-legacy .mat-form-field-underline {
       background-color: #e3e7ee;
     }
+    .mat-form-field-suffix {
+      display: none;
+    }
   }
   mat-form-field.mat-focused {
     .mat-form-field-appearance-legacy .mat-form-field-ripple {
       height: 1px;
+    }
+    .mat-form-field-suffix {
+      display: unset;
     }
   }
 
@@ -220,6 +226,7 @@ ion-header.common {
     }
   }
 }
+
 ion-content.common {
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Roboto', sans-serif;
   font-size: 3.2vw;
@@ -231,10 +238,7 @@ ion-content.common {
     --background: $color-bg;
     --background-image: none;
   }
-}
-
-// 样式描述页面里面底部有个主操作按钮
-ion-content.common {
+  // 样式描述页面里面底部有个主操作按钮
   .button-only {
     display: flex;
     justify-content: center;
@@ -246,11 +250,8 @@ ion-content.common {
       font-size: $size-16;
     }
   }
-}
-
-// 样式描述页面（通常是列表页）没有内容可操作时
-// 展示空状态
-ion-content.common {
+  // 样式描述页面（通常是列表页）没有内容可操作时
+  // 展示空状态
   .empty {
     width: 18.66667rem;
     height: 13.34rem;

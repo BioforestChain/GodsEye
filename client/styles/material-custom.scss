@@ -25,28 +25,44 @@ $candy-app-theme: mat-light-theme($candy-app-primary, $candy-app-accent, $candy-
 // that you are using.
 @include angular-material-theme($candy-app-theme);
 
+app {
+  // 表单相关
+  // 不支持输入框的下划线 = =
+  //@include mat-form-field-color($candy-app-theme)
+  $underline-color-warn: $color-warning;
+  $underline-focused-color: $color-main;
+  .mat-form-field.mat-focused {
+    .mat-form-field-ripple {
+      background-color: $underline-focused-color;
+      height: 1px;
+      //&.mat-accent {
+      //  background-color: #77869E;
+      //}
 
-// 表单相关
-// 不支持输入框的下划线 = =
-//@include mat-form-field-color($candy-app-theme)
-$underline-color-warn: $color-warning;
-$underline-focused-color: $color-main;
-.mat-form-field.mat-focused {
-  .mat-form-field-ripple {
-    background-color: $underline-focused-color;
-    height: 1px;
-    //&.mat-accent {
-    //  background-color: #77869E;
-    //}
-
-    &.mat-warn {
-      background-color: $underline-color-warn;
+      &.mat-warn {
+        background-color: $underline-color-warn;
+      }
     }
   }
+  .mat-form-field-appearance-legacy .mat-form-field-subscript-wrapper {
+    margin-top: $size-4;
+  }
+  .mat-input-element {
+    caret-color: #77869E;
+  }
+  .mat-progress-bar-buffer {
+    background-color: #eaecfe;
+    /* disabled: #fafafb */
+  }
+  .mat-progress-bar-background {
+    fill: rgba(54, 74, 254, .1);
+  }
+  .mat-progress-bar-fill::after {
+    background-color: $color-main;
+  }
+  .mat-button, .mat-icon-button, .mat-stroked-button, .mat-flat-button {
+    min-width: unset;
+  }
+
 }
-.mat-form-field-appearance-legacy .mat-form-field-subscript-wrapper {
-  margin-top: $size-4;
-}
-.mat-input-element {
-  caret-color: #77869E;
-}
+

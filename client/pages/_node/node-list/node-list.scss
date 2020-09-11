@@ -438,4 +438,61 @@ node-list {
       }
     }
   }
+  .da-item {
+    width: 28.58rem;
+    height: 5.83rem;
+    margin: 1rem auto;
+    background-color: #fff;
+    padding: 1.33rem;
+    position: relative;
+    border-radius: 2px;
+    overflow: hidden;
+    mat-progress-bar {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      left: 0;
+      height: .17rem;
+    }
+    .da-status {
+      float: right;
+      display: flex;
+      height: 100%;
+      align-items: center;
+    }
+    .da-name {
+      font-size: 1.5rem;
+      color: $color-dark;
+      line-height: 1;
+      font-weight: $semi-bold;
+    }
+    .da-time {
+      margin-top: .67rem;
+      color: $color-gray;
+      font-size: 1rem;
+    }
+  }
+  .da-query {
+    li {
+      height: 4.17rem;
+      width: 28.58rem;
+      display: flex;
+      align-items: center;
+      margin: 0 auto;
+      background-color: #fff;
+      margin-top: 1rem;
+      padding: 0 1.33rem;
+      justify-content: space-between;
+      font-size: 1.166667rem;
+    }
+    .da-query-name {
+      color: $color-dark;
+    }
+    .da-query-btn {
+      color: $color-gray;
+      span {
+        margin-left: .67rem;
+      }
+    }
+  }
 }

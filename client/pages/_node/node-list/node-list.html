@@ -9,7 +9,7 @@
         <a class="menu-list change-password"  routerDirection="forward" routerLink="../change-password/null"></a>
         <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete"></a>
         <a class="menu-list batch-config"  routerDirection="forward" routerLink="../node-config/null"></a>
-        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>失效节点</a>
+        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid" [class.dot]="nodeListInvalid.length > 0"></a>
         <!--        <a class="menu-list admin-manage"></a>-->
 <!--        <a class="menu-list update-node dot"></a>-->
         <div class="to-top" (click)="toTop()">回顶部</div>
@@ -22,7 +22,7 @@
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
     </ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group animationDuration="200ms" class="common">
+  <mat-tab-group (selectedTabChange)="selectedTabChange()" animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
         <a class="menu-list update-node">升级节点</a>
@@ -136,8 +136,38 @@
       </ul>
       <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
       <div slot="fixed" class="common-fab fab-add" routerLink="/node/node-version-detail/add/null" routerDirection="forward"></div>
-      
     </mat-tab>
-    <mat-tab label="数据分析"><br><br>Coming Soon ...</mat-tab>
+    <mat-tab label="数据分析">
+      <div class="title">数据库</div>
+      <div class="da-item">
+        <div class="da-status">导入</div>
+        <div class="da-name">哆啦A梦的無法口袋</div>
+        <div class="da-time">推送时间</div>
+        <mat-progress-bar mode="determinate" value="40"></mat-progress-bar>
+      </div>
+      <div class="title">数据查询</div>
+      <ul class="da-query">
+        <li>
+          <div class="da-query-name">账户的最终权益值</div>
+          <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+        </li>
+        <li>
+          <div class="da-query-name">奖励明细</div>
+          <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+        </li>
+        <li>
+          <div class="da-query-name">掉块信息</div>
+          <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+        </li>
+        <li>
+          <div class="da-query-name">事件详情</div>
+          <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+        </li>
+        <li>
+          <div class="da-query-name">查询奖励</div>
+          <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+        </li>
+      </ul>
+    </mat-tab>
   </mat-tab-group>
 </ion-content>

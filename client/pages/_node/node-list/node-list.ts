@@ -88,32 +88,38 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
-
+  selectedTabChange() {
+    // 有动画延迟
+    setTimeout(() => {
+      this.onContentScroll()
+    }, 500)
+  }
   ngAfterViewInit() {
-    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(() => {
-      // console.log(res)
-      const menuRect = this.menu.nativeElement.getBoundingClientRect()
-      const headerHeight = this.header.el.offsetHeight
-      // console.log(headerHeight)
-      if (menuRect.top + menuRect.height <= headerHeight) {
-        this.showStickMenu = true
-      } else {
-        this.showStickMenu = false
+    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(this.onContentScroll.bind(this))
+  }
+  onContentScroll() {
+    // console.log(res)
+    const menuRect = this.menu.nativeElement.getBoundingClientRect()
+    const headerHeight = this.header.el.offsetHeight
+    // console.log(headerHeight)
+    if (menuRect.top + menuRect.height <= headerHeight) {
+      this.showStickMenu = true
+    } else {
+      this.showStickMenu = false
+    }
+    const listHeaderRect = this.listHeader.nativeElement.getBoundingClientRect()
+    const listBody = this.listBody.nativeElement.getBoundingClientRect()
+    // console.log(listHeaderRect)
+    if (this.fixListHeader === true) {
+      if (listBody.top + listHeaderRect.height > headerHeight) {
+        this.fixListHeader = false
       }
-      const listHeaderRect = this.listHeader.nativeElement.getBoundingClientRect()
-      const listBody = this.listBody.nativeElement.getBoundingClientRect()
-      // console.log(listHeaderRect)
-      if (this.fixListHeader === true) {
-        if (listBody.top + listHeaderRect.height > headerHeight) {
-          this.fixListHeader = false
-        }
-      } else {
-        if (listHeaderRect.top <= headerHeight) {
-          this.fixListHeader = true
-        }
+    } else {
+      if (listHeaderRect.top <= headerHeight) {
+        this.fixListHeader = true
       }
-      // console.log(menuRect)
-    })
+    }
+    // console.log(menuRect)
   }
   toTop() {
     this.scrollContent.scrollToTop(200)

@@ -1,0 +1,288 @@
+node-config {
+  ion-content {
+    .config-tab {
+      //.mat-tab-header-pagination {
+      //  z-index: 11;
+      //}
+      //mat-tab-header {
+      //  overflow-y: auto;
+      //  background: #fff;
+      //  box-shadow: 0 2px 7px 0 rgba(21,22,26,0.10);
+      //  border-bottom: 0;
+      //  position: fixed;
+      //  top: 44px;
+      //  z-index: 10;
+      //  .mat-tab-list {
+      //  }
+      //}
+      //.mat-tab-body-wrapper {
+      //  padding-top: 44px;
+      //}
+      .mat-tab-label {
+        font-size: 1.16667rem;
+        padding: $size-16;
+        color: $color-gray;
+        height: 4rem;
+        opacity: 1;
+      }
+      .mat-tab-label-active {
+        font-size: $size-16;
+        font-weight: $semi-bold;
+        color: $color-dark;
+      }
+      mat-ink-bar {
+        display: none;
+      }
+    }
+    form{
+      padding-bottom: 10rem;
+    }
+    form,form>div {
+
+      font-size: 1.16667rem;
+      color: #15161A;
+      > [class^=item-] {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 4.17rem;
+        border-bottom: 1px solid #F5F8FF;
+        padding: 0 $size-16;
+        mat-error {
+          margin-bottom: 1rem;
+          display: block;
+          font-size: $size-12;
+          color: $color-danger;
+        }
+        &.disabled {
+          color: #CED3DB;
+        }
+      }
+      .title2 {
+        position: relative;
+        font-weight: $semi-bold;
+        height: 4.17rem;
+        padding: 0 $size-16;
+        padding-top: 2rem;
+        display: block;
+        span {
+          position: absolute;
+          margin-left: .33rem;
+          top: 2.25rem;
+        }
+        &:before {
+          content: '';
+          position: absolute;
+          width: .25rem;
+          height: .25rem;
+          border-radius: .5rem;
+          border: .16667rem solid $color-main;
+          left: .5rem;
+          top: 2.5rem
+        }
+      }
+      .item-split {
+        background: #F5F8FF;
+        height: .67rem;
+        padding: 0;
+      }
+      .item-display {
+        .item {
+          font-weight: $semi-bold;
+          font-size: $size-16;
+        }
+      }
+      .item-toggle {
+
+      }
+      .item-textarea {
+        display: block;
+        height: unset;
+        padding-top: 1.42rem;
+        .item {
+          margin-top: .67rem;
+          ion-textarea {
+            --padding-start: .67rem;
+            font-size: 16px;
+            --background: #F5F8FF;
+          }
+        }
+      }
+      .item-input {
+        display: block;
+        height: unset;
+        padding-top: 1.42rem;
+        .item {
+          display: flex;
+          align-items: center;
+          .unit {
+            font-size: $size-16;
+          }
+        }
+      }
+      .item-select {
+        // 影子节点，不生效
+        //.select-icon {
+        //  margin-left: .5rem;
+        //  transform: rotate(-90deg);
+        //  margin-top: .7rem;
+        //}
+      }
+      .item-popup {
+        .item {
+          display: flex;
+          align-items: center;
+          .i-icon {
+            margin-left: 1rem;
+          }
+        }
+      }
+    }
+    .btn {
+      height: 10rem;
+      background-color: #fff;
+      width: 100%;
+      position: fixed;
+      bottom: 0;
+      z-index: 11;
+      text-align: center;
+      padding-top: 2.42rem;
+      button {
+        width: 25.25rem;
+      }
+    }
+  }
+}
+modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
+  .hide {
+    display: none !important;
+  }
+  ion-content {
+    --background: #f5f8ff;
+  }
+  .list {
+    div.list-header {
+      padding: 0 1.33rem;
+      display: flex;
+      .name {
+        font-size: 1.16667rem;
+        color: #333;
+        flex: 1;
+      }
+      .count {
+        width: 10rem;
+        text-align: right;
+      }
+    }
+    ul {
+      margin-top: 1rem;
+      li.peer {
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        height: 4.17rem;
+        padding: 0 1.33rem;
+        font-size: $size-16;
+        font-weight: $semi-bold;
+        border-bottom: 1px solid $color-bg;
+        mat-checkbox {
+          margin-right: $size-8;
+        }
+        .name {
+          font-size: 1.16667rem;
+          flex: 1;
+        }
+        .count {
+          width: 10rem;
+          text-align: center;
+        }
+      }
+      li.add {
+        color: #606266;
+        font-size: 1.5rem;
+        span {
+          margin-right: $size-8;
+        }
+      }
+    }
+    .api-list {
+      margin-bottom: 5rem;
+      .count.disabled {
+        position: relative;
+        &:before {
+          content: "";
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          left: 0;
+          top: 0;
+          background-color: rgba(255, 255, 255, 0.6);
+          z-index: 12;
+        }
+      }
+    }
+    .common-list-bottom {
+      background-color: #fff;
+      z-index: 13;
+    }
+    button.confirm-btn {
+      width: 25.25rem;
+      position: fixed;
+      bottom: 3.5rem;
+      left: 0;
+      right: 0;
+      margin: auto;
+    }
+    &.edit {
+      .count {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        span {
+          width: 2rem;
+          height: 2rem;
+          color: $color-main;
+          position: relative;
+          &:before, &:after {
+            cursor: pointer;
+            content: "";
+            width: 1rem;
+            height: .17rem;
+            background-color: $color-main;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            margin: auto;
+          }
+          &:last-child:after {
+            height: 1rem;
+            width: .17rem;
+          }
+        }
+      }
+      ion-input {
+        flex: unset;
+        width: 5.17rem;
+        height: 2rem;
+        font-size: 1.16668rem;
+        color: $color-dark;
+        --background: #f5f8ff;
+      }
+    }
+  }
+  .empty {
+    width: 18.66667rem;
+    height: 13.34rem;
+    margin: 3rem auto;
+    background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
+    background-size: 18.6667rem 9.5rem;
+    background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 1.16667rem;
+    color: $color-gray;
+  }
+}
