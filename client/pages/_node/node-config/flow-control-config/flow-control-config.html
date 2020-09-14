@@ -3,7 +3,7 @@
   <div class="item-toggle">
     <div class="label">访问次数限制</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-toggle [checked]="enableRequestLimit" formControlName="enable"></ion-toggle>
+      <ion-toggle mode="ios" [checked]="enableRequestLimit" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-popup" (click)="openModal()" [class.disabled]="!enableRequestLimit">
@@ -29,7 +29,7 @@
   <div class="item-toggle">
     <div class="label">流量限制</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-toggle [checked]="enableRequestFlowLimit" formControlName="enable"></ion-toggle>
+      <ion-toggle mode="ios" [checked]="enableRequestFlowLimit" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">

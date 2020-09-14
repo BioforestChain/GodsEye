@@ -3,7 +3,7 @@
   <div class="item-toggle">
     <div class="label">服务市场开启</div>
     <div class="item">
-      <ion-toggle formControlName="serviceMarket"></ion-toggle>
+      <ion-toggle mode="ios" formControlName="serviceMarket"></ion-toggle>
     </div>
   </div>
 
@@ -12,7 +12,7 @@
     <div class="item-toggle">
       <div class="label">自定义配置</div>
       <div class="item">
-        <ion-toggle [checked]="enableCoreConfig" formControlName="forceUseConfig"></ion-toggle>
+        <ion-toggle mode="ios" [checked]="enableCoreConfig" formControlName="forceUseConfig"></ion-toggle>
       </div>
     </div>
     <div class="item-input" [class.disabled]="!enableCoreConfig">

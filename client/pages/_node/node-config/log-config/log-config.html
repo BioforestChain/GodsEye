@@ -21,7 +21,7 @@
   <div class="item-toggle">
     <div class="label">自动清理</div>
     <div class="item">
-      <ion-toggle [checked]="enableLogAutoClear" formControlName="fileLogDateExpire"></ion-toggle>
+      <ion-toggle mode="ios" [checked]="enableLogAutoClear" formControlName="fileLogDateExpire"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">

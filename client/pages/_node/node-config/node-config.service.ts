@@ -39,6 +39,18 @@ export class NodeConfigService {
       if (res.code === 0 && res.data.success) {
         console.log(res.data.data)
         this.config = res.data.data
+        try {
+          if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
+            this.config.transactionConfig.minFeePerByte = {
+              numerator: 1,
+              denominator: Math.round(1 / this.config.transactionConfig.minFeePerByte)
+            }
+          } else {
+
+          }
+        } catch (e) {
+          console.error(' transform minFeePerByte error')
+        }
         this.configSubject.next(this.config)
       } else {
         this.snackBar.error(`r_${res.code}`)
@@ -49,6 +61,18 @@ export class NodeConfigService {
       if (res.code === 0) {
         console.log(res.data.config)
         this.config = res.data.config
+        try {
+          if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
+            this.config.transactionConfig.minFeePerByte = {
+              numerator: 1,
+              denominator: Math.round(1 / this.config.transactionConfig.minFeePerByte)
+            }
+          } else {
+
+          }
+        } catch (e) {
+          console.error(' transform minFeePerByte error')
+        }
         this.configSubject.next(this.config)
       } else {
         this.snackBar.error(`r_${res.code}`)
