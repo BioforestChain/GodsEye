@@ -3,7 +3,7 @@
   <div class="item-select">
     <div class="label">控制台日志等级</div>
     <div class="item">
-      <ion-select interface="action-sheet" formControlName="consoleLogLevel">
+      <ion-select mode="ios" interface="action-sheet" formControlName="consoleLogLevel">
         <ion-select-option *ngFor="let item of loggerLevelOptions" [value]="item.value">{{ item.label }}</ion-select-option>
       </ion-select>
     </div>
@@ -12,7 +12,7 @@
   <div class="item-select">
     <div class="label">文件日志等级</div>
     <div class="item">
-      <ion-select interface="action-sheet" formControlName="fileLogLevel">
+      <ion-select mode="ios" interface="action-sheet" formControlName="fileLogLevel">
         <ion-select-option *ngFor="let item of loggerLevelOptions" [value]="item.value">{{ item.label }}</ion-select-option>
       </ion-select>
     </div>

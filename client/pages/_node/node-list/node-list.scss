@@ -95,7 +95,7 @@ node-list {
         //width: $size-8;
         //height: $size-8;
         color: #fff;
-        padding: .17rem .5rem;
+        padding: 0.17rem 0.5rem;
         border-radius: 5rem;
         background: $color-danger;
         font-size: 0.8333rem;
@@ -418,22 +418,24 @@ node-list {
   .version-list {
     .version-content {
       padding-bottom: $size-16;
-      & > div {
+      .props {
         display: flex;
-
-        justify-content: space-between;
-        margin: 0 $size-16;
-        margin-top: $size-8;
-        &:first-of-type {
-          margin-bottom: $size-24;
-          font-weight: $semi-bold;
+        & > div {
+          display: flex;
+          flex-direction: column;
+          margin-top: $size-4;
           p {
-            color: $color-text-heading;
+            font-size: $size-12;
+            color: $color-text-assist;
+            margin: 0 $size-16;
+            margin-top: $size-4;
+            &:first-of-type {
+              color: $color-text-heading;
+              margin-top: $size-8;
+              margin-bottom: $size-24;
+              font-weight: $semi-bold;
+            }
           }
-        }
-        p {
-          font-size: $size-12;
-          color: $color-text-assist;
         }
       }
     }
@@ -452,7 +454,7 @@ node-list {
       bottom: 0;
       width: 100%;
       left: 0;
-      height: .17rem;
+      height: 0.17rem;
     }
     .da-status {
       float: right;
@@ -467,7 +469,7 @@ node-list {
       font-weight: $semi-bold;
     }
     .da-time {
-      margin-top: .67rem;
+      margin-top: 0.67rem;
       color: $color-gray;
       font-size: 1rem;
     }
@@ -491,7 +493,7 @@ node-list {
     .da-query-btn {
       color: $color-gray;
       span {
-        margin-left: .67rem;
+        margin-left: 0.67rem;
       }
     }
   }

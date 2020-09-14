@@ -7,6 +7,7 @@ import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
+import { SnackBar } from '@helpers/snackbar'
 
 @Component({
   selector: 'node-list',
@@ -27,17 +28,10 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListInvalid = []
   nodeListNoIdentity = []
   nodeListNoBindIdentity = []
+  packageTypes=['unknown','PC节点','移动节点']
+  versionTypes=['unknown','正式版','尝鲜版']
 
-  versionList = [
-    { version: '1.0.2', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 2222 },
-    { version: '1.0.3', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-    { version: '1.0.4', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-    { version: '1.0.5', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-    { version: '1.0.6', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-    { version: '1.0.7', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-    { version: '1.0.8', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-    { version: '1.0.9', time: '2020.02.02', appType: '移动节点', os: 'Windows', type: '尝鲜版', height: 4334 },
-  ]
+  versionList = []
   goVersionDetail(v) {
     if (!this.appService.userIsSuperAdmin) {
       this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version])
@@ -62,7 +56,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   scrollSub: Subscription
   nodeListSub: Subscription
   chainInfo = this.appService.getChainInfo()
-  constructor(private api: Api, public appService: AppService, private nav: NavController, private nodeService: NodeService) {}
+  constructor(private api: Api, private snackBar: SnackBar, public appService: AppService, private nav: NavController, private nodeService: NodeService) {}
   ngOnInit() {}
   ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
@@ -88,11 +82,23 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
-  selectedTabChange() {
+  async reloadVersionList() {
+    const res = await this.api.getVersionList({ offset: 0, limit: 50 })
+    if (res.code === 0) {
+      this.versionList = res.data.infos
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  selectedTabChange(event) {
     // 有动画延迟
     setTimeout(() => {
       this.onContentScroll()
     }, 500)
+    console.log(event.index)
+    if (event.index === 1) {
+      this.reloadVersionList()
+    }
   }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(this.onContentScroll.bind(this))
