@@ -267,6 +267,10 @@ node-version-detail {
               height: 9rem;
               margin: 0.25rem;
               position: relative;
+              img {
+                width: 100%;
+                height: 100%;
+              }
               .close-btn {
                 width: 1.5rem;
                 height: 1.5rem;
@@ -295,5 +299,18 @@ node-version-detail {
         position: static;
       }
     }
+  }
+  .mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background-color: rgba($color: #000000, $alpha: 0.5);
+    padding: 1rem;
+    display:flex;
+    align-items: center;
+    justify-content:center;
   }
 }

@@ -1,6 +1,5 @@
 <ion-header mode="ios" class="common" #header>
   <ion-toolbar mode="md" [ngClass]="[usingMode==='view'?'colored':'']">
-    <a class="edit" *ngIf="usingMode==='view'" [routerLink]="'/node/node-version-detail/edit/'+version" routerDirection="forward">编辑</a>
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="usingMode==='view'"></i-backbutton></ion-buttons>
     <ion-title>{{title}}</ion-title>
   </ion-toolbar>
@@ -17,7 +16,7 @@
       </div>
       <div class="item-display">
         <div class="label">安装包</div>
-        <div class="item">{{versionInfo.file}}</div>
+        <div class="item">{{packageName}}</div>
       </div>
       <div class="item-display">
         <div class="label">操作系统</div>
@@ -25,25 +24,25 @@
       </div>
       <div class="item-display">
         <div class="label">更新人</div>
-        <div class="item">{{versionInfo.operator}}</div>
+        <div class="item">{{versionInfo.uploaderName}}</div>
       </div>
       <div class="item-display">
         <div class="label">上传版本时间</div>
-        <div class="item">{{versionInfo.uploadTime}}</div>
+        <div class="item">{{versionInfo.uploadTime || '--'}}</div>
       </div>
       <div class="item-display">
         <div class="label">发布版本时间</div>
-        <div class="item">{{versionInfo.releaseTime}}</div>
+        <div class="item">{{versionInfo.releaseTime || '--'}}</div>
       </div>
       <div class="item-display">
         <div class="label">更新内容</div>
-        <div class="item">{{versionInfo.remark}}</div>
+        <div class="item">{{versionInfo.content}}</div>
       </div>
     </form>
   </div>
 
-  <form #formDirective [formGroup]="form" *ngIf="usingMode!=='view'">
-    <div class="item-input" [class.disabled]="usingMode==='edit'">
+  <form #formDirective [formGroup]="form" *ngIf="usingMode==='add'">
+    <div class="item-input">
       <div class="label">版本号</div>
       <div class="item">
         <ion-input formControlName="version" placeholder="请输入版本号"></ion-input>
@@ -111,7 +110,7 @@
             <input type="file" multiple #imageInput accept=".jpg,.png" />
             <span class="i-icon icon_add_20"></span>
           </div>
-          <div class="upload-image" *ngFor="let item of uploadImages">
+          <div class="upload-image" *ngFor="let item of uploadImages;index as i" (click)="currentImageViewIndex=i">
             <img [src]="item.dataUrl" />
             <span class="close-btn i-icon icon_error_18_white" (click)="removeImage(item.index)"></span>
           </div>
@@ -130,4 +129,8 @@
       <button class="normal" mat-button [disabled]="!canSubmit" (click)="submit()">发布</button>
     </div>
   </form>
+
 </ion-content>
+<div class="mask" *ngIf="isShowingImages" tabindex="-1" (click)="currentImageViewIndex=null">
+  <img *ngIf="isShowingImages" [src]="uploadImages[currentImageViewIndex].dataUrl" (click)="currentImageViewIndex=null">
+</div>

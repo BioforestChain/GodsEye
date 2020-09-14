@@ -188,4 +188,7 @@ export class Api {
   addVersion(params: FormData) {
     return this.ajax.post('/package', params)
   }
+  getVersionInfo(params:{os:string,version:string,magic:string,use:number}){
+    return this.ajax.get('/version',params)
+  }
 }

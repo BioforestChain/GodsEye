@@ -34,7 +34,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   versionList = []
   goVersionDetail(v) {
     if (!this.appService.userIsSuperAdmin) {
-      this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version])
+      this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version,v.os])
     }
   }
   deleteVersion(v) {}
