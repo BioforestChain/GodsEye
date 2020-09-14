@@ -21,6 +21,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   constructor(
     private snackBar: SnackBar,
     private loadingController: LoadingController,
+    private confirm: Confirm,
     private dbServers: DBServers,
     private appService: AppService,
     private api: Api,
@@ -169,10 +170,23 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async deleteServer(name: string) {
-    await this.dbServers.deleteServer(name)
-    this.lastSwiper.destroy(true, true)
-    this.swipers.delete(name)
-    this.lastSwiper = null
-    await this.reloadServers()
+    this.confirm
+      .open({
+        type: 'regular',
+        title:'删除服务器',
+        content: '确定删除该服务器吗？删除后，将不可管理该服务器的节点',
+        btn1: '取消',
+        btn2: '确定',
+      })
+      .afterClosed()
+      .subscribe(async x => {
+        if (x) {
+          await this.dbServers.deleteServer(name)
+          this.lastSwiper.destroy(true, true)
+          this.swipers.delete(name)
+          this.lastSwiper = null
+          await this.reloadServers()
+        }
+      })
   }
 }

@@ -64,7 +64,7 @@ const routes: Routes = [
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config/:host', component: NodeConfig },
       { path: 'node-config-disk/:host', component: NodeConfigDisk },
-      { path: 'node-version-detail/:mode/:version', component: NodeVersionDetail },
+      { path: 'node-version-detail/:mode/:version/:os', component: NodeVersionDetail },
       { path: '**', redirectTo: 'list' },
     ],
   },

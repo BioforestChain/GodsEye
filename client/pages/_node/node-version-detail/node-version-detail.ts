@@ -27,15 +27,11 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     private loadingController: LoadingController
   ) {}
   appTypeSub
-  versionInfo = {
-    version: '1.0.4',
-    height: 11122,
-    file: 'v1.0.4.zip',
-    os: 'mac',
-    operator: '三类飞机',
-    uploadTime: '2020.06.26',
-    releaseTime: '2020.06.26',
-    remark: ' 本次更新了如下内容。。。',
+  versionInfo: any = {}
+  get packageName() {
+    if (!this.versionInfo) return undefined
+    if (!this.versionInfo.files || this.versionInfo.files.length === 0) return undefined
+    return this.versionInfo.files[0].name
   }
   ngAfterViewInit(): void {
     if (this.usingMode === 'view') {
@@ -73,8 +69,10 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
   get canAddImage() {
     return this.uploadImages.length < 9
   }
-  usingMode: 'view' | 'edit' | 'add' = 'view'
+  usingMode: 'view' | 'add' = 'view'
   version
+  os
+  magic = this.appService.getChainInfo().magic
   appTypes = [
     { value: 2, label: '移动节点' },
     { value: 1, label: 'PC节点' },
@@ -113,7 +111,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
 
   @ViewChild('imageInput') imageInput
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
-
+  currentImageViewIndex: number | null = null
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex(x => x.index === index)
     if (idx > 0) {
@@ -133,29 +131,44 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
 
   ngOnInit() {
     const m = this.route.snapshot.paramMap.get('mode')
-    if (m === 'view' || m === 'edit' || m === 'add') {
+    if (m === 'view' || m === 'add') {
       this.usingMode = m
     }
   }
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
     this.version = this.route.snapshot.paramMap.get('version')
+    this.os = this.route.snapshot.paramMap.get('os')
     if (this.version === 'null') {
       this.version = ''
-      if (this.usingMode !== 'add') {
+      if (this.usingMode === 'view') {
         this.snackBar.error('缺少版本字段')
         this.nav.back()
       }
     }
+
     if (this.usingMode === 'view') {
+      await this.reloadVersionDetail()
       return
-    }
-    if (this.usingMode === 'edit') {
-      this.form.controls['version'].disable()
     }
     this.appTypeSub = this.form.controls['packageType'].valueChanges.subscribe(x => {
       const v = this._osTypes.filter(k => k.type === x)
       this.form.controls['os'].setValue(v[0].value)
     })
+  }
+  @asyncLoadingGenerator()
+  async reloadVersionDetail() {
+    const res = await this.api.getVersionInfo({
+      version: this.version,
+      os: this.os,
+      use: 1,
+      magic: this.magic,
+    })
+    if (res.code === 0) {
+      this.versionInfo = res.data
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+      this.nav.back()
+    }
   }
   get title() {
     switch (this.usingMode) {
@@ -163,9 +176,10 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
         return '发布版本'
       case 'view':
         return '版本详情'
-      case 'edit':
-        return '编辑版本'
     }
+  }
+  get isShowingImages() {
+    return this.currentImageViewIndex !== null
   }
   ionViewWillLeave() {
     if (this.usingMode === 'view') {
@@ -174,6 +188,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     if (this.appTypeSub) {
       this.appTypeSub.unsubscribe()
     }
+    this.currentImageViewIndex = null
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -181,8 +196,8 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     Object.keys(this.form.value).forEach(k => {
       fd.append(k, this.form.value[k])
     })
-    fd.append('magic',this.appService.getChainInfo().magic)
-    fd.append('use',"1")
+    fd.append('magic', this.magic)
+    fd.append('use', '1')
     fd.append('packageFiles', this.file)
     fd.append('packageFiles', this.file)
     this.uploadImages.forEach(({ file }, index) => {
