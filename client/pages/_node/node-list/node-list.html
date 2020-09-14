@@ -22,7 +22,7 @@
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
     </ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group (selectedTabChange)="selectedTabChange()" animationDuration="200ms" class="common">
+  <mat-tab-group (selectedTabChange)="selectedTabChange($event)" animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
         <a class="menu-list update-node">升级节点</a>
@@ -114,17 +114,18 @@
               <div class="swiper-slide">
                 <div class="version-content common-card" (click)="goVersionDetail(item)">
                   <p class="title">版本号: V{{ item.version }}</p>
-                  <div>
-                    <p>发布区块高度: {{item.height}}</p>
-                    <p>上传版本时间: {{item.time}}</p>
+                  <div class="props">
+                    <div>
+                      <p>发布区块高度: {{item.height}}</p>
+                      <p>应用类型: {{packageTypes[item.packageType]}}</p>
+                      <p>版本类型: {{versionTypes[item.versionType]}}</p>
+                    </div>
+                    <div>
+                      <p>上传版本时间: {{item.time || '--'}}</p>
+                      <p>操作系统: {{item.os}}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p>应用类型: {{item.appType}}</p>
-                    <p>操作系统: {{item.os}}</p>
-                  </div>
-                  <div>
-                    <p>版本类型: {{item.type}}</p>
-                  </div>
+                  
                 </div>
               </div>
               <div class="swiper-slide">

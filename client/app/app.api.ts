@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core'
-import { Ajax , Config } from '@helpers/ajax'
+import { Ajax, Config } from '@helpers/ajax'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
 
 const serverIp = env === 'development' ? `//${host}:3000` : ''
-
 @Injectable()
 export class Api {
   private ajax: Ajax
@@ -43,10 +42,10 @@ export class Api {
   removeTokenAndServerIp() {
     this.ajax.removeTokenAndServerIp()
   }
-  getServerInfo(url: string, config: Config){
-    return this.ajax.get(url,{},{}, config)
+  getServerInfo(url: string, config: Config) {
+    return this.ajax.get(url, {}, {}, config)
   }
-  login(params: { email: string, password: string }) {
+  login(params: { email: string; password: string }) {
     return this.ajax.post('/login', params).then(res => {
       if (res.code === 0) {
         const token = res.data.token
@@ -63,20 +62,20 @@ export class Api {
       return res
     })
   }
-  changePassword(params: { oldPassword: string, newPassword: string }) {
+  changePassword(params: { oldPassword: string; newPassword: string }) {
     return this.ajax.put('/user/changePassword', params)
   }
-  resetPassword(params: { email: string, newPassword: string }) {
+  resetPassword(params: { email: string; newPassword: string }) {
     return this.ajax.put('/user/resetPassword', params)
   }
   getVerificationCode(params: { email: string }) {
     return this.ajax.get('/verificationCode', params)
   }
-  verificationCode(params: { email: string, code: string }) {
+  verificationCode(params: { email: string; code: string }) {
     return this.ajax.put('/verify/verificationCode', params)
   }
 
-  getChainList(params: { limit: number, offset: number }) {
+  getChainList(params: { limit: number; offset: number }) {
     return this.ajax.get('/chain/list', params)
   }
   // 文件接口: { genesisBlock: File, license: File }
@@ -89,7 +88,7 @@ export class Api {
   shutdown(params: { password: string }) {
     return this.ajax.post('/shutDown', params)
   }
-  addUser(params: { role: USER_ROLE, email: string, name: string }) {
+  addUser(params: { role: USER_ROLE; email: string; name: string }) {
     return this.ajax.post('/user', params)
   }
   delUser(params: { email: string }) {
@@ -105,50 +104,53 @@ export class Api {
     return this.ajax.get('/user/list')
   }
   // -----------------------_node----------------------------
-  addNode(params: { name: string, host: string, accounts: { [address:string]: string }, password: string, magic: string, bnid: string }) {
+  addNode(params: { name: string; host: string; accounts: { [address: string]: string }; password: string; magic: string; bnid: string }) {
     return this.ajax.post('/node', params)
   }
-  batchAddNode(params: { magic: string, bnid: string, nodes: { name: string, host: string, accounts: { [address:string]: string }, password: string }[] }) {
+  batchAddNode(params: { magic: string; bnid: string; nodes: { name: string; host: string; accounts: { [address: string]: string }; password: string }[] }) {
     return this.ajax.post('/node/batch', params)
   }
   getNodeList(params: { magic: string }) {
     return this.ajax.get('/node/list', params)
   }
-  batchDeleteNode(params: { hostnames: string[], magic: string }) {
+  batchDeleteNode(params: { hostnames: string[]; magic: string }) {
     return this.ajax.delete('/node/batch', params)
   }
-  addNodeIdentity(params: { hostname: string, magic: string, accounts: { [address:string]: string } }) {
+  addNodeIdentity(params: { hostname: string; magic: string; accounts: { [address: string]: string } }) {
     return this.ajax.post('/node/identity', params)
   }
-  getNodeIdentity(params: { hostname: string, magic: string }) {
+  getNodeIdentity(params: { hostname: string; magic: string }) {
     return this.ajax.get('/node/identity/list', params)
   }
-  batchAddNodeIdentity(params: { magic: string, identityDatas: { [s: string]: { [s: string]: string } } }) {
+  batchAddNodeIdentity(params: { magic: string; identityDatas: { [s: string]: { [s: string]: string } } }) {
     return this.ajax.post('/node/identity/batch', params)
   }
-  batchBindNodeIdentity(params: { hostnames: string[], magic: string }) {
+  batchBindNodeIdentity(params: { hostnames: string[]; magic: string }) {
     return this.ajax.put('/node/identity/binding/batch', params)
   }
-  getIdentitySecret(params: { hostname: string, magic: string }) {
+  getIdentitySecret(params: { hostname: string; magic: string }) {
     return this.ajax.get('/node/identity/secret/batch', params)
   }
-  deleteNodeIdentity(params: { hostname: string, magic: string, address: string }) {
+  deleteNodeIdentity(params: { hostname: string; magic: string; address: string }) {
     return this.ajax.delete('/node/identity', params)
   }
-  batchNodeClose(params: { hostnames: string[], magic: string }) {
+  batchNodeClose(params: { hostnames: string[]; magic: string }) {
     return this.ajax.put('/node/close/batch', params)
   }
-  batchNodeChangePassword(params: { data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address:string]: string } } }, magic: string }) {
+  batchNodeChangePassword(params: {
+    data: { [hostname: string]: { oldPassword: string; newPassword: string; newEncryptedPassword: string; accounts: { [address: string]: string } } }
+    magic: string
+  }) {
     return this.ajax.put('/node/changePassword/batch', params)
   }
-  private proxyNode(params: { hostname: string, data: any, port?: number, apiPath: string }, config?) {
+  private proxyNode(params: { hostname: string; data: any; port?: number; apiPath: string }, config?) {
     return this.ajax.post('/node/proxy', params, {}, config)
   }
 
-  batchBindChain(params: { bindDatas:{ [email: string]: string} }){
+  batchBindChain(params: { bindDatas: { [email: string]: string } }) {
     return this.ajax.put('/user/bindChain/batch', params)
   }
-  batchUnbindChain(params: { unbindDatas:{ [email: string]: string} }){
+  batchUnbindChain(params: { unbindDatas: { [email: string]: string } }) {
     return this.ajax.put('/user/unbindChain/batch', params)
   }
   // {
@@ -158,26 +160,32 @@ export class Api {
   //   address: string;
   //   username?: string;
   // }
-  getSystemNodeInfo(params: { hostname: string, magic: string, port: number, data: { verifyType: string, verifyKey: string, }}, config?) {
+  getSystemNodeInfo(params: { hostname: string; magic: string; port: number; data: { verifyType: string; verifyKey: string } }, config?) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
   }
-  getSystemDelegateDetail(params: { hostname: string, magic: string, port: number, data: { address: string, verifyType: string, verifyKey: string } }) {
+  getSystemDelegateDetail(params: { hostname: string; magic: string; port: number; data: { address: string; verifyType: string; verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateDetail', ...params })
   }
-  getSystemConfigInfoDetail(params: { hostname: string, magic: string, port?: number, data: { verifyType: string, verifyKey: string } }) {
+  getSystemConfigInfoDetail(params: { hostname: string; magic: string; port?: number; data: { verifyType: string; verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
-  verifySystemKey(params: { hostname: string, magic: string, port: number, data: { systemKey: string } }) {
+  verifySystemKey(params: { hostname: string; magic: string; port: number; data: { systemKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/verifySystemKey', ...params })
   }
-  setSystemConfig(params: { hostname: string, magic: string, port?: number, data: { verifyType: string, verifyKey: string, config: any }}) {
+  setSystemConfig(params: { hostname: string; magic: string; port?: number; data: { verifyType: string; verifyKey: string; config: any } }) {
     return this.proxyNode({ apiPath: 'post/api/system/setSystemConfig', ...params })
   }
-  getCustomConfig(params: { magic: string, name: string }) {
+  getCustomConfig(params: { magic: string; name: string }) {
     return this.ajax.get('/chain/customConfig', params)
   }
-  setCustomConfig(params: { magic: string, name: string, config: { [s: string]: any } }) {
+  setCustomConfig(params: { magic: string; name: string; config: { [s: string]: any } }) {
     return this.ajax.put('/chain/customConfig', params)
   }
+  getVersionList(params: { limit: number; offset: number }) {
+    return this.ajax.get('/version/list', params)
+  }
 
+  addVersion(params: FormData) {
+    return this.ajax.post('/package', params)
+  }
 }

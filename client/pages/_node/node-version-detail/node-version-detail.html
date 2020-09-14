@@ -54,10 +54,10 @@
       <div class="label">安装包</div>
       <div class="item">
         <div class="upload-content" #uploadBox>
-          <input type="file" #fileInput accept="application/json" />
+          <input type="file" #fileInput accept="application/zip" />
           <div class="upload-content-info" *ngIf="!file">
             <span class="i-icon icon_add_20"></span>
-            <p>导入文件.json格式</p>
+            <p>导入文件.zip格式</p>
           </div>
           <div class="upload-content-detail" *ngIf="file">
             <span class="i-icon icon_file"></span>
@@ -70,16 +70,16 @@
     <div class="item-select">
       <div class="label">应用类型</div>
       <div class="item">
-        <ion-select interface="action-sheet" formControlName="appType">
+        <ion-select mode="ios" interface="action-sheet" formControlName="packageType">
           <ion-select-option *ngFor="let item of appTypes" [value]="item.value">{{ item.label }}</ion-select-option>
         </ion-select>
       </div>
-      <mat-error *ngIf="form.controls['appType'].hasError('required')">应用类型必须要填</mat-error>
+      <mat-error *ngIf="form.controls['packageType'].hasError('required')">应用类型必须要填</mat-error>
     </div>
     <div class="item-select">
       <div class="label">操作系统类型</div>
       <div class="item">
-        <ion-select interface="action-sheet" formControlName="os">
+        <ion-select mode="ios" interface="action-sheet" formControlName="os">
           <ion-select-option *ngFor="let item of osTypes" [value]="item.value">{{ item.label }}</ion-select-option>
         </ion-select>
       </div>
@@ -88,17 +88,17 @@
     <div class="item-select">
       <div class="label">版本类型</div>
       <div class="item">
-        <ion-select interface="action-sheet" formControlName="type">
+        <ion-select mode="ios" interface="action-sheet" formControlName="versionType">
           <ion-select-option *ngFor="let item of versionTypes" [value]="item.value">{{ item.label }}</ion-select-option>
         </ion-select>
       </div>
-      <mat-error *ngIf="form.controls['type'].hasError('required')">版本类型必须要填</mat-error>
+      <mat-error *ngIf="form.controls['versionType'].hasError('required')">版本类型必须要填</mat-error>
     </div>
     <div class="item-textarea">
       <div class="label">更新内容</div>
       <div class="item">
-        <ion-textarea formControlName="remark" rows="4" maxlength="2000" placeholder="请输入更新内容"></ion-textarea>
-        <span class="stat">{{form.controls['remark'].value.length}}/2000</span>
+        <ion-textarea formControlName="content" rows="4" maxlength="2000" placeholder="请输入更新内容"></ion-textarea>
+        <span class="stat">{{form.controls['content'].value.length}}/2000</span>
       </div>
     </div>
 
@@ -122,12 +122,12 @@
     <div class="item-input">
       <div class="label">更新区块高度</div>
       <div class="item">
-        <ion-input appInputInteger formControlName="updateBlockHeight" placeholder="请输入区块高度(1无穷大)"></ion-input>
+        <ion-input appInputInteger formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
       </div>
     </div>
 
     <div class="button-only">
-      <button class="normal" mat-button [disabled]="!canSubmit">发布</button>
+      <button class="normal" mat-button [disabled]="!canSubmit" (click)="submit()">发布</button>
     </div>
   </form>
 </ion-content>

@@ -64,7 +64,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
         }
         const reader = new FileReader()
         reader.onload = e => {
-          this.uploadImages.push({ index: this.uploadImages.length, name: f.name, dataUrl: e.target.result as string })
+          this.uploadImages.push({ index: this.uploadImages.length, name: f.name, dataUrl: e.target.result as string, file: f })
         }
         reader.readAsDataURL(f)
       }
@@ -76,18 +76,18 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
   usingMode: 'view' | 'edit' | 'add' = 'view'
   version
   appTypes = [
-    { value: 'mobile', label: '移动节点' },
-    { value: 'pc', label: 'PC节点' },
+    { value: 2, label: '移动节点' },
+    { value: 1, label: 'PC节点' },
   ]
   _osTypes = [
-    { value: 'windows', label: 'Windows', type: 'pc' },
-    { value: 'linux', label: 'Linux', type: 'pc' },
-    { value: 'macos', label: 'MAC OS', type: 'pc' },
-    { value: 'ios', label: 'iOS', type: 'mobile' },
-    { value: 'android', label: 'Android', type: 'mobile' },
+    { value: 'win32', label: 'Windows', type: 1 },
+    { value: 'linux', label: 'Linux', type: 1 },
+    { value: 'macos', label: 'MAC OS', type: 1 },
+    { value: 'ios', label: 'iOS', type: 2 },
+    { value: 'android', label: 'Android', type: 2 },
   ]
   get osTypes() {
-    const v = this.form.controls['appType'].value
+    const v = this.form.controls['packageType'].value
     if (!v) {
       return this._osTypes
     } else {
@@ -95,16 +95,16 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     }
   }
   versionTypes = [
-    { value: 'alpha', label: '尝鲜版' },
-    { value: 'stable', label: '稳定版' },
+    { label: '尝鲜版', value: 2 },
+    { label: '稳定版', value: 1 },
   ]
   form = new FormGroup({
     version: new FormControl('1.0.2', [Validators.required]),
-    appType: new FormControl('mobile', [Validators.required]),
+    packageType: new FormControl(2, [Validators.required]),
     os: new FormControl('android', [Validators.required]),
-    type: new FormControl('alpha', [Validators.required]),
-    remark: new FormControl(''),
-    updateBlockHeight: new FormControl('', [Validators.required]),
+    versionType: new FormControl(1, [Validators.required]),
+    content: new FormControl(''),
+    height: new FormControl('', [Validators.required]),
   })
 
   @ViewChild('uploadBox') uploadBox
@@ -112,7 +112,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
   file
 
   @ViewChild('imageInput') imageInput
-  uploadImages: { index: number; name: string; dataUrl: string }[] = []
+  uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
 
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex(x => x.index === index)
@@ -152,7 +152,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     if (this.usingMode === 'edit') {
       this.form.controls['version'].disable()
     }
-    this.appTypeSub = this.form.controls['appType'].valueChanges.subscribe(x => {
+    this.appTypeSub = this.form.controls['packageType'].valueChanges.subscribe(x => {
       const v = this._osTypes.filter(k => k.type === x)
       this.form.controls['os'].setValue(v[0].value)
     })
@@ -173,6 +173,27 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     }
     if (this.appTypeSub) {
       this.appTypeSub.unsubscribe()
+    }
+  }
+  @asyncLoadingGenerator()
+  async submit() {
+    const fd = new FormData()
+    Object.keys(this.form.value).forEach(k => {
+      fd.append(k, this.form.value[k])
+    })
+    fd.append('magic',this.appService.getChainInfo().magic)
+    fd.append('use',"1")
+    fd.append('packageFiles', this.file)
+    fd.append('packageFiles', this.file)
+    this.uploadImages.forEach(({ file }, index) => {
+      fd.append('pictures', file)
+    })
+    const res = await this.api.addVersion(fd)
+    if (res.code === 0) {
+      this.snackBar.success('上传成功')
+      this.nav.back()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
   }
 }
