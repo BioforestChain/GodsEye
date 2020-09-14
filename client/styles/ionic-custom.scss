@@ -14,3 +14,6 @@
 .header-ios ion-toolbar:last-of-type {
   --border-width: 0;
 }
+.input-clear-icon.sc-ion-input-ios {
+  @extend .icon_error_16_hui;
+}

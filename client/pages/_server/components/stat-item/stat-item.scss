@@ -36,9 +36,7 @@ stat-item {
     .name {
       color: #8f939a;
       font-weight: $semi-regular;
-      font-size: 1rem;
-      // 以下这行造成在手机上看起来上下不对齐
-      // transform: scale(.9);
+      font-size: .8333rem;
       line-height: 1;
     }
   }

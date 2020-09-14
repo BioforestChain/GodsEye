@@ -95,7 +95,7 @@ node-list {
         //width: $size-8;
         //height: $size-8;
         color: #fff;
-        padding: 0.17rem 0.5rem;
+        padding: .17rem .5rem;
         border-radius: 5rem;
         background: $color-danger;
         font-size: 0.8333rem;
@@ -328,9 +328,8 @@ node-list {
           }
           .state {
             padding: 0.3rem 0.6rem;
-            font-size: 1rem;
+            font-size: .8333rem;
             color: $color-main;
-            transform: scale(0.8333);
             border: 1px solid rgba(54, 74, 254, 0.2);
             border-radius: 0.75rem;
           }
@@ -454,7 +453,7 @@ node-list {
       bottom: 0;
       width: 100%;
       left: 0;
-      height: 0.17rem;
+      height: .17rem;
     }
     .da-status {
       float: right;
@@ -469,7 +468,7 @@ node-list {
       font-weight: $semi-bold;
     }
     .da-time {
-      margin-top: 0.67rem;
+      margin-top: .67rem;
       color: $color-gray;
       font-size: 1rem;
     }
@@ -493,7 +492,7 @@ node-list {
     .da-query-btn {
       color: $color-gray;
       span {
-        margin-left: 0.67rem;
+        margin-left: .67rem;
       }
     }
   }

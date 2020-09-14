@@ -73,8 +73,8 @@ node-config {
         &:before {
           content: '';
           position: absolute;
-          width: .25rem;
-          height: .25rem;
+          width: .27rem;
+          height: .26rem;
           border-radius: .5rem;
           border: .16667rem solid $color-main;
           left: .5rem;
@@ -99,6 +99,7 @@ node-config {
         display: block;
         height: unset;
         padding-top: 1.42rem;
+        border-bottom: 0;
         .item {
           margin-top: .67rem;
           ion-textarea {

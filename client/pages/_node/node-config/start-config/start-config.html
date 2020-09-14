@@ -7,7 +7,7 @@
   <div class="item-toggle">
     <div class="label">是否启动打块</div>
     <div class="item">
-      <ion-toggle formControlName="generateBlockEnable"></ion-toggle>
+      <ion-toggle mode="ios" formControlName="generateBlockEnable"></ion-toggle>
     </div>
   </div>
   <div class="item-textarea">
@@ -20,7 +20,7 @@
   <div class="item-toggle">
     <div class="label">关键点保留轮次启动</div>
     <div class="item">
-      <ion-toggle [checked]="enableCheckpoint" formControlName="useCheckPoint"></ion-toggle>
+      <ion-toggle mode="ios" [checked]="enableCheckpoint" formControlName="useCheckPoint"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableCheckpoint">
@@ -34,7 +34,7 @@
   <div class="item-input">
     <div class="label">节点主动连接上限</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input clearInput appInputInteger formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
     </div>
   </div>
   <div class="item-split"></div>

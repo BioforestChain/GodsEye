@@ -145,19 +145,34 @@ form.common {
       background-color: #e3e7ee;
     }
     .mat-form-field-suffix {
-      display: none;
+    }
+  }
+  mat-form-field:not(.mat-focused) {
+    .mat-form-field-suffix {
+      animation: suffix-hide .5s forwards;
     }
   }
   mat-form-field.mat-focused {
     .mat-form-field-appearance-legacy .mat-form-field-ripple {
       height: 1px;
     }
-    .mat-form-field-suffix {
-      display: unset;
-    }
   }
-
 }
+
+@keyframes suffix-hide {
+  0% {
+    width: 1.8rem;
+  }
+  99% {
+    width: 1.8rem;
+    overflow: unset;
+  }
+  100% {
+    width: 0;
+    overflow: hidden;
+  }
+}
+
 ion-content.bg1 {
   --background: url(/assets/imgs/bg.png) no-repeat 100% 100%;
   --background-image: image-set(url(/assets/imgs/bg.png) 1x, url(/assets/imgs/bg@2x.png) 2x, url(/assets/imgs/bg@3x.png) 3x);

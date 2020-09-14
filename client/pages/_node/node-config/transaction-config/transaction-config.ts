@@ -75,7 +75,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
     this.percents.push(autoVoteFG.controls['votePercent'])
     this.percents.push(autoVoteFG.controls['newDelegatePercent'])
   }
-  
+
   adjustRate(event, idx) {
     const ev = event.target.value
     let v: number = 0
