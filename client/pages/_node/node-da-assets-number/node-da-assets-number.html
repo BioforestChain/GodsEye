@@ -1,8 +1,59 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <a *ngIf="step === 2" class="title-right" (click)="exportExcel()">{{ '导出文件' | fanyi }}</a>
+    <ion-buttons slot="start"><i-backbutton preventDefault (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>奖励</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
+  <form class="common da-form" [class.hide]="step === 2" #formDirective [formGroup]="form">
+    <mat-form-field floatLabel="always">
+      <div class="label">{{ 'address' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input type="text" matInput formControlName="address" [placeholder]="'require#key#' | fanyi: { key: 'address' | fanyi }" />
+      <div *ngIf="form.value.address" matSuffix aria-label="Clear" (click)="form.controls['address'].setValue('')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+      <mat-error *ngIf="form.controls['address'].hasError('required')">
+        {{ 'require#key#' | fanyi: { key: 'addressAddress' | fanyi } }}
+      </mat-error>
+    </mat-form-field>
+    <div class="range">
+      <div class="label">高度范围<span>(不输入范围则默认全部)</span></div>
+      <div class="item">
+        <mat-form-field floatLabel="always">
+          <div class="label hide">{{ 'height' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="number" matInput formControlName="maxHeight" placeholder="请输入最高范围" />
+        </mat-form-field>
+        <div class="line"></div>
+        <mat-form-field floatLabel="always">
+          <div class="label hide">{{ 'height' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="number" matInput formControlName="minHeight" placeholder="请输入最低范围" />
+        </mat-form-field>
+      </div>
+    </div>
+    <mat-form-field floatLabel="always" class="custom">
+      <div class="label">{{ '奖励选项' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input class="hide" type="number" matInput formControlName="rewards" />
+      <div class="select-block">
+        <div [class.active]="form.controls['rewards'].value === 1" (click)="form.controls['rewards'].setValue(1)">锻造区块奖励</div>
+        <div [class.active]="form.controls['rewards'].value === 2" (click)="form.controls['rewards'].setValue(2)">投票奖励</div>
+      </div>
+    </mat-form-field>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
+  </form>
+  <div *ngIf="step === 2" class="da-result">
+    <table mat-table [dataSource]="dataSource">
+      <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
+        <th mat-header-cell *matHeaderCellDef>{{ column }}</th>
+        <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayColumn"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayColumn "></tr>
+    </table>
+  </div>
 </ion-content>

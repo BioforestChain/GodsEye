@@ -118,6 +118,7 @@ form.common {
       font-size: $size-16;
       line-height: $size-16;
       margin-bottom: .4rem;
+      font-weight: $semi-bold;
     }
     .label {
       margin-bottom: 1rem;
@@ -141,8 +142,9 @@ form.common {
         }
       }
     }
+    // todo: 不生效
     .mat-form-field-appearance-legacy .mat-form-field-underline {
-      background-color: #e3e7ee;
+      background: #E7EBF3;
     }
     .mat-form-field-suffix {
     }
@@ -302,7 +304,7 @@ ion-content.common {
   .empty {
     width: 18.66667rem;
     height: 13.34rem;
-    margin: 3rem auto;
+    margin: 4.666667rem auto;
     background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
     background-size: 18.6667rem 9.5rem;
     background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);

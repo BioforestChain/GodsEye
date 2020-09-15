@@ -3,7 +3,7 @@
   <div class="item-input">
     <div class="label">接收事件的每字节手续费</div>
     <div class="item" formGroupName="minFeePerByte">
-      <ion-input appInputInteger formControlName="denominator" placeholder="请输入最低手续费（最低0.00000001）"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="denominator" placeholder="请输入最低手续费（最低0.00000001）"></ion-input>
       <div class="unit">本</div>
     </div>
   </div>
@@ -17,14 +17,14 @@
   <div class="item-input" [class.disabled]="!enableReceiveVote">
     <div class="label">每轮可处理的最大投票交易数</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableReceiveVote">
     <div class="label">区块事件阀值</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
   </div>

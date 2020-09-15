@@ -23,6 +23,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   @ViewChild('menu') menu
   @ViewChild('listHeader') listHeader
   @ViewChild('listBody') listBody
+  @ViewChild('tabGroup') tabGroup
   showStickMenu = false
   fixListHeader = false
   nodeListAll
@@ -144,6 +145,11 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(this.onContentScroll.bind(this))
   }
   onContentScroll() {
+    if (this.tabGroup.selectedIndex) {
+      this.showStickMenu = false
+      this.fixListHeader = false
+      return
+    }
     // console.log(res)
     const menuRect = this.menu.nativeElement.getBoundingClientRect()
     const headerHeight = this.header.el.offsetHeight

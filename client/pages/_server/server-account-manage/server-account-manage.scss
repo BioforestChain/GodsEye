@@ -42,9 +42,7 @@ server-account-manage {
           flex: 1;
           padding: 0 $size-8;
           p {
-            margin-top: $size-4;
             font-size: 1.5rem;
-            line-height: 1.5rem;
             font-weight: $semi-bold;
             color: $color-dark;
             display: flex;
@@ -76,9 +74,8 @@ server-account-manage {
             }
           }
           > span {
-            margin-top: 0.5rem;
+            margin-top: $size-4;
             font-size: 1.1667rem;
-            line-height: 1.1667rem;
             color: #606266;
             // 会使有些字母看不到，比如y看成v
             // overflow: hidden;

@@ -13,14 +13,14 @@
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">限制流量上限</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">MB</span>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">周期设置</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">min</span>
     </div>
   </div>
@@ -35,14 +35,14 @@
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
     <div class="label">限制流量上限</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-input appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">MB</span>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
     <div class="label">周期设置</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-input appInputInteger formControlName="time" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="time" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">min</span>
     </div>
   </div>
