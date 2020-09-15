@@ -1,6 +1,6 @@
 import * as fs from 'fs'
 import { cacheGetter } from '@bfchain/util'
-import { MAIN_DB_NAME, CONFIG_PATH } from '../../common'
+import { MAIN_DB_NAME, CONFIG_PATH, CHAIN_DATA_PATH } from '../../common'
 
 class ConfigHelper {
     /**基础配置路径 */
@@ -47,6 +47,11 @@ class ConfigHelper {
     @cacheGetter
     get mongoDatabaseName() {
         return MAIN_DB_NAME
+    }
+
+    @cacheGetter
+    get chainDataPath() {
+        return CHAIN_DATA_PATH
     }
 
     // initIpAndSecret() {

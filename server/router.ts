@@ -41,6 +41,13 @@ export class Router {
             { urlOption: API_OPTION.GET_LATEST_VERSION, handler: this.__localOp.getLatestVersion },
             { urlOption: API_OPTION.GET_PACKAGE, handler: this.__localOp.getPackage },
             { urlOption: API_OPTION.GET_VERSION_IMAGE, handler: this.__localOp.getVersionImage },
+            { urlOption: API_OPTION.GET_LATEST_CHAIN_DATA_INFO, handler: this.__localOp.getLatestChainDataInfo },
+            { urlOption: API_OPTION.IMPORT_CHAIN_DATA, handler: this.__localOp.importChainData },
+            { urlOption: API_OPTION.ANALYZE_ASSETS, handler: this.__localOp.analyzeAssets },
+            { urlOption: API_OPTION.ANALYZE_AWARD_DETAIL, handler: this.__localOp.analyzeAwardDetail },
+            { urlOption: API_OPTION.ANALYZE_DROP_BLOCK, handler: this.__localOp.analyzeDropBlock },
+            { urlOption: API_OPTION.ANALYZE_QUERY_TRANSACTION, handler: this.__localOp.analyzeQueryTransaction },
+            { urlOption: API_OPTION.ANALYZE_AWARD, handler: this.__localOp.analyzeAward },
 
             { urlOption: API_OPTION.ADD_NODE, handler: this.__remoteOp.addNodeInfo },
             { urlOption: API_OPTION.ADD_NODE_BATCH, handler: this.__remoteOp.addNodeInfoBatch },

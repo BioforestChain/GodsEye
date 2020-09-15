@@ -639,6 +639,43 @@ export class CheckModel {
                 magic: crco([stringOfLengthGT0], undefined, true),
                 filename: crco([stringOfLengthGT0]),
             },
+            GET_LATEST_CHAIN_DATA_INFO: {
+                magic: crco([stringOfLengthGT0]),
+            },
+            IMPORT_CHAIN_DATA: {
+                magic: crco([stringOfLengthGT0]),
+            },
+            ANALYZE_ASSETS: {
+                magic: crco([stringOfLengthGT0]),
+                address: crco([stringOfLengthGT0]),
+                startHeight: crco([integerGte0]),
+                endHeight: crco([integerGte0]),
+            },
+            ANALYZE_AWARD_DETAIL: {
+                magic: crco([stringOfLengthGT0]),
+                address: crco([stringOfLengthGT0]),
+                startHeight: crco([integerGte0]),
+                endHeight: crco([integerGte0]),
+            },
+            ANALYZE_DROP_BLOCK: {
+                magic: crco([stringOfLengthGT0]),
+                startHeight: crco([integerGte0]),
+                endHeight: crco([integerGte0]),
+            },
+            ANALYZE_QUERY_TRANSACTION: {
+                magic: crco([stringOfLengthGT0]),
+                startHeight: crco([integerGte0]),
+                endHeight: crco([integerGte0]),
+                signature: crco([stringOfLengthGT0], undefined, true),
+                senderId: crco([stringOfLengthGT0], undefined, true),
+                recipientId: crco([stringOfLengthGT0], undefined, true),
+                type: crco([stringOfLengthGT0], undefined, true),
+            },
+            ANALYZE_AWARD: {
+                magic: crco([stringOfLengthGT0]),
+                startRound: crco([integerGte0]),
+                endRound: crco([integerGte0]),
+            },
         }
         return ruleConfigs
     }

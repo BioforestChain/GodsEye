@@ -99,6 +99,9 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             args.versionType = Number(args.versionType)
             args.use = Number(args.use)
             args.height = Number(args.height)
+            const files = ctx.request.files || {}
+            if (files.packageFiles && Object.prototype.toString.call(files.packageFiles) !== '[object Array]') files.packageFiles = [files.packageFiles] as any
+            if (files.pictures && Object.prototype.toString.call(files.pictures) !== '[object Array]') files.pictures = [files.pictures] as any
             return Object.assign(ctx.request.files, ctx.request.body, {})
         },
         // ADD_IDENTITY_BATCH: async (ctx: KoaContext) => {

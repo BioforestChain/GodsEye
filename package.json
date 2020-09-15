@@ -58,6 +58,7 @@
     "supertest": "^4.0.2",
     "swiper": "5.4.1",
     "typescript": "^3.9.7",
+    "unzipper": "^0.10.11",
     "uuid": "^8.2.0",
     "zone.js": "^0.10.3"
   },
@@ -88,6 +89,7 @@
     "@types/request": "^2.48.4",
     "@types/socket.io-client": "^1.4.32",
     "@types/supertest": "^2.0.8",
+    "@types/unzipper": "^0.10.3",
     "@types/uuid": "^7.0.2",
     "autoprefixer": "^9.8.6",
     "concurrently": "^5.1.0",

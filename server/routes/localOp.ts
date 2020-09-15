@@ -12,6 +12,9 @@ import { RESPONSE_CODE, ROLE, VERSION_TYPE, VERSION_USE, PACKAGE_OS } from '../c
 import { NodeManageConfigDB } from '../db/nodeManageConfigDB'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
+import { configHelper } from '../helpers/config/configHelper'
+import { MongoTools } from '../helpers/mongoTools'
+import { ChainDataQueryHelper } from '../helpers/chainDataQuery/chainDataQueryHelper'
 
 @Injectable()
 export class LocalOp {
@@ -20,7 +23,9 @@ export class LocalOp {
         private __userDB: UserDB,
         private __versionDB: VersionDB,
         private __nodeManageConfigDB: NodeManageConfigDB,
-        private __baseUtil: BaseUtil
+        private __baseUtil: BaseUtil,
+        private __mongoTools: MongoTools,
+        private __chainDataQueryHelper: ChainDataQueryHelper
     ) {}
 
     /**
@@ -302,7 +307,7 @@ export class LocalOp {
             if (errorPictures.length) {
                 throw new BadRequestError(ctx, RESPONSE_CODE.PICTURE_FILE_ILLEGAL, `${errorPictures.join(',')} not png or jpg file`)
             }
-            const versionInfo: BFChainGodEyesMongoModel.VersionInfoInsertModel = {
+            const versionDoc = new this.__versionDB.model({
                 id: this.__baseUtil.uuidv1(),
                 content,
                 os,
@@ -317,8 +322,8 @@ export class LocalOp {
                 magic,
                 uploaderName: name,
                 images,
-            }
-            await this.__versionDB.dbInsert([versionInfo])
+            })
+            await versionDoc.save()
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
         } catch (e) {
             this.__baseUtil.deleteDir(fileSaveRootPath)
@@ -346,6 +351,10 @@ export class LocalOp {
     //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'update version success' })
     // }
 
+    /**
+     * 删除版本和安装包
+     * @param ctx
+     */
     @bindThis
     async deleteVersion(ctx: KoaContext) {
         const { id } = ctx.request.body
@@ -415,6 +424,97 @@ export class LocalOp {
         ctx.body = fs.createReadStream(fullPath)
     }
 
+    /**
+     * 获取最新的数据文件
+     * @param ctx
+     */
+    @bindThis
+    async getLatestChainDataInfo(ctx: KoaContext) {
+        const { magic } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        this.__baseUtil.forceMkdir(configHelper.chainDataPath)
+        const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+        let resData = null
+        if (fs.existsSync(dataZipPath)) {
+            resData = fs.statSync(dataZipPath)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
+    }
+
+    /**
+     * 导入数据文件
+     * @param ctx
+     */
+    @bindThis
+    async importChainData(ctx: KoaContext) {
+        const { magic } = ctx.request.body
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+        if (!fs.existsSync(dataZipPath)) {
+            throw new BadRequestError(ctx, RESPONSE_CODE.FILE_NOT_EXIST)
+        }
+        const unzipPath = path.join(configHelper.chainDataPath, magic)
+        if (fs.existsSync(unzipPath)) this.__baseUtil.deleteDir(unzipPath)
+        //先返回成功吧
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        await this.__baseUtil.unzip(dataZipPath, unzipPath)
+        await this.__mongoTools.mongoRestore(magic, unzipPath)
+        logger.info(`import finish,delete file begin`)
+        fs.unlink(dataZipPath, err => {
+            if (err) {
+                return logger.error(`unlink ${dataZipPath} err,`, err)
+            }
+            this.__baseUtil.deleteDir(unzipPath)
+            logger.info(`import finish,delete file finish`)
+        })
+    }
+
+    @bindThis
+    async analyzeAssets(ctx: KoaContext) {
+        const { magic, address, startHeight, endHeight } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryHelper.analyzeAssets(magic, address, startHeight, endHeight)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    @bindThis
+    async analyzeAwardDetail(ctx: KoaContext) {
+        const { magic, address, startHeight, endHeight } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryHelper.analyzeAwardDetail(magic, address, startHeight, endHeight)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    @bindThis
+    async analyzeDropBlock(ctx: KoaContext) {
+        const { magic, startHeight, endHeight } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryHelper.analyzeDropBlock(magic, startHeight, endHeight)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    @bindThis
+    async analyzeQueryTransaction(ctx: KoaContext) {
+        const { magic, startHeight, endHeight } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryHelper.analyzeQueryTransaction(magic, startHeight, endHeight)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    @bindThis
+    async analyzeAward(ctx: KoaContext) {
+        const { magic, startRound, endRound } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryHelper.analyzeAward(magic, startRound, endRound)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
     // /**
     //  * 上传更新包
     //  */

@@ -16,5 +16,7 @@ dist/
 www/
 static/
 tmp/
+chainData/
+
 *.log
 /mongoComponents.rar
