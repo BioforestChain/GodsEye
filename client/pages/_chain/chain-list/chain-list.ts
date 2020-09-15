@@ -1,17 +1,17 @@
-import { Component, ViewChild, ViewChildren, QueryList, AfterViewInit } from '@angular/core'
+import { Component, ViewChild } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
-import { LoadingController, ViewWillEnter, ViewWillLeave, ViewDidEnter } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
 import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
 
-import Swiper from 'swiper'
-import 'swiper/swiper.scss'
+
+import { SwiperManager } from '@helpers/swipe-manager'
 @Component({
   selector: 'chain-list',
   templateUrl: 'chain-list.html',
@@ -21,62 +21,23 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
-  @ViewChildren('slide') slides: QueryList<HTMLDivElement>
-  queryListSub
+  
 
-  swipers = new Map<string, Swiper>()
-  lastSwiper: Swiper
   constructor(
     private api: Api,
     public appService: AppService,
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private confirm: Confirm,
+    private swMgr: SwiperManager,
     private nav: NavController
-  ) {}
+  ) {
+    this.swMgr.init('magic')
+  }
 
   ionViewWillLeave() {
+    this.swMgr.destroySwipers()
     this.list = []
-    if (this.queryListSub) {
-      this.queryListSub.unsubscribe()
-    }
-  }
-  setupSwipers() {
-    const canOperate = this.appService.userIsSuperAdmin
-    for (const x of this.list) {
-      const swiper = new Swiper(`.swiper-container[data-key='${x.magic}']`, {
-        slidesPerView: 'auto',
-        allowSlideNext: canOperate,
-        allowSlidePrev: canOperate,
-        on: {
-          reachEnd: () => {
-            if (this.lastSwiper) {
-              const lastKey = this.lastSwiper.el.dataset['key']
-              if (lastKey !== swiper.el.dataset['key']) {
-                this.lastSwiper.slideReset()
-              }
-            }
-            this.lastSwiper = swiper
-          },
-        },
-      })
-
-      this.swipers.set(x.magic, swiper)
-    }
-  }
-  destroySwipers() {
-    if (this.swipers) {
-      this.swipers.forEach(x => {
-        if (x) {
-          x.destroy(true, true)
-        }
-      })
-      this.swipers.clear()
-    }
-    if (this.lastSwiper) {
-      this.lastSwiper.destroy(true, true)
-      this.lastSwiper = null
-    }
   }
   getManagerName(item) {
     if (!item) {
@@ -109,17 +70,15 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     this.userInfo = this.appService.getUserInfo()
     await this.reloadServerInfo()
     this.getChainList()
-    this.queryListSub = this.slides.changes.subscribe((x: QueryList<any>) => {
-      this.destroySwipers()
-      setTimeout(() => {
-        this.setupSwipers()
-      }, 500)
-    })
   }
   @asyncLoadingGenerator()
   async getChainList() {
+    this.swMgr.destroySwipers()
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos
+    setTimeout(() => {
+      this.swMgr.setupSwipers(this.list,this.appService.userIsSuperAdmin)
+    }, 500)
   }
   @asyncLoadingGenerator()
   async reloadServerInfo() {
@@ -151,9 +110,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
           const r = await this.api.deleteChain({ magic })
           if (r.code === 0) {
             this.snackBar.success(`操作成功`)
-            this.lastSwiper.destroy(true, true)
-            this.swipers.delete(magic)
-            this.lastSwiper = null
+            this.swMgr.removeSwiper(magic)
             this.getChainList()
             await this.reloadServerInfo()
           } else {

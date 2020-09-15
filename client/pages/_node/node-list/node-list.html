@@ -109,7 +109,7 @@
     <mat-tab label="版本管理">
       <ul class="version-list">
         <li *ngFor="let item of versionList">
-          <div class="swiper-container" [attr.data-key]="item.version" #slide>
+          <div class="swiper-container" [attr.data-key]="item.id">
             <div class="swiper-wrapper">
               <div class="swiper-slide">
                 <div class="version-content common-card" (click)="goVersionDetail(item)">
@@ -125,11 +125,10 @@
                       <p>操作系统: {{item.os}}</p>
                     </div>
                   </div>
-                  
                 </div>
               </div>
               <div class="swiper-slide">
-                <span *ngIf="appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item.version)"></span>
+                <span *ngIf="!appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item.version)"></span>
               </div>
             </div>
           </div>

@@ -191,4 +191,7 @@ export class Api {
   getVersionInfo(params:{os:string,version:string,magic:string,use:number}){
     return this.ajax.get('/version',params)
   }
+  deleteVersion(params:{id:string}){
+    return this.ajax.delete('/version',params)
+  }
 }

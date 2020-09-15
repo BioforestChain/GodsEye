@@ -111,7 +111,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
 
   @ViewChild('imageInput') imageInput
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
-  currentImageViewIndex: number | null = null
+  currentImageViewIndex:number|null = null
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex(x => x.index === index)
     if (idx > 0) {
@@ -178,8 +178,8 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
         return '版本详情'
     }
   }
-  get isShowingImages() {
-    return this.currentImageViewIndex !== null
+  get isShowingImages(){
+    return this.currentImageViewIndex!==null
   }
   ionViewWillLeave() {
     if (this.usingMode === 'view') {
@@ -188,7 +188,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     if (this.appTypeSub) {
       this.appTypeSub.unsubscribe()
     }
-    this.currentImageViewIndex = null
+    this.currentImageViewIndex=null
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -199,8 +199,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     fd.append('magic', this.magic)
     fd.append('use', '1')
     fd.append('packageFiles', this.file)
-    fd.append('packageFiles', this.file)
-    this.uploadImages.forEach(({ file }, index) => {
+    this.uploadImages.forEach(({ file }) => {
       fd.append('pictures', file)
     })
     const res = await this.api.addVersion(fd)
