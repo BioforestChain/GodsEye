@@ -57,11 +57,11 @@
             <span class="i-icon icon_file"></span>
             <p>{{ file.name }}</p>
           </div>
-          <a class="template-download" href="/assets/templates/node-secret.json"><mat-icon>arrow_downward</mat-icon>下载模板</a>
         </div>
         <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
       </div>
       <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
+      <a class="template-download" download href="/assets/templates/node-secret.json"><mat-icon>arrow_downward</mat-icon>下载模板</a>
       <div class="upload-btn">
         <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
       </div>

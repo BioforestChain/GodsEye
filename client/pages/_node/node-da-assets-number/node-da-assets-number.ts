@@ -59,11 +59,11 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   transposition(data) {
     data.forEach((item, index) => {
       this.displayColumn.push((index + 1).toString())
-      this.dataSource[0][index + 1] = item.address.toString()
-      this.dataSource[1][index + 1] = item.addressType.toString()
-      this.dataSource[2][index + 1] = item.blockReward.toString()
-      this.dataSource[3][index + 1] = item.voteRewards.toString()
-      this.dataSource[4][index + 1] = item.assets.toString()
+      this.dataSource[0][index + 1] = item.address
+      this.dataSource[1][index + 1] = item.addressType
+      this.dataSource[2][index + 1] = item.blockReward
+      this.dataSource[3][index + 1] = item.voteRewards
+      this.dataSource[4][index + 1] = item.assets
     })
     console.log(this.displayColumn)
     console.log(this.dataSource)

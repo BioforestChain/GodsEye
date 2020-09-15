@@ -143,7 +143,7 @@ form.common {
       }
     }
     // todo: 不生效
-    .mat-form-field-appearance-legacy .mat-form-field-underline {
+    .mat-form-field-underline {
       background: #E7EBF3;
     }
     .mat-form-field-suffix {
@@ -244,7 +244,6 @@ ion-header.common {
   }
 }
 ion-content {
-  
   // 滑动删除列表
   .swiper-container {
     margin-top: 1rem;
@@ -271,7 +270,7 @@ ion-content {
       }
       &:last-child {
         width: 5.67rem;
-        
+
       }
     }
   }
@@ -314,17 +313,7 @@ ion-content.common {
     font-size: 1.16667rem;
     color: $color-gray;
   }
-  // 上传框底下的模板下载链接
-  a.template-download {
-    mat-icon{
-      font-size: 1rem;
-      width: unset;
-      height: unset;
-    }
-    margin-top: 2rem;
-    display: block;
-    text-align: center;
-  }
+
 }
 
 mat-checkbox.common {
@@ -598,5 +587,15 @@ mat-checkbox.common {
     width: 25.25rem;
     display: block;
     margin: auto;
+  }
+}
+// 上传框底下的模板下载链接
+a.template-download {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  text-align: center;
+  mat-icon{
+    font-size: $size-16;
   }
 }
