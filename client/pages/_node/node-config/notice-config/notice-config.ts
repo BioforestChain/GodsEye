@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core'
-import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { FormControl, FormGroup, FormGroupDirective, Validators, FormBuilder } from '@angular/forms'
 import { NodeConfigService } from '../node-config.service'
 import { Subscription } from 'rxjs'
 import { emailReg } from '@helpers/utils'
@@ -11,19 +11,24 @@ import { emailReg } from '@helpers/utils'
 export class NoticeConfig {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    enable: new FormControl(true),
-    sendIntervalTime: new FormControl(1, [Validators.min(1), Validators.max(24)]),
-    email: new FormControl(1, [Validators.pattern(emailReg)]),
-    sendCondition_usageCPU: new FormControl(90, [Validators.min(0), Validators.max(100)]),
-    sendCondition_usageDisk: new FormControl(90, [Validators.min(0), Validators.max(100)]),
-    sendCondition_usageMemory: new FormControl(90, [Validators.min(0), Validators.max(100)]),
-    sendCondition_missedBlocks: new FormControl(90, [Validators.min(1)]),
+    enable: new FormControl(false),
+    sendIntervalTime: new FormControl(1, [Validators.required, Validators.min(1), Validators.max(24)]),
+    email: new FormControl(1, [Validators.required, Validators.pattern(emailReg)]),
+    sendCondition:this.fb.group({
+      usageCPU: new FormControl(90, [Validators.required, Validators.min(0), Validators.max(100)]),
+      usageDisk: new FormControl(90, [Validators.required, Validators.min(0), Validators.max(100)]),
+      usageMemory: new FormControl(90, [Validators.required, Validators.min(0), Validators.max(100)]),
+      missedBlocks: new FormControl(90, [Validators.required, Validators.min(1)]),
+    })
+    
   })
   host
   config
   configSub: Subscription
-
-  constructor(private nodeConfigService: NodeConfigService) {}
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
+  constructor(private nodeConfigService: NodeConfigService, private fb: FormBuilder) {}
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
@@ -34,7 +39,7 @@ export class NoticeConfig {
         if (!c.email) {
           c.email = ''
         }
-        this.setupForm(c.noticeConfig)
+        this.setupForm(this.form, c.noticeConfig)
       }
     })
   }
@@ -45,7 +50,10 @@ export class NoticeConfig {
     this.handleToggleChange('enable', v)
   }
   handleToggleChange(name: string, checked) {
+    
     if (name === 'enable') {
+    
+
       this.setControlFor(
         this.form,
         x => {
@@ -67,36 +75,21 @@ export class NoticeConfig {
       }
     })
   }
-  setupForm(config) {
-    Object.keys(config.sendCondition).forEach(k => {
-      config[`sendCondition_${k}`] = config.sendCondition[k]
-    })
-    delete config.sendCondition
+  setupForm(f, config) {
     Object.keys(config).forEach(k => {
-      if (!this.form.controls[k]) {
+      const fg = f.get(k)
+      if (!fg) {
         delete config[k]
+      } else if (fg instanceof FormGroup) {
+        this.setupForm(fg, config[k])
       }
     })
-    this.form.setValue(config)
-  }
-  getTransformedValue() {
-    const value = this.form.value
-    const sendCondition = {}
-    Object.keys(value)
-      .filter(x => x.startsWith('sendCondition_'))
-      .forEach(k => {
-        const f = k.replace('sendCondition_', '')
-        sendCondition[f] = value[k]
-        delete value[k]
-      })
-    value.sendCondition = sendCondition
-
-    return value
+    f.setValue(config)
   }
   save() {
     if (this.form.status === 'INVALID') return
-    const noticeConfig = this.getTransformedValue()
-    this.nodeConfigService.save({ noticeConfig })
+    const config = this.form.value
+    this.nodeConfigService.save(config)
   }
 
   ngOnDestroy() {

@@ -1,35 +1,35 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <a class="title-right" (click)="openSyncConfigModal()">{{ '一键同步' | fanyi }}</a>
-    <ion-buttons slot="start"><i-backbutton href="/node"></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>节点配置</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
   <mat-tab-group class="config-tab" animationDuration="200ms">
     <mat-tab label="启动配置">
-      <start-config></start-config>
+      <start-config #conf></start-config>
     </mat-tab>
     <mat-tab label="访问配置">
-      <flow-control-config></flow-control-config>
+      <flow-control-config #conf></flow-control-config>
     </mat-tab>
     <mat-tab label="网络配置">
-      <network-config></network-config>
+      <network-config #conf></network-config>
     </mat-tab>
     <mat-tab label="日志配置">
-      <log-config></log-config>
+      <log-config #conf></log-config>
     </mat-tab>
     <mat-tab label="事件配置">
-      <transaction-config></transaction-config>
+      <transaction-config #conf></transaction-config>
     </mat-tab>
     <mat-tab label="通知配置">
-      <notice-config></notice-config>
+      <notice-config #conf></notice-config>
     </mat-tab>
     <mat-tab label="磁盘配置">
-      <disk-monitor-config></disk-monitor-config>
+      <disk-monitor-config #conf></disk-monitor-config>
     </mat-tab>
     <mat-tab label="其他配置">
-      <other-config></other-config>
+      <other-config #conf></other-config>
     </mat-tab>
   </mat-tab-group>
 </ion-content>

@@ -35,6 +35,9 @@ export class TransactionConfig implements OnInit, OnDestroy {
   set enablePriorRecommendedNumber(v) {
     this.handleToggleChange('autoVote.priorRecommendedNumber', v)
   }
+   get canSubmit() {
+    return this.form.status === 'VALID'
+  }
 
   form = new FormGroup({
     minFeePerByte: this.fb.group({

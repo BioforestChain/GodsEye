@@ -26,6 +26,9 @@ export class FlowControlConfig {
       time: new FormControl(60000, [Validators.required]),
     }),
   })
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
   constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private fb: FormBuilder) {}
   host
   config

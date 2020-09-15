@@ -19,6 +19,9 @@ export class NetworkConfig implements OnInit, OnDestroy {
     private nodeConfigService: NodeConfigService,
   ) {
   }
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config

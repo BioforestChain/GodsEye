@@ -31,6 +31,9 @@ export class StartConfig implements OnInit, OnDestroy {
   set enableCheckpoint(v) {
     this.handleToggleChange('useCheckPoint', v)
   }
+   get canSubmit() {
+    return this.form.status === 'VALID'
+  }
   handleToggleChange(name: string, checked) {
     switch (name) {
       case 'useCheckPoint':

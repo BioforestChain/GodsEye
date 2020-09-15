@@ -21,7 +21,7 @@
   <div class="item-toggle">
     <div class="label">自动清理</div>
     <div class="item">
-      <ion-toggle mode="ios" [checked]="enableLogAutoClear" formControlName="fileLogDateExpire"></ion-toggle>
+      <ion-toggle mode="ios" (ionChange)="handleToggleChange('fileLogDateExpire',$event.detail.checked)" formControlName="fileLogDateExpire"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
@@ -45,6 +45,6 @@
     </div>
   </div>
   <div class="btn">
-    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
   </div>
 </form>
