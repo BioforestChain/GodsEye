@@ -18,6 +18,7 @@
         <span class="i-icon icon_file"></span>
         <p>{{ genesisBlock.name }}</p>
       </div>
+      <a class="template-download" href="/assets/templates/chain-genesis-block.json"><mat-icon>arrow_downward</mat-icon>下载模板</a>
     </div>
     <div class="upload-content" #licenseBox>
       <input type="file" #licenseInput accept="application/json">
@@ -29,6 +30,7 @@
         <span class="i-icon icon_file"></span>
         <p>{{ license.name }}</p>
       </div>
+      <a class="template-download" href="/assets/templates/chain-license.json"><mat-icon>arrow_downward</mat-icon>下载模板</a>
     </div>
     <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
   </div>

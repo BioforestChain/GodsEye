@@ -91,35 +91,6 @@ chain-list {
   ion-content {
     .chain-list li {
       width: 31.25rem;
-      .swiper-container {
-        margin-top: 1rem;
-        width: 100%;
-        .swiper-wrapper {
-          width: 100%;
-        }
-        .swiper-slide {
-          width: 100%;
-          .chain-content {
-            padding: $size-16;
-            width: 28.58rem;
-            height: 9.58rem;
-            margin: 0 auto;
-            background: #fff;
-            position: relative;
-            color: #8f939a;
-            .magic, .admin {
-              color: $color-dark;
-            }
-          }
-          &:last-child {
-            width: 5.67rem;
-            span {
-              margin-top: 2.25rem;
-              margin-left: 0.5rem;
-            }
-          }
-        }
-      }
       border-right: $size-4;
       position: relative;
       color: #606266;

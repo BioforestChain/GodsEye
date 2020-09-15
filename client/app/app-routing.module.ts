@@ -21,6 +21,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { DBNodes, DBServers } from '@helpers/db'
 import { DBBase } from '@helpers/db/base'
+import { SwiperManager } from '@helpers/swipe-manager'
 
 @Injectable({ providedIn: 'root' })
 export class checkLoginMachine implements CanActivate {
@@ -62,7 +63,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
-  providers: [Api, AppService, DBBase, DBServers, DBNodes, SnackBar, Confirm],
+  providers: [Api, AppService, DBBase, DBServers, DBNodes, SnackBar, Confirm, SwiperManager],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

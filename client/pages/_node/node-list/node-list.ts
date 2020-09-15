@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import './node-list.scss'
-import { ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
+import { ViewWillEnter, ViewWillLeave, NavController, LoadingController } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
@@ -8,6 +8,9 @@ import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
+import { SwiperManager } from '@helpers/swipe-manager'
+import { Confirm } from '@helpers/confirm'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
   selector: 'node-list',
@@ -28,16 +31,34 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListInvalid = []
   nodeListNoIdentity = []
   nodeListNoBindIdentity = []
-  packageTypes=['unknown','PC节点','移动节点']
-  versionTypes=['unknown','正式版','尝鲜版']
+  packageTypes = ['unknown', 'PC节点', '移动节点']
+  versionTypes = ['unknown', '正式版', '尝鲜版']
 
   versionList = []
   goVersionDetail(v) {
     if (!this.appService.userIsSuperAdmin) {
-      this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version,v.os])
+      this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
     }
   }
-  deleteVersion(v) {}
+  @asyncLoadingGenerator()
+  async deleteVersion(v) {
+    this.confirm
+      .open({
+        type: 'regular',
+        title: '删除链版本',
+        content: '确定删除该链版本吗？',
+        btn1: '取消',
+        btn2: '确定',
+      })
+      .afterClosed()
+      .subscribe(async x => {
+        if (x) {
+          await this.api.deleteVersion({ id: v.id })
+          this.swMgr.removeSwiper(v.id)
+          await this.reloadVersionList()
+        }
+      })
+  }
 
   get noIdentityCount() {
     return this.nodeListOpen.filter(item => {
@@ -56,7 +77,18 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   scrollSub: Subscription
   nodeListSub: Subscription
   chainInfo = this.appService.getChainInfo()
-  constructor(private api: Api, private snackBar: SnackBar, public appService: AppService, private nav: NavController, private nodeService: NodeService) {}
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    public appService: AppService,
+    private nav: NavController,
+    private nodeService: NodeService,
+    private swMgr: SwiperManager,
+    private confirm: Confirm,
+    private loadingController: LoadingController
+  ) {
+    this.swMgr.init('id')
+  }
   ngOnInit() {}
   ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
@@ -80,15 +112,21 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     }
   }
   ionViewWillLeave() {
+    this.swMgr.destroySwipers()
+    this.versionList = []
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   async reloadVersionList() {
+    this.swMgr.destroySwipers()
     const res = await this.api.getVersionList({ offset: 0, limit: 50 })
     if (res.code === 0) {
       this.versionList = res.data.infos
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
+    setTimeout(() => {
+      this.swMgr.setupSwipers(this.versionList, !this.appService.userIsSuperAdmin)
+    }, 500)
   }
   selectedTabChange(event) {
     // 有动画延迟

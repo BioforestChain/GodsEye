@@ -1,5 +1,4 @@
-import { Component, ViewChildren, QueryList } from '@angular/core'
-import { Router } from '@angular/router'
+import { Component } from '@angular/core'
 import { LoadingController, ViewWillEnter, NavController, ViewWillLeave } from '@ionic/angular'
 
 import './server-list.scss'
@@ -10,8 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DBServers } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
-import Swiper from 'swiper'
-import 'swiper/swiper.scss'
+import { SwiperManager } from '@helpers/swipe-manager'
 
 @Component({
   selector: 'server-list',
@@ -25,60 +23,25 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private dbServers: DBServers,
     private appService: AppService,
     private api: Api,
-    private nav: NavController
-  ) {}
-  @ViewChildren('slide') slides: QueryList<HTMLDivElement>
-  swipers = new Map<string, Swiper>()
-  lastSwiper: Swiper
+    private nav: NavController,
+    private swMgr: SwiperManager
+  ) {
+    this.swMgr.init('name')
+  }
+
   ionViewWillEnter(): void {
     // 禁止返回
     history.pushState(null, null, document.URL)
     this.reloadServers()
   }
   ionViewWillLeave() {
+    this.swMgr.destroySwipers()
     this.servers = []
     this.alreadySortedOnlineCount = 0
   }
 
   servers: ServerInfo[] = []
   alreadySortedOnlineCount = 0
-  setupSwipers() {
-    const canOperate = true
-    for (const x of this.servers) {
-      const swiper = new Swiper(`.swiper-container[data-key='${x.name}']`, {
-        slidesPerView: 'auto',
-        allowSlideNext: canOperate,
-        allowSlidePrev: canOperate,
-        on: {
-          reachEnd: () => {
-            if (this.lastSwiper) {
-              const lastKey = this.lastSwiper.el.dataset['key']
-              if (lastKey !== swiper.el.dataset['key']) {
-                this.lastSwiper.slideReset()
-              }
-            }
-            this.lastSwiper = swiper
-          },
-        },
-      })
-
-      this.swipers.set(x.name, swiper)
-    }
-  }
-  destroySwipers() {
-    if (this.swipers) {
-      this.swipers.forEach(x => {
-        if (x) {
-          x.destroy(true, true)
-        }
-      })
-      this.swipers.clear()
-    }
-    if (this.lastSwiper) {
-      this.lastSwiper.destroy(true, true)
-      this.lastSwiper = null
-    }
-  }
 
   getStatIconSuffix(serverInfo: ServerInfo) {
     if (serverInfo.status === 'on') {
@@ -140,7 +103,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadServers(event?) {
-    this.destroySwipers()
+    this.swMgr.destroySwipers()
     this.alreadySortedOnlineCount = 0
     try {
       const servers = await this.dbServers.getServers()
@@ -160,7 +123,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       }
 
       setTimeout(() => {
-        this.setupSwipers()
+        this.swMgr.setupSwipers(this.servers, true)
       }, 500)
     }
   }
@@ -173,7 +136,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     this.confirm
       .open({
         type: 'regular',
-        title:'删除服务器',
+        title: '删除服务器',
         content: '确定删除该服务器吗？删除后，将不可管理该服务器的节点',
         btn1: '取消',
         btn2: '确定',
@@ -182,9 +145,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       .subscribe(async x => {
         if (x) {
           await this.dbServers.deleteServer(name)
-          this.lastSwiper.destroy(true, true)
-          this.swipers.delete(name)
-          this.lastSwiper = null
+          this.swMgr.removeSwiper(name)
           await this.reloadServers()
         }
       })
