@@ -11,12 +11,15 @@ export class DiskMonitorConfig {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     enable: new FormControl(true),
-    checkInterval: new FormControl(1, [Validators.min(1)]),
-    clearWhenFreeSpaceLowerThan: new FormControl(1, [Validators.min(1), Validators.max(100)]),
+    checkInterval: new FormControl(1, [Validators.required, Validators.min(1)]),
+    clearWhenFreeSpaceLowerThan: new FormControl(1, [Validators.required, Validators.min(1), Validators.max(100)]),
   })
   host
   config
   configSub: Subscription
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
 
   constructor(private nodeConfigService: NodeConfigService) {}
   async ngOnInit() {

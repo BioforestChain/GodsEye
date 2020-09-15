@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs'
 })
 export class OtherConfig implements OnInit {
   @ViewChild(FormGroupDirective) formDirective
-  coreValidators = [Validators.min(1), Validators.max(2)]
+  coreValidators = [Validators.required, Validators.min(1), Validators.max(2)]
   form = new FormGroup({
     serviceMarket: new FormControl(true),
     coreForProcess: this.fb.group({
@@ -31,6 +31,9 @@ export class OtherConfig implements OnInit {
     { name: '数据库端口', field: 'mongodb' },
     { name: '进程锁端口', field: 'clusterLock' },
   ]
+   get canSubmit() {
+    return this.form.status === 'VALID'
+  }
   host
   config
   configSub: Subscription

@@ -22,6 +22,9 @@ export class LogConfig implements OnInit, OnDestroy {
     fileLogBackup: new FormControl(1, [Validators.required]),
     fileLogDaysToKeep: new FormControl(1, [Validators.required]),
   })
+   get canSubmit() {
+    return this.form.status === 'VALID'
+  }
   host
   config
   configSub: Subscription
@@ -33,7 +36,7 @@ export class LogConfig implements OnInit, OnDestroy {
     this.handleToggleChange('fileLogDateExpire', v)
   }
   handleToggleChange(name: string, checked) {
-    if (name === 'enable') {
+    if (name === 'fileLogDateExpire') {
       this.setControlFor(
         this.form,
         x => {

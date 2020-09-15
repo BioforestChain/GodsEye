@@ -20,7 +20,7 @@
   <div class="item-toggle">
     <div class="label">关键点保留轮次启动</div>
     <div class="item">
-      <ion-toggle mode="ios" [checked]="enableCheckpoint" formControlName="useCheckPoint"></ion-toggle>
+      <ion-toggle mode="ios" (ionChange)="handleToggleChange('useCheckPoint',$event.detail.checked)" formControlName="useCheckPoint"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableCheckpoint">
@@ -43,6 +43,6 @@
     <div class="item">{{ form.controls['peers'].value.length }}<span class="i-icon icon_more"></span></div>
   </div>
   <div class="btn">
-    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
   </div>
 </form>

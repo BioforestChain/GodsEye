@@ -1,5 +1,12 @@
 <form #formDirective [formGroup]="form">
-  <div class="title2">通知配置<span class="i-icon icon_alert" appHint [hintTitle]="'通知配置'" [hintContent]="'设置通知接收的邮箱，某些事件接收通知的周期，以及相关参数提醒临界值'"></span></div>
+  <div class="title2">
+    通知配置<span
+      class="i-icon icon_alert"
+      appHint
+      [hintTitle]="'通知配置'"
+      [hintContent]="'设置通知接收的邮箱，某些事件接收通知的周期，以及相关参数提醒临界值'"
+    ></span>
+  </div>
 
   <div class="item-input">
     <div class="label">通知时间周期</div>
@@ -15,7 +22,7 @@
   <div class="item-toggle">
     <div class="label">是否开启邮件通知</div>
     <div class="item">
-      <ion-toggle mode="ios" [checked]="enable" formControlName="enable" ></ion-toggle>
+      <ion-toggle mode="ios" (ionChange)="handleToggleChange('enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enable">
@@ -34,47 +41,49 @@
       <ion-toggle formControlName="enable"></ion-toggle>
     </div>
   </div> -->
-  <div class="item-input" [class.disabled]="!enable">
-    <div class="label">CPU占用率达X%</div>
-    <div class="item">
-      <ion-input mode="ios" appInputInteger formControlName="sendCondition_usageCPU" placeholder="请输入(1-100)"></ion-input>
-      <span class="unit">%</span>
+  <div formGroupName="sendCondition">
+    <div class="item-input" [class.disabled]="!enable">
+      <div class="label">CPU占用率达X%</div>
+      <div class="item">
+        <ion-input mode="ios" appInputInteger formControlName="usageCPU" placeholder="请输入(1-100)"></ion-input>
+        <span class="unit">%</span>
+      </div>
+      <mat-error *ngIf="form.get('sendCondition.usageCPU').hasError('min') || form.get('sendCondition.usageCPU').hasError('max')">
+        {{ 'invalid#key#' | fanyi: { key: 'CPU占用率' } }}
+      </mat-error>
     </div>
-    <mat-error *ngIf="form.controls['sendCondition_usageCPU'].hasError('min') || form.controls['sendCondition_usageCPU'].hasError('max')">
-      {{ 'invalid#key#' | fanyi: { key: 'CPU占用率' } }}
-    </mat-error>
-  </div>
-  <div class="item-input" [class.disabled]="!enable">
-    <div class="label">硬盘占用率达X%</div>
-    <div class="item">
-      <ion-input mode="ios" appInputInteger formControlName="sendCondition_usageDisk" placeholder="请输入(1-100)"></ion-input>
-      <span class="unit">%</span>
+    <div class="item-input" [class.disabled]="!enable">
+      <div class="label">硬盘占用率达X%</div>
+      <div class="item">
+        <ion-input mode="ios" appInputInteger formControlName="usageDisk" placeholder="请输入(1-100)"></ion-input>
+        <span class="unit">%</span>
+      </div>
+      <mat-error *ngIf="form.get('sendCondition.usageDisk').hasError('min') || form.get('sendCondition.usageDisk').hasError('max')">
+        {{ 'invalid#key#' | fanyi: { key: '硬盘占用率' } }}
+      </mat-error>
     </div>
-    <mat-error *ngIf="form.controls['sendCondition_usageDisk'].hasError('min') || form.controls['sendCondition_usageDisk'].hasError('max')">
-      {{ 'invalid#key#' | fanyi: { key: '硬盘占用率' } }}
-    </mat-error>
-  </div>
-  <div class="item-input" [class.disabled]="!enable">
-    <div class="label">内存占用率达X%</div>
-    <div class="item">
-      <ion-input mode="ios" appInputInteger formControlName="sendCondition_usageMemory" placeholder="请输入(1-100)"></ion-input>
-      <span class="unit">%</span>
+    <div class="item-input" [class.disabled]="!enable">
+      <div class="label">内存占用率达X%</div>
+      <div class="item">
+        <ion-input mode="ios" appInputInteger formControlName="usageMemory" placeholder="请输入(1-100)"></ion-input>
+        <span class="unit">%</span>
+      </div>
+      <mat-error *ngIf="form.get('sendCondition.usageMemory').hasError('min') || form.get('sendCondition.usageMemory').hasError('max')">
+        {{ 'invalid#key#' | fanyi: { key: '内存占用率' } }}
+      </mat-error>
     </div>
-    <mat-error *ngIf="form.controls['sendCondition_usageMemory'].hasError('min') || form.controls['sendCondition_usageMemory'].hasError('max')">
-      {{ 'invalid#key#' | fanyi: { key: '内存占用率' } }}
-    </mat-error>
-  </div>
-  <div class="item-input" [class.disabled]="!enable">
-    <div class="label">区块落后数达</div>
-    <div class="item">
-      <ion-input mode="ios" appInputInteger formControlName="sendCondition_missedBlocks" placeholder="请输入(1-100)"></ion-input>
+    <div class="item-input" [class.disabled]="!enable">
+      <div class="label">区块落后数达</div>
+      <div class="item">
+        <ion-input mode="ios" appInputInteger formControlName="missedBlocks" placeholder="请输入(1-100)"></ion-input>
+      </div>
+      <mat-error *ngIf="form.get('sendCondition.missedBlocks').hasError('min') || form.get('sendCondition.missedBlocks').hasError('max')">
+        {{ 'invalid#key#' | fanyi: { key: '区块落后数' } }}
+      </mat-error>
     </div>
-    <mat-error *ngIf="form.controls['sendCondition_missedBlocks'].hasError('min') || form.controls['sendCondition_missedBlocks'].hasError('max')">
-      {{ 'invalid#key#' | fanyi: { key: '区块落后数' } }}
-    </mat-error>
   </div>
 
   <div class="btn">
-    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
   </div>
 </form>

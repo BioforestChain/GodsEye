@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewChildren, QueryList } from '@angular/core'
 import './node-config.scss'
 import { LoadingController, ModalController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { debounceTime, last, takeLast } from 'rxjs/operators'
@@ -16,7 +16,6 @@ import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { ModalSyncConfig } from '@pages/_node/node-config/modal-sync-config/modal-sync-config'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
-
 @Component({
   selector: 'node-config',
   templateUrl: 'node-config.html',
@@ -26,8 +25,10 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     private nodeConfigService: NodeConfigService,
     private modal: ModalController,
     private route: ActivatedRoute,
-  ) {
-  }
+    private confirm: Confirm,
+    private nav: NavController
+  ) {}
+  @ViewChildren('conf') configs!: QueryList<any>
   config
   host
   configSub: Subscription
@@ -42,6 +43,33 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       this.config = config
     })
   }
+  back() {
+    const changed = this.configs
+      .map(x => {
+        if (!x) return false
+        if (!x.form) return false
+        return x.form.dirty as boolean
+      })
+      .reduce((acc, cur) => {
+        return cur || acc
+      }, false)
+
+    if (changed) {
+      this.confirm
+        .open({
+          type: 'regular',
+          content: '当前页面信息未保存，是否放弃修改内容？',
+          btn1: '取消',
+          btn2: '确定',
+        })
+        .afterClosed()
+        .subscribe(x => {
+          if (x) {
+            this.nav.back()
+          }
+        })
+    }
+  }
   ionViewWillLeave() {
     if (this.configSub) this.configSub.unsubscribe()
   }
@@ -51,7 +79,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     this.syncConfigModal = await this.modal.create({
       component: ModalSyncConfig,
       componentProps: {},
-      mode: 'md'
+      mode: 'md',
     })
     await this.syncConfigModal.present()
   }
@@ -64,178 +92,179 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
 const config = {
   '//': '矿机配置，可更改',
   '//chainPort': '端口号',
-  'chainPort': {
-    'turnserver': 19001,
-    'system_websocket_port': 19003,
-    'clusterLock': 19004,
-    'grpc': 19005,
-    'update_service_port': 19007,
-    'service_port': 19009,
-    'mongodb': 19010,
-    'comlink_port': 19019,
+  chainPort: {
+    turnserver: 19001,
+    system_websocket_port: 19003,
+    clusterLock: 19004,
+    grpc: 19005,
+    update_service_port: 19007,
+    service_port: 19009,
+    mongodb: 19010,
+    comlink_port: 19019,
   },
-  'transactionConfig': {
+  transactionConfig: {
     '//receiveVoteEnable': '是否接收投票',
-    'receiveVoteEnable': true,
+    receiveVoteEnable: true,
     '//minFeePerByte': '最小固定手续费/ 交易转账fee*字节长度 = 交易所需要的最小费用',
-    'minFeePerByte': {
-      'numerator': 1,
-      'denominator': 153,
+    minFeePerByte: {
+      numerator: 1,
+      denominator: 153,
     },
     '//maxTransactionLimitForVote': '每轮可处理的最大投票交易数',
-    'maxTransactionLimitForVote': 5700000,
+    maxTransactionLimitForVote: 5700000,
     '//transactionsLimitPerBlock': '区块事件阈值',
-    'transactionsLimitPerBlock': 128000,
+    transactionsLimitPerBlock: 128000,
     '//autoVote': '自动投票',
-    'autoVote': {
-      'enable': true,
-      'useConfigFee': false,
-      'fee': '100',
+    autoVote: {
+      enable: true,
+      useConfigFee: false,
+      fee: '100',
       '//priorRecommendedNumber': '是否优先保证推荐人个数',
-      'priorRecommendedNumber': true,
+      priorRecommendedNumber: true,
       '//maxNumberOfRecommended': '选出的推荐人数量上限',
-      'maxNumberOfRecommended': 57,
+      maxNumberOfRecommended: 57,
       '//numberOfRounds': '选取的区块范围, 最近的 100 轮',
-      'numberOfRounds': 100,
+      numberOfRounds: 100,
       '//productivityPercent': '在线率占比',
-      'productivityPercent': 40,
+      productivityPercent: 40,
       '//forgedBlocksPercent': '打块数量占比',
-      'forgedBlocksPercent': 30,
+      forgedBlocksPercent: 30,
       '//applyTxPercent': '打包交易数量占比',
-      'applyTxPercent': 15,
+      applyTxPercent: 15,
       '//votePercent': '上一轮的得票率占比',
-      'votePercent': 10,
+      votePercent: 10,
       '//newDelegatePercent': '新受托人占比',
-      'newDelegatePercent': 5,
+      newDelegatePercent: 5,
       '//minBeSelectProductivity': '最小可被推荐得账户在线率',
-      'minBeSelectProductivity': 5,
+      minBeSelectProductivity: 5,
     },
   },
   '//coreForProcess': '进程数量：处理交易的进程数、处理账户的进程数、处理未处理交易的进程数',
-  'coreForProcess': {
-    'forceUseConfig': true,
+  coreForProcess: {
+    forceUseConfig: true,
     '//coreNumForDealTransaction': '推荐 cpu 数相同',
-    'coreNumForDealTransaction': 1,
+    coreNumForDealTransaction: 1,
     '//coreNumForMemInfo': '推荐 cpu 数的 1/5',
-    'coreNumForMemInfo': 1,
+    coreNumForMemInfo: 1,
     '//coreNumForUntreatedTrs': '推荐 cpu 数的 1/5',
-    'coreNumForUntreatedTrs': 1,
+    coreNumForUntreatedTrs: 1,
   },
   '//logConfig': '日志配置',
-  'logConfig': {
+  logConfig: {
     '//consoleLogLevel': '控制台日志等级',
-    'consoleLogLevel': 'info',
+    consoleLogLevel: 'info',
     '//fileLogLevel': '文件日志等级',
-    'fileLogLevel': 'info',
+    fileLogLevel: 'info',
     '//fileLogLimit': '日志大小限制(b)',
-    'fileLogLimit': 104857600,
+    fileLogLimit: 104857600,
     '//fileLogBackup': '备份日志时分割的份数',
-    'fileLogBackup': 100,
+    fileLogBackup: 100,
     '//fileLogDateExpire': '日志过期时间',
-    'fileLogDateExpire': false,
+    fileLogDateExpire: false,
     '//fileLogDaysToKeep': '日志保存时间',
-    'fileLogDaysToKeep': 30,
+    fileLogDaysToKeep: 30,
   },
-  'networkConfig': {
-    'grpcEnable': true,
+  networkConfig: {
+    grpcEnable: true,
   },
   '//forging': '打块配置：打块账户的密钥',
-  'forging': {
-    'secrets': [],
+  forging: {
+    secrets: [],
   },
   '//startConfig': '启动参数',
-  'startConfig': {
-    'useCheckPoint': true,
-    'numberOfReservedCheckPoint': 7,
+  startConfig: {
+    useCheckPoint: true,
+    numberOfReservedCheckPoint: 7,
     '//peers': '节点配置：初始连接节点 ip ',
-    'peers': [],
-    'maxChannelNumber': 120,
+    peers: [],
+    maxChannelNumber: 120,
     '//generateBlockEnable': '开启是否打块，true：开始打块，false：停止打块',
-    'generateBlockEnable': true,
+    generateBlockEnable: true,
     '//remark': '区块备注',
-    'remark': '',
+    remark: '',
   },
   '//reqCheckWhiteList': '请求限制白名单',
-  'reqCheckWhiteList': {
+  reqCheckWhiteList: {
     '35.194.160.104': true,
     '127.0.0.1': true,
   },
   '//mongoDb': '数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径',
-  'mongoDb': {
-    'externalConnection': true,
-    'user': {
-      'user': '',
-      'pwd': '',
+  mongoDb: {
+    externalConnection: true,
+    user: {
+      user: '',
+      pwd: '',
     },
     '//limitPerQuery': '分页查询一次性最大查询条数',
-    'limitPerQuery': 10000,
+    limitPerQuery: 10000,
     '//cmdLimitPerQuery': '命令行分页查询一次性最大查询条数',
-    'cmdLimitPerQuery': 20,
+    cmdLimitPerQuery: 20,
     '//limitPerInsert': '分页插入一次性最大插入条数',
-    'limitPerInsert': 10000,
-    'dbPath': {
-      'win32': 'chaindata\\db',
-      'linux': 'chaindata/db',
-      'darwin': 'chaindata/db',
-      'freebsd': '',
-      'aix': '',
+    limitPerInsert: 10000,
+    dbPath: {
+      win32: 'chaindata\\db',
+      linux: 'chaindata/db',
+      darwin: 'chaindata/db',
+      freebsd: '',
+      aix: '',
     },
-    'logPath': {
-      'win32': 'chaindata\\log',
-      'linux': 'chaindata/log',
-      'darwin': 'chaindata/log',
-      'freebsd': '',
-      'aix': '',
+    logPath: {
+      win32: 'chaindata\\log',
+      linux: 'chaindata/log',
+      darwin: 'chaindata/log',
+      freebsd: '',
+      aix: '',
     },
   },
-  '//flowControlConfig': '流控配置:requestLimit为请求数限制，apiRequestLimit为接口请求次数，flowRequestLimit为流量请求量，count单位为b，time为限制时间，单位为ms，type=999代表不限制请求方式',
-  'flowControlConfig': {
-    'requestLimit': {
-      'enable': false,
-      'count': 120,
-      'apiRequestInterface': {},
-      'time': 60000,
+  '//flowControlConfig':
+    '流控配置:requestLimit为请求数限制，apiRequestLimit为接口请求次数，flowRequestLimit为流量请求量，count单位为b，time为限制时间，单位为ms，type=999代表不限制请求方式',
+  flowControlConfig: {
+    requestLimit: {
+      enable: false,
+      count: 120,
+      apiRequestInterface: {},
+      time: 60000,
     },
-    'flowRequestLimit': {
-      'count': 51200,
-      'enable': false,
-      'time': 60000,
+    flowRequestLimit: {
+      count: 51200,
+      enable: false,
+      time: 60000,
     },
   },
   '//apiRequestBlackIp': '开启禁用了访问不存在的api的IP',
-  'apiRequestBlackIp': false,
-  'noticeConfig': {
-    'enable': true,
+  apiRequestBlackIp: false,
+  noticeConfig: {
+    enable: true,
     '//emailSendCondition': '邮箱发送条件',
-    'sendCondition': {
-      'usageCPU': 0.9,
-      'usageDisk': 0.9,
-      'usageMemory': 0.9,
-      'missedBlocks': 5,
+    sendCondition: {
+      usageCPU: 0.9,
+      usageDisk: 0.9,
+      usageMemory: 0.9,
+      missedBlocks: 5,
     },
     '//sendIntervalTime': '邮箱发送间隔时间，单位小时',
-    'sendIntervalTime': 1,
+    sendIntervalTime: 1,
   },
   '//interceptIllegalRequestEnable': '拦截非法请求',
-  'interceptIllegalRequestEnable': true,
+  interceptIllegalRequestEnable: true,
   '//serverMarketEnable': '开启服务市场',
-  'serverMarketEnable': true,
+  serverMarketEnable: true,
   '//developerSDK': '开发者SDK配置参数',
-  'developerSDK': {
-    'eventTimeoutMS': 6000000,
+  developerSDK: {
+    eventTimeoutMS: 6000000,
   },
   '//miningMachineVersionName': '节点的版本名称',
-  'miningMachineVersionName': 'BFChain ARK II',
+  miningMachineVersionName: 'BFChain ARK II',
   '//diskMonitorConfig': '磁盘监控',
-  'diskMonitorConfig': {
-    'enable': true,
+  diskMonitorConfig: {
+    enable: true,
     '//clearPath': '监控磁盘路径',
-    'clearPath': ['logs', 'backup', 'mongobackup'],
-    'clearWhenFreeSpaceLowerThan': 10,
-    'clearWithSuffix': [],
-    'noClearWithSuffix': [],
-    'noClearWithLastModifyTimeGreaterThen': 3600,
+    clearPath: ['logs', 'backup', 'mongobackup'],
+    clearWhenFreeSpaceLowerThan: 10,
+    clearWithSuffix: [],
+    noClearWithSuffix: [],
+    noClearWithLastModifyTimeGreaterThen: 3600,
     '//checkInterval': '检查时间间隔,单位小时',
-    'checkInterval': 1,
+    checkInterval: 1,
   },
 }

@@ -3,7 +3,7 @@
   <div class="item-toggle">
     <div class="label">访问次数限制</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-toggle mode="ios" [checked]="enableRequestLimit" formControlName="enable"></ion-toggle>
+      <ion-toggle mode="ios" (ionChange)="handleToggleChange('requestLimit.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-popup" (click)="openModal()" [class.disabled]="!enableRequestLimit">
@@ -29,7 +29,7 @@
   <div class="item-toggle">
     <div class="label">流量限制</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-toggle mode="ios" [checked]="enableRequestFlowLimit" formControlName="enable"></ion-toggle>
+      <ion-toggle mode="ios" (ionChange)="handleToggleChange('flowRequestLimit.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
@@ -47,6 +47,6 @@
     </div>
   </div>
   <div class="btn">
-    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
   </div>
 </form>

@@ -68,6 +68,6 @@
   </div>
 
   <div class="btn">
-    <button class="normal" mat-button (click)="save()">{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
   </div>
 </form>
