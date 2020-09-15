@@ -93,6 +93,36 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         ADD_CHAIN: async (ctx: KoaContext) => {
             return Object.assign(ctx.request.files, ctx.request.body, {})
         },
+        ANALYZE_ASSETS: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.startHeight = Number(args.startHeight)
+            args.endHeight = Number(args.endHeight)
+            return args
+        },
+        ANALYZE_AWARD_DETAIL: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.startHeight = Number(args.startHeight)
+            args.endHeight = Number(args.endHeight)
+            return args
+        },
+        ANALYZE_DROP_BLOCK: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.startHeight = Number(args.startHeight)
+            args.endHeight = Number(args.endHeight)
+            return args
+        },
+        ANALYZE_QUERY_TRANSACTION: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.startHeight = Number(args.startHeight)
+            args.endHeight = Number(args.endHeight)
+            return args
+        },
+        ANALYZE_AWARD: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.startRound = Number(args.startRound)
+            args.endRound = Number(args.endRound)
+            return args
+        },
         UPLOAD_PACKAGE: async (ctx: KoaContext) => {
             const args = ctx.request.body
             args.packageType = Number(args.packageType)
@@ -122,14 +152,6 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             return args
         },
-        // 'POST_/api/admin/upload': async (ctx: KoaContext) => {
-        //     const args = ctx.request.body || {}
-        //     args.type = Math.floor(args.type)
-        //     args.use = Math.floor(args.use)
-        //     args.height = Math.floor(args.height)
-        //     if (args.type === VERSION_TYPE.NORMAL) args.height = 0
-        //     return args
-        // },
     }
 
     private _specialErrorHandleApi: {

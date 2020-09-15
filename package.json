@@ -5,6 +5,7 @@
   "description": "system tools",
   "scripts": {
     "dev": "npm run start",
+    "prod": "node ./scripts/buildProd.js",
     "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon dist/server/index.js\"",
     "start:server": "bdk-tsc -p server/tsconfig.json -w",
     "build:server": "bdk-tsc -p server/tsconfig.json",
