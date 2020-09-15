@@ -22,7 +22,7 @@
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
     </ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group (selectedTabChange)="selectedTabChange($event)" animationDuration="200ms" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="selectedTabChange($event)" animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
         <a class="menu-list update-node">升级节点</a>
@@ -125,6 +125,7 @@
                       <p>操作系统: {{item.os}}</p>
                     </div>
                   </div>
+
                 </div>
               </div>
               <div class="swiper-slide">
@@ -147,7 +148,7 @@
       </div>
       <div class="title">数据查询</div>
       <ul class="da-query">
-        <li>
+        <li routerLink="../da-assets-number" routerDirection="forward">
           <div class="da-query-name">账户的最终权益值</div>
           <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
         </li>

@@ -44,6 +44,8 @@ import { NodeVersionDetail } from './node-version-detail/node-version-detail'
 import { HintDirective } from '@helpers/hint.directive'
 import { InputIntegerDirective } from '@helpers/input-integer.directive'
 import { MatProgressBarModule } from '@angular/material/progress-bar'
+import { NodeDaAssetsNumber } from '@pages/_node/node-da-assets-number/node-da-assets-number'
+import { MatTableModule } from '@angular/material/table'
 
 const routes: Routes = [
   {
@@ -65,6 +67,7 @@ const routes: Routes = [
       { path: 'node-config/:host', component: NodeConfig },
       { path: 'node-config-disk/:host', component: NodeConfigDisk },
       { path: 'node-version-detail/:mode/:version/:os', component: NodeVersionDetail },
+      { path: 'da-assets-number', component: NodeDaAssetsNumber },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -89,7 +92,7 @@ const routes: Routes = [
     NodeIdentityAdd,
     NodeConfigDisk,
     NodeVersionDetail,
-
+    NodeDaAssetsNumber,
     HintDirective,
     InputIntegerDirective,
     ...NodeConfigComponent,
@@ -113,6 +116,7 @@ const routes: Routes = [
     MatProgressBarModule,
     IonicModule,
     RouterModule.forChild(routes),
+    MatTableModule,
   ],
   providers: [NodeService, NodeConfigService],
 })

@@ -72,3 +72,110 @@
     display: block;
   }
 }
+
+form.common.da-form {
+  .mat-form-field-infix {
+    border-top: 0;
+  }
+  button {
+    width: 25.25rem;
+    margin: 0 auto;
+    margin-top: 4rem;
+    display: block;
+  }
+  .hide {
+    display: none;
+  }
+  width: 28.58rem;
+  margin-top: 1rem;
+  mat-form-field {
+    margin-bottom: 0;
+    //.mat-form-field-appearance-legacy .mat-form-field-wrapper {
+    //  padding-bottom: 1.5rem;
+    //}
+    //mat-error {
+    //  line-height: $size-16;;
+    //}
+  }
+  .range {
+    > .label {
+      margin-bottom: 1rem;
+      color: #333;
+      font-size: 1.17rem;
+      span {
+        color: $color-text-assist;
+      }
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      .line {
+        width: 2.33rem;
+        height: 2px;
+        background-color: $color-text-assist;
+        margin: $size-8 0;
+      }
+      mat-form-field {
+        width: 13.16rem;
+        input {
+          padding: 0 1rem;
+        }
+      }
+    }
+  }
+  .custom {
+    .mat-form-field-underline {
+      display: none;
+    }
+  }
+  .select-block {
+    display: flex;
+    > div {
+      width: 12.17rem;
+      padding: $size-8 0;
+      margin-right: $size-16;
+      border: 1px solid $color-text-assist;
+      transition: all .2s;
+      text-align: center;
+      border-radius: 2.67rem;
+      font-size: $size-16;
+      color: $color-text-assist;
+      &.active {
+        border-color: $color-main;
+        color: $color-main;
+      }
+    }
+  }
+}
+.da-result {
+  width: 29.92rem;
+  overflow: auto;
+  margin-left: 1.33rem;
+  margin-top: 1.33rem;
+  table {
+    border: 1px solid #f5f8ff;
+    .mat-header-cell, .mat-footer-cell, .mat-cell {
+      word-break: break-all;
+      width: 19.58rem;
+      min-width: 19.58rem;
+      padding-left: 1.33rem !important;
+      padding-right: 1.33rem !important;
+      box-sizing: border-box;
+      text-align: center;
+      height: 4.17rem;
+      font-size: 1.166667rem;
+      color: $color-dark;
+      border-color: #f5f8ff;
+      &:nth-child(even) {
+        background: #f5f8ff;
+      }
+    }
+    .cdk-column-index {
+      width: 7rem;
+      font-size: $size-12;
+      min-width: 7rem;
+      color: $color-dark;
+      box-shadow: 2px 0 10px -1px rgba(245, 248, 255, 1)
+    }
+  }
+}

@@ -395,7 +395,7 @@ node-list {
   .empty {
     width: 18.66667rem;
     height: 13.34rem;
-    margin: 3rem auto;
+    margin: 4.666667rem auto;
     background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
     background-size: 18.6667rem 9.5rem;
     background-image: image-set(
@@ -473,7 +473,11 @@ node-list {
       font-size: 1rem;
     }
   }
+  .da-item + .title {
+    margin-top: $size-28;
+  }
   .da-query {
+    margin-top: $size-4;
     li {
       height: 4.17rem;
       width: 28.58rem;
@@ -481,7 +485,7 @@ node-list {
       align-items: center;
       margin: 0 auto;
       background-color: #fff;
-      margin-top: 1rem;
+      margin-top: $size-8;
       padding: 0 1.33rem;
       justify-content: space-between;
       font-size: 1.166667rem;

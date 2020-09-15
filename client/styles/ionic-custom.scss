@@ -17,3 +17,7 @@
 .input-clear-icon.sc-ion-input-ios {
   @extend .icon_error_16_hui;
 }
+ion-input {
+  font-size: $size-16;
+  font-weight: $semi-bold;
+}
