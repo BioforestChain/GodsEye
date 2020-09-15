@@ -15,7 +15,19 @@ export interface Config {
   callback?: (res: any, statusCode: number) => any,
 }
 function transform(params) {
-  return Object.keys(params).map(key => `${key}=${params[key]}`)
+  let arr = []
+  Object.keys(params).forEach(key => {
+    if (params[key] !== undefined && params[key] !== null) {
+      arr.push(`${key}=${params[key]}`)
+    }
+  })
+  return arr
+}
+function replacer(key, value) {
+  if (value !== undefined && value !== null) {
+    return value
+  }
+  return undefined
 }
 export class Ajax {
   private serverIp = fetchUrl
@@ -83,7 +95,7 @@ export class Ajax {
       fetchOptions.body = params
       delete fetchOptions.headers['Content-type']
     } else  {
-      fetchOptions.body = JSON.stringify(params)
+      fetchOptions.body = JSON.stringify(params, replacer)
       fetchOptions.headers['Content-type'] = 'application/json'
     }
     return this.advanceFetch(apiUrl, fetchOptions, config)
