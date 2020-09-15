@@ -194,4 +194,26 @@ export class Api {
   deleteVersion(params:{id:string}){
     return this.ajax.delete('/version',params)
   }
+  // 数据分析
+  daGet(params: { magic: string }) {
+    return this.ajax.get('/chain/data', params)
+  }
+  daImport(params: { magic: string }) {
+    return this.ajax.put('/chain/data', params)
+  }
+  daAssets(params: { magic: string, address: string, startHeight?: number, endHeight?: number }) {
+    return this.ajax.get('/chain/data/analyze/assets', params)
+  }
+  daAwardDetail(params: { magic: string, address: string, startHeight?: number, endHeight?: number }) {
+    return this.ajax.get('/chain/data/analyze/awardDetail', params)
+  }
+  daDropBlock(params: { magic: string, startHeight?: number, endHeight?: number }) {
+    return this.ajax.get('/chain/data/analyze/dropBlock', params)
+  }
+  daQueryTransaction(params: { magic: string, startHeight?: number, endHeight?: number }) {
+    return this.ajax.get('/chain/data/analyze/queryTransaction', params)
+  }
+  daAward(params: { magic: string, startRound?: number, endRound?: number }) {
+    return this.ajax.get('/chain/data/analyze/award', params)
+  }
 }

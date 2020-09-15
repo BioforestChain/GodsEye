@@ -60,20 +60,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
         }
       })
   }
-
-  get noIdentityCount() {
-    return this.nodeListOpen.filter(item => {
-      return item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
-    }).length
-  }
-  get noBindIdentityCount() {
-    console.log(this.nodeListOpen)
-    const a = this.nodeListOpen.filter(item => {
-      return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY
-    }).length
-    console.log(a)
-    return a
-  }
   nodeListActive: 1 | 2 | 3 = 1
   scrollSub: Subscription
   nodeListSub: Subscription
@@ -81,7 +67,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   constructor(
     private api: Api,
     private snackBar: SnackBar,
-    public appService: AppService,
+    private appService: AppService,
     private nav: NavController,
     private nodeService: NodeService,
     private swMgr: SwiperManager,
@@ -129,6 +115,15 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.swMgr.setupSwipers(this.versionList, !this.appService.userIsSuperAdmin)
     }, 500)
   }
+  async reloadDa() {
+    this.swMgr.destroySwipers()
+    const res = await this.api.daGet({ magic: this.chainInfo.magic })
+    if (res.code === 0) {
+      debugger
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
   selectedTabChange(event) {
     // 有动画延迟
     if(event.index === 0 ){
@@ -138,6 +133,9 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     }
     if (event.index === 1) {
       this.reloadVersionList()
+    }
+    if (event.index == 2) {
+      this.reloadDa()
     }
   }
   ngAfterViewInit() {

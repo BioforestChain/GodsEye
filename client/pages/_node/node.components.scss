@@ -156,6 +156,7 @@ form.common.da-form {
     border: 1px solid #f5f8ff;
     .mat-header-cell, .mat-footer-cell, .mat-cell {
       word-break: break-all;
+      white-space: pre;
       width: 19.58rem;
       min-width: 19.58rem;
       padding-left: 1.33rem !important;
