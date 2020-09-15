@@ -137,7 +137,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       }, 500)
     }
     if (event.index === 1) {
-      this.showStickMenu = false
       this.reloadVersionList()
     }
   }
