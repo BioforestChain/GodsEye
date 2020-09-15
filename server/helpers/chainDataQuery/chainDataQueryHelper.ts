@@ -1,10 +1,15 @@
 import { Injectable } from '@bfchain/util'
 import { ChainMongoClient } from '../../db/mongo/chainMongoClient'
 import { ChainDataQueryUtil } from './chainDataQueryUtil'
+import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 
 @Injectable()
 export class ChainDataQueryHelper {
-    constructor(private __chainMongoClient: ChainMongoClient, private __chainDataQueryUtil: ChainDataQueryUtil) {}
+    constructor(
+        private __chainMongoClient: ChainMongoClient,
+        private __chainDataQueryUtil: ChainDataQueryUtil,
+        private __gensisBlockInfoDB: GensisBlockInfoDB
+    ) {}
     //这玩意可以做个缓存,在导入新数据的时候清空缓存就行了 oh,yeah~
     //查询条件太多了,缓存命中率可能很低,计划中止
 
@@ -35,8 +40,15 @@ export class ChainDataQueryHelper {
         return results
     }
 
-    //打块和投票奖励
+    //奖励明细
     async analyzeAwardDetail(dbName: string, address: string, startHeight: number, endHeight: number) {
+        // const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        // const results = []
+        // for (let i = startHeight; i <= endHeight; i++) {
+        //     const result = await this.__chainDataQueryUtil.calcAwardDetail(connect, dbName, address, i)
+        //     results.push(result)
+        // }
+        // return results
         const results = []
         for (let i = startHeight; i <= endHeight; i++) {
             results.push({
