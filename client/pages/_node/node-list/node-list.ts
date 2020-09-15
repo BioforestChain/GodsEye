@@ -130,11 +130,13 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   selectedTabChange(event) {
     // 有动画延迟
-    setTimeout(() => {
-      this.onContentScroll()
-    }, 500)
-    console.log(event.index)
+    if(event.index === 0 ){
+      setTimeout(() => {
+        this.onContentScroll()
+      }, 500)
+    }
     if (event.index === 1) {
+      this.showStickMenu = false
       this.reloadVersionList()
     }
   }
