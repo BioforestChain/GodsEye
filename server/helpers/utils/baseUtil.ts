@@ -4,6 +4,7 @@ import { logger } from '../../logger'
 import { errorCode } from '../moduleError/errorCode'
 import { CustomError } from '../moduleError/customError'
 import * as uuid from 'uuid'
+import unzipper from 'unzipper'
 import { REGEX_OBJECT, RESPONSE_CODE } from '../../common'
 
 export class BaseUtil {
@@ -61,31 +62,6 @@ export class BaseUtil {
         res += (parseInt(vcodeArr[1]) || 0) * 10000
         res += parseInt(vcodeArr[2]) || 0
         return res
-    }
-
-    mkdirSync(dir: string) {
-        return new Promise((resolve, reject) => {
-            let paths = dir.replace(/\\/g, '/').split('/')
-            let index = 1
-            const next = (index: number) => {
-                if (index > paths.length) {
-                    return resolve()
-                }
-
-                let newPath = paths.slice(0, index).join('/')
-                fs.access(newPath, err => {
-                    //文件不存在就创建
-                    if (err) {
-                        fs.mkdir(newPath, err => {
-                            next(index + 1)
-                        })
-                    } else {
-                        next(index + 1)
-                    }
-                })
-            }
-            next(index)
-        })
     }
 
     deleteDir(dirPath: string) {
@@ -213,6 +189,58 @@ export class BaseUtil {
                 }
             }
         }
+    }
+
+    /**
+     * 强制创建目录,如有同名文件,删除之
+     * @param path
+     */
+    forceMkdir(path: string) {
+        if (fs.existsSync(path)) {
+            if (!fs.statSync(path).isDirectory()) {
+                fs.unlinkSync(path)
+                fs.mkdirSync(path, { recursive: true })
+            }
+        } else {
+            fs.mkdirSync(path, { recursive: true })
+        }
+    }
+
+    /**
+     * 解压文件
+     * @param {*} zipFile
+     * @param {*} unzipPath
+     */
+    unzip(zipFile: string, unzipPath: string) {
+        return new Promise(async (resolve, reject) => {
+            if (!fs.existsSync(zipFile)) {
+                return reject(new CustomError(RESPONSE_CODE.ZIP_FILE_NOT_EXIST))
+            }
+
+            fs.mkdirSync(unzipPath, { recursive: true })
+            const unzipperExtractor = unzipper.Extract({ path: unzipPath })
+            unzipperExtractor.on('error', err => {
+                logger.error(`Get an error when unzip package, unzipPath: ${unzipPath} err:`, err)
+                return reject(new CustomError(RESPONSE_CODE.UNZIP_ERROR))
+            })
+
+            const rs = fs.createReadStream(zipFile)
+
+            logger.info(`${zipFile}解压开始`)
+            rs.pipe(unzipperExtractor)
+
+            rs.on('data', chunk => {
+                // logger.debug(`${zipFile}解压中`);
+            })
+            rs.on('end', () => {
+                logger.info(`${zipFile}解压结束`)
+                resolve()
+            })
+
+            // unzipperExtractor.on('close', () => {
+            //     logger.info(`${zipFile}安装完成`)
+            // })
+        })
     }
 
     /**

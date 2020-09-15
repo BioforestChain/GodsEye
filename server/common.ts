@@ -142,6 +142,10 @@ export enum RESPONSE_CODE {
     VERSION_NOT_EXIST = 10142,
     /**文件不存在 */
     FILE_NOT_EXIST = 10143,
+    /**压缩文件不存在 */
+    ZIP_FILE_NOT_EXIST = 10144,
+    /**解压过程出错 */
+    UNZIP_ERROR = 10145,
 }
 
 export enum HTTP_METHODS {
@@ -256,6 +260,20 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     GET_PACKAGE: { method: HTTP_METHODS.GET, path: '/package', auth: 0 },
     /**获取版本图片 */
     GET_VERSION_IMAGE: { method: HTTP_METHODS.GET, path: '/version/image', auth: 0 },
+    /**获取最新分析数据 */
+    GET_LATEST_CHAIN_DATA_INFO: { method: HTTP_METHODS.GET, path: '/chain/data', auth: 2 },
+    /**导入分析数据 */
+    IMPORT_CHAIN_DATA: { method: HTTP_METHODS.PUT, path: '/chain/data', auth: 2 },
+    /**数据分析:最终权益 */
+    ANALYZE_ASSETS: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/assets', auth: 2 },
+    /**数据分析:奖励明细 */
+    ANALYZE_AWARD_DETAIL: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/awardDetail', auth: 2 },
+    /**数据分析:掉块信息 */
+    ANALYZE_DROP_BLOCK: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/dropBlock', auth: 2 },
+    /**数据分析:查询事件 */
+    ANALYZE_QUERY_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/queryTransaction', auth: 2 },
+    /**数据分析:奖励情况 */
+    ANALYZE_AWARD: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/award', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -364,6 +382,9 @@ const appRootPath = process.cwd()
 
 // 配置文件根路径
 const confRootPath = path.join(appRootPath, 'conf')
+
+/**分析数据存放目录 */
+export const CHAIN_DATA_PATH = path.join(appRootPath, 'chainData')
 
 /**
  * 配置文件路径

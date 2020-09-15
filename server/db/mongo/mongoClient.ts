@@ -1,7 +1,7 @@
 import { Injectable } from '@bfchain/util'
 import { configHelper } from '../../helpers/config/configHelper'
 import { logger } from '../../logger'
-import { connect, connection } from 'mongoose'
+import { connect, connection, createConnection } from 'mongoose'
 import { initDataBase } from './mongoSchema'
 
 // @Injectable({ singleton: true })
@@ -34,7 +34,7 @@ export class MongoClient {
             authSource: 'admin',
             // autoReconnect: true,
             // reconnectTries: Number.MAX_SAFE_INTEGER,
-            useUnifiedTopology: true
+            useUnifiedTopology: true,
         })
         connection.on('error', err => {
             logger.error(err)

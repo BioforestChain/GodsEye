@@ -28,6 +28,7 @@ import { GetApiTag } from './middleware/getApiOption'
 import { CheckArgs } from './middleware/checkArgs/checkArgs'
 import { CheckUserStatus } from './middleware/checkUserStatus'
 import { GetUserFromToken } from './middleware/getUserFromToken'
+import { BaseUtil } from './helpers/utils'
 
 @Injectable()
 export class BFChainGodEyes {
@@ -40,7 +41,8 @@ export class BFChainGodEyes {
         private __userDB: UserDB,
         private __checkArgs: CheckArgs,
         private __checkUserStatus: CheckUserStatus,
-        private __getUserFromToken: GetUserFromToken
+        private __getUserFromToken: GetUserFromToken,
+        private __baseUtil: BaseUtil
     ) {
         const app = new Koa()
 
@@ -48,6 +50,8 @@ export class BFChainGodEyes {
             key: fs.readFileSync(path.resolve(process.cwd(), './ssl/privatekey.pem')),
             cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
         }
+
+        this.__baseUtil.forceMkdir(configHelper.chainDataPath)
 
         if (configHelper.baseConfig.turnOnStaticServer) {
             app.use(serve.default('./static'))
