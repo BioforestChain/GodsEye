@@ -1,0 +1,82 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md">
+    <a *ngIf="step === 2" class="title-right" (click)="exportExcel()">{{ '导出文件' | fanyi }}</a>
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
+    <ion-title>事件详情</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form class="common da-form" [class.hide]="step === 2" #formDirective [formGroup]="form">
+    <mat-form-field floatLabel="always">
+      <div class="label">{{ '发送者地址' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input type="text" matInput formControlName="senderId" placeholder="请输入发送者地址" />
+      <div *ngIf="form.value.senderId" matSuffix aria-label="Clear" (click)="form.controls['senderId'].setValue('')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+    </mat-form-field>
+    <mat-form-field floatLabel="always">
+      <div class="label">{{ '接收者地址' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input type="text" matInput formControlName="recipientId" placeholder="请输入接收者地址" />
+      <div *ngIf="form.value.recipientId" matSuffix aria-label="Clear" (click)="form.controls['recipientId'].setValue('')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+    </mat-form-field>
+    <mat-form-field floatLabel="always">
+      <div class="label">{{ '事件签名' | fanyi }}</div>
+      <mat-label></mat-label>
+      <input type="text" matInput formControlName="signature" placeholder="请输入事件签名" />
+      <div *ngIf="form.value.signature" matSuffix aria-label="Clear" (click)="form.controls['signature'].setValue('')">
+        <span class="i-icon icon_error_16_hui"></span>
+      </div>
+    </mat-form-field>
+
+    <div class="item-select">
+      <div class="label">交易类型</div>
+      <div class="item">
+        <ion-select mode="ios" interface="action-sheet" formControlName="type">
+          <ion-select-option *ngFor="let item of transactionTypes" [value]="item">{{ ('TRANSACTION_TYPE_' + item) | fanyi }}</ion-select-option>
+        </ion-select>
+      </div>
+    </div>
+
+<!--    <mat-form-field floatLabel="always">-->
+<!--      <div class="label">{{ '交易类型' | fanyi }}</div>-->
+<!--      <mat-label></mat-label>-->
+<!--      <ion-select mode="ios" interface="action-sheet" formControlName="type">-->
+<!--        <ion-select-option *ngFor="let item of transactionTypes" [value]="item">{{ ('TRANSACTION_TYPE_' + item) | fanyi }}</ion-select-option>-->
+<!--      </ion-select>-->
+<!--    </mat-form-field>-->
+
+    <div class="range">
+      <div class="label">高度范围<span>(不输入范围则默认全部)</span></div>
+      <div class="item">
+        <mat-form-field floatLabel="always">
+          <div class="label hide">{{ 'height' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" />
+        </mat-form-field>
+        <div class="line"></div>
+        <mat-form-field floatLabel="always">
+          <div class="label hide">{{ 'height' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="number" matInput formControlName="endHeight" placeholder="请输入最高范围" />
+        </mat-form-field>
+      </div>
+      <mat-error *ngIf="RangeError">最低高度不能大于最高高度</mat-error>
+    </div>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
+  </form>
+  <div *ngIf="step === 2" class="da-result">
+    <table mat-table [dataSource]="dataSource">
+      <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
+        <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>
+        <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayColumn"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayColumn "></tr>
+    </table>
+  </div>
+</ion-content>

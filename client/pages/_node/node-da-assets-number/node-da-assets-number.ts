@@ -21,16 +21,18 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     address: new FormControl('', [Validators.required]),
     startHeight: new FormControl(),
     endHeight: new FormControl(),
-    rewards: new FormControl(1),
   })
   step: 1 | 2 = 1
-  data = [
-    { index: 1, address: '12345678912345678912345678912', addressType: 1, blockReward: '111111111', voteRewards: '2222222222', assets: '111111111111' },
-    { index: 1, address: '12345678912345678912345678912', addressType: 1, blockReward: '111111111', voteRewards: '2222222222', assets: '111111111111' },
-    { index: 1, address: '12345678912345678912345678912', addressType: 1, blockReward: '111111111', voteRewards: '2222222222', assets: '111111111111' },
-    { index: 1, address: '12345678912345678912345678912', addressType: 1, blockReward: '111111111', voteRewards: '2222222222', assets: '111111111111' },
-    { index: 1, address: '12345678912345678912345678912', addressType: 1, blockReward: '111111111', voteRewards: '2222222222', assets: '111111111111' },
-  ]
+  data
+  // {
+  //   address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
+  //   height: i,
+  //   assets: { BFT: '54534168486354', NBB: '1256423168474' },
+  //   voteAward: '51456453131',
+  //   forgeAward: '2145524154',
+  //   isDelegate: false,
+  //   accountStatus: 1,
+  // }
   dataSource
   displayColumn
   constructor(
@@ -44,6 +46,11 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   ) {
   }
   magic = this.appService.getChainInfo().magic
+  get RangeError() {
+    const { startHeight, endHeight } = this.form.value
+    if (!startHeight || !endHeight) return false
+    return startHeight > endHeight
+  }
   @asyncLoadingGenerator()
   ionViewWillEnter() {
   }
@@ -52,7 +59,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   exportExcel() {
     const excel = new ExportExcel({
-      filename: '奖励明细',
+      filename: '账户的最终权益值',
       datas: [{
         sheetData: this.data,
         sheetFilter: this.dataSource.map(item => item.index)
@@ -62,43 +69,45 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   }
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
+    this.data.forEach(item => {
+      item.changeAssets = AmountEulerPipe.transform(item.changeAssets.BFT)
+      item.forgeAward = AmountEulerPipe.transform(item.forgeAward)
+      item.voteAward = AmountEulerPipe.transform(item.voteAward)
+      item.isDelegate = item.isDelegate ? '是' : '否'
+      item.accountStatus = item.accountStatus === 0 ? '正常' : '冻结状态'
+    })
     this.dataSource = [
       { index: '地址', aa: 'address' },
-      { index: '高度', aa: 'height'  },
-      { index: 'assets', aa: 'assets'  },
-      { index: 'voteAward', aa: 'voteAward'  },
-      { index: 'forgeAward', aa: 'forgeAward'  },
-      { index: 'isDelegate', aa: 'isDelegate'  },
-      { index: 'accountStatus', aa: 'accountStatus'  },
+      { index: '高度', aa: 'height' },
+      { index: '资产', aa: 'assets' },
+      { index: '投票收益', aa: 'voteAward' },
+      { index: '打块收益', aa: 'forgeAward' },
+      { index: '受托人', aa: 'isDelegate' },
+      { index: '用户状态', aa: 'accountStatus' },
     ]
     this.displayColumn = ['index']
-
+    // -   accountStatus: 账户状态 0 为正常 1 为冻结状态
+    // -   isDelegate: 是否为受托人 0 为普通账户 1 为受托人
+    // -   isAcceptVote: 是否接收投票 0 为不接收 1 为接收投票
     this.data.forEach((item, index) => {
       this.displayColumn.push((index + 1).toString())
       this.dataSource.forEach((item2, index2) => {
-        const key = this.dataSource[index2]['index']
-        switch(key) {
-          case 'assets': this.dataSource[index2][index + 1] = Object.keys(item[key]).map(k => `${k}: ${AmountEulerPipe.transform(item[key][k])}`).join('\n'); break;
-          case 'voteAward':
-          case 'forgeAward': this.dataSource[index2][index + 1] = AmountEulerPipe.transform(item[this.dataSource[index2]['aa']]); break;
-          case 'isDelegate': this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']] === true ? '是' : '否'; break;
-          default: this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
-        }
+        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
       })
     })
   }
   @asyncLoadingGenerator()
   async submit() {
-    if (this.form.status === 'INVALID') return
+    if (this.form.status === 'INVALID' || RangeError) return
     const value = this.form.value
     const res = await this.api.daAssets({ magic: this.magic, ...value })
     if (res.code === 0) {
       this.data = res.data
       this.transposition()
+      this.step = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
-    this.step = 2
   }
   back() {
     if (this.step === 2) {

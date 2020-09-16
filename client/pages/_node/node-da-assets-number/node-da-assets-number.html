@@ -2,7 +2,7 @@
   <ion-toolbar mode="md">
     <a *ngIf="step === 2" class="title-right" (click)="exportExcel()">{{ '导出文件' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>奖励明细</ion-title>
+    <ion-title>账户的最终权益值</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
@@ -24,26 +24,18 @@
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="startHeight" placeholder="请输入最高范围" />
+          <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" />
         </mat-form-field>
         <div class="line"></div>
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="endHeight" placeholder="请输入最低范围" />
+          <input type="number" matInput formControlName="endHeight" placeholder="请输入最高范围" />
         </mat-form-field>
       </div>
+      <mat-error *ngIf="RangeError">最低高度不能大于最高高度</mat-error>
     </div>
-    <mat-form-field floatLabel="always" class="custom">
-      <div class="label">{{ '奖励选项' | fanyi }}</div>
-      <mat-label></mat-label>
-      <input class="hide" type="number" matInput formControlName="rewards" />
-      <div class="select-block">
-        <div [class.active]="form.controls['rewards'].value === 1" (click)="form.controls['rewards'].setValue(1)">锻造区块奖励</div>
-        <div [class.active]="form.controls['rewards'].value === 2" (click)="form.controls['rewards'].setValue(2)">投票奖励</div>
-      </div>
-    </mat-form-field>
-    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
   </form>
   <div *ngIf="step === 2" class="da-result">
     <table mat-table [dataSource]="dataSource">
