@@ -50,6 +50,7 @@ import { NodeDaMissBlock } from '@pages/_node/node-da-miss-block/node-da-miss-bl
 import { NodeDaQueryReward } from '@pages/_node/node-da-query-reward/node-da-query-reward'
 import { NodeDaQueryTransaction } from '@pages/_node/node-da-query-transaction/node-da-query-transaction'
 import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-reward-detail'
+import { NodeConfigHelper } from './node-config/node-config-helper'
 
 const routes: Routes = [
   {
@@ -130,7 +131,7 @@ const routes: Routes = [
     RouterModule.forChild(routes),
     MatTableModule,
   ],
-  providers: [NodeService, NodeConfigService],
+  providers: [NodeService, NodeConfigService, NodeConfigHelper],
 })
 export class NodeRoutingModule {
   constructor() {}

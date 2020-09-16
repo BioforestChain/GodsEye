@@ -4,32 +4,35 @@ import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { ModalController } from '@ionic/angular'
 import { Subscription } from 'rxjs'
 import { ModalApiRequestInterface } from '@pages/_node/node-config/modal-api-request-interface/modal-api-request-interface'
+import { ConfigForm } from '@helpers/decorators'
+import { NodeConfigHelper } from '../node-config-helper'
 
 @Component({
   selector: 'flow-control-config',
   templateUrl: 'flow-control-config.html',
 })
+@ConfigForm()
 export class FlowControlConfig {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     requestLimit: this.fb.group({
       enable: new FormControl(true),
-      count: new FormControl(120, [Validators.required]),
-      time: new FormControl(60000, [Validators.required]),
+      count: new FormControl(120, [Validators.required,Validators.min(1)]),
+      time: new FormControl(60000, [Validators.required,Validators.min(1),Validators.max(120)]),
       apiRequestInterface: new FormControl({
         value: {},
       }),
     }),
     flowRequestLimit: this.fb.group({
       enable: new FormControl(true),
-      count: new FormControl(120, [Validators.required]),
-      time: new FormControl(60000, [Validators.required]),
+      count: new FormControl(120, [Validators.required,Validators.min(10),Validators.max(200)]),
+      time: new FormControl(1, [Validators.required,Validators.min(1),Validators.max(120)]),
     }),
   })
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private fb: FormBuilder) {}
+  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private fb: FormBuilder, private helper: NodeConfigHelper) {}
   host
   config
   configSub: Subscription
@@ -50,52 +53,62 @@ export class FlowControlConfig {
     switch (name) {
       case 'requestLimit.enable':
         {
-          this.setControlFor(this.form.get('requestLimit') as FormGroup, x => x !== 'enable', checked)
+          this.helper.setControlFor(this.form.get('requestLimit') as FormGroup, x => x !== 'enable', checked)
         }
         break
       case 'flowRequestLimit.enable':
         {
-          this.setControlFor(this.form.get('flowRequestLimit') as FormGroup, x => x !== 'enable', checked)
+          this.helper.setControlFor(this.form.get('flowRequestLimit') as FormGroup, x => x !== 'enable', checked)
         }
         break
     }
-  }
-  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
-    const ctrls = fg.controls
-    Object.keys(ctrls).forEach(k => {
-      if (predict(k)) {
-        if (enable) {
-          ctrls[k].enable()
-        } else {
-          ctrls[k].disable()
-        }
-      }
-    })
   }
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
-      if (config) this.form.setValue(config.flowControlConfig)
+      if (config) {
+        this.helper.setupForm(this.form, config.flowControlConfig)
+        ;['requestLimit.enable', 'flowRequestLimit.enable'].forEach(x => {
+          this.handleToggleChange(x, this.form.get(x).value)
+        })
+      }
     })
   }
   save() {
-    if (this.form.status === 'INVALID') return
     const flowControlConfig = this.form.value
     this.nodeConfigService.save({ flowControlConfig })
   }
   async openModal() {
     if (!this.enableRequestLimit) return
+    const ctrl = (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface']
+    const prevValue = ctrl.value
     this.peersModal = await this.modal.create({
       component: ModalApiRequestInterface,
       componentProps: {
-        apiRequestInterface: (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface'].value
+        apiRequestInterface: prevValue,
       },
       mode: 'ios',
     })
     await this.peersModal.present()
     const { data } = await this.peersModal.onWillDismiss()
-    ;(this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface'].setValue(data)
+    // 直接点击返回会返回空数据
+    if (data) {
+      let isDirty = false
+      isDirty = Object.keys(prevValue).length != Object.keys(data).length
+      if (!isDirty) {
+        for (const p in prevValue) {
+          if (prevValue[p] !== data[p]) {
+            isDirty = true
+            break
+          }
+        }
+      }
+      ctrl.setValue(data)
+      if (isDirty) {
+        ctrl.markAsDirty()
+      }
+    }
   }
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()

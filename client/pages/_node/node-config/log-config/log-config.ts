@@ -2,11 +2,14 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { Subscription } from 'rxjs'
+import { ConfigForm } from '@helpers/decorators'
+import { NodeConfigHelper } from '../node-config-helper'
 
 @Component({
   selector: 'log-config',
   templateUrl: 'log-config.html',
 })
+@ConfigForm()
 export class LogConfig implements OnInit, OnDestroy {
   loggerLevelOptions = [
     { label: 'info', value: 1 },
@@ -22,13 +25,13 @@ export class LogConfig implements OnInit, OnDestroy {
     fileLogBackup: new FormControl(1, [Validators.required]),
     fileLogDaysToKeep: new FormControl(1, [Validators.required]),
   })
-   get canSubmit() {
+  get canSubmit() {
     return this.form.status === 'VALID'
   }
   host
   config
   configSub: Subscription
-  constructor(private nodeConfigService: NodeConfigService) {}
+  constructor(private nodeConfigService: NodeConfigService, private helper: NodeConfigHelper) {}
   get enableLogAutoClear() {
     return this.form.get('fileLogDateExpire').value
   }
@@ -37,7 +40,7 @@ export class LogConfig implements OnInit, OnDestroy {
   }
   handleToggleChange(name: string, checked) {
     if (name === 'fileLogDateExpire') {
-      this.setControlFor(
+      this.helper.setControlFor(
         this.form,
         x => {
           return ['fileLogLimit', 'fileLogBackup', 'fileLogDaysToKeep'].includes(x)
@@ -46,30 +49,23 @@ export class LogConfig implements OnInit, OnDestroy {
       )
     }
   }
-  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
-    const ctrls = fg.controls
-    Object.keys(ctrls).forEach(k => {
-      if (predict(k)) {
-        if (enable) {
-          ctrls[k].enable()
-        } else {
-          ctrls[k].disable()
-        }
-      }
-    })
-  }
+
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
-      if (config) this.form.setValue(config.logConfig)
+      if (config) {
+        this.helper.setupForm(this.form, config.logConfig)
+        ;['fileLogDateExpire'].forEach(x => {
+          this.handleToggleChange(x, this.form.get(x).value)
+        })
+      }
     })
   }
   ngOnDestroy() {
     if (this.configSub) this.configSub.unsubscribe()
   }
   save() {
-    if (this.form.status === 'INVALID') return
     const logConfig = this.form.value
     this.nodeConfigService.save({ logConfig })
   }

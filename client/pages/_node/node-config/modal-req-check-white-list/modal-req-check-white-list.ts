@@ -32,6 +32,7 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
     private nodeConfigService: NodeConfigService,
     private loadingController: LoadingController,
     private appService: AppService,
+    private snackBar: SnackBar,
     private modal: ModalController
   ) {}
   step: 1 | 2 = 1
@@ -63,6 +64,7 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
  
   confirmSelect() {
     this._localList = this._localList.filter(x => !x.selected)
+    this.snackBar.success('删除成功')
   }
   back() {
     if (this.step === 2) {
@@ -175,6 +177,9 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
   }
 
   deleteHost(name: string) {
+    if(this.hosts.length===1){
+      return
+    }
     const idx = this.hosts.findIndex(x => x.name === name)
     if (idx >= 0) {
       this.hosts.splice(idx, 1)

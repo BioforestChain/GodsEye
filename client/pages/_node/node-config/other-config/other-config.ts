@@ -2,11 +2,14 @@ import { Component, ViewChild, OnInit } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators, FormBuilder } from '@angular/forms'
 import { NodeConfigService } from '../node-config.service'
 import { Subscription } from 'rxjs'
+import { NodeConfigHelper } from '../node-config-helper'
+import { ConfigForm } from '@helpers/decorators'
 
 @Component({
   selector: 'other-config',
   templateUrl: 'other-config.html',
 })
+@ConfigForm()
 export class OtherConfig implements OnInit {
   @ViewChild(FormGroupDirective) formDirective
   coreValidators = [Validators.required, Validators.min(1), Validators.max(2)]
@@ -31,31 +34,20 @@ export class OtherConfig implements OnInit {
     { name: '数据库端口', field: 'mongodb' },
     { name: '进程锁端口', field: 'clusterLock' },
   ]
-   get canSubmit() {
+  get canSubmit() {
     return this.form.status === 'VALID'
   }
   host
   config
   configSub: Subscription
-  constructor(private nodeConfigService: NodeConfigService, private fb: FormBuilder) {}
+  constructor(private nodeConfigService: NodeConfigService, private fb: FormBuilder, private helper: NodeConfigHelper) {}
   handleToggleChange(name: string, checked) {
     if (name === 'coreForProcess.forceUseConfig') {
       const fg = this.form.get('coreForProcess') as FormGroup
-      this.setControlFor(fg, x => x.startsWith('core'), checked)
+      this.helper.setControlFor(fg, x => x.startsWith('core'), checked)
     }
   }
-  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
-    const ctrls = fg.controls
-    Object.keys(ctrls).forEach(k => {
-      if (predict(k)) {
-        if (enable) {
-          ctrls[k].enable()
-        } else {
-          ctrls[k].disable()
-        }
-      }
-    })
-  }
+
   get enableCoreConfig() {
     return this.form.get('coreForProcess.forceUseConfig').value
   }
@@ -70,32 +62,17 @@ export class OtherConfig implements OnInit {
       if (config) {
         const c = JSON.parse(JSON.stringify(config))
         this.chainPort = c.chainPort
-        // this.form.setValue(c)
-        // this.setupForm(this.coreForProcessForm, c.coreForProcess)
-        // if (c.serviceMarket === undefined) {
-        //   c.serviceMarket = false
-        // }
-        // // 顺序有关， 最后处理根配置，因为setupForm会删除没对应control的字段
-        this.setupForm(this.form, c)
+        // 顺序有关， 最后处理根配置，因为setupForm会删除没对应control的字段
+        this.helper.setupForm(this.form, c)
+        ;['coreForProcess.forceUseConfig'].forEach(x => {
+          this.handleToggleChange(x, this.form.get(x).value)
+        })
       }
     })
-  }
-  setupForm(f, config) {
-    Object.keys(config).forEach(k => {
-      const fg = f.get(k)
-      if (!fg) {
-        delete config[k]
-      } else if (fg instanceof FormGroup) {
-        this.setupForm(fg, config[k])
-      }
-    })
-    f.setValue(config)
   }
   save() {
-    if (this.form.status === 'INVALID') return
-    const config = this.form.value
-    // config.coreForProcess = this.coreForProcessForm.value
-    this.nodeConfigService.save(config)
+    const otherConfig = this.form.value
+    this.nodeConfigService.save({ otherConfig })
   }
 
   ngOnDestroy() {

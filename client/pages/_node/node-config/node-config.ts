@@ -68,6 +68,8 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
             this.nav.back()
           }
         })
+    }else{
+      this.nav.back()
     }
   }
   ionViewWillLeave() {

@@ -10,7 +10,7 @@
     <ul>
       <li (click)="switchToAddNodePage()" class="peer add" [class.hide]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
       <li class="peer" *ngFor="let item of _localList">
-        <mat-checkbox [checked]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hide]="!selectMode"></mat-checkbox>
+        <mat-checkbox [(ngModel)]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hide]="!selectMode"></mat-checkbox>
         <div class="detail" (click)="item.selected=!item.selected">{{ item.item }}</div>
       </li>
     </ul>
@@ -24,7 +24,7 @@
       >
       <button mat-button class="normal" [disabled]="_localList && _localList.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
-    <button [class.hide]="selectMode" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
+    <button [class.hide]="selectMode" [disabled]="_localList && _localList.length === 0" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
   </div>
   <div [class.hide]="step !== 2">
     <div class="title">{{ 'n_newNode' | fanyi }}</div>
@@ -62,9 +62,9 @@
           <span class="i-icon icon_add_circle_blue"></span>
           <span>{{'nodeIpAddress' | fanyi}}</span>
         </div>
-        <div class="removable" *ngFor="let s of hosts">
+        <div class="removable" *ngFor="let s of hosts;index as i">
           <mat-form-field floatLabel="always" [ngClass]="[s.removing?'removing':'']">
-            <div class="label">{{ 'nodeIpAddress' | fanyi }}({{s.index}})</div>
+            <div class="label">{{ 'nodeIpAddress' | fanyi }}({{i+1}})</div>
             <mat-label></mat-label>
             <div class="secret remove">
               <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>

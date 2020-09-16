@@ -1,7 +1,7 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <a class="title-right" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '编辑' | fanyi }}</a>
-    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="confirm()"></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="modal.dismiss(null)"></i-backbutton></ion-buttons>
     <ion-title>接口请求次数上限管理</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -17,9 +17,9 @@
         <div class="name">{{ item.apiName }}</div>
         <div class="count" *ngIf="!selectMode">{{ item.count }}</div>
         <div class="count" *ngIf="selectMode" [class.disabled]="!item.status">
-          <span (click)="item.count = item.count - 1"></span>
-          <ion-input type="number" [(ngModel)]="item.count"></ion-input>
-          <span (click)="item.count = item.count + 1"></span>
+          <span (click)="increaseCount(item,-1)"></span>
+          <ion-input appInputInteger [(ngModel)]="item.count"></ion-input>
+          <span (click)="increaseCount(item,1)"></span>
         </div>
       </li>
     </ul>

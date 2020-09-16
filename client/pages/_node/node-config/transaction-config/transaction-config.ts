@@ -2,13 +2,15 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators, AbstractControl } from '@angular/forms'
 import { Subscription } from 'rxjs'
 import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
-import { asyncLoadingGenerator } from '@helpers/decorators'
+import { ConfigForm } from '@helpers/decorators'
 import { LoadingController } from '@ionic/angular'
+import { NodeConfigHelper } from '../node-config-helper'
 
 @Component({
   selector: 'transaction-config',
   templateUrl: 'transaction-config.html',
 })
+@ConfigForm()
 export class TransactionConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   get enableReceiveVote() {
@@ -35,7 +37,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
   set enablePriorRecommendedNumber(v) {
     this.handleToggleChange('autoVote.priorRecommendedNumber', v)
   }
-   get canSubmit() {
+  get canSubmit() {
     return this.form.status === 'VALID'
   }
 
@@ -62,14 +64,24 @@ export class TransactionConfig implements OnInit, OnDestroy {
       newDelegatePercent: new FormControl(5, [Validators.required]),
     }),
   })
-  constructor(private fb: FormBuilder, private nodeConfigService: NodeConfigService, private loadingController: LoadingController) {}
+  constructor(
+    private fb: FormBuilder,
+    private nodeConfigService: NodeConfigService,
+    private loadingController: LoadingController,
+    private helper: NodeConfigHelper
+  ) {}
   config
   configSub: Subscription
   percents: AbstractControl[] = []
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
-      if (config) this.form.setValue(config.transactionConfig)
+      if (config) {
+        this.helper.setupForm(this.form, config.transactionConfig)
+        ;['receiveVoteEnable', 'autoVote.enable', 'autoVote.useConfigFee', 'autoVote.priorRecommendedNumber'].forEach(x => {
+          this.handleToggleChange(x, this.form.get(x).value)
+        })
+      }
     })
     const autoVoteFG = this.form.controls['autoVote'] as FormGroup
     this.percents.push(autoVoteFG.controls['productivityPercent'])
@@ -119,7 +131,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
     switch (name) {
       case 'receiveVoteEnable':
         {
-          this.setControlFor(
+          this.helper.setControlFor(
             this.form,
             x => {
               return ['maxTransactionLimitForVote', 'transactionsLimitPerBlock'].includes(x)
@@ -137,13 +149,13 @@ export class TransactionConfig implements OnInit, OnDestroy {
       case 'autoVote.useConfigFee':
         {
           const fg = this.form.get('autoVote') as FormGroup
-          this.setControlFor(fg, x => x === 'fee', checked)
+          this.helper.setControlFor(fg, x => x === 'fee', checked)
         }
         break
       case 'autoVote.priorRecommendedNumber':
         {
           const fg = this.form.get('autoVote') as FormGroup
-          this.setControlFor(
+          this.helper.setControlFor(
             fg,
             x => {
               return x.endsWith('Percent') || x === 'numberOfRounds'
@@ -154,21 +166,8 @@ export class TransactionConfig implements OnInit, OnDestroy {
         break
     }
   }
-  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
-    const ctrls = fg.controls
-    Object.keys(ctrls).forEach(k => {
-      if (predict(k)) {
-        if (enable) {
-          ctrls[k].enable()
-        } else {
-          ctrls[k].disable()
-        }
-      }
-    })
-  }
 
   save() {
-    if (this.form.status === 'INVALID') return
     const transactionConfig = this.form.value
     this.nodeConfigService.save({ transactionConfig })
   }

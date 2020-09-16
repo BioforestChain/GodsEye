@@ -1,5 +1,12 @@
 <form [formGroup]="form" #formDirective>
-  <div class="title2">服务市场配置<span class="i-icon icon_alert" appHint [hintTitle]="'服务市场配置'" [hintContent]="'可配置是否打开服务市场，配置相关进程并发上限值，查看相关端口'"></span></div>
+  <div class="title2">
+    服务市场配置<span
+      class="i-icon icon_alert"
+      appHint
+      [hintTitle]="'服务市场配置'"
+      [hintContent]="'可配置是否打开服务市场，配置相关进程并发上限值，查看相关端口'"
+    ></span>
+  </div>
   <div class="item-toggle">
     <div class="label">服务市场开启</div>
     <div class="item">
@@ -12,7 +19,11 @@
     <div class="item-toggle">
       <div class="label">自定义配置</div>
       <div class="item">
-        <ion-toggle mode="ios" [checked]="enableCoreConfig" formControlName="forceUseConfig"></ion-toggle>
+        <ion-toggle
+          mode="ios"
+          (ionChange)="handleToggleChange('coreForProcess.forceUseConfig',$event.detail.checked)"
+          formControlName="forceUseConfig"
+        ></ion-toggle>
       </div>
     </div>
     <div class="item-input" [class.disabled]="!enableCoreConfig">
