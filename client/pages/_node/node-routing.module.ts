@@ -46,6 +46,10 @@ import { InputIntegerDirective } from '@helpers/input-integer.directive'
 import { MatProgressBarModule } from '@angular/material/progress-bar'
 import { NodeDaAssetsNumber } from '@pages/_node/node-da-assets-number/node-da-assets-number'
 import { MatTableModule } from '@angular/material/table'
+import { NodeDaMissBlock } from '@pages/_node/node-da-miss-block/node-da-miss-block'
+import { NodeDaQueryReward } from '@pages/_node/node-da-query-reward/node-da-query-reward'
+import { NodeDaQueryTransaction } from '@pages/_node/node-da-query-transaction/node-da-query-transaction'
+import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-reward-detail'
 
 const routes: Routes = [
   {
@@ -67,7 +71,11 @@ const routes: Routes = [
       { path: 'node-config/:host', component: NodeConfig },
       { path: 'node-config-disk/:host', component: NodeConfigDisk },
       { path: 'node-version-detail/:mode/:version/:os', component: NodeVersionDetail },
+      { path: 'da-query-reward', component: NodeDaQueryReward },
       { path: 'da-assets-number', component: NodeDaAssetsNumber },
+      { path: 'da-miss-block', component: NodeDaMissBlock },
+      { path: 'da-query-transaction', component: NodeDaQueryTransaction },
+      { path: 'da-reward-detail', component: NodeDaRewardDetail },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -93,6 +101,10 @@ const routes: Routes = [
     NodeConfigDisk,
     NodeVersionDetail,
     NodeDaAssetsNumber,
+    NodeDaMissBlock,
+    NodeDaQueryReward,
+    NodeDaQueryTransaction,
+    NodeDaRewardDetail,
     HintDirective,
     InputIntegerDirective,
     ...NodeConfigComponent,

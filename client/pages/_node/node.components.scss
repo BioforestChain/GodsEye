@@ -148,6 +148,19 @@ form.common.da-form {
       }
     }
   }
+  .item-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.17rem;
+    color: #333;
+    font-size: 1.17rem;
+    margin-bottom: 1rem;
+    ion-select {
+      font-size: $size-16;
+      font-weight: $semi-bold;
+    }
+  }
 }
 .da-result {
   width: 29.92rem;
