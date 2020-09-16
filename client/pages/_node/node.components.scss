@@ -114,11 +114,13 @@ form.common.da-form {
         height: 2px;
         background-color: $color-text-assist;
         margin: $size-8 0;
+        margin-bottom: 2.3rem;
       }
       mat-form-field {
         width: 13.16rem;
         input {
           padding: 0 1rem;
+          text-align: center;
         }
       }
     }
@@ -156,7 +158,7 @@ form.common.da-form {
     border: 1px solid #f5f8ff;
     .mat-header-cell, .mat-footer-cell, .mat-cell {
       word-break: break-all;
-      white-space: pre;
+      white-space: pre-line;
       width: 19.58rem;
       min-width: 19.58rem;
       padding-left: 1.33rem !important;
