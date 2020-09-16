@@ -26,3 +26,14 @@ export function asyncLoadingGenerator(msg?: string) {
     return descriptor
   }
 }
+
+export function ConfigForm() {
+  return function(constructor: Function) {
+    const saveFn = constructor.prototype.save
+    constructor.prototype.save = function(...args) {
+      if (this.form.status === 'INVALID') return
+      saveFn.apply(this, args)
+      this.form.markAsPristine()
+    }
+  }
+}

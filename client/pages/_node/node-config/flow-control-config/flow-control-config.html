@@ -13,16 +13,28 @@
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">限制流量上限</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入限制流量上限(1-无限大)"></ion-input>
       <span class="unit">MB</span>
     </div>
+    <mat-error *ngIf="form.get('requestLimit.count').hasError('required')">
+      {{ 'require#key#' | fanyi: { key: '限制流量上限' } }}
+    </mat-error>
+    <mat-error *ngIf="form.get('requestLimit.count').hasError('min') || form.get('requestLimit.count').hasError('max')">
+      {{ 'invalid#key#' | fanyi: { key: '限制流量上限' } }}
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">周期设置</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="time" placeholder="请输入周期(1-120)"></ion-input>
       <span class="unit">min</span>
     </div>
+    <mat-error *ngIf="form.get('requestLimit.time').hasError('required')">
+      {{ 'require#key#' | fanyi: { key: '周期' } }}
+    </mat-error>
+    <mat-error *ngIf="form.get('requestLimit.time').hasError('min') || form.get('requestLimit.time').hasError('max')">
+      {{ 'invalid#key#' | fanyi: { key: '周期' } }}
+    </mat-error>
   </div>
 
   <div class="title2">流量访问设置</div>
@@ -35,16 +47,28 @@
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
     <div class="label">限制流量上限</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入限制流量上限(10-200)"></ion-input>
       <span class="unit">MB</span>
     </div>
+    <mat-error *ngIf="form.get('flowRequestLimit.count').hasError('required')">
+      {{ 'require#key#' | fanyi: { key: '限制流量上限' } }}
+    </mat-error>
+    <mat-error *ngIf="form.get('flowRequestLimit.count').hasError('min') || form.get('flowRequestLimit.count').hasError('max')">
+      {{ 'invalid#key#' | fanyi: { key: '限制流量上限' } }}
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
     <div class="label">周期设置</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-input mode="ios" appInputInteger formControlName="time" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input mode="ios" appInputInteger formControlName="time" placeholder="请输入周期(1-120)"></ion-input>
       <span class="unit">min</span>
     </div>
+    <mat-error *ngIf="form.get('flowRequestLimit.time').hasError('required')">
+      {{ 'require#key#' | fanyi: { key: '周期' } }}
+    </mat-error>
+    <mat-error *ngIf="form.get('flowRequestLimit.time').hasError('min') || form.get('flowRequestLimit.time').hasError('max')">
+      {{ 'invalid#key#' | fanyi: { key: '周期' } }}
+    </mat-error>
   </div>
   <div class="btn">
     <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>

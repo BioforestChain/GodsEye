@@ -91,8 +91,9 @@ export class NodeConfigService {
       if (res.code === 0) {
         if (res.data.success) {
           this.snackBar.success('配置成功')
-          Object.assign(this.config, config)
-          this.configSubject.next(this.config)
+          this.updateService()
+          // Object.assign(this.config, config)
+          // this.configSubject.next(this.config)
         } else {
           this.snackBar.error(res.data.message)
         }
@@ -103,8 +104,9 @@ export class NodeConfigService {
       const res = await this.api.setCustomConfig({ magic: this.chainInfo.magic, name: 'default', config })
       if (res.code === 0) {
         this.snackBar.success(`保存成功`)
-        Object.assign(this.config, config)
-        this.configSubject.next(this.config)
+        this.updateService()
+        // Object.assign(this.config, config)
+        // this.configSubject.next(this.config)
       } else {
         this.snackBar.error(`r_${res.code}`)
       }

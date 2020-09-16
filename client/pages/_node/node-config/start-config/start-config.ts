@@ -4,11 +4,14 @@ import { Subscription } from 'rxjs'
 import { NodeConfigService } from '../node-config.service'
 import { ModalController } from '@ionic/angular'
 import { ModalReqCheckWhiteList } from '../modal-req-check-white-list/modal-req-check-white-list'
+import { NodeConfigHelper } from '../node-config-helper'
+import { ConfigForm } from '@helpers/decorators'
 
 @Component({
   selector: 'start-config',
   templateUrl: 'start-config.html',
 })
+@ConfigForm()
 export class StartConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -20,7 +23,7 @@ export class StartConfig implements OnInit, OnDestroy {
     peers: new FormControl([]),
   })
   // peers=[]
-  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController) {}
+  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private helper: NodeConfigHelper) {}
   host
   config
   configSub: Subscription
@@ -31,39 +34,32 @@ export class StartConfig implements OnInit, OnDestroy {
   set enableCheckpoint(v) {
     this.handleToggleChange('useCheckPoint', v)
   }
-   get canSubmit() {
+  get canSubmit() {
     return this.form.status === 'VALID'
   }
   handleToggleChange(name: string, checked) {
     switch (name) {
       case 'useCheckPoint':
         {
-          this.setControlFor(this.form, x => x === 'numberOfReservedCheckPoint', checked)
+          this.helper.setControlFor(this.form, x => x === 'numberOfReservedCheckPoint', checked)
         }
         break
     }
   }
-  setControlFor(fg: FormGroup, predict: (x: string) => boolean, enable) {
-    const ctrls = fg.controls
-    Object.keys(ctrls).forEach(k => {
-      if (predict(k)) {
-        if (enable) {
-          ctrls[k].enable()
-        } else {
-          ctrls[k].disable()
-        }
-      }
-    })
-  }
+
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
-      if (config) this.form.setValue(config.startConfig)
+      if (config) {
+        this.helper.setupForm(this.form, config.startConfig)
+        ;['useCheckPoint'].forEach(x => {
+          this.handleToggleChange(x, this.form.get(x).value)
+        })
+      }
     })
   }
   save() {
-    if (this.form.status === 'INVALID') return
     const startConfig = this.form.value
     this.nodeConfigService.save({ startConfig })
   }
