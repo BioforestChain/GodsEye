@@ -61,7 +61,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     excel.saveExcel()
   }
   transposition() {
-    // 在这里处理数据，处理成网页上直接展示的
+    // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
     this.dataSource = [
       { index: '地址', aa: 'address' },
       { index: '高度', aa: 'height'  },
