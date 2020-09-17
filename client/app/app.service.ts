@@ -3,6 +3,7 @@ import { Api } from './app.api'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, USER_ROLE } from '@helpers/constants'
+import { NavController } from '@ionic/angular'
 
 export interface ServerInfo {
   name: string
@@ -36,7 +37,7 @@ export class AppService {
   // 链信息
   private chainInfo: ChainInfo | null = null
 
-  constructor(private api: Api, private router: Router, private snackBar: SnackBar) {
+  constructor(private api: Api, private nav: NavController, private snackBar: SnackBar) {
     if (env === 'development') {
       const serverInfo = localStorage.getItem('serverInfo')
       if (serverInfo) {
@@ -54,7 +55,7 @@ export class AppService {
   }
 
   setServerInfo(serverInfo) {
-    this.api.setServerIp(`//${serverInfo.host}`)
+    this.api.setServerIp(`${serverInfo.host}`)
     this.serverInfo = serverInfo
     if (env === 'development') {
       localStorage.setItem('serverInfo', JSON.stringify(serverInfo))
@@ -63,7 +64,7 @@ export class AppService {
   getServerInfo() {
     if (!this.serverInfo) {
       this.snackBar.error('tip_invalidServer')
-      this.router.navigate(['server'])
+      this.nav.navigateRoot(['server'])
     }
     return this.serverInfo
   }
@@ -71,7 +72,7 @@ export class AppService {
   getUserInfo() {
     if (!this.userInfo) {
       this.snackBar.error('tip_invalidLogin')
-      this.router.navigate(['login'])
+      this.nav.navigateRoot(['server'])
     } else {
       return this.userInfo
     }
@@ -98,7 +99,7 @@ export class AppService {
   getChainInfo() {
     if (!this.chainInfo) {
       this.snackBar.error('tip_invalidChain')
-      this.router.navigate(['chain'])
+      this.nav.navigateRoot(['server'])
     } else {
       return this.chainInfo
     }

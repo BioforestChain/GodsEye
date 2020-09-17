@@ -9,7 +9,7 @@ import { AppService } from '@app/app.service'
 import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { USER_ROLE } from '@helpers/constants'
+import { env, USER_ROLE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 
 @Component({
@@ -26,8 +26,8 @@ export class ServerAccountAdd implements ViewWillEnter {
   }
   public newAdminRole = USER_ROLE.ChainAdmin
   public form = new FormGroup({
-    name: new FormControl('1234', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
-    email: new FormControl('wenyuqiang@bnqkl.net11', [Validators.required, Validators.pattern(emailReg)]),
+    name: new FormControl(env === 'development' ? Math.floor(Math.random() * 1000000) : '', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
+    email: new FormControl(env === 'development' ? 'wenyuqiang@bnqkl.net' : '', [Validators.required, Validators.pattern(emailReg)]),
   })
   public isSuperAdmin
   constructor(

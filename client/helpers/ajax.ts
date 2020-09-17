@@ -40,7 +40,7 @@ export class Ajax {
     }
   }
   setServerIp(ip) {
-    this.serverIp = ip
+    this.serverIp = /^https?:\/\//i.test(ip) ? ip : 'http://' + ip
   }
   setToken(token) {
     if (env === 'development') {
@@ -84,7 +84,7 @@ export class Ajax {
   }
 
   private send(method, url, params, options, config: Config) {
-    let apiUrl = /^\/\//i.test(url) ? url : this.serverIp + url
+    let apiUrl = /^https?:\/\//i.test(url) ? url : this.serverIp + url
     const fetchOptions = Object.assign({}, DEFAULT_OPTIONS, options, { method })
     if (this.token) {
       fetchOptions.headers.token = this.token

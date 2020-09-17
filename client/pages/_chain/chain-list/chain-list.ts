@@ -21,7 +21,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   @ViewChild('sidenav') sidenav: MatDrawer
-  
+
 
   constructor(
     private api: Api,
@@ -92,7 +92,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
         return Promise.reject(res)
       }
     }
-    const res = await this.api.getServerInfo(`//${this.serverInfo.host}/serverInfo`, { callback: ajaxCallback })
+    const res = await this.api.getServerInfo(`/serverInfo`, { callback: ajaxCallback })
     this.serverInfo = { ...this.serverInfo, ...res.data }
   }
   goDetail(item) {

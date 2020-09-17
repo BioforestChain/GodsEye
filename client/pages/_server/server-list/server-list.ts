@@ -74,7 +74,8 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   async updateInfoFromServer() {
     // 从服务器加载信息
     const tasks = this.servers.map((server, idx) => {
-      const url = `//${server.host}/serverInfo`
+      const a = `${server.host}/serverInfo`
+      const url = /^https?:\/\//i.test(a) ? a : 'http://' + a
       // console.log(url)
       return this.buildQueryTask(url, idx)
         .then(({ data, index }) => {
