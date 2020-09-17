@@ -45,6 +45,10 @@
       </ion-toolbar>
     </ion-header>
     <ion-content class="common bg2">
+      <ion-refresher slot="fixed" (ionRefresh)="getChainList($event)">
+        <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
+        </ion-refresher-content>
+      </ion-refresher>
       <ul class="chain-list">
         <li *ngFor="let item of list">
           <div class="swiper-container" [attr.data-key]="item.magic" #slide>

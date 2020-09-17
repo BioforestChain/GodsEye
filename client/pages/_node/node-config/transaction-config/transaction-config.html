@@ -20,6 +20,12 @@
       <ion-input mode="ios" appInputInteger formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
+    <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('min')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enableReceiveVote">
     <div class="label">区块事件阀值</div>
@@ -27,6 +33,12 @@
       <ion-input mode="ios" appInputInteger formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
+    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-split"></div>
 
@@ -39,7 +51,12 @@
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
     <div class="label">是否使用配置手续费</div>
     <div class="item" formGroupName="autoVote">
-      <ion-toggle mode="ios" (ionChange)="handleToggleChange('autoVote.useConfigFee',$event.detail.checked)" [attr.disabled]="!enableAutoVote" formControlName="useConfigFee"></ion-toggle>
+      <ion-toggle
+        mode="ios"
+        (ionChange)="handleToggleChange('autoVote.useConfigFee',$event.detail.checked)"
+        [attr.disabled]="!enableAutoVote"
+        formControlName="useConfigFee"
+      ></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!useConfigFee">
@@ -48,19 +65,30 @@
       <ion-input appInputInteger formControlName="fee" placeholder="请输入每笔投票手续费"></ion-input>
       <div class="unit">本</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.fee').hasError('min') || form.get('autoVote.fee').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
     <div class="label">是否优先保证推荐人个数</div>
     <div class="item" formGroupName="autoVote">
-      <ion-toggle mode="ios" (ionChange)="handleToggleChange('autoVote.priorRecommendedNumber',$event.detail.checked)" [attr.disabled]="!enableAutoVote" formControlName="priorRecommendedNumber"></ion-toggle>
+      <ion-toggle
+        mode="ios"
+        (ionChange)="handleToggleChange('autoVote.priorRecommendedNumber',$event.detail.checked)"
+        [attr.disabled]="!enableAutoVote"
+        formControlName="priorRecommendedNumber"
+      ></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">选出的推荐人数量上限</div>
     <div class="item" formGroupName="autoVote">
       <ion-input appInputInteger formControlName="maxNumberOfRecommended" placeholder="请输入数量上限"></ion-input>
-      <div class="unit">轮</div>
+      <div class="unit">个</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('min')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">投票区块轮次范围</div>
@@ -68,6 +96,9 @@
       <ion-input appInputInteger formControlName="numberOfRounds" placeholder="投票区块范围1-无穷大"></ion-input>
       <div class="unit">轮</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">最小可被推荐的在线率</div>
@@ -75,42 +106,103 @@
       <ion-input appInputInteger formControlName="minBeSelectProductivity" placeholder="请输入数值（1-100）"></ion-input>
       <div class="unit">%</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('min') || form.get('autoVote.minBeSelectProductivity').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="title2">以下配置的总和为100%</div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以在线率优先占比</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input (ionBlur)="adjustRate($event,0)"  formControlName="productivityPercent" placeholder="请输入数值（1-80）"></ion-input>
+      <ion-input
+        (ionFocus)="lastValidConfigValue=form.get('autoVote.productivityPercent').value"
+        (ionBlur)="adjustRate($event,0)"
+        formControlName="productivityPercent"
+        placeholder="请输入数值（1-80）"
+      ></ion-input>
       <div class="unit">%</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('min') || form.get('autoVote.productivityPercent').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以打块数优先占比</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input  (ionBlur)="adjustRate($event,1)" formControlName="forgedBlocksPercent" placeholder="请输入数值（1-80）"></ion-input>
+      <ion-input
+        (ionFocus)="lastValidConfigValue=form.get('autoVote.forgedBlocksPercent').value"
+        (ionBlur)="adjustRate($event,1)"
+        formControlName="forgedBlocksPercent"
+        placeholder="请输入数值（1-80）"
+      ></ion-input>
       <div class="unit">%</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('min') || form.get('autoVote.forgedBlocksPercent').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以处理事件数优先占比</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input  (ionBlur)="adjustRate($event,2)" formControlName="applyTxPercent" placeholder="请输入数值（1-80）"></ion-input>
+      <ion-input
+        (ionFocus)="lastValidConfigValue=form.get('autoVote.applyTxPercent').value"
+        (ionBlur)="adjustRate($event,2)"
+        formControlName="applyTxPercent"
+        placeholder="请输入数值（1-80）"
+      ></ion-input>
       <div class="unit">%</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('min') || form.get('autoVote.applyTxPercent').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以得票数优先占比</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input (ionBlur)="adjustRate($event,3)"  formControlName="votePercent" placeholder="请输入数值（1-80）"></ion-input>
+      <ion-input
+        (ionFocus)="lastValidConfigValue=form.get('autoVote.votePercent').value"
+        (ionBlur)="adjustRate($event,3)"
+        formControlName="votePercent"
+        placeholder="请输入数值（1-80）"
+      ></ion-input>
       <div class="unit">%</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.votePercent').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('autoVote.votePercent').hasError('min') || form.get('autoVote.votePercent').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以新受托人优先占比</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input  (ionBlur)="adjustRate($event,4)" formControlName="newDelegatePercent" placeholder="请输入数值（1-80）"></ion-input>
+      <ion-input
+        (ionFocus)="lastValidConfigValue=form.get('autoVote.newDelegatePercent').value"
+        (ionBlur)="adjustRate($event,4)"
+        formControlName="newDelegatePercent"
+        placeholder="请输入数值（1-80）"
+      ></ion-input>
       <div class="unit">%</div>
     </div>
+    <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('min') || form.get('autoVote.newDelegatePercent').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="btn">
     <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>

@@ -18,10 +18,10 @@ export class NoticeConfig {
     sendIntervalTime: new FormControl(1, [Validators.required, Validators.min(1), Validators.max(24)]),
     email: new FormControl('', [Validators.required, Validators.pattern(emailReg)]),
     sendCondition: this.fb.group({
-      usageCPU: new FormControl(90, [Validators.required, Validators.min(0), Validators.max(100)]),
-      usageDisk: new FormControl(90, [Validators.required, Validators.min(0), Validators.max(100)]),
-      usageMemory: new FormControl(90, [Validators.required, Validators.min(0), Validators.max(100)]),
-      missedBlocks: new FormControl(90, [Validators.required, Validators.min(1)]),
+      usageCPU: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
+      usageDisk: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
+      usageMemory: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
+      missedBlocks: new FormControl(3, [Validators.required, Validators.min(1),Validators.max(100)]),
     }),
   })
   host

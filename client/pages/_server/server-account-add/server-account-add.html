@@ -7,7 +7,7 @@
   <div class="title">{{ '新增' + nameKey }}</div>
   <form class="common" #formDirective [formGroup]="form">
     <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">
-      <div class="label">{{ nameKey }}</div>
+      <div class="label">{{ nameKey + '名称' }}</div>
       <mat-label></mat-label>
       <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: nameKey }" />
       <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
