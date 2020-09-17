@@ -37,57 +37,57 @@ export class ServerAdd implements ViewWillEnter {
     const m: any = this.route.snapshot.paramMap.get('mode')
     this.usingMode = m
   }
-  validateName = async (control: AbstractControl): Promise<ValidationErrors | null> => {
-    return new Promise((resolve, reject) => {
-      const v = control.value
-      if (!v) {
-        resolve({ required: true })
-      }
-      if (v.length < 4 || v.length > 12) {
-        resolve({ length: true })
-      }
-
-      this.dbServers.getServers().then(list => {
-        if (list.some(x => x.name === v)) {
-          resolve({ exists: true })
-        } else {
-          resolve(null)
-        }
-      })
-    })
-  }
-  validateIp = async (control: AbstractControl): Promise<ValidationErrors | null> => {
-    return new Promise((resolve, reject) => {
-      const v = control.value
-      if (!v) {
-        resolve({ required: true })
-      }
-      const parts: string[] = v.split(':')
-      if (parts.length < 2) {
-        resolve({ invalid: true }) //missing port
-      }
-      const port = Number.parseInt(parts[1])
-
-      if (Number.isNaN(port) || port <= 0 || port > 65535) {
-        resolve({ invalid: true })
-      }
-
-      if (!ipReg.test(parts[0])) {
-        resolve({ invalid: true })
-      }
-      this.dbServers.getServers().then(list => {
-        const predicate = x => x.ip === parts[0] && x.port === port
-        if (list.some(predicate)) {
-          resolve({ exists: true })
-        } else {
-          resolve(null)
-        }
-      })
-    })
-  }
+  // validateName = async (control: AbstractControl): Promise<ValidationErrors | null> => {
+  //   return new Promise((resolve, reject) => {
+  //     const v = control.value
+  //     if (!v) {
+  //       resolve({ required: true })
+  //     }
+  //     if (v.length < 4 || v.length > 12) {
+  //       resolve({ length: true })
+  //     }
+  //
+  //     this.dbServers.getServers().then(list => {
+  //       if (list.some(x => x.name === v)) {
+  //         resolve({ exists: true })
+  //       } else {
+  //         resolve(null)
+  //       }
+  //     })
+  //   })
+  // }
+  // validateIp = async (control: AbstractControl): Promise<ValidationErrors | null> => {
+  //   return new Promise((resolve, reject) => {
+  //     const v = control.value
+  //     if (!v) {
+  //       resolve({ required: true })
+  //     }
+  //     const parts: string[] = v.split(':')
+  //     if (parts.length < 2) {
+  //       resolve({ invalid: true }) //missing port
+  //     }
+  //     const port = Number.parseInt(parts[1])
+  //
+  //     if (Number.isNaN(port) || port <= 0 || port > 65535) {
+  //       resolve({ invalid: true })
+  //     }
+  //
+  //     if (!ipReg.test(parts[0])) {
+  //       resolve({ invalid: true })
+  //     }
+  //     this.dbServers.getServers().then(list => {
+  //       const predicate = x => x.ip === parts[0] && x.port === port
+  //       if (list.some(predicate)) {
+  //         resolve({ exists: true })
+  //       } else {
+  //         resolve(null)
+  //       }
+  //     })
+  //   })
+  // }
   addServerForm = new FormGroup({
     serverName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(4)]),
-    serverHost: new FormControl('', [Validators.required, Validators.pattern(ipPortReg)]),
+    serverHost: new FormControl('', [Validators.required]),
   })
 
   get canSubmit() {
@@ -100,17 +100,17 @@ export class ServerAdd implements ViewWillEnter {
     try {
       const { serverName, serverHost } = this.addServerForm.value
 
-      const parts: string[] = serverHost.split(':')
-      if (parts.length > 2) {
-        throw { control: 'serverHost', error: { pattern: true } }
-      }
-      let port = undefined
-      if (parts.length > 1) {
-        port = Number.parseInt(parts[1])
-        if (Number.isNaN(port) || port <= 0 || port > 65535) {
-          throw { control: 'serverHost', error: { port: true } }
-        }
-      }
+      // const parts: string[] = serverHost.split(':')
+      // if (parts.length > 2) {
+      //   throw { control: 'serverHost', error: { pattern: true } }
+      // }
+      // let port = undefined
+      // if (parts.length > 1) {
+      //   port = Number.parseInt(parts[1])
+      //   if (Number.isNaN(port) || port <= 0 || port > 65535) {
+      //     throw { control: 'serverHost', error: { port: true } }
+      //   }
+      // }
 
       const s = { name: serverName, host: serverHost }
       if (await this.dbServers.exists({ name: serverName })) {

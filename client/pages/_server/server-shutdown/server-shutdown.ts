@@ -6,7 +6,7 @@ import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { FormGroup, FormControl, Validators } from '@angular/forms'
 import { passwordReg, cryptoSha256 } from '@helpers/utils'
-import { LoadingController } from '@ionic/angular'
+import { LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
 @Component({
@@ -14,7 +14,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
   templateUrl: 'server-shutdown.html',
 })
 export class ServerShutdown {
-  constructor(private api: Api, private snackBar: SnackBar, private router: Router, private loadingController: LoadingController) {}
+  constructor(private api: Api, private snackBar: SnackBar, private nav: NavController, private loadingController: LoadingController) {}
   isShowPassword = false
   form = new FormGroup({
     password: new FormControl('', [Validators.required, Validators.pattern(passwordReg)]),
@@ -31,7 +31,7 @@ export class ServerShutdown {
     const res = await this.api.shutdown({ password })
     if (res.code === 0) {
       this.snackBar.success(`操作成功`)
-      this.router.navigate(['server'])
+      this.nav.navigateRoot(['server'])
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

@@ -21,7 +21,7 @@ export class IBackButton {
     this.nav.setDirection(this.direction)
 
     if (this.href) {
-      this.router.navigateByUrl(this.href)
+      this.nav.navigateBack(this.href)
     } else {
       this.nav.back()
     }

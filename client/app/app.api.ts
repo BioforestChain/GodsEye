@@ -3,6 +3,7 @@ import { Ajax, Config } from '@helpers/ajax'
 import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
+import { NavController } from '@ionic/angular'
 
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 @Injectable()
@@ -19,7 +20,7 @@ export class Api {
     }
     if (statusCode === 401) {
       this.snackBar.error('api_notLogin')
-      this.router.navigate(['login'])
+      this.nav.navigateRoot(['server'])
       return Promise.reject(res)
     }
     if (res && res.code) {
@@ -29,7 +30,7 @@ export class Api {
     }
     return Promise.reject(res)
   }
-  constructor(private snackBar: SnackBar, private router: Router) {
+  constructor(private snackBar: SnackBar, private nav: NavController) {
     this.ajax = new Ajax(this.ajaxCallback)
     this.setServerIp(serverIp)
   }

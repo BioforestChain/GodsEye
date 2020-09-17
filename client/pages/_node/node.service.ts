@@ -33,6 +33,9 @@ export class NodeService {
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   async updateNodeList() {
+    this.serverInfo = this.appService.getServerInfo()
+    this.chainInfo = this.appService.getChainInfo()
+    this.userInfo = this.appService.getUserInfo()
     /**
      * 0：加载中； 1：开机； 2：关机； 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * 1：开机 => 3：有受托人 4：无受托人 5：有身份 6：无有身份
@@ -96,6 +99,8 @@ export class NodeService {
         } else {
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
+      } else if (res.code === 1){
+        Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
       }
     }
     this.nodeListSubject.next(this.nodeList)

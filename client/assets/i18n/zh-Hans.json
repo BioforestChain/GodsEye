@@ -145,7 +145,7 @@
     "serverName":"服务器名称",
     "serverNameHint":"4-12字符",
     "ipAddress":"IP地址",
-    "ipAddressOrPort":"IP地址或端口",
+    "ipAddressOrDomain":"IP地址或域名",
     "port":"端口",
     "ipAddressHint":"40位字符",
     "bind":"绑定",

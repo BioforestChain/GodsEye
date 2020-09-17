@@ -1,7 +1,7 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar mode="md">
     <a class="batch-delete" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
-    <ion-buttons slot="start"><i-backbutton href="chain" routerDirection="root"></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton href="chain"></i-backbutton></ion-buttons>
     <ion-title>{{ 'accountManagement' | fanyi }}</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -18,7 +18,6 @@
         <div class="detail">
           <p>{{ me.name }}<span [class]="'role-' + getRole(me.role)">{{ getRole(me.role) | fanyi }}</span></p>
           <span>{{ me.email }}</span>
-          <span>Magic: {{ getMagic(me)||'暂无' }}</span>
         </div>
         <div [ngClass]="['operation',selectMode?'hidden':'']">
           <span class="i-icon icon_more"></span>

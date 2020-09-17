@@ -18,22 +18,22 @@
 
     <form class="common" [formGroup]="addServerForm" autocomplete="off">
       <mat-form-field floatLabel="always" [hintLabel]="'ipAddressHint' | fanyi">
-        <div class="label">{{ 'ipAddress' | fanyi }}</div>
+        <div class="label">{{ 'ipAddressOrDomain' | fanyi }}</div>
         <mat-label></mat-label>
         <mat-hint align="end">{{ remainingLengthHint }}</mat-hint>
-        <input type="text" matInput maxlength="40" formControlName="serverHost" [placeholder]="'require#key#' | fanyi: { key: 'ipAddress' | fanyi }" />
+        <input type="text" matInput maxlength="40" formControlName="serverHost" [placeholder]="'require#key#' | fanyi: { key: 'ipAddressOrDomain' | fanyi }" />
         <div *ngIf="addServerForm.value.serverHost" matSuffix aria-label="Clear" (click)="reset('serverHost')">
           <span class="i-icon icon_error_16_hui"></span>
         </div>
 
         <mat-error *ngIf="addServerForm.controls['serverHost'].hasError('required')">
-          {{ 'require#key#' | fanyi: { key: 'ipAddress' | fanyi } }}
+          {{ 'require#key#' | fanyi: { key: 'ipAddressOrDomain' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="addServerForm.controls['serverHost'].hasError('exists')">
-          {{ 'repeat#key#' | fanyi: { key: 'ipAddress' | fanyi } }}
+          {{ 'repeat#key#' | fanyi: { key: 'ipAddressOrDomain' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="addServerForm.controls['serverHost'].hasError('pattern')">
-          {{ 'invalid#key#' | fanyi: { key: 'ipAddress' | fanyi } }}
+          {{ 'invalid#key#' | fanyi: { key: 'ipAddressOrDomain' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="addServerForm.controls['serverHost'].hasError('port')">
           {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
