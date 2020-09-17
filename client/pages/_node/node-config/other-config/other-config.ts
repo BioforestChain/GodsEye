@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs'
 import { NodeConfigHelper } from '../node-config-helper'
 import { ConfigForm } from '@helpers/decorators'
 
+const patternReg = /[12]{1}/
 @Component({
   selector: 'other-config',
   templateUrl: 'other-config.html',
@@ -12,14 +13,13 @@ import { ConfigForm } from '@helpers/decorators'
 @ConfigForm()
 export class OtherConfig implements OnInit {
   @ViewChild(FormGroupDirective) formDirective
-  coreValidators = [Validators.required, Validators.min(1), Validators.max(2)]
   form = new FormGroup({
     serviceMarket: new FormControl(true),
     coreForProcess: this.fb.group({
       forceUseConfig: new FormControl(true),
-      coreNumForDealTransaction: new FormControl(1, this.coreValidators),
-      coreNumForMemInfo: new FormControl(1, this.coreValidators),
-      coreNumForUntreatedTrs: new FormControl(1, this.coreValidators),
+      coreNumForDealTransaction: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
+      coreNumForMemInfo: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
+      coreNumForUntreatedTrs: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
     }),
   })
 
@@ -71,8 +71,8 @@ export class OtherConfig implements OnInit {
     })
   }
   save() {
-    const otherConfig = this.form.value
-    this.nodeConfigService.save({ otherConfig })
+    const config = this.form.value
+    this.nodeConfigService.save(config)
   }
 
   ngOnDestroy() {

@@ -24,9 +24,12 @@ export class ServerAccountNodeAdminBind implements ViewWillEnter {
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string }[] }[] = []
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   @asyncLoadingGenerator()
-  async initList() {
+  async initList(event?) {
     const res = await this.api.getUserList()
     this.otherList = pySegSort(res.data.otherList.filter(x => !x.bindingMagics || x.bindingMagics.length === 0))
+    if(event){
+      event.target.complete()
+    }
   }
   ionViewWillEnter() {
     this.initList()

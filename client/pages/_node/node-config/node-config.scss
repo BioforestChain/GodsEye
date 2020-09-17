@@ -101,11 +101,21 @@ node-config {
         padding-top: 1.42rem;
         border-bottom: 0;
         .item {
+          position: relative;
           margin-top: .67rem;
           ion-textarea {
             --padding-start: .67rem;
             font-size: 16px;
             --background: #F5F8FF;
+          }
+          .stat {
+            display: block;
+            position: absolute;
+            z-index: 12;
+            font-size: $size-12;
+            color: $color-text-assist;
+            bottom: $size-8;
+            right: $size-8;
           }
         }
       }

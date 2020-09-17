@@ -11,16 +11,16 @@
     <div class="item"><span class="i-icon icon_more"></span></div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestLimit">
-    <div class="label">限制流量上限</div>
+    <div class="label">请求次数上限</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入限制流量上限(1-无限大)"></ion-input>
-      <span class="unit">MB</span>
+      <ion-input mode="ios" appInputInteger formControlName="count" placeholder="请输入请求次数上限(1-无限大)"></ion-input>
+      <span class="unit">次</span>
     </div>
     <mat-error *ngIf="form.get('requestLimit.count').hasError('required')">
-      {{ 'require#key#' | fanyi: { key: '限制流量上限' } }}
+      {{ 'require#key#' | fanyi: { key: '请求次数上限' } }}
     </mat-error>
-    <mat-error *ngIf="form.get('requestLimit.count').hasError('min') || form.get('requestLimit.count').hasError('max')">
-      {{ 'invalid#key#' | fanyi: { key: '限制流量上限' } }}
+    <mat-error *ngIf="form.get('requestLimit.count').hasError('min')">
+      {{ 'invalid#key#' | fanyi: { key: '请求次数上限' } }}
     </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestLimit">

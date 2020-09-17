@@ -27,22 +27,40 @@
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">单日志文件大小上限</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="fileLogLimit" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input appInputInteger formControlName="fileLogLimit" placeholder="请输入单日志文件大小上限(1-无限大)"></ion-input>
       <span class="unit">MB</span>
     </div>
+    <mat-error *ngIf="form.get('fileLogLimit').hasError('required')">
+      请输入
+    </mat-error>
+    <mat-error *ngIf="form.get('fileLogLimit').hasError('min') || form.get('fileLogLimit').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">日志备份分割数</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="fileLogBackup" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input appInputInteger formControlName="fileLogBackup" placeholder="请输入日志备份分割数(1-无限大)"></ion-input>
     </div>
+    <mat-error *ngIf="form.get('fileLogBackup').hasError('required')">
+      请输入
+    </mat-error>
+    <mat-error *ngIf="form.get('fileLogBackup').hasError('min') || form.get('fileLogBackup').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">日志清理时保留天数</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="fileLogDaysToKeep" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input appInputInteger formControlName="fileLogDaysToKeep" placeholder="请输入日志清理时保留天数(1-无限大)"></ion-input>
       <span class="unit">天</span>
     </div>
+    <mat-error *ngIf="form.get('fileLogDaysToKeep').hasError('required')">
+      请输入
+    </mat-error>
+    <mat-error *ngIf="form.get('fileLogDaysToKeep').hasError('min') || form.get('fileLogDaysToKeep').hasError('max')">
+      输入不符合要求
+    </mat-error>
   </div>
   <div class="btn">
     <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>

@@ -26,10 +26,13 @@ export class ServerAccountManage implements ViewWillEnter {
   selectMode = false
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   @asyncLoadingGenerator()
-  async initList() {
+  async initList(event?) {
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
+    if(event){
+      event.target.complete()
+    }
   }
   ionViewWillEnter() {
     this.initList()

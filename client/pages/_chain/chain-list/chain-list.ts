@@ -72,12 +72,15 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     this.getChainList()
   }
   @asyncLoadingGenerator()
-  async getChainList() {
+  async getChainList(event?) {
     this.swMgr.destroySwipers()
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos
     setTimeout(() => {
       this.swMgr.setupSwipers(this.list,this.appService.userIsSuperAdmin)
+      if(event){
+        event.target.complete()
+      }
     }, 500)
   }
   @asyncLoadingGenerator()

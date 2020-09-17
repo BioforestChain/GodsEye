@@ -21,9 +21,9 @@ export class LogConfig implements OnInit, OnDestroy {
     consoleLogLevel: new FormControl(1),
     fileLogLevel: new FormControl(1),
     fileLogDateExpire: new FormControl(true),
-    fileLogLimit: new FormControl(1, [Validators.required]),
-    fileLogBackup: new FormControl(1, [Validators.required]),
-    fileLogDaysToKeep: new FormControl(1, [Validators.required]),
+    fileLogLimit: new FormControl(100, [Validators.required, Validators.min(10), Validators.max(200)]),
+    fileLogBackup: new FormControl(60, [Validators.required, Validators.min(1), Validators.max(200)]),
+    fileLogDaysToKeep: new FormControl(30, [Validators.required, Validators.min(1), Validators.max(60)]),
   })
   get canSubmit() {
     return this.form.status === 'VALID'

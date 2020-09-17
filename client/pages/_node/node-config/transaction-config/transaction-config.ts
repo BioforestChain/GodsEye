@@ -41,27 +41,28 @@ export class TransactionConfig implements OnInit, OnDestroy {
     return this.form.status === 'VALID'
   }
 
+  lastValidConfigValue = 0
   form = new FormGroup({
     minFeePerByte: this.fb.group({
       numerator: new FormControl(1),
       denominator: new FormControl(153, [Validators.required]),
     }),
     receiveVoteEnable: new FormControl(true),
-    maxTransactionLimitForVote: new FormControl(5700000, [Validators.required]),
-    transactionsLimitPerBlock: new FormControl(128000, [Validators.required]),
+    maxTransactionLimitForVote: new FormControl(5700000, [Validators.required, Validators.min(1)]),
+    transactionsLimitPerBlock: new FormControl(128000, [Validators.required, Validators.min(1)]),
     autoVote: this.fb.group({
       enable: new FormControl(true),
       useConfigFee: new FormControl(true),
-      fee: new FormControl(100, [Validators.required]),
+      fee: new FormControl(100),
       priorRecommendedNumber: new FormControl(true),
-      maxNumberOfRecommended: new FormControl(57, [Validators.required]),
-      numberOfRounds: new FormControl(100, [Validators.required]),
-      minBeSelectProductivity: new FormControl(5, [Validators.required]),
-      productivityPercent: new FormControl(40, [Validators.required]),
-      forgedBlocksPercent: new FormControl(30, [Validators.required]),
-      applyTxPercent: new FormControl(10, [Validators.required]),
-      votePercent: new FormControl(10, [Validators.required]),
-      newDelegatePercent: new FormControl(5, [Validators.required]),
+      maxNumberOfRecommended: new FormControl(57, [Validators.required, Validators.min(1)]),
+      numberOfRounds: new FormControl(100, [Validators.required, Validators.min(1)]),
+      minBeSelectProductivity: new FormControl(5, [Validators.required, Validators.min(1), Validators.max(100)]),
+      productivityPercent: new FormControl(40, [Validators.required, Validators.min(1), Validators.max(80)]),
+      forgedBlocksPercent: new FormControl(30, [Validators.required, Validators.min(1), Validators.max(80)]),
+      applyTxPercent: new FormControl(10, [Validators.required, Validators.min(1), Validators.max(80)]),
+      votePercent: new FormControl(10, [Validators.required, Validators.min(1), Validators.max(80)]),
+      newDelegatePercent: new FormControl(5, [Validators.required, Validators.min(1), Validators.max(80)]),
     }),
   })
   constructor(
@@ -97,7 +98,11 @@ export class TransactionConfig implements OnInit, OnDestroy {
     if (typeof ev === 'number') {
       v = ev
     } else {
-      v = parseInt(ev.replace(/[^\d]/g, ''))
+      if (ev === '') {
+        v = this.lastValidConfigValue
+      } else {
+        v = parseInt(ev.replace(/[^\d]/g, ''))
+      }
     }
     if (v > 100) {
       v = 100

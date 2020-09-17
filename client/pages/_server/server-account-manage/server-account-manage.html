@@ -6,6 +6,10 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="initList($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
+    </ion-refresher-content>
+  </ion-refresher>
   <ul>
     <li class="item" *ngIf="me">
       <!-- <mat-checkbox [disabled]="true" [ngClass]="[selectMode?'':'hidden']"></mat-checkbox> -->
