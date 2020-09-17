@@ -144,7 +144,7 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
               const res = JSON.parse(event.target.result)
               resolve(res)
             } catch (e) {
-              reject('文件解析失败')
+              reject('导入失败，文件格式错误')
             }
           } else {
             reject('文件读取失败')
