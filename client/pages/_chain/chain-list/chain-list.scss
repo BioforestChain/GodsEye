@@ -76,12 +76,17 @@ chain-list {
           align-items: center;
           button {
             .i-icon {
-              margin-top: -.2rem;
+              margin-top: -0.2rem;
               margin-right: $size-8;
             }
             margin-left: .75rem;
             padding-left: 0;
             padding-right: 0;
+            // focus的按钮样式不要，但保留focus的功能
+            .mat-button-focus-overlay {
+              opacity: 1;
+              background: transparent;
+            }
           }
         }
       }

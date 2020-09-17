@@ -30,8 +30,6 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   }
 
   ionViewWillEnter(): void {
-    // 禁止返回
-    history.pushState(null, null, document.URL)
     this.reloadServers()
   }
   ionViewWillLeave() {
