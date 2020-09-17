@@ -79,7 +79,11 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ngOnInit() {}
   ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListAll = nodeList
+      this.nodeListAll = nodeList.sort((a, b) => {
+        if (a.status === NODE_LIST_TYPE.OPEN) return -1
+        if (b.status === NODE_LIST_TYPE.CLOSED) return -1
+        return 1
+      })
       this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
@@ -119,7 +123,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.swMgr.destroySwipers()
     const res = await this.api.daGet({ magic: this.chainInfo.magic })
     if (res.code === 0) {
-      debugger
+      // todo: 还没写逻辑
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

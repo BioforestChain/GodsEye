@@ -119,6 +119,9 @@ form.common {
       line-height: $size-16;
       margin-bottom: .4rem;
       font-weight: $semi-bold;
+      &::-webkit-input-placeholder {
+        font-weight: $semi-regular !important;
+      }
     }
     .label {
       margin-bottom: 1rem;
@@ -258,7 +261,6 @@ ion-content {
       .chain-content {
         padding: $size-16;
         width: 28.58rem;
-        height: 9.58rem;
         margin: 0 auto;
         background: #fff;
         position: relative;
@@ -590,12 +592,21 @@ mat-checkbox.common {
   }
 }
 // 上传框底下的模板下载链接
-a.template-download {
+span.template-download {
   display: flex;
+  color: $color-gray;
   justify-content: center;
-  margin-top: 2rem;
+  margin-top: $size-12;
   text-align: center;
-  mat-icon{
-    font-size: $size-16;
+  align-items: center;
+  a {
+    position: relative;
+    padding-left: 1.5rem;
+    color: $color-main;
+    mat-icon{
+      position: absolute;
+      left: 0;
+      font-size: $size-16;
+    }
   }
 }

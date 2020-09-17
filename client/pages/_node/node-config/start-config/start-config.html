@@ -27,7 +27,7 @@
   <div class="item-input" [class.disabled]="!enableCheckpoint">
     <div class="label">开始保留轮次</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input clearInput mode="ios" appInputInteger formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">轮</span>
     </div>
   </div>
@@ -35,7 +35,7 @@
   <div class="item-input">
     <div class="label">节点主动连接上限</div>
     <div class="item">
-      <ion-input clearInput appInputInteger formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input clearInput mode="ios" appInputInteger formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
       <span class="unit">个</span>
     </div>
   </div>

@@ -11,7 +11,7 @@
   <div class="item-input">
     <div class="label">通知时间周期</div>
     <div class="item">
-      <ion-input appInputInteger formControlName="sendIntervalTime" placeholder="请输入周期(1-24)"></ion-input>
+      <ion-input clearInput mode="ios" appInputInteger formControlName="sendIntervalTime" placeholder="请输入周期(1-24)"></ion-input>
       <span class="unit">H</span>
     </div>
     <mat-error *ngIf="form.controls['sendIntervalTime'].hasError('min') || form.controls['sendIntervalTime'].hasError('max')">
@@ -28,7 +28,7 @@
   <div class="item-input" [class.disabled]="!enable">
     <div class="label">邮箱账号</div>
     <div class="item">
-      <ion-input mode="ios" type="email" formControlName="email" placeholder="请输入邮箱账号"></ion-input>
+      <ion-input clearInput mode="ios" type="email" formControlName="email" placeholder="请输入邮箱账号"></ion-input>
     </div>
     <mat-error *ngIf="form.controls['email'].hasError('pattern')">
       {{ 'invalid#key#' | fanyi: { key: '邮箱账号' } }}
@@ -45,7 +45,7 @@
     <div class="item-input" [class.disabled]="!enable">
       <div class="label">CPU占用率达X%</div>
       <div class="item">
-        <ion-input mode="ios" appInputInteger formControlName="usageCPU" placeholder="请输入(1-100)"></ion-input>
+        <ion-input clearInput mode="ios" appInputInteger formControlName="usageCPU" placeholder="请输入(1-100)"></ion-input>
         <span class="unit">%</span>
       </div>
       <mat-error *ngIf="form.get('sendCondition.usageCPU').hasError('min') || form.get('sendCondition.usageCPU').hasError('max')">
@@ -55,7 +55,7 @@
     <div class="item-input" [class.disabled]="!enable">
       <div class="label">硬盘占用率达X%</div>
       <div class="item">
-        <ion-input mode="ios" appInputInteger formControlName="usageDisk" placeholder="请输入(1-100)"></ion-input>
+        <ion-input clearInput mode="ios" appInputInteger formControlName="usageDisk" placeholder="请输入(1-100)"></ion-input>
         <span class="unit">%</span>
       </div>
       <mat-error *ngIf="form.get('sendCondition.usageDisk').hasError('min') || form.get('sendCondition.usageDisk').hasError('max')">
@@ -65,7 +65,7 @@
     <div class="item-input" [class.disabled]="!enable">
       <div class="label">内存占用率达X%</div>
       <div class="item">
-        <ion-input mode="ios" appInputInteger formControlName="usageMemory" placeholder="请输入(1-100)"></ion-input>
+        <ion-input clearInput mode="ios" appInputInteger formControlName="usageMemory" placeholder="请输入(1-100)"></ion-input>
         <span class="unit">%</span>
       </div>
       <mat-error *ngIf="form.get('sendCondition.usageMemory').hasError('min') || form.get('sendCondition.usageMemory').hasError('max')">
@@ -75,7 +75,7 @@
     <div class="item-input" [class.disabled]="!enable">
       <div class="label">区块落后数达</div>
       <div class="item">
-        <ion-input mode="ios" appInputInteger formControlName="missedBlocks" placeholder="请输入(1-100)"></ion-input>
+        <ion-input clearInput mode="ios" appInputInteger formControlName="missedBlocks" placeholder="请输入(1-100)"></ion-input>
       </div>
       <mat-error *ngIf="form.get('sendCondition.missedBlocks').hasError('min') || form.get('sendCondition.missedBlocks').hasError('max')">
         {{ 'invalid#key#' | fanyi: { key: '区块落后数' } }}

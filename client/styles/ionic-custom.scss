@@ -15,9 +15,19 @@
   --border-width: 0;
 }
 .input-clear-icon.sc-ion-input-ios {
-  @extend .icon_error_16_hui;
+  background: url('/assets/icon/icon_error_16_hui.png') !important;
+  background-image: image-set(url('/assets/icon/icon_error_16_hui.png') 1x, url('/assets/icon/icon_error_16_hui@2x.png') 2x, url('/assets/icon/icon_error_16_hui@3x.png') 3x,) !important;;
+  width: $size-16 !important;;
+  height: $size-16 !important;;
+  display: inline-block;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  margin-right: .5rem;
 }
 ion-input {
   font-size: $size-16;
   font-weight: $semi-bold;
+  input::-webkit-input-placeholder {
+    font-weight: $semi-regular !important;
+  }
 }

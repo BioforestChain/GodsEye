@@ -18,7 +18,7 @@
         <div class="count" *ngIf="!selectMode">{{ item.count }}</div>
         <div class="count" *ngIf="selectMode" [class.disabled]="!item.status">
           <span (click)="increaseCount(item,-1)"></span>
-          <ion-input appInputInteger [(ngModel)]="item.count"></ion-input>
+          <ion-input clearInput mode="ios" appInputInteger [(ngModel)]="item.count"></ion-input>
           <span (click)="increaseCount(item,1)"></span>
         </div>
       </li>
