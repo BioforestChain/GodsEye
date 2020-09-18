@@ -1,0 +1,28 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar mode="md" class="colored">
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{ '升级节点' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="empty" *ngIf="nodeList && nodeList.length === 0">可以升级的节点列表为空</div>
+  <div class="list common-list selection-list">
+    <ul>
+      <li class="update-info" *ngFor="let item of nodeList; let i = index">
+        <mat-checkbox class="common" [(ngModel)]="selectList[i]"></mat-checkbox>
+        <div class="update-content">
+          <div class="ip">{{ item.hostname + ':' + item.port }}</div>
+          <div class="version">当前版本：{{ item.version || '---' }}</div>
+        </div>
+        <div class="right">{{ item.delay || '--' }}ms</div>
+      </li>
+    </ul>
+    <div class="common-list-bottom">
+      <div class="common-list-all" *ngIf="nodeList && nodeList.length > 0">
+        <mat-checkbox class="common" [(ngModel)]="selectAllState"></mat-checkbox>全选（{{selectLength}}/{{ nodeList.length }}）
+      </div>
+      <button mat-button class="normal" [disabled]="nodeList && nodeList.length === 0" (click)="submit()">{{ 'confirm' | fanyi }}</button>
+    </div>
+  </div>
+</ion-content>

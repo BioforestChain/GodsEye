@@ -1,0 +1,32 @@
+node-update {
+  ion-content {
+    .update-info {
+      padding: $size-16;
+      background-color: #fff;
+      border-bottom: 1px solid $color-bg;
+      display: flex;
+      align-items: center;
+      mat-checkbox {
+      }
+      .update-content {
+        flex: 1;
+        .ip {
+          color: $color-dark;
+          font-weight: $semi-bold;
+          font-size: $size-16;
+        }
+        .version {
+          font-size: 1.166667rem;
+          color: $color-gray;
+        }
+      }
+      .right {
+        width: 5.6rem;
+        padding-left: 1rem;
+        text-align: right;
+        font-size: 1.17rem;
+        color: $color-gray;
+      }
+    }
+  }
+}

@@ -13,13 +13,13 @@
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" />
+          <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" autocomplete="off" />
         </mat-form-field>
         <div class="line"></div>
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="endHeight" placeholder="请输入最高范围" />
+          <input type="number" matInput formControlName="endHeight" placeholder="请输入最高范围" autocomplete="off" />
         </mat-form-field>
       </div>
       <mat-error *ngIf="RangeError">最低高度不能大于最高高度</mat-error>

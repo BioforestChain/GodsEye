@@ -51,6 +51,7 @@ import { NodeDaQueryReward } from '@pages/_node/node-da-query-reward/node-da-que
 import { NodeDaQueryTransaction } from '@pages/_node/node-da-query-transaction/node-da-query-transaction'
 import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-reward-detail'
 import { NodeConfigHelper } from './node-config/node-config-helper'
+import { NodeUpdate } from '@pages/_node/node-update/node-update'
 
 const routes: Routes = [
   {
@@ -77,6 +78,7 @@ const routes: Routes = [
       { path: 'da-miss-block', component: NodeDaMissBlock },
       { path: 'da-query-transaction', component: NodeDaQueryTransaction },
       { path: 'da-reward-detail', component: NodeDaRewardDetail },
+      { path: 'update', component: NodeUpdate },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -106,6 +108,7 @@ const routes: Routes = [
     NodeDaQueryReward,
     NodeDaQueryTransaction,
     NodeDaRewardDetail,
+    NodeUpdate,
     HintDirective,
     InputIntegerDirective,
     ...NodeConfigComponent,
