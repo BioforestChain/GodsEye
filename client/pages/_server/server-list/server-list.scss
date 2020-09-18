@@ -5,6 +5,12 @@ server-list {
   ion-content.common {
     padding: 0 1.33rem;
   }
+  .swiper-container {
+    margin-top: 0;
+  }
+  .server-list-swiper-container:last-child {
+    margin-bottom: 14rem;
+  }
   .common-card {
     &.disabled {
       color: #c8ccd3;
@@ -23,6 +29,9 @@ server-list {
             color: $color-text-tip;
           }
           background-color: #c8ccd320;
+        }
+        .name {
+          color: #ced3d8
         }
       }
     }

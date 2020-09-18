@@ -12,7 +12,7 @@
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
     </ion-refresher-content>
   </ion-refresher>
-  <div *ngFor="let s of servers">
+  <div class="server-list-swiper-container" *ngFor="let s of servers">
     <div class="swiper-container" [attr.data-key]="s.name">
       <div class="swiper-wrapper">
         <div class="swiper-slide">
@@ -39,7 +39,5 @@
         </div>
       </div>
     </div>
-
-    
   </div>
 </ion-content>
