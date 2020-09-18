@@ -215,6 +215,9 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
     ul {
       margin-top: 1rem;
       li.peer {
+        &.disabled {
+          color: $color-text-invalid;
+        }
         background-color: #fff;
         display: flex;
         align-items: center;

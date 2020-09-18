@@ -12,7 +12,7 @@
       <div class="count">请求次数上限</div>
     </div>
     <ul class="api-list">
-      <li class="peer" *ngFor="let item of apiRequestInterface; let i = index">
+      <li class="peer" [class.disabled]="!item.status" *ngFor="let item of apiRequestInterface; let i = index">
         <mat-checkbox [(ngModel)]="item.status" [ngClass]="['common',item.status?'active':'',selectMode?'':'hide']"></mat-checkbox>
         <div class="name">{{ item.apiName }}</div>
         <div class="count" *ngIf="!selectMode">{{ item.count }}</div>
