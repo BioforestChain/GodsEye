@@ -320,7 +320,7 @@ ion-content.common {
 
 mat-checkbox.common {
   margin-right: $size-16;
-  &.active {
+  &.mat-checkbox-checked {
     .mat-checkbox-frame {
       border-color: $color-main;
     }

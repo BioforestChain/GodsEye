@@ -69,12 +69,11 @@ export class ModalApiRequestInterface {
   get selectLength() {
     return this.apiRequestInterface.filter(item => item.status === true).length
   }
-  setSelectAll() {
-    const flag = this.selectLength !== this.apiRequestInterface.length
-    this.apiRequestInterface.forEach(item => (item.status = flag))
-  }
   get selectAllState() {
-    return this.selectLength === this.apiRequestInterface.length ? 'checked' : 'unchecked'
+    return this.selectLength === this.apiRequestInterface.length
+  }
+  set selectAllState(flag) {
+    this.apiRequestInterface.forEach(item => (item.status = flag))
   }
   increaseCount(item, c: number) {
     if (typeof item.count === 'string') {

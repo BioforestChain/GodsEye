@@ -20,8 +20,7 @@
         (change)="handleCheckAllChange(checkAllRef.checked)"
         [checked]="selectLength === _localList.length"
         [ngClass]="['common-list-all','common',selectLength === _localList.length?'active':'']"
-        >全选（{{selectLength}}/{{ _localList.length }}）</mat-checkbox
-      >
+      >全选（{{selectLength}}/{{ _localList.length }}）</mat-checkbox>
       <button mat-button class="normal" [disabled]="_localList && _localList.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
     <button [class.hide]="selectMode" [disabled]="_localList && _localList.length === 0" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>

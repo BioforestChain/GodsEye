@@ -24,9 +24,8 @@
       </li>
     </ul>
     <div class="common-list-bottom" [class.hide]="!selectMode">
-      <div class="common-list-all" *ngIf="apiRequestInterface && apiRequestInterface.length > 0" (click)="setSelectAll()">
-        <mat-pseudo-checkbox [state]="selectAllState"></mat-pseudo-checkbox>
-        全选（{{selectLength}}/{{ apiRequestInterface.length }}）
+      <div class="common-list-all" *ngIf="apiRequestInterface && apiRequestInterface.length > 0">
+        <mat-checkbox class="common" [(ngModel)]="selectAllState"></mat-checkbox>全选（{{selectLength}}/{{ apiRequestInterface.length }}）
       </div>
       <button mat-button class="normal" [disabled]="apiRequestInterface && apiRequestInterface.length === 0" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
     </div>

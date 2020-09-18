@@ -98,7 +98,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async submit() {
-    if (this.form.status === 'INVALID' || RangeError) return
+    if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
     const res = await this.api.daAssets({ magic: this.magic, ...value })
     if (res.code === 0) {

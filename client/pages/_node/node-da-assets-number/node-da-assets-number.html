@@ -10,7 +10,7 @@
     <mat-form-field floatLabel="always">
       <div class="label">{{ 'address' | fanyi }}</div>
       <mat-label></mat-label>
-      <input type="text" matInput formControlName="address" [placeholder]="'require#key#' | fanyi: { key: 'address' | fanyi }" />
+      <input type="text" matInput formControlName="address" [placeholder]="'require#key#' | fanyi: { key: 'address' | fanyi }" autocomplete="off" />
       <div *ngIf="form.value.address" matSuffix aria-label="Clear" (click)="form.controls['address'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
@@ -24,13 +24,13 @@
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" />
+          <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" autocomplete="off"/>
         </mat-form-field>
         <div class="line"></div>
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="endHeight" placeholder="请输入最高范围" />
+          <input type="number" matInput formControlName="endHeight" placeholder="请输入最高范围" autocomplete="off"/>
         </mat-form-field>
       </div>
       <mat-error *ngIf="RangeError">最低高度不能大于最高高度</mat-error>
