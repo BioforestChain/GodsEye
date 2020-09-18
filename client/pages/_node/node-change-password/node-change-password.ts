@@ -28,17 +28,12 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   public form = new FormGroup({
     oldPassword: new FormControl(
       '',
-      [Validators.required],
-      [
-        control => {
-          this.form.controls['newPassword'].updateValueAndValidity()
-          return Promise.resolve(null)
-        },
-      ],
+
+      [Validators.required, Validators.minLength(6), Validators.maxLength(200)]
     ),
     newPassword: new FormControl(
       '',
-      [Validators.required],
+      [Validators.required, Validators.minLength(6), Validators.maxLength(200)],
       [
         control => {
           this.form.controls['newPassword2'].updateValueAndValidity()
@@ -47,9 +42,9 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
           }
           return Promise.resolve(null)
         },
-      ],
+      ]
     ),
-    newPassword2: new FormControl('', [Validators.required], control => {
+    newPassword2: new FormControl('', [Validators.required, Validators.minLength(6), Validators.maxLength(200)], control => {
       if (control.value !== this.form.controls['newPassword'].value) {
         return Promise.resolve({ same: true })
       }
@@ -70,7 +65,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private route: ActivatedRoute,
     private nodeService: NodeService,
-    private loadingController: LoadingController,
+    private loadingController: LoadingController
   ) {
     this.host = this.route.snapshot.paramMap.get('host')
     if (this.host === 'null') {
