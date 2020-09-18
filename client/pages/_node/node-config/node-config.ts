@@ -32,6 +32,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   config
   host
   configSub: Subscription
+  tabSelectedIndex: number = 0
   async ionViewWillEnter() {
     const host = this.route.snapshot.paramMap.get('host')
     if (host !== 'null') {
@@ -75,7 +76,10 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   ionViewWillLeave() {
     if (this.configSub) this.configSub.unsubscribe()
   }
-
+  activeTabs(index, event) {
+    this.tabSelectedIndex = index
+    event.target.scrollIntoView(true)
+  }
   syncConfigModal
   async openSyncConfigModal() {
     this.syncConfigModal = await this.modal.create({
@@ -85,10 +89,10 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     })
     await this.syncConfigModal.present()
   }
-  @asyncLoadingGenerator()
-  async setConfigToNode(nodeList) {
-    console.log(nodeList)
-  }
+  // @asyncLoadingGenerator()
+  // async setConfigToNode(nodeList) {
+  //   console.log(nodeList)
+  // }
 }
 
 const config = {
