@@ -12,9 +12,9 @@
   "//userInfo": "用户信息，暂时以明文形式,role可为12(超级管理员),6(管理员),3(节点管理员),name为用户名称,status:0为正常,1为未激活",
   "userInfo": [
     {
-      "email": "ysl@bnqkl.dev",
+      "email": "bngj@bnqkl.dev",
       "password": "Qq1234",
-      "name": "杨税令",
+      "name": "本能管家",
       "role": 12,
       "status": 0
     }

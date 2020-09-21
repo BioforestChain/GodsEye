@@ -16,3 +16,12 @@
 4. 运行 godeyes.exe, 根据配置的 ip 打开网址 http://127.0.0.1:port
 
 ### https 服务器需要给浏览器加配置 --ignore-certificate-errors --allow-running-insecure-content
+
+### 链数据存放说明
+
+1. 上帝之眼程序正常启动后会在根目录生成一个名字为chainData的文件夹
+2. 将节点程序的数据通过mongodump导出后,在数据(就是存放bson,json的这一层目录,即没有任何外层目录)所在目录将所有文件压缩为一个zip格式的文件
+3. 将文件重命名为链名,如 当前链magic为 FHO44IAJ4Z,则文件名为 FHO44IAJ4Z.zip
+4. 将压缩文件复制到上帝之眼根目录的chainData文件夹中
+
+* 注意,数据导入成功后会将压缩文件删除!重要数据请自己保存一份
