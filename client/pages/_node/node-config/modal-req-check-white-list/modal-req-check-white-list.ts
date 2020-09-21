@@ -61,7 +61,7 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({})
   mode: 'batch' | 'single' = 'batch'
- 
+
   confirmSelect() {
     this._localList = this._localList.filter(x => !x.selected)
     this.snackBar.success('删除成功')
@@ -168,7 +168,18 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
     }
   }
   addHost() {
-    const c = new FormControl('', [Validators.required, Validators.pattern(ipPortReg)])
+    const existsValidator = control => {
+      const v = control.value
+      if (v && v.length > 0) {
+        if (this._localList.some(x => x.item === v)) {
+          return { exists: true }
+        }
+        return null
+      }
+      return null
+    }
+    const c = new FormControl('', [Validators.required, Validators.pattern(ipPortReg), existsValidator])
+
     const index = this.hosts.length + 1
     const name = `${this.hostPrefix}_${index}`
     const item = { name, ctrl: c, removing: false, index }
@@ -177,7 +188,7 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
   }
 
   deleteHost(name: string) {
-    if(this.hosts.length===1){
+    if (this.hosts.length === 1) {
       return
     }
     const idx = this.hosts.findIndex(x => x.name === name)
