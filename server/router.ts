@@ -48,6 +48,8 @@ export class Router {
             { urlOption: API_OPTION.ANALYZE_DROP_BLOCK, handler: this.__localOp.analyzeDropBlock },
             { urlOption: API_OPTION.ANALYZE_QUERY_TRANSACTION, handler: this.__localOp.analyzeQueryTransaction },
             { urlOption: API_OPTION.ANALYZE_AWARD, handler: this.__localOp.analyzeAward },
+            { urlOption: API_OPTION.ANALYZE_GET_CHAIN_HEIGHT, handler: this.__localOp.getChainHeight },
+            { urlOption: API_OPTION.ANALYZE_SOURCE_TRANSACTION, handler: this.__localOp.queryTransactionBySignature },
 
             { urlOption: API_OPTION.ADD_NODE, handler: this.__remoteOp.addNodeInfo },
             { urlOption: API_OPTION.ADD_NODE_BATCH, handler: this.__remoteOp.addNodeInfoBatch },

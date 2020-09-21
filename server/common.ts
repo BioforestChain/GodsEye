@@ -274,6 +274,10 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     ANALYZE_QUERY_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/queryTransaction', auth: 2 },
     /**数据分析:奖励情况 */
     ANALYZE_AWARD: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/award', auth: 2 },
+    /**数据分析:获取高度 */
+    ANALYZE_GET_CHAIN_HEIGHT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/chainHeight', auth: 2 },
+    /**数据分析:完整事件 */
+    ANALYZE_SOURCE_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/sourceTransaction', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
