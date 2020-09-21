@@ -10,7 +10,7 @@ const patternReg = /[12]{1}/
   selector: 'other-config',
   templateUrl: 'other-config.html',
 })
-@ConfigForm()
+@ConfigForm(null)
 export class OtherConfig implements OnInit {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({

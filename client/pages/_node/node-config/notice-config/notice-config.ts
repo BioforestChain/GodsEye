@@ -10,7 +10,7 @@ import { NodeConfigHelper } from '../node-config-helper'
   selector: 'notice-config',
   templateUrl: 'notice-config.html',
 })
-@ConfigForm()
+@ConfigForm('noticeConfig')
 export class NoticeConfig {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({

@@ -2,11 +2,13 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective } from '@angular/forms'
 import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { Subscription } from 'rxjs'
+import { ConfigForm } from '@helpers/decorators'
 
 @Component({
   selector: 'network-config',
   templateUrl: 'network-config.html',
 })
+@ConfigForm(undefined)
 export class NetworkConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({

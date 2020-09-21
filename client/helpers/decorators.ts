@@ -27,7 +27,7 @@ export function asyncLoadingGenerator(msg?: string) {
   }
 }
 
-export function ConfigForm() {
+export function ConfigForm(confPartName:string) {
   return function(constructor: Function) {
     const saveFn = constructor.prototype.save
     constructor.prototype.save = function(...args) {
@@ -35,5 +35,7 @@ export function ConfigForm() {
       saveFn.apply(this, args)
       this.form.markAsPristine()
     }
+
+    constructor.prototype.__configPartName=confPartName
   }
 }

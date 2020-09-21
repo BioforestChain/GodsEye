@@ -9,7 +9,7 @@ import { NodeConfigHelper } from '../node-config-helper'
   selector: 'log-config',
   templateUrl: 'log-config.html',
 })
-@ConfigForm()
+@ConfigForm('logConfig')
 export class LogConfig implements OnInit, OnDestroy {
   loggerLevelOptions = [
     { label: 'info', value: 1 },
