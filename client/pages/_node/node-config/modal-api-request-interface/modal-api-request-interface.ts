@@ -79,6 +79,9 @@ export class ModalApiRequestInterface {
     if (typeof item.count === 'string') {
       item.count = parseInt(item.count)
     }
+    if(item.count===0){
+      return
+    }
     item.count += c
   }
   confirm() {

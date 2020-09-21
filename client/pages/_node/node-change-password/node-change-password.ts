@@ -140,7 +140,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
     }
     if (Object.keys(params).length === 0) {
-      this.snackBar.error('全部节点旧服务器密码错误')
+      this.snackBar.error('旧密码错误')
       return
     }
     const res = await this.api.batchNodeChangePassword({ data: params, magic: this.magic })
