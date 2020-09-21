@@ -14,7 +14,7 @@ import { CustomError, BadRequestError } from '../helpers/moduleError/customError
 import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
 import { configHelper } from '../helpers/config/configHelper'
 import { MongoTools } from '../helpers/mongoTools'
-import { ChainDataQueryHelper } from '../helpers/chainDataQuery/chainDataQueryHelper'
+import { ChainDataQueryApi } from '../helpers/chainDataQuery/chainDataQueryApi'
 
 @Injectable()
 export class LocalOp {
@@ -25,7 +25,7 @@ export class LocalOp {
         private __nodeManageConfigDB: NodeManageConfigDB,
         private __baseUtil: BaseUtil,
         private __mongoTools: MongoTools,
-        private __chainDataQueryHelper: ChainDataQueryHelper
+        private __chainDataQueryApi: ChainDataQueryApi
     ) {}
 
     /**
@@ -476,7 +476,7 @@ export class LocalOp {
         const { magic, address, startHeight, endHeight } = ctx.request.query
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryHelper.analyzeAssets(magic, address, startHeight, endHeight)
+        const result = await this.__chainDataQueryApi.analyzeAssets(magic, address, startHeight, endHeight)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -485,7 +485,7 @@ export class LocalOp {
         const { magic, address, startHeight, endHeight } = ctx.request.query
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryHelper.analyzeAwardDetail(magic, address, startHeight, endHeight)
+        const result = await this.__chainDataQueryApi.analyzeAwardDetail(magic, address, startHeight, endHeight)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -494,16 +494,16 @@ export class LocalOp {
         const { magic, startHeight, endHeight } = ctx.request.query
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryHelper.analyzeDropBlock(magic, startHeight, endHeight)
+        const result = await this.__chainDataQueryApi.analyzeDropBlock(magic, startHeight, endHeight)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
     @bindThis
     async analyzeQueryTransaction(ctx: KoaContext) {
-        const { magic, startHeight, endHeight } = ctx.request.query
+        const { magic, startHeight, endHeight, signature, senderId, recipientId, type } = ctx.request.query
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryHelper.analyzeQueryTransaction(magic, startHeight, endHeight)
+        const result = await this.__chainDataQueryApi.analyzeQueryTransaction(magic, startHeight, endHeight, signature, senderId, recipientId, type)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -512,7 +512,25 @@ export class LocalOp {
         const { magic, startRound, endRound } = ctx.request.query
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryHelper.analyzeAward(magic, startRound, endRound)
+        const result = await this.__chainDataQueryApi.analyzeAward(magic, startRound, endRound)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    @bindThis
+    async getChainHeight(ctx: KoaContext) {
+        const { magic } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryApi.getChainHeight(magic)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
+    }
+
+    @bindThis
+    async queryTransactionBySignature(ctx: KoaContext) {
+        const { magic, signature } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryApi.queryTransactionBySignature(magic, signature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
     // /**

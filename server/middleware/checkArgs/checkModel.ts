@@ -676,6 +676,13 @@ export class CheckModel {
                 startRound: crco([integerGte0]),
                 endRound: crco([integerGte0]),
             },
+            ANALYZE_GET_CHAIN_HEIGHT: {
+                magic: crco([stringOfLengthGT0]),
+            },
+            ANALYZE_SOURCE_TRANSACTION: {
+                magic: crco([stringOfLengthGT0]),
+                signature: crco([stringOfLengthGT0]),
+            },
         }
         return ruleConfigs
     }

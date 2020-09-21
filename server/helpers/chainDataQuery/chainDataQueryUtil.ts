@@ -1,35 +1,759 @@
 import { Injectable } from '@bfchain/util'
 import { Connection } from 'mongoose'
-import { coreHelper, licenseHelper } from '../../helpers/coreFactory'
-import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
+import { BFChainCore, TRANSACTION_TYPES_BASE } from '@bfchain/core'
+import { AnalyzeAssetsReturnData, ACCOUNT_STATUS } from './types'
 
 @Injectable()
 export class ChainDataQueryUtil {
-    constructor(private __gensisBlockInfoDB: GensisBlockInfoDB) {}
+    constructor() {}
 
-    async queryAssetsByHeight(connect: Connection, dbName: string, address: string, height: number, lastHeightData?: any) {
-        const result = await connect
-            .collection('mem_accountsassets')
-            .find({ address })
-            .toArray()
+    /**
+     * 根据交易类型计算资产变动
+     * @param asset
+     * @param type
+     */
+    private _calcAssetChangeByAssetAndType(asset: any, type: TRANSACTION_TYPES_BASE) {
+        const result: any = {}
+        switch (type) {
+            case TRANSACTION_TYPES_BASE.DAPP_PURCHASING: {
+                result[asset['dappPurchasing']['dappAsset']['purchaseAsset']['assetType']] = asset['dappPurchasing']['dappAsset']['purchaseAsset']['amount']
+                break
+            }
+
+            // case TRANSACTION_TYPES_BASE.ISSUE_ASSET: {
+            //     break
+            // }
+
+            case TRANSACTION_TYPES_BASE.TRANSFER_ASSET: {
+                result[asset['transferAsset']['assetType']] = asset['transferAsset']['amount']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.DESTORY_ASSET: {
+                result[asset['destoryAsset']['assetType']] = asset['destoryAsset']['amount']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.GIFT_ASSET: {
+                result[asset['giftAsset']['assetType']] = asset['giftAsset']['amount']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.GRAB_ASSET: {
+                result[asset['grabAsset']['giftAsset']['assetType']] = asset['grabAsset']['amount']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.TRUST_ASSET: {
+                result[asset['trustAsset']['assetType']] = asset['trustAsset']['amount']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.SIGN_FOR_ASSET: {
+                result[asset['signForAsset']['trustAsset']['assetType']] = asset['signForAsset']['trustAsset']['amount']
+                break
+            }
+
+            // case TRANSACTION_TYPES_BASE.EMIGRATE_ASSET: {
+            //     break
+            // }
+
+            // case TRANSACTION_TYPES_BASE.IMMIGRATE_ASSET: {
+            //     break
+            // }
+
+            case TRANSACTION_TYPES_BASE.TO_EXCHANGE_ASSET: {
+                result[asset['toExchangeAsset']['toExchangeAsset']] = asset['toExchangeAsset']['toExchangeNumber']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.BE_EXCHANGE_ASSET: {
+                result[asset['beExchangeAsset']['exchangeAsset']['beExchangeAsset']] = asset['beExchangeAsset']['beExchangeNumber']
+                result[asset['beExchangeAsset']['exchangeAsset']['toExchangeAsset']] = asset['beExchangeAsset']['toExchangeNumber']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.TO_EXCHANGE_SPECIAL_ASSET: {
+                result[asset['toExchangeSpecialAsset']['toExchangeAsset']] = asset['toExchangeSpecialAsset']['exchangeNumber']
+                break
+            }
+
+            case TRANSACTION_TYPES_BASE.BE_EXCHANGE_SPECIAL_ASSET: {
+                result[asset['beExchangeSpecialAsset']['exchangeSpecialAsset']['beExchangeAsset']] =
+                    asset['beExchangeSpecialAsset']['exchangeSpecialAsset']['exchangeNumber']
+                break
+            }
+            default:
+                break
+        }
         return result
     }
 
-    async calcAwardDetail(connect: Connection, dbName: string, address: string, height: number) {
-        const block = await connect
+    /**
+     * 计算余额
+     * @param connect
+     * @param bfchainCore
+     * @param address
+     * @param height
+     * @param myVoteAward
+     * @param myForgeAward
+     */
+    private async _calcAccountAssets(
+        connect: Connection,
+        bfchainCore: BFChainCore,
+        address: string,
+        height: number,
+        myVoteAward?: bigint,
+        myForgeAward?: bigint
+    ) {
+        let realAmount = BigInt(0)
+        // 作为接收账户的交易
+        const indocs = await connect
+            .collection('trs')
+            .find(
+                {
+                    'transaction.recipientId': address,
+                    height: { $lte: height },
+                },
+                {
+                    projection: {
+                        _id: 0,
+                        'transaction.type': 1,
+                        'transaction.asset': 1,
+                    },
+                }
+            )
+            .toArray()
+        if (!indocs) {
+            throw new Error(`Failed to get accounts from database`)
+        }
+
+        for (const doc of indocs) {
+            const trs = doc.transaction
+            // 其他账户转移资产到指定账户上
+            if (trs.type === bfchainCore.transactionHelper.TRANSFER_ASSET) {
+                realAmount += BigInt((trs as BFChainCore.TransferAssetTransactionJSON).asset.transferAsset.amount)
+                continue
+            }
+            if (trs.type === bfchainCore.transactionHelper.GRAB_ASSET) {
+                continue
+            }
+        }
+        // 作为发起账户的交易
+        const outdocs = await connect
+            .collection('trs')
+            .find(
+                {
+                    'transaction.senderId': address,
+                    height: { $lte: height },
+                },
+                {
+                    projection: {
+                        _id: 0,
+                        'transaction.type': 1,
+                        'transaction.fee': 1,
+                        'transaction.asset': 1,
+                    },
+                }
+            )
+            .toArray()
+        if (!outdocs) {
+            throw new Error(`Failed to get accounts from database`)
+        }
+
+        for (const doc of outdocs) {
+            const trs = doc.transaction
+            // 获取资产赠送交易，累加获得资产，扣除手续费
+            if (trs.type === bfchainCore.transactionHelper.GRAB_ASSET) {
+                realAmount += BigInt((trs as BFChainCore.GrabAssetTransactionJSON).asset.grabAsset.amount)
+                realAmount -= BigInt(trs.fee)
+                continue
+            }
+            // 资产转移，扣除手续费和转出资产数量
+            if (trs.type === bfchainCore.transactionHelper.TRANSFER_ASSET) {
+                realAmount -= BigInt((trs as BFChainCore.TransferAssetTransactionJSON).asset.transferAsset.amount)
+                realAmount -= BigInt(trs.fee)
+                continue
+            }
+            // 资产赠送交易，扣除赠送的资产和手续费
+            if (trs.type === bfchainCore.transactionHelper.GIFT_ASSET) {
+                realAmount -= BigInt((trs as BFChainCore.TransactionJSON<BFChainCore.GiftAssetAssetJSON>).asset.giftAsset.amount)
+                realAmount -= BigInt(trs.fee)
+                continue
+            }
+            realAmount -= BigInt(trs.fee)
+        }
+
+        // 获取账户的资产赠送交易
+        const giftdocs = await connect
+            .collection('trs')
+            .find(
+                {
+                    'transaction.type': bfchainCore.transactionHelper.GIFT_ASSET,
+                    'transaction.senderId': address,
+                    height: { $lte: height },
+                },
+                {
+                    projection: {
+                        _id: 0,
+                        'transaction.asset': 1,
+                        'transaction.signature': 1,
+                    },
+                }
+            )
+            .toArray()
+        if (!giftdocs) {
+            throw new Error(`Failed to get accounts from database`)
+        }
+
+        for (const giftdoc of giftdocs) {
+            const transaction = giftdoc.transaction as BFChainCore.TransactionJSON<BFChainCore.GiftAssetAssetJSON>
+
+            const giftAsset = transaction.asset.giftAsset
+            const { totalGrabableTimes, amount } = giftAsset
+            const signature = transaction.signature
+
+            // 获取该笔交易的所有获取资产赠送的交易
+            const grabdocs = await connect
+                .collection('trs')
+                .find(
+                    {
+                        'transaction.storageValue': signature,
+                    },
+                    {
+                        projection: {
+                            _id: 0,
+                            'transaction.asset': 1,
+                            'transaction.senderId': 1,
+                            'transaction.effectiveBlockHeight': 1,
+                        },
+                    }
+                )
+                .toArray()
+            if (!grabdocs) {
+                throw new Error(`Failed to get accounts from database`)
+            }
+
+            let spendAssets = BigInt(0)
+            for (const grabdoc of grabdocs) {
+                const transaction = grabdoc.transaction
+                spendAssets += BigInt(transaction.asset.grabAsset.amount)
+            }
+            const remainAsset = BigInt(amount) - spendAssets
+
+            const existTrs = await connect.collection('trs').findOne({
+                'transaction.senderId': address,
+                height: {
+                    $gt: transaction.effectiveBlockHeight,
+                    $lt: height,
+                },
+            })
+
+            const isExprired = height > transaction.effectiveBlockHeight
+            if (isExprired) {
+                // 在过期和指定高度之间没有发起任何交易，则该笔冻结没有解冻
+                if (existTrs === 0) {
+                    continue
+                }
+            } else {
+                // 红包次数用完需要解冻
+                if (totalGrabableTimes > grabdocs.length) {
+                    continue
+                }
+            }
+            realAmount += remainAsset
+        }
+        if (myVoteAward === undefined || myForgeAward === undefined) {
+            console.log('forgeAward:', myVoteAward, myForgeAward)
+            const promiseArr = []
+            myVoteAward = BigInt(0)
+            myForgeAward = BigInt(0)
+            const { blockCache, voteCache } = await this._generateBlockCacheAndVoteCache(connect, bfchainCore, 1, height)
+            for (let i = 1; i <= height; i++) {
+                promiseArr.push(this._calcAddressVoteAwardAndForgeAward(connect, bfchainCore, i, blockCache, voteCache, address))
+            }
+            const results = await Promise.all(promiseArr)
+            for (let { voteAward, forgeAward } of results) {
+                myVoteAward += voteAward
+                myForgeAward += forgeAward
+            }
+        }
+        realAmount = realAmount + myVoteAward + myForgeAward
+
+        return realAmount
+    }
+
+    /**
+     * 生成generatorInfos
+     * @param bfchainCore
+     * @param blockCache
+     */
+    private async _generateGeneratorInfos(bfchainCore: BFChainCore, blockCache: Map<number, any>) {
+        const generatorInfos: { [key: string]: any[] } = {}
+        for (let height of blockCache.keys()) {
+            const block = blockCache.get(height)
+            const round = bfchainCore.blockHelper.calcRoundByHeight(height)
+            const generator = block.generator
+            const key = `${round}_${generator}`
+            if (!generatorInfos[key]) generatorInfos[key] = []
+            generatorInfos[key].push(block)
+        }
+        return generatorInfos
+    }
+
+    /**
+     * 高速计算账户的投票总奖励
+     * @param bfchainCore
+     * @param trsArray
+     * @param generatorInfos
+     * @param address
+     */
+    private async _calcAddressHistroyVoteAward(bfchainCore: BFChainCore, trsArray: any[], generatorInfos: { [key: string]: any[] }, address: string) {
+        let totalVoteAward = BigInt(0)
+        const voteInfo: { [key: string]: bigint } = {}
+        for (let trs of trsArray) {
+            if (trs.transaction.senderId === address) {
+                const round = bfchainCore.blockHelper.calcRoundByHeight(trs.height) + 1 //+1因为直接算出获取奖励的轮次
+                const recipientId = trs.transaction.recipientId
+                const key = `${round}_${recipientId}`
+                if (!voteInfo[key] && voteInfo[key] !== BigInt(0)) voteInfo[key] = BigInt(0)
+                voteInfo[key] += BigInt(trs.transaction.asset.vote.equity)
+            }
+        }
+        for (let key in voteInfo) {
+            const blocks = generatorInfos[key]
+            if (blocks) {
+                const equity = voteInfo[key]
+                for (let block of blocks) {
+                    const totalEquity = BigInt(block.remark.generatorEquity)
+                    let { vrewards } = bfchainCore.blockHelper.calcForgingAndVotingReward(block, [], totalEquity)
+                    totalVoteAward += bfchainCore.blockHelper.calcVotingRewards(equity, totalEquity, vrewards)
+                }
+            }
+        }
+        return totalVoteAward
+    }
+
+    /**
+     * 计算没加remain的打块总奖励
+     * @param bfchainCore
+     * @param blockCache
+     * @param address
+     */
+    private async _calcAddressHistroyApproximateForgeAward(bfchainCore: BFChainCore, blockCache: Map<number, any>, address: string) {
+        let totalForgetAward = BigInt(0)
+        for (let height of blockCache.keys()) {
+            const block = blockCache.get(height)
+            const totalEquity = BigInt(block.remark.generatorEquity)
+            const generator = block.generator
+            if (generator === address) {
+                let { reward } = bfchainCore.blockHelper.calcForgingAndVotingReward(block, [], totalEquity)
+                totalForgetAward += reward
+            }
+        }
+        return totalForgetAward
+    }
+
+    /**
+     * 精确计算对应地址在某高度的投票奖励和打块奖励
+     * @param connect
+     * @param bfchainCore
+     * @param height
+     * @param blockCache
+     * @param voteCache
+     * @param address
+     */
+    private async _calcAddressVoteAwardAndForgeAward(
+        connect: Connection,
+        bfchainCore: BFChainCore,
+        height: number,
+        blockCache: Map<number, any>,
+        voteCache: Map<string, { address: string; equity: bigint }[]>,
+        address: string
+    ) {
+        const block = blockCache.get(height)
+        if (!block) throw 'block not exist in cache'
+        // ||            (await connect
+        //     .collection('blocks')
+        //     .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'remark.generatorEquity': 1 } }))
+        let forgeAward = BigInt(0)
+        let voteAward = BigInt(0)
+        const generator = block.generator
+        const totalEquity = BigInt(block.remark.generatorEquity)
+        const round = bfchainCore.blockHelper.calcRoundByHeight(height)
+        const voteInfos = voteCache.get(`${round - 1}_${generator}`) || []
+        const addressesEquity: { [key: string]: bigint } = {}
+        for (let { address, equity } of voteInfos) {
+            if (!addressesEquity[address]) addressesEquity[address] = BigInt(0)
+            addressesEquity[address] += equity
+        }
+        let { reward, vrewards } = bfchainCore.blockHelper.calcForgingAndVotingReward(block, [], totalEquity)
+        if (addressesEquity[address]) voteAward = bfchainCore.blockHelper.calcVotingRewards(addressesEquity[address], totalEquity, vrewards)
+        if (generator === address) {
+            if (height !== 1 && totalEquity > BigInt(0)) {
+                let remain = vrewards
+                for (let address in addressesEquity) {
+                    const equity = addressesEquity[address]
+                    const asset = bfchainCore.blockHelper.calcVotingRewards(equity, totalEquity, vrewards)
+                    remain -= asset
+                }
+                reward += remain
+            }
+            forgeAward = reward
+        }
+        return { voteAward, forgeAward }
+    }
+
+    /**
+     * 精确计算的投票奖励和打块奖励
+     * @param connect
+     * @param bfchainCore
+     * @param height
+     * @param blockCache
+     * @param voteCache
+     */
+    private async _calcVoteAwardAndforgeAward(
+        connect: Connection,
+        bfchainCore: BFChainCore,
+        height: number,
+        blockCache: Map<number, any>,
+        voteCache: Map<string, { address: string; equity: bigint }[]>
+    ) {
+        const block = blockCache.get(height)
+        if (!block) throw 'block not exist in cache'
+        // ||            (await connect
+        //     .collection('blocks')
+        //     .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'remark.generatorEquity': 1 } }))
+        let totalEquity = BigInt(block.remark.generatorEquity)
+        const generator = block.generator
+        const round = bfchainCore.blockHelper.calcRoundByHeight(height)
+        const voteInfos = voteCache.get(`${round - 1}_${generator}`) || []
+        const addressesEquity: { [key: string]: bigint } = {}
+        for (let { address, equity } of voteInfos) {
+            if (!addressesEquity[address]) addressesEquity[address] = BigInt(0)
+            addressesEquity[address] += equity
+        }
+        let { reward, vrewards } = bfchainCore.blockHelper.calcForgingAndVotingReward(block, [], totalEquity)
+        let remain = vrewards
+        const addressesAsset: { [key: string]: bigint } = {}
+        for (let address in addressesEquity) {
+            const equity = addressesEquity[address]
+            const asset = bfchainCore.blockHelper.calcVotingRewards(equity, totalEquity, vrewards)
+            addressesAsset[address] = asset
+            remain -= asset
+        }
+        if (height !== 1 && totalEquity > BigInt(0)) reward += remain
+        const result = {
+            voteAwards: addressesAsset,
+            forgeAwards: { [generator]: reward },
+        }
+        return result
+    }
+
+    /**
+     * 计算某高度范围内地址的手续费总和
+     * @param connect
+     * @param address
+     * @param startHeight
+     * @param endHeight
+     */
+    async _calcTotalFeeByAddressAndHeightRange(connect: Connection, address: string, startHeight: number, endHeight: number) {
+        const trsArray = await connect
+            .collection('trs')
+            .find({ 'transaction.senderId': address, height: { $gte: startHeight, $lte: endHeight } }, { projection: { _id: 0, 'transaction.fee': 1 } })
+            .toArray()
+        let totalFee = BigInt(0)
+        for (let trs of trsArray) {
+            totalFee += BigInt(trs.transaction.fee)
+        }
+        return totalFee
+    }
+
+    /**
+     * 生成区块和投票信息缓存,用于后续的计算
+     * @param connect
+     * @param bfchainCore
+     * @param startHeight
+     * @param endHeight
+     * @param address
+     */
+    async _generateBlockCacheAndVoteCache(connect: Connection, bfchainCore: BFChainCore, startHeight: number, endHeight: number, address?: string) {
+        const blockCache = new Map<number, any>()
+        const voteCache = new Map<string, { address: string; equity: bigint }[]>()
+        console.time('time:1')
+        const blocks = await connect
             .collection('blocks')
-            .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1 } })
-        // console.log('block:', block, 'height:', height)
-        const totalReward = BigInt(block.totalFee) + BigInt(block.reward)
-        // console.log('totalReward', totalReward)
-        console.log('dbName:', dbName)
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
-        const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
-        const generator = bfchainCore.accountBaseHelper.getAddressFromPublicKey(block.generatorPublicKey)
-        console.log('-----', bfchainCore.transactionHelper.VOTE)
-        // await connect
-        //     .collection('trs').aggregate
-        return block
+            .find(
+                { height: { $lte: endHeight, $gte: startHeight } },
+                { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'remark.generatorEquity': 1 } }
+            )
+            .toArray()
+        console.timeEnd('time:1')
+        console.time('time:2')
+        for (let block of blocks) {
+            block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey) //测试用
+            // block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey, 'b' as any) //测试用
+            blockCache.set(block.height, block)
+        }
+        console.timeEnd('time:2')
+        const endHeightRoundStartHeight = bfchainCore.blockHelper.calcRoundStartHeightByHeight(endHeight)
+        const queryEndHeight = endHeightRoundStartHeight - 1
+        const startHeightRoundStartHeight = bfchainCore.blockHelper.calcRoundStartHeightByHeight(startHeight)
+        const queryStartHeight = startHeightRoundStartHeight - bfchainCore.blockHelper.config.blockPerRound
+        const query: any = {
+            height: { $gte: queryStartHeight, $lte: queryEndHeight },
+            'transaction.type': bfchainCore.transactionHelper.VOTE,
+            'transaction.asset.vote.equity': { $ne: '0' },
+        }
+        if (address) query['transaction.senderId'] = address
+        console.time('time:3')
+        const trsArray = await connect
+            .collection('trs')
+            .find(query, { projection: { _id: 0, 'transaction.senderId': 1, height: 1, 'transaction.recipientId': 1, 'transaction.asset.vote.equity': 1 } })
+            .toArray()
+        console.timeEnd('time:3')
+        // console.time('time:5')
+        // const trsArray = queryTrsArrya.filter(trs => trs.transaction.asset.vote.equity !== '0')
+        // console.timeEnd('time:5')
+        console.time('time:4')
+        for (let trs of trsArray) {
+            const round = bfchainCore.blockHelper.calcRoundByHeight(trs.height)
+            const recipientId = trs.transaction.recipientId
+            const key = `${round}_${recipientId}`
+            let arr = voteCache.get(key)
+            if (!arr) arr = []
+            arr.push({
+                address: trs.transaction.senderId,
+                equity: BigInt(trs.transaction.asset.vote.equity),
+            })
+            voteCache.set(key, arr)
+        }
+        console.timeEnd('time:4')
+        return { blockCache, voteCache, trsArray }
+    }
+
+    async queryAssetsByHeight(
+        connect: Connection,
+        bfchainCore: BFChainCore,
+        address: string,
+        height: number,
+        blockCache: Map<number, any>,
+        voteCache: Map<
+            string,
+            {
+                address: string
+                equity: bigint
+            }[]
+        >,
+        lastHeightData?: AnalyzeAssetsReturnData
+    ): Promise<AnalyzeAssetsReturnData> {
+        let totalData: AnalyzeAssetsReturnData = {
+            address,
+            height,
+            assets: '0',
+            totalFee: '0',
+            voteAward: '0',
+            forgeAward: '0',
+            isDelegate: false,
+            accountStatus: ACCOUNT_STATUS.NORMAL,
+        }
+        if (!lastHeightData) {
+            const promiseArr = []
+            let myVoteAward = BigInt(0)
+            let myForgeAward = BigInt(0)
+            for (let i = 1; i <= height; i++) {
+                promiseArr.push(this._calcAddressVoteAwardAndForgeAward(connect, bfchainCore, i, blockCache, voteCache, address))
+            }
+            const results = await Promise.all(promiseArr)
+            for (let { voteAward, forgeAward } of results) {
+                myVoteAward += voteAward
+                myForgeAward += forgeAward
+            }
+            const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, myVoteAward, myForgeAward)
+            const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, address, 1, height)
+            totalData.voteAward = myVoteAward.toString()
+            totalData.forgeAward = myForgeAward.toString()
+            totalData.totalFee = totalFee.toString()
+            totalData.assets = asset.toString()
+        } else {
+            const { voteAward, forgeAward } = await this._calcAddressVoteAwardAndForgeAward(connect, bfchainCore, height, blockCache, voteCache, address)
+            const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, address, height, height)
+            totalData.totalFee = (BigInt(lastHeightData.totalFee) + totalFee).toString()
+            let myVoteAward = BigInt(lastHeightData.voteAward)
+            let myForgeAward = BigInt(lastHeightData.forgeAward)
+            myVoteAward += voteAward
+            myForgeAward += forgeAward
+            const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, myVoteAward, myForgeAward)
+            totalData.voteAward = myVoteAward.toString()
+            totalData.forgeAward = myForgeAward.toString()
+            totalData.assets = asset.toString()
+        }
+        return totalData
+    }
+
+    async calcAwardDetail(connect: Connection, bfchainCore: BFChainCore, address: string, height: number) {
+        const { blockCache, voteCache } = await this._generateBlockCacheAndVoteCache(connect, bfchainCore, height, height)
+        const { voteAward, forgeAward } = await this._calcAddressVoteAwardAndForgeAward(connect, bfchainCore, height, blockCache, voteCache, address)
+        const result = {
+            address,
+            height,
+            voteAward: '0',
+            forgeAward: '0',
+        }
+        result.forgeAward = voteAward.toString()
+        result.voteAward = forgeAward.toString()
+        return result
+    }
+
+    async calcDropBlock(connect: Connection, bfchainCore: BFChainCore, height: number, blockCache: any) {
+        if (height <= 1) throw 'height need gt 1'
+        const blockGetter = async (height: number) => {
+            if (blockCache[height]) {
+                return blockCache[height]
+            }
+            const block = await connect.collection('blocks').findOne({ height }, { projection: { _id: 0, timestamp: 1 } })
+            blockCache[height] = block
+            return block
+        }
+        const block = await blockGetter(height)
+        if (!block) throw 'block not exist'
+        const lastBlock = await blockGetter(height - 1)
+        const missBlockCount = (block.timestamp - lastBlock.timestamp) / bfchainCore.config.forgeInterval - 1
+        const result = {
+            dropCount: missBlockCount,
+            height,
+        }
+        return result
+    }
+
+    async queryTransactionBaseInfo(
+        connect: Connection,
+        bfchainCore: BFChainCore,
+        startHeight: number,
+        endHeight: number,
+        signature?: string,
+        senderId?: string,
+        recipientId?: string,
+        type?: string
+    ) {
+        const query: any = { height: { $gte: startHeight, $lte: endHeight } }
+        if (signature) query['transaction.signature'] = signature
+        if (type) query['transaction.type'] = bfchainCore.transactionHelper.getTransactionType(type as any)
+        if (senderId) query['transaction.senderId'] = senderId
+        if (recipientId)
+            query['$or'] = [
+                { 'transaction.recipientId': recipientId },
+                { 'transaction.range': recipientId },
+                { 'transaction.asset.trustAsset.trustees': recipientId },
+            ]
+        const trsArray = await connect
+            .collection('trs')
+            .find(query, {
+                projection: {
+                    _id: 0,
+                    'transaction.signature': 1,
+                    'transaction.senderId': 1,
+                    'transaction.recipientId': 1,
+                    height: 1,
+                    'transaction.type': 1,
+                    transactionAssetChanges: 1,
+                    'transaction.asset': 1,
+                },
+            })
+            .toArray()
+        const results: any[] = []
+        for (let trs of trsArray) {
+            const { transactionAssetChanges, transaction, height } = trs
+            const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
+            const result: any = {
+                signature: transaction.signature,
+                senderBalance: null,
+                recipientBalance: null,
+                height,
+                type,
+                senderId: transaction.senderId,
+                recipientId: transaction.recipientId,
+                changeAssets: {},
+            }
+            for (let balanceInfo of transactionAssetChanges) {
+                if (balanceInfo.accountType === 0) result.senderBalance = balanceInfo.assetBalance
+                else if (balanceInfo.accountType === 1) result.recipientBalance = balanceInfo.assetBalance
+            }
+            result.changeAssets = this._calcAssetChangeByAssetAndType(transaction.asset, type)
+            results.push(result)
+        }
+        return results
+    }
+
+    async analyzeAward(connect: Connection, bfchainCore: BFChainCore, startHeight: number, endHeight: number) {
+        const accountInfos: {
+            [address: string]: { address: string; voteAward: any; forgeAward: any; addressType: number; assets: string; myVoteAward?: string }
+        } = {}
+        const { blockCache, voteCache, trsArray } = await this._generateBlockCacheAndVoteCache(connect, bfchainCore, 1, endHeight)
+        for (let i = startHeight; i <= endHeight; i++) {
+            const { voteAwards, forgeAwards } = await this._calcVoteAwardAndforgeAward(connect, bfchainCore, i, blockCache, voteCache)
+            for (let address in voteAwards) {
+                if (!accountInfos[address]) accountInfos[address] = { address, voteAward: BigInt(0), forgeAward: BigInt(0), addressType: 1, assets: '0' }
+                accountInfos[address]['voteAward'] += voteAwards[address]
+            }
+            for (let address in forgeAwards) {
+                if (!accountInfos[address]) accountInfos[address] = { address, voteAward: BigInt(0), forgeAward: BigInt(0), addressType: 1, assets: '0' }
+                accountInfos[address]['forgeAward'] += forgeAwards[address]
+            }
+        }
+        const queryStartHeight = startHeight === 1 ? 2 : startHeight
+        const delegataTrsArray = await connect
+            .collection('trs')
+            .find(
+                { 'transaction.type': bfchainCore.transactionHelper.DELEGATE, $or: [{ height: 1 }, { height: { $gte: queryStartHeight, $lte: endHeight } }] },
+                {
+                    projection: {
+                        _id: 0,
+                        'transaction.senderId': 1,
+                        height: 1,
+                    },
+                }
+            )
+            .toArray()
+        for (let trs of delegataTrsArray) {
+            const senderId = trs.transaction.senderId
+            const height = trs.height
+            if (accountInfos[senderId]) {
+                if (height === 1) accountInfos[senderId].addressType = 2
+                else accountInfos[senderId].addressType = 3
+            }
+        }
+
+        // const addressTrsObject: { [address: string]: any[] } = {}
+        // for (let trs of trsArray) {
+        //     const senderId = trs.transaction.senderId
+        //     if (!addressTrsObject[senderId]) addressTrsObject[senderId] = []
+        //     addressTrsObject[senderId].push(trs)
+        // }
+
+        //算余额
+        const generatorInfos = await this._generateGeneratorInfos(bfchainCore, blockCache)
+        const results = []
+        for (let address in accountInfos) {
+            // const promiseArr = []
+            // let myVoteAward = BigInt(0)
+            // let myForgeAward = BigInt(0)
+            let myVoteAward = await this._calcAddressHistroyVoteAward(bfchainCore, trsArray, generatorInfos, address)
+            let myForgeAward = await this._calcAddressHistroyApproximateForgeAward(bfchainCore, blockCache, address)
+            // for (let i = 1; i <= endHeight; i++) {
+            //     promiseArr.push(this._calcAddressVoteAwardAndForgeAward(connect, bfchainCore, i, blockCache, voteCache, address))
+            // }
+            // const promiseResults = await Promise.all(promiseArr)
+            // for (let { voteAward, forgeAward } of promiseResults) {
+            //     myVoteAward += voteAward
+            //     myForgeAward += forgeAward
+            // }
+            const asset = await this._calcAccountAssets(connect, bfchainCore, address, endHeight, myVoteAward, myForgeAward)
+            accountInfos[address].voteAward = accountInfos[address].voteAward.toString()
+            accountInfos[address].forgeAward = accountInfos[address].forgeAward.toString()
+            accountInfos[address].assets = asset.toString()
+            results.push(accountInfos[address])
+        }
+        return results
     }
 }
