@@ -579,9 +579,9 @@ export class RemoteOp {
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        if (data.hasOwnProperty('verifyKey')) {
+        if (data.hasOwnProperty('verifyKey') && data['verifyKey'] === undefined) {
             data.verifyKey = nodeInfo.password
-        } else if (data.hasOwnProperty('systemKey')) {
+        } else if (data.hasOwnProperty('systemKey') && data['verifyKey'] === undefined) {
             data.systemKey = nodeInfo.password
         }
         const result = await this.__nodeManageApi.request(hostname, port || nodeInfo.port, data, apiPath)
