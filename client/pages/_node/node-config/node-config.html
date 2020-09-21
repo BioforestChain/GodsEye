@@ -18,28 +18,28 @@
   </div>
   <mat-tab-group class="config-tab" [selectedIndex]="tabSelectedIndex" animationDuration="200ms">
     <mat-tab label="启动配置">
-      <start-config #conf></start-config>
+      <start-config #start></start-config>
     </mat-tab>
     <mat-tab label="访问配置">
-      <flow-control-config #conf></flow-control-config>
+      <flow-control-config #flow></flow-control-config>
     </mat-tab>
     <mat-tab label="网络配置">
-      <network-config #conf></network-config>
+      <network-config #network></network-config>
     </mat-tab>
     <mat-tab label="日志配置">
-      <log-config #conf></log-config>
+      <log-config #log></log-config>
     </mat-tab>
     <mat-tab label="事件配置">
-      <transaction-config #conf></transaction-config>
+      <transaction-config #transcation></transaction-config>
     </mat-tab>
     <mat-tab label="通知配置">
-      <notice-config #conf></notice-config>
+      <notice-config #notice></notice-config>
     </mat-tab>
     <mat-tab label="磁盘配置">
-      <disk-monitor-config #conf></disk-monitor-config>
+      <disk-monitor-config #disk></disk-monitor-config>
     </mat-tab>
     <mat-tab label="其他配置">
-      <other-config #conf></other-config>
+      <other-config #other></other-config>
     </mat-tab>
   </mat-tab-group>
 </ion-content>

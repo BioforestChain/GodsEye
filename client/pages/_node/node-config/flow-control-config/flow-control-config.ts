@@ -11,7 +11,7 @@ import { NodeConfigHelper } from '../node-config-helper'
   selector: 'flow-control-config',
   templateUrl: 'flow-control-config.html',
 })
-@ConfigForm()
+@ConfigForm('flowControlConfig')
 export class FlowControlConfig {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({

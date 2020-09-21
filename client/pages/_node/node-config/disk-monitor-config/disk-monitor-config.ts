@@ -9,7 +9,7 @@ import { NodeConfigHelper } from '../node-config-helper'
   selector: 'disk-monitor-config',
   templateUrl: 'disk-monitor-config.html',
 })
-@ConfigForm()
+@ConfigForm('diskMonitorConfig')
 export class DiskMonitorConfig {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({

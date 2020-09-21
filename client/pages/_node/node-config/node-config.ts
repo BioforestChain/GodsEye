@@ -2,7 +2,8 @@ import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewChildren, Q
 import './node-config.scss'
 import { LoadingController, ModalController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { debounceTime, last, takeLast } from 'rxjs/operators'
-import { Subscription } from 'rxjs'
+import { Subscription, from, interval } from 'rxjs'
+import { mapTo, map, debounce } from 'rxjs/operators'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
@@ -15,6 +16,7 @@ import { emailReg, passwordReg } from '@helpers/utils'
 import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { ModalSyncConfig } from '@pages/_node/node-config/modal-sync-config/modal-sync-config'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { XhrFactory } from '@angular/common/http'
 
 @Component({
   selector: 'node-config',
@@ -28,35 +30,47 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private nav: NavController
   ) {}
-  @ViewChildren('conf') configs!: QueryList<any>
+  @ViewChild('start') _start
+  @ViewChild('flow') _flow
+  @ViewChild('network') _network
+  @ViewChild('log') _log
+  @ViewChild('transcation') _transcation
+  @ViewChild('notice') _notice
+  @ViewChild('disk') _disk
+  @ViewChild('other') _other
+  configs = []
   config
+  originalConfig
   host
   configSub: Subscription
   tabSelectedIndex: number = 0
+  lastIndex: number = 0
   async ionViewWillEnter() {
     const host = this.route.snapshot.paramMap.get('host')
     if (host !== 'null') {
       this.nodeConfigService.host = host
       this.host = host
     }
+    this.configs = [this._start, this._flow, this._network, this._log, this._transcation, this._notice, this._disk, this._other]
     await this.nodeConfigService.updateService()
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
+      this.originalConfig = JSON.parse(JSON.stringify(config))
     })
   }
-  back() {
-    const changed = this.configs
-      .map(x => {
-        if (!x) return false
-        if (!x.form) return false
-        return x.form.dirty as boolean
-      })
-      .reduce((acc, cur) => {
-        return cur || acc
-      }, false)
-
+  discardChange() {
+    // const changed = this.configs
+    //   .map(x => {
+    //     if (!x) return false
+    //     if (!x.form) return false
+    //     return x.form.dirty as boolean
+    //   })
+    //   .reduce((acc, cur) => {
+    //     return cur || acc
+    //   }, false)
+    const changed = this.configs[this.lastIndex].form.dirty
     if (changed) {
-      this.confirm
+      return this.confirm
         .open({
           type: 'regular',
           content: '当前页面信息未保存，是否放弃修改内容？',
@@ -64,21 +78,43 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
           btn2: '确定',
         })
         .afterClosed()
-        .subscribe(x => {
-          if (x) {
-            this.nav.back()
-          }
-        })
-    }else{
-      this.nav.back()
+        .pipe(map(x => (x ? true : false)))
+    } else {
+      return from([true])
     }
+  }
+  back() {
+    this.discardChange().subscribe(x => {
+      if (x) {
+        this.nav.back()
+      }
+    })
   }
   ionViewWillLeave() {
     if (this.configSub) this.configSub.unsubscribe()
   }
+
   activeTabs(index, event) {
-    this.tabSelectedIndex = index
-    event.target.scrollIntoView(true)
+    this.discardChange()
+      //.pipe(debounce(x => interval(500)))
+      .subscribe(async x => {
+        if (x) {
+          const c = this.configs[this.lastIndex]
+
+          if (c.__configPartName === null) {
+            c.form.setValue(this.originalConfig)
+            c.form.markAsPristine()
+          } else if (typeof c.__configPartName === 'string') {
+            console.log(c.__configPartName)
+            console.log(this.originalConfig[c.__configPartName])
+            c.form.setValue(this.originalConfig[c.__configPartName])
+            c.form.markAsPristine()
+          }
+          this.lastIndex = index
+          this.tabSelectedIndex = index
+          event.target.scrollIntoView(true)
+        }
+      })
   }
   syncConfigModal
   async openSyncConfigModal() {

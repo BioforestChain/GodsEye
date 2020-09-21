@@ -11,7 +11,7 @@ import { ConfigForm } from '@helpers/decorators'
   selector: 'start-config',
   templateUrl: 'start-config.html',
 })
-@ConfigForm()
+@ConfigForm('startConfig')
 export class StartConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -46,7 +46,6 @@ export class StartConfig implements OnInit, OnDestroy {
         break
     }
   }
-
   async ngOnInit() {
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config

@@ -10,7 +10,7 @@ import { NodeConfigHelper } from '../node-config-helper'
   selector: 'transaction-config',
   templateUrl: 'transaction-config.html',
 })
-@ConfigForm()
+@ConfigForm('transcationConfig')
 export class TransactionConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   get enableReceiveVote() {
