@@ -33,7 +33,7 @@
   <div class="result-list-page" *ngIf="step === 3">
     <ul>
       <li *ngFor="let item of result.failInfo">
-        <p>{{ item.hostname }}</p>
+        <p>{{ item.hostname + ':' + item.port }}</p>
         <span>{{ item.message }}</span>
       </li>
     </ul>

@@ -57,6 +57,7 @@
           <li *ngIf="nodeListAll && nodeListAll.length > 0" [class.active]="nodeListActive === 1" (click)="nodeListActive = 1">全部节点({{nodeListAll.length}})</li>
           <li *ngIf="nodeListClose && nodeListClose.length > 0" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭({{nodeListClose.length}})</li>
         </ul>
+        <div class="list-content-head-support" [class.hide]="!fixListHeader"></div>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
           <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
             <div class="detail">

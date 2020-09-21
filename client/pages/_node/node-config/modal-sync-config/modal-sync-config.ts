@@ -35,8 +35,8 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   configSub: Subscription
   chainInfo: ChainInfo = this.appService.getChainInfo()
   async ngOnInit() {
-    this.host = this.nodeConfigService.host
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.host = this.nodeConfigService.host
       this.nodeList = nodeList.filter(item => {
         return item.status === NODE_LIST_TYPE.OPEN && item.hostname !== this.host
       })

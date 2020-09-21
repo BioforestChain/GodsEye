@@ -23,6 +23,8 @@ export const hostReg = /^(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])\.(\d|[1-9]\d|1\d\d|
 export const domainReg = /^(?=^.{3,255}$)[a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+$/
 export const emailReg = /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*(\.[A-Za-z0-9]+\s*)?$/
 
+export const zhReg = /[\u4E00-\u9FFF]+/g
+
 export function isMobile() {
   return Boolean((navigator.userAgent.match(/Android/i)
     || navigator.userAgent.match(/webOS/i)

@@ -543,12 +543,17 @@ mat-checkbox.common {
       padding: 0 $size-4;
       p {
         display: block;
-        width: 3.5rem;
+        width: 8.5rem;
         color: $color-dark;
         float: right;
         font-weight: $semi-bold;
+        position: relative;
+        text-align: right;
+        padding-right: 1.2rem;
         span {
+          position: absolute;
           float: right;
+          right: 0;
           margin-top: 1.6rem;
         }
       }

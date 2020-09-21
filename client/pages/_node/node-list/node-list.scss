@@ -256,9 +256,9 @@ node-list {
       width: 100%;
       &.fix {
         position: fixed;
-        top: 44px;
+        top: 3.66667rem;
         background-color: #fff;
-        z-index: 10;
+        z-index: 9;
         box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
       }
       li {
@@ -275,6 +275,9 @@ node-list {
           font-weight: $semi-bold;
         }
       }
+    }
+    .list-content-head-support {
+      height: 4rem;
     }
     .list-content-body {
       padding-left: $size-16;

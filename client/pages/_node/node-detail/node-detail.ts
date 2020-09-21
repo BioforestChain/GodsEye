@@ -103,8 +103,11 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         this.nodeService.updateNodeList()
         this.nav.back()
       } else {
-        this.snackBar.error(`节点关闭失败`)
-        console.error(res.data.failInfo[0].message)
+        try {
+          this.snackBar.error(res.data.failInfo[0].message)
+        } catch(e) {
+          this.snackBar.error(`节点关闭失败`)
+        }
       }
     }
   }
