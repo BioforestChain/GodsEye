@@ -112,19 +112,20 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     this.step = 2
   }
 
-  passwordErrorList = []
 
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
     const value = this.form.value
     const params = {}
+    const passwordErrorList = []
+
     for (const item of this.selectedList) {
       const identitySecretList = await this.api.getIdentitySecret({ magic: this.magic, hostname: item })
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
       const { password } = await this.nodeService.getDbNode(item)
       if (password !== value.oldPassword) {
-        this.passwordErrorList.push(item)
+        passwordErrorList.push({ hostname: item, message: '密码错误' })
         continue
       }
       const accounts = {}
@@ -140,11 +141,17 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
     }
     if (Object.keys(params).length === 0) {
-      this.snackBar.error('旧密码错误')
+      if (this.host) {
+        this.snackBar.error('旧密码错误')
+      } else {
+        this.snackBar.error('全部节点旧密码错误')
+      }
       return
     }
     const res = await this.api.batchNodeChangePassword({ data: params, magic: this.magic })
     if (res.code === 0) {
+      res.data.failCount += passwordErrorList.length
+      res.data.failInfo.push(...passwordErrorList)
       this.result = res.data
       this.step = 3
       for (const item of res.data.successInfo) {

@@ -8,6 +8,7 @@ import { MatCheckbox } from '@angular/material/checkbox'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { USER_ROLE } from '@helpers/constants'
 import { AppService } from '@app/app.service'
+import { zhReg } from '@helpers/utils'
 
 @Component({
   selector: 'server-account-manage',
@@ -144,22 +145,42 @@ function pySegSort(arr, empty?) {
   const letters = '*abcdefghjklmnopqrstwxyz'.split('')
   const zh = '阿八嚓哒妸发旮哈讥咔垃痳拏噢妑七呥扨它穵夕丫帀'.split('')
 
-  let segs = []
-  let curr
-  letters.forEach((item, index) => {
-    curr = { letter: item, data: [] }
-    arr.forEach(item2 => {
-      if ((!zh[index - 1] || zh[index - 1].localeCompare(item2.name, 'zh') <= 0) && item2.name.localeCompare(zh[index], 'zh') == -1) {
-        curr.data.push(item2)
-      }
-    })
-    if (empty || curr.data.length) {
-      segs.push(curr)
-      curr.data.sort(function(a, b) {
-        return a.name.localeCompare(b.name, 'zh')
+  let segs = letters.map(item => ({ letter: item, data: [] }))
+  // let curr
+  arr.forEach(item => {
+    let letter = item.name[0].toLowerCase()
+    if (item.name[0].match(zhReg)) { // 不能用reg.test(...)
+      letters.forEach((item2, index) => {
+        if ((!zh[index - 1] || zh[index - 1].localeCompare(letter, 'zh') <= 0) && letter.localeCompare(zh[index], 'zh') == -1) {
+          segs.find(i => i.letter === item2).data.push(item)
+        }
       })
+    } else if (/[a-zA-Z]/.test(letter)) {
+      segs.find(i => i.letter === letter).data.push(item)
+    } else {
+      segs.find(i => i.letter === '*').data.push(item)
     }
   })
-
-  return segs
+  // letters.forEach((item, index) => {
+  //   curr = { letter: item, data: [] }
+  //   arr.forEach(item2 => {
+  //     if (zhReg.test(item2.name[0])) {
+  //       if ((!zh[index - 1] || zh[index - 1].localeCompare(item2.name[0], 'zh') <= 0) && item2.name[0].localeCompare(zh[index], 'zh') == -1) {
+  //         curr.data.push(item2)
+  //       }
+  //     }
+  //     if (/[a-zA-Z]/.test(item2.name[0])) {
+  //       if (item2.name[0].toLowerCase() === item) {
+  //         curr.data.push(item2)
+  //       }
+  //     }
+  //   })
+  //   if (empty || curr.data.length) {
+  //     segs.push(curr)
+  //     curr.data.sort(function(a, b) {
+  //       return a.name.localeCompare(b.name, 'zh')
+  //     })
+  //   }
+  // })
+  return segs.filter(item => item.data.length > 0)
 }

@@ -66,7 +66,7 @@
       <div class="unit">本</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.fee').hasError('min') || form.get('autoVote.fee').hasError('max')">
-      输入不符合要求
+      输入不符合要求，最低100
     </mat-error>
   </div>
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
@@ -93,7 +93,7 @@
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">投票区块轮次范围</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input clearInput mode="ios" appInputInteger formControlName="numberOfRounds" placeholder="投票区块范围1-无穷大"></ion-input>
+      <ion-input clearInput mode="ios" appInputInteger formControlName="numberOfRounds" placeholder="请输入区块轮次范围(1-无穷大)"></ion-input>
       <div class="unit">轮</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">

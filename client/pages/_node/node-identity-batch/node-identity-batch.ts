@@ -131,6 +131,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
         identityDatas: {},
       }
       for (let item of json) {
+        if (!item.host || !item.accounts) continue
         const host = item.host.split(':')[0]
         if (!this.selectedList.includes(host)) continue
         params.identityDatas[host] = {}
@@ -149,6 +150,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
         this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
+      console.error(e)
       this.errorMessage = e
     }
   }

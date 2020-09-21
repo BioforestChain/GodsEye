@@ -35,7 +35,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
   isShowPassword = false
   magic = this.appService.getChainInfo().magic
   serverName = this.appService.getServerInfo().name
-  
+
   constructor(
     private api: Api,
     private nav: NavController,
@@ -153,10 +153,11 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       delete params.name
     }
     const res = await this.api.addNode(params)
+    debugger
     if (res.code === 0) {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')
-        await this.nodeService.addNode({ host: params.host, password: value.password })
+        await this.nodeService.addNode({ host: params.host.split(':')[0], password: value.nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       }
@@ -165,7 +166,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL) {
         this.snackBar.success('添加节点成功,但没绑定受托人')
-        await this.nodeService.addNode({ host: params.host, password: value.password })
+        await this.nodeService.addNode({ host: params.host.split(':')[0], password: value.nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       }

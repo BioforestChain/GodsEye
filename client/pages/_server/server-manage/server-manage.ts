@@ -13,5 +13,6 @@ import { AppService, ServerInfo } from '@app/app.service'
 export class ServerManage {
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService) {}
   userIsSuperAdmin = this.appService.userIsSuperAdmin
+  userIsChainAdmin = this.appService.userIsChainAdmin
   serverInfo: ServerInfo = this.appService.getServerInfo()
 }

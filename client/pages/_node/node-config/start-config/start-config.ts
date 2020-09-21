@@ -6,6 +6,8 @@ import { ModalController } from '@ionic/angular'
 import { ModalReqCheckWhiteList } from '../modal-req-check-white-list/modal-req-check-white-list'
 import { NodeConfigHelper } from '../node-config-helper'
 import { ConfigForm } from '@helpers/decorators'
+import { NODE_LIST_TYPE } from '@helpers/constants'
+import { NodeService } from '@pages/_node/node.service'
 
 @Component({
   selector: 'start-config',
@@ -23,11 +25,18 @@ export class StartConfig implements OnInit, OnDestroy {
     peers: new FormControl([]),
   })
   // peers=[]
-  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private helper: NodeConfigHelper) {}
+  constructor(
+    private nodeConfigService: NodeConfigService,
+    private modal: ModalController,
+    private helper: NodeConfigHelper,
+    private nodeService: NodeService
+  ) {}
   host
   config
   configSub: Subscription
+  nodeListSub: Subscription
   peersModal
+  nodeDetail
   get enableCheckpoint() {
     return this.form.get('useCheckPoint').value
   }
@@ -47,9 +56,16 @@ export class StartConfig implements OnInit, OnDestroy {
     }
   }
   async ngOnInit() {
-    this.nodeConfigService.configObservable.subscribe(config => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      this.host = this.nodeConfigService.host
+      this.nodeDetail = nodeList.find(item => {
+        return item.hostname === this.host
+      })
+    })
+    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
+      console.log(this.host)
       if (config) {
         this.helper.setupForm(this.form, config.startConfig)
         ;['useCheckPoint'].forEach(x => {
@@ -76,6 +92,7 @@ export class StartConfig implements OnInit, OnDestroy {
     //this.peers=data
   }
   ngOnDestroy() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
     if (this.configSub) this.configSub.unsubscribe()
     if (this.peersModal) this.peersModal.dismiss()
   }

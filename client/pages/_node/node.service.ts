@@ -120,8 +120,8 @@ export class NodeService {
     const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...node }
     await this.dbNodes.addNode(entity)
   }
-  async addNodes(node) {
-    const entities = node.map(x => {
+  async addNodes(nodes) {
+    const entities = nodes.map(x => {
       return { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...x }
     })
     await this.dbNodes.addNodes(entities)

@@ -85,6 +85,9 @@ export class ModalApiRequestInterface {
     item.count += c
   }
   confirm() {
+    this.selectMode = false
+  }
+  back() {
     const o = {}
     this.apiRequestInterface.forEach(item => {
       if (item.status) {

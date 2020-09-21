@@ -32,7 +32,7 @@ export class NoticeConfig {
   }
   constructor(private nodeConfigService: NodeConfigService, private fb: FormBuilder, private helper: NodeConfigHelper) {}
   async ngOnInit() {
-    this.nodeConfigService.configObservable.subscribe(config => {
+    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       const c = JSON.parse(JSON.stringify(config))
       this.host = this.nodeConfigService.host

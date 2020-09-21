@@ -25,7 +25,7 @@ export class NetworkConfig implements OnInit, OnDestroy {
     return this.form.status === 'VALID'
   }
   async ngOnInit() {
-    this.nodeConfigService.configObservable.subscribe(config => {
+    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
       if (config) this.form.setValue({ grpcEnable: config.networkConfig.grpcEnable })

@@ -13,6 +13,6 @@ export class HintDirective {
       title: this.hintTitle,
       content: this.hintContent,
       type: 'float-tip',
-    })
+    }, { disableClose: false })
   }
 }

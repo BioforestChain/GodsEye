@@ -128,6 +128,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       const promiseArr = [], nodeArr = []
       let successCount = 0, failAccount = 0
       for (const item of json) {
+        if (!item.host || !item.password) continue
         const host = item.host.split(':')[0]
         const node = this.nodeList.find(item => item.hostname === host)
         if (!node) continue
@@ -142,6 +143,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       }
       if (nodeArr.length === 0) return this.errorMessage = '文件中未发现失效节点'
       const resArr = await Promise.all(promiseArr)
+      debugger
       for (let i = 0, l = resArr.length; i < l; i++) {
         if (resArr[i].code === 0 && resArr[i].data.success) {
           await this.nodeService.addNode(nodeArr[i])

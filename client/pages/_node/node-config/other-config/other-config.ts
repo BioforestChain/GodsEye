@@ -56,7 +56,7 @@ export class OtherConfig implements OnInit {
   }
 
   async ngOnInit() {
-    this.nodeConfigService.configObservable.subscribe(config => {
+    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
       if (config) {

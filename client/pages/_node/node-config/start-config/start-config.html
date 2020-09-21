@@ -1,8 +1,8 @@
 <form #formDirective [formGroup]="form">
-  <div class="title2">基础信息<span class="i-icon icon_alert" appHint [hintTitle]="'基础信息'" [hintContent]="'配置是否启动打块'"></span></div>
-  <div class="item-display">
+  <div class="title2">基础信息<span class="i-icon icon_alert" appHint [hintTitle]="'基础信息'" [hintContent]="'是否开启锻造区块的功能'"></span></div>
+  <div class="item-display" *ngIf="host && nodeDetail">
     <div class="label">节点版本名称</div>
-    <div class="item" *ngIf="host">BFChain3.1.6</div>
+    <div class="item">{{ nodeDetail.version }}</div>
   </div>
   <div class="item-toggle">
     <div class="label">是否启动打块</div>
@@ -17,7 +17,7 @@
       <span class="stat">{{form.controls['remark'].value.length}}/200</span>
     </div>
   </div>
-  <div class="title2">节点启动配置<span class="i-icon icon_alert" appHint [hintTitle]="'节点启动配置'" [hintContent]="'节点启动配置'"></span></div>
+  <div class="title2">节点启动配置<span class="i-icon icon_alert" appHint [hintTitle]="'节点启动配置'" [hintContent]="'关键检查点：区块链将在每个轮次结束时，创建一个关键检查点，后续可以根据检查点快速启动或者回退数据，该配置决定关键检查点保留的数量。'"></span></div>
   <div class="item-toggle">
     <div class="label">关键点保留轮次启动</div>
     <div class="item">

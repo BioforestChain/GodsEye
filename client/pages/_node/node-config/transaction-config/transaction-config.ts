@@ -53,7 +53,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
     autoVote: this.fb.group({
       enable: new FormControl(true),
       useConfigFee: new FormControl(true),
-      fee: new FormControl(100),
+      fee: new FormControl(100, [Validators.required, Validators.min(100)]),
       priorRecommendedNumber: new FormControl(true),
       maxNumberOfRecommended: new FormControl(57, [Validators.required, Validators.min(1)]),
       numberOfRounds: new FormControl(100, [Validators.required, Validators.min(1)]),
@@ -163,7 +163,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
           this.helper.setControlFor(
             fg,
             x => {
-              return x.endsWith('Percent') || x === 'numberOfRounds'
+              return x.endsWith('Percent') || x === 'numberOfRounds' || x === 'minBeSelectProductivity' || x === 'maxNumberOfRecommended'
             },
             checked
           )
