@@ -153,7 +153,6 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       delete params.name
     }
     const res = await this.api.addNode(params)
-    debugger
     if (res.code === 0) {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')

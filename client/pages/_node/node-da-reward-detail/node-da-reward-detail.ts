@@ -25,6 +25,8 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   data
   dataSource
   displayColumn
+  displayColumn2
+  viewType: 1 | 2 = 2
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -72,13 +74,14 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
       item.assets = AmountEulerPipe.transform(item.assets.BFT)
     })
     this.dataSource = [
-      { index: '地址', aa: 'address'  },
-      { index: '地址类型', aa: 'addressType'  },
-      { index: '锻造区块奖励', aa: 'forgeAward'  },
-      { index: '投票收益奖励', aa: 'voteAward'  },
-      { index: '终止高度的最终权益值', aa: 'assets'  },
+      { index: '地址', aa: 'address' },
+      { index: '地址类型', aa: 'addressType' },
+      { index: '锻造区块奖励', aa: 'forgeAward' },
+      { index: '投票收益奖励', aa: 'voteAward' },
+      { index: '终止高度的最终权益值', aa: 'assets' },
     ]
     this.displayColumn = ['index']
+    this.displayColumn2 = this.dataSource.map(item => item.aa)
 
     this.data.forEach((item, index) => {
       this.displayColumn.push((index + 1).toString())

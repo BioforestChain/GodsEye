@@ -95,9 +95,31 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       })
     })
   }
+  selectedTabChange(event) {
+    // 有动画延迟
+    if(event.index === 0 ){
+      setTimeout(() => {
+        this.onContentScroll()
+      }, 500)
+    }
+    if (event.index === 1) {
+      this.reloadVersionList()
+    }
+    if (event.index == 2) {
+      this.daReload()
+    }
+  }
   async reloadNodes(event) {
     try {
-      await this.nodeService.updateNodeList()
+      if (this.tabGroup.selectedIndex === 0) {
+        await this.nodeService.updateNodeList()
+      }
+      if (this.tabGroup.selectedIndex === 1) {
+        this.reloadVersionList()
+      }
+      if (this.tabGroup.selectedIndex == 2) {
+        this.daReload()
+      }
     } finally {
       event.target.complete()
     }
@@ -128,9 +150,12 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.swMgr.destroySwipers()
     const heightRes = await this.api.daGetChainHeight({ magic: this.chainInfo.magic })
     if (heightRes.code === 0) {
-      if (!heightRes.data) {
-        this.daStatus = 1
+      if (heightRes.data) {
         this.daHeight = heightRes.data
+        this.daStatus = 3
+      } else {
+        this.daHeight = null
+        this.daStatus = 1
       }
     } else {
       this.snackBar.error(`r_${heightRes.code}`)
@@ -138,18 +163,19 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
 
     const res = await this.api.daGet({ magic: this.chainInfo.magic })
     if (res.code === 0) {
-      if (!res.data) {
-        if (this.daHeight) {
-          this.daStatus = 3
-        } else {
-          this.daStatus = 5
-        }
-      } else {
+      if (res.data) {
         this.daDetail = res.data
         if (this.daHeight) {
           this.daStatus = 4
         } else {
           this.daStatus = 1
+        }
+      } else {
+        this.daDetail = null
+        if (this.daHeight) {
+          this.daStatus = 3
+        } else {
+          this.daStatus = 5
         }
       }
     } else {
@@ -161,25 +187,25 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   async daImport() {
     const res = await this.api.daImport({ magic: this.chainInfo.magic })
     if (res.code === 0) {
+      this.startPollingDaStatus()
       this.daStatus = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-  selectedTabChange(event) {
-    // 有动画延迟
-    if(event.index === 0 ){
-      setTimeout(() => {
-        this.onContentScroll()
-      }, 500)
-    }
-    if (event.index === 1) {
-      this.reloadVersionList()
-    }
-    if (event.index == 2) {
-      this.daReload()
-    }
+  startPollingDaStatus() {
+    // todo: 开始轮询数据库导入状态
+    setTimeout(async () => {
+      this.daStatus = 3
+      // 查一下是否可更新
+      const res = await this.api.daGet({ magic: this.chainInfo.magic })
+      if (res.data) {
+        this.daDetail = res.data
+        this.daStatus = 4
+      }
+    }, 5000)
   }
+
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(this.onContentScroll.bind(this))
   }

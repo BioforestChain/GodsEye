@@ -183,9 +183,20 @@
   &.icon_error_16_hui {
     @include a(icon_error_16_hui, 16, 16)
   }
-
   &.icon_alert {
     @include a(icon_alert, 14, 14)
+  }
+  &.icon_alert {
+    @include a(icon_alert, 14, 14)
+  }
+  &.icon_nav_switch {
+    @include a(icon_nav_switch, 18, 18)
+  }
+  &.icon_nav_switch2 {
+    @include a(icon_nav_switch2, 18, 18)
+  }
+  &.icon_nav_export_file {
+    @include a(icon_nav_export_file, 18, 18)
   }
 
 }

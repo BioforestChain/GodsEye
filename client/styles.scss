@@ -240,9 +240,14 @@ ion-header.common {
     .title-right {
       float: right;
       font-size: 1.16667rem;
+      height: 1.16667rem;
       line-height: 1.16667rem;
       margin-right: 1.16667rem;
       margin-top: 0.7rem;
+      span {
+        margin-left: .8rem;
+        cursor: pointer;
+      }
     }
   }
 }

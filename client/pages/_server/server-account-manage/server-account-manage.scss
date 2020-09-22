@@ -67,6 +67,9 @@ server-account-manage {
                 border: 1px solid rgba(64, 202, 89, 0.2);
                 color: $color-label2;
               }
+              &.status-chain-bound {
+                border: 0;
+              }
               &.role-unknown {
                 border: 1px solid rgba(157, 161, 158, 0.2);
                 color: $color-text-invalid;

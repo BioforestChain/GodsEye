@@ -143,7 +143,6 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       }
       if (nodeArr.length === 0) return this.errorMessage = '文件中未发现失效节点'
       const resArr = await Promise.all(promiseArr)
-      debugger
       for (let i = 0, l = resArr.length; i < l; i++) {
         if (resArr[i].code === 0 && resArr[i].data.success) {
           await this.nodeService.addNode(nodeArr[i])
