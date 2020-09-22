@@ -70,7 +70,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
     this.data.forEach(item => {
-      item.changeAssets = AmountEulerPipe.transform(item.changeAssets.BFT)
+      item.changeAssets = AmountEulerPipe.transform(item.changeAssets)
       item.forgeAward = AmountEulerPipe.transform(item.forgeAward)
       item.voteAward = AmountEulerPipe.transform(item.voteAward)
       item.isDelegate = item.isDelegate ? '是' : '否'

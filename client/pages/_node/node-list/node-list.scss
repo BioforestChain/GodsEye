@@ -463,9 +463,12 @@ node-list {
       display: flex;
       border-radius: 2.5rem;
       padding: .67rem 1.33rem;
-      &.status-1 {
+      &.status-1, &.status-4 {
         color: #fff;
         background-color: $color-main;
+      }
+      &.status-3 {
+        color: $color-main;
       }
     }
     .da-name {
