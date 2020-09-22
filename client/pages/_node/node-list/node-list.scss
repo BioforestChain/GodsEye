@@ -461,8 +461,12 @@ node-list {
     .da-status {
       float: right;
       display: flex;
-      height: 100%;
-      align-items: center;
+      border-radius: 2.5rem;
+      padding: .67rem 1.33rem;
+      &.status-1 {
+        color: #fff;
+        background-color: $color-main;
+      }
     }
     .da-name {
       font-size: 1.5rem;

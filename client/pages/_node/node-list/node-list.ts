@@ -107,6 +107,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.versionList = []
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
+  @asyncLoadingGenerator()
   async reloadVersionList() {
     this.swMgr.destroySwipers()
     const res = await this.api.getVersionList({ offset: 0, limit: 50 })
@@ -119,11 +120,48 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.swMgr.setupSwipers(this.versionList, !this.appService.userIsSuperAdmin)
     }, 500)
   }
-  async reloadDa() {
+  daStatus: 1 | 2 | 3 | 4 | 5 = 1 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
+  daHeight: null | number = null
+  daDetail
+  @asyncLoadingGenerator()
+  async daReload() {
     this.swMgr.destroySwipers()
+    const heightRes = await this.api.daGetChainHeight({ magic: this.chainInfo.magic })
+    if (heightRes.code === 0) {
+      if (!heightRes.data) {
+        this.daStatus = 1
+        this.daHeight = heightRes.data
+      }
+    } else {
+      this.snackBar.error(`r_${heightRes.code}`)
+    }
+
     const res = await this.api.daGet({ magic: this.chainInfo.magic })
     if (res.code === 0) {
-      // todo: 还没写逻辑
+      if (!res.data) {
+        if (this.daHeight) {
+          this.daStatus = 3
+        } else {
+          this.daStatus = 5
+        }
+      } else {
+        this.daDetail = res.data
+        if (this.daHeight) {
+          this.daStatus = 4
+        } else {
+          this.daStatus = 1
+        }
+      }
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+    console.log(`da status =  ${this.daStatus}`)
+  }
+  @asyncLoadingGenerator()
+  async daImport() {
+    const res = await this.api.daImport({ magic: this.chainInfo.magic })
+    if (res.code === 0) {
+      this.daStatus = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -139,7 +177,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.reloadVersionList()
     }
     if (event.index == 2) {
-      this.reloadDa()
+      this.daReload()
     }
   }
   ngAfterViewInit() {

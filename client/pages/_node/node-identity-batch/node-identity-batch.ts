@@ -141,6 +141,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
           params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(password, item2.secret)
         }
       }
+      if (Object.keys(params.identityDatas).length === 0) return (this.errorMessage = '未读取到任何已选中host下对应的身份')
       const res = await this.api.batchAddNodeIdentity(params)
       if (res.code === 0) {
         this.result = res.data

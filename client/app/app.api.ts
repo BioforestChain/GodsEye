@@ -189,13 +189,19 @@ export class Api {
   addVersion(params: FormData) {
     return this.ajax.post('/package', params)
   }
-  getVersionInfo(params:{os:string,version:string,magic:string,use:number}){
+  getVersionInfo(params: { os: string, version: string, magic: string, use: number }) {
     return this.ajax.get('/version',params)
   }
   deleteVersion(params:{id:string}){
     return this.ajax.delete('/version',params)
   }
   // 数据分析
+  daGetChainHeight(params: { magic: string }) {
+    return this.ajax.get('/chain/data/analyze/chainHeight', params)
+  }
+  daGetSourceTransaction() {
+    return this.ajax.get('/chain/data/analyze/sourceTransaction')
+  }
   daGet(params: { magic: string }) {
     return this.ajax.get('/chain/data', params)
   }
