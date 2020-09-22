@@ -52,6 +52,7 @@ import { NodeDaQueryTransaction } from '@pages/_node/node-da-query-transaction/n
 import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-reward-detail'
 import { NodeConfigHelper } from './node-config/node-config-helper'
 import { NodeUpdate } from '@pages/_node/node-update/node-update'
+import { DownloadableDirective } from '@helpers/downloadable.directive'
 
 const routes: Routes = [
   {
@@ -111,6 +112,7 @@ const routes: Routes = [
     NodeUpdate,
     HintDirective,
     InputIntegerDirective,
+    DownloadableDirective,
     ...NodeConfigComponent,
   ],
   imports: [
