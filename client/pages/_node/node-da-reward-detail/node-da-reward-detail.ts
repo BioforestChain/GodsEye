@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core'
 import './node-da-reward-detail.scss'
 import { LoadingController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { asyncLoadingGenerator } from '@helpers/decorators'
+import { asyncLoadingGenerator, DAForm } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
@@ -15,6 +15,7 @@ import * as ExportExcel from 'js-export-excel'
   selector: 'node-da-reward-detail',
   templateUrl: 'node-da-reward-detail.html',
 })
+@DAForm({ fileName: '奖励明细' })
 export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -35,8 +36,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private appService: AppService,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   magic = this.appService.getChainInfo().magic
   get RangeError() {
     const { startRound, endRound } = this.form.value
@@ -44,21 +44,10 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     return startRound > endRound
   }
   @asyncLoadingGenerator()
-  ionViewWillEnter() {
-  }
-  ionViewWillLeave() {
-  }
+  ionViewWillEnter() {}
+  ionViewWillLeave() {}
   @asyncLoadingGenerator()
-  exportExcel() {
-    const excel = new ExportExcel({
-      filename: '查询奖励',
-      datas: [{
-        sheetData: this.data,
-        sheetFilter: this.dataSource.map(item => item.index)
-      }]
-    })
-    excel.saveExcel()
-  }
+  exportExcel() {}
   // {
   //   address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
   //   addressType: 1,
@@ -82,13 +71,6 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     ]
     this.displayColumn = ['index']
     this.displayColumn2 = this.dataSource.map(item => item.aa)
-
-    this.data.forEach((item, index) => {
-      this.displayColumn.push((index + 1).toString())
-      this.dataSource.forEach((item2, index2) => {
-        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
-      })
-    })
   }
   @asyncLoadingGenerator()
   async submit() {

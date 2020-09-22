@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core'
 import './node-da-query-transaction.scss'
 import { LoadingController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { asyncLoadingGenerator } from '@helpers/decorators'
+import { asyncLoadingGenerator, DAForm } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
@@ -17,6 +17,7 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
   selector: 'node-da-query-transaction',
   templateUrl: 'node-da-query-transaction.html',
 })
+@DAForm({ fileName: '事件详情' })
 export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   transactionTypes = TRANSACTION_TYPES
   @ViewChild(FormGroupDirective) formDirective
@@ -32,6 +33,8 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   data
   dataSource
   displayColumn
+  displayColumn2
+  viewType: 1 | 2 = 2
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -40,8 +43,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private appService: AppService,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   magic = this.appService.getChainInfo().magic
   get RangeError() {
     const { startHeight, endHeight } = this.form.value
@@ -49,21 +51,10 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     return startHeight > endHeight
   }
   @asyncLoadingGenerator()
-  ionViewWillEnter() {
-  }
-  ionViewWillLeave() {
-  }
+  ionViewWillEnter() {}
+  ionViewWillLeave() {}
   @asyncLoadingGenerator()
-  exportExcel() {
-    const excel = new ExportExcel({
-      filename: '事件详情',
-      datas: [{
-        sheetData: this.data,
-        sheetFilter: this.dataSource.map(item => item.index)
-      }]
-    })
-    excel.saveExcel()
-  }
+  exportExcel() {}
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
     this.data.forEach(item => {
@@ -82,13 +73,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
       { index: '接收者余额', aa: 'recipientBalance' },
     ]
     this.displayColumn = ['index']
-
-    this.data.forEach((item, index) => {
-      this.displayColumn.push((index + 1).toString())
-      this.dataSource.forEach((item2, index2) => {
-        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
-      })
-    })
+    this.displayColumn2 = this.dataSource.map(item => item.aa)
   }
   // {
   //   height: i,
