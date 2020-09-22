@@ -16,7 +16,7 @@ export class DownloadableDirective {
     console.log(`downloading ${this.url}, save to ${name}`)
     if (window.hasOwnProperty('cordova')) {
       e.preventDefault()
-      const file = downloadFile(this.url, name)
+      const file = await downloadFile(this.url, name)
       this.snackBar.success('已保存至Download目录')
     }
   }
