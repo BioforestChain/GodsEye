@@ -50,6 +50,7 @@ export class Router {
             { urlOption: API_OPTION.ANALYZE_AWARD, handler: this.__localOp.analyzeAward },
             { urlOption: API_OPTION.ANALYZE_GET_CHAIN_HEIGHT, handler: this.__localOp.getChainHeight },
             { urlOption: API_OPTION.ANALYZE_SOURCE_TRANSACTION, handler: this.__localOp.queryTransactionBySignature },
+            { urlOption: API_OPTION.GET_IMPORT_CHAIN_DATA_STATUS, handler: this.__localOp.getImportStatus },
 
             { urlOption: API_OPTION.ADD_NODE, handler: this.__remoteOp.addNodeInfo },
             { urlOption: API_OPTION.ADD_NODE_BATCH, handler: this.__remoteOp.addNodeInfoBatch },

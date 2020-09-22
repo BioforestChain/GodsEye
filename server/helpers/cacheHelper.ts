@@ -35,6 +35,7 @@ export class CacheHelper {
     static NAMES = {
         SERVER_BASE_INFO: Symbol('serverBaseInfo'),
         INVALID_USERS_TOKEN: Symbol('invalidUsersToken'),
+        IMPORT_CHAIN_DATA_STATUS: Symbol('importChainDataStatus'),
     }
     private _cachePool: Map<string | symbol, CachePoint> = new Map()
 

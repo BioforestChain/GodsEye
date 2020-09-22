@@ -146,6 +146,8 @@ export enum RESPONSE_CODE {
     ZIP_FILE_NOT_EXIST = 10144,
     /**解压过程出错 */
     UNZIP_ERROR = 10145,
+    /**已在导入中 */
+    ALREADY_IN_IMPORT = 10146,
 }
 
 export enum HTTP_METHODS {
@@ -165,7 +167,6 @@ export const NO_LOGIN_CAN_CALL_APIS = [
     'VERIFY_VERIFICATION_CODE',
     'GET_VERSION_LIST',
     'GET_VERSION',
-    'GET_LATEST_VERSION',
     'GET_LATEST_VERSION',
     'GET_VERSION_IMAGE',
     'GET_PACKAGE',
@@ -278,6 +279,8 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     ANALYZE_GET_CHAIN_HEIGHT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/chainHeight', auth: 2 },
     /**数据分析:完整事件 */
     ANALYZE_SOURCE_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/sourceTransaction', auth: 2 },
+    /**获取当前数据导入状态 */
+    GET_IMPORT_CHAIN_DATA_STATUS: { method: HTTP_METHODS.GET, path: '/chain/data/status', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -319,6 +322,17 @@ export enum ADD_NODE_STATUS {
     ADD_NODE_FAIL = 1,
     /**添加节点成功,但没绑定受托人 */
     ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
+}
+
+/**
+ * 数据导入状态
+ */
+export enum IMPORT_STATUS {
+    NO_IMPORTED_AND_CAN_NOT = 1,
+    NO_IMPORTED_AND_CAN = 2,
+    IN_THE_IMPORT = 3,
+    IMPORTED_AND_CAN_UPDATE = 4,
+    IMPORTED_AND_NO_UPDATE = 5,
 }
 
 /**

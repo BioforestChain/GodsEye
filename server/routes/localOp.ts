@@ -8,7 +8,8 @@ import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { VersionDB } from '../db/versionDB'
 import { UserDB } from '../db/userDB'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
-import { RESPONSE_CODE, ROLE, VERSION_TYPE, VERSION_USE, PACKAGE_OS } from '../common'
+import { RESPONSE_CODE, ROLE, VERSION_TYPE, VERSION_USE, PACKAGE_OS, IMPORT_STATUS } from '../common'
+import { CacheHelper } from '../helpers/cacheHelper'
 import { NodeManageConfigDB } from '../db/nodeManageConfigDB'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
@@ -24,6 +25,7 @@ export class LocalOp {
         private __versionDB: VersionDB,
         private __nodeManageConfigDB: NodeManageConfigDB,
         private __baseUtil: BaseUtil,
+        private __cacheHelper: CacheHelper,
         private __mongoTools: MongoTools,
         private __chainDataQueryApi: ChainDataQueryApi
     ) {}
@@ -451,24 +453,64 @@ export class LocalOp {
         const { magic } = ctx.request.body
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
-        if (!fs.existsSync(dataZipPath)) {
-            throw new BadRequestError(ctx, RESPONSE_CODE.FILE_NOT_EXIST)
-        }
-        const unzipPath = path.join(configHelper.chainDataPath, magic)
-        if (fs.existsSync(unzipPath)) this.__baseUtil.deleteDir(unzipPath)
-        //先返回成功吧
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-        await this.__baseUtil.unzip(dataZipPath, unzipPath)
-        await this.__mongoTools.mongoRestore(magic, unzipPath)
-        logger.info(`import finish,delete file begin`)
-        fs.unlink(dataZipPath, err => {
-            if (err) {
-                return logger.error(`unlink ${dataZipPath} err,`, err)
+        let importStatusCache: Map<string, boolean> = new Map()
+        const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
+        if (this.__cacheHelper.getData(cacheName)) importStatusCache = this.__cacheHelper.getData(cacheName)
+        if (importStatusCache && importStatusCache.get(magic)) throw new CustomError(RESPONSE_CODE.ALREADY_IN_IMPORT)
+        importStatusCache.set(magic, true)
+        this.__cacheHelper.setCache(cacheName, importStatusCache)
+        try {
+            const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+            if (!fs.existsSync(dataZipPath)) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.FILE_NOT_EXIST)
             }
-            this.__baseUtil.deleteDir(unzipPath)
-            logger.info(`import finish,delete file finish`)
-        })
+            const unzipPath = path.join(configHelper.chainDataPath, magic)
+            if (fs.existsSync(unzipPath)) this.__baseUtil.deleteDir(unzipPath)
+            //先返回成功吧
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            await this.__baseUtil.unzip(dataZipPath, unzipPath)
+            await this.__mongoTools.mongoRestore(magic, unzipPath)
+            logger.info(`import finish,delete file begin`)
+            fs.unlink(dataZipPath, err => {
+                if (err) {
+                    return logger.error(`unlink ${dataZipPath} err,`, err)
+                }
+                this.__baseUtil.deleteDir(unzipPath)
+                logger.info(`import finish,delete file finish`)
+            })
+            const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
+            cacheData.delete(magic)
+        } catch (e) {
+            const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
+            cacheData.delete(magic)
+            throw e
+        }
+    }
+
+    /**
+     * 获取当前导入数据进行状态
+     */
+    @bindThis
+    async getImportStatus(ctx: KoaContext) {
+        const { magic } = ctx.request.query
+        const { bindingMagics } = ctx.userInfo!
+        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
+        let status = IMPORT_STATUS.NO_IMPORTED_AND_CAN_NOT
+        if (this.__cacheHelper.getData(cacheName)) {
+            const importStatusCache = this.__cacheHelper.getData(cacheName)
+            if (importStatusCache && importStatusCache.get(magic)) {
+                status = IMPORT_STATUS.IN_THE_IMPORT
+            } else {
+                const height = await this.__chainDataQueryApi.getChainHeight(magic)
+                const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+                const fileExist = fs.existsSync(dataZipPath)
+                if (height && fileExist) status = IMPORT_STATUS.IMPORTED_AND_CAN_UPDATE
+                else if (height && !fileExist) status = IMPORT_STATUS.IMPORTED_AND_NO_UPDATE
+                else if (!height && fileExist) status = IMPORT_STATUS.NO_IMPORTED_AND_CAN
+            }
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, status)
     }
 
     @bindThis

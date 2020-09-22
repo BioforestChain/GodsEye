@@ -374,6 +374,11 @@ export class CheckRule {
     }
 
     @bindThis
+    async isBoolean(arg: any, ctx: KoaContext) {
+        if (typeof arg !== 'boolean') throw 'should be a boolean'
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let hostname in arg) {
@@ -443,6 +448,7 @@ export class CheckModel {
             fileArrayNotEmpty,
             fileArray,
             stringOfLength1_2000,
+            isBoolean,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -560,6 +566,7 @@ export class CheckModel {
             CHANGE_NODE_PASSWORD_BATCH: {
                 data: crco([nodeChangePassword]),
                 magic: crco([stringOfLengthGT0]),
+                onlyLocal: crco([isBoolean], undefined, true),
             },
             BIND_IDENTITY_BATCH: {
                 hostnames: crco([notEmptyStringArray]),
@@ -682,6 +689,9 @@ export class CheckModel {
             ANALYZE_SOURCE_TRANSACTION: {
                 magic: crco([stringOfLengthGT0]),
                 signature: crco([stringOfLengthGT0]),
+            },
+            GET_IMPORT_CHAIN_DATA_STATUS: {
+                magic: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs
