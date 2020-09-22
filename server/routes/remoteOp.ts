@@ -390,7 +390,7 @@ export class RemoteOp {
      */
     @bindThis
     async changePasswordBatch(ctx: KoaContext) {
-        const { data, magic } = ctx.request.body
+        const { data, magic, onlyLocal } = ctx.request.body
         const { bindingMagics } = ctx.userInfo!
         if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
@@ -417,16 +417,25 @@ export class RemoteOp {
                     message: `same oldPassword and newPassword:hostname ${hostname}`,
                 }
             try {
-                const result = await this.__nodeManageApi.request(
+                let result: BFChainGodEyes.ApiReturnType = {
+                    success: true,
                     hostname,
-                    nodeInfo.port,
-                    {
-                        systemKeyOld: oldPassword,
-                        systemKeyNew: newEncryptedPassword,
-                        newKeyDecryptEnable: true,
-                    },
-                    CHAIN_API_PATH.SET_SYSTEM_KEY
-                )
+                    port: nodeInfo.port,
+                    message: `success`,
+                }
+                if (onlyLocal === true) {
+                } else {
+                    result = await this.__nodeManageApi.request(
+                        hostname,
+                        nodeInfo.port,
+                        {
+                            systemKeyOld: oldPassword,
+                            systemKeyNew: newEncryptedPassword,
+                            newKeyDecryptEnable: true,
+                        },
+                        CHAIN_API_PATH.SET_SYSTEM_KEY
+                    )
+                }
                 if (result && result.success) {
                     await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
                     //只有远程节点修改成功才更新身份的密钥

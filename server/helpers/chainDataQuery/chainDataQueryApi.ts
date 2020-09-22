@@ -231,6 +231,7 @@ export class ChainDataQueryApi {
         if (!genesisInfo) throw 'genesisInfo not exist'
         const lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         await connect.close()
+        if (!lastBlock) return null
         return lastBlock.height
     }
 
@@ -238,7 +239,7 @@ export class ChainDataQueryApi {
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
         if (!genesisInfo) throw 'genesisInfo not exist'
-        const trs = await connect.collection('trs').findOne({ 'transaction.signature': signature }, {projection: { _id: 0 }})
+        const trs = await connect.collection('trs').findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
         await connect.close()
         return trs
     }

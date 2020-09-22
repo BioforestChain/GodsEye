@@ -31,7 +31,7 @@ export class BaseOp {
         private __randomStringHelper: RandomStringHelper,
         private __userDB: UserDB,
         private __systemCmd: SystemCmd,
-        private __logOpHelper: LogOpHelper,
+        // private __logOpHelper: LogOpHelper,
         private __mailHelper: MailHelper,
         private __verificationDB: VerificationDB,
         private __gensisBlockInfoDB: GensisBlockInfoDB,
