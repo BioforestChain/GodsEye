@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core'
 import './node-da-assets-number.scss'
 import { LoadingController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { asyncLoadingGenerator } from '@helpers/decorators'
+import { asyncLoadingGenerator, DAForm } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
@@ -15,6 +15,7 @@ import * as ExportExcel from 'js-export-excel'
   selector: 'node-da-assets-number',
   templateUrl: 'node-da-assets-number.html',
 })
+@DAForm({ fileName: '账户的最终权益值' })
 export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -35,6 +36,8 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   // }
   dataSource
   displayColumn
+  displayColumn2
+  viewType: 1 | 2 = 2
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -43,8 +46,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private appService: AppService,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   magic = this.appService.getChainInfo().magic
   get RangeError() {
     const { startHeight, endHeight } = this.form.value
@@ -52,21 +54,10 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     return startHeight > endHeight
   }
   @asyncLoadingGenerator()
-  ionViewWillEnter() {
-  }
-  ionViewWillLeave() {
-  }
+  ionViewWillEnter() {}
+  ionViewWillLeave() {}
   @asyncLoadingGenerator()
-  exportExcel() {
-    const excel = new ExportExcel({
-      filename: '账户的最终权益值',
-      datas: [{
-        sheetData: this.data,
-        sheetFilter: this.dataSource.map(item => item.index)
-      }]
-    })
-    excel.saveExcel()
-  }
+  exportExcel() {}
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
     this.data.forEach(item => {
@@ -86,15 +77,10 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
       { index: '用户状态', aa: 'accountStatus' },
     ]
     this.displayColumn = ['index']
+    this.displayColumn2 = this.dataSource.map(item => item.aa)
     // -   accountStatus: 账户状态 0 为正常 1 为冻结状态
     // -   isDelegate: 是否为受托人 0 为普通账户 1 为受托人
     // -   isAcceptVote: 是否接收投票 0 为不接收 1 为接收投票
-    this.data.forEach((item, index) => {
-      this.displayColumn.push((index + 1).toString())
-      this.dataSource.forEach((item2, index2) => {
-        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
-      })
-    })
   }
   @asyncLoadingGenerator()
   async submit() {
