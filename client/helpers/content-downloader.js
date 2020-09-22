@@ -2,7 +2,7 @@ export async function downloadFile(url, name) {
   return new Promise((resolve, reject) => {
     fetch(url)
       .then(async resp => {
-        const blob = await resp.blob
+        const blob = await resp.blob()
         const x = await saveFile(blob, name)
         resolve(x)
       })
