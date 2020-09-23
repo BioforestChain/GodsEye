@@ -1,5 +1,5 @@
 import { BFChainCoreFactory, ConfigHelper, BFChainCore } from '@bfchain/core'
-import { NodeJsCryptoHelper, NodeJsKeypairHelper, Ed2curveHelper } from '@bfchain/coretools-generate-genesis-block'
+import { NodeJsCryptoHelper, NodeJsKeypairHelper, Ed2curveHelper } from '@bfchain/coretools'
 import { GenesisBlockHelper } from './genesisBlockHelper'
 import { configHelper } from '../config/configHelper'
 class CoreHelper {

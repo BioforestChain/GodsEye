@@ -11,16 +11,15 @@ const workDir = 'dist'
 const moduleName = [
   // "@bfchain/commander",
   '@bfchain/core',
-  // "@bfchain/coretools",
+  "@bfchain/coretools",
   // "@bfchain/disk-monitor",
   // "@bfchain/duplex",
   // "@bfchain/group-transaction",
   '@bfchain/license',
   // "@bfchain/i18n",
   // "@bfchain/peer",
-  // "@bfchain/protobuf",
-  '@bfchain/util',
-  '@bfchain/coretools-generate-genesis-block',
+  "@bfchain/protobuf",
+  '@bfchain/util'
 ]
 
 // -------------------------------------------------------------------------------------
@@ -31,8 +30,8 @@ const alias = {
   // "@bfchain/i18n": "i18n",
 }
 // 随便生成一个试试 = =
-// moduleName.forEach((item, index) => (alias[item] = 'i' + index))
-
+moduleName.forEach((item, index) => (alias[item] = 'i' + index))
+console.log(alias)
 const moduleMap = {}
 let defaultPackageJsonContent
 function getReg(str) {
@@ -153,6 +152,7 @@ function collectLibs() {
   let libContent = ''
   moduleName.map(item => {
     if (alias[item]) {
+      if (!moduleMap[item]) return ''
       const keyList = moduleMap[item].map((key, index) => {
         const newKey = `${alias[item]}_${key}`
         moduleMap[item][index] = newKey
@@ -165,6 +165,7 @@ function collectLibs() {
   })
   libContent += `\n\n\n`
   moduleName.map(item => {
+    if (!moduleMap[item]) return
     libContent += `export { ${moduleMap[item].join(', ')} };\n`
   })
   // console.log(libContent)
@@ -272,7 +273,7 @@ function restorePackageJson() {
 
   console.log(`start to generator lib.js and terser ...`)
   try {
-    childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -m -o ${relativeWorkDir}/libCache`, { stdio: ['inherit', 'inherit', 'pipe'] })
+    childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -o ${relativeWorkDir}/libCache  --no-cache`, { stdio: ['inherit', 'inherit', 'pipe'] })
     fs.unlinkSync(path.resolve(baseDir, 'build', 'lib.js'))
     fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build', 'lib.js'))
   } catch (e) {

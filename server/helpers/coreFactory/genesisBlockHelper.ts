@@ -1,4 +1,4 @@
-import { BFChainGenesisInfo } from "@bfchain/coretools-obtain-genesis-info";
+import { BFChainGenesisInfo } from "@bfchain/coretools";
 
 export class GenesisBlockHelper {
     private _bfchainGenesisInfo: BFChainGenesisInfo;
