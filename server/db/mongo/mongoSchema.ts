@@ -23,7 +23,6 @@ function initDataBase(mongoDb: MongoModel) {
             // i18n: { content: { 'zh-Hans': String, eng: String }, description: { 'zh-Hans': String, eng: String } }, //国际化
         },
         {
-            _id: false,
             timestamps: true,
         }
     )
