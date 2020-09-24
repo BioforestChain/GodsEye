@@ -7,9 +7,10 @@ import { Api } from '@app/app.api'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
+import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
 
 @Component({
@@ -143,13 +144,18 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       }
       if (nodeArr.length === 0) return this.errorMessage = '文件中未发现失效节点'
       const resArr = await Promise.all(promiseArr)
+      const successNodeArr = [], failNodeArr = []
       for (let i = 0, l = resArr.length; i < l; i++) {
         if (resArr[i].code === 0 && resArr[i].data.success) {
+          // 导入之后要修改服务端的密码
+          successNodeArr.push(nodeArr[i])
           await this.nodeService.addNode(nodeArr[i])
           successCount++
         } else {
+          failNodeArr.push(resArr[i].data)
           failAccount++
         }
+        await this.changePasswordLocal(successNodeArr)
       }
       this.snackBar.success(`成功${successCount}个；失败${failAccount}个`)
       this.nodeService.updateNodeList()
@@ -157,6 +163,41 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     } catch (e) {
       console.error(e)
       this.errorMessage = e
+    }
+  }
+  async changePasswordLocal(nodeArr) {
+    const params = {}
+    for (let i = 0, l = nodeArr.length; i < l; i++) {
+      const node = nodeArr[i]
+      const oldNode = await this.nodeService.getDbNode(node.hostname)
+      if (!oldNode) continue
+      const identitySecretList = await this.api.getIdentitySecret({ magic: this.chainInfo.magic, hostname: node.hostname })
+      const accounts = {}
+      for (const item of identitySecretList.data) {
+        try {
+          const secret = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
+          const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+          accounts[address] = await mapp2pProtocolHelper.encrypt(node.password, secret)
+        } catch (e) {
+          console.error(e)
+        }
+      }
+      params[node.hostname] = {
+        oldPassword: await cryptoSha256(oldNode.password),
+        newPassword: await cryptoSha256(node.password),
+        newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
+        accounts,
+      }
+    }
+
+    if (Object.keys(params).length === 0) {
+      return
+    }
+    const res = await this.api.batchNodeChangePassword({ data: params, magic: this.chainInfo.magic, onlyLocal: true })
+    if (res.code === 0) {
+      console.log('修改上帝之眼密码成功')
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
   }
   ionViewWillLeave() {

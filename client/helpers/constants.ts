@@ -156,3 +156,13 @@ export const TRANSACTION_TYPES = [
   "LNS-02",
   "CUS-00",
 ]
+/**
+ * 数据导入状态
+ */
+export enum IMPORT_STATUS {
+  NO_IMPORTED_AND_CAN_NOT = 1,
+  NO_IMPORTED_AND_CAN = 2,
+  IN_THE_IMPORT = 3,
+  IMPORTED_AND_CAN_UPDATE = 4,
+  IMPORTED_AND_NO_UPDATE = 5,
+}

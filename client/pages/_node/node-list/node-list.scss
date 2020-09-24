@@ -420,6 +420,7 @@ node-list {
   .version-list {
     .version-content {
       padding-bottom: $size-16;
+      margin-top: 0;
       .props {
         display: flex;
         & > div {

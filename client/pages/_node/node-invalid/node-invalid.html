@@ -5,6 +5,7 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
+  <ion-slide></ion-slide>
   <div class="common-list" *ngIf="nodeList && nodeList.length > 0 && step === 1">
     <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
       <div class="left">

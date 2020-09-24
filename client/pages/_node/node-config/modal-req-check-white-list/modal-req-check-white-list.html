@@ -32,13 +32,13 @@
       <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
     </div>
     <!-- 批量添加 -->
-    <div [ngClass]="['batch-input',mode!=='batch'?'hide':'']">
+    <div [ngClass]="['batch-input', mode!=='batch'?'hide':'']">
       <div class="upload">
         <div class="upload-content" #nodeBox>
           <input type="file" #nodeInput accept="application/json" />
           <div class="upload-content-info" *ngIf="!node">
             <span class="i-icon icon_add_20"></span>
-            <p>{{ 'n_importFormatHint' | fanyi }}</p>
+            <p>{{ '导入节点IP文件.json格式' | fanyi }}</p>
           </div>
           <div class="upload-content-detail" *ngIf="node">
             <span class="i-icon icon_file"></span>
