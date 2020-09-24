@@ -29,16 +29,30 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   chainInfo = this.appService.getChainInfo()
   nodeList
   nodeListSub
+  
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList
         .filter(item => item.status === NODE_LIST_TYPE.OPEN)
         .map(x => {
-          return { ...x, updating: false, progress: 0, selected: false }
+          return { ...x, updating: false, progress: 0, selected: false,upgradeStatus: '' }
         })
+
+      this.nodeList.forEach(async x => {
+        const ret = await this.checkStatus(x)
+        x.channel = ret.channel
+        if (ret.updating) {
+          await this.update(x)
+        }
+      })
     })
   }
   ionViewWillLeave() {
+    this.nodeList.forEach(x => {
+      if (x.channel !== undefined) {
+        x.channel.close()
+      }
+    })
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectLength() {
@@ -51,25 +65,30 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     this.nodeList.forEach(item => (item.selected = flag))
   }
   async update(node) {
-    const channel = socket(`ws://${node.hostname}:19007/`)
-
-    const updateInfo: any = await this.checkForUpdate(channel, node)
-    if (updateInfo) {
-      console.log(updateInfo)
+    if (node.updating) {
+      return
+    }
+    node.updating = true
+    const channel = node.channel
+    const upgradeInfo: any = await this.checkForUpdate(channel, node)
+    if (upgradeInfo) {
+      console.log(upgradeInfo)
       console.log(`requsting progress`)
-      await this.reportProgress(channel, node, updateInfo)
+      await this.reportProgress(channel, node, upgradeInfo)
 
-      if (!updateInfo.downloaded) {
+      if (!upgradeInfo.downloaded) {
         console.log(`downloading update pack`)
-        await this.downloadUpdatePack(channel, updateInfo.version)
+        await this.downloadUpdatePack(channel, upgradeInfo.version)
+        node.upgradeStatus='download'
       } else {
         console.log(`updating version`)
-        await this.startUpdate(channel, node, updateInfo.version)
+        node.upgradeStatus='update'
+        await this.startUpdate(channel, node, upgradeInfo.version)
       }
     }
   }
   async reportProgress(channel: SocketIOClient.Socket, node, updateInfo) {
-    const handle = channel.emit('get/upgrade/process', {}, async data => {
+    const handle = channel.on('upgrade/progress', async data => {
       node.progress = data.progress
       if (data.progress === 100) {
         if (data.type === 1) {
@@ -78,9 +97,20 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
           await this.startUpdate(channel, node, updateInfo.version)
         } else if (data.type === 2) {
           console.log(`upgrade complete. closing channel`)
-          handle.close()
+          channel.off('upgrade/progress')
         }
       }
+    })
+  }
+  // will return {channel, updating}
+  async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
+    const channel = socket(`ws://${node.hostname}:19007/`, {
+      reconnectionAttempts: 5,
+    })
+    return new Promise((resolve, reject) => {
+      channel.emit('get/upgrade/process', {}, async data => {
+        resolve({ channel, updating: data.data.ongoing })
+      })
     })
   }
   async checkForUpdate(channel: SocketIOClient.Socket, node) {
@@ -113,7 +143,6 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     this.nodeList
       .filter(x => x.selected === true)
       .forEach(x => {
-        x.updating = true
         this.update(x)
       })
   }

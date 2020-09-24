@@ -34,9 +34,6 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     private loadingController: LoadingController
   ) {}
   get canSubmit() {
-    if (this.diskPaths.length === 0) {
-      return false
-    }
     return this.form.status === 'VALID'
   }
   addDiskPath(value?: string) {

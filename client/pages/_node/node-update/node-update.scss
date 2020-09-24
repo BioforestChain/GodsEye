@@ -5,7 +5,11 @@ node-update {
     margin: 4.666667rem auto;
     background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
     background-size: 18.6667rem 9.5rem;
-    background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
+    background-image: image-set(
+      url(/assets/imgs/dummy_status_no_chain.png) 1x,
+      url(/assets/imgs/dummy_status_no_chain@2x.png) 2x,
+      url(/assets/imgs/dummy_status_no_chain@3x.png) 3x
+    );
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -19,6 +23,11 @@ node-update {
       border-bottom: 1px solid $color-bg;
       display: flex;
       align-items: center;
+      & > div {
+        display: flex;
+        align-items: center;
+        width: 100%;
+      }
       mat-checkbox {
       }
       .update-content {
@@ -31,6 +40,9 @@ node-update {
         .version {
           font-size: 1.166667rem;
           color: $color-gray;
+        }
+        .mat-progress-bar {
+          margin-top: $size-4;
         }
       }
       .right {
