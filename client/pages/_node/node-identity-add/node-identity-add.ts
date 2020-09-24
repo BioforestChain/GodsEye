@@ -233,11 +233,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       await this.doSubmit(secrets)
     } catch (e) {
       console.error(e)
-      if (typeof e === 'string') {
-        this.errorMessage = e
-      } else if (e.code) {
-        this.errorMessage = `r_${e.code}`
-      }
+      this.errorMessage = '文件解析失败'
     }
   }
 }

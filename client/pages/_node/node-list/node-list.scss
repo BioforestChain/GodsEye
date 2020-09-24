@@ -412,9 +412,6 @@ node-list {
     font-size: 1.16667rem;
     color: $color-gray;
   }
-  .add-btn {
-    @extend .common-add-btn;
-  }
 
   // version
   .version-list {

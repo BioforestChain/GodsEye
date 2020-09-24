@@ -47,10 +47,6 @@
           <p>未绑定身份</p>
           <span>{{ nodeListNoBindIdentity.length }}个节点</span>
         </a>
-
-      </div>
-      <div class="empty" *ngIf="nodeListAll && nodeListAll.length === 0">
-        暂无节点信息，请新增节点
       </div>
       <div class="list-content">
         <ul class="list-content-head" [class.fix]="fixListHeader" #listHeader>
@@ -58,6 +54,9 @@
           <li *ngIf="nodeListClose" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭({{nodeListClose.length}})</li>
         </ul>
         <div class="list-content-head-support" [class.hide]="!fixListHeader"></div>
+        <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListClose.length === 0)">
+          无节点信息
+        </div>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
           <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
             <div class="detail">
@@ -105,7 +104,7 @@
           </li>
         </ul>
       </div>
-      <a class="add-btn"  routerDirection="forward" routerLink="../add/null"></a>
+      <a class="common-add-btn" routerDirection="forward" routerLink="../add/null"></a>
     </mat-tab>
     <mat-tab label="版本管理">
       <ul class="version-list">
@@ -137,7 +136,7 @@
         </li>
       </ul>
       <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
-      <div slot="fixed" class="common-fab fab-add" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>
+      <div class="common-add-btn" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>
     </mat-tab>
     <mat-tab label="数据分析">
       <div class="da" *ngIf="daStatus && daStatus !== 5">
