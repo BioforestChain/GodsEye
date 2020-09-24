@@ -60,10 +60,9 @@ export class OtherConfig implements OnInit {
       this.config = config
       this.host = this.nodeConfigService.host
       if (config) {
-        const c = JSON.parse(JSON.stringify(config))
-        this.chainPort = c.chainPort
+        this.chainPort = config.chainPort
         // 顺序有关， 最后处理根配置，因为setupForm会删除没对应control的字段
-        this.helper.setupForm(this.form, c)
+        this.helper.setupForm(this.form, config)
         ;['coreForProcess.forceUseConfig'].forEach(x => {
           this.handleToggleChange(x, this.form.get(x).value)
         })

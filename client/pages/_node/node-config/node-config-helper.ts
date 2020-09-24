@@ -16,14 +16,16 @@ export class NodeConfigHelper {
     })
   }
   setupForm(f, config) {
+    const obj={}
     Object.keys(config).forEach(k => {
       const fg = f.get(k)
-      if (!fg) {
-        delete config[k]
-      } else if (fg instanceof FormGroup) {
+      if (fg) {
+        obj[k]=config[k]
+      } 
+      if (fg instanceof FormGroup) {
         this.setupForm(fg, config[k])
       }
     })
-    f.setValue(config)
+    f.setValue(obj)
   }
 }
