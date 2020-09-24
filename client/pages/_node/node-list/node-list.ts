@@ -26,7 +26,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   @ViewChild('tabGroup') tabGroup
   showStickMenu = false
   fixListHeader = false
-  nodeListAll
+  nodeListAll = []
   nodeListClose = []
   nodeListOpen = []
   nodeListInvalid = []

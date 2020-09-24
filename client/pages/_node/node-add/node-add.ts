@@ -250,7 +250,8 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
-      this.errorMessage = e.message
+      console.error(e)
+      this.errorMessage = '文件解析失败'
     }
   }
 }

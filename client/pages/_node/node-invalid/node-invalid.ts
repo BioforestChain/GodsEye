@@ -162,7 +162,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       this.nav.back()
     } catch (e) {
       console.error(e)
-      this.errorMessage = e
+      this.errorMessage = '文件解析失败'
     }
   }
   async changePasswordLocal(nodeArr) {

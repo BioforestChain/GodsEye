@@ -158,7 +158,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
       }
     } catch (e) {
       console.error(e)
-      this.errorMessage = e
+      this.errorMessage = '文件解析失败'
     }
   }
 

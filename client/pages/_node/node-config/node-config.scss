@@ -177,6 +177,7 @@ node-config {
       }
     }
     .btn {
+      animation: appear-7 .5s forwards;
       height: 10rem;
       background-color: #fff;
       width: 100%;
@@ -196,12 +197,14 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
     display: none !important;
   }
   ion-content {
-    --background: #f5f8ff;
   }
   .list {
     div.list-header {
       padding: 0 1.33rem;
       display: flex;
+      height: 3.67rem;
+      margin-top: -1rem;
+      align-items: center;
       .name {
         font-size: 1.16667rem;
         color: #333;
@@ -213,7 +216,6 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
       }
     }
     ul {
-      margin-top: 1rem;
       li.peer {
         &.disabled {
           color: $color-text-invalid;

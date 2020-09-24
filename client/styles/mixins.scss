@@ -94,17 +94,15 @@
   border-right-color: transparent;
   border-bottom-color: transparent;
 }
-.common-add-btn {
-  position: fixed;
-  cursor: pointer;
-  right: 1.33rem;
-  bottom: 4.13rem;
-  width: 6.75rem;
-  height: 7.4167rem;
-  border-radius: 3.375rem;
-  z-index: 1;
-  background: url(/assets/imgs/btn_add.png) no-repeat;
-  background-size: 6.75rem 7.4167rem;
-  background-image: image-set(url(/assets/imgs/btn_add.png) 1x, url(/assets/imgs/btn_add@2x.png) 2x, url(/assets/imgs/btn_add@3x.png) 3x);
+@keyframes appear-7 {
+  0% {
+    opacity: 0;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
