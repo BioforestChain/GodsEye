@@ -17,6 +17,7 @@ import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { ModalSyncConfig } from '@pages/_node/node-config/modal-sync-config/modal-sync-config'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { XhrFactory } from '@angular/common/http'
+import { NodeConfigHelper } from './node-config-helper'
 
 @Component({
   selector: 'node-config',
@@ -28,7 +29,8 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     private modal: ModalController,
     private route: ActivatedRoute,
     private confirm: Confirm,
-    private nav: NavController
+    private nav: NavController,
+    private helper: NodeConfigHelper
   ) {}
   @ViewChild('start') _start
   @ViewChild('flow') _flow
@@ -102,12 +104,10 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
           const c = this.configs[this.lastIndex]
 
           if (c.__configPartName === null) {
-            c.form.setValue(this.originalConfig)
+            this.helper.setupForm(c.form, this.originalConfig)
             c.form.markAsPristine()
           } else if (typeof c.__configPartName === 'string') {
-            console.log(c.__configPartName)
-            console.log(this.originalConfig[c.__configPartName])
-            c.form.setValue(this.originalConfig[c.__configPartName])
+            this.helper.setupForm(c.form, this.originalConfig[c.__configPartName])
             c.form.markAsPristine()
           }
           this.lastIndex = index

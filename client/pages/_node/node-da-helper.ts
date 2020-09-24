@@ -1,7 +1,7 @@
 import { saveFile } from '../../helpers/content-downloader'
 import * as ExportExcel from 'js-export-excel'
 export async function daExportExcel(data, dataSource, fileName) {
-  const isCordovaApp = window.hasOwnProperty('cordova')
+  const isCordovaApp = window['cordova']
   const excel = new ExportExcel({
     saveAsBlob: isCordovaApp,
     filename: fileName,

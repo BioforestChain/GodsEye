@@ -73,6 +73,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
   version
   os
   magic = this.appService.getChainInfo().magic
+  serverInfo = this.appService.getServerInfo()
   appTypes = [
     { value: 2, label: '移动节点' },
     { value: 1, label: 'PC节点' },
@@ -97,7 +98,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     { label: '稳定版', value: 1 },
   ]
   form = new FormGroup({
-    version: new FormControl('1.0.2', [Validators.required]),
+    version: new FormControl('', [Validators.required]),
     packageType: new FormControl(2, [Validators.required]),
     os: new FormControl('android', [Validators.required]),
     versionType: new FormControl(1, [Validators.required]),
@@ -112,9 +113,13 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
   @ViewChild('imageInput') imageInput
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
   currentImageViewIndex:number|null = null
+  getVersionImage(name){
+    return `//${this.serverInfo.host}/version/image?version=${this.version}&os=${this.os}&use=1&magic=${this.magic}&filename=${name}`
+  }
   removeImage(index: number) {
+    debugger
     const idx = this.uploadImages.findIndex(x => x.index === index)
-    if (idx > 0) {
+    if (idx >= 0) {
       this.uploadImages.splice(idx, 1)
     }
   }

@@ -63,6 +63,7 @@ export function DAForm(params:{fileName:string}) {
     constructor.prototype.exportExcel = function(...args) {
       exportExcelFn.apply(this, args)
       daExportExcel(this.data,this.dataSource,params.fileName)
+      this.snackBar.success('已保存至Download目录')
     }
 
 
