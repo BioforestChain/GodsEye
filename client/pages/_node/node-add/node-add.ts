@@ -202,6 +202,11 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         bnid: this.chainInfo.bnid,
         nodes: [],
       }
+      /**
+       * @FIXME 模板已修改，这里涉及到二次密码，这个版本可以先不用支持，
+       * 若以二次密码的方式填写，就暂时抛错 “目前暂时不支持二次密码” ，但要预留这个配置方式
+       * @zpl
+       */
       for (const item of json) {
         if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
         const accounts = {}
