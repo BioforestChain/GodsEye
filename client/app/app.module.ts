@@ -36,7 +36,7 @@ export function createTranslateLoader(http: HttpClient) {
   ],
   imports: [
     BrowserModule,
-    IonicModule.forRoot({}),
+    IonicModule.forRoot({ mode: 'ios' }),
     BrowserAnimationsModule,
     TranslateModule.forRoot({
       loader: {

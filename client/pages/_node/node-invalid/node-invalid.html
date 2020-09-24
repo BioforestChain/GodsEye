@@ -5,16 +5,18 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <div class="common-list" *ngIf="nodeList && nodeList.length > 0 && step === 1">
-    <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
-      <div class="left">
-        <p>{{item.hostname}}</p>
-        <p>{{item.name}}</p>
+  <div class="common-list" *ngIf="step === 1">
+    <div *ngIf="nodeList && nodeList.length > 0">
+      <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
+        <div class="left">
+          <p>{{item.hostname}}</p>
+          <p>{{item.name}}</p>
+        </div>
+        <a class="detail"><span class="i-icon icon_more"></span></a>
       </div>
-      <a class="detail"><span class="i-icon icon_more"></span></a>
-    </div>
-    <div class="bottom-center">
-      <button (click)="selectAll()" class="normal" mat-button>批量校验密码</button>
+      <div class="bottom-center">
+        <button (click)="selectAll()" class="normal" mat-button>批量校验密码</button>
+      </div>
     </div>
   </div>
   <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">失效的节点列表为空</div>
