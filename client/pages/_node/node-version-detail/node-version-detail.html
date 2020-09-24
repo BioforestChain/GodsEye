@@ -142,5 +142,6 @@
 
 </ion-content>
 <div class="mask" *ngIf="isShowingImages" tabindex="-1" (click)="currentImageViewIndex=null">
-  <img *ngIf="isShowingImages" [src]="uploadImages[currentImageViewIndex].dataUrl" (click)="currentImageViewIndex=null">
+  <img  *ngIf="isShowingImages && usingMode==='add'" [src]="uploadImages[currentImageViewIndex].dataUrl" (click)="currentImageViewIndex=null">
+  <img  *ngIf="isShowingImages && usingMode==='view'" [src]="getVersionImage(versionInfo.images[currentImageViewIndex])" (click)="currentImageViewIndex=null">
 </div>

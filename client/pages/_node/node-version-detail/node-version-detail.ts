@@ -117,7 +117,6 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     return `//${this.serverInfo.host}/version/image?version=${this.version}&os=${this.os}&use=1&magic=${this.magic}&filename=${name}`
   }
   removeImage(index: number) {
-    debugger
     const idx = this.uploadImages.findIndex(x => x.index === index)
     if (idx >= 0) {
       this.uploadImages.splice(idx, 1)
