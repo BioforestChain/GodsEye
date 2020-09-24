@@ -39,7 +39,8 @@
     <div class="item-select">
       <div class="label">交易类型</div>
       <div class="item">
-        <ion-select mode="ios" interface="action-sheet" formControlName="type">
+        <ion-select placeholder="默认为全部类型交易" mode="ios" interface="action-sheet" formControlName="type">
+          <ion-select-option value="">{{ '全部类型交易' | fanyi }}</ion-select-option>
           <ion-select-option *ngFor="let item of transactionTypes" [value]="item">{{ ('TRANSACTION_TYPE_' + item) | fanyi }}</ion-select-option>
         </ion-select>
       </div>
@@ -87,8 +88,16 @@
         <th mat-header-cell *matHeaderCellDef>{{ dataSource[i].index }}</th>
         <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
       </ng-container>
+      <ng-container>
+        <th mat-header-cell *matHeaderCellDef>操作</th>
+        <td mat-cell *matCellDef="let element">查看详情</td>
+      </ng-container>
       <tr mat-header-row *matHeaderRowDef="displayColumn2; sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: displayColumn2 "></tr>
+
+      <tr *matNoDataRow>
+        <td>111</td>
+      </tr>
     </table>
   </div>
 </ion-content>

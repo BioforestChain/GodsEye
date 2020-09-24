@@ -90,7 +90,6 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
         if (data.success) {
           resolve(data.data)
         } else {
-          reject(data.message)
         }
       })
     })
