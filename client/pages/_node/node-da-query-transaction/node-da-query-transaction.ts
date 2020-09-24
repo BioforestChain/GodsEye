@@ -26,8 +26,8 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     recipientId: new FormControl(),
     signature: new FormControl(),
     type: new FormControl(),
-    startHeight: new FormControl(),
-    endHeight: new FormControl(),
+    startHeight: new FormControl(99),
+    endHeight: new FormControl(99),
   })
   step: 1 | 2 = 1
   data
@@ -35,6 +35,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   displayColumn
   displayColumn2
   viewType: 1 | 2 = 2
+  maxHeight
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -51,7 +52,11 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     return startHeight > endHeight
   }
   @asyncLoadingGenerator()
-  ionViewWillEnter() {}
+  async ionViewWillEnter() {
+    const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
+    if (!heightRes.data) this.nav.back()
+    this.maxHeight = heightRes.data
+  }
   ionViewWillLeave() {}
   @asyncLoadingGenerator()
   exportExcel() {}
@@ -71,6 +76,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
       { index: '发生金额', aa: 'changeAssets' },
       { index: '发起者余额', aa: 'senderBalance' },
       { index: '接收者余额', aa: 'recipientBalance' },
+      { index: '操作', aa: 'operate' },
     ]
     this.displayColumn = ['index']
     this.displayColumn2 = this.dataSource.map(item => item.aa)
@@ -88,7 +94,10 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const res = await this.api.daQueryTransaction({ magic: this.magic, ...value })
+    const params = { magic: this.magic, ...value }
+    if (!params.startHeight) params.startHeight = 0
+    if (!params.endHeight) params.endHeight = this.maxHeight
+    const res = await this.api.daQueryTransaction(params)
     if (res.code === 0) {
       this.data = res.data
       this.transposition()

@@ -166,7 +166,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     const accounts = {}
     for (const x of secrets) {
       const address = await getAddressFromSecret(x, this.chainInfo.bnid)
-      accounts[address] = await mapp2pProtocolHelper.encrypt(x, node.password)
+      accounts[address] = await mapp2pProtocolHelper.encrypt(node.password, x)
     }
 
     const params = {

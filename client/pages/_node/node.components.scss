@@ -173,8 +173,6 @@ form.common.da-form {
     .mat-header-cell, .mat-footer-cell, .mat-cell {
       word-break: break-all;
       white-space: pre-line;
-      width: 19.58rem;
-      min-width: 19.58rem;
       padding-left: 1.33rem !important;
       padding-right: 1.33rem !important;
       box-sizing: border-box;
@@ -195,11 +193,21 @@ form.common.da-form {
       box-shadow: 4px 0 10px -2px rgba(143, 147, 154, .2)
     }
   }
+  .table-1 {
+    .mat-header-cell, .mat-footer-cell, .mat-cell {
+      width: 19.58rem;
+      min-width: 19.58rem;
+    }
+  }
   .table-2 {
     .mat-header-cell {
       font-size: $size-12;
       color: $color-dark;
       box-shadow: 4px 0 10px -2px rgba(143, 147, 154, .2)
+    }
+    .mat-header-cell, .mat-footer-cell, .mat-cell {
+      width: 19.58rem;
+      min-width: 19.58rem;
     }
   }
 }

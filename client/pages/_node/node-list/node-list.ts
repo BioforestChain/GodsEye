@@ -142,7 +142,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.swMgr.setupSwipers(this.versionList, !this.appService.userIsSuperAdmin)
     }, 500)
   }
-  daStatus: 1 | 2 | 3 | 4 | 5 = 1 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
+  daStatus: 1 | 2 | 3 | 4 | 5 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
   daHeight: null | number = null
   daDetail
   @asyncLoadingGenerator()

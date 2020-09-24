@@ -28,6 +28,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   displayColumn
   displayColumn2
   viewType: 1 | 2 = 2
+  maxHeight
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -44,7 +45,11 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     return startRound > endRound
   }
   @asyncLoadingGenerator()
-  ionViewWillEnter() {}
+  async ionViewWillEnter() {
+    const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
+    if (!heightRes.data) this.nav.back()
+    this.maxHeight = heightRes.data
+  }
   ionViewWillLeave() {}
   @asyncLoadingGenerator()
   exportExcel() {}
@@ -76,7 +81,10 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const res = await this.api.daAward({ magic: this.magic, ...value })
+    const params = { magic: this.magic, ...value }
+    if (!params.startRound) params.startRound = 0
+    if (!params.endRound) params.endRound = Math.ceil(this.maxHeight / 57)
+    const res = await this.api.daAward(params)
     if (res.code === 0) {
       this.data = res.data
       this.transposition()
