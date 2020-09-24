@@ -4,7 +4,6 @@ import { Subscription } from 'rxjs'
 import { NodeConfigService } from '../node-config.service'
 import { ConfigForm } from '@helpers/decorators'
 import { NodeConfigHelper } from '../node-config-helper'
-
 @Component({
   selector: 'disk-monitor-config',
   templateUrl: 'disk-monitor-config.html',
@@ -30,8 +29,7 @@ export class DiskMonitorConfig {
       this.config = config
       this.host = this.nodeConfigService.host
       if (config) {
-        const c = JSON.parse(JSON.stringify(config))
-        this.helper.setupForm(this.form, c.diskMonitorConfig)
+        this.helper.setupForm(this.form, config.diskMonitorConfig)
         ;['enable'].forEach(x => {
           this.handleToggleChange(x, this.form.get(x).value)
         })

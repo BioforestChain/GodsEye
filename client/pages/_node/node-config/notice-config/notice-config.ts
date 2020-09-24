@@ -5,7 +5,6 @@ import { Subscription } from 'rxjs'
 import { emailReg } from '@helpers/utils'
 import { ConfigForm } from '@helpers/decorators'
 import { NodeConfigHelper } from '../node-config-helper'
-
 @Component({
   selector: 'notice-config',
   templateUrl: 'notice-config.html',
@@ -21,7 +20,7 @@ export class NoticeConfig {
       usageCPU: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
       usageDisk: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
       usageMemory: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
-      missedBlocks: new FormControl(3, [Validators.required, Validators.min(1),Validators.max(100)]),
+      missedBlocks: new FormControl(3, [Validators.required, Validators.min(1), Validators.max(100)]),
     }),
   })
   host
@@ -34,18 +33,11 @@ export class NoticeConfig {
   async ngOnInit() {
     this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
-      const c = JSON.parse(JSON.stringify(config))
       this.host = this.nodeConfigService.host
-
-      if (c) {
-        if (!c.email) {
-          c.email = ''
-        }
-        this.helper.setupForm(this.form, c.noticeConfig)
-        ;['enable'].forEach(x => {
-          this.handleToggleChange(x, this.form.get(x).value)
-        })
-      }
+      this.helper.setupForm(this.form, config.noticeConfig)
+      ;['enable'].forEach(x => {
+        this.handleToggleChange(x, this.form.get(x).value)
+      })
     })
   }
   get enable() {

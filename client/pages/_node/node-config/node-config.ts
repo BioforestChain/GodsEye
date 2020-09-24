@@ -18,7 +18,7 @@ import { ModalSyncConfig } from '@pages/_node/node-config/modal-sync-config/moda
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { XhrFactory } from '@angular/common/http'
 import { NodeConfigHelper } from './node-config-helper'
-
+import cloneDeep from 'lodash.clonedeep'
 @Component({
   selector: 'node-config',
   templateUrl: 'node-config.html',
@@ -57,19 +57,10 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     await this.nodeConfigService.updateService()
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
-      this.originalConfig = JSON.parse(JSON.stringify(config))
+      this.originalConfig = cloneDeep(config)
     })
   }
   discardChange() {
-    // const changed = this.configs
-    //   .map(x => {
-    //     if (!x) return false
-    //     if (!x.form) return false
-    //     return x.form.dirty as boolean
-    //   })
-    //   .reduce((acc, cur) => {
-    //     return cur || acc
-    //   }, false)
     const changed = this.configs[this.lastIndex].form.dirty
     if (changed) {
       return this.confirm
@@ -102,7 +93,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       .subscribe(async x => {
         if (x) {
           const c = this.configs[this.lastIndex]
-
+          
           if (c.__configPartName === null) {
             this.helper.setupForm(c.form, this.originalConfig)
             c.form.markAsPristine()

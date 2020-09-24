@@ -65,7 +65,7 @@ export class ModalApiRequestInterface {
     return this._apiRequestInterface
   }
   constructor(private nodeConfigService: NodeConfigService, public modal: ModalController) {}
-  selectMode = false
+  selectMode = true
   get selectLength() {
     return this.apiRequestInterface.filter(item => item.status === true).length
   }
@@ -85,9 +85,6 @@ export class ModalApiRequestInterface {
     item.count += c
   }
   confirm() {
-    this.selectMode = false
-  }
-  back() {
     const o = {}
     this.apiRequestInterface.forEach(item => {
       if (item.status) {
@@ -95,5 +92,8 @@ export class ModalApiRequestInterface {
       }
     })
     this.modal.dismiss(o)
+  }
+  back() {
+    this.modal.dismiss(null)
   }
 }
