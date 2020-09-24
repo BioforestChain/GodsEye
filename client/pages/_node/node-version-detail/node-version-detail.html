@@ -28,11 +28,21 @@
       </div>
       <div class="item-display">
         <div class="label">上传版本时间</div>
-        <div class="item">{{versionInfo.uploadTime || '--'}}</div>
+        <div class="item">{{versionInfo.createdAt | dateFormat }}</div>
       </div>
       <div class="item-display">
         <div class="label">发布版本时间</div>
-        <div class="item">{{versionInfo.releaseTime || '--'}}</div>
+        <div class="item">{{versionInfo.createdAt | dateFormat}}</div>
+      </div>
+      <div class="item-img-upload">
+        <div class="label">更新内容截图</div>
+        <div class="item">
+          <div class="upload">
+            <div class="upload-image" *ngFor="let item of versionInfo.images;index as i" (click)="currentImageViewIndex=i">
+              <img [src]="getVersionImage(item)" />
+            </div>
+          </div>
+        </div>
       </div>
       <div class="item-display update-content">
         <div class="label">更新内容</div>

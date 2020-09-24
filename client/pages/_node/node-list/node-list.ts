@@ -94,6 +94,9 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
     })
+    if (this.tabGroup.selectedIndex === 1) {
+        this.reloadVersionList()
+    }
   }
   selectedTabChange(event) {
     // 有动画延迟

@@ -122,7 +122,7 @@
                       <p>版本类型: {{versionTypes[item.versionType]}}</p>
                     </div>
                     <div>
-                      <p>上传版本时间: {{item.time || '--'}}</p>
+                      <p>上传版本时间: {{item.createdAt | dateFormat }}</p>
                       <p>操作系统: {{item.os}}</p>
                     </div>
                   </div>
@@ -130,7 +130,7 @@
                 </div>
               </div>
               <div class="swiper-slide">
-                <span *ngIf="!appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item.version)"></span>
+                <span *ngIf="!appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
               </div>
             </div>
           </div>

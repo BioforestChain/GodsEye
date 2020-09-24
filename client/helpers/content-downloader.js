@@ -11,8 +11,8 @@ export async function downloadFile(url, name) {
 }
 export async function saveFile(blob, name) {
   return new Promise((resolve, reject) => {
-    window.resolveLocalFileSystemURL(cordova.file.externalRootDirectory, root => {
-      const savedFileName = `Download/GodsEye/${name}`
+    window.resolveLocalFileSystemURL('file:///storage/emulated/0/', root => {
+      const savedFileName = `Download/${name}`
       root.getFile(
         savedFileName,
         { create: true },
