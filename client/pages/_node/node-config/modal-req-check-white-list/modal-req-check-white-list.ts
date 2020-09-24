@@ -154,14 +154,14 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
 
       if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
 
-      const hosts = json.reduce((acc, cur) => {
-        if (cur.host) {
-          acc.push(cur.host)
-        }
-        return acc
-      }, [])
+      // const hosts = json.reduce((acc, cur) => {
+      //   if (cur.host) {
+      //     acc.push(cur.host)
+      //   }
+      //   return acc
+      // }, [])
 
-      this.appendPeers(hosts)
+      this.appendPeers(json.filter(item => typeof item === 'string'))
       this.switchToListPage()
     } catch (e) {
       this.errorMessage = e

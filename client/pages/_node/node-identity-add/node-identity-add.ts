@@ -218,7 +218,15 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       console.log(json)
 
       if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
-      const secrets = json.map(x => x.secret).filter(x => x)
+      const secrets = json.map(item => {
+        let secret
+        if (Array.isArray(item)) {
+          secret = item[0]
+        } else {
+          secret = item
+        }
+        return secret
+      })
       if (secrets.length === 0) {
         return (this.errorMessage = '文件格式不对，未读取到身份内容')
       }

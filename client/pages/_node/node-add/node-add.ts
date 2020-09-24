@@ -8,7 +8,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, getAddressFromSecret, hostReg, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, hostReg, ipPortReg, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
@@ -208,11 +208,17 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
        * @zpl
        */
       for (const item of json) {
-        if (!item.host || !item.password || !Array.isArray(item.accounts)) continue
+        if (!item.host || !item.password || !Array.isArray(item.secrets)) continue
         const accounts = {}
-        for (const item2 of item.accounts) {
-          const address = await getAddressFromSecret(item2.secret, this.chainInfo.bnid)
-          accounts[address] = await mapp2pProtocolHelper.encrypt(item.password, item2.secret)
+        for (const item2 of item.secrets) {
+          let secret
+          if (Array.isArray(item2)) {
+            secret = item2[0]
+          } else {
+            secret = item2
+          }
+          const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+          accounts[address] = await mapp2pProtocolHelper.encrypt(item.password, secret)
         }
         const node = {
           host: item.host,
@@ -244,7 +250,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
         this.snackBar.error(`r_${res.code}`)
       }
     } catch (e) {
-      this.errorMessage = e
+      this.errorMessage = e.message
     }
   }
 }

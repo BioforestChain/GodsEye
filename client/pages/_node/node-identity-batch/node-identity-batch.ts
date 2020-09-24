@@ -131,14 +131,20 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
         identityDatas: {},
       }
       for (let item of json) {
-        if (!item.host || !item.accounts) continue
+        if (!item.host || !item.secrets) continue
         const host = item.host.split(':')[0]
         if (!this.selectedList.includes(host)) continue
         params.identityDatas[host] = {}
         const { password } = await this.nodeService.getDbNode(host)
-        for (let item2 of item.accounts) {
-          const address = await getAddressFromSecret(item2.secret, this.chainInfo.bnid)
-          params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(password, item2.secret)
+        for (let item2 of item.secrets) {
+          let secret
+          if (Array.isArray(item2)) {
+            secret = item2[0]
+          } else {
+            secret = item2
+          }
+          const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+          params.identityDatas[host][address] = await mapp2pProtocolHelper.encrypt(password, secret)
         }
       }
       if (Object.keys(params.identityDatas).length === 0) return (this.errorMessage = '未读取到任何已选中host下对应的身份')

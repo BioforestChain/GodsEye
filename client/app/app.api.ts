@@ -140,8 +140,11 @@ export class Api {
   }
   batchNodeChangePassword(params: {
     data: { [hostname: string]: { oldPassword: string; newPassword: string; newEncryptedPassword: string; accounts: { [address: string]: string } } }
-    magic: string
+    magic: string,
+    onlyLocal?: boolean
   }) {
+    // 仅修改上帝之眼，不修改矿机
+    if (!params.onlyLocal) params.onlyLocal = false
     return this.ajax.put('/node/changePassword/batch', params)
   }
   private proxyNode(params: { hostname: string; data: any; port?: number; apiPath: string }, config?) {
@@ -208,6 +211,10 @@ export class Api {
   daImport(params: { magic: string }) {
     return this.ajax.put('/chain/data', params)
   }
+  daImportStatus(params: { magic: string }) {
+    return this.ajax.put('/chain/data/status', params)
+  }
+  // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
   daAssets(params: { magic: string, address: string, startHeight?: number, endHeight?: number }) {
     return this.ajax.get('/chain/data/analyze/assets', params)
   }
