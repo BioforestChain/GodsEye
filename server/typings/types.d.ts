@@ -48,6 +48,18 @@ declare namespace BFChainGodEyes {
         status: import('../common').VERIFICATION_CODE_STATUS
     }
 
+    /**链数据分析结果 */
+    type ChainDataAnalysisResult = {
+        /**查询条件 */
+        queryString: string
+        /**结果集 */
+        results: any[]
+        /**过期时间 */
+        expires: Date
+        /**结果集长度 */
+        count: number
+    }
+
     /**失效token */
     type InvalidUsersToken = { [uid: string]: Date }
 
@@ -60,7 +72,7 @@ declare namespace BFChainGodEyes {
         /**是否开启静态服务器 */
         turnOnStaticServer: boolean
         /**用户信息 */
-        userInfo: UserInfo[]
+        userInfo: UserInfo
         /**发邮件的配置 */
         mail: {
             host: string
@@ -260,25 +272,6 @@ declare namespace BFChainGodEyes {
         magic: string
         name: string
         config: object
-    }
-}
-
-declare namespace Upgrade {
-    type I18n = {
-        content: {
-            'zh-Hans': string
-            eng?: string
-        }
-        description: {
-            'zh-Hans': string
-            eng?: string
-        }
-    }
-
-    type PackageFile = {
-        name: string
-        hash: string
-        size: number
     }
 }
 

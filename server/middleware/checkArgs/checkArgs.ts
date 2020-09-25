@@ -95,30 +95,40 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         },
         ANALYZE_ASSETS: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
             return args
         },
         ANALYZE_AWARD_DETAIL: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
             return args
         },
         ANALYZE_DROP_BLOCK: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
             return args
         },
         ANALYZE_QUERY_TRANSACTION: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
             return args
         },
         ANALYZE_AWARD: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             args.startRound = Number(args.startRound)
             args.endRound = Number(args.endRound)
             return args

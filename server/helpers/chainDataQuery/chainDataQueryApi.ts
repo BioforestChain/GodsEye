@@ -1,17 +1,59 @@
-import { Injectable } from '@bfchain/util'
+import { Injectable, PromiseOut } from '@bfchain/util'
 import { ChainMongoClient } from '../../db/mongo/chainMongoClient'
 import { ChainDataQueryUtil } from './chainDataQueryUtil'
+import { ANALYZE_CHAIN_DATA_FUNCTION_NAME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
+import { ChainDataAnalysisResultDB } from '../../db/chainDataAnalysisResultDB'
 import { coreHelper, licenseHelper } from '../coreFactory'
 import { AnalyzeAssetsReturnData, ACCOUNT_STATUS } from './types'
+import { logger } from '../../logger'
 
 @Injectable()
 export class ChainDataQueryApi {
     constructor(
         private __chainMongoClient: ChainMongoClient,
         private __chainDataQueryUtil: ChainDataQueryUtil,
-        private __gensisBlockInfoDB: GensisBlockInfoDB
+        private __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB
     ) {}
+
+    private _promiseOutMap: Map<string, PromiseOut | undefined> = new Map()
+
+    /**
+     * 分页查询
+     * @param args
+     * @param funcName
+     * @param offset
+     * @param limit
+     */
+    async analyzeChainData(args: any[], funcName: ANALYZE_CHAIN_DATA_FUNCTION_NAME, offset: number, limit: number) {
+        offset = Number.isInteger(offset) ? offset : 0
+        limit = Number.isInteger(limit) ? limit : 10
+        const queryString = [...args, funcName].join('_')
+        const dbData = await this.__chainDataAnalysisResultDB.model.findOne({ queryString }, { _id: 1, count: 1, results: { $slice: [offset, limit] } })
+        const expires = new Date(Date.now() + CHAIN_DATA_ANALYSIS_DATA_VALID_TIME)
+        if (dbData) {
+            logger.debug(`get chainDataAnalysisResult from db :${queryString}`)
+            // await this.__chainDataAnalysisResultDB.model.updateOne({ queryString }, { $set: { expires } })
+            return { results: dbData.results, count: dbData.count, id: dbData._id }
+        } else {
+            if (this._promiseOutMap.get(queryString)) {
+                logger.debug(`wait promiseOut :${queryString}`)
+                const data = await this._promiseOutMap.get(queryString)!.promise
+                return data
+            }
+            const analyzePromiseOut = new PromiseOut()
+            this._promiseOutMap.set(queryString, analyzePromiseOut)
+            const func = this[funcName].bind(this) as Function
+            const results = await func(...args)
+            const chainDataAnalysisResult = new this.__chainDataAnalysisResultDB.model({ queryString, results, count: results.length, expires })
+            const newInfo = await chainDataAnalysisResult.save()
+            const returnData = { results: results.slice(offset, limit + offset), count: results.length, id: newInfo._id }
+            analyzePromiseOut.resolve(returnData)
+            this._promiseOutMap.set(queryString, undefined)
+            return returnData
+        }
+    }
 
     //最终权益
     async analyzeAssets(dbName: string, address: string, startHeight: number, endHeight: number) {
@@ -83,14 +125,14 @@ export class ChainDataQueryApi {
             // promiseArr.push(func(i))
         }
         // await Promise.all(promiseArr)
-        connect.close()
+        await connect.close()
         return results
         // const results = []
         // for (let i = startHeight; i <= endHeight; i++) {
         //     results.push({
         //         address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
         //         height: i,
-        //         assets: { BFT: '54534168486354', NBB: '1256423168474' },
+        //         assets: '54534168486354',
         //         voteAward: '51456453131',
         //         forgeAward: '2145524154',
         //         isDelegate: false,
@@ -208,7 +250,7 @@ export class ChainDataQueryApi {
         //         addressType: 1,
         //         voteAward: '51456453131',
         //         forgeAward: '2145524154',
-        //         assets: { BFT: '54534168486354', NBB: '1256423168474' },
+        //         assets: '54534168486354',
         //     })
         // }
         // return results

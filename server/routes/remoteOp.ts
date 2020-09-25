@@ -169,11 +169,14 @@ export class RemoteOp {
             return result
         }
         const alreadySetNodeSet = new Set()
+        const nodeNameSet = new Set()
         for (let node of nodes) {
             if (node && node.host) {
                 if (alreadySetNodeSet.has(node.host)) continue
                 else {
                     alreadySetNodeSet.add(node.host)
+                    if (nodeNameSet.has(node.name)) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+                    if (node.name) nodeNameSet.add(node.name)
                     promiseArr.push(func(node))
                 }
             }

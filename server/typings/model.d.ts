@@ -10,9 +10,14 @@ declare type MongoModel = import('mongoose').Connection & {
     modCachePersistence: import('mongoose').Model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>
     modNodeIdentity: import('mongoose').Model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>
     modNodeManageConfig: import('mongoose').Model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>
+    modChainDataAnalysisResult: import('mongoose').Model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>
 }
 
 declare namespace BFChainGodEyesMongoModel {
+    //链数据分析结果
+    type ChainDataAnalysisResultInsertModel = BFChainGodEyes.ChainDataAnalysisResult
+    type ChainDataAnalysisResultModel = ChainDataAnalysisResultInsertModel & MongooseDocument
+
     //版本信息
     type VersionInfoInsertModel = BFChainGodEyes.Version
     type VersionInfoMongoModel = VersionInfoInsertModel & MongooseDocument

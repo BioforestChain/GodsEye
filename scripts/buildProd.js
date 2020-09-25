@@ -273,7 +273,7 @@ function restorePackageJson() {
 
   console.log(`start to generator lib.js and terser ...`)
   try {
-    childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -o ${relativeWorkDir}/libCache  --no-cache`, { stdio: ['inherit', 'inherit', 'pipe'] })
+    childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -o ${relativeWorkDir}/libCache`, { stdio: ['inherit', 'inherit', 'pipe'] })
     fs.unlinkSync(path.resolve(baseDir, 'build', 'lib.js'))
     fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build', 'lib.js'))
   } catch (e) {

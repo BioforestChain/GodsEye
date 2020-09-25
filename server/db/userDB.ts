@@ -20,21 +20,32 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
             .digest('hex')
     }
 
-    /**把配置中的用户插入到数据库,重复的可能会报错,但是问题不大 */
+    /**把配置中的用户插入到数据库*/
     async saveFromConfig() {
         const configUsers = configHelper.baseConfig.userInfo
-        if (configUsers && configUsers instanceof Array && configUsers.length) {
-            let insertArr: BFChainGodEyes.UserInfo[] = []
-            for (let u of configUsers) {
-                u.password = UserDB.encryptPassword(u.password)
-                u.bindingMagics = u.bindingMagics || []
-                u.uid = this._randomStringHelper.generateUidByEmail(u.email)
-                const exist = await this.model.findOne({ email: u.email }, { _id: 0, email: 1 })
-                if (!exist) insertArr.push(u)
-                // await this.model.updateOne({ email: u.email }, u, { upsert: true }).lean()
+        if (configUsers && Object.prototype.toString.call(configUsers) === '[object Object]') {
+            const user = Object.assign({}, configUsers)
+            user.password = UserDB.encryptPassword(user.password)
+            user.status = USER_STATUS.NORMAL
+            user.role = ROLE.SUPER_ADMIN
+            user.bindingMagics = []
+            user.uid = this._randomStringHelper.generateUidByEmail(user.email)
+            const superAdminInfo = await this.model.findOne({ role: ROLE.SUPER_ADMIN, email: { $ne: user.email } }, { _id: 0, email: 1 })
+            const myEmailAccount = await this.model.findOne({ email: user.email }, { _id: 0, role: 1, email: 1 })
+            let needInsert = false
+            if (myEmailAccount) {
+                if (myEmailAccount.role !== ROLE.SUPER_ADMIN) {
+                    await this.model.deleteOne({ email: user.email })
+                    needInsert = true
+                }
+            } else {
+                needInsert = true
             }
-            /**失败一个也不影响其他记录的保存 */
-            await this.model.insertMany(insertArr, { ordered: false, rawResult: false })
+            if (superAdminInfo) {
+                //如果已经有超级管理员并且包含不是配置里的用户,则把原有的超级管理员全部删除
+                await this.model.deleteMany({ role: ROLE.SUPER_ADMIN })
+            }
+            if (needInsert) await this.model.insertMany([user])
         }
     }
 

@@ -149,7 +149,7 @@ export class CheckRule {
     }
 
     /**
-     * 大于0的整数
+     * 大于等于0的整数
      * @param arg
      * @param ctx
      */
@@ -159,6 +159,32 @@ export class CheckRule {
         if (Number.isInteger(arg) === false) result = false
         if (arg < 0) result = false
         if (!result) throw 'should be a integer equal or greater than 0'
+    }
+
+    /**
+     * 大于等于1的整数
+     * @param arg
+     * @param ctx
+     */
+    @bindThis
+    async integerGte1(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (arg < 1) result = false
+        if (!result) throw 'should be a integer equal or greater than 1'
+    }
+
+    /**
+     * 大于等于2的整数
+     * @param arg
+     * @param ctx
+     */
+    @bindThis
+    async integerGte2(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (arg < 2) result = false
+        if (!result) throw 'should be a integer equal or greater than 2'
     }
 
     /**
@@ -449,6 +475,8 @@ export class CheckModel {
             fileArray,
             stringOfLength1_2000,
             isBoolean,
+            integerGte1,
+            integerGte2,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -653,35 +681,45 @@ export class CheckModel {
                 magic: crco([stringOfLengthGT0]),
             },
             ANALYZE_ASSETS: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
                 magic: crco([stringOfLengthGT0]),
                 address: crco([stringOfLengthGT0]),
-                startHeight: crco([integerGte0]),
-                endHeight: crco([integerGte0]),
+                startHeight: crco([integerGte1]),
+                endHeight: crco([integerGte1]),
             },
             ANALYZE_AWARD_DETAIL: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
                 magic: crco([stringOfLengthGT0]),
                 address: crco([stringOfLengthGT0]),
-                startHeight: crco([integerGte0]),
-                endHeight: crco([integerGte0]),
+                startHeight: crco([integerGte1]),
+                endHeight: crco([integerGte1]),
             },
             ANALYZE_DROP_BLOCK: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
                 magic: crco([stringOfLengthGT0]),
-                startHeight: crco([integerGte0]),
-                endHeight: crco([integerGte0]),
+                startHeight: crco([integerGte2]),
+                endHeight: crco([integerGte2]),
             },
             ANALYZE_QUERY_TRANSACTION: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
                 magic: crco([stringOfLengthGT0]),
-                startHeight: crco([integerGte0]),
-                endHeight: crco([integerGte0]),
+                startHeight: crco([integerGte1]),
+                endHeight: crco([integerGte1]),
                 signature: crco([stringOfLengthGT0], undefined, true),
                 senderId: crco([stringOfLengthGT0], undefined, true),
                 recipientId: crco([stringOfLengthGT0], undefined, true),
                 type: crco([stringOfLengthGT0], undefined, true),
             },
             ANALYZE_AWARD: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
                 magic: crco([stringOfLengthGT0]),
-                startRound: crco([integerGte0]),
-                endRound: crco([integerGte0]),
+                startRound: crco([integerGte1]),
+                endRound: crco([integerGte1]),
             },
             ANALYZE_GET_CHAIN_HEIGHT: {
                 magic: crco([stringOfLengthGT0]),
@@ -692,6 +730,9 @@ export class CheckModel {
             },
             GET_IMPORT_CHAIN_DATA_STATUS: {
                 magic: crco([stringOfLengthGT0]),
+            },
+            EXPORT_ANALYZE_DATA_RESULT: {
+                id: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs
