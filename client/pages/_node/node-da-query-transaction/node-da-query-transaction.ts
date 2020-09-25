@@ -62,12 +62,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   exportExcel() {}
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
-    this.data.forEach(item => {
-      item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
-      item.changeAssets = AmountEulerPipe.transform(item.changeAssets)
-      item.senderBalance = AmountEulerPipe.transform(item.forgeAward)
-      item.recipientBalance = AmountEulerPipe.transform(item.voteAward)
-    })
+    this.data = this.nodeService.daTableDataTransfer(this.data)
     this.dataSource = [
       { index: '高度', aa: 'height' },
       { index: '类型', aa: 'type' },
@@ -95,7 +90,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
     const params = { magic: this.magic, ...value }
-    if (!params.startHeight) params.startHeight = 0
+    if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight) params.endHeight = this.maxHeight
     const res = await this.api.daQueryTransaction(params)
     if (res.code === 0) {

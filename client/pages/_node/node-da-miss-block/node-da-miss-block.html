@@ -34,7 +34,7 @@
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
   </form>
   <div *ngIf="step === 2" class="da-result">
-    <table *ngIf="viewType===1" mat-table [dataSource]="dataSource">
+    <table *ngIf="viewType===1" mat-table [dataSource]="dataSource" class="table-1">
       <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
         <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>
         <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
