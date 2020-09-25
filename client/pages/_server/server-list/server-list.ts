@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { Component, ViewChildren } from '@angular/core'
 import { LoadingController, ViewWillEnter, NavController, ViewWillLeave } from '@ionic/angular'
 
 import './server-list.scss'
@@ -9,7 +9,6 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DBServers } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
-import { SwiperManager } from '@helpers/swipe-manager'
 
 @Component({
   selector: 'server-list',
@@ -24,18 +23,22 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private api: Api,
     private nav: NavController,
-    private swMgr: SwiperManager
   ) {
-    this.swMgr.init('name')
   }
 
   ionViewWillEnter(): void {
     this.reloadServers()
   }
   ionViewWillLeave() {
-    this.swMgr.destroySwipers()
     this.servers = []
     this.alreadySortedOnlineCount = 0
+  }
+  @ViewChildren('slides') slides
+  slidesActiveAny(i) {
+    this.slides.forEach((item, index) => {
+      if (i === index) return
+      item.slideTo(0)
+    })
   }
 
   servers: ServerInfo[] = []
@@ -102,7 +105,6 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadServers(event?) {
-    this.swMgr.destroySwipers()
     this.alreadySortedOnlineCount = 0
     try {
       const servers = await this.dbServers.getServers()
@@ -120,10 +122,6 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       if (event) {
         event.target.complete()
       }
-
-      setTimeout(() => {
-        this.swMgr.setupSwipers(this.servers, true)
-      }, 500)
     }
   }
 
@@ -144,7 +142,6 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       .subscribe(async x => {
         if (x) {
           await this.dbServers.deleteServer(name)
-          this.swMgr.removeSwiper(name)
           await this.reloadServers()
         }
       })

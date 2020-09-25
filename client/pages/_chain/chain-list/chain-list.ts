@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, ViewChild, ViewChildren } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
@@ -10,8 +10,6 @@ import { AppService, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
 
-
-import { SwiperManager } from '@helpers/swipe-manager'
 @Component({
   selector: 'chain-list',
   templateUrl: 'chain-list.html',
@@ -20,23 +18,27 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[] = []
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
+  userIsSuperAdmin = this.appService.userIsSuperAdmin
   @ViewChild('sidenav') sidenav: MatDrawer
 
-
+  @ViewChildren('slides') slides
+  slidesActiveAny(i) {
+    this.slides.forEach((item, index) => {
+      if (i === index) return
+      item.slideTo(0)
+    })
+  }
   constructor(
     private api: Api,
     public appService: AppService,
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private confirm: Confirm,
-    private swMgr: SwiperManager,
     private nav: NavController
   ) {
-    this.swMgr.init('magic')
   }
 
   ionViewWillLeave() {
-    this.swMgr.destroySwipers()
     this.list = []
   }
   getManagerName(item) {
@@ -72,16 +74,10 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     this.getChainList()
   }
   @asyncLoadingGenerator()
-  async getChainList(event?) {
-    this.swMgr.destroySwipers()
+  async getChainList() {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos
-    setTimeout(() => {
-      this.swMgr.setupSwipers(this.list,this.appService.userIsSuperAdmin)
-      if(event){
-        event.target.complete()
-      }
-    }, 500)
+
   }
   @asyncLoadingGenerator()
   async reloadServerInfo() {
@@ -97,7 +93,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   }
   goDetail(item) {
     // console.log(magic)
-    if (!this.appService.userIsSuperAdmin) {
+    if (!this.userIsSuperAdmin) {
       this.appService.setChainInfo(item)
       this.nav.navigateRoot(['node'])
     }
@@ -113,7 +109,6 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
           const r = await this.api.deleteChain({ magic })
           if (r.code === 0) {
             this.snackBar.success(`操作成功`)
-            this.swMgr.removeSwiper(magic)
             this.getChainList()
             await this.reloadServerInfo()
           } else {

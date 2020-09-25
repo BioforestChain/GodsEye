@@ -50,8 +50,8 @@
         </ion-refresher-content>
       </ion-refresher>
       <ul class="chain-list">
-        <li *ngFor="let item of list">
-          <div class="swiper-container" [attr.data-key]="item.magic" #slide>
+        <li *ngFor="let item of list; let i = index">
+          <!--<div class="swiper-container" [attr.data-key]="item.magic" #slide>
             <div class="swiper-wrapper">
               <div class="swiper-slide">
                 <div class="chain-content common-card" (click)="goDetail(item)">
@@ -66,7 +66,21 @@
                 <span *ngIf="appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
               </div>
             </div>
-          </div>
+          </div>-->
+          <ion-slides mode="ios" [options]="{ slidesPerView: 'auto', allowSlideNext: userIsSuperAdmin, allowSlidePrev: userIsSuperAdmin }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+            <ion-slide>
+              <div class="chain-content common-card" (click)="goDetail(item)">
+                <p class="magic">Magic: {{ item.magic }}</p>
+                <p class="admin">{{ 'admin' | fanyi }}: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
+                <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
+                <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
+                <a class="chain-list-detail" *ngIf="!appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
+              </div>
+            </ion-slide>
+            <ion-slide class="delete-btn">
+              <span class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
+            </ion-slide>
+          </ion-slides>
         </li>
       </ul>
       <div class="empty" *ngIf="list && list.length === 0">当前可操作的链列表为空</div>

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewChildren } from '@angular/core'
 import './node-list.scss'
 import { ViewWillEnter, ViewWillLeave, NavController, LoadingController } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
@@ -8,7 +8,6 @@ import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
-import { SwiperManager } from '@helpers/swipe-manager'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 
@@ -34,12 +33,19 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListNoBindIdentity = []
   packageTypes = ['unknown', 'PC节点', '移动节点']
   versionTypes = ['unknown', '正式版', '尝鲜版']
-
   versionList = []
+  userIsSuperAdmin = this.appService.userIsSuperAdmin
   goVersionDetail(v) {
-    if (!this.appService.userIsSuperAdmin) {
+    if (!this.userIsSuperAdmin) {
       this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
     }
+  }
+  @ViewChildren('slides') slides
+  slidesActiveAny(i) {
+    this.slides.forEach((item, index) => {
+      if (i === index) return
+      item.slideTo(0)
+    })
   }
   @asyncLoadingGenerator()
   async deleteVersion(v) {
@@ -55,7 +61,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       .subscribe(async x => {
         if (x) {
           await this.api.deleteVersion({ id: v.id })
-          this.swMgr.removeSwiper(v.id)
           await this.reloadVersionList()
         }
       })
@@ -70,11 +75,9 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     private appService: AppService,
     private nav: NavController,
     private nodeService: NodeService,
-    private swMgr: SwiperManager,
     private confirm: Confirm,
     private loadingController: LoadingController
   ) {
-    this.swMgr.init('id')
   }
   ngOnInit() {}
   ionViewWillEnter() {
@@ -128,29 +131,23 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     }
   }
   ionViewWillLeave() {
-    this.swMgr.destroySwipers()
     this.versionList = []
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   @asyncLoadingGenerator()
   async reloadVersionList() {
-    this.swMgr.destroySwipers()
     const res = await this.api.getVersionList({ offset: 0, limit: 50 })
     if (res.code === 0) {
       this.versionList = res.data.infos
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
-    setTimeout(() => {
-      this.swMgr.setupSwipers(this.versionList, !this.appService.userIsSuperAdmin)
-    }, 500)
   }
   daStatus: 1 | 2 | 3 | 4 | 5 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
   daHeight: null | number = null
   daDetail
   @asyncLoadingGenerator()
   async daReload() {
-    this.swMgr.destroySwipers()
     const heightRes = await this.api.daGetChainHeight({ magic: this.chainInfo.magic })
     if (heightRes.code === 0) {
       if (heightRes.data) {
