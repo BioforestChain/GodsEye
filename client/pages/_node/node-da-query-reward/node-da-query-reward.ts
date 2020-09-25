@@ -19,8 +19,8 @@ import * as ExportExcel from 'js-export-excel'
 export class NodeDaQueryReward implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    address: new FormControl('', [Validators.required,Validators.pattern(/[A-Za-z0-9]/)]),
-    startHeight: new FormControl(),
+    address: new FormControl('', [Validators.required,Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    startHeight: new FormControl('',[Validators.min(1)]),
     endHeight: new FormControl(),
     rewards: new FormControl(1),
   })

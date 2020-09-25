@@ -22,7 +22,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     if(this.appService.userIsChainAdmin){
       return '节点管理员'
     }
-    return FanyiPipe.transform('a_adminName')
+    return '管理员'
   }
   public newAdminRole = USER_ROLE.ChainAdmin
   public form = new FormGroup({

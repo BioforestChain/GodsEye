@@ -66,7 +66,7 @@
       <div class="unit">本</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.fee').hasError('min') || form.get('autoVote.fee').hasError('max')">
-      输入不符合要求，最低100
+      输入不符合要求
     </mat-error>
   </div>
   <div class="item-toggle" [class.disabled]="!enableAutoVote">

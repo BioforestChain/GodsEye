@@ -22,11 +22,11 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   transactionTypes = TRANSACTION_TYPES
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    senderId: new FormControl(),
-    recipientId: new FormControl(),
-    signature: new FormControl(),
+    senderId: new FormControl('',[Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    recipientId: new FormControl('',[Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    signature: new FormControl('',[Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     type: new FormControl(),
-    startHeight: new FormControl(99),
+    startHeight: new FormControl(99,[Validators.min(1)]),
     endHeight: new FormControl(99),
   })
   step: 1 | 2 = 1
