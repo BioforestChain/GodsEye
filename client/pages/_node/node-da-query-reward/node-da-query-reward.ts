@@ -21,7 +21,7 @@ export class NodeDaQueryReward implements ViewWillEnter, ViewWillLeave {
   form = new FormGroup({
     address: new FormControl('', [Validators.required,Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     startHeight: new FormControl('',[Validators.min(1)]),
-    endHeight: new FormControl(),
+    endHeight: new FormControl('',[Validators.min(1)]),
     rewards: new FormControl(1),
   })
   step: 1 | 2 = 1
