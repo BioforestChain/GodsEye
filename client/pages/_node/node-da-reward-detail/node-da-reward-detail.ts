@@ -19,8 +19,8 @@ import * as ExportExcel from 'js-export-excel'
 export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    startRound: new FormControl(),
-    endRound: new FormControl(),
+    startRound: new FormControl('',[Validators.min(1)]),
+    endRound: new FormControl('',[Validators.min(1)]),
   })
   step: 1 | 2 = 1
   data
