@@ -71,7 +71,7 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
     if (!params.endHeight) params.endHeight = this.maxHeight
     const res = await this.api.daDropBlock(params)
     if (res.code === 0) {
-      this.data = res.data
+      this.data = res.data.results
       this.transposition()
       this.step = 2
     } else {
