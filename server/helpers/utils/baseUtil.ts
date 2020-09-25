@@ -207,6 +207,21 @@ export class BaseUtil {
     }
 
     /**
+     * 获取文件名后缀
+     * @param filename
+     * @param toLowcase
+     */
+    getFilenameSuffix(filename: string, toLowcase = true) {
+        let result = null
+        const regResult = REGEX_OBJECT.GET_FILENAME_SUFFIX.exec(filename)
+        if (regResult && regResult.length) {
+            result = regResult[1]
+            if (toLowcase) result = result.toLowerCase()
+        }
+        return result
+    }
+
+    /**
      * 解压文件
      * @param {*} zipFile
      * @param {*} unzipPath

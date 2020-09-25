@@ -1,5 +1,5 @@
 import { Schema } from 'mongoose'
-import { VERIFICATION_CODE_VALID_TIME } from '../../common'
+import { VERIFICATION_CODE_VALID_TIME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
 
 function initDataBase(mongoDb: MongoModel) {
     // 版本信息表
@@ -24,12 +24,36 @@ function initDataBase(mongoDb: MongoModel) {
         },
         {
             timestamps: true,
+            versionKey: false,
         }
     )
 
     // versionInfoSchema.index({ id: 1 });
     versionInfoSchema.index({ versionNumber: -1, magic: 1, use: 1, os: 1 }, { unique: true })
     mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
+
+    /**链数据分析结果表 */
+    const chainDataAnalysisResultSchema = new Schema<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
+        {
+            /**查询条件 */
+            queryString: { type: String, required: true },
+            /**结果集 */
+            results: { type: Array, required: true },
+            /**过期时间 */
+            expires: { type: Date, required: true },
+            /**结果集长度 */
+            count: { type: Number, required: true },
+        },
+        {
+            versionKey: false,
+        }
+    )
+    chainDataAnalysisResultSchema.index({ queryString: 1 }, { unique: true })
+    chainDataAnalysisResultSchema.index({ expires: 1 }, { expires: `0ms` })
+    mongoDb.modChainDataAnalysisResult = mongoDb.model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
+        'chainDataAnalysisResult',
+        chainDataAnalysisResultSchema
+    )
 
     /**验证码信息表 */
     const verificationCodeSchema = new Schema<BFChainGodEyesMongoModel.VerificationInfoInsertModel>(
@@ -44,7 +68,6 @@ function initDataBase(mongoDb: MongoModel) {
             status: { type: Number, required: true },
         },
         {
-            _id: false,
             versionKey: false,
         }
     )
@@ -87,7 +110,6 @@ function initDataBase(mongoDb: MongoModel) {
         },
         {
             versionKey: false,
-            _id: false,
             timestamps: true,
             // {
             //     currentTime: () => Date.now(),
@@ -122,7 +144,6 @@ function initDataBase(mongoDb: MongoModel) {
         },
         {
             versionKey: false,
-            _id: false,
             timestamps: true,
         }
     )
@@ -148,7 +169,6 @@ function initDataBase(mongoDb: MongoModel) {
         },
         {
             versionKey: false,
-            _id: false,
             timestamps: true,
         }
     )

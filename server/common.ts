@@ -148,6 +148,10 @@ export enum RESPONSE_CODE {
     UNZIP_ERROR = 10145,
     /**已在导入中 */
     ALREADY_IN_IMPORT = 10146,
+    /**存在相同节点名 */
+    HAVE_SAME_NODE_NAME = 10147,
+    /**数据不存在或已失效 */
+    DATA_NOT_EXIST_OR_LOSE_EFFICACY = 10148,
 }
 
 export enum HTTP_METHODS {
@@ -281,6 +285,8 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     ANALYZE_SOURCE_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/sourceTransaction', auth: 2 },
     /**获取当前数据导入状态 */
     GET_IMPORT_CHAIN_DATA_STATUS: { method: HTTP_METHODS.GET, path: '/chain/data/status', auth: 2 },
+    /**导出数据分析结果 */
+    EXPORT_ANALYZE_DATA_RESULT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/export', auth: 2 },
 }
 
 export enum CHAIN_API_PATH {
@@ -378,6 +384,17 @@ export enum CHAIN_NET_TYPE {
     TEST = 'testnet',
 }
 
+/**
+ * 链数据分析函数名
+ */
+export enum ANALYZE_CHAIN_DATA_FUNCTION_NAME {
+    ANALYZE_ASSETS = 'analyzeAssets',
+    ANALYZE_AWARD_DETAIL = 'analyzeAwardDetail',
+    ANALYZE_DROP_BLOCK = 'analyzeDropBlock',
+    ANALYZE_QUERY_TRANSACTION = 'analyzeQueryTransaction',
+    ANALYZE_AWARD = 'analyzeAward',
+}
+
 export const REGEX_OBJECT = {
     VERSION: /^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i,
     HTTP_RANGE: /^bytes=([0-9]+)-/,
@@ -385,8 +402,11 @@ export const REGEX_OBJECT = {
     USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{6,12}$/,
     EMAIL: /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*\.[A-Za-z0-9]+\s*$/,
     HOST: /^.+:\d+$/,
+    GET_FILENAME_SUFFIX: /.*\.(.*)$/,
 }
 
+/**链数据分析结果有效时间 */
+export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000
 /**验证码有效时间 */
 export const VERIFICATION_CODE_VALID_TIME = 5 * 60 * 1000
 /**验证码获取间隔 */
