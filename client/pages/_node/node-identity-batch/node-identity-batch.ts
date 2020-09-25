@@ -15,7 +15,7 @@ import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
   selector: 'node-identity-batch',
   templateUrl: 'node-identity-batch.html',
 })
-export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
+export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   @ViewChild('nodeInput') nodeInput
 
@@ -31,29 +31,31 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewDidEnter, ViewWillL
     public nav: NavController,
     private appService: AppService,
     private nodeService: NodeService,
-    private loadingController: LoadingController,
-  ) {
-  }
+    private loadingController: LoadingController
+  ) {}
 
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeService.updateNodeList()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => {
-        return (item.status === NODE_LIST_TYPE.OPEN) &&
-          (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
-          (item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY)
+        return (
+          item.status === NODE_LIST_TYPE.OPEN &&
+          item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
+          item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
+        )
       })
     })
   }
 
-  ionViewDidEnter() {
-    this.nodeInput.nativeElement.onchange = event => {
-      this.file = event.target.files[0]
-      this.errorMessage = null
-      if (this.file && this.file.size > FILE_SIZE_LIMIT) {
-        this.errorMessage = 'fileSizeExceed'
-      }
+  handleFileChange(f) {
+    if (!f) {
+      return
+    }
+    this.file = f
+    this.errorMessage = null
+    if (this.file && this.file.size > FILE_SIZE_LIMIT) {
+      this.errorMessage = 'fileSizeExceed'
     }
   }
 

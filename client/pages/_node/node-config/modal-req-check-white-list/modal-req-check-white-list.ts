@@ -14,7 +14,7 @@ import './modal-req-check-white-list.scss'
   selector: 'modal-req-check-white-list',
   templateUrl: 'modal-req-check-white-list.html',
 })
-export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
+export class ModalReqCheckWhiteList {
   _localList: { selected: boolean; item: string }[] = []
 
   @Input() set peers(v) {
@@ -76,18 +76,14 @@ export class ModalReqCheckWhiteList implements AfterViewInit, OnDestroy {
   confirm() {
     this.modal.dismiss(this.peers)
   }
-  ngAfterViewInit() {
-    this.nodeInput.nativeElement.onchange = event => {
-      this.node = event.target.files[0]
-      this.errorMessage = null
-      if (this.node && this.node.size > FILE_SIZE_LIMIT) {
-        this.errorMessage = 'fileSizeExceed'
-      }
+  handleFileChange(f) {
+    if (!f) {
+      return
     }
-  }
-  ngOnDestroy() {
-    if (this.nodeInput) {
-      this.nodeInput.nativeElement.onchange = null
+    this.node = f
+    this.errorMessage = null
+    if (this.node && this.node.size > FILE_SIZE_LIMIT) {
+      this.errorMessage = 'fileSizeExceed'
     }
   }
   switchToAddNodePage() {

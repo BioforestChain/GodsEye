@@ -95,20 +95,19 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       this.form.controls['nodeIp'].setValue(host)
       this.host = host
     }
-    this.identityInput.nativeElement.onchange = event => {
-      this.identity = event.target.files[0]
-      this.errorMessage = null
-      if (this.identity && this.identity.size > FILE_SIZE_LIMIT) {
-        this.errorMessage = 'fileSizeExceed'
-      }
-    }
     this.addSecretKey()
   }
-  ionViewWillLeave() {
-    if (this.identityInput) {
-      this.identityInput.nativeElement.onchange = null
-      this.identityInput.nativeElement.value = ''
+  handleFileChange(f){
+    if (!f) {
+      return
     }
+    this.identity=f
+    this.errorMessage = null
+    if (this.identity && this.identity.size > FILE_SIZE_LIMIT) {
+      this.errorMessage = 'fileSizeExceed'
+    }
+  }
+  ionViewWillLeave() {
     if (this.formDirective) {
       this.formDirective.resetForm()
     }

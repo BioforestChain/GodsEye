@@ -51,12 +51,15 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
     })
-    this.input.nativeElement.onchange = event => {
-      this.file = event.target.files[0]
-      this.errorMessage = null
-      if (this.file && this.file.size > FILE_SIZE_LIMIT) {
-        this.errorMessage = 'fileSizeExceed'
-      }
+  }
+  handleFileChange(f){
+    if (!f) {
+      return
+    }
+    this.file=f
+    this.errorMessage = null
+    if (this.file && this.file.size > FILE_SIZE_LIMIT) {
+      this.errorMessage = 'fileSizeExceed'
     }
   }
   selectNode(node) {
@@ -201,10 +204,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     }
   }
   ionViewWillLeave() {
-    if (this.input) {
-      this.input.nativeElement.onchange = null
-      this.input.nativeElement.value = ''
-    }
+  
     this.step = 1
     this.file = null
     this.errorMessage = null

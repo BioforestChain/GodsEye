@@ -11,7 +11,7 @@ import { FILE_SIZE_LIMIT } from '@helpers/constants'
   selector: 'chain-add',
   templateUrl: 'chain-add.html',
 })
-export class ChainAdd implements AfterViewInit, OnDestroy {
+export class ChainAdd {
   @ViewChild('genesisBlockBox') genesisBlockBox
   @ViewChild('genesisBlockInput') genesisBlockInput
   @ViewChild('licenseBox') licenseBoxInput
@@ -20,42 +20,34 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
   license: null | File
   errorMessage: string | null
   get disabled() {
-    if(this.errorMessage) return true
+    if (this.errorMessage) return true
     if (!this.genesisBlock) return true
     if (!this.license) return true
     return false
   }
-  constructor(
-    private api: Api,
-    private snackBar: SnackBar,
-    private nav: NavController,
-    private loadingController:LoadingController
-  ) {
-  }
-  ngAfterViewInit() {
-
-    this.genesisBlockInput.nativeElement.onchange = (v) => {
-      this.genesisBlock = v.target.files[0] || null
-      this.errorMessage = null
-      this.checkSize()
-    }
-    this.licenseInput.nativeElement.onchange = (v) => {
-      this.license = v.target.files[0] || null
-      this.errorMessage = null
-      this.checkSize()
-    }
-    
-  }
+  constructor(private api: Api, private snackBar: SnackBar, private nav: NavController, private loadingController: LoadingController) {}
   checkSize() {
     ;[this.genesisBlock, this.license].forEach(x => {
-      if (x && (x!.size > FILE_SIZE_LIMIT)) {
+      if (x && x!.size > FILE_SIZE_LIMIT) {
         this.errorMessage = 'fileSizeExceed'
       }
     })
   }
-  ngOnDestroy() {
-    this.genesisBlockInput.nativeElement.onchange = null
-    this.licenseInput.nativeElement.onchange = null
+  handleLicenseFileChange(f) {
+    if (!f) {
+      return
+    }
+    this.license = f
+    this.errorMessage = null
+    this.checkSize()
+  }
+  handleGenesisBlockFileChange(f) {
+    if (!f) {
+      return
+    }
+    this.genesisBlock = f
+    this.errorMessage = null
+    this.checkSize()
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -70,7 +62,7 @@ export class ChainAdd implements AfterViewInit, OnDestroy {
       this.nav.navigateForward(['chain', 'list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
-        this.errorMessage=`r_${res.code}`
+        this.errorMessage = `r_${res.code}`
       }
       this.snackBar.error(`c_fileUploadFail`)
     }

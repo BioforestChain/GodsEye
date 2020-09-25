@@ -35,7 +35,7 @@
     <div [ngClass]="['batch-input', mode!=='batch'?'hide':'']">
       <div class="upload">
         <div class="upload-content" #nodeBox>
-          <input type="file" #nodeInput accept="application/json" />
+          <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />
           <div class="upload-content-info" *ngIf="!node">
             <span class="i-icon icon_add_20"></span>
             <p>{{ '导入节点IP文件.json格式' | fanyi }}</p>
