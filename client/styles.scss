@@ -253,6 +253,15 @@ ion-header.common {
 }
 ion-content {
   // 滑动删除列表
+  ion-slides.slide-delete {
+    width: 31.25rem;
+    ion-slide {
+      > div {
+        width: 100%;
+      }
+    }
+
+  }
   .swiper-container {
     margin-top: 1rem;
     width: 100%;
@@ -278,7 +287,6 @@ ion-content {
       }
       &:last-child {
         width: 5.67rem;
-
       }
     }
   }
@@ -373,6 +381,7 @@ mat-checkbox.common {
   }
 }
 .common-add-btn {
+  outline: none;
   animation: appear-7 .8s forwards;
   position: fixed;
   cursor: pointer;

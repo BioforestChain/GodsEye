@@ -108,8 +108,8 @@
     </mat-tab>
     <mat-tab label="版本管理">
       <ul class="version-list">
-        <li *ngFor="let item of versionList">
-          <div class="swiper-container" [attr.data-key]="item.id">
+        <li *ngFor="let item of versionList; let i = index">
+          <!--<div class="swiper-container" [attr.data-key]="item.id">
             <div class="swiper-wrapper">
               <div class="swiper-slide">
                 <div class="version-content common-card" (click)="goVersionDetail(item)">
@@ -133,7 +133,28 @@
               </div>
             </div>
           </div>
-        </li>
+        </li>-->
+        <ion-slides mode="ios" [options]="{ slidesPerView: 'auto', allowSlideNext: !userIsSuperAdmin, allowSlidePrev: !userIsSuperAdmin }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+          <ion-slide>
+            <div class="version-content common-card" (click)="goVersionDetail(item)">
+              <p class="title">版本号: V{{ item.version }}</p>
+              <div class="props">
+                <div>
+                  <p>发布区块高度: {{item.height}}</p>
+                  <p>应用类型: {{packageTypes[item.packageType]}}</p>
+                  <p>版本类型: {{versionTypes[item.versionType]}}</p>
+                </div>
+                <div>
+                  <p>上传版本时间: {{item.createdAt | dateFormat }}</p>
+                  <p>操作系统: {{item.os}}</p>
+                </div>
+              </div>
+            </div>
+          </ion-slide>
+          <ion-slide class="delete-btn">
+            <span *ngIf="!appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
+          </ion-slide>
+        </ion-slides>
       </ul>
       <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
       <div class="common-add-btn" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>

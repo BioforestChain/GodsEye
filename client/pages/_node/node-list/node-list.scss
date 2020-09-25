@@ -415,6 +415,11 @@ node-list {
 
   // version
   .version-list {
+    li {
+      &:last-child {
+        margin-bottom: 12rem;
+      }
+    }
     .version-content {
       padding-bottom: $size-16;
       margin-top: 0;

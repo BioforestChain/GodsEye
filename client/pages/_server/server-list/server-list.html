@@ -12,8 +12,8 @@
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
     </ion-refresher-content>
   </ion-refresher>
-  <div class="server-list-swiper-container" *ngFor="let s of servers">
-    <div class="swiper-container" [attr.data-key]="s.name">
+  <div class="server-list-swiper-container" *ngFor="let s of servers; let i = index">
+    <!--<div class="swiper-container" [attr.data-key]="s.name">
       <div class="swiper-wrapper">
         <div class="swiper-slide">
           <div [ngClass]="['common-card', s.status === 'off' ? 'disabled' : '']" (click)="handleServerClick(s)">
@@ -38,6 +38,30 @@
           <span class="i-icon icon_delete_circle_40" (click)="deleteServer(s.name)"></span>
         </div>
       </div>
-    </div>
+    </div>-->
+    <ion-slides mode="ios" [options]="{ slidesPerView: 'auto' }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+      <ion-slide>
+        <div [ngClass]="['common-card', s.status === 'off' ? 'disabled' : '']" (click)="handleServerClick(s)">
+          <div class="card-header">
+            <div class="title">{{ s.name }}</div>
+            <div [ngClass]="['status', s.status === 'on' ? 'is-active' : '']">
+              <span *ngIf="s.status === 'on'">{{ 'poweron' | fanyi }}</span>
+              <span *ngIf="s.status === 'off'">{{ 'poweroff' | fanyi }}</span>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="ip">IP:{{ s.host }}</div>
+            <div class="stat">
+              <stat-item [className]="'icon_chain_30' + getStatIconSuffix(s)" [count]="s.chainCount" [name]="'chainCount' | fanyi"></stat-item>
+              <stat-item [className]="'icon_admin_30' + getStatIconSuffix(s)" [count]="s.managerCount" [name]="'admin' | fanyi"></stat-item>
+              <stat-item [className]="'icon_users_30' + getStatIconSuffix(s)" [count]="s.userCount" [name]="'userCount' | fanyi"></stat-item>
+            </div>
+          </div>
+        </div>
+      </ion-slide>
+      <ion-slide class="delete-btn">
+        <span class="i-icon icon_delete_circle_40" (click)="deleteServer(s.name)"></span>
+      </ion-slide>
+    </ion-slides>
   </div>
 </ion-content>
