@@ -18,7 +18,7 @@ import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
   selector: 'node-add',
   templateUrl: 'node-add.html',
 })
-export class NodeAdd implements ViewDidEnter, ViewWillLeave {
+export class NodeAdd implements ViewWillLeave {
   pageStatus: 'input' | 'result' = 'input'
   mode: 'batch' | 'single' = 'batch'
   result = {
@@ -27,7 +27,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     bindFailInfo: [],
     successCount: 0,
     failCount: 0,
-    bindFailInfoCount: 0
+    bindFailInfoCount: 0,
   }
   step: 1 | 2 | 3 = 1
   secretPrefix = 'secretKey'
@@ -42,7 +42,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private appService: AppService,
-    private nodeService: NodeService,
+    private nodeService: NodeService
   ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
@@ -64,27 +64,24 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     nodeName: new FormControl('', [Validators.maxLength(16), Validators.minLength(2)]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
-  ionViewDidEnter() {
-    this.nodeInput.nativeElement.onchange = event => {
-      this.node = event.target.files[0]
-      this.errorMessage = null
-      if(this.node && this.node.size>FILE_SIZE_LIMIT) {
-        this.errorMessage = 'fileSizeExceed'
-      }
+  handleFileChange(f) {
+    if (!f) {
+      return
+    }
+    this.node = f
+    this.errorMessage = null
+    if (this.node && this.node.size > FILE_SIZE_LIMIT) {
+      this.errorMessage = 'fileSizeExceed'
     }
   }
   ionViewWillLeave() {
-    if (this.nodeInput) {
-      this.nodeInput.nativeElement.onchange = null
-      this.nodeInput.nativeElement.value = ''
-    }
     if (this.formDirective) {
       this.formDirective.resetForm()
     }
     this.step = 1
     this.node = null
     this.errorMessage = null
-    this.secretIndex=0
+    this.secretIndex = 0
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
@@ -109,7 +106,7 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
     this.result.bindFailInfo = res.data[ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL] || []
 
     this.result.successCount = this.result.successInfo.length
-    this.result.failCount = this.result.failInfo .length
+    this.result.failCount = this.result.failInfo.length
     this.result.bindFailInfoCount = this.result.bindFailInfo.length
     this.step = 2
   }
@@ -233,13 +230,13 @@ export class NodeAdd implements ViewDidEnter, ViewWillLeave {
       const res = await this.api.batchAddNode(params)
       if (res.code === 0) {
         this.showResDetail(res)
-        const successList = [];
-        [].concat(this.result.successInfo, this.result.bindFailInfo).forEach(item => {
+        const successList = []
+        ;[].concat(this.result.successInfo, this.result.bindFailInfo).forEach(item => {
           for (const item2 of json) {
             if (item.host === item2.host) {
               successList.push({
                 password: item2.password,
-                host: item.host.split(':')[0]
+                host: item.host.split(':')[0],
               })
             }
           }

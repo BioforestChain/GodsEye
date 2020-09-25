@@ -19,7 +19,10 @@
         <span class="i-icon icon_error_16_hui"></span>
       </div>
       <mat-error *ngIf="form.controls['address'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: 'addressAddress' | fanyi } }}
+        {{ 'require#key#' | fanyi: { key: '地址' } }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['address'].hasError('pattern')">
+        {{ 'invalid#key#' | fanyi: { key: '地址' } }}
       </mat-error>
     </mat-form-field>
     <div class="range">

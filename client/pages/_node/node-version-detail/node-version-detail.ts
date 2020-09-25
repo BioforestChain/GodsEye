@@ -16,7 +16,7 @@ import { ActivatedRoute } from '@angular/router'
   selector: 'node-version-detail',
   templateUrl: 'node-version-detail.html',
 })
-export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit {
+export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -33,37 +33,33 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     if (!this.versionInfo.files || this.versionInfo.files.length === 0) return undefined
     return this.versionInfo.files[0].name
   }
-  ngAfterViewInit(): void {
-    if (this.usingMode === 'view') {
+
+  handleFileChange(f) {
+    if(!f){
       return
     }
-    this.fileInput.nativeElement.onchange = v => {
-      const f = v.target.files[0] || null
-      if (f.size > FILE_SIZE_LIMIT) {
-        this.snackBar.error('文件大小超出限制')
-      } else {
-        this.file = f
-      }
+    if (f.size > FILE_SIZE_LIMIT) {
+      this.snackBar.error('文件大小超出限制')
+    } else {
+      this.file = f
     }
-    this.imageInput.nativeElement.onchange = v => {
-      let acceptedFiles = v.target.files
+  }
+  handleImageFileChange(files) {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i]
 
-      for (let i = 0; i < acceptedFiles.length; i++) {
-        const f = acceptedFiles[i]
-
-        if (i + this.uploadImages.length >= 9) {
-          return
-        }
-        if (f.size > IMAGE_FILE_SIZE_LIMIT) {
-          this.snackBar.error('文件大小超出限制')
-          break
-        }
-        const reader = new FileReader()
-        reader.onload = e => {
-          this.uploadImages.push({ index: this.uploadImages.length, name: f.name, dataUrl: e.target.result as string, file: f })
-        }
-        reader.readAsDataURL(f)
+      if (i + this.uploadImages.length >= 9) {
+        return
       }
+      if (f.size > IMAGE_FILE_SIZE_LIMIT) {
+        this.snackBar.error('文件大小超出限制')
+        break
+      }
+      const reader = new FileReader()
+      reader.onload = e => {
+        this.uploadImages.push({ index: this.uploadImages.length, name: f.name, dataUrl: e.target.result as string, file: f })
+      }
+      reader.readAsDataURL(f)
     }
   }
   get canAddImage() {
@@ -98,11 +94,11 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     { label: '稳定版', value: 1 },
   ]
   form = new FormGroup({
-    version: new FormControl('', [Validators.required]),
+    version: new FormControl('', [Validators.required,Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
     packageType: new FormControl(2, [Validators.required]),
     os: new FormControl('android', [Validators.required]),
     versionType: new FormControl(1, [Validators.required]),
-    content: new FormControl(''),
+    content: new FormControl('',[Validators.required]),
     height: new FormControl('', [Validators.required]),
   })
 
@@ -112,14 +108,15 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
 
   @ViewChild('imageInput') imageInput
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
-  currentImageViewIndex:number|null = null
-  getVersionImage(name){
+  currentImageViewIndex: number | null = null
+  getVersionImage(name) {
     return `//${this.serverInfo.host}/version/image?version=${this.version}&os=${this.os}&use=1&magic=${this.magic}&filename=${name}`
   }
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex(x => x.index === index)
     if (idx >= 0) {
       this.uploadImages.splice(idx, 1)
+      this.imageInput.nativeElement.value = ''
     }
   }
   get canSubmit() {
@@ -182,8 +179,8 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
         return '版本详情'
     }
   }
-  get isShowingImages(){
-    return this.currentImageViewIndex!==null
+  get isShowingImages() {
+    return this.currentImageViewIndex !== null
   }
   ionViewWillLeave() {
     if (this.usingMode === 'view') {
@@ -192,7 +189,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave, 
     if (this.appTypeSub) {
       this.appTypeSub.unsubscribe()
     }
-    this.currentImageViewIndex=null
+    this.currentImageViewIndex = null
   }
   @asyncLoadingGenerator()
   async submit() {

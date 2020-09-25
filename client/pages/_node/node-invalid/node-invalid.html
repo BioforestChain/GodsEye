@@ -50,7 +50,7 @@
     <div class="batch-input">
       <div class="upload">
         <div class="upload-content">
-          <input type="file" #input accept="application/json" />
+          <input type="file" (change)="handleFileChange($event.target.files[0])" #input accept="application/json" />
           <div class="upload-content-info" *ngIf="!file">
             <span class="i-icon icon_add_20"></span>
             <p>{{ '导入节点密码文件' | fanyi }}</p>
