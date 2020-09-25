@@ -20,7 +20,7 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     startHeight: new FormControl('',[Validators.min(1)]),
-    endHeight: new FormControl(),
+    endHeight: new FormControl('',[Validators.min(1)]),
   })
   step: 1 | 2 = 1
   data
