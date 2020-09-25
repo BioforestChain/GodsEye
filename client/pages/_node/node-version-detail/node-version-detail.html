@@ -145,6 +145,9 @@
       <mat-error *ngIf="form.controls['height'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '高度' | fanyi } }}
       </mat-error>
+      <mat-error *ngIf="form.controls['height'].hasError('min')">
+        {{ 'invalid#key#' | fanyi: { key: '高度' | fanyi } }}
+      </mat-error>
     </div>
 
     <div class="button-only">

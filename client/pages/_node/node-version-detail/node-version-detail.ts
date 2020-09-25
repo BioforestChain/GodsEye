@@ -35,14 +35,10 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
   }
 
   handleFileChange(f) {
-    if(!f){
+    if (!f) {
       return
     }
-    if (f.size > FILE_SIZE_LIMIT) {
-      this.snackBar.error('文件大小超出限制')
-    } else {
-      this.file = f
-    }
+    this.file = f
   }
   handleImageFileChange(files) {
     for (let i = 0; i < files.length; i++) {
@@ -94,12 +90,12 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     { label: '稳定版', value: 1 },
   ]
   form = new FormGroup({
-    version: new FormControl('', [Validators.required,Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
+    version: new FormControl('', [Validators.required, Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
     packageType: new FormControl(2, [Validators.required]),
     os: new FormControl('android', [Validators.required]),
     versionType: new FormControl(1, [Validators.required]),
-    content: new FormControl('',[Validators.required]),
-    height: new FormControl('', [Validators.required]),
+    content: new FormControl('', [Validators.required]),
+    height: new FormControl('', [Validators.required, Validators.min(1)]),
   })
 
   @ViewChild('uploadBox') uploadBox

@@ -19,7 +19,7 @@ import * as ExportExcel from 'js-export-excel'
 export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    startHeight: new FormControl(),
+    startHeight: new FormControl('',[Validators.min(1)]),
     endHeight: new FormControl(),
   })
   step: 1 | 2 = 1

@@ -18,6 +18,9 @@
       <div *ngIf="form.value.senderId" matSuffix aria-label="Clear" (click)="form.controls['senderId'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
+      <mat-error *ngIf="form.controls['senderId'].hasError('pattern')">
+        {{ 'invalid#key#' | fanyi: { key: '地址' } }}
+      </mat-error>
     </mat-form-field>
     <mat-form-field floatLabel="always">
       <div class="label">{{ '接收者地址' | fanyi }}</div>
@@ -26,6 +29,9 @@
       <div *ngIf="form.value.recipientId" matSuffix aria-label="Clear" (click)="form.controls['recipientId'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
+      <mat-error *ngIf="form.controls['recipientId'].hasError('pattern')">
+        {{ 'invalid#key#' | fanyi: { key: '地址' } }}
+      </mat-error>
     </mat-form-field>
     <mat-form-field floatLabel="always">
       <div class="label">{{ '事件签名' | fanyi }}</div>
@@ -34,6 +40,9 @@
       <div *ngIf="form.value.signature" matSuffix aria-label="Clear" (click)="form.controls['signature'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
+      <mat-error *ngIf="form.controls['signature'].hasError('pattern')">
+        {{ 'invalid#key#' | fanyi: { key: '签名' } }}
+      </mat-error>
     </mat-form-field>
 
     <div class="item-select">
@@ -61,6 +70,9 @@
           <div class="label hide">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
           <input type="number" matInput formControlName="startHeight" placeholder="请输入最低范围" autocomplete="off" />
+          <mat-error *ngIf="form.controls['startHeight'].hasError('min')">
+            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
+          </mat-error>
         </mat-form-field>
         <div class="line"></div>
         <mat-form-field floatLabel="always">
