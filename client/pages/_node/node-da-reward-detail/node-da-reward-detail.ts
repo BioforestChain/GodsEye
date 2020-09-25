@@ -86,7 +86,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     if (!params.endRound) params.endRound = Math.ceil(this.maxHeight / 57)
     const res = await this.api.daAward(params)
     if (res.code === 0) {
-      this.data = res.data
+      this.data = res.data.results
       this.transposition()
       this.step = 2
     } else {
