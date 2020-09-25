@@ -62,11 +62,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   // }
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
-    this.data.forEach(item => {
-      item.forgeAward = AmountEulerPipe.transform(item.forgeAward)
-      item.voteAward = AmountEulerPipe.transform(item.voteAward)
-      item.assets = AmountEulerPipe.transform(item.assets.BFT)
-    })
+    this.data = this.nodeService.daTableDataTransfer(this.data)
     this.dataSource = [
       { index: '地址', aa: 'address' },
       { index: '地址类型', aa: 'addressType' },
@@ -82,7 +78,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
     const params = { magic: this.magic, ...value }
-    if (!params.startRound) params.startRound = 0
+    if (!params.startRound) params.startRound = 1
     if (!params.endRound) params.endRound = Math.ceil(this.maxHeight / 57)
     const res = await this.api.daAward(params)
     if (res.code === 0) {

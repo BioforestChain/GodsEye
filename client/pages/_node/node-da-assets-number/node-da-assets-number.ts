@@ -65,13 +65,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   exportExcel() {}
   transposition() {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
-    this.data.forEach(item => {
-      item.changeAssets = AmountEulerPipe.transform(item.changeAssets)
-      item.forgeAward = AmountEulerPipe.transform(item.forgeAward)
-      item.voteAward = AmountEulerPipe.transform(item.voteAward)
-      item.isDelegate = item.isDelegate ? '是' : '否'
-      item.accountStatus = item.accountStatus === 0 ? '正常' : '冻结状态'
-    })
+    this.data = this.nodeService.daTableDataTransfer(this.data)
     this.dataSource = [
       { index: '地址', aa: 'address' },
       { index: '高度', aa: 'height' },
@@ -86,13 +80,14 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     // -   accountStatus: 账户状态 0 为正常 1 为冻结状态
     // -   isDelegate: 是否为受托人 0 为普通账户 1 为受托人
     // -   isAcceptVote: 是否接收投票 0 为不接收 1 为接收投票
+    // -   addressType: 1.普通地址  2.创世受托人  3.普通受托人
   }
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
     const params = { magic: this.magic, ...value }
-    if (!params.startHeight) params.startHeight = 0
+    if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight) params.endHeight = this.maxHeight
     const res = await this.api.daAssets(params)
     if (res.code === 0) {

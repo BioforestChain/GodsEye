@@ -5,6 +5,8 @@ import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
 import { cryptoSha256 } from '@helpers/utils'
 import { DBNodes } from '@helpers/db'
+import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
+import { FanyiPipe } from '@pipes/fanyi/fanyi'
 
 export interface NodeDetail {
   createAt: string,
@@ -125,5 +127,24 @@ export class NodeService {
       return { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...x }
     })
     await this.dbNodes.addNodes(entities)
+  }
+  daTableDataTransfer(data) {
+    data.forEach(item => {
+      if (item.type !== undefined) item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
+      if (item.changeAssets !== undefined) {
+        item.changeAssets = Object.keys(item.changeAssets).map(key => {
+          return `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`
+        }).join(';\n')
+      }
+      if (item.recipientBalance !== undefined) item.recipientBalance = AmountEulerPipe.transform(item.recipientBalance)
+      if (item.assets !== undefined) item.assets = AmountEulerPipe.transform(item.assets)
+      if (item.senderBalance !== undefined) item.senderBalance = AmountEulerPipe.transform(item.senderBalance)
+      if (item.forgeAward !== undefined) item.forgeAward = AmountEulerPipe.transform(item.forgeAward)
+      if (item.voteAward !== undefined) item.voteAward = AmountEulerPipe.transform(item.voteAward)
+      if (item.isDelegate !== undefined) item.isDelegate = item.isDelegate ? '是' : '否'
+      if (item.accountStatus !== undefined) item.accountStatus = item.accountStatus === 0 ? '正常' : '冻结状态'
+      if (item.addressType !== undefined) item.addressType = item.addressType === 1 ? '普通地址' : item.addressType === 2 ? '创世受托人' : '普通受托人'
+    })
+    return data
   }
 }

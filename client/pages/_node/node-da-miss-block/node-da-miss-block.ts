@@ -67,7 +67,7 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
     const params = { magic: this.magic, ...value }
-    if (!params.startHeight) params.startHeight = 0
+    if (!params.startHeight) params.startHeight = 2
     if (!params.endHeight) params.endHeight = this.maxHeight
     const res = await this.api.daDropBlock(params)
     if (res.code === 0) {
