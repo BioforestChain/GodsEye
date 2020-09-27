@@ -59,10 +59,14 @@ export class NodeService {
     this.nodeListSubject.next(this.nodeList)
     this.pollingNodeDetail()
   }
-  pollingNodeDetail() {
-    for (let i = 0, l = this.nodeList.length; i < l; i++) {
-      if (this.nodeList[i].status === NODE_LIST_TYPE.ALL) {
-        this.getNodeDetailAjax(this.nodeList[i])
+  pollingNodeDetail(host?) {
+    if (host) {
+      this.getNodeDetailAjax(host)
+    } else {
+      for (let i = 0, l = this.nodeList.length; i < l; i++) {
+        if (this.nodeList[i].status === NODE_LIST_TYPE.ALL) {
+          this.getNodeDetailAjax(this.nodeList[i])
+        }
       }
     }
   }

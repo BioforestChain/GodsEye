@@ -152,10 +152,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     if (heightRes.code === 0) {
       if (heightRes.data) {
         this.daHeight = heightRes.data
-        this.daStatus = 3
       } else {
         this.daHeight = null
-        this.daStatus = 1
       }
     } else {
       this.snackBar.error(`r_${heightRes.code}`)
