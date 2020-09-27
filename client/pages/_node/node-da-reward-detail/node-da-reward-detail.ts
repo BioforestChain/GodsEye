@@ -8,8 +8,10 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
-import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
-import * as ExportExcel from 'js-export-excel'
+import { fromEvent, Subscription } from 'rxjs'
+import { PAGE_SIZE } from '@helpers/constants'
+import { debounceTime } from 'rxjs/operators'
+import { infiniteScroll } from '@helpers/utils'
 
 @Component({
   selector: 'node-da-reward-detail',
@@ -18,17 +20,20 @@ import * as ExportExcel from 'js-export-excel'
 @DAForm({ fileName: '奖励明细' })
 export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
+  @ViewChild('tableContainer') tableContainer
   form = new FormGroup({
     startRound: new FormControl('',[Validators.min(1)]),
     endRound: new FormControl('',[Validators.min(1)]),
   })
   step: 1 | 2 = 1
-  data
+  data = []
   dataSource
   displayColumn
   displayColumn2
   viewType: 1 | 2 = 2
   maxHeight
+  sub: Subscription
+
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -39,6 +44,11 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {}
   magic = this.appService.getChainInfo().magic
+  pages = {
+    offset: 0,
+    limit: PAGE_SIZE,
+    count: -1
+  }
   get RangeError() {
     const { startRound, endRound } = this.form.value
     if (!startRound || !endRound) return false
@@ -49,10 +59,18 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
+    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll').pipe(debounceTime(200)).subscribe(event => {
+      infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
+    })
   }
-  ionViewWillLeave() {}
+  ionViewWillLeave() {
+    if (this.sub) this.sub.unsubscribe()
+  }
+  exportId
   @asyncLoadingGenerator()
-  exportExcel() {}
+  async exportExcel() {
+    await this.nodeService.exportExcel(this.exportId)
+  }
   // {
   //   address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
   //   addressType: 1,
@@ -60,8 +78,9 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   //   forgeAward: '2145524154',
   //   assets: { BFT: '54534168486354', NBB: '1256423168474' },
   // }
-  transposition() {
+  transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
+    this.data = [].concat(this.data, this.nodeService.daTableDataTransfer(result))
     this.data = this.nodeService.daTableDataTransfer(this.data)
     this.dataSource = [
       { index: '地址', aa: 'address' },
@@ -77,13 +96,14 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const params = { magic: this.magic, ...value }
+    const params = { magic: this.magic, ...value, ...this.pages }
     if (!params.startRound) params.startRound = 1
     if (!params.endRound) params.endRound = Math.ceil(this.maxHeight / 57)
     const res = await this.api.daAward(params)
     if (res.code === 0) {
-      this.data = res.data.results
-      this.transposition()
+      this.pages.count = res.data.count
+      this.transposition(res.data.results)
+      this.exportId = res.data.id
       this.step = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
@@ -92,6 +112,12 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   back() {
     if (this.step === 2) {
       this.step = 1
+      this.pages = {
+        offset: 0,
+        limit: PAGE_SIZE,
+        count: -1
+      }
+      this.data = []
     } else {
       this.nav.back()
     }

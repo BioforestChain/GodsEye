@@ -8,11 +8,11 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
-import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
-import * as ExportExcel from 'js-export-excel'
-import { TRANSACTION_TYPES } from '@helpers/constants'
-import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { PAGE_SIZE, TRANSACTION_TYPES } from '@helpers/constants'
 import { ModalNodeDaTransactionDetail } from '../node-da-transaction-detail/node-da-transaction-detail'
+import { infiniteScroll } from '@helpers/utils'
+import { fromEvent, Subscription } from 'rxjs'
+import { debounceTime } from 'rxjs/operators'
 
 @Component({
   selector: 'node-da-query-transaction',
@@ -22,21 +22,24 @@ import { ModalNodeDaTransactionDetail } from '../node-da-transaction-detail/node
 export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   transactionTypes = TRANSACTION_TYPES
   @ViewChild(FormGroupDirective) formDirective
+  @ViewChild('tableContainer') tableContainer
   form = new FormGroup({
     senderId: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     recipientId: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     signature: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     type: new FormControl(),
     startHeight: new FormControl(99, [Validators.min(1)]),
-    endHeight: new FormControl(99),
+    endHeight: new FormControl(121),
   })
   step: 1 | 2 = 1
-  data
+  data = []
   dataSource
   displayColumn
   displayColumn2
   viewType: 1 | 2 = 2
   maxHeight
+  sub: Subscription
+
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -48,6 +51,11 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {}
   magic = this.appService.getChainInfo().magic
+  pages = {
+    offset: 0,
+    limit: PAGE_SIZE,
+    count: -1
+  }
   get RangeError() {
     const { startHeight, endHeight } = this.form.value
     if (!startHeight || !endHeight) return false
@@ -58,13 +66,22 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
+    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll').pipe(debounceTime(200)).subscribe(event => {
+      infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
+    })
   }
-  ionViewWillLeave() {}
+  ionViewWillLeave() {
+    if (this.sub) this.sub.unsubscribe()
+  }
+  exportId
   @asyncLoadingGenerator()
-  exportExcel() {}
-  transposition() {
+  async exportExcel() {
+    await this.nodeService.exportExcel(this.exportId)
+  }
+  transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
-    this.data = this.nodeService.daTableDataTransfer(this.data)
+    this.data = [].concat(this.data, this.nodeService.daTableDataTransfer(result))
+    console.log(this.data)
     this.dataSource = [
       { index: '高度', aa: 'height' },
       { index: '类型', aa: 'type' },
@@ -92,13 +109,14 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const params = { magic: this.magic, ...value }
+    const params = { magic: this.magic, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight) params.endHeight = this.maxHeight
     const res = await this.api.daQueryTransaction(params)
     if (res.code === 0) {
-      this.data = res.data.results
-      this.transposition()
+      this.pages.count = res.data.count
+      this.transposition(res.data.results)
+      this.exportId = res.data.id
       this.step = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
@@ -126,6 +144,12 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   back() {
     if (this.step === 2) {
       this.step = 1
+      this.pages = {
+        offset: 0,
+        limit: PAGE_SIZE,
+        count: -1
+      }
+      this.data = []
     } else {
       this.nav.back()
     }

@@ -166,3 +166,5 @@ export enum IMPORT_STATUS {
   IMPORTED_AND_CAN_UPDATE = 4,
   IMPORTED_AND_NO_UPDATE = 5,
 }
+
+export const PAGE_SIZE = 20

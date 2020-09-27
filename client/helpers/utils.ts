@@ -66,7 +66,34 @@ export async function getAddressFromSecret(secret, bnid) {
   return finalAddress
 }
 
-
+export function infiniteScroll(event, viewType, pages, cb) {
+  if (pages.offset + pages.limit >= pages.count) return
+  let shouldGetNext = false
+  if (viewType === 1) {
+    const scrollWidth = event.target.scrollWidth
+    const scrollLeft = event.target.scrollLeft
+    const width = event.target.offsetWidth
+    const buffer = 200
+    console.log(scrollWidth, scrollLeft, width)
+    if (scrollWidth - scrollLeft - width < buffer) {
+      shouldGetNext = true
+    }
+  }
+  if (viewType === 2) {
+    const scrollHeight = event.target.scrollHeight
+    const scrollTop = event.target.scrollTop
+    const height = event.target.offsetHeight
+    const buffer = 200
+    console.log(scrollHeight, scrollTop, height)
+    if (scrollHeight - scrollTop - height < buffer) {
+      shouldGetNext = true
+    }
+  }
+  if (shouldGetNext) {
+    pages.offset += pages.limit
+    cb()
+  }
+}
 // export async function aes256Encrypt(data: string, key: string, version: number = 1) {
 //   if (!data) return ''
 //   const dataBuffer = Buffer.from(data)
