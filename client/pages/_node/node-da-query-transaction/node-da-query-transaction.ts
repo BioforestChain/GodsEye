@@ -22,11 +22,11 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   transactionTypes = TRANSACTION_TYPES
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    senderId: new FormControl('',[Validators.pattern(/^[a-zA-Z0-9]+$/)]),
-    recipientId: new FormControl('',[Validators.pattern(/^[a-zA-Z0-9]+$/)]),
-    signature: new FormControl('',[Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    senderId: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    recipientId: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    signature: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     type: new FormControl(),
-    startHeight: new FormControl(99,[Validators.min(1)]),
+    startHeight: new FormControl(99, [Validators.min(1)]),
     endHeight: new FormControl(99),
   })
   step: 1 | 2 = 1
@@ -75,6 +75,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     ]
     this.displayColumn = ['index']
     this.displayColumn2 = this.dataSource.map(item => item.aa)
+    console.log(this.displayColumn2)
   }
   // {
   //   height: i,
@@ -100,6 +101,15 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
+  }
+  viewData(element) {
+    console.log(element)
+  }
+  viewData1(index) {
+    if (index < 0) {
+      return
+    }
+    console.log(this.data[index])
   }
   back() {
     if (this.step === 2) {
