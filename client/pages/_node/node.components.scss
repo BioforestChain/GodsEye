@@ -226,6 +226,10 @@ form.common.da-form {
     }
     .mat-column-operate {
       width: 4rem;
+      .operate {
+        color: $color-main;
+        cursor: pointer;
+      }
     }
     //.mat-header-cell, .mat-footer-cell, .mat-cell {
     //  width: 19.58rem;

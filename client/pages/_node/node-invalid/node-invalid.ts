@@ -96,7 +96,8 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data.success) {
         this.snackBar.success('操作成功')
-        this.nodeService.addNode({ host: this.selectedNode.hostname, password: nodePassword })
+        await this.changePasswordLocal([{ host: this.selectedNode.hostname, password: nodePassword }])
+        await this.nodeService.addNode({ host: this.selectedNode.hostname, password: nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       } else {
@@ -152,13 +153,13 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
         if (resArr[i].code === 0 && resArr[i].data.success) {
           // 导入之后要修改服务端的密码
           successNodeArr.push(nodeArr[i])
-          await this.nodeService.addNode(nodeArr[i])
           successCount++
         } else {
           failNodeArr.push(resArr[i].data)
           failAccount++
         }
         await this.changePasswordLocal(successNodeArr)
+        await this.nodeService.addNodes(successNodeArr)
       }
       this.snackBar.success(`成功${successCount}个；失败${failAccount}个`)
       this.nodeService.updateNodeList()
@@ -172,9 +173,9 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     const params = {}
     for (let i = 0, l = nodeArr.length; i < l; i++) {
       const node = nodeArr[i]
-      const oldNode = await this.nodeService.getDbNode(node.hostname)
+      const oldNode = await this.nodeService.getDbNode(node.host)
       if (!oldNode) continue
-      const identitySecretList = await this.api.getIdentitySecret({ magic: this.chainInfo.magic, hostname: node.hostname })
+      const identitySecretList = await this.api.getIdentitySecret({ magic: this.chainInfo.magic, hostname: node.host })
       const accounts = {}
       for (const item of identitySecretList.data) {
         try {
@@ -185,7 +186,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
           console.error(e)
         }
       }
-      params[node.hostname] = {
+      params[node.host] = {
         oldPassword: await cryptoSha256(oldNode.password),
         newPassword: await cryptoSha256(node.password),
         newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
@@ -204,7 +205,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     }
   }
   ionViewWillLeave() {
-  
+
     this.step = 1
     this.file = null
     this.errorMessage = null
