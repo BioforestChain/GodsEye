@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-da-query-transaction.scss'
-import { LoadingController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { LoadingController, NavController, ViewWillEnter, ViewWillLeave, ModalController } from '@ionic/angular'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { asyncLoadingGenerator, DAForm } from '@helpers/decorators'
 import { Api } from '@app/app.api'
@@ -12,6 +12,7 @@ import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import * as ExportExcel from 'js-export-excel'
 import { TRANSACTION_TYPES } from '@helpers/constants'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { ModalNodeDaTransactionDetail } from '../node-da-transaction-detail/node-da-transaction-detail'
 
 @Component({
   selector: 'node-da-query-transaction',
@@ -43,6 +44,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private confirm: Confirm,
     private appService: AppService,
+    private modal: ModalController,
     private loadingController: LoadingController
   ) {}
   magic = this.appService.getChainInfo().magic
@@ -102,14 +104,24 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(`r_${res.code}`)
     }
   }
+  async showModal(data) {
+    const modal = await this.modal.create({
+      component: ModalNodeDaTransactionDetail,
+      componentProps: {
+        signature: data.signature,
+      },
+      mode: 'ios',
+    })
+    await modal.present()
+  }
   viewData(element) {
-    console.log(element)
+    this.showModal(element)
   }
   viewData1(index) {
     if (index < 0) {
       return
     }
-    console.log(this.data[index])
+    this.showModal(this.data[index])
   }
   back() {
     if (this.step === 2) {
