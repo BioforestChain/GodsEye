@@ -55,13 +55,13 @@
       </div>
     </div>
 
-<!--    <mat-form-field floatLabel="always">-->
-<!--      <div class="label">{{ '交易类型' | fanyi }}</div>-->
-<!--      <mat-label></mat-label>-->
-<!--      <ion-select mode="ios" interface="action-sheet" formControlName="type">-->
-<!--        <ion-select-option *ngFor="let item of transactionTypes" [value]="item">{{ ('TRANSACTION_TYPE_' + item) | fanyi }}</ion-select-option>-->
-<!--      </ion-select>-->
-<!--    </mat-form-field>-->
+    <!--    <mat-form-field floatLabel="always">-->
+    <!--      <div class="label">{{ '交易类型' | fanyi }}</div>-->
+    <!--      <mat-label></mat-label>-->
+    <!--      <ion-select mode="ios" interface="action-sheet" formControlName="type">-->
+    <!--        <ion-select-option *ngFor="let item of transactionTypes" [value]="item">{{ ('TRANSACTION_TYPE_' + item) | fanyi }}</ion-select-option>-->
+    <!--      </ion-select>-->
+    <!--    </mat-form-field>-->
 
     <div class="range">
       <div class="label">高度范围<span>(不输入范围则默认全部)</span></div>
@@ -90,23 +90,26 @@
   </form>
   <div *ngIf="step === 2" class="da-result">
     <table *ngIf="viewType===1" mat-table [dataSource]="dataSource" class="table-1">
-      <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
+      <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn;let i= index">
         <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>
-        <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
+        <td mat-cell *matCellDef="let element">
+          <span *ngIf="element.aa!=='operate'">{{ element[column] }}</span>
+          <a *ngIf="element.aa==='operate'" mat-button (click)="viewData1(i-1)">
+            {{i===0?'操作':'查看'}}
+          </a>
+        </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayColumn"></tr>
       <tr mat-row *matRowDef="let row; columns: displayColumn "></tr>
     </table>
+
     <table mat-table [dataSource]="data" *ngIf="viewType === 2" class="table-2">
       <ng-container [matColumnDef]="column" *ngFor="let column of displayColumn2; let i = index">
         <th mat-header-cell *matHeaderCellDef>{{ dataSource[i].index }}</th>
-        <td mat-cell *matCellDef="let element">{{ element[column] }}</td>
-      </ng-container>
-      <ng-container>
-        <th mat-header-cell *matHeaderCellDef>操作</th>
         <td mat-cell *matCellDef="let element">
-          <div>121212</div>
+          <span *ngIf="dataSource[i].aa!=='operate'">{{ element[column] }}</span>
+          <a *ngIf="dataSource[i].aa==='operate'" mat-button (click)="viewData(element)">查看</a>
         </td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="displayColumn2; sticky: true"></tr>
