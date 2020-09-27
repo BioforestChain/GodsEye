@@ -202,8 +202,8 @@ export class Api {
   daGetChainHeight(params: { magic: string }) {
     return this.ajax.get('/chain/data/analyze/chainHeight', params)
   }
-  daGetSourceTransaction() {
-    return this.ajax.get('/chain/data/analyze/sourceTransaction')
+  daGetSourceTransaction(params: {magic: string, signature: string}) {
+    return this.ajax.get('/chain/data/analyze/sourceTransaction',params)
   }
   daGet(params: { magic: string }) {
     return this.ajax.get('/chain/data', params)
