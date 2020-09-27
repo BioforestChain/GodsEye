@@ -10,6 +10,11 @@ const serverIp = env === 'development' ? `//${host}:3000` : ''
 export class Api {
   private ajax: Ajax
   ajaxCallback = (res, statusCode) => {
+    // 是否断网
+    if (!window.navigator.onLine) {
+      this.snackBar.error('网络连接失败')
+      return Promise.reject(res)
+    }
     // 和后端规定的请求处理逻辑
     if (statusCode === 504) {
       this.snackBar.error('api_timeout')
@@ -215,19 +220,19 @@ export class Api {
     return this.ajax.put('/chain/data/status', params)
   }
   // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
-  daAssets(params: { magic: string, address: string, startHeight?: number, endHeight?: number }) {
+  daAssets(params: { magic: string, address: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
     return this.ajax.get('/chain/data/analyze/assets', params)
   }
-  daAwardDetail(params: { magic: string, address: string, startHeight?: number, endHeight?: number }) {
+  daAwardDetail(params: { magic: string, address: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
     return this.ajax.get('/chain/data/analyze/awardDetail', params)
   }
-  daDropBlock(params: { magic: string, startHeight?: number, endHeight?: number }) {
+  daDropBlock(params: { magic: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
     return this.ajax.get('/chain/data/analyze/dropBlock', params)
   }
-  daQueryTransaction(params: { magic: string, startHeight?: number, endHeight?: number }) {
+  daQueryTransaction(params: { magic: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
     return this.ajax.get('/chain/data/analyze/queryTransaction', params)
   }
-  daAward(params: { magic: string, startRound?: number, endRound?: number }) {
+  daAward(params: { magic: string, startRound?: number, endRound?: number, offset?: number, limit?: number }) {
     return this.ajax.get('/chain/data/analyze/award', params)
   }
 }

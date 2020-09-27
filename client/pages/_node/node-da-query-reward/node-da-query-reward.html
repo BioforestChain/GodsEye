@@ -48,7 +48,7 @@
       </div>
       <mat-error *ngIf="RangeError">最低高度不能大于最高高度</mat-error>
     </div>
-    <mat-form-field floatLabel="always" class="custom">
+    <!--<mat-form-field floatLabel="always" class="custom">
       <div class="label">{{ '奖励选项' | fanyi }}</div>
       <mat-label></mat-label>
       <input class="hide" type="number" matInput formControlName="rewards" autocomplete="off" />
@@ -56,10 +56,10 @@
         <div [class.active]="form.controls['rewards'].value === 1" (click)="form.controls['rewards'].setValue(1)">锻造区块奖励</div>
         <div [class.active]="form.controls['rewards'].value === 2" (click)="form.controls['rewards'].setValue(2)">投票奖励</div>
       </div>
-    </mat-form-field>
+    </mat-form-field>-->
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
   </form>
-  <div *ngIf="step === 2" class="da-result">
+  <div #tableContainer [class.hide]="step !== 2" class="da-result">
     <table *ngIf="viewType===1" mat-table [dataSource]="dataSource" class="table-1">
       <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
         <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>
@@ -78,4 +78,5 @@
       <tr mat-row *matRowDef="let row; columns: displayColumn2 "></tr>
     </table>
   </div>
+  <div *ngIf="step === 2" class="pagesInfo">当前展示 1 - {{ pages.offset + pages.limit < pages.count ? pages.offset + pages.limit : pages.count }} 条，总 {{ pages.count }} 条</div>
 </ion-content>

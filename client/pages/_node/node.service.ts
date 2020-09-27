@@ -147,8 +147,11 @@ export class NodeService {
       if (item.voteAward !== undefined) item.voteAward = AmountEulerPipe.transform(item.voteAward)
       if (item.isDelegate !== undefined) item.isDelegate = item.isDelegate ? '是' : '否'
       if (item.accountStatus !== undefined) item.accountStatus = item.accountStatus === 0 ? '正常' : '冻结状态'
-      if (item.addressType !== undefined) item.addressType = item.addressType === 1 ? '普通地址' : item.addressType === 2 ? '创世受托人' : '普通受托人'
+      if (item.addressType !== undefined) item.addressType = item.addressType === 1 ? '普通地址' : item.addressType === 2 ? '创世受托人' : item.addressType === 4 ? '创世账户' : '普通受托人'
     })
     return data
+  }
+  async exportExcel(id) {
+
   }
 }

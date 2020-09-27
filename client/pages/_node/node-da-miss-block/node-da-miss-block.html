@@ -12,7 +12,7 @@
 <ion-content>
   <form class="common da-form" [class.hide]="step === 2" #formDirective [formGroup]="form">
     <div class="range">
-      <div class="label">高度范围<span>(不输入范围则默认全部)</span></div>
+      <div class="label">高度范围<span>(不输入范围则默认全部，最低高度 > 1)</span></div>
       <div class="item">
         <mat-form-field floatLabel="always">
           <div class="label hide">{{ 'height' | fanyi }}</div>
@@ -36,7 +36,7 @@
     </div>
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
   </form>
-  <div *ngIf="step === 2" class="da-result">
+  <div #tableContainer [class.hide]="step !== 2" class="da-result">
     <table *ngIf="viewType===1" mat-table [dataSource]="dataSource" class="table-1">
       <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
         <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>
@@ -55,4 +55,5 @@
       <tr mat-row *matRowDef="let row; columns: displayColumn2 "></tr>
     </table>
   </div>
+  <div *ngIf="step === 2" class="pagesInfo">当前展示 1 - {{ pages.offset + pages.limit < pages.count ? pages.offset + pages.limit : pages.count }} 条，总 {{ pages.count }} 条</div>
 </ion-content>
