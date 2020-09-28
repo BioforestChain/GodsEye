@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core'
 import './node-da-query-transaction.scss'
 import { LoadingController, NavController, ViewWillEnter, ViewWillLeave, ModalController } from '@ionic/angular'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { asyncLoadingGenerator, DAForm } from '@helpers/decorators'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
@@ -18,7 +18,6 @@ import { debounceTime } from 'rxjs/operators'
   selector: 'node-da-query-transaction',
   templateUrl: 'node-da-query-transaction.html',
 })
-@DAForm({ fileName: '事件详情' })
 export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   transactionTypes = TRANSACTION_TYPES
   @ViewChild(FormGroupDirective) formDirective
@@ -76,7 +75,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   exportId
   @asyncLoadingGenerator()
   async exportExcel() {
-    await this.nodeService.exportExcel(this.exportId)
+    await this.nodeService.exportExcel(this.exportId, '事件详情')
   }
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名

@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core'
 import './node-da-query-reward.scss'
 import { LoadingController, NavController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { asyncLoadingGenerator, DAForm } from '@helpers/decorators'
+import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
@@ -17,7 +17,6 @@ import { infiniteScroll } from '@helpers/utils'
   selector: 'node-da-query-reward',
   templateUrl: 'node-da-query-reward.html',
 })
-@DAForm({ fileName: '查询奖励' })
 export class NodeDaQueryReward implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('tableContainer') tableContainer
@@ -71,7 +70,7 @@ export class NodeDaQueryReward implements ViewWillEnter, ViewWillLeave {
   exportId
   @asyncLoadingGenerator()
   async exportExcel() {
-    await this.nodeService.exportExcel(this.exportId)
+    await this.nodeService.exportExcel(this.exportId, '查询奖励')
   }
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
