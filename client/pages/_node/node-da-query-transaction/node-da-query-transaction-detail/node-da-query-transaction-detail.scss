@@ -1,0 +1,44 @@
+node-da-query-transaction-detail {
+  ion-content {
+    .transaction-content {
+      font-size: 1.16667rem;
+      color: #15161A;
+      > [class^=item-] {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 4.17rem;
+        border-bottom: 1px solid #F5F8FF;
+        padding: 0 $size-16;
+
+      }
+      .item-split {
+        background: #F5F8FF;
+        height: .67rem;
+        padding: 0;
+      }
+      .item-display {
+        .item {
+          font-weight: $semi-bold;
+          font-size: $size-16;
+          text-align: right;
+          @extend .ellipsis-text;
+          width: 20rem;
+        }
+      }
+      .item-display2 {
+        height: fit-content;
+        flex-direction: column;
+        align-items: baseline;
+        padding: $size-16;
+        .item {
+          font-weight: $semi-bold;
+          font-size: $size-16;
+          margin-top: $size-8;
+          width: 100%;
+          line-height: 1.5;
+        }
+      }
+    }
+  }
+}

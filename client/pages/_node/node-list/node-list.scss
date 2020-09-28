@@ -1,4 +1,10 @@
 node-list {
+  ion-toolbar.shadow {
+    box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
+  }
+  .sticky-title {
+    font-weight: 600;
+  }
   .hide {
     display: none !important;
     //transition: all .2s;
@@ -45,7 +51,7 @@ node-list {
         mat-ink-bar {
           height: $size-4;
           //width: $size-8 !important;
-          padding: 0 4.3333rem;
+          padding: 0 4rem;
           box-sizing: border-box;
           background-clip: content-box;
           background-color: $color-main !important;
@@ -504,6 +510,9 @@ node-list {
       padding: 0 1.33rem;
       justify-content: space-between;
       font-size: 1.166667rem;
+      &:first-child {
+        margin-top: $size-12;
+      }
     }
     .da-query-name {
       color: $color-dark;

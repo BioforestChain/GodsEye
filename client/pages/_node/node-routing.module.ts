@@ -53,7 +53,7 @@ import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-r
 import { NodeConfigHelper } from './node-config/node-config-helper'
 import { NodeUpdate } from '@pages/_node/node-update/node-update'
 import { DownloadableDirective } from '@helpers/downloadable.directive'
-import { ModalNodeDaTransactionDetail } from './node-da-transaction-detail/node-da-transaction-detail'
+import { NodeDaQueryTransactionDetail } from '@pages/_node/node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 
 const routes: Routes = [
   {
@@ -111,7 +111,7 @@ const routes: Routes = [
     NodeDaQueryTransaction,
     NodeDaRewardDetail,
     NodeUpdate,
-    ModalNodeDaTransactionDetail,
+    NodeDaQueryTransactionDetail,
     HintDirective,
     InputIntegerDirective,
     DownloadableDirective,
