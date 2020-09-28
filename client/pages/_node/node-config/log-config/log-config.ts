@@ -43,7 +43,7 @@ export class LogConfig implements OnInit, OnDestroy {
       this.helper.setControlFor(
         this.form,
         x => {
-          return ['fileLogLimit', 'fileLogBackup', 'fileLogDaysToKeep'].includes(x)
+          return ['fileLogDaysToKeep'].includes(x)
         },
         checked
       )

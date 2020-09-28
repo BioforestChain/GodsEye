@@ -20,7 +20,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
     this.handleToggleChange('receiveVoteEnable', v)
   }
   get enableAutoVote() {
-    return this.form.get('autoVote.enable').value
+    return this.enableReceiveVote && this.form.get('autoVote.enable').value
   }
   set enableAutoVote(v) {
     this.handleToggleChange('autoVote.enable', v)
@@ -139,16 +139,20 @@ export class TransactionConfig implements OnInit, OnDestroy {
           this.helper.setControlFor(
             this.form,
             x => {
-              return ['maxTransactionLimitForVote', 'transactionsLimitPerBlock'].includes(x)
+              return !['transactionsLimitPerBlock', 'minFeePerByte', 'receiveVoteEnable'].includes(x)
             },
             checked
           )
+
+          this.enableAutoVote = checked
+          this.useConfigFee = checked
+          this.enablePriorRecommendedNumber = checked
         }
         break
       case 'autoVote.enable':
         {
-          this.useConfigFee = false
-          this.enablePriorRecommendedNumber = false
+          this.useConfigFee = checked
+          this.enablePriorRecommendedNumber = checked
         }
         break
       case 'autoVote.useConfigFee':

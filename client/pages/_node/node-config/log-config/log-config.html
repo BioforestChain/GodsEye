@@ -18,13 +18,7 @@
     </div>
   </div>
   <div class="item-split"></div>
-  <div class="item-toggle">
-    <div class="label">自动清理</div>
-    <div class="item">
-      <ion-toggle mode="ios" (ionChange)="handleToggleChange('fileLogDateExpire',$event.detail.checked)" formControlName="fileLogDateExpire"></ion-toggle>
-    </div>
-  </div>
-  <div class="item-input" [class.disabled]="!enableLogAutoClear">
+  <div class="item-input">
     <div class="label">单日志文件大小上限</div>
     <div class="item">
       <ion-input clearInput mode="ios" appInputInteger formControlName="fileLogLimit" placeholder="请输入单日志文件大小上限(10-200)"></ion-input>
@@ -37,7 +31,7 @@
       输入不符合要求，限制为（10~200）
     </mat-error>
   </div>
-  <div class="item-input" [class.disabled]="!enableLogAutoClear">
+  <div class="item-input">
     <div class="label">日志备份分割数</div>
     <div class="item">
       <ion-input clearInput mode="ios" appInputInteger formControlName="fileLogBackup" placeholder="请输入日志备份分割数(1-200)"></ion-input>
@@ -48,6 +42,12 @@
     <mat-error *ngIf="form.get('fileLogBackup').hasError('min') || form.get('fileLogBackup').hasError('max')">
       输入不符合要求，限制为（1~200）
     </mat-error>
+  </div>
+  <div class="item-toggle">
+    <div class="label">自动清理</div>
+    <div class="item">
+      <ion-toggle mode="ios" (ionChange)="handleToggleChange('fileLogDateExpire',$event.detail.checked)" formControlName="fileLogDateExpire"></ion-toggle>
+    </div>
   </div>
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">日志清理时保留天数</div>

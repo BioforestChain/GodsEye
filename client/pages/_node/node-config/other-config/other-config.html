@@ -1,5 +1,5 @@
 <form [formGroup]="form" #formDirective>
-  <div class="title2">
+  <!-- <div class="title2">
     服务市场配置<span
       class="i-icon icon_alert"
       appHint
@@ -12,10 +12,10 @@
     <div class="item">
       <ion-toggle mode="ios" formControlName="serviceMarket"></ion-toggle>
     </div>
-  </div>
+  </div> -->
 
   <div formGroupName="coreForProcess">
-    <div class="title2">进程配置</div>
+    <div class="title2">进程配置<span class="i-icon icon_alert" appHint [hintTitle]="'进程配置'" [hintContent]="'配置相关进程并发上限值'"></span></div>
     <div class="item-toggle">
       <div class="label">自定义配置</div>
       <div class="item">
@@ -30,7 +30,7 @@
       <div class="label">交易处理并发进程数</div>
       <div class="item">
         <ion-input clearInput mode="ios" type="number" formControlName="coreNumForDealTransaction" placeholder="请输入进程数(1或2)"></ion-input>
-        <span class="unit">倍</span>
+        <span class="unit">个</span>
       </div>
       <mat-error *ngIf="form.get('coreForProcess.coreNumForDealTransaction').hasError('required')">
         {{ 'require#key#' | fanyi: { key: '进程数' } }}
@@ -43,7 +43,7 @@
       <div class="label">账务缓存并发进程数</div>
       <div class="item">
         <ion-input clearInput mode="ios" type="number" formControlName="coreNumForMemInfo" placeholder="请输入进程数(1或2)"></ion-input>
-        <span class="unit">倍</span>
+        <span class="unit">个</span>
       </div>
       <mat-error *ngIf="form.get('coreForProcess.coreNumForMemInfo').hasError('required')">
         {{ 'require#key#' | fanyi: { key: '进程数' } }}
@@ -56,7 +56,7 @@
       <div class="label">未处理事件并发进程数</div>
       <div class="item">
         <ion-input clearInput mode="ios" type="number" formControlName="coreNumForUntreatedTrs" placeholder="请输入进程数(1或2)"></ion-input>
-        <span class="unit">倍</span>
+        <span class="unit">个</span>
       </div>
       <mat-error *ngIf="form.get('coreForProcess.coreNumForUntreatedTrs').hasError('required')">
         {{ 'require#key#' | fanyi: { key: '进程数' } }}
@@ -68,9 +68,8 @@
   </div>
 
   <div *ngIf="chainPort">
-    <div class="title2">端口配置</div>
-
-    <div class="item-display" *ngFor="let p of ports">
+    <div class="title2">端口配置<span class="i-icon icon_alert" appHint [hintTitle]="'端口配置'" [hintContent]="'配置相关端口'"></span></div>
+    <div class="item-display disabled" *ngFor="let p of ports">
       <div class="label">{{p.name | fanyi}}</div>
       <div class="item">
         {{chainPort[p.field]}}

@@ -7,6 +7,19 @@
       <div class="unit">本</div>
     </div>
   </div>
+  <div class="item-input">
+    <div class="label">区块事件阀值</div>
+    <div class="item">
+      <ion-input clearInput mode="ios" appInputInteger formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
+      <div class="unit">个</div>
+    </div>
+    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">
+      请填写
+    </mat-error>
+    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">
+      输入不符合要求
+    </mat-error>
+  </div>
   <div class="item-split"></div>
   <div class="item-toggle">
     <div class="label">是否接收投票</div>
@@ -27,22 +40,9 @@
       输入不符合要求
     </mat-error>
   </div>
-  <div class="item-input" [class.disabled]="!enableReceiveVote">
-    <div class="label">区块事件阀值</div>
-    <div class="item">
-      <ion-input clearInput mode="ios" appInputInteger formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
-      <div class="unit">个</div>
-    </div>
-    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">
-      请填写
-    </mat-error>
-    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">
-      输入不符合要求
-    </mat-error>
-  </div>
   <div class="item-split"></div>
 
-  <div class="item-toggle">
+  <div class="item-toggle" [class.disabled]="!enableReceiveVote">
     <div class="label">自动投票</div>
     <div class="item" formGroupName="autoVote">
       <ion-toggle mode="ios" (ionChange)="handleToggleChange('autoVote.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
