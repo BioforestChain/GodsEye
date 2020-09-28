@@ -7,6 +7,8 @@ import { DBNodes } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { downloadFile } from '@helpers/content-downloader'
+import { SnackBar } from '@helpers/snackbar'
+import { daExportExcel } from './node-da-helper'
 
 export interface NodeDetail {
   createAt: string,
@@ -30,7 +32,7 @@ export class NodeService {
   nodeListObservable = this.nodeListSubject.asObservable()
   nodeList: NodeDetail[] = []
 
-  constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes) {}
+  constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes, private snackBar: SnackBar) {}
   serverInfo = this.appService.getServerInfo()
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
@@ -105,7 +107,7 @@ export class NodeService {
         } else {
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
-      } else if (res.code === 1){
+      } else if (res.code === 1) {
         Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
       }
     }
@@ -145,11 +147,14 @@ export class NodeService {
       if (item.voteAward !== undefined) item.voteAward = AmountEulerPipe.transform(item.voteAward)
       if (item.isDelegate !== undefined) item.isDelegate = item.isDelegate ? '是' : '否'
       if (item.accountStatus !== undefined) item.accountStatus = item.accountStatus === 0 ? '正常' : '冻结状态'
-      if (item.addressType !== undefined) item.addressType = item.addressType === 1 ? '普通地址' : item.addressType === 2 ? '创世受托人' : item.addressType === 4 ? '创世账户' : '普通受托人'
+      if (item.addressType !== undefined)
+        item.addressType = item.addressType === 1 ? '普通地址' : item.addressType === 2 ? '创世受托人' : item.addressType === 4 ? '创世账户' : '普通受托人'
     })
     return data
   }
-  async exportExcel(id, title) {
-    // downloadFile('', title)8928808
+  async exportExcel(id, dataSource, title) {
+    const data = await this.api.daExport({ id })
+    await daExportExcel(data, dataSource, title)
+    this.snackBar.success('已保存至Download目录')
   }
 }
