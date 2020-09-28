@@ -2,12 +2,13 @@
   <ion-toolbar mode="md" [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
     <ion-title>
-      <span class="sticky-title" [class.hide]="showStickMenu">{{chainInfo.magic}}</span>
+      <span class="sticky-title" [class.hide]="showStickMenu">{{chainInfo.magic}}（{{chainInfo.bnid === 'b' ? '正式网络' : '测试网络'}}）</span>
       <div class="menu-sticky" [class.hide]="!showStickMenu" #stickyMenu>
         <a class="menu-list update-node" routerDirection="forward" routerLink="../update"></a>
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown"></a>
         <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null"></a>
-        <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete"></a>
+        <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batc
+        h-delete"></a>
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null"></a>
         <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid" [class.dot]="nodeListInvalid.length > 0"></a>
         <!--        <a class="menu-list admin-manage"></a>-->
@@ -67,9 +68,9 @@
               <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
               <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
             </div>
+            <div class="node-name">{{ item.name }}</div>
             <div class="address">
               <div *ngIf="item.addressList && item.addressList.length > 0">
-                <p>{{item.addressList[0].username}}</p>
                 <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
               </div>
             </div>

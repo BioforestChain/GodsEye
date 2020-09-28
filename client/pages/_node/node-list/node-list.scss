@@ -311,6 +311,9 @@ node-list {
               color: $color-label1;
             }
           }
+          .node-name {
+            color: $color-text-invalid;
+          }
         }
         position: relative;
         &:before {
@@ -320,7 +323,7 @@ node-list {
         width: 28.58rem;
         //height: 10.92rem;
         background-color: #fff;
-        margin-bottom: $size-8;
+        margin-bottom: $size-12;
         &:last-child {
           margin-bottom: 12rem;
         }
@@ -352,22 +355,27 @@ node-list {
               color: $color-danger;
             }
             &.medium {
-              color: $color-warning;
+              color: $color-label1;
             }
             &.low {
               color: $color-success;
             }
           }
         }
+        .node-name {
+          margin-top: .6667rem;
+          color: $color-text-subheading;
+          font-size: 1.16666rem;
+        }
         .address {
-          margin-top: 0.8rem;
+          margin-top: .6667rem;
           font-size: $size-12;
           color: #8f939a;
         }
         .line {
           height: 1px;
           background: #f5f8ff;
-          margin: 0.9rem 0;
+          margin: 1rem 0;
         }
         .equity,
         .height {
@@ -383,7 +391,7 @@ node-list {
               content: '';
               position: absolute;
               left: 0;
-              top: 0.6rem;
+              top: 0.63rem;
               width: 0.33rem;
               height: 0.33rem;
               background: #ff9135;
@@ -391,8 +399,9 @@ node-list {
           }
           span {
             font-size: 1rem;
-            color: $color-gray;
+            color: $color-text-tip;
             margin-top: $size-8;
+            display: block;
           }
         }
         .height p:before {
