@@ -235,4 +235,7 @@ export class Api {
   daAward(params: { magic: string, startRound?: number, endRound?: number, offset?: number, limit?: number }) {
     return this.ajax.get('/chain/data/analyze/award', params)
   }
+  daExport(params: { id: string }) {
+    return this.ajax.get('/chain/data/analyze/export', params)
+  }
 }
