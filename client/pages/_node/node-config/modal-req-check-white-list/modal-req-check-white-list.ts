@@ -7,6 +7,7 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { FILE_SIZE_LIMIT } from '@helpers/constants'
+
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import './modal-req-check-white-list.scss'
 

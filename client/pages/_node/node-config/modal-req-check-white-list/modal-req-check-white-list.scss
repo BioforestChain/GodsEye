@@ -84,6 +84,7 @@ modal-req-check-white-list {
         .secret {
           display: flex;
           align-items: center;
+          margin-top: 2rem;
           mat-icon {
             font-weight: $semi-bold;
             font-size: $size-20;
@@ -93,7 +94,8 @@ modal-req-check-white-list {
           }
           &.add {
             span {
-              margin-left: $size-4;
+              margin-right: $size-4;
+              font-size: $size-16;
             }
           }
           &.remove {

@@ -1,18 +1,19 @@
 <form [formGroup]="form" #formDirective>
   <div class="title2">
-    服务市场配置<span
+    服务市场配置
+    <span
       class="i-icon icon_alert"
       appHint
       [hintTitle]="'服务市场配置'"
       [hintContent]="'可配置是否打开服务市场，配置相关进程并发上限值，查看相关端口'"
     ></span>
   </div>
-  <div class="item-toggle">
-    <div class="label">服务市场开启</div>
-    <div class="item">
-      <ion-toggle mode="ios" formControlName="serviceMarket"></ion-toggle>
-    </div>
-  </div>
+<!--  <div class="item-toggle">-->
+<!--    <div class="label">服务市场开启</div>-->
+<!--    <div class="item">-->
+<!--      <ion-toggle mode="ios" formControlName="serviceMarket"></ion-toggle>-->
+<!--    </div>-->
+<!--  </div>-->
 
   <div formGroupName="coreForProcess">
     <div class="title2">进程配置</div>

@@ -10,7 +10,7 @@
 <ion-content class="common no-bg-img" *ngIf="node">
   <div class="detail">
     <div class="node-name">{{ node.name }}</div>
-    <div class="node-name">{{ node.hostname }}</div>
+    <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
 <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
       <div [ngClass]="['delay',delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}ms</div>
@@ -47,7 +47,7 @@
       <a *ngIf="noBindIdentityList && noBindIdentityList.length > 0" [routerLink]="['../../identity-rebind', host]" routerDirection="forward">{{'n_failedDelegates'|fanyi}}</a>
     </div>
     <a class="add-secret-btn" [routerLink]="['../../identity-add', host]" routerDirection="forward">
-      <span class="i-icon icon_add_circle"></span>
+      <span class="i-icon icon_add_circle_blue"></span>
       <div>{{ 'n_addDelegate' | fanyi }}</div>
     </a>
     <ul>
