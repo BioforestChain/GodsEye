@@ -89,6 +89,7 @@ node-identity-add {
         .secret {
           display: flex;
           align-items: center;
+          margin-top: 2rem;
           mat-icon {
             font-weight: $semi-bold;
             font-size: $size-20;
@@ -98,7 +99,8 @@ node-identity-add {
           }
           &.add {
             span {
-              margin-left: $size-4;
+              margin-right: $size-4;
+              font-size: $size-16;
             }
           }
           &.remove {

@@ -27,7 +27,4 @@
 ion-input {
   font-size: $size-16;
   font-weight: $semi-bold;
-  input::-webkit-input-placeholder {
-    font-weight: $semi-regular !important;
-  }
 }

@@ -9,6 +9,7 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { downloadFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import { daExportExcel } from './node-da-helper'
+import * as ExportExcel from 'js-export-excel'
 
 export interface NodeDetail {
   createAt: string,
@@ -154,7 +155,19 @@ export class NodeService {
   }
   async exportExcel(id, dataSource, title) {
     const data = await this.api.daExport({ id })
+    const excel = new ExportExcel({
+      saveAsBlob: true,
+      filename: title,
+      datas: [
+        {
+          sheetData: data,
+          sheetFilter: dataSource.map(item => item.aa),
+          sheetHeader: dataSource.map(item => item.index),
+        },
+      ],
+    })
+    debugger
     await daExportExcel(data, dataSource, title)
-    this.snackBar.success('已保存至Download目录')
+    // this.snackBar.success('已保存至Download目录')
   }
 }

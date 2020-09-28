@@ -29,7 +29,7 @@ app {
   // 表单相关
   // 不支持输入框的下划线 = =
   //@include mat-form-field-color($candy-app-theme)
-  $underline-color-warn: $color-warning;
+  $underline-color-warn: $color-label1;
   $underline-focused-color: $color-main;
   .mat-form-field.mat-focused {
     .mat-form-field-ripple {

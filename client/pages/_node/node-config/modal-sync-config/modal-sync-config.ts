@@ -84,6 +84,12 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
       }))
     }
     const resArr = await Promise.all(promiseArr)
+    this.result = {
+      successCount: 0,
+      succInfo: [],
+      failCount: 0,
+      failInfo: [],
+    }
     for (let i = 0, l = resArr.length; i < l; i++) {
       if (resArr[i].code === 0 && resArr[i].data.success) {
         this.result.successCount++

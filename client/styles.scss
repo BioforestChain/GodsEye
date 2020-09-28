@@ -62,6 +62,11 @@ a {
   src: url("assets/icon/mat.woff2") format('woff2');
 }
 
+input::-webkit-input-placeholder {
+  color: $color-text-tip !important;
+  font-weight: $semi-regular !important;
+}
+
 .material-icons {
   font-family: 'Material Icons';
   font-weight: normal;
@@ -635,6 +640,7 @@ span.template-download {
     color: $color-main;
     mat-icon{
       position: absolute;
+      top: .1rem;
       left: 0;
       font-size: $size-16;
     }

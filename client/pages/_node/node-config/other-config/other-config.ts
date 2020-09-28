@@ -14,7 +14,7 @@ const patternReg = /[12]{1}/
 export class OtherConfig implements OnInit {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    serviceMarket: new FormControl(true),
+    // serviceMarket: new FormControl(true),
     coreForProcess: this.fb.group({
       forceUseConfig: new FormControl(true),
       coreNumForDealTransaction: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
