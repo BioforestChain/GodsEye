@@ -9,10 +9,10 @@ import { AppService } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import { PAGE_SIZE, TRANSACTION_TYPES } from '@helpers/constants'
-import { ModalNodeDaTransactionDetail } from '../node-da-transaction-detail/node-da-transaction-detail'
 import { infiniteScroll } from '@helpers/utils'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
+import { NodeDaQueryTransactionDetail } from './node-da-query-transaction-detail/node-da-query-transaction-detail'
 
 @Component({
   selector: 'node-da-query-transaction',
@@ -123,7 +123,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   }
   async showModal(data) {
     const modal = await this.modal.create({
-      component: ModalNodeDaTransactionDetail,
+      component: NodeDaQueryTransactionDetail,
       componentProps: {
         signature: data.signature,
       },
