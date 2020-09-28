@@ -24,6 +24,19 @@ const PROGRESS_CODES = {
   P09: '升级出错,重启节点服务',
   P10: '升级出错,关闭节点服务',
 }
+type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
+interface NodeInfo {
+  upgradeStatus: UpgradeStatus
+  updating: boolean
+  selected: boolean
+  progress: number
+  channel?: SocketIOClient.Socket
+  password: string
+  hostname: string
+  port: number
+  delay: number
+  version: string
+}
 @Component({
   selector: 'node-update',
   templateUrl: 'node-update.html',
@@ -40,15 +53,21 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {}
   chainInfo = this.appService.getChainInfo()
-  nodeList
+  nodeList: NodeInfo[]
   nodeListSub
-
+  statusObject = {
+    unstarted: '未开始',
+    download: '下载中',
+    update: '更新中',
+    success: '更新成功',
+    fail: '更新失败',
+  }
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList
         .filter(item => item.status === NODE_LIST_TYPE.OPEN)
         .map(x => {
-          return { ...x, updating: false, progress: 0, selected: false, upgradeStatus: '',lastProgressCode:'' }
+          return { ...x, updating: false, progress: 0, selected: false, upgradeStatus: 'unstarted', lastProgressCode: '' } as NodeInfo
         })
 
       this.nodeList.forEach(async x => {
@@ -67,17 +86,25 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
       }
     })
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
+    this.nodeService.updateNodeList()
+  }
+  get allLength() {
+    return this.nodeList.filter(item => !item.updating).length
   }
   get selectLength() {
-    return this.nodeList.filter(item => item.selected === true).length
+    return this.nodeList.filter(item => item.selected === true && !item.updating).length
   }
   get selectAllState() {
-    return this.selectLength === this.nodeList.length
+    return this.selectLength === this.allLength
   }
   set selectAllState(flag) {
-    this.nodeList.forEach(item => (item.selected = flag))
+    this.nodeList.forEach(item => {
+      if (!item.updating) {
+        item.selected = flag
+      }
+    })
   }
-  async update(node) {
+  async update(node: NodeInfo) {
     if (node.updating) {
       return
     }
@@ -86,7 +113,6 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     console.log(`checking for update`)
     const upgradeInfo: any = await this.checkForUpdate(channel, node)
     if (upgradeInfo) {
-      console.log(upgradeInfo)
       console.log(`requsting progress`)
       await this.reportProgress(channel, node, upgradeInfo)
 
@@ -100,26 +126,37 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     } else {
       // 更新错误
       node.updating = false
+      node.upgradeStatus = 'fail'
     }
   }
-  async reportProgress(channel: SocketIOClient.Socket, node, updateInfo) {
+  async reportProgress(channel: SocketIOClient.Socket, node: NodeInfo, updateInfo) {
     const handle = channel.on('upgrade/progress', async data => {
-      console.log(data)
       node.progress = data.progress
 
-      if(data.progress === 100 && data.type===1){
+      if (data.progress === 100 && data.type === 1) {
         // 下载完成
         console.log(`downloading complete, start upgrading`)
         await this.startUpdate(channel, node, updateInfo.version)
       }
-      if(data.type===2 && node.lastProgressCode!==data.progressCode){
-        // 更新状态变化
-        if(data.progressCode===PROGRESS_CODES.P05){
+      let isFinished = false
+      if (data.type === 2) {
+        if (data.progressCode === 'P05') {
+          // 更新成功
+          node.upgradeStatus = 'success'
+          isFinished = true
+        }
+        if (data.updateFailResult !== undefined) {
+          // 更新失败
+          node.upgradeStatus = 'fail'
+          isFinished = true
+          node.updating = false
+        }
+        if (isFinished) {
+          // 更新结束
           console.log(`upgrade complete. closing channel`)
           channel.off('upgrade/progress')
         }
       }
-      
     })
   }
   // will return {channel, updating}
@@ -129,12 +166,11 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     })
     return new Promise((resolve, reject) => {
       channel.emit('get/upgrade/process', {}, async data => {
-        console.log(data)
         resolve({ channel, updating: data.data.ongoing })
       })
     })
   }
-  async checkForUpdate(channel: SocketIOClient.Socket, node) {
+  async checkForUpdate(channel: SocketIOClient.Socket, node: NodeInfo) {
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
       channel.emit('post/upgrade/info', { verifyType: '001', magic: this.chainInfo.magic, verifyKey }, async data => {
@@ -146,7 +182,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
       })
     })
   }
-  async downloadUpdatePack(channel: SocketIOClient.Socket, node, version) {
+  async downloadUpdatePack(channel: SocketIOClient.Socket, node: NodeInfo, version) {
     node.upgradeStatus = 'download'
     return new Promise((resolve, reject) => {
       channel.emit('get/download', { version, magic: this.chainInfo.magic }, async data => {
@@ -154,11 +190,9 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
       })
     })
   }
-  async startUpdate(channel: SocketIOClient.Socket, node, version) {
+  async startUpdate(channel: SocketIOClient.Socket, node: NodeInfo, version) {
     node.upgradeStatus = 'update'
-    console.log(node.password)
     const verifyKey = node.password
-    console.log(verifyKey)
     return new Promise((resolve, reject) => {
       channel.emit('post/upgrade', { version, magic: this.chainInfo.magic, verifyType: '001', verifyKey }, async data => {
         console.log(data)

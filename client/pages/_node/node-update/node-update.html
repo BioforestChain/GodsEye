@@ -24,16 +24,15 @@
             <div class="ip">{{ item.hostname + ':' + item.port }}</div>
             <mat-progress-bar mode="determinate" [value]="item.progress"></mat-progress-bar>
           </div>
-          <div class="right" *ngIf="item.upgradeStatus==='download'">下载中</div>
-          <div class="right" *ngIf="item.upgradeStatus==='update'">更新中</div>
+          <div [ngClass]="['right','status-'+item.upgradeStatus]">
+            {{statusObject[item.upgradeStatus]}}
+          </div>
         </div>
       </li>
     </ul>
     <div class="common-list-bottom" *ngIf="nodeList && nodeList.length > 0">
-      <div class="common-list-all">
-        <mat-checkbox class="common" [(ngModel)]="selectAllState"></mat-checkbox>全选（{{selectLength}}/{{ nodeList.length }}）
-      </div>
-      <button mat-button class="normal" [disabled]="nodeList && nodeList.length === 0" (click)="submit()">{{ 'confirm' | fanyi }}</button>
+      <div class="common-list-all"><mat-checkbox class="common" [(ngModel)]="selectAllState"></mat-checkbox>全选（{{selectLength}}/{{ allLength }}）</div>
+      <button mat-button class="normal" [disabled]="nodeList && allLength === 0" (click)="submit()">{{ 'confirm' | fanyi }}</button>
     </div>
   </div>
   <div class="empty" *ngIf="nodeList && nodeList.length === 0">可以升级的节点列表为空</div>
