@@ -83,7 +83,6 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
     this.data = [].concat(this.data, this.nodeService.daTableDataTransfer(result))
-    this.data = this.nodeService.daTableDataTransfer(this.data)
     this.dataSource = [
       { index: '地址', aa: 'address' },
       { index: '高度', aa: 'height' },
