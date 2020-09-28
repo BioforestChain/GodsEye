@@ -51,6 +51,16 @@ node-update {
         text-align: right;
         font-size: 1.17rem;
         color: $color-gray;
+        &.status {
+          &-success,
+          &-download,
+          &-update {
+            color: $color-success;
+          }
+          &-fail {
+            color: $color-danger;
+          }
+        }
       }
     }
   }
