@@ -3,10 +3,10 @@ import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
-import { cryptoSha256 } from '@helpers/utils'
 import { DBNodes } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
+import { downloadFile } from '@helpers/content-downloader'
 
 export interface NodeDetail {
   createAt: string,
@@ -151,7 +151,7 @@ export class NodeService {
     })
     return data
   }
-  async exportExcel(id) {
-
+  async exportExcel(id, title) {
+    // downloadFile('', title)8928808
   }
 }
