@@ -136,9 +136,7 @@ export class NodeService {
     data.forEach(item => {
       if (item.type !== undefined) item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
       if (item.changeAssets !== undefined) {
-        item.changeAssets = Object.keys(item.changeAssets).map(key => {
-          return `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`
-        }).join(';\n')
+        item.changeAssets = Object.keys(item.changeAssets).map(key => (`${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)).join(';\n')
       }
       if (item.recipientBalance !== undefined) item.recipientBalance = AmountEulerPipe.transform(item.recipientBalance)
       if (item.assets !== undefined) item.assets = AmountEulerPipe.transform(item.assets)

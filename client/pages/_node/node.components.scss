@@ -191,13 +191,21 @@ form.common.da-form {
       width: 19.58rem;
       min-width: 19.58rem;
     }
+    .operate {
+      color: $color-main;
+      cursor: pointer;
+    }
     .cdk-column-index {
+      .operate {
+        color: $color-dark;
+      }
       width: 7rem;
       font-size: $size-12;
       min-width: 7rem;
       color: $color-dark;
       box-shadow: 4px 0 10px -2px rgba(143, 147, 154, .2)
     }
+
   }
   .table-2 {
     max-height: 100%;

@@ -8,7 +8,7 @@
 <ion-content>
   <div *ngIf="data" class="transaction-content">
     <div class="item-split"></div>
-    <div class="item-display2">
+    <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制事件签名')">
       <div class="label">事件签名</div>
       <div class="item">{{ data.signature }}</div>
     </div>
@@ -45,12 +45,12 @@
       <div class="item">{{ data.transaction.remark.remark || '无' }}</div>
     </div>
     <div class="item-split"></div>
-    <div class="item-display2">
+    <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制发送者地址')">
       <div class="label">发送者</div>
       <div class="item">{{ data.transaction.senderId }}</div>
     </div>
-    <div class="item-display2">
-      <div class="label">发送者</div>
+    <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制接收者地址')">
+      <div class="label">接收者</div>
       <div class="item">{{ data.transaction.recipientId }}</div>
     </div>
     <div class="item-split"></div>

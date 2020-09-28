@@ -27,8 +27,8 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     recipientId: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     signature: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     type: new FormControl(),
-    startHeight: new FormControl(99, [Validators.min(1)]),
-    endHeight: new FormControl(121),
+    startHeight: new FormControl('', [Validators.min(1)]),
+    endHeight: new FormControl(''),
   })
   step: 1 | 2 = 1
   data = []
@@ -93,7 +93,13 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     ]
     this.displayColumn = ['index']
     this.displayColumn2 = this.dataSource.map(item => item.aa)
-    console.log(this.displayColumn2)
+    this.data.forEach((item, index) => {
+      this.displayColumn.push((index + 1).toString())
+      this.dataSource.forEach((item2, index2) => {
+        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
+      })
+    })
+    console.log(this.dataSource)
   }
   // {
   //   height: i,
@@ -133,12 +139,6 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   }
   viewData(element) {
     this.showModal(element)
-  }
-  viewData1(index) {
-    if (index < 0) {
-      return
-    }
-    this.showModal(this.data[index])
   }
   back() {
     if (this.step === 2) {
