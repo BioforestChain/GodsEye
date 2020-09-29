@@ -8,6 +8,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
+import cloneDeep from 'lodash.clonedeep'
 
 @Component({
   selector: 'modal-sync-config',
@@ -74,6 +75,8 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   }
   @asyncLoadingGenerator()
   async confirmSelect() {
+    const config = cloneDeep(this.config)
+    config.transactionConfig.minFeePerByte = Number((config.transactionConfig.minFeePerByte.numerator / config.transactionConfig.minFeePerByte.denominator).toFixed(8))
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const promiseArr = []
     for (let i = 0, l = this.selectedList.length; i < l; i++) {

@@ -12,9 +12,9 @@ import { NodeConfigHelper } from '../node-config-helper'
 @ConfigForm('logConfig')
 export class LogConfig implements OnInit, OnDestroy {
   loggerLevelOptions = [
-    { label: 'info', value: 1 },
-    { label: 'warn', value: 2 },
-    { label: 'error', value: 3 },
+    { label: 'info', value: 'info' },
+    { label: 'warn', value: 'warn' },
+    { label: 'error', value: 'error' },
   ]
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -67,6 +67,7 @@ export class LogConfig implements OnInit, OnDestroy {
   }
   save() {
     const logConfig = this.form.value
+    debugger
     this.nodeConfigService.save({ logConfig })
   }
 }
