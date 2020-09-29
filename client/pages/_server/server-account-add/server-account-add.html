@@ -9,18 +9,18 @@
     <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">
       <div class="label">{{ nameKey + '名称' }}</div>
       <mat-label></mat-label>
-      <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: nameKey }" />
+      <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="('require#key#' | fanyi: { key: nameKey }) +'名称'" />
       <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
       <mat-error *ngIf="form.controls['name'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: nameKey } }}
+        {{ 'require#key#' | fanyi: { key: nameKey } }}名称
       </mat-error>
       <mat-error *ngIf="form.controls['name'].hasError('exists')">
-        {{ 'repeat#key#' | fanyi: { key: nameKey } }}
+        {{ nameKey | fanyi }}名称已存在
       </mat-error>
       <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
-        {{ 'invalid#key#' | fanyi: { key: nameKey } }}
+        {{ nameKey | fanyi }}名称不符合要求
       </mat-error>
     </mat-form-field>
     <mat-form-field [floatLabel]="'always'">

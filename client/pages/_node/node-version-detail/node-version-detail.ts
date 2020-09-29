@@ -89,6 +89,10 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     { label: '尝鲜版', value: 2 },
     { label: '稳定版', value: 1 },
   ]
+  getVersionName(v) {
+    if (!v) return
+    return this.versionTypes.find(item => item.value === v).label
+  }
   form = new FormGroup({
     version: new FormControl('', [Validators.required, Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
     packageType: new FormControl(2, [Validators.required]),
@@ -122,17 +126,17 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     if (!this.file) {
       return false
     }
-
     return true
   }
 
   ngOnInit() {
+
+  }
+  async ionViewWillEnter() {
     const m = this.route.snapshot.paramMap.get('mode')
     if (m === 'view' || m === 'add') {
       this.usingMode = m
     }
-  }
-  async ionViewWillEnter() {
     this.version = this.route.snapshot.paramMap.get('version')
     this.os = this.route.snapshot.paramMap.get('os')
     if (this.version === 'null') {
