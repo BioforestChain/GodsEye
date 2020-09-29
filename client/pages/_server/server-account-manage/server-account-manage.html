@@ -30,7 +30,7 @@
     <li class="item" *ngFor="let item2 of item.data">
       <mat-checkbox [(ngModel)]="item2.checked" [ngClass]="[selectMode ? '' : 'hidden', item2.checked ? 'active' : '', 'common']"></mat-checkbox>
       <a class="op" (click)="handleDetailClick(item2)">
-        <div class="avatar">{{ item2.name[0] }}</div>
+        <div class="avatar">{{ item2.name[0].toUpperCase() }}</div>
         <div class="detail" *ngIf="appService.userIsSuperAdmin">
           <p>{{ item2.name }}<span [class]="'role-'+getRole(item2.role)">{{ getRole(item2.role) |fanyi }}</span></p>
           <span>{{ item2.email }}</span>

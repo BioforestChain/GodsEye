@@ -6,6 +6,9 @@ chain-list {
         height: 100%;
       }
     }
+    ion-title span {
+      font-weight: 600;
+    }
   }
 
   mat-sidenav-container {
@@ -32,11 +35,12 @@ chain-list {
         outline: none;
         .info {
           font-size: 1.5rem;
-          font-weight: $semi-median;
+          font-weight: $semi-bold;
           .ip {
             font-size: $size-12;
             color: $color-text-subheading;
             margin-top: $size-8;
+            font-weight: normal;
           }
         }
       }
@@ -71,7 +75,7 @@ chain-list {
           font-size: $size-16;
           color: $color-text-subheading;
           position: absolute;
-          bottom: 5.83rem;
+          bottom: 3.83rem;
           display: flex;
           align-items: center;
           button {

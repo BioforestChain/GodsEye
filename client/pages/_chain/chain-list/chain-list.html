@@ -4,7 +4,7 @@
       <a class="sidenav-header" [routerLink]="appService.userIsNodeAdmin ? '#' : '/server/manage'" routerDirection="forward">
         <div class="info">
           <div>{{ serverInfo.name }}</div>
-          <div class="ip">IP:{{ serverInfo.host }}</div>
+          <div class="ip">IP: {{ serverInfo.host }}</div>
         </div>
         <a *ngIf="!appService.userIsNodeAdmin"><span class="i-icon icon_more"></span></a>
       </a>
@@ -40,7 +40,7 @@
           <div (click)="sidenav.toggle()" class="i-icon icon_nav_Navmenu_18"></div>
         </ion-buttons>
         <ion-title>
-          {{ serverInfo.name }}
+          <span>{{ serverInfo.name }}</span>
         </ion-title>
       </ion-toolbar>
     </ion-header>
