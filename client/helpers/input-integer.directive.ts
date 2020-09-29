@@ -7,6 +7,7 @@ export class InputIntegerDirective {
   constructor() {}
   @HostListener('ionChange', ['$event'])
   onChange(event) {
-    event.target.value = event.detail.value.replace(/[^\d]/g, '')
+    if (typeof event.target.value === 'string') event.target.value = event.detail.value.replace(/[^\d]/g, '')
+    if (typeof event.target.value === 'number') event.target.value = parseInt(event.detail.value.replace(/[^\d]/g, ''))
   }
 }

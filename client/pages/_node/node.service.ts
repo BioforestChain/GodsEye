@@ -105,7 +105,9 @@ export class NodeService {
             bindIdentityStatus,
             identityStatus,
           })
-        } else {
+        } else if (res.code === 10149) {
+          Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
+        } else  {
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
       } else if (res.code === 1) {

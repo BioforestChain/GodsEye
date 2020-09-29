@@ -8,6 +8,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { ReplaySubject } from 'rxjs'
+import cloneDeep from 'lodash.clonedeep'
 
 @Injectable()
 export class NodeConfigService {
@@ -81,7 +82,11 @@ export class NodeConfigService {
     }
   }
   @asyncLoadingGenerator()
-  async save(config) {
+  async save(configEmu) {
+    const config = cloneDeep(configEmu)
+    if (config.transactionConfig) {
+      config.transactionConfig.minFeePerByte = Number((config.transactionConfig.minFeePerByte.numerator / config.transactionConfig.minFeePerByte.denominator).toFixed(8))
+    }
     if (this.host) {
       const res = await this.api.setSystemConfig({
         hostname: this.host,
