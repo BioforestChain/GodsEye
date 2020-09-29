@@ -67,7 +67,6 @@ export class LogConfig implements OnInit, OnDestroy {
   }
   save() {
     const logConfig = this.form.value
-    debugger
     this.nodeConfigService.save({ logConfig })
   }
 }
