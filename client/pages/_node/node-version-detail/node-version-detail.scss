@@ -118,6 +118,9 @@ node-version-detail {
         display: block;
         height: unset;
         padding-top: 1.42rem;
+        mat-error {
+          margin-top: .5rem;
+        }
         .item {
           position: relative;
           margin-top: 0.67rem;
@@ -140,7 +143,6 @@ node-version-detail {
       .item-input {
         display: block;
         height: unset;
-        padding-top: 1.42rem;
         .item {
           display: flex;
           align-items: center;
@@ -237,8 +239,9 @@ node-version-detail {
         padding-top: 1.42rem;
         width: 100%;
         height: unset;
-        border-bottom: none;
+        //border-bottom: none;
         margin-bottom: 1rem;
+        padding-bottom: 1rem;
         .item {
           margin-top: 0.67rem;
           .hint {

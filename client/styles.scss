@@ -289,6 +289,9 @@ ion-content {
         .admin {
           color: $color-dark;
         }
+        .magic {
+          font-weight: 600;
+        }
       }
       &:last-child {
         width: 5.67rem;
@@ -436,7 +439,6 @@ mat-checkbox.common {
     }
     .mat-list-item-content-reverse {
       flex-direction: row !important;
-      border-bottom: 1px solid $color-bg;
     }
     .mat-list-text {
       display: flex;
@@ -456,6 +458,11 @@ mat-checkbox.common {
         color: $color-gray;
         display: flex;
         align-items: center;
+      }
+    }
+    mat-list-option:last-child {
+      .mat-list-item-content-reverse {
+        border-bottom: 1px solid $color-bg;
       }
     }
   }
