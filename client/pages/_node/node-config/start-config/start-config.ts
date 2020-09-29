@@ -56,23 +56,22 @@ export class StartConfig implements OnInit, OnDestroy {
     }
   }
   async ngOnInit() {
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.host = this.nodeConfigService.host
-      this.nodeDetail = nodeList.find(item => {
-        return item.hostname === this.host
-      })
-    })
     this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config
       this.host = this.nodeConfigService.host
-      console.log(this.host)
       if (config) {
         this.helper.setupForm(this.form, config.startConfig)
         ;['useCheckPoint'].forEach(x => {
           this.handleToggleChange(x, this.form.get(x).value)
         })
       }
+      this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+        this.nodeDetail = nodeList.find(item => {
+          return item.hostname === this.host
+        })
+      })
     })
+
   }
   save() {
     const startConfig = this.form.value

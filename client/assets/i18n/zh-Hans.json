@@ -59,6 +59,7 @@
     "r_10146": "已在导入中",
     "r_10147": "存在相同节点名",
     "r_10148": "数据不存在或已失效",
+    "r_10149": "节点通信异常",
 
     "//": "transaction-type",
     "TRANSACTION_TYPE_BSE-01": "设置安全密码",
@@ -157,7 +158,7 @@
     "serverName":"服务器名称",
     "serverNameHint":"4-12字符",
     "ipAddress":"IP地址",
-    "ipAddressOrDomain":"IP地址或域名",
+    "ipAddressOrDomain":"域名或主机",
     "port":"端口",
     "ipAddressHint":"40位字符",
     "bind":"绑定",

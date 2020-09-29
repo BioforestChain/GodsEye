@@ -15,7 +15,7 @@ import { NavController } from '@ionic/angular'
   templateUrl: 'chain-list.html',
 })
 export class ChainList implements ViewWillEnter, ViewWillLeave {
-  public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[] = []
+  public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   userIsSuperAdmin = this.appService.userIsSuperAdmin
