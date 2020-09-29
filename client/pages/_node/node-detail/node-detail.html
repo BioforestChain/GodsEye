@@ -6,18 +6,17 @@
   </ion-toolbar>
 </ion-header>
 
-
 <ion-content class="common no-bg-img" *ngIf="node">
   <div class="detail">
     <div class="node-name">{{ node.name }}</div>
     <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
-<!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
+      <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
       <div [ngClass]="['delay',delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}ms</div>
     </div>
     <div class="highlight">
       <div class="detail-item">
-        <span>{{ node.accumulativeReward ? (node.accumulativeReward | amountEuler) : '--'  }}</span>
+        <span>{{ node.accumulativeReward ? (node.accumulativeReward | amountEuler) : '--' }}</span>
         <span>{{ 'n_totalIncome' | fanyi }}</span>
       </div>
       <div class="detail-item">
@@ -44,7 +43,9 @@
   <div class="add-identity">
     <div>
       <div class="title">{{ '身份列表' | fanyi }}</div>
-      <a *ngIf="noBindIdentityList && noBindIdentityList.length > 0" [routerLink]="['../../identity-rebind', host]" routerDirection="forward">{{'n_failedDelegates'|fanyi}}</a>
+      <a *ngIf="noBindIdentityList && noBindIdentityList.length > 0" [routerLink]="['../../identity-rebind', host]" routerDirection="forward"
+        >{{'n_failedDelegates'|fanyi}}</a
+      >
     </div>
     <a class="add-secret-btn" [routerLink]="['../../identity-add', host]" routerDirection="forward">
       <span class="i-icon icon_add_circle_blue"></span>
@@ -53,7 +54,7 @@
     <ul>
       <li *ngFor="let item of node.addressList" class="list-item" (click)="handleIdentityClick(item.address)">
         <div>
-           <div>{{ item.username }}</div>
+          <div>{{ item.username }}</div>
           <div>{{ item.address }}</div>
         </div>
         <a><span class="i-icon icon_more"></span></a>
@@ -62,7 +63,7 @@
   </div>
   <!-- 底部banner -->
   <div class="banner">
-    <div class="btn" [routerLink]="['../../node-config', host]" >
+    <div class="btn" [routerLink]="['../../node-config', host]">
       <span class="i-icon menu-chain"></span>
       <div>{{ 'n_runConfig' | fanyi }}</div>
     </div>
@@ -78,7 +79,7 @@
       <span class="i-icon menu-dle2"></span>
       <div>{{ 'n_deleteNode' | fanyi }}</div>
     </div>
-    <div class="btn">
+    <div [ngClass]="['btn',node.isUpdateAvailable?'dot':'']" (click)="handleUpgradeNode()">
       <span class="i-icon menu-up"></span>
       <div>{{ 'n_upgradeNode' | fanyi }}</div>
     </div>

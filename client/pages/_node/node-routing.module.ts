@@ -54,6 +54,7 @@ import { NodeConfigHelper } from './node-config/node-config-helper'
 import { NodeUpdate } from '@pages/_node/node-update/node-update'
 import { DownloadableDirective } from '@helpers/downloadable.directive'
 import { NodeDaQueryTransactionDetail } from '@pages/_node/node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
+import { NodeUpdateHelper } from './node-update-helper'
 
 const routes: Routes = [
   {
@@ -138,7 +139,7 @@ const routes: Routes = [
     RouterModule.forChild(routes),
     MatTableModule,
   ],
-  providers: [NodeService, NodeConfigService, NodeConfigHelper],
+  providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper],
 })
 export class NodeRoutingModule {
   constructor() {}

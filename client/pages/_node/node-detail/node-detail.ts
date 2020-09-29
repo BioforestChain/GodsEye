@@ -8,6 +8,7 @@ import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
+import { NodeUpdateHelper } from '../node-update-helper'
 
 @Component({
   selector: 'node-detail',
@@ -22,6 +23,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private appService: AppService,
     private nodeService: NodeService,
+    private nodeUpdateHelper: NodeUpdateHelper,
     private loadingController: LoadingController
   ) {}
 
@@ -40,15 +42,33 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.node = nodeList.find(item => item.hostname === this.host)
       if (this.node && this.node.addressList) {
         this.addressList = this.node.addressList.map(item => item.address)
         this.getNodeIdentity()
+        const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node)
+        const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
+        console.log(info)
+        if (info && !updating) {
+          this.node.isUpdateAvailable = true
+          this.node.channel = channel
+        }
       }
     })
   }
+  async handleUpgradeNode() {
+    if (!this.node.isUpdateAvailable) {
+      this.snackBar.success('已是最新版本')
+      return
+    }
+    await this.nodeUpdateHelper.update(this.node)
+    this.snackBar.success('已提交更新请求')
+  }
   ionViewWillLeave() {
+    if (this.node.channel) {
+      this.node.channel.close()
+    }
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   @asyncLoadingGenerator()
@@ -105,7 +125,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       } else {
         try {
           this.snackBar.error(res.data.failInfo[0].message)
-        } catch(e) {
+        } catch (e) {
           this.snackBar.error(`节点关闭失败`)
         }
       }
