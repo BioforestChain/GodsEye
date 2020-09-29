@@ -83,7 +83,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
       promiseArr.push(this.api.setSystemConfig({
         hostname: this.selectedList[i],
         magic: this.chainInfo.magic,
-        data: { verifyType: '001', verifyKey: '', config: this.config }
+        data: { verifyType: '001', verifyKey: '', config }
       }))
     }
     const resArr = await Promise.all(promiseArr)
