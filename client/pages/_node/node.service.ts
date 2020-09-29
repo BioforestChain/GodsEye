@@ -6,7 +6,7 @@ import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
 import { DBNodes } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
-import { downloadFile } from '@helpers/content-downloader'
+import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import { daExportExcel } from './node-da-helper'
 import * as ExportExcel from 'js-export-excel'
@@ -166,8 +166,19 @@ export class NodeService {
         },
       ],
     })
-    debugger
-    await daExportExcel(data, dataSource, title)
-    // this.snackBar.success('已保存至Download目录')
+    const file = excel.saveExcel()
+    const reader = new FileReader()
+    reader.readAsArrayBuffer(file)
+    const blob = await new Promise(resolve => {
+      reader.onload = (e) => {
+        if (typeof e.target.result === 'object') {
+          resolve(new Blob([e.target.result]))
+        } else {
+          resolve(e.target.result)
+        }
+      }
+    })
+    await saveFile(blob, title)
+    this.snackBar.success('已保存至Download目录')
   }
 }
