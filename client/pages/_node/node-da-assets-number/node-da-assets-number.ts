@@ -94,6 +94,12 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     ]
     this.displayColumn = ['index']
     this.displayColumn2 = this.dataSource.map(item => item.aa)
+    this.data.forEach((item, index) => {
+      this.displayColumn.push((index + 1).toString())
+      this.dataSource.forEach((item2, index2) => {
+        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
+      })
+    })
     // -   accountStatus: 账户状态 0 为正常 1 为冻结状态
     // -   isDelegate: 是否为受托人 0 为普通账户 1 为受托人
     // -   isAcceptVote: 是否接收投票 0 为不接收 1 为接收投票

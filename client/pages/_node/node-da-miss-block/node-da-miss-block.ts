@@ -79,6 +79,12 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
     ]
     this.displayColumn = ['index']
     this.displayColumn2 = this.dataSource.map(item => item.aa)
+    this.data.forEach((item, index) => {
+      this.displayColumn.push((index + 1).toString())
+      this.dataSource.forEach((item2, index2) => {
+        this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
+      })
+    })
   }
   @asyncLoadingGenerator()
   async submit() {
