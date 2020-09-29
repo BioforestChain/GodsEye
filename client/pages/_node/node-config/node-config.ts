@@ -56,7 +56,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       this.nodeConfigService.host = null
       this.host = null
     }
-    this.configs = [this._start, this._flow, this._network, this._log, this._transcation, this._notice, this._disk, this._other]
+    this.configs = [this._start, this._flow, this._network, this._log, this._transcation, /*this._notice,*/ this._disk, this._other]
     await this.nodeConfigService.updateService()
     this.nodeConfigService.configObservable.subscribe(config => {
       this.config = config

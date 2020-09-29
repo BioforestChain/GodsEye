@@ -213,6 +213,16 @@ node-detail {
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      &.dot:before {
+        content: '';
+        position: absolute;
+        width: $size-8;
+        height: $size-8;
+        border-radius: $size-8;
+        background: $color-danger;
+        top: 0.6rem;
+        right: 2rem;
+      }
       & > div {
         color: $color-text-subheading;
         margin-top: $size-4;
