@@ -37,16 +37,16 @@ export abstract class Database<T extends Document> {
         // }
     }
 
-    /**
-     * 获取数据库内符合查询条件的所有数据
-     *
-     * @param condition 查询条件
-     * @param sortedData 排序条件
-     * @return 符合条件的所有数据
-     */
-    async getDatas(condition: any, sortedData?: any) {
-        return await mongoApi.commonQueryData(this.__model, condition, sortedData)
-    }
+    // /**
+    //  * 获取数据库内符合查询条件的所有数据
+    //  *
+    //  * @param condition 查询条件
+    //  * @param sortedData 排序条件
+    //  * @return 符合条件的所有数据
+    //  */
+    // async getDatas(condition: any, sortedData?: any) {
+    //     return await mongoApi.commonQueryData(this.__model, condition, sortedData)
+    // }
 
     /**
      * 获取数据库内符合查询条件的offset偏移后的limit个数据

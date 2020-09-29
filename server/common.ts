@@ -1,4 +1,3 @@
-import fs from 'fs'
 import * as path from 'path'
 
 export enum HTTP_STATUS_CODE {
@@ -152,6 +151,8 @@ export enum RESPONSE_CODE {
     HAVE_SAME_NODE_NAME = 10147,
     /**数据不存在或已失效 */
     DATA_NOT_EXIST_OR_LOSE_EFFICACY = 10148,
+    /**节点通信异常 */
+    NODE_COMMUNICATION_ERROR = 10149,
 }
 
 export enum HTTP_METHODS {
@@ -186,7 +187,7 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**注销 */
     LOGOUT: { method: HTTP_METHODS.GET, path: '/logout', auth: 0 },
     /**关机 */
-    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 8 },
+    SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 4 },
     /**添加用户 */
     ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 4 },
     /**添加链 */

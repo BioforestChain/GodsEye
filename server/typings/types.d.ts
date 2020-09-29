@@ -79,6 +79,7 @@ declare namespace BFChainGodEyes {
             port: number
             user: string
             pass: string
+            secure: boolean
         }
         /**端口号 */
         ports: {
@@ -100,12 +101,6 @@ declare namespace BFChainGodEyes {
                 /**密码 */
                 pwd: string
             }
-            /**分页查询一次性最大查询条数 */
-            limitPerQuery: number
-            /**命令行分页查询一次性最大查询条数 */
-            cmdLimitPerQuery: number
-            /**分页插入一次性最大插入条数 */
-            limitPerInsert: number
             /**数据路径 */
             dbPath: {
                 win32: string
@@ -125,6 +120,7 @@ declare namespace BFChainGodEyes {
             /**超时时间 */
             timeout: number
         }
+        logLevel: 'debug' | 'info' | 'error'
     }
 
     type MongoConfigModel = {

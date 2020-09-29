@@ -2,8 +2,8 @@ import { Injectable } from '@bfchain/util'
 import { configHelper } from '../config/configHelper'
 import { logger } from '../../logger'
 import { WsManager } from './wsManager'
-import { CHAIN_API_PATH } from '../../common'
-import { cryptoUtil } from '../utils/cryptoUtil'
+import { CHAIN_API_PATH, RESPONSE_CODE } from '../../common'
+import { CustomError } from '../moduleError/customError'
 
 @Injectable()
 export class NodeManageApi {
@@ -16,9 +16,13 @@ export class NodeManageApi {
      * @param api
      */
     async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH) {
-        const socket = await this.__wsManager.getSocket(hostname, port)
-        const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port)
-        return result
+        try {
+            const socket = await this.__wsManager.getSocket(hostname, port)
+            const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port)
+            return result
+        } catch (e) {
+            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e)
+        }
     }
 
     async setDelegate(hostname: string, port: number, secrets: string[], systemKey: string) {

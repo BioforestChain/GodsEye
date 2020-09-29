@@ -46,16 +46,13 @@ export class BaseOp {
     async login(ctx: KoaContext) {
         const body = ctx.request.body
         const user = await this.__userDB.checkUser(body.email, body.password).catch(e => {
-            logger.error(e)
+            logger.debug(e.message || e)
             throw new CustomError(RESPONSE_CODE.LOGIN_CHECK_FAIL)
         })
         const token = sign(user)
         ctx.cookies.set('jwt', token)
         //将用户从失效名单中移除
         await this.__invalidTokenHelper.del(user.uid)
-        // let invalidUserMap: Map<string, Date> | undefined = this.__cacheHelper.getData('invalidUserMap')
-        // if (invalidUserMap) invalidUserMap.delete(user.uid)
-        // this.__logOpHelper.loginMessage(user.name)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, {
             bindingMagics: user.bindingMagics,
             name: user.name,
@@ -148,22 +145,6 @@ export class BaseOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
-    // /**
-    //  * 获取网络类型
-    //  */
-    // @bindThis
-    // getNetType(ctx: KoaContext) {
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, netType: configHelper.netType })
-    // }
-
-    // /**
-    //  * 获取帮助页面
-    //  */
-    // @bindThis
-    // help(ctx: KoaContext) {
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, allApi: configHelper.apiPath })
-    // }
-
     /**
      * 关机
      */
@@ -179,30 +160,6 @@ export class BaseOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
-    // /**
-    //  * 取消关机
-    //  */
-    // @bindThis
-    // cancelShutDown(ctx: KoaContext) {
-    //     const msg = this.__systemCmd.cancelShutDown()
-    //     this.__logOpHelper.logOp(ctx, '取消关闭上帝之眼')
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg })
-    // }
-
-    // /**
-    //  * 获取用户信息
-    //  */
-    // @bindThis
-    // async userInfo(ctx: KoaContext) {
-    //     const user = ctx.userInfo!
-    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, {
-    //         bindingMagics: user.bindingMagics,
-    //         name: user.name,
-    //         role: user.role,
-    //         status: user.status,
-    //     })
-    // }
-
     /**
      * 添加用户
      */
@@ -217,8 +174,8 @@ export class BaseOp {
             role: args.role,
             status: USER_STATUS.UNACTICATED,
         }
-        await this.__userDB.addUser(insertUser)
         await this.__mailHelper.sendAddUserMail(insertUser.email, password)
+        await this.__userDB.addUser(insertUser)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 

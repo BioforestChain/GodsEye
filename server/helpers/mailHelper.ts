@@ -11,7 +11,7 @@ export class MailHelper {
     private _transporter = nodemailer.createTransport({
         host: configHelper.mail.host,
         port: configHelper.mail.port,
-        secure: false,
+        secure: configHelper.mail.secure,
         auth: {
             user: configHelper.mail.user,
             pass: configHelper.mail.pass,

@@ -20,7 +20,8 @@
     "host": "xmn-mail-vps01.bnqkl.net",
     "port": 587,
     "user": "godeyes-service@bnqkl.net",
-    "pass": "Abc12345"
+    "pass": "Abc12345",
+    "secure": false
   },
   "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",
   "mongoDb": {
@@ -29,12 +30,6 @@
       "user": "bnqkl",
       "pwd": "bfchain2019"
     },
-    "//limitPerQuery": "分页查询一次性最大查询条数",
-    "limitPerQuery": 10000,
-    "//cmdLimitPerQuery": "命令行分页查询一次性最大查询条数",
-    "cmdLimitPerQuery": 20,
-    "//limitPerInsert": "分页插入一次性最大插入条数",
-    "limitPerInsert": 10000,
     "dbPath": {
       "win32": "dbdata\\db",
       "linux": "dbdata/db",
@@ -51,5 +46,7 @@
     },
     "//timeout": "超时时间",
     "timeout": 6000000
-  }
+  },
+  "//logLevel": "日志等级:debug info error",
+  "logLevel": "info"
 }

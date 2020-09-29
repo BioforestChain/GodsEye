@@ -174,72 +174,72 @@ export class MongoApi {
             throw 'deleteData need filter'
         }
     }
-    /**
-     * 查询数据
-     * @param tableSchema 表模型引用
-     * @param queryData 查询条件 {a:1,b:2}
-     * @param sortedData 排序条件 {a:1,b:-1}
-     * @param page 第几页
-     * @param pageSize 每页多少条，传入0时表示不分页
-     * @param filterData 过滤条件
-     */
-    async getData<T extends Document>(
-        tableSchema: Model<T>,
-        queryData: any,
-        sortedData?: any,
-        page?: number,
-        pageSize?: number,
-        filterData: object = {}
-    ): Promise<T[]> {
-        if (tableSchema) {
-            if (!tableSchema.find) {
-                throw '请提供一个有效的表模型'
-            }
-        } else {
-            throw '需要提供有一个有效的表'
-        }
-        if (!page) {
-            page = 1
-        }
-        page = page <= 0 ? 1 : page
+    // /**
+    //  * 查询数据
+    //  * @param tableSchema 表模型引用
+    //  * @param queryData 查询条件 {a:1,b:2}
+    //  * @param sortedData 排序条件 {a:1,b:-1}
+    //  * @param page 第几页
+    //  * @param pageSize 每页多少条，传入0时表示不分页
+    //  * @param filterData 过滤条件
+    //  */
+    // async getData<T extends Document>(
+    //     tableSchema: Model<T>,
+    //     queryData: any,
+    //     sortedData?: any,
+    //     page?: number,
+    //     pageSize?: number,
+    //     filterData: object = {}
+    // ): Promise<T[]> {
+    //     if (tableSchema) {
+    //         if (!tableSchema.find) {
+    //             throw '请提供一个有效的表模型'
+    //         }
+    //     } else {
+    //         throw '需要提供有一个有效的表'
+    //     }
+    //     if (!page) {
+    //         page = 1
+    //     }
+    //     page = page <= 0 ? 1 : page
 
-        if (!sortedData) {
-            sortedData = { _id: 1 }
-        }
+    //     if (!sortedData) {
+    //         sortedData = { _id: 1 }
+    //     }
 
-        // 每页数量为零表示不分页
-        if (pageSize && pageSize > 0) {
-            const limitPerQuery: number = configHelper.baseConfig.mongoDb.limitPerQuery
-            const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize
-            try {
-                return await tableSchema
-                    .find(queryData, filterData)
-                    .skip(_pageSize * (page - 1))
-                    .limit(_pageSize)
-                    .sort(sortedData)
-                    .lean()
-            } catch (err) {
-                if (this.__checkError(err)) {
-                    await sleep(1000)
-                    return await this.getData(tableSchema, queryData, sortedData, page, _pageSize, filterData)
-                } else {
-                    throw err
-                }
-            }
-        } else {
-            try {
-                const listOfData = await tableSchema.find(queryData, filterData).sort(sortedData)
-                return listOfData
-            } catch (err) {
-                if (this.__checkError(err)) {
-                    await sleep(1000)
-                    return await this.getData(tableSchema, queryData, sortedData, page, pageSize, filterData)
-                } else {
-                    throw err
-                }
-            }
-        }
-    }
+    //     // 每页数量为零表示不分页
+    //     if (pageSize && pageSize > 0) {
+    //         const limitPerQuery: number = configHelper.baseConfig.mongoDb.limitPerQuery
+    //         const _pageSize = pageSize > limitPerQuery ? limitPerQuery : pageSize
+    //         try {
+    //             return await tableSchema
+    //                 .find(queryData, filterData)
+    //                 .skip(_pageSize * (page - 1))
+    //                 .limit(_pageSize)
+    //                 .sort(sortedData)
+    //                 .lean()
+    //         } catch (err) {
+    //             if (this.__checkError(err)) {
+    //                 await sleep(1000)
+    //                 return await this.getData(tableSchema, queryData, sortedData, page, _pageSize, filterData)
+    //             } else {
+    //                 throw err
+    //             }
+    //         }
+    //     } else {
+    //         try {
+    //             const listOfData = await tableSchema.find(queryData, filterData).sort(sortedData)
+    //             return listOfData
+    //         } catch (err) {
+    //             if (this.__checkError(err)) {
+    //                 await sleep(1000)
+    //                 return await this.getData(tableSchema, queryData, sortedData, page, pageSize, filterData)
+    //             } else {
+    //                 throw err
+    //             }
+    //         }
+    //     }
+    // }
 
     /**
      * 查询数据
@@ -368,39 +368,39 @@ export class MongoApi {
         // }
     }
 
-    /**
-     * 通用获取大量数据接口
-     *
-     * @param {*} schemaName
-     * @param {*} queryCondition
-     * @param {*} sortCondition
-     */
-    async commonQueryData<T extends Document>(tableSchema: Model<T>, queryCondition: any, sortCondition?: any) {
-        let page = 1
-        let isFinish = false
-        const results: T[] = []
-        const limitPerQuery = configHelper.baseConfig.mongoDb.limitPerQuery
-        do {
-            try {
-                const rows = await this.getData(tableSchema, queryCondition, sortCondition, page, limitPerQuery)
-                const len = rows.length
+    // /**
+    //  * 通用获取大量数据接口
+    //  *
+    //  * @param {*} schemaName
+    //  * @param {*} queryCondition
+    //  * @param {*} sortCondition
+    //  */
+    // async commonQueryData<T extends Document>(tableSchema: Model<T>, queryCondition: any, sortCondition?: any) {
+    //     let page = 1
+    //     let isFinish = false
+    //     const results: T[] = []
+    //     const limitPerQuery = configHelper.baseConfig.mongoDb.limitPerQuery
+    //     do {
+    //         try {
+    //             const rows = await this.getData(tableSchema, queryCondition, sortCondition, page, limitPerQuery)
+    //             const len = rows.length
 
-                if (len === 0) {
-                    isFinish = !isFinish
-                    break
-                }
-                for (let i = 0; i < len; i++) {
-                    results[results.length] = rows[i]
-                }
-                page++
-            } catch (e) {
-                isFinish = !isFinish
-                throw e
-            }
-        } while (!isFinish)
+    //             if (len === 0) {
+    //                 isFinish = !isFinish
+    //                 break
+    //             }
+    //             for (let i = 0; i < len; i++) {
+    //                 results[results.length] = rows[i]
+    //             }
+    //             page++
+    //         } catch (e) {
+    //             isFinish = !isFinish
+    //             throw e
+    //         }
+    //     } while (!isFinish)
 
-        return results
-    }
+    //     return results
+    // }
 }
 
 export const mongoApi = new MongoApi()

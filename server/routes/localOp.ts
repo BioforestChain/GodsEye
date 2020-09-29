@@ -295,7 +295,7 @@ export class LocalOp {
 
             for (const file of packageFiles) {
                 const filenameSuffix = this.__baseUtil.getFilenameSuffix(file.name)
-                if (filenameSuffix !== '.zip') errorFiles.push(file.name)
+                if (filenameSuffix !== 'zip') errorFiles.push(file.name)
                 fs.renameSync(file.path, path.join(packageSavePath, file.name))
                 files.push({ size: file.size, hash: file.hash!, name: file.name })
                 totalSize += file.size
@@ -305,15 +305,17 @@ export class LocalOp {
             }
             const images = []
             const errorPictures = []
-            for (let i = 0; i < pictures.length; i++) {
-                const file = pictures[i]
-                const filenameSuffix = this.__baseUtil.getFilenameSuffix(file.name)
-                if (filenameSuffix !== '.jpg' && filenameSuffix !== '.png') errorPictures.push(file.name)
-                fs.renameSync(file.path, path.join(pictureSavePath, file.name))
-                images.push(file.name)
-            }
-            if (errorPictures.length) {
-                throw new BadRequestError(ctx, RESPONSE_CODE.PICTURE_FILE_ILLEGAL, `${errorPictures.join(',')} not png or jpg file`)
+            if (pictures && pictures.length) {
+                for (let i = 0; i < pictures.length; i++) {
+                    const file = pictures[i]
+                    const filenameSuffix = this.__baseUtil.getFilenameSuffix(file.name)
+                    if (filenameSuffix !== 'jpg' && filenameSuffix !== 'png') errorPictures.push(file.name)
+                    fs.renameSync(file.path, path.join(pictureSavePath, file.name))
+                    images.push(file.name)
+                }
+                if (errorPictures.length) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PICTURE_FILE_ILLEGAL, `${errorPictures.join(',')} not png or jpg file`)
+                }
             }
             const versionDoc = new this.__versionDB.model({
                 id: this.__baseUtil.uuidv1(),
@@ -350,14 +352,6 @@ export class LocalOp {
         const count = await this.__versionDB.getCounts(query)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })
     }
-
-    // @bindThis
-    // async updateVersion(ctx: KoaContext) {
-    //     const body = Object.assign({}, ctx.request.body)
-    //     const updateData = { i18n: { description: { 'zh-Hans': body.description }, content: { 'zh-Hans': body.content } } }
-    //     await this.__versionDB.dbUpdate({ id: body.id }, { $set: updateData })
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'update version success' })
-    // }
 
     /**
      * 删除版本和安装包
@@ -488,6 +482,7 @@ export class LocalOp {
             })
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
             cacheData.delete(magic)
+            await this.__chainDataAnalysisResultDB.model.deleteMany({})
         } catch (e) {
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
             cacheData.delete(magic)
@@ -621,140 +616,4 @@ export class LocalOp {
         ctx.set('Content-Disposition', `attachment;filename=${chainDataAnalysisResultInfo.queryString}.json`)
         ctx.body = JSON.stringify(chainDataAnalysisResultInfo.results, null, 4)
     }
-    // /**
-    //  * 上传更新包
-    //  */
-    // @bindThis
-    // async postPackage(ctx: KoaContext) {
-    //     try {
-    //         const body = ctx.request.body
-    //         const isExistVersion = await this.__versionDB.getVersion(body.version, body.use, body.os)
-    //         if (isExistVersion) {
-    //             ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
-    //             throw new Error(`version:${body.version} use:${body.use} os:${body.os} already exist`)
-    //         }
-    //         const files = []
-    //         let totalSize: number = 0
-    //         const versionFormatStr = baseUtil.getVersion(body.version)
-    //         const useDir = body.use === 1 ? 'bfchain' : 'upgrade'
-    //         const fileSavePath = path.join(process.cwd(), `/packages/${body.os}/${useDir}/${versionFormatStr}/`)
-    //         if (!fs.existsSync(fileSavePath)) {
-    //             fs.mkdirSync(fileSavePath, { recursive: true })
-    //         }
-    //         const errorFiles = []
-    //         for (const filename in ctx.request.files) {
-    //             const file = ctx.request.files[filename]
-    //             if (!file.name.endsWith('.zip')) errorFiles.push(file.name)
-    //             fs.renameSync(file.path, path.join(fileSavePath, file.name))
-    //             files.push({ size: file.size, hash: file.hash!, name: file.name })
-    //             totalSize += file.size
-    //         }
-    //         if (errorFiles.length) {
-    //             throw new Error(`${errorFiles.join(',')} not zip file`)
-    //         }
-    //         const versionInfo: BFChainGodEyesMongoModel.VersionInfoInsertModel = {
-    //             id: uuidv1(),
-    //             i18n: { content: { 'zh-Hans': body.content }, description: { 'zh-Hans': body.description } },
-    //             os: body.os,
-    //             use: body.use,
-    //             type: body.type,
-    //             version: versionFormatStr,
-    //             height: body.height,
-    //             totalSize,
-    //             files,
-    //             versionNumber: baseUtil.getVersionNumber(body.version),
-    //         }
-    //         await this.__versionDB.dbInsert([versionInfo])
-    //         ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'upload package success' })
-    //     } catch (e) {
-    //         if (ctx.request.files) {
-    //             for (const filename in ctx.request.files) {
-    //                 const file = ctx.request.files[filename]
-    //                 logger.info(`postPackage:delete upload file ${file.path}`)
-    //                 if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-    //             }
-    //         }
-    //         throw e
-    //     }
-    // }
-
-    // @bindThis
-    // async updateNodeInfo(ctx: KoaContext) {
-    //     const data = ctx.request.body
-    //     delete data.newInfo['netType']
-    //     await this.__nodeDB.dbUpdate({ ip: data.ip, netType: configHelper.netType }, { $set: data.newInfo })
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'update nodeInfo success' })
-    // }
-
-    // @bindThis
-    // async queryNodeInfo(ctx: KoaContext) {
-    //     const query = Object.assign({}, ctx.request.query)
-    //     const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0
-    //     const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10
-    //     delete query['offset']
-    //     delete query['limit']
-    //     query.netType = configHelper.netType
-    //     const infos = await this.__nodeDB.getDataByOffsetAndLimit(query, { _id: 0 }, {}, offset, limit)
-    //     const count = await this.__nodeDB.getCounts(query)
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'query nodeInfo success', data: { infos, count } })
-    // }
-
-    // @bindThis
-    // async deleteNodeInfo(ctx: KoaContext) {
-    //     const filters = Object.assign({}, ctx.request.body)
-    //     filters.netType = configHelper.netType
-    //     await this.__nodeDB.dbDelete(filters)
-    //     ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'delete nodeInfo success' })
-    // }
-
-    // @bindThis
-    // async uploadNodeInfo(ctx: KoaContext) {
-    //     if (!ctx.request.files) throw 'the uploaded file is empty'
-    //     try {
-    //         for (const filename in ctx.request.files) {
-    //             const file = ctx.request.files[filename]
-    //             const content = fs.readFileSync(file.path, 'utf-8')
-    //             const failInfos: any[] = []
-    //             let data = []
-    //             try {
-    //                 data = JSON.parse(content)
-    //             } catch {
-    //                 throw 'the file content does not conform to json format'
-    //             }
-    //             await this.__checkRule.nodeInsert(data)
-    //             data.forEach((element: any) => {
-    //                 element.netType = configHelper.netType
-    //             })
-    //             try {
-    //                 await this.__nodeDB.dbInsert(data, { ordered: false })
-    //             } catch (e) {
-    //                 if (e.code !== 11000) throw e
-    //                 else {
-    //                     if (e.writeErrors && e.writeErrors.length) {
-    //                         e.writeErrors.forEach((we: any) => {
-    //                             failInfos.push(we.err.op.ip || we.err.errmsg)
-    //                         })
-    //                     }
-    //                 }
-    //             }
-    //             if (failInfos.length) throw `fail infos:${failInfos.join(',')}`
-    //             for (const filename in ctx.request.files) {
-    //                 const file = ctx.request.files[filename]
-    //                 logger.info(`uploadNodeInfo:delete upload file ${file.path}`)
-    //                 if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-    //             }
-    //             ctx.body = wrapResult(HTTP_STATUS_CODE.OK, '', { status: 1, msg: 'upload nodeInfo success' })
-    //             break //弱水三千,我只取一瓢
-    //         }
-    //     } catch (e) {
-    //         if (ctx.request.files) {
-    //             for (const filename in ctx.request.files) {
-    //                 const file = ctx.request.files[filename]
-    //                 logger.info(`uploadNodeInfo:delete upload file ${file.path}`)
-    //                 if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-    //             }
-    //         }
-    //         throw e
-    //     }
-    // }
 }

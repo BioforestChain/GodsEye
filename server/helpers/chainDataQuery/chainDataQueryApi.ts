@@ -1,11 +1,20 @@
 import { Injectable, PromiseOut } from '@bfchain/util'
 import { ChainMongoClient } from '../../db/mongo/chainMongoClient'
+import { CustomError } from '../moduleError/customError'
 import { ChainDataQueryUtil } from './chainDataQueryUtil'
-import { ANALYZE_CHAIN_DATA_FUNCTION_NAME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
+import { ANALYZE_CHAIN_DATA_FUNCTION_NAME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME, RESPONSE_CODE } from '../../common'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 import { ChainDataAnalysisResultDB } from '../../db/chainDataAnalysisResultDB'
-import { coreHelper, licenseHelper } from '../coreFactory'
-import { AnalyzeAssetsReturnData, ACCOUNT_STATUS } from './types'
+import { coreHelper } from '../coreFactory'
+import {
+    ACCOUNT_STATUS,
+    AnalyzeChainDataPagingReturnData,
+    AnalyzeAssetsReturnData,
+    AnalyzeAwardDetailReturnData,
+    AnalyzeDropBlockReturnData,
+    AnalyzeQueryTransactionReturnData,
+    AnalyzeAwardReturnData,
+} from './types'
 import { logger } from '../../logger'
 
 @Injectable()
@@ -17,7 +26,7 @@ export class ChainDataQueryApi {
         private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB
     ) {}
 
-    private _promiseOutMap: Map<string, PromiseOut | undefined> = new Map()
+    private _promiseOutMap: Map<string, PromiseOut<AnalyzeChainDataPagingReturnData> | undefined> = new Map()
 
     /**
      * 分页查询
@@ -26,7 +35,7 @@ export class ChainDataQueryApi {
      * @param offset
      * @param limit
      */
-    async analyzeChainData(args: any[], funcName: ANALYZE_CHAIN_DATA_FUNCTION_NAME, offset: number, limit: number) {
+    async analyzeChainData(args: any[], funcName: ANALYZE_CHAIN_DATA_FUNCTION_NAME, offset: number, limit: number): Promise<AnalyzeChainDataPagingReturnData> {
         offset = Number.isInteger(offset) ? offset : 0
         limit = Number.isInteger(limit) ? limit : 10
         const queryString = [...args, funcName].join('_')
@@ -42,7 +51,7 @@ export class ChainDataQueryApi {
                 const data = await this._promiseOutMap.get(queryString)!.promise
                 return data
             }
-            const analyzePromiseOut = new PromiseOut()
+            const analyzePromiseOut = new PromiseOut<AnalyzeChainDataPagingReturnData>()
             this._promiseOutMap.set(queryString, analyzePromiseOut)
             const func = this[funcName].bind(this) as Function
             const results = await func(...args)
@@ -56,12 +65,13 @@ export class ChainDataQueryApi {
     }
 
     //最终权益
-    async analyzeAssets(dbName: string, address: string, startHeight: number, endHeight: number) {
+    async analyzeAssets(dbName: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAssetsReturnData[]> {
         const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
         if (!genesisInfo) throw 'genesisInfo not exist'
         const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+        if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
-        const results: any[] = []
+        const results = []
         const delegateTrs = await connect.collection('trs').findOne(
             { 'transaction.senderId': address, 'transaction.type': bfchainCore.transactionHelper.DELEGATE, height: { $lte: endHeight } },
             {
@@ -127,26 +137,14 @@ export class ChainDataQueryApi {
         // await Promise.all(promiseArr)
         await connect.close()
         return results
-        // const results = []
-        // for (let i = startHeight; i <= endHeight; i++) {
-        //     results.push({
-        //         address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
-        //         height: i,
-        //         assets: '54534168486354',
-        //         voteAward: '51456453131',
-        //         forgeAward: '2145524154',
-        //         isDelegate: false,
-        //         accountStatus: 1,
-        //     })
-        // }
-        // return results
     }
 
     //奖励明细
-    async analyzeAwardDetail(dbName: string, address: string, startHeight: number, endHeight: number) {
+    async analyzeAwardDetail(dbName: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAwardDetailReturnData[]> {
         const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
         if (!genesisInfo) throw 'genesisInfo not exist'
         const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+        if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const promiseArr = []
         for (let i = startHeight; i <= endHeight; i++) {
@@ -155,28 +153,10 @@ export class ChainDataQueryApi {
         const results = await Promise.all(promiseArr)
         await connect.close()
         return results
-        // const results = []
-        // for (let i = startHeight; i <= endHeight; i++) {
-        //     results.push({
-        //         address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
-        //         height: i,
-        //         voteAward: '51456453131',
-        //         forgeAward: '2145524154',
-        //     })
-        // }
-        // return results
     }
 
     //掉块信息
-    async analyzeDropBlock(dbName: string, startHeight: number, endHeight: number) {
-        // const results = []
-        // for (let i = startHeight; i <= endHeight; i++) {
-        //     results.push({
-        //         height: i,
-        //         dropCount: 1,
-        //     })
-        // }
-        // return results
+    async analyzeDropBlock(dbName: string, startHeight: number, endHeight: number): Promise<AnalyzeDropBlockReturnData[]> {
         if (startHeight <= 1) throw 'startHeight need gt 1'
         const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
         if (!genesisInfo) throw 'genesisInfo not exist'
@@ -194,8 +174,9 @@ export class ChainDataQueryApi {
         for (let i = startHeight; i <= endHeight; i++) {
             promiseArr.push(this.__chainDataQueryUtil.calcDropBlock(connect, bfchainCore, i, blockCache))
         }
-        const results = await Promise.all(promiseArr)
-        blockCache = undefined
+        const results = await (await Promise.all(promiseArr)).filter(x => {
+            x.dropCount > 0
+        })
         await connect.close()
         return results
     }
@@ -209,7 +190,7 @@ export class ChainDataQueryApi {
         senderId?: string,
         recipientId?: string,
         type?: string
-    ) {
+    ): Promise<AnalyzeQueryTransactionReturnData[]> {
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
         if (!genesisInfo) throw 'genesisInfo not exist'
@@ -226,34 +207,10 @@ export class ChainDataQueryApi {
         )
         await connect.close()
         return results
-        // const results = []
-        // for (let i = startHeight; i <= endHeight; i++) {
-        //     results.push({
-        //         height: i,
-        //         type: 'AST-01',
-        //         senderId: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
-        //         recipientId: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
-        //         changeAssets: { BFT: '5164533', NBB: '545468' },
-        //         senderBalance: '155454654',
-        //         recipientBalance: '56456465',
-        //     })
-        // }
-        // return results
     }
 
     //查询奖励
-    async analyzeAward(dbName: string, startRound: number, endRound: number) {
-        // const results = []
-        // for (let i = startRound; i <= endRound; i++) {
-        //     results.push({
-        //         address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
-        //         addressType: 1,
-        //         voteAward: '51456453131',
-        //         forgeAward: '2145524154',
-        //         assets: '54534168486354',
-        //     })
-        // }
-        // return results
+    async analyzeAward(dbName: string, startRound: number, endRound: number): Promise<AnalyzeAwardReturnData[]> {
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
         if (!genesisInfo) throw 'genesisInfo not exist'
