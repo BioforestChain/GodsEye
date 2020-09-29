@@ -21,9 +21,9 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('tableContainer') tableContainer
   form = new FormGroup({
-    address: new FormControl('', [Validators.required,Validators.pattern(/^[a-zA-Z0-9]+$/)]),
-    startHeight: new FormControl('',[Validators.min(1)]),
-    endHeight: new FormControl('',[Validators.min(1)]),
+    address: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z0-9]+$/)]),
+    startHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
+    endHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
   })
   step: 1 | 2 = 1
   data = []
@@ -56,7 +56,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   pages = {
     offset: 0,
     limit: PAGE_SIZE,
-    count: -1
+    count: -1,
   }
   get RangeError() {
     const { startHeight, endHeight } = this.form.value
@@ -68,9 +68,11 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
-    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll').pipe(debounceTime(200)).subscribe(event => {
-      infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
-    })
+    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
+      .pipe(debounceTime(200))
+      .subscribe(event => {
+        infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
+      })
   }
   ionViewWillLeave() {
     if (this.sub) this.sub.unsubscribe()
@@ -128,7 +130,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
       this.pages = {
         offset: 0,
         limit: PAGE_SIZE,
-        count: -1
+        count: -1,
       }
       this.data = []
     } else {

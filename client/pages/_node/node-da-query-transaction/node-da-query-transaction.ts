@@ -27,8 +27,8 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     recipientId: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     signature: new FormControl('', [Validators.pattern(/^[a-zA-Z0-9]+$/)]),
     type: new FormControl(),
-    startHeight: new FormControl('', [Validators.min(1)]),
-    endHeight: new FormControl(''),
+    startHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
+    endHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
   })
   step: 1 | 2 = 1
   data = []
@@ -53,7 +53,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   pages = {
     offset: 0,
     limit: PAGE_SIZE,
-    count: -1
+    count: -1,
   }
   get RangeError() {
     const { startHeight, endHeight } = this.form.value
@@ -65,9 +65,11 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
-    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll').pipe(debounceTime(200)).subscribe(event => {
-      infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
-    })
+    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
+      .pipe(debounceTime(200))
+      .subscribe(event => {
+        infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
+      })
   }
   ionViewWillLeave() {
     if (this.sub) this.sub.unsubscribe()
@@ -146,7 +148,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
       this.pages = {
         offset: 0,
         limit: PAGE_SIZE,
-        count: -1
+        count: -1,
       }
       this.data = []
     } else {
