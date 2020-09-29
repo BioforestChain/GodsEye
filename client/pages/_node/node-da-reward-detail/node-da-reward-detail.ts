@@ -21,8 +21,8 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('tableContainer') tableContainer
   form = new FormGroup({
-    startRound: new FormControl('',[Validators.min(1)]),
-    endRound: new FormControl('',[Validators.min(1)]),
+    startRound: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
+    endRound: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
   })
   step: 1 | 2 = 1
   data = []
@@ -46,7 +46,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   pages = {
     offset: 0,
     limit: PAGE_SIZE,
-    count: -1
+    count: -1,
   }
   get RangeError() {
     const { startRound, endRound } = this.form.value
@@ -58,9 +58,11 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
-    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll').pipe(debounceTime(200)).subscribe(event => {
-      infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
-    })
+    this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
+      .pipe(debounceTime(200))
+      .subscribe(event => {
+        infiniteScroll(event, this.viewType, this.pages, this.submit.bind(this))
+      })
   }
   ionViewWillLeave() {
     if (this.sub) this.sub.unsubscribe()
@@ -120,7 +122,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
       this.pages = {
         offset: 0,
         limit: PAGE_SIZE,
-        count: -1
+        count: -1,
       }
       this.data = []
     } else {

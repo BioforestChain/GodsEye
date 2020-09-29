@@ -93,10 +93,10 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     this.nodeService.updateNodeList()
   }
   get allLength() {
-    return this.nodeList.filter(item => !this.isUpdating(item)).length
+    return this.nodeList.filter(item => !this.isUpdating(item)&&item.upgradeStatus!=='success').length
   }
   get selectLength() {
-    return this.nodeList.filter(item => item.selected === true && !this.isUpdating(item)).length
+    return this.nodeList.filter(item => item.selected === true && (!this.isUpdating(item)&&item.upgradeStatus!=='success')).length
   }
   get selectAllState() {
     return this.selectLength === this.allLength

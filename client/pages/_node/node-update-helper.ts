@@ -22,7 +22,7 @@ export class NodeUpdateHelper {
     return ['download', 'update'].includes(node.upgradeStatus)
   }
   async update(node: NodeInfo) {
-    if (this.isUpdating(node)) {
+    if (this.isUpdating(node) || !node.channel) {
       return
     }
     const channel = node.channel

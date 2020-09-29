@@ -12,17 +12,17 @@ import { daExportExcel } from './node-da-helper'
 import * as ExportExcel from 'js-export-excel'
 
 export interface NodeDetail {
-  createAt: string,
-  addressList: { address: string, username: string }[],
-  hostname: string,
-  name: string,
-  port: number,
-  updateAt: string,
-  delay?: number,
-  accumulativeReward?: number,
-  height?: number,
-  version?: string,
-  status: NODE_LIST_TYPE, // 开机/关机/加载中
+  createAt: string
+  addressList: { address: string; username: string }[]
+  hostname: string
+  name: string
+  port: number
+  updateAt: string
+  delay?: number
+  accumulativeReward?: number
+  height?: number
+  version?: string
+  status: NODE_LIST_TYPE // 开机/关机/加载中
   identityStatus: NODE_LIST_TYPE // 有无身份
   bindIdentityStatus: NODE_LIST_TYPE // 有无绑定身份
 }
@@ -139,7 +139,9 @@ export class NodeService {
     data.forEach(item => {
       if (item.type !== undefined) item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
       if (item.changeAssets !== undefined) {
-        item.changeAssets = Object.keys(item.changeAssets).map(key => (`${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)).join(';\n')
+        item.changeAssets = Object.keys(item.changeAssets)
+          .map(key => `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)
+          .join(';\n')
       }
       if (item.recipientBalance !== undefined) item.recipientBalance = AmountEulerPipe.transform(item.recipientBalance)
       if (item.assets !== undefined) item.assets = AmountEulerPipe.transform(item.assets)
@@ -170,12 +172,8 @@ export class NodeService {
     const reader = new FileReader()
     reader.readAsArrayBuffer(file)
     const blob = await new Promise(resolve => {
-      reader.onload = (e) => {
-        if (typeof e.target.result === 'object') {
-          resolve(new Blob([e.target.result]))
-        } else {
-          resolve(e.target.result)
-        }
+      reader.onload = e => {
+        resolve(new Blob([reader.result], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
       }
     })
     await saveFile(blob, title)
