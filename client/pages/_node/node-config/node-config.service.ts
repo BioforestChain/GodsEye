@@ -90,9 +90,10 @@ export class NodeConfigService {
   @asyncLoadingGenerator()
   async save(configEmu) {
     const config = cloneDeep(configEmu)
+    if (config.startConfig && config.startConfig.peers.length === 0) delete config.startConfig.peers
     if (config.transactionConfig) {
       config.transactionConfig.minFeePerByte = {
-        numerator: Number((this.config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
+        numerator: Number((config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
         denominator: 100000000
       }
     }
