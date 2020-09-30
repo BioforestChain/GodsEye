@@ -3,6 +3,7 @@ import * as fs from 'fs'
 import * as util from 'util'
 import * as path from 'path'
 import { LOG_ROOT_PATH } from './common'
+import { configHelper } from './helpers/config/configHelper'
 
 enum LOG_TAG {
     INFO = 'info',
@@ -48,10 +49,14 @@ class Logger {
     }
 
     debug(str: any, data?: any) {
+        const logLevel = configHelper.baseConfig.logLevel
+        if (logLevel !== LOG_TAG.DEBUG) return
         this._printLog(str, LOG_TAG.DEBUG, data)
     }
 
     info(str: any, data?: any) {
+        const logLevel = configHelper.baseConfig.logLevel
+        if (logLevel !== LOG_TAG.DEBUG && logLevel !== LOG_TAG.INFO) return
         this._printLog(str, LOG_TAG.INFO, data)
     }
 

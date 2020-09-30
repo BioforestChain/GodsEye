@@ -31,26 +31,26 @@ export class WsManager {
             })
             socket.on('connect_error', (data: any) => {
                 this._disconnect(url)
-                return reject(new Error(`${url} connect_error with data=${data}`))
+                return reject(new Error(`${url} connect_error`))
             })
             socket.on('connect_timeout', (data: any) => {
                 this._disconnect(url)
-                return reject(new Error(`${url} connect_timeout with data=${data}`))
+                return reject(new Error(`${url} connect_timeout`))
             })
             socket.on('reconnect_attempt', (data: any) => {
-                return reject(new Error(`${url} reconnect_attempt with data=${data}`))
+                return reject(new Error(`${url} reconnect_attempt`))
             })
             socket.on('reconnect_error', (data: any) => {
                 this._disconnect(url)
-                return reject(new Error(`${url} reconnect_error with data=${data}`))
+                return reject(new Error(`${url} reconnect_error`))
             })
             socket.on('error', (data: any) => {
                 this._disconnect(url)
-                return reject(new Error(`${url} error with data=${data}`))
+                return reject(new Error(`${url} error with`))
             })
             socket.on('close', (data: any) => {
                 this._disconnect(url)
-                return reject(new Error(`${url} close with data=${data}`))
+                return reject(new Error(`${url} close with`))
             })
             socket.on('disconnect', () => {
                 this._disconnect(url)
@@ -102,11 +102,11 @@ export class WsManager {
             })
             socket.on('error', (data: any) => {
                 clearTimeout(timeout)
-                return reject(new Error(`${url} error with data=${data}`))
+                return reject(new Error(`${url} error`))
             })
             socket.on('close', (data: any) => {
                 clearTimeout(timeout)
-                return reject(new Error(`${url} close with data=${data}`))
+                return reject(new Error(`${url} close`))
             })
             socket.on('disconnect', () => {
                 this._disconnect(url)

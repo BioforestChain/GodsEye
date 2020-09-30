@@ -11,10 +11,10 @@ export class MailHelper {
     private _transporter = nodemailer.createTransport({
         host: configHelper.mail.host,
         port: configHelper.mail.port,
-        secure: false,
+        secure: configHelper.mail.secure,
         auth: {
-            user: configHelper.mail.user,
-            pass: configHelper.mail.pass,
+            user: configHelper.mail.username,
+            pass: configHelper.mail.password,
         },
         tls: {
             rejectUnauthorized: false,
@@ -53,7 +53,7 @@ export class MailHelper {
     public async sendTextMail(to: string, subject: string, text: string) {
         logger.info(`Message sent: to:${to}, content:${text}`)
         const info = await this._transporter.sendMail({
-            from: configHelper.mail.user,
+            from: configHelper.mail.username,
             to,
             subject,
             text,
@@ -70,7 +70,7 @@ export class MailHelper {
      */
     public async sendHtmlMail(to: string, subject: string, html: string) {
         const info = await this._transporter.sendMail({
-            from: configHelper.mail.user,
+            from: configHelper.mail.username,
             to,
             subject,
             html,

@@ -1,4 +1,4 @@
-// process.env.NODE_ENV = 'prod'
+process.env.NODE_ENV = 'prod'
 process.env.NODE_ENV = process.env.NODE_ENV || 'dev'
 
 import Koa from 'koa'
@@ -46,11 +46,6 @@ export class BFChainGodEyes {
     ) {
         const app = new Koa()
 
-        const httpsOptions = {
-            key: fs.readFileSync(path.resolve(process.cwd(), './ssl/privatekey.pem')),
-            cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
-        }
-
         this.__baseUtil.forceMkdir(configHelper.chainDataPath)
 
         if (configHelper.baseConfig.turnOnStaticServer) {
@@ -86,9 +81,37 @@ export class BFChainGodEyes {
         const { httpsPort, httpPort } = configHelper.baseConfig.ports
         //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
-            https.createServer(httpsOptions, app.callback()).listen(httpsPort)
-            http.createServer(app.callback()).listen(httpPort)
-            logger.info(`server start! http port:${httpPort}, https port:${httpsPort}, NODE_ENV:${process.env.NODE_ENV}`)
+            //根据配置启动服务器
+            switch (configHelper.baseConfig.httpOrHttps) {
+                case 'http': {
+                    http.createServer(app.callback()).listen(httpPort)
+                    logger.info(`server start! http port:${httpPort}, NODE_ENV:${process.env.NODE_ENV}`)
+                    break
+                }
+                case 'https': {
+                    const httpsOptions = {
+                        key: fs.readFileSync(path.resolve(process.cwd(), './ssl/privatekey.pem')),
+                        cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
+                    }
+                    https.createServer(httpsOptions, app.callback()).listen(httpsPort)
+                    logger.info(`server start! https port:${httpsPort}, NODE_ENV:${process.env.NODE_ENV}`)
+                    break
+                }
+                case 'both': {
+                    const httpsOptions = {
+                        key: fs.readFileSync(path.resolve(process.cwd(), './ssl/privatekey.pem')),
+                        cert: fs.readFileSync(path.resolve(process.cwd(), './ssl/certificate.pem')),
+                    }
+                    https.createServer(httpsOptions, app.callback()).listen(httpsPort)
+                    http.createServer(app.callback()).listen(httpPort)
+                    logger.info(`server start! http port:${httpPort}, https port:${httpsPort}, NODE_ENV:${process.env.NODE_ENV}`)
+                    break
+                }
+                default: {
+                    http.createServer(app.callback()).listen(httpPort)
+                    logger.info(`server start! http port:${httpPort}, NODE_ENV:${process.env.NODE_ENV}`)
+                }
+            }
         })
     }
 }

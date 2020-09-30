@@ -1,7 +1,7 @@
 import { Injectable } from '@bfchain/util'
 import { Connection } from 'mongoose'
 import { BFChainCore, TRANSACTION_TYPES_BASE } from '@bfchain/core'
-import { AnalyzeAssetsReturnData, ACCOUNT_STATUS } from './types'
+import { AnalyzeAssetsReturnData, ACCOUNT_STATUS, ADDRESS_TYPE, AnalyzeQueryTransactionReturnData } from './types'
 
 @Injectable()
 export class ChainDataQueryUtil {
@@ -103,6 +103,7 @@ export class ChainDataQueryUtil {
         bfchainCore: BFChainCore,
         address: string,
         height: number,
+        isGenesisAddress: boolean = false,
         myVoteAward?: bigint,
         myForgeAward?: bigint
     ) {
@@ -264,7 +265,6 @@ export class ChainDataQueryUtil {
             realAmount += remainAsset
         }
         if (myVoteAward === undefined || myForgeAward === undefined) {
-            console.log('forgeAward:', myVoteAward, myForgeAward)
             const promiseArr = []
             myVoteAward = BigInt(0)
             myForgeAward = BigInt(0)
@@ -279,6 +279,8 @@ export class ChainDataQueryUtil {
             }
         }
         realAmount = realAmount + myVoteAward + myForgeAward
+        //俺是创世账户 加钱
+        if (isGenesisAddress) realAmount += BigInt(bfchainCore.config.generateTotalAmount)
 
         return realAmount
     }
@@ -491,7 +493,7 @@ export class ChainDataQueryUtil {
         console.timeEnd('time:1')
         console.time('time:2')
         for (let block of blocks) {
-            block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey) //测试用
+            block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey)
             // block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey, 'b' as any) //测试用
             blockCache.set(block.height, block)
         }
@@ -557,6 +559,9 @@ export class ChainDataQueryUtil {
             isDelegate: false,
             accountStatus: ACCOUNT_STATUS.NORMAL,
         }
+        const gensisBlock = blockCache.get(1)
+        let isGenesisAddress = false
+        if (gensisBlock.generator === address) isGenesisAddress = true
         if (!lastHeightData) {
             const promiseArr = []
             let myVoteAward = BigInt(0)
@@ -569,7 +574,7 @@ export class ChainDataQueryUtil {
                 myVoteAward += voteAward
                 myForgeAward += forgeAward
             }
-            const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, myVoteAward, myForgeAward)
+            const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, isGenesisAddress, myVoteAward, myForgeAward)
             const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, address, 1, height)
             totalData.voteAward = myVoteAward.toString()
             totalData.forgeAward = myForgeAward.toString()
@@ -583,7 +588,7 @@ export class ChainDataQueryUtil {
             let myForgeAward = BigInt(lastHeightData.forgeAward)
             myVoteAward += voteAward
             myForgeAward += forgeAward
-            const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, myVoteAward, myForgeAward)
+            const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, isGenesisAddress, myVoteAward, myForgeAward)
             totalData.voteAward = myVoteAward.toString()
             totalData.forgeAward = myForgeAward.toString()
             totalData.assets = asset.toString()
@@ -661,11 +666,11 @@ export class ChainDataQueryUtil {
                 },
             })
             .toArray()
-        const results: any[] = []
+        const results = []
         for (let trs of trsArray) {
             const { transactionAssetChanges, transaction, height } = trs
             const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
-            const result: any = {
+            const result: AnalyzeQueryTransactionReturnData = {
                 signature: transaction.signature,
                 senderBalance: null,
                 recipientBalance: null,
@@ -687,17 +692,19 @@ export class ChainDataQueryUtil {
 
     async analyzeAward(connect: Connection, bfchainCore: BFChainCore, startHeight: number, endHeight: number) {
         const accountInfos: {
-            [address: string]: { address: string; voteAward: any; forgeAward: any; addressType: number; assets: string; myVoteAward?: string }
+            [address: string]: { address: string; voteAward: any; forgeAward: any; addressType: ADDRESS_TYPE; assets: string; myVoteAward?: string }
         } = {}
         const { blockCache, voteCache, trsArray } = await this._generateBlockCacheAndVoteCache(connect, bfchainCore, 1, endHeight)
         for (let i = startHeight; i <= endHeight; i++) {
             const { voteAwards, forgeAwards } = await this._calcVoteAwardAndforgeAward(connect, bfchainCore, i, blockCache, voteCache)
             for (let address in voteAwards) {
-                if (!accountInfos[address]) accountInfos[address] = { address, voteAward: BigInt(0), forgeAward: BigInt(0), addressType: 1, assets: '0' }
+                if (!accountInfos[address])
+                    accountInfos[address] = { address, voteAward: BigInt(0), forgeAward: BigInt(0), addressType: ADDRESS_TYPE.NORMAL, assets: '0' }
                 accountInfos[address]['voteAward'] += voteAwards[address]
             }
             for (let address in forgeAwards) {
-                if (!accountInfos[address]) accountInfos[address] = { address, voteAward: BigInt(0), forgeAward: BigInt(0), addressType: 1, assets: '0' }
+                if (!accountInfos[address])
+                    accountInfos[address] = { address, voteAward: BigInt(0), forgeAward: BigInt(0), addressType: ADDRESS_TYPE.NORMAL, assets: '0' }
                 accountInfos[address]['forgeAward'] += forgeAwards[address]
             }
         }
@@ -715,14 +722,19 @@ export class ChainDataQueryUtil {
                 }
             )
             .toArray()
+
         for (let trs of delegataTrsArray) {
             const senderId = trs.transaction.senderId
             const height = trs.height
             if (accountInfos[senderId]) {
-                if (height === 1) accountInfos[senderId].addressType = 2
-                else accountInfos[senderId].addressType = 3
+                if (height === 1) accountInfos[senderId].addressType = ADDRESS_TYPE.GENESIS_DELEGATE
+                else accountInfos[senderId].addressType = ADDRESS_TYPE.NORMAL_DELEGATE
             }
         }
+        //获取创世账户
+        const gensisBlock = blockCache.get(1)
+        const genesisAcoountAddress = gensisBlock.generator
+        if (accountInfos[genesisAcoountAddress]) accountInfos[genesisAcoountAddress].addressType = ADDRESS_TYPE.GENESIS_ACCOUNT
 
         // const addressTrsObject: { [address: string]: any[] } = {}
         // for (let trs of trsArray) {
@@ -748,7 +760,9 @@ export class ChainDataQueryUtil {
             //     myVoteAward += voteAward
             //     myForgeAward += forgeAward
             // }
-            const asset = await this._calcAccountAssets(connect, bfchainCore, address, endHeight, myVoteAward, myForgeAward)
+            let isGenesisAddress = false
+            if (genesisAcoountAddress === address) isGenesisAddress = true
+            const asset = await this._calcAccountAssets(connect, bfchainCore, address, endHeight, isGenesisAddress, myVoteAward, myForgeAward)
             accountInfos[address].voteAward = accountInfos[address].voteAward.toString()
             accountInfos[address].forgeAward = accountInfos[address].forgeAward.toString()
             accountInfos[address].assets = asset.toString()
