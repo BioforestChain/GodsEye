@@ -71,6 +71,8 @@ export class ChainDataQueryApi {
         const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const results = []
         const delegateTrs = await connect.collection('trs').findOne(
             { 'transaction.senderId': address, 'transaction.type': bfchainCore.transactionHelper.DELEGATE, height: { $lte: endHeight } },
@@ -146,6 +148,8 @@ export class ChainDataQueryApi {
         const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const promiseArr = []
         for (let i = startHeight; i <= endHeight; i++) {
             promiseArr.push(this.__chainDataQueryUtil.calcAwardDetail(connect, bfchainCore, address, i))
@@ -162,6 +166,8 @@ export class ChainDataQueryApi {
         if (!genesisInfo) throw 'genesisInfo not exist'
         const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const blocks = await connect
             .collection('blocks')
             .find({ height: { $gte: startHeight - 1, $lte: endHeight } }, { projection: { _id: 0, timestamp: 1, height: 1 } })

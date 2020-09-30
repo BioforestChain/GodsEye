@@ -1,6 +1,8 @@
 {
   "//turnOnStaticServer": "是否开启静态服务器",
   "turnOnStaticServer": true,
+  "//httpOrHttps":"使用什么协议开启服务器,http | https | both(同时开启)",
+  "httpOrHttps":"http",
   "//ports": "端口号配置,port: 上帝之眼的https端口号,httpPort: 上帝之眼的http端口号,mongo: mongodb的端口",
   "ports": {
     "httpsPort": 3000,
@@ -19,8 +21,8 @@
   "mail": {
     "host": "xmn-mail-vps01.bnqkl.net",
     "port": 587,
-    "user": "godeyes-service@bnqkl.net",
-    "pass": "Abc12345",
+    "username": "godeyes-service@bnqkl.net",
+    "password": "Abc12345",
     "secure": false
   },
   "//mongoDb": "数据库配置：支持外部连接、端口号、用户名、密码、查询限制、数据库路径、数据库日志路径",

@@ -129,7 +129,7 @@ export class RemoteOp {
                 if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
                 //验证节点密码
                 const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
-                if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+                if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, isCanCallNode.message)
                 //检查链是否匹配
                 const nodeSystemInfo = await this.__nodeManageApi
                     .request(
@@ -397,7 +397,7 @@ export class RemoteOp {
                     port: undefined,
                     message: `cannot find this node:hostname ${hostname}`,
                 }
-            if (oldPassword === newPassword)
+            if (!onlyLocal && oldPassword === newPassword)
                 return {
                     success: false,
                     hostname,

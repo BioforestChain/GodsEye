@@ -77,10 +77,12 @@ declare namespace BFChainGodEyes {
         mail: {
             host: string
             port: number
-            user: string
-            pass: string
+            username: string
+            password: string
             secure: boolean
         }
+        /**以什么协议开启服务 */
+        httpOrHttps: 'http' | 'https' | 'both'
         /**端口号 */
         ports: {
             /**上帝之眼的https端口号 */

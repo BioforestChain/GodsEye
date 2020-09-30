@@ -11,7 +11,7 @@ export const NODE_MANAGE_DEFAULT_CONFIG = {
     flowControlConfig: {
         requestLimit: {
             enable: true,
-            count: 60,
+            count: 1000000,
             apiRequestInterface: {},
             time: 1,
         },
@@ -47,7 +47,6 @@ export const NODE_MANAGE_DEFAULT_CONFIG = {
     },
     noticeConfig: {
         enable: true,
-        email: '',
         sendCondition: {
             usageCPU: 90,
             usageDisk: 90,
