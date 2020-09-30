@@ -70,7 +70,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   exportId
   @asyncLoadingGenerator()
   async exportExcel() {
-    await this.nodeService.exportExcel(this.exportId, this.dataSource, '奖励明细')
+    await this.nodeService.exportExcel(this.exportId, this.dataSource, '奖励明细.xlsx')
   }
   // {
   //   address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
