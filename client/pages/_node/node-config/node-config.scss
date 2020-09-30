@@ -236,8 +236,11 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
           flex: 1;
         }
         .count {
-          width: 10rem;
+          width: 15rem;
           text-align: center;
+          ion-input {
+            width: 9rem;
+          }
         }
       }
       li.add {

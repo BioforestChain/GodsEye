@@ -117,16 +117,16 @@ export class TransactionConfig implements OnInit, OnDestroy {
     if (total > 100) {
       let nv = nextV - (total - 100)
       if (nv < 0) {
-        event.target.value = `${parseInt(event.target.value) + nv}`
+        event.target.value = parseInt(event.target.value) + nv
         nv = 0
       }
-      this.percents[idx].setValue(`${nv}`)
+      this.percents[idx].setValue(nv)
     } else if (total < 100) {
       let nv = nextV + (100 - total)
       if (nv > 100) {
         nv = 100
       }
-      this.percents[idx].setValue(`${nv}`)
+      this.percents[idx].setValue(nv)
     }
   }
   ngOnDestroy() {

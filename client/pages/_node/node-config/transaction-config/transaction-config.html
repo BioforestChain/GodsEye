@@ -118,6 +118,7 @@
     <div class="label">以在线率优先占比</div>
     <div class="item" formGroupName="autoVote">
       <ion-input
+        type="number"
         (ionFocus)="lastValidConfigValue=form.get('autoVote.productivityPercent').value"
         (ionBlur)="adjustRate($event,0)"
         formControlName="productivityPercent"
@@ -136,6 +137,7 @@
     <div class="label">以打块数优先占比</div>
     <div class="item" formGroupName="autoVote">
       <ion-input
+        type="number"
         (ionFocus)="lastValidConfigValue=form.get('autoVote.forgedBlocksPercent').value"
         (ionBlur)="adjustRate($event,1)"
         formControlName="forgedBlocksPercent"
@@ -154,6 +156,7 @@
     <div class="label">以处理事件数优先占比</div>
     <div class="item" formGroupName="autoVote">
       <ion-input
+        type="number"
         (ionFocus)="lastValidConfigValue=form.get('autoVote.applyTxPercent').value"
         (ionBlur)="adjustRate($event,2)"
         formControlName="applyTxPercent"
@@ -172,6 +175,7 @@
     <div class="label">以得票数优先占比</div>
     <div class="item" formGroupName="autoVote">
       <ion-input
+        type="number"
         (ionFocus)="lastValidConfigValue=form.get('autoVote.votePercent').value"
         (ionBlur)="adjustRate($event,3)"
         formControlName="votePercent"
@@ -190,6 +194,7 @@
     <div class="label">以新受托人优先占比</div>
     <div class="item" formGroupName="autoVote">
       <ion-input
+        type="number"
         (ionFocus)="lastValidConfigValue=form.get('autoVote.newDelegatePercent').value"
         (ionBlur)="adjustRate($event,4)"
         formControlName="newDelegatePercent"
