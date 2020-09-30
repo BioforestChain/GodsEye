@@ -85,18 +85,19 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     this.nodeList.forEach(x => {
+      debugger
       if (x.channel !== undefined) {
-        x.channel.close()
+        this.nodeUpdateHelper.close(x.channel)
       }
     })
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     this.nodeService.updateNodeList()
   }
   get allLength() {
-    return this.nodeList.filter(item => !this.isUpdating(item)&&item.upgradeStatus!=='success').length
+    return this.nodeList.filter(item => !this.isUpdating(item) && item.upgradeStatus !== 'success').length
   }
   get selectLength() {
-    return this.nodeList.filter(item => item.selected === true && (!this.isUpdating(item)&&item.upgradeStatus!=='success')).length
+    return this.nodeList.filter(item => item.selected === true && !this.isUpdating(item) && item.upgradeStatus !== 'success').length
   }
   get selectAllState() {
     return this.selectLength === this.allLength

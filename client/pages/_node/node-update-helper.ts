@@ -21,6 +21,19 @@ export class NodeUpdateHelper {
   isUpdating(node: NodeInfo) {
     return ['download', 'update'].includes(node.upgradeStatus)
   }
+  close(channel: SocketIOClient.Socket) {
+    debugger
+    try {
+      if (channel) {
+        channel.io.reconnection(false)
+        ;(channel.io as any)['engine'].transport.close()
+        channel.close()
+        channel.disconnect()
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
   async update(node: NodeInfo) {
     if (this.isUpdating(node) || !node.channel) {
       return

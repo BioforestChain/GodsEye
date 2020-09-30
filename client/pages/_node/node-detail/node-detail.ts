@@ -67,7 +67,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.node.channel) {
-      this.node.channel.close()
+      this.nodeUpdateHelper.close(this.node.channel)
     }
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
