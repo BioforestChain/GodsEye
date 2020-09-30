@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs'
 import { NodeConfigHelper } from '../node-config-helper'
 import { ConfigForm } from '@helpers/decorators'
 
-const patternReg = /[12]{1}/
+const patternReg = /^[12]$/
 @Component({
   selector: 'other-config',
   templateUrl: 'other-config.html',
@@ -30,7 +30,6 @@ export class OtherConfig implements OnInit {
     { name: '节点管理端口', field: 'system_websocket_port' },
     { name: 'GRPC端口', field: 'grpc' },
     { name: '升级端口', field: 'update_service_port' },
-    { name: '服务端口', field: 'service_port' },
     { name: '数据库端口', field: 'mongodb' },
     { name: '进程锁端口', field: 'clusterLock' },
     { name: '服务市场端口', field: 'service_port' },

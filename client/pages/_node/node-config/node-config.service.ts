@@ -96,7 +96,7 @@ export class NodeConfigService {
         numerator: Number((config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
         denominator: 100000000
       }
-      config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
+      if (config.transactionConfig.autoVote && config.transactionConfig.autoVote.fee) config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
     }
     if (this.host) {
       const res = await this.api.setSystemConfig({
