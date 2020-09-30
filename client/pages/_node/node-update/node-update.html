@@ -25,7 +25,7 @@
     </ul>
     <div class="common-list-bottom" *ngIf="nodeList && nodeList.length > 0">
       <div class="common-list-all"><mat-checkbox class="common" [(ngModel)]="selectAllState"></mat-checkbox>全选（{{selectLength}}/{{ allLength }}）</div>
-      <button mat-button class="normal" [disabled]="nodeList && allLength === 0" (click)="submit()">{{ 'confirm' | fanyi }}</button>
+      <button mat-button class="normal" [disabled]="selectLength === 0" (click)="submit()">{{ 'confirm' | fanyi }}</button>
     </div>
   </div>
   <div class="empty" *ngIf="nodeList && nodeList.length === 0">可以升级的节点列表为空</div>

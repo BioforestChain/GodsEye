@@ -89,6 +89,23 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     { label: '尝鲜版', value: 2 },
     { label: '稳定版', value: 1 },
   ]
+  getAppTypeName(os) {
+    const osType = this._osTypes.find(x => x.value === os)
+    if (osType) {
+      const appType = this.appTypes.find(x => x.value === osType.type)
+      if (appType) {
+        return appType.label
+      }
+    }
+    return '--'
+  }
+  getOSName(osValue) {
+    const v = this._osTypes.find(x => x.value === osValue)
+    if (v) {
+      return v.label
+    }
+    return osValue
+  }
   getVersionName(v) {
     if (!v) return
     return this.versionTypes.find(item => item.value === v).label
@@ -129,9 +146,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     return true
   }
 
-  ngOnInit() {
-
-  }
+  ngOnInit() {}
   async ionViewWillEnter() {
     const m = this.route.snapshot.paramMap.get('mode')
     if (m === 'view' || m === 'add') {

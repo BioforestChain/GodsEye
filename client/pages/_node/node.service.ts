@@ -160,8 +160,9 @@ export class NodeService {
   }
   async exportExcel(id, dataSource, title) {
     const data = await this.api.daExport({ id })
+    const isCordovaApp = window['cordova'] ? true : false
     const excel = new ExportExcel({
-      saveAsBlob: true,
+      saveAsBlob: isCordovaApp,
       filename: title,
       datas: [
         {
@@ -172,12 +173,14 @@ export class NodeService {
       ],
     })
     const file = excel.saveExcel()
-    const reader = new FileReader()
-    reader.onloadend = async e => {
-      const blob = new Blob([reader.result], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-      await saveFile(blob, title)
-      this.snackBar.success('已保存至Download目录')
+    if (isCordovaApp) {
+      const reader = new FileReader()
+      reader.onloadend = async e => {
+        const blob = new Blob([reader.result], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+        await saveFile(blob, title)
+        this.snackBar.success('已保存至Download目录')
+      }
+      reader.readAsArrayBuffer(file)
     }
-    reader.readAsArrayBuffer(file)
   }
 }
