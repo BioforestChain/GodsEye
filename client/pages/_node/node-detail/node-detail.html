@@ -43,9 +43,7 @@
   <div class="add-identity">
     <div>
       <div class="title">{{ '身份列表' | fanyi }}</div>
-      <a *ngIf="noBindIdentityList && noBindIdentityList.length > 0" [routerLink]="['../../identity-rebind', host]" routerDirection="forward"
-        >{{'n_failedDelegates'|fanyi}}</a
-      >
+      <a *ngIf="noBindIdentityList" [routerLink]="['../../identity-rebind', host]" routerDirection="forward">{{'n_failedDelegates'|fanyi}}({{noBindIdentityList.length}})</a>
     </div>
     <a class="add-secret-btn" [routerLink]="['../../identity-add', host]" routerDirection="forward">
       <span class="i-icon icon_add_circle_blue"></span>

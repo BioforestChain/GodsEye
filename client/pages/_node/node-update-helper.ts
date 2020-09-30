@@ -22,7 +22,6 @@ export class NodeUpdateHelper {
     return ['download', 'update'].includes(node.upgradeStatus)
   }
   close(channel: SocketIOClient.Socket) {
-    debugger
     try {
       if (channel) {
         channel.io.reconnection(false)

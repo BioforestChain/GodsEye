@@ -54,6 +54,7 @@ export class NodeIdentityRebind implements ViewWillEnter, ViewWillLeave {
   async getNodeIdentity() {
     const res = await this.api.getNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic })
     if (res.code === 0) {
+      this.noBindIdentityList = []
       res.data.forEach(item => {
         if (!this.addressList.includes(item.address)) this.noBindIdentityList.push(item)
       })
