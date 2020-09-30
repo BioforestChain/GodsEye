@@ -241,9 +241,18 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   gotoDetail(item) {
     if (item.status !== 1) {
-      return
+      const d = this.confirm.open({
+        type: 'regular',
+        btn2: '确定',
+        title: '提示',
+        showClose: true,
+        content: '抱歉，已关闭节点或者失效节点无法查看详情',
+      }).afterClosed().subscribe(x => {
+        d.unsubscribe()
+      })
+    } else {
+      this.nav.navigateForward(['node', 'detail', item.hostname])
     }
-    this.nav.navigateForward(['node', 'detail', item.hostname])
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
