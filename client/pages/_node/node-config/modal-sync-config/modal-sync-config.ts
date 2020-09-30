@@ -76,8 +76,12 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   @asyncLoadingGenerator()
   async confirmSelect() {
     const config = cloneDeep(this.config)
-    config.transactionConfig.minFeePerByte = Number((config.transactionConfig.minFeePerByte.numerator / config.transactionConfig.minFeePerByte.denominator).toFixed(8))
-    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    if (config.transactionConfig) {
+      config.transactionConfig.minFeePerByte = {
+        numerator: Number((this.config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
+        denominator: 100000000
+      }
+    }    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const promiseArr = []
     for (let i = 0, l = this.selectedList.length; i < l; i++) {
       promiseArr.push(this.api.setSystemConfig({

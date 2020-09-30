@@ -3,7 +3,7 @@ import { ModalController } from '@ionic/angular'
 import { NodeConfigService } from '../node-config.service'
 import { MatCheckboxChange } from '@angular/material/checkbox'
 
-const apiPrefix = '/system/'
+const apiPrefix = ''
 const apiList = {
   'onQueryTransaction': 'onQueryTransaction',
   'onQueryBlock': 'onQueryBlock',

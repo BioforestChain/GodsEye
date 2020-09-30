@@ -52,7 +52,7 @@
   <div class="item-input" [class.disabled]="!enableLogAutoClear">
     <div class="label">日志清理时保留天数</div>
     <div class="item">
-      <ion-input clearInput mode="ios" appInputInteger formControlName="fileLogDaysToKeep" placeholder="请输入日志清理时保留天数(1-60)"></ion-input>
+      <ion-input clearInput mode="ios" appInputInteger type="number" formControlName="fileLogDaysToKeep" placeholder="请输入日志清理时保留天数(1-60)"></ion-input>
       <span class="unit">天</span>
     </div>
     <mat-error *ngIf="form.get('fileLogDaysToKeep').hasError('required')">

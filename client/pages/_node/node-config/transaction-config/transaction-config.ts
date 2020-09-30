@@ -44,8 +44,8 @@ export class TransactionConfig implements OnInit, OnDestroy {
   lastValidConfigValue = 0
   form = new FormGroup({
     minFeePerByte: this.fb.group({
-      numerator: new FormControl(1),
-      denominator: new FormControl(153, [Validators.required]),
+      numerator: new FormControl(0.00653595),
+      denominator: new FormControl(1, [Validators.required]),
     }),
     receiveVoteEnable: new FormControl(true),
     maxTransactionLimitForVote: new FormControl(5700000, [Validators.required, Validators.min(1)]),
