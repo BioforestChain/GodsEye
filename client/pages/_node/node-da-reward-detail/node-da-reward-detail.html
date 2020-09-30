@@ -62,6 +62,6 @@
     </table>
   </div>
   <div *ngIf="step === 2" class="pagesInfo">
-    当前展示 1 - {{ pages.offset + pages.limit < pages.count ? pages.offset + pages.limit : pages.count }} 条，总 {{ pages.count }} 条
+    当前展示到 {{ pages.offset + pages.limit < pages.count ? pages.offset + pages.limit : pages.count }} 条，总 {{ pages.count }} 条
   </div>
 </ion-content>

@@ -21,8 +21,8 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('tableContainer') tableContainer
   form = new FormGroup({
-    startHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
-    endHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
+    startHeight: new FormControl('', [Validators.min(2), Validators.pattern(/^[0-9]+$/)]),
+    endHeight: new FormControl('', [Validators.min(2), Validators.pattern(/^[0-9]+$/)]),
   })
   step: 1 | 2 = 1
   data = []
@@ -94,7 +94,7 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = { magic: this.magic, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 2
-    if (!params.endHeight) params.endHeight = this.maxHeight
+    if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daDropBlock(params)
     if (res.code === 0) {
       this.pages.count = res.data.count

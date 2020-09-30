@@ -113,7 +113,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = { magic: this.magic, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 1
-    if (!params.endHeight) params.endHeight = this.maxHeight
+    if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daAssets(params)
     if (res.code === 0) {
       this.pages.count = res.data.count
