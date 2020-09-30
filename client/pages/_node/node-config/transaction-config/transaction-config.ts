@@ -178,7 +178,6 @@ export class TransactionConfig implements OnInit, OnDestroy {
 
   save() {
     const transactionConfig = this.form.value
-    debugger
     this.nodeConfigService.save({ transactionConfig })
   }
 }
