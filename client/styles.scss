@@ -114,6 +114,9 @@ button.normal {
 }
 
 form.common {
+  .removable  .mat-form-field-suffix > div {
+    top: 2.5rem !important;
+  }
   mat-form-field {
     margin-bottom: 1.9rem;
     &:last-child {

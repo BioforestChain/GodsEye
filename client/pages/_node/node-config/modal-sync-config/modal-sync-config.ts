@@ -82,7 +82,9 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
         numerator: Number((this.config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
         denominator: 100000000
       }
-    }    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+      config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
+    }
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const promiseArr = []
     for (let i = 0, l = this.selectedList.length; i < l; i++) {
       promiseArr.push(this.api.setSystemConfig({
