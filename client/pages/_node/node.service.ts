@@ -107,7 +107,7 @@ export class NodeService {
           })
         } else if (res.code === 10149) {
           Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
-        } else  {
+        } else {
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
       } else if (res.code === 1) {
@@ -172,13 +172,11 @@ export class NodeService {
     })
     const file = excel.saveExcel()
     const reader = new FileReader()
+    reader.onloadend = async e => {
+      const blob = new Blob([reader.result], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      await saveFile(blob, title)
+      this.snackBar.success('已保存至Download目录')
+    }
     reader.readAsArrayBuffer(file)
-    const blob = await new Promise(resolve => {
-      reader.onload = e => {
-        resolve(new Blob([reader.result], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
-      }
-    })
-    await saveFile(blob, title)
-    this.snackBar.success('已保存至Download目录')
   }
 }

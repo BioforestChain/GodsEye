@@ -72,7 +72,7 @@ export class NodeDaQueryReward implements ViewWillEnter, ViewWillLeave {
   exportId
   @asyncLoadingGenerator()
   async exportExcel() {
-    await this.nodeService.exportExcel(this.exportId, this.dataSource, '查询奖励')
+    await this.nodeService.exportExcel(this.exportId, this.dataSource, '查询奖励.xlsx')
   }
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
