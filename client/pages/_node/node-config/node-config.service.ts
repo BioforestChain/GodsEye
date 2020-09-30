@@ -43,11 +43,14 @@ export class NodeConfigService {
         try {
           if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
             this.config.transactionConfig.minFeePerByte = {
-              numerator: 1,
-              denominator: Math.round(1 / this.config.transactionConfig.minFeePerByte)
+              numerator: this.config.transactionConfig.minFeePerByte,
+              denominator: 1
             }
           } else {
-
+            this.config.transactionConfig.minFeePerByte = {
+              numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
+              denominator: 1
+            }
           }
         } catch (e) {
           console.error(' transform minFeePerByte error')
@@ -65,11 +68,14 @@ export class NodeConfigService {
         try {
           if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
             this.config.transactionConfig.minFeePerByte = {
-              numerator: 1,
-              denominator: Math.round(1 / this.config.transactionConfig.minFeePerByte)
+              numerator: this.config.transactionConfig.minFeePerByte,
+              denominator: 1
             }
           } else {
-
+            this.config.transactionConfig.minFeePerByte = {
+              numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
+              denominator: 1
+            }
           }
         } catch (e) {
           console.error(' transform minFeePerByte error')
@@ -85,7 +91,10 @@ export class NodeConfigService {
   async save(configEmu) {
     const config = cloneDeep(configEmu)
     if (config.transactionConfig) {
-      config.transactionConfig.minFeePerByte = Number((config.transactionConfig.minFeePerByte.numerator / config.transactionConfig.minFeePerByte.denominator).toFixed(8))
+      config.transactionConfig.minFeePerByte = {
+        numerator: Number((this.config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
+        denominator: 100000000
+      }
     }
     if (this.host) {
       const res = await this.api.setSystemConfig({
