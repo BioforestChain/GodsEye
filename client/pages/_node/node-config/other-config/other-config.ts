@@ -27,12 +27,13 @@ export class OtherConfig implements OnInit {
 
   ports = [
     { name: '转发端口', field: 'turnserver' },
-    { name: '管理端口', field: 'system_websocket_port' },
+    { name: '节点管理端口', field: 'system_websocket_port' },
     { name: 'GRPC端口', field: 'grpc' },
     { name: '升级端口', field: 'update_service_port' },
     { name: '服务端口', field: 'service_port' },
     { name: '数据库端口', field: 'mongodb' },
     { name: '进程锁端口', field: 'clusterLock' },
+    { name: '服务市场端口', field: 'service_port' },
   ]
   get canSubmit() {
     return this.form.status === 'VALID'
