@@ -69,8 +69,8 @@ export class NodeIdentityDetail implements ViewWillEnter {
       type: 'regular',
       btn1: '取消',
       btn2: '确定',
-      title: '解绑受托人',
-      content: '确定解绑受托人',
+      title: '删除身份',
+      content: '确定删除身份',
     }).afterClosed().subscribe(res => {
       if (res) this.doDelete()
     })

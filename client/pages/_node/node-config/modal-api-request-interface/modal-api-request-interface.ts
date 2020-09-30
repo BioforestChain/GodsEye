@@ -22,7 +22,7 @@ export class ModalApiRequestInterface {
     this._apiRequestInterface = Object.values(apiList).map(item => {
       return {
         apiName: apiPrefix + item,
-        count: (v && v[apiPrefix + item]) || 60,
+        count: (v && v[apiPrefix + item]) || 100000,
         status: !!(v && v[apiPrefix + item]),
       }
     })
