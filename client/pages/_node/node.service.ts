@@ -167,15 +167,15 @@ export class NodeService {
     })
     const wb = XLSX.utils.book_new()
     wb.Sheets[title] = blob
-
+    XLSX.utils.book_append_sheet(wb, blob, title)
     const buf = XLSX.writeFile(wb, '', {
       type: 'buffer',
     })
     if (isCordovaApp) {
       await saveFile(new Blob([buf]), title)
       this.snackBar.success('已保存至Download目录')
-    }else{
-      window.saveAs(new Blob([buf]),title)
+    } else {
+      this.snackBar.error('当前暂不支持导出')
     }
   }
 }
