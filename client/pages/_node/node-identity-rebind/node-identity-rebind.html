@@ -6,10 +6,12 @@
 </ion-header>
 
 <ion-content>
+  <div class="empty" *ngIf="noBindIdentityList && noBindIdentityList.length === 0 && step === 1">可以重新绑定的身份列表为空</div>
   <div class="common-list" *ngIf="noBindIdentityList && noBindIdentityList.length > 0 && step === 1">
     <div class="item" *ngFor="let item of noBindIdentityList">
       <div class="left">
         <p>{{item.address}}</p>
+        <span class="time">更新时间：{{ item.createdAt | dateFormat: 'YYYY-MM-DD hh:mm:ss' }}</span>
       </div>
     </div>
     <div class="bottom-center">
