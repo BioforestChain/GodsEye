@@ -12,6 +12,15 @@ import { daExportExcel } from './node-da-helper'
 import * as ExportExcel from 'js-export-excel'
 import XLSX from 'xlsx'
 
+
+
+const s2ab = function (s) {
+  let buf = new ArrayBuffer(s.length);
+  let view = new Uint8Array(buf);
+  for (let i = 0; i != s.length; ++i) view[i] = s.charCodeAt(i) & 0xff;
+  return buf;
+};
+
 export interface NodeDetail {
   createAt: string
   addressList: { address: string; username: string }[]
@@ -166,11 +175,16 @@ export class NodeService {
       header: dataSource.map((item) => item.index),
     })
     const wb = XLSX.utils.book_new()
-    wb.Sheets[title] = blob
     XLSX.utils.book_append_sheet(wb, blob, title)
-    const buf = XLSX.writeFile(wb, '', {
-      type: 'buffer',
+    const wbout = XLSX.write(wb, {
+      bookType: "xlsx",
+      bookSST: false,
+      type: "binary",
+    });
+    const buf = new Blob([s2ab(wbout)], {
+      type: "application/octet-stream",
     })
+
     if (isCordovaApp) {
       await saveFile(new Blob([buf]), title)
       this.snackBar.success('已保存至Download目录')
