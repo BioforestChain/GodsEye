@@ -10,6 +10,7 @@ import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import { daExportExcel } from './node-da-helper'
 import * as ExportExcel from 'js-export-excel'
+import XLSX from 'xlsx'
 
 export interface NodeDetail {
   createAt: string
@@ -46,15 +47,15 @@ export class NodeService {
      * 1：开机 => 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * */
     const { data } = await this.api.getNodeList({ magic: this.chainInfo.magic })
-    const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map(item => {
+    const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map((item) => {
       item.identityStatus = NODE_LIST_TYPE.IDENTITY
       return item
     })
-    const noIdentity = (data[NODE_LIST_TYPE_API.HAVE_NOT_IDENTITY] || []).map(item => {
+    const noIdentity = (data[NODE_LIST_TYPE_API.HAVE_NOT_IDENTITY] || []).map((item) => {
       item.identityStatus = NODE_LIST_TYPE.NOT_IDENTITY
       return item
     })
-    this.nodeList = [].concat(identity, noIdentity).map(item => {
+    this.nodeList = [].concat(identity, noIdentity).map((item) => {
       item.status = NODE_LIST_TYPE.ALL
       return item
     })
@@ -133,17 +134,17 @@ export class NodeService {
     await this.dbNodes.addNode(entity)
   }
   async addNodes(nodes) {
-    const entities = nodes.map(x => {
+    const entities = nodes.map((x) => {
       return { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...x }
     })
     await this.dbNodes.addNodes(entities)
   }
   daTableDataTransfer(data) {
-    data.forEach(item => {
+    data.forEach((item) => {
       if (item.type !== undefined) item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
       if (item.changeAssets !== undefined) {
         item.changeAssets = Object.keys(item.changeAssets)
-          .map(key => `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)
+          .map((key) => `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)
           .join(';\n')
       }
       if (item.recipientBalance !== undefined) item.recipientBalance = AmountEulerPipe.transform(item.recipientBalance)
@@ -161,26 +162,20 @@ export class NodeService {
   async exportExcel(id, dataSource, title) {
     const data = await this.api.daExport({ id })
     const isCordovaApp = window['cordova'] ? true : false
-    const excel = new ExportExcel({
-      saveAsBlob: isCordovaApp,
-      filename: title,
-      datas: [
-        {
-          sheetData: data,
-          sheetFilter: dataSource.map(item => item.aa),
-          sheetHeader: dataSource.map(item => item.index),
-        },
-      ],
+    const blob = XLSX.utils.json_to_sheet(data, {
+      header: dataSource.map((item) => item.index),
     })
-    const file = excel.saveExcel()
+    const wb = XLSX.utils.book_new()
+    wb.Sheets[title] = blob
+
+    const buf = XLSX.writeFile(wb, '', {
+      type: 'buffer',
+    })
     if (isCordovaApp) {
-      const reader = new FileReader()
-      reader.onloadend = async e => {
-        const blob = new Blob([reader.result], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-        await saveFile(blob, title)
-        this.snackBar.success('已保存至Download目录')
-      }
-      reader.readAsArrayBuffer(file)
+      await saveFile(new Blob([buf]), title)
+      this.snackBar.success('已保存至Download目录')
+    }else{
+      window.saveAs(new Blob([buf]),title)
     }
   }
 }
