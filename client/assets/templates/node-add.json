@@ -2,18 +2,16 @@
   {
     "此项为一台节点的示例，若需要多台节点，则使用多个对象进行添加": "",
     "//host": "节点的ip地址",
-    "host": "192.168.110.43:19003",
+    "host": "ip:port",
     "//password": "节点管理所使用的密码",
-    "password": "Bfchain2020",
+    "password": "password",
     "//name": "节点名称，非必填；若填写，则不能重复",
     "name": "节点1",
     "//secrets": "节点绑定的私钥,若私钥没有二次密钥则直接填写，若有二次密钥则使用数组方式填写",
     "secrets": [
-      "scan pass carpet coral pumpkin spell present decrease veteran text flower pioneer top speak jaguar wreck ask always hazard good know gift uncle frost",
-      [
-        "upgrade jump sugar congress glare expect other firm morning donate motor pride minute frame amount chimney wood gallery twelve barely dose blame convince enhance",
-        "二次密钥"
-      ]
+      "无二次密钥的私钥1", 
+      "无二次密钥的私钥2", 
+      ["有二次密钥的私钥3", "二次密钥"]
     ]
   }
 ]
