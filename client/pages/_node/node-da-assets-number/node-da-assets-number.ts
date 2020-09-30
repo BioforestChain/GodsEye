@@ -80,7 +80,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   exportId
   @asyncLoadingGenerator()
   async exportExcel() {
-    await this.nodeService.exportExcel(this.exportId, this.dataSource, '账户的最终权益值')
+    await this.nodeService.exportExcel(this.exportId, this.dataSource, '账户的最终权益值.xlsx')
   }
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
