@@ -11,7 +11,7 @@
     </div>
     <form>
       <div class="item-display">
-        <div class="label">区块高度</div>
+        <div class="label">更新区块高度</div>
         <div class="item">{{versionInfo.height}}</div>
       </div>
       <div class="item-display">
@@ -20,7 +20,11 @@
       </div>
       <div class="item-display">
         <div class="label">操作系统</div>
-        <div class="item">{{versionInfo.os}}</div>
+        <div class="item">{{getOSName(versionInfo.os)}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">应用类型</div>
+        <div class="item">{{getAppTypeName(versionInfo.os)}}</div>
       </div>
       <div class="item-display">
         <div class="label">版本类型</div>

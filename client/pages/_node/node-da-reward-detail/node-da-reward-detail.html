@@ -19,10 +19,10 @@
           <mat-label></mat-label>
           <input type="number" matInput formControlName="startRound" placeholder="请输入最低范围" autocomplete="off" />
           <mat-error *ngIf="form.controls['startRound'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '高度' } }}
+            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
           </mat-error>
           <mat-error *ngIf="form.controls['startRound'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: '高度' } }}
+            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
           </mat-error>
         </mat-form-field>
         <div class="line"></div>
@@ -31,10 +31,10 @@
           <mat-label></mat-label>
           <input type="number" matInput formControlName="endRound" placeholder="请输入最高范围" autocomplete="off" />
           <mat-error *ngIf="form.controls['endRound'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '高度' } }}
+            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
           </mat-error>
           <mat-error *ngIf="form.controls['endRound'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: '高度' } }}
+            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
           </mat-error>
         </mat-form-field>
       </div>
