@@ -144,7 +144,21 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       .afterClosed()
       .subscribe(res => {
         sub.unsubscribe()
-        if (res) this.doShutdownNode()
+        if (res) {
+          const sub2 = this.confirm
+            .open({
+              type: 'regular',
+              btn1: '取消',
+              btn2: '确定',
+              title: '关闭节点',
+              content: '请注意关闭之后无法通过上帝之眼再次启动节点',
+            })
+            .afterClosed()
+            .subscribe(res => {
+              sub2.unsubscribe()
+              if (res) this.doShutdownNode()
+            })
+        }
       })
   }
   @asyncLoadingGenerator()

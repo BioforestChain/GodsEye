@@ -104,7 +104,8 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = { magic: this.magic, ...value, ...this.pages }
     if (!params.startRound) params.startRound = 1
-    if (!params.endRound) params.endRound = Math.ceil(this.maxHeight / 57)
+    const maxRound = Math.ceil(this.maxHeight / 57)
+    if (!params.endRound || params.endRound > maxRound) params.endRound = maxRound
     const res = await this.api.daAward(params)
     if (res.code === 0) {
       this.pages.count = res.data.count
