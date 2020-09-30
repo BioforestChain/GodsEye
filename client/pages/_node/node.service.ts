@@ -93,6 +93,7 @@ export class NodeService {
             identityStatus,
             status = NODE_LIST_TYPE.OPEN
           if (res.data.data.nodeInfo.addressList.length > 0) {
+            res.data.data.nodeInfo.addressList = res.data.data.nodeInfo.addressList.reverse()
             bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
             identityStatus = NODE_LIST_TYPE.IDENTITY
           } else {

@@ -53,7 +53,7 @@
       <li *ngFor="let item of node.addressList" class="list-item" (click)="handleIdentityClick(item.address)">
         <div>
           <div>{{ item.username }}</div>
-          <div>{{ item.address }}</div>
+          <div>{{ item.address }}<span *ngIf="!item.username"> (非受托人)</span> </div>
         </div>
         <a><span class="i-icon icon_more"></span></a>
       </li>
