@@ -19,13 +19,13 @@
   </div>
   <div class="title2">节点启动配置<span class="i-icon icon_alert" appHint [hintTitle]="'节点启动配置'" [hintContent]="'关键检查点：区块链将在每个轮次结束时，创建一个关键检查点，后续可以根据检查点快速启动或者回退数据，该配置决定关键检查点保留的数量。'"></span></div>
   <div class="item-toggle">
-    <div class="label">关键点保留轮次启动</div>
+    <div class="label">是否使用关键点启动</div>
     <div class="item">
       <ion-toggle mode="ios" (ionChange)="handleToggleChange('useCheckPoint',$event.detail.checked)" formControlName="useCheckPoint"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableCheckpoint">
-    <div class="label">开始保留轮次</div>
+    <div class="label">关键检查点保留数</div>
     <div class="item">
       <ion-input clearInput mode="ios" type="number" appInputInteger formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">轮</span>

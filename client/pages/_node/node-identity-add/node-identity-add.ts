@@ -175,7 +175,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     }
     const res = await this.api.addNodeIdentity(params)
     if (res.code === 0) {
-      this.nodeService.pollingNodeDetail()
+      this.nodeService.updateNodeList()
       this.result = res.data
       this.step = 2
     } else {
