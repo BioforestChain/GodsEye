@@ -79,7 +79,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
       this.config = config
       if (config) {
         this.helper.setupForm(this.form, config.transactionConfig)
-        ;['receiveVoteEnable', 'autoVote.enable', 'autoVote.useConfigFee', 'autoVote.priorRecommendedNumber'].forEach(x => {
+        ;['receiveVoteEnable', 'autoVote.enable', 'autoVote.useConfigFee', 'autoVote.priorRecommendedNumber'].reverse().forEach(x => {
           this.handleToggleChange(x, this.form.get(x).value)
         })
       }

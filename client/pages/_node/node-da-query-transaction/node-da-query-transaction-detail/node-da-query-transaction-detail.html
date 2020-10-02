@@ -20,9 +20,9 @@
       <div class="label">事件类型</div>
       <div class="item">{{ ('' + data.transaction.type) | fanyi }}</div>
     </div>
-    <div class="item-display2">
+    <div class="item-display2" *ngIf="data.transaction.asset.transferAsset">
       <div class="label">权益量</div>
-      <div class="item">{{ data.transaction.asset.transferAsset.amount | fanyi }} {{ data.transaction.asset.transferAsset.assetType }}</div>
+      <div class="item">{{ data.transaction.asset.transferAsset.amount | amountEuler }} {{ data.transaction.asset.transferAsset.assetType }}</div>
     </div>
     <div class="item-display2">
       <div class="label">手续费</div>
@@ -54,11 +54,11 @@
       <div class="item">{{ data.transaction.recipientId }}</div>
     </div>
     <div class="item-split"></div>
-    <div class="item-display2">
-      <div class="label">资产来源链</div>
+    <div class="item-display2" *ngIf="data.transaction.asset.transferAsset">
+      <div class="label">资产来源链名</div>
       <div class="item">{{ data.transaction.asset.transferAsset.sourceChainName }}</div>
     </div>
-    <div class="item-display2">
+    <div class="item-display2" *ngIf="data.transaction.asset.transferAsset">
       <div class="label">资产类型</div>
       <div class="item">{{ data.transaction.asset.transferAsset.assetType }}</div>
     </div>
