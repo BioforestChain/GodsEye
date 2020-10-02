@@ -175,8 +175,21 @@ export class NodeService {
     //   // header: dataSource.map((item) => item.index),
     //   // skipHeader: true
     // })
-    const blob = XLSX.utils.aoa_to_sheet([dataSource.map((item) => item.index)])
-    XLSX.utils.sheet_add_json(blob, this.daTableDataTransfer(data), { skipHeader: true, origin: 'A2' })
+    const header = dataSource.map((item) => item.index)
+    const headerKey = dataSource.map((item) => item.aa)
+
+    if (headerKey.includes('operate')) {
+      header.pop()
+      headerKey.pop()
+      headerKey.push('signature')
+      header.push('事件签名')
+    }
+    const blob = XLSX.utils.aoa_to_sheet([header])
+    XLSX.utils.sheet_add_json(blob, this.daTableDataTransfer(data), {
+      header: headerKey,
+      skipHeader: true,
+      origin: 'A2'
+    })
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, blob, title)
     const wbout = XLSX.write(wb, {
