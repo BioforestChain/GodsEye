@@ -102,7 +102,7 @@ export class NodeService {
           let bindIdentityStatus,
             identityStatus,
             status = NODE_LIST_TYPE.OPEN
-          if (res.data.data.nodeInfo.addressList.length > 0) {
+          if (res.data.data.nodeInfo.addressList && res.data.data.nodeInfo.addressList.length > 0) {
             res.data.data.nodeInfo.addressList = res.data.data.nodeInfo.addressList.reverse()
             bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
             identityStatus = NODE_LIST_TYPE.IDENTITY
@@ -171,9 +171,12 @@ export class NodeService {
   async exportExcel(id, dataSource, title) {
     const data = await this.api.daExport({ id })
     const isCordovaApp = window['cordova'] ? true : false
-    const blob = XLSX.utils.json_to_sheet(data, {
-      header: dataSource.map((item) => item.index),
-    })
+    // const blob = XLSX.utils.json_to_sheet(data, {
+    //   // header: dataSource.map((item) => item.index),
+    //   // skipHeader: true
+    // })
+    const blob = XLSX.utils.aoa_to_sheet([dataSource.map((item) => item.index)])
+    XLSX.utils.sheet_add_json(blob, this.daTableDataTransfer(data), { skipHeader: true, origin: 'A2' })
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, blob, title)
     const wbout = XLSX.write(wb, {
@@ -189,7 +192,9 @@ export class NodeService {
       await saveFile(new Blob([buf]), title)
       this.snackBar.success('已保存至Download目录')
     } else {
-      this.snackBar.error('当前暂不支持导出')
+      // @ts-ignore
+      if ( window.saveAs)  window.saveAs(new Blob([buf]), title)
+      else this.snackBar.error('当前暂不支持导出')
     }
   }
 }
