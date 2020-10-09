@@ -8,8 +8,6 @@ import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
-import { daExportExcel } from './node-da-helper'
-import * as ExportExcel from 'js-export-excel'
 import XLSX from 'xlsx'
 
 
