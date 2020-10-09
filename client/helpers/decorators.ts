@@ -1,6 +1,6 @@
 import { LoadingController } from '@ionic/angular'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
-import { daExportExcel } from '@pages/_node/node-da-helper'
+
 export function asyncLoadingGenerator(msg?: string) {
   return function asyncLoadingWrap(target, propKey: string, descriptor: PropertyDescriptor) {
     const sourceFn = descriptor.value
@@ -41,32 +41,26 @@ export function ConfigForm(confPartName:string) {
   }
 }
 
-export function DAForm(params:{fileName:string}) {
-  return function(constructor: Function) {
-    constructor.prototype.__transformData = function(){
-      this.data.forEach((item, index) => {
-        this.displayColumn.push((index + 1).toString())
-        this.dataSource.forEach((item2, index2) => {
-          this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
-        })
-      })
-    }
-
-
-    const transpositionFn = constructor.prototype.transposition
-    constructor.prototype.transposition = function(...args) {
-      transpositionFn.apply(this, args)
-      this.__transformData()
-    }
-
-    const exportExcelFn = constructor.prototype.exportExcel
-    constructor.prototype.exportExcel = function(...args) {
-      exportExcelFn.apply(this, args)
-      daExportExcel(this.data,this.dataSource,params.fileName)
-      this.snackBar.success('已保存至Download目录')
-    }
-
-
-  
-  }
-}
+// export function DAForm(params:{fileName:string}) {
+//   return function(constructor: Function) {
+//     constructor.prototype.__transformData = function(){
+//       this.data.forEach((item, index) => {
+//         this.displayColumn.push((index + 1).toString())
+//         this.dataSource.forEach((item2, index2) => {
+//           this.dataSource[index2][index + 1] = item[this.dataSource[index2]['aa']]
+//         })
+//       })
+//     }
+//     const transpositionFn = constructor.prototype.transposition
+//     constructor.prototype.transposition = function(...args) {
+//       transpositionFn.apply(this, args)
+//       this.__transformData()
+//     }
+//     // const exportExcelFn = constructor.prototype.exportExcel
+//     // constructor.prototype.exportExcel = function(...args) {
+//     //   exportExcelFn.apply(this, args)
+//     //   daExportExcel(this.data,this.dataSource,params.fileName)
+//     //   this.snackBar.success('已保存至Download目录')
+//     // }
+//   }
+// }

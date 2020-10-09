@@ -19,12 +19,10 @@ import { ConfirmDialog } from './confirm-dialog/confirm-dialog'
 import { SliderVerify } from './slider-verify/slider-verify'
 import { ISnackBar } from './i-snackbar/i-snackbar'
 import { IBackButton } from './i-backbutton/i-backbutton'
-import { SliderOperate } from './slider-operate/slider-operate'
 
 const components = [
   ConfirmDialog,
   SliderVerify,
-  SliderOperate,
   ISnackBar,
   IBackButton,
 ]
