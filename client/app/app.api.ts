@@ -42,6 +42,9 @@ export class Api {
   setServerIp(serverIp) {
     this.ajax.setServerIp(serverIp)
   }
+  getServerIp() {
+    return this.ajax.getServerIp()
+  }
   setToken(token) {
     this.ajax.setToken(token)
   }
@@ -237,5 +240,9 @@ export class Api {
   }
   daExport(params: { id: string }) {
     return this.ajax.get('/chain/data/analyze/export', params)
+  }
+  // 获取版本详情里的图片链接
+  getVersionImageUrl(version, os, magic, name) {
+    return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=1&magic=${magic}&filename=${name}`
   }
 }

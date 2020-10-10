@@ -42,6 +42,9 @@ export class Ajax {
   setServerIp(ip) {
     this.serverIp = /^https?:\/\//i.test(ip) ? ip : 'http://' + ip
   }
+  getServerIp() {
+    return this.serverIp
+  }
   setToken(token) {
     if (env === 'development') {
       localStorage.setItem('token', token)
