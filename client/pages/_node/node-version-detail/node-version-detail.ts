@@ -127,7 +127,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
   currentImageViewIndex: number | null = null
   getVersionImage(name) {
-    return `//${this.serverInfo.host}/version/image?version=${this.version}&os=${this.os}&use=1&magic=${this.magic}&filename=${name}`
+    return this.api.getVersionImageUrl(this.version, this.os, this.magic, name)
   }
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex(x => x.index === index)

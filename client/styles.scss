@@ -138,6 +138,7 @@ form.common {
     }
     mat-error {
       font-size: $size-12;
+      margin-top: $size-4;
       color: $color-danger;
     }
     .mat-hint {
