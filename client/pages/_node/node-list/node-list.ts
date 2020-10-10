@@ -10,6 +10,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { NodeUpdateHelper } from '../node-update-helper'
 
 @Component({
   selector: 'node-list',
@@ -31,6 +32,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListInvalid = []
   nodeListNoIdentity = []
   nodeListNoBindIdentity = []
+  nodeListUpdate = []
+  checkedForUpdate = false
   packageTypes = ['unknown', 'PC节点', '移动节点']
   versionTypes = ['unknown', '正式版', '尝鲜版']
   versionList = []
@@ -76,12 +79,12 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     private nav: NavController,
     private nodeService: NodeService,
     private confirm: Confirm,
+    private nodeUpdateHelper: NodeUpdateHelper,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   ngOnInit() {}
   ionViewWillEnter() {
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeListAll = nodeList.sort((a, b) => {
         if (a.status === NODE_LIST_TYPE.OPEN) return -1
         if (b.status === NODE_LIST_TYPE.CLOSED) return -1
@@ -96,14 +99,29 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
+      if (!this.checkedForUpdate) {
+        const nodeListUpdate = []
+        this.nodeListAll
+          .filter(x => x.status !== NODE_LIST_TYPE.CLOSED)
+          .forEach(async x => {
+            const { channel } = await this.nodeUpdateHelper.checkStatus(x)
+            const info = await this.nodeUpdateHelper.checkForUpdate(channel, x)
+            if (info) {
+              nodeListUpdate.push(x)
+            }
+            this.nodeUpdateHelper.close(channel)
+          })
+        this.nodeListUpdate = nodeListUpdate
+        this.checkedForUpdate = true
+      }
     })
     if (this.tabGroup.selectedIndex === 1) {
-        this.reloadVersionList()
+      this.reloadVersionList()
     }
   }
   selectedTabChange(event) {
     // 有动画延迟
-    if(event.index === 0 ){
+    if (event.index === 0) {
       setTimeout(() => {
         this.onContentScroll()
       }, 500)
@@ -132,6 +150,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   ionViewWillLeave() {
     this.versionList = []
+    this.checkedForUpdate = false
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   @asyncLoadingGenerator()
@@ -241,15 +260,18 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   gotoDetail(item) {
     if (item.status !== 1) {
-      const d = this.confirm.open({
-        type: 'regular',
-        btn2: '确定',
-        title: '提示',
-        showClose: true,
-        content: '抱歉，已关闭节点或者失效节点无法查看详情',
-      }).afterClosed().subscribe(x => {
-        d.unsubscribe()
-      })
+      const d = this.confirm
+        .open({
+          type: 'regular',
+          btn2: '确定',
+          title: '提示',
+          showClose: true,
+          content: '抱歉，已关闭节点或者失效节点无法查看详情',
+        })
+        .afterClosed()
+        .subscribe(x => {
+          d.unsubscribe()
+        })
     } else {
       this.nav.navigateForward(['node', 'detail', item.hostname])
     }

@@ -89,7 +89,7 @@ export class NodeUpdateHelper {
   // will return {channel, updating}
   async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
     const channel = socket(`ws://${node.hostname}:19007/`, {
-      reconnectionAttempts: 5,
+      reconnection:false,
     })
     return new Promise((resolve, reject) => {
       channel.emit('get/upgrade/process', {}, async data => {
