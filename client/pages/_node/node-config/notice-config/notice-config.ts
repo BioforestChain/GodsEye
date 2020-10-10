@@ -2,7 +2,6 @@ import { Component, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators, FormBuilder } from '@angular/forms'
 import { NodeConfigService } from '../node-config.service'
 import { Subscription } from 'rxjs'
-import { emailReg } from '@helpers/utils'
 import { ConfigForm } from '@helpers/decorators'
 import { NodeConfigHelper } from '../node-config-helper'
 @Component({
@@ -15,7 +14,7 @@ export class NoticeConfig {
   form = new FormGroup({
     enable: new FormControl(false),
     sendIntervalTime: new FormControl(1, [Validators.required, Validators.min(1), Validators.max(24)]),
-    email: new FormControl('', [Validators.required, Validators.pattern(emailReg)]),
+    email: new FormControl('', [Validators.required, Validators.email]),
     sendCondition: this.fb.group({
       usageCPU: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),
       usageDisk: new FormControl(90, [Validators.required, Validators.min(1), Validators.max(100)]),

@@ -6,7 +6,6 @@ import { SnackBar } from '@helpers/snackbar'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { AppService } from '@app/app.service'
-import { emailReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { env, USER_ROLE } from '@helpers/constants'
@@ -27,7 +26,7 @@ export class ServerAccountAdd implements ViewWillEnter {
   public newAdminRole = USER_ROLE.ChainAdmin
   public form = new FormGroup({
     name: new FormControl(env === 'development' ? Math.floor(Math.random() * 1000000).toString() : '', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
-    email: new FormControl(env === 'development' ? 'wenyuqiang@bnqkl.net' : '', [Validators.required, Validators.pattern(emailReg)]),
+    email: new FormControl(env === 'development' ? 'wenyuqiang@bnqkl.net' : '', [Validators.required, Validators.email]),
   })
   public isSuperAdmin
   constructor(
