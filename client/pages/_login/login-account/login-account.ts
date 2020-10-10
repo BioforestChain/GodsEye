@@ -3,7 +3,7 @@ import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular
 import { Api } from '@app/app.api'
 
 import './login-account.scss'
-import { cryptoSha256, emailReg, passwordReg } from '@helpers/utils'
+import { cryptoSha256, passwordReg } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, NavController } from '@ionic/angular'
@@ -28,7 +28,7 @@ export class LoginAccount {
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl(env === 'development' ? 'zengpeilin@bnqkl.net' : '', [Validators.required, Validators.pattern(emailReg)]),
+    email: new FormControl(env === 'development' ? 'zengpeilin@bnqkl.net' : '', [Validators.required, Validators.email]),
     password: new FormControl(env === 'development' ? 'Qq1234' : '', [Validators.required, Validators.pattern(passwordReg)]),
   })
 

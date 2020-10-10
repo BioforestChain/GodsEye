@@ -10,14 +10,14 @@
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'email' | fanyi }}</div>
       <mat-label></mat-label>
-      <input autofocus type="text" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
+      <input autofocus type="email" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
       <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
       <mat-error *ngIf="form.controls['email'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
       </mat-error>
-      <mat-error *ngIf="form.controls['email'].hasError('pattern')">
+      <mat-error *ngIf="form.controls['email'].hasError('email')">
         {{ 'format#key#' | fanyi: { key: 'email' | fanyi } }}
       </mat-error>
     </mat-form-field>

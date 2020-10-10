@@ -30,7 +30,7 @@
     <div class="item">
       <ion-input clearInput mode="ios" type="email" formControlName="email" placeholder="请输入邮箱账号"></ion-input>
     </div>
-    <mat-error *ngIf="form.controls['email'].hasError('pattern')">
+    <mat-error *ngIf="form.controls['email'].hasError('email')">
       {{ 'invalid#key#' | fanyi: { key: '邮箱账号' } }}
     </mat-error>
   </div>

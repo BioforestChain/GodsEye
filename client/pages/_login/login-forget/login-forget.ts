@@ -4,7 +4,6 @@ import { Api } from '@app/app.api'
 
 import './login-forget.scss'
 import { SnackBar } from '@helpers/snackbar'
-import { emailReg } from '@helpers/utils'
 import { LoadingController, NavController } from '@ionic/angular'
 
 @Component({
@@ -42,7 +41,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
   }
 
   public form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.pattern(emailReg)]),
+    email: new FormControl('', [Validators.required, Validators.email]),
   })
   ngOnDestroy() {
     this.sub && this.sub.unsubscribe()
