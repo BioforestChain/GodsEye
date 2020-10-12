@@ -122,6 +122,11 @@ node-identity-detail {
       background: #fff;
       border: 1px solid $color-main;
       border-radius: 4px;
+      // focus的按钮样式不要，但保留focus的功能
+      .mat-button-focus-overlay {
+        opacity: 1;
+        background: transparent;
+      }
     }
   }
 }

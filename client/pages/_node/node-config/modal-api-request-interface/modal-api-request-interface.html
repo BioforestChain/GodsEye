@@ -1,5 +1,5 @@
-<ion-header mode="ios" class="common">
-  <ion-toolbar mode="md">
+<ion-header  class="common">
+  <ion-toolbar >
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>接口请求次数上限管理</ion-title>
   </ion-toolbar>
@@ -17,7 +17,7 @@
         <div class="count" *ngIf="!selectMode">{{ item.count }}</div>
         <div class="count" *ngIf="selectMode" [class.disabled]="!item.status">
           <span (click)="increaseCount(item,-1)"></span>
-          <ion-input clearInput mode="ios" appInputInteger [(ngModel)]="item.count"></ion-input>
+          <ion-input clearInput  appInputInteger [(ngModel)]="item.count"></ion-input>
           <span (click)="increaseCount(item,1)"></span>
         </div>
       </li>

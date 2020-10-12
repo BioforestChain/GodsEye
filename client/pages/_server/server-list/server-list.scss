@@ -1,6 +1,8 @@
 server-list {
-  ion-title {
-    margin-left: 1.33rem;
+  ion-header.header-ios {
+    ion-title.title-default {
+      margin-left: 1.33rem;
+    }
   }
   ion-content.common {
     padding: 0 1.33rem;
@@ -31,7 +33,7 @@ server-list {
           background-color: #c8ccd320;
         }
         .name {
-          color: #ced3d8
+          color: #ced3d8;
         }
       }
     }

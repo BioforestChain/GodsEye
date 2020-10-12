@@ -1,5 +1,5 @@
-<ion-header mode="ios" class="common" #header>
-  <ion-toolbar mode="md" [class.shadow]="showStickMenu && !fixListHeader">
+<ion-header  class="common" #header>
+  <ion-toolbar  [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
     <ion-title>
       <span class="sticky-title" [class.hide]="showStickMenu">{{chainInfo.magic}}（{{chainInfo.bnid === 'b' ? '正式网络' : '测试网络'}}）</span>
@@ -135,7 +135,7 @@
             </div>
           </div>
         </li>-->
-        <ion-slides mode="ios" [options]="{ slidesPerView: 'auto', allowSlideNext: !userIsSuperAdmin, allowSlidePrev: !userIsSuperAdmin }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+        <ion-slides  [options]="{ slidesPerView: 'auto', allowSlideNext: !userIsSuperAdmin, allowSlidePrev: !userIsSuperAdmin }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
           <ion-slide>
             <div class="version-content common-card" (click)="goVersionDetail(item)">
               <p class="title">版本号: V{{ item.version }}</p>
