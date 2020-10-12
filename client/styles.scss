@@ -224,8 +224,9 @@ mat-icon.back-icon {
   align-items: center;
 }
 ion-header.common {
-  ion-toolbar.md {
-    height: $size-44;
+  ion-toolbar {
+    // 这个加上的话会导致ios的header样式不对
+    // height: $size-44;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -657,5 +658,13 @@ span.template-download {
     }
   }
 }
-
-
+ion-header.header-ios {
+  ion-toolbar:last-of-type {
+    --border-width: 0;
+  }
+  ion-title.title-default {
+    margin-left: 3.66rem;
+    padding-left: 0;
+    width: auto;
+  }
+}

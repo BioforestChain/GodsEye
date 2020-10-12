@@ -1,5 +1,5 @@
-<ion-header mode="ios" class="common">
-  <ion-toolbar mode="md">
+<ion-header  class="common">
+  <ion-toolbar >
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>事件明细</ion-title>
   </ion-toolbar>
@@ -74,13 +74,13 @@
 <!--  <div class="item-toggle">-->
 <!--    <div class="label">是否启动打块</div>-->
 <!--    <div class="item">-->
-<!--      <ion-toggle mode="ios" formControlName="generateBlockEnable"></ion-toggle>-->
+<!--      <ion-toggle  formControlName="generateBlockEnable"></ion-toggle>-->
 <!--    </div>-->
 <!--  </div>-->
 <!--  <div class="item-textarea">-->
 <!--    <div class="label">区块备注</div>-->
 <!--    <div class="item">-->
-<!--      <ion-textarea mode="ios" formControlName="remark" rows="4" maxlength="200" placeholder="输入你想要备注的内容"></ion-textarea>-->
+<!--      <ion-textarea  formControlName="remark" rows="4" maxlength="200" placeholder="输入你想要备注的内容"></ion-textarea>-->
 <!--      <span class="stat">{{form.controls['remark'].value.length}}/200</span>-->
 <!--    </div>-->
 <!--  </div>-->
@@ -88,13 +88,13 @@
 <!--  <div class="item-toggle">-->
 <!--    <div class="label">关键点保留轮次启动</div>-->
 <!--    <div class="item">-->
-<!--      <ion-toggle mode="ios" (ionChange)="handleToggleChange('useCheckPoint',$event.detail.checked)" formControlName="useCheckPoint"></ion-toggle>-->
+<!--      <ion-toggle  (ionChange)="handleToggleChange('useCheckPoint',$event.detail.checked)" formControlName="useCheckPoint"></ion-toggle>-->
 <!--    </div>-->
 <!--  </div>-->
 <!--  <div class="item-input" [class.disabled]="!enableCheckpoint">-->
 <!--    <div class="label">开始保留轮次</div>-->
 <!--    <div class="item">-->
-<!--      <ion-input clearInput mode="ios" appInputInteger formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>-->
+<!--      <ion-input clearInput  appInputInteger formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>-->
 <!--      <span class="unit">轮</span>-->
 <!--    </div>-->
 <!--  </div>-->
@@ -102,7 +102,7 @@
 <!--  <div class="item-input">-->
 <!--    <div class="label">节点主动连接上限</div>-->
 <!--    <div class="item">-->
-<!--      <ion-input clearInput mode="ios" appInputInteger formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>-->
+<!--      <ion-input clearInput  appInputInteger formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>-->
 <!--      <span class="unit">个</span>-->
 <!--    </div>-->
 <!--  </div>-->

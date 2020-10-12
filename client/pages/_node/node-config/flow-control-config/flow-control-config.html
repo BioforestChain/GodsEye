@@ -3,7 +3,7 @@
   <div class="item-toggle">
     <div class="label">访问次数限制</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-toggle mode="ios" (ionChange)="handleToggleChange('requestLimit.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
+      <ion-toggle  (ionChange)="handleToggleChange('requestLimit.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-popup" (click)="openModal()" [class.disabled]="!enableRequestLimit">
@@ -13,7 +13,7 @@
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">请求次数上限</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input clearInput mode="ios" type="number" appInputInteger formControlName="count" placeholder="请输入请求次数上限(1-无限大)"></ion-input>
+      <ion-input clearInput  type="number" appInputInteger formControlName="count" placeholder="请输入请求次数上限(1-无限大)"></ion-input>
       <span class="unit">次</span>
     </div>
     <mat-error *ngIf="form.get('requestLimit.count').hasError('required')">
@@ -26,7 +26,7 @@
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">周期设置</div>
     <div class="item" formGroupName="requestLimit">
-      <ion-input clearInput mode="ios" appInputInteger formControlName="time" placeholder="请输入周期(1-120)"></ion-input>
+      <ion-input clearInput  appInputInteger formControlName="time" placeholder="请输入周期(1-120)"></ion-input>
       <span class="unit">min</span>
     </div>
     <mat-error *ngIf="form.get('requestLimit.time').hasError('required')">
@@ -41,13 +41,13 @@
   <div class="item-toggle">
     <div class="label">流量限制</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-toggle mode="ios" (ionChange)="handleToggleChange('flowRequestLimit.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
+      <ion-toggle  (ionChange)="handleToggleChange('flowRequestLimit.enable',$event.detail.checked)" formControlName="enable"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
     <div class="label">限制流量上限</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-input clearInput mode="ios" appInputInteger formControlName="count" placeholder="请输入限制流量上限(10-200)"></ion-input>
+      <ion-input clearInput  appInputInteger formControlName="count" placeholder="请输入限制流量上限(10-200)"></ion-input>
       <span class="unit">MB</span>
     </div>
     <mat-error *ngIf="form.get('flowRequestLimit.count').hasError('required')">
@@ -60,7 +60,7 @@
   <div class="item-input" [class.disabled]="!enableRequestFlowLimit">
     <div class="label">周期设置</div>
     <div class="item" formGroupName="flowRequestLimit">
-      <ion-input clearInput mode="ios" appInputInteger formControlName="time" placeholder="请输入周期(1-120)"></ion-input>
+      <ion-input clearInput  appInputInteger formControlName="time" placeholder="请输入周期(1-120)"></ion-input>
       <span class="unit">min</span>
     </div>
     <mat-error *ngIf="form.get('flowRequestLimit.time').hasError('required')">

@@ -1,5 +1,5 @@
-<ion-header mode="ios" class="common">
-  <ion-toolbar mode="md">
+<ion-header class="common">
+  <ion-toolbar>
     <ion-title>
       {{ 'serverManagement' | fanyi }}
     </ion-title>
@@ -9,8 +9,7 @@
 <ion-content class="common">
   <div class="common-add-btn" (click)="handleAddServer()"></div>
   <ion-refresher slot="fixed" (ionRefresh)="reloadServers($event)">
-    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
-    </ion-refresher-content>
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."> </ion-refresher-content>
   </ion-refresher>
   <div class="server-list-swiper-container" *ngFor="let s of servers; let i = index">
     <!--<div class="swiper-container" [attr.data-key]="s.name">
@@ -39,7 +38,7 @@
         </div>
       </div>
     </div>-->
-    <ion-slides mode="ios" [options]="{ slidesPerView: 'auto' }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+    <ion-slides  [options]="{ slidesPerView: 'auto' }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
       <ion-slide>
         <div [ngClass]="['common-card', s.status === 'off' ? 'disabled' : '']" (click)="handleServerClick(s)">
           <div class="card-header">

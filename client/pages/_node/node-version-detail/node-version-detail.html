@@ -1,5 +1,5 @@
-<ion-header mode="ios" class="common" #header>
-  <ion-toolbar mode="md" [ngClass]="[usingMode==='view'?'colored':'']">
+<ion-header  class="common" #header>
+  <ion-toolbar  [ngClass]="[usingMode==='view'?'colored':'']">
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="usingMode==='view'"></i-backbutton></ion-buttons>
     <ion-title>{{title}}</ion-title>
   </ion-toolbar>
@@ -63,7 +63,7 @@
     <div class="item-input">
       <div class="label">版本号</div>
       <div class="item">
-        <ion-input clearInput mode="ios" formControlName="version" placeholder="请输入版本号（例如1.1.1或v1.1.1）"></ion-input>
+        <ion-input clearInput  formControlName="version" placeholder="请输入版本号（例如1.1.1或v1.1.1）"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['version'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '版本号' | fanyi } }}
@@ -93,7 +93,7 @@
     <div class="item-select">
       <div class="label">应用类型</div>
       <div class="item">
-        <ion-select mode="ios" interface="action-sheet" formControlName="packageType">
+        <ion-select  interface="action-sheet" formControlName="packageType">
           <ion-select-option *ngFor="let item of appTypes" [value]="item.value">{{ item.label }}</ion-select-option>
         </ion-select>
       </div>
@@ -102,7 +102,7 @@
     <div class="item-select">
       <div class="label">操作系统类型</div>
       <div class="item">
-        <ion-select mode="ios" interface="action-sheet" formControlName="os">
+        <ion-select  interface="action-sheet" formControlName="os">
           <ion-select-option *ngFor="let item of osTypes" [value]="item.value">{{ item.label }}</ion-select-option>
         </ion-select>
       </div>
@@ -111,7 +111,7 @@
     <div class="item-select">
       <div class="label">版本类型</div>
       <div class="item">
-        <ion-select mode="ios" interface="action-sheet" formControlName="versionType">
+        <ion-select  interface="action-sheet" formControlName="versionType">
           <ion-select-option *ngFor="let item of versionTypes" [value]="item.value">{{ item.label }}</ion-select-option>
         </ion-select>
       </div>
@@ -147,7 +147,7 @@
     <div class="item-input">
       <div class="label">更新区块高度</div>
       <div class="item">
-        <ion-input clearInput mode="ios" appInputInteger formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
+        <ion-input clearInput  appInputInteger formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '高度' | fanyi } }}

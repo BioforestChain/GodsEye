@@ -1,5 +1,5 @@
-<ion-header mode="ios" class="common" #header>
-  <ion-toolbar mode="md" [ngClass]="[step===2 ? 'colored' : '']">
+<ion-header  class="common" #header>
+  <ion-toolbar  [ngClass]="[step===2 ? 'colored' : '']">
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="step===2" [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>失效节点</ion-title>
   </ion-toolbar>
