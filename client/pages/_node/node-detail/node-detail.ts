@@ -28,6 +28,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   ) {}
 
   chainInfo = this.appService.getChainInfo()
+  userInfo = this.appService.getUserInfo()
   host: string
   node
   noBindIdentityList = []
@@ -39,6 +40,17 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     else if (d >= 500 && d < 3000) return 'medium'
     if (d > 300) return 'high'
     return 'low'
+  }
+  get isMyNode() {
+    if (!this.node || !this.userInfo) {
+      return false
+    }
+    if(this.appService.userIsSuperAdmin){
+      return true
+    }
+    const { creator } = this.node
+    const { uid } = this.userInfo
+    return uid === creator
   }
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
@@ -54,6 +66,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
           this.node.isUpdateAvailable = true
           this.node.channel = channel
         }
+        console.log(this.node)
       }
     })
   }

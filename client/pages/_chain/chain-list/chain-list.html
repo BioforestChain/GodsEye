@@ -1,12 +1,12 @@
 <mat-sidenav-container>
   <mat-sidenav #sidenav [mode]="'over'">
     <div class="sidenav" *ngIf="serverInfo && userInfo">
-      <a class="sidenav-header" [routerLink]="appService.userIsNodeAdmin ? '#' : '/server/manage'" routerDirection="forward">
+      <a class="sidenav-header" [routerLink]="'/server/manage'" routerDirection="forward">
         <div class="info">
           <div>{{ serverInfo.name }}</div>
           <div class="ip">IP: {{ serverInfo.host }}</div>
         </div>
-        <a *ngIf="!appService.userIsNodeAdmin"><span class="i-icon icon_more"></span></a>
+        <a><span class="i-icon icon_more"></span></a>
       </a>
       <div class="sidenav-content">
         <div class="stat">

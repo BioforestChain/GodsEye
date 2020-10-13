@@ -73,7 +73,7 @@
       <span class="i-icon menu-close-2"></span>
       <div>{{ 'n_shutdownNode' | fanyi }}</div>
     </div>
-    <div class="btn" (click)="handleDeleteNode()">
+    <div class="btn" *ngIf="isMyNode" (click)="handleDeleteNode()">
       <span class="i-icon menu-dle2"></span>
       <div>{{ 'n_deleteNode' | fanyi }}</div>
     </div>

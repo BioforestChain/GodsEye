@@ -18,7 +18,8 @@ export interface UserInfo {
   name: string,
   role: USER_ROLE
   status: 0 | 1,
-  email: string
+  email: string,
+  uid: string
 }
 export interface ChainInfo {
   bnid: string,
@@ -86,9 +87,9 @@ export class AppService {
   removeUserInfo() {
     this.userInfo = null
   }
-  get userIsNodeAdmin() {
+  /*get userIsNodeAdmin() {
     return this.userInfo && this.userInfo.role === USER_ROLE.NodeAdmin
-  }
+  }*/
   get userIsChainAdmin() {
     return this.userInfo && this.userInfo.role === USER_ROLE.ChainAdmin
   }
