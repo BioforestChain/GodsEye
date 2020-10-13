@@ -60,10 +60,10 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   }
   async gotoAccountManagement() {
     let url = ''
-    if (this.appService.userIsNodeAdmin) {
-      url = `/server/account-detail/${this.userInfo.email}`
-    } else {
+    if (this.appService.userIsSuperAdmin) {
       url = `/server/account-manage`
+    } else {
+      url = `/server/account-detail/${this.userInfo.email}`
     }
     await this.sidenav.close()
     this.nav.navigateRoot(url)
