@@ -1,0 +1,65 @@
+import { Component, ViewChild } from '@angular/core'
+
+import './mail-server-manage.scss'
+import { Api } from '@app/app.api'
+import { SnackBar } from '@helpers/snackbar'
+import { AppService, ServerInfo } from '@app/app.service'
+import { FormGroup, FormControl, FormGroupDirective, Validators } from '@angular/forms'
+import { domainReg } from '@helpers/utils'
+import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
+import { asyncLoadingGenerator } from '@helpers/decorators'
+import { env } from '@helpers/constants'
+
+@Component({
+  selector: 'mail-server-manage',
+  templateUrl: 'mail-server-manage.html',
+})
+export class MailServerManage implements ViewWillEnter {
+  constructor(
+    private api: Api,
+    private snackBar: SnackBar,
+    private nav: NavController,
+    private loadingController: LoadingController,
+    private appService: AppService
+  ) {}
+  userIsSuperAdmin = this.appService.userIsSuperAdmin
+  userIsChainAdmin = this.appService.userIsChainAdmin
+  serverInfo: ServerInfo = this.appService.getServerInfo()
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
+  isShowPassword = false
+  @ViewChild(FormGroupDirective) formDirective
+  form = new FormGroup({
+    hostname: new FormControl('', [Validators.required, Validators.pattern(domainReg)]),
+    port: new FormControl('', [Validators.required, Validators.min(1), Validators.max(65535)]),
+    username: new FormControl('', [Validators.required]),
+    password: new FormControl('', [Validators.required]),
+    secure: new FormControl(false),
+  })
+  ionViewWillEnter() {
+    if (env === 'development') {
+      this.form.setValue({
+        hostname: '192.168.250.110',
+        port: 110,
+        username: 'bngj@bnqkl.net',
+        password: 'pAsSwOrD',
+        secure: true,
+      })
+    }
+  }
+  @asyncLoadingGenerator()
+  async submit() {
+    if (!this.canSubmit) {
+      return
+    }
+    const value = this.form.value
+    const res = await this.api.configMailServer(value)
+    if (res.code === 0) {
+      this.snackBar.success('设置成功')
+      this.nav.back()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+}

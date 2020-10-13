@@ -148,7 +148,7 @@ export class Api {
   }
   batchNodeChangePassword(params: {
     data: { [hostname: string]: { oldPassword: string; newPassword: string; newEncryptedPassword: string; accounts: { [address: string]: string } } }
-    magic: string,
+    magic: string
     onlyLocal?: boolean
   }) {
     // 仅修改上帝之眼，不修改矿机
@@ -200,18 +200,18 @@ export class Api {
   addVersion(params: FormData) {
     return this.ajax.post('/package', params)
   }
-  getVersionInfo(params: { os: string, version: string, magic: string, use: number }) {
-    return this.ajax.get('/version',params)
+  getVersionInfo(params: { os: string; version: string; magic: string; use: number }) {
+    return this.ajax.get('/version', params)
   }
-  deleteVersion(params:{id:string}){
-    return this.ajax.delete('/version',params)
+  deleteVersion(params: { id: string }) {
+    return this.ajax.delete('/version', params)
   }
   // 数据分析
   daGetChainHeight(params: { magic: string }) {
     return this.ajax.get('/chain/data/analyze/chainHeight', params)
   }
-  daGetSourceTransaction(params: {magic: string, signature: string}) {
-    return this.ajax.get('/chain/data/analyze/sourceTransaction',params)
+  daGetSourceTransaction(params: { magic: string; signature: string }) {
+    return this.ajax.get('/chain/data/analyze/sourceTransaction', params)
   }
   daGet(params: { magic: string }) {
     return this.ajax.get('/chain/data', params)
@@ -223,19 +223,19 @@ export class Api {
     return this.ajax.put('/chain/data/status', params)
   }
   // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
-  daAssets(params: { magic: string, address: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daAssets(params: { magic: string; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/assets', params)
   }
-  daAwardDetail(params: { magic: string, address: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daAwardDetail(params: { magic: string; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/awardDetail', params)
   }
-  daDropBlock(params: { magic: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daDropBlock(params: { magic: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/dropBlock', params)
   }
-  daQueryTransaction(params: { magic: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daQueryTransaction(params: { magic: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/queryTransaction', params)
   }
-  daAward(params: { magic: string, startRound?: number, endRound?: number, offset?: number, limit?: number }) {
+  daAward(params: { magic: string; startRound?: number; endRound?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/award', params)
   }
   daExport(params: { id: string }) {
@@ -244,5 +244,8 @@ export class Api {
   // 获取版本详情里的图片链接
   getVersionImageUrl(version, os, magic, name) {
     return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=1&magic=${magic}&filename=${name}`
+  }
+  configMailServer(params: { hostname: string; port: number; username: string; password: string; secure: boolean }) {
+    return this.ajax.put('/mail/config', params)
   }
 }

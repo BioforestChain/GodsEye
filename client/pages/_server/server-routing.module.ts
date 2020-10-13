@@ -29,6 +29,7 @@ import { ServerAccountManage } from './server-account-manage/server-account-mana
 import { ServerAccountDetail } from './server-account-detail/server-account-detail'
 import { ServerAccountAdd } from './server-account-add/server-account-add'
 import { ServerManage } from './server-manage/server-manage'
+import { MailServerManage } from './mail-server-manage/mail-server-manage'
 
 
 const routes: Routes = [
@@ -39,6 +40,7 @@ const routes: Routes = [
       { path: 'list', component: ServerList },
       { path: 'add/:mode', component: ServerAdd },
       { path: 'manage', component: ServerManage },
+      { path: 'mail-server-manage', component: MailServerManage },
       { path: 'shutdown', component: ServerShutdown },
       { path: 'account-manage', component: ServerAccountManage },
       { path: 'account-detail/:email', component: ServerAccountDetail },
@@ -52,7 +54,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, ServerAccountChainBind, ServerAccountNodeAdminBind, StatItem],
+  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, MailServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, ServerAccountChainBind, ServerAccountNodeAdminBind, StatItem],
   imports: [
     CommonModule,
     ComponentsModule,
