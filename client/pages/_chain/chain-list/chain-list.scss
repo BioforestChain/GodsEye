@@ -60,6 +60,19 @@ chain-list {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            & > div {
+              display: flex;
+              flex-direction: column;
+              .user-info{
+                margin-top: $size-8;
+                display: flex;
+                span{
+                  font-size: $size-12;
+                  color: $color-text-assist;
+                  margin-right: $size-12;
+                }
+              }
+            }
             .mat-button-wrapper {
               display: flex;
               justify-content: space-between;
