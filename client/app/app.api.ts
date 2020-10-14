@@ -119,7 +119,7 @@ export class Api {
   batchAddNode(params: { magic: string; bnid: string; nodes: { name: string; host: string; accounts: { [address: string]: string }; password: string }[] }) {
     return this.ajax.post('/node/batch', params)
   }
-  getNodeList(params: { magic: string }) {
+  getNodeList(params: { magic: string, uid?: string }) {
     return this.ajax.get('/node/list', params)
   }
   batchDeleteNode(params: { hostnames: string[]; magic: string }) {

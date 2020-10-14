@@ -23,8 +23,7 @@ export class NodeConfigService {
     private appService: AppService,
     private nodeService: NodeService,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   host
   chainInfo
   config
@@ -35,7 +34,7 @@ export class NodeConfigService {
       const res = await this.api.getSystemConfigInfoDetail({
         hostname: this.host,
         magic: this.chainInfo.magic,
-        data: { verifyType: '001', verifyKey: '' }
+        data: { verifyType: '001', verifyKey: '' },
       })
       if (res.code === 0 && res.data.success) {
         console.log(res.data.data)
@@ -44,12 +43,12 @@ export class NodeConfigService {
           if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
             this.config.transactionConfig.minFeePerByte = {
               numerator: this.config.transactionConfig.minFeePerByte,
-              denominator: 1
+              denominator: 1,
             }
           } else {
             this.config.transactionConfig.minFeePerByte = {
               numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
-              denominator: 1
+              denominator: 1,
             }
           }
         } catch (e) {
@@ -69,12 +68,12 @@ export class NodeConfigService {
           if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
             this.config.transactionConfig.minFeePerByte = {
               numerator: this.config.transactionConfig.minFeePerByte,
-              denominator: 1
+              denominator: 1,
             }
           } else {
             this.config.transactionConfig.minFeePerByte = {
               numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
-              denominator: 1
+              denominator: 1,
             }
           }
         } catch (e) {
@@ -89,43 +88,63 @@ export class NodeConfigService {
   }
   @asyncLoadingGenerator()
   async save(configEmu) {
+    // #2070 这几个参数保存需要确认
+    let needsConfirm = ['startConfig', 'networkConfig', 'logConfig', 'coreForProcess'].reduce((acc, cur) => {
+      return configEmu.hasOwnProperty(cur) || acc
+    }, false)
+
     const config = cloneDeep(configEmu)
     if (config.startConfig && config.startConfig.peers.length === 0) delete config.startConfig.peers
     if (config.transactionConfig) {
       config.transactionConfig.minFeePerByte = {
         numerator: Number((config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
-        denominator: 100000000
+        denominator: 100000000,
       }
-      if (config.transactionConfig.autoVote && config.transactionConfig.autoVote.fee) config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
+      if (config.transactionConfig.autoVote && config.transactionConfig.autoVote.fee)
+        config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
     }
+    let res
+    let errMsg = null
+    // 简化重复代码，提取errMsg，根据是否为null来判定是否成功
+    // 有host的情况，除了需要判断res.code还要判断节点返回的是否success
     if (this.host) {
-      const res = await this.api.setSystemConfig({
+      res = await this.api.setSystemConfig({
         hostname: this.host,
         magic: this.chainInfo.magic,
-        data: { verifyType: '001', verifyKey: '', config }
+        data: { verifyType: '001', verifyKey: '', config },
       })
-      if (res.code === 0) {
-        if (res.data.success) {
-          this.snackBar.success('配置成功')
-          this.updateService()
-          // Object.assign(this.config, config)
-          // this.configSubject.next(this.config)
-        } else {
-          this.snackBar.error(res.data.message)
-        }
-      } else {
-        this.snackBar.error(`r_${res.code}`)
+      if (res.code !== 0) {
+        errMsg = `r_${res.code}`
+      } else if (!res.data.success) {
+        errMsg = res.data.message
       }
     } else {
-      const res = await this.api.setCustomConfig({ magic: this.chainInfo.magic, name: 'default', config })
-      if (res.code === 0) {
-        this.snackBar.success(`保存成功`)
-        this.updateService()
-        // Object.assign(this.config, config)
-        // this.configSubject.next(this.config)
-      } else {
-        this.snackBar.error(`r_${res.code}`)
+      res = await this.api.setCustomConfig({ magic: this.chainInfo.magic, name: 'default', config })
+      if (res.code !== 0) {
+        errMsg = `r_${res.code}`
       }
+    }
+
+    if (errMsg !== null) {
+      this.snackBar.error(errMsg)
+    } else {
+      let observable
+      if (needsConfirm) {
+        observable = this.confirm
+          .open({
+            type: 'regular',
+            btn2: '确定',
+            content: '修改的参数需节点重启后才可生效。',
+            title: '保存成功！',
+          })
+          .afterClosed()
+      } else {
+        observable = this.snackBar.success('配置成功').afterDismissed()
+      }
+      observable.subscribe(x => {
+        console.log(`updating service`)
+        this.updateService()
+      })
     }
   }
 }

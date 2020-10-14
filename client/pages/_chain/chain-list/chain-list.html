@@ -20,7 +20,13 @@
         </div>
         <div class="menu">
           <a class="menu-item" (click)="gotoAccountManagement()">
-            <div>{{ 'c_accountManagement' | fanyi }}</div>
+            <div>
+              <span>{{ 'c_accountManagement' | fanyi }}</span>
+              <div class="user-info">
+                <span>{{userInfo.name}}</span>
+                <span>{{userInfo.email}}</span>
+              </div>
+            </div>
             <span class="i-icon icon_more"></span>
           </a>
           <a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/server/mail-server-manage" routerDirection="root">
