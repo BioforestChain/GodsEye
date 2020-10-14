@@ -33,6 +33,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListNoIdentity = []
   nodeListNoBindIdentity = []
   nodeListUpdate = []
+  nodeListMy = []
   checkedForUpdate = false
   packageTypes = ['unknown', 'PC节点', '移动节点']
   versionTypes = ['unknown', '正式版', '尝鲜版']
@@ -72,6 +73,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   scrollSub: Subscription
   nodeListSub: Subscription
   chainInfo = this.appService.getChainInfo()
+  userInfo = this.appService.getUserInfo()
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -99,6 +101,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
+      this.nodeListMy = nodeList.filter(item=>item.creator===this.userInfo.uid)
       if (!this.checkedForUpdate) {
         const nodeListUpdate = []
         this.nodeListAll
