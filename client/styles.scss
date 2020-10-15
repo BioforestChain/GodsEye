@@ -683,3 +683,26 @@ ion-header.header-ios {
     background-image: image-set(url(/assets/imgs/dummy_status_chain.png) 1x, url(/assets/imgs/dummy_status_chain@2x.png) 2x, url(/assets/imgs/dummy_status_chain@3x.png) 3x);
   }
 }
+.content-tip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  height: 3.67rem;
+  padding: 1.25rem;
+  font-size: 1.17rem;
+  &.tip-yellow{
+    background: #FF913550;
+    color: $color-label1;
+  }
+  &.tip-blue{
+    background: #364AFE50;
+    color: $color-main;
+  }
+  p {
+    margin-left: $size-8;
+  }
+  .i-icon.icon_nav_error {
+    margin-right: 0;
+    margin-left: auto;
+  }
+}
