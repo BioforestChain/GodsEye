@@ -114,7 +114,7 @@ export class NodeService {
             bindIdentityStatus,
             identityStatus,
           })
-        } else if (res.code === 10149) {
+        } else if (res.code === 10149) { // 节点通信异常， websocket error
           Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
         } else {
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })

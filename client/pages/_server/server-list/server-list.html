@@ -7,7 +7,7 @@
 </ion-header>
 
 <ion-content class="common">
-  <div class="common-add-btn" (click)="handleAddServer()"></div>
+  <div class="common-add" (click)="handleAddServer()"></div>
   <ion-refresher slot="fixed" (ionRefresh)="reloadServers($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."> </ion-refresher-content>
   </ion-refresher>
