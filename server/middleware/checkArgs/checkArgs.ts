@@ -12,11 +12,11 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         const method = ctx.method
-        const apiTag = ctx.apiTag
+        const apiTag = ctx.apiTag as BFChainGodEyes.API_TAGS
         if (this._checkModel.model[apiTag]) {
             let args = {}
             if (this._specialHandleApi[apiTag]) {
-                args = await this._specialHandleApi[apiTag](ctx)
+                args = await this._specialHandleApi[apiTag]!(ctx)
             } else {
                 if (method === 'GET') {
                     args = ctx.request.query || {}
@@ -67,7 +67,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         }
     }
 
-    private async _sendToCheck(model: string, args: { [key: string]: any }, ctx: KoaContext) {
+    private async _sendToCheck(model: BFChainGodEyes.API_TAGS, args: { [key: string]: any }, ctx: KoaContext) {
         const ruleConfig = this._checkModel.model[model]
         if (!ruleConfig) return
         try {
@@ -76,7 +76,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             await this._check(ruleConfig, args, '', ctx)
         } catch (e) {
             if (this._specialErrorHandleApi[model]) {
-                await this._specialErrorHandleApi[model](ctx, e)
+                await this._specialErrorHandleApi[model]!(ctx, e)
             }
             if (e instanceof CustomError === false) {
                 ctx.status = HTTP_STATUS_CODE.SERVER_ERR
@@ -88,7 +88,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
     }
 
     private _specialHandleApi: {
-        [apiTag: string]: (ctx: KoaContext) => Promise<object>
+        [apiTag in BFChainGodEyes.API_TAGS]?: (ctx: KoaContext) => Promise<object>
     } = {
         ADD_CHAIN: async (ctx: KoaContext) => {
             return Object.assign(ctx.request.files, ctx.request.body, {})
@@ -172,10 +172,15 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             return args
         },
+        SET_MAIL_SEND_CONFIG: async (ctx: KoaContext) => {
+            const args = ctx.request.body || {}
+            if (args.port) args.port = Number(args.port)
+            return args
+        },
     }
 
     private _specialErrorHandleApi: {
-        [apiTag: string]: (ctx: KoaContext, err: Error) => Promise<any>
+        [apiTag in BFChainGodEyes.API_TAGS]?: (ctx: KoaContext, err: Error) => Promise<any>
     } = {
         ADD_CHAIN: async (ctx: KoaContext, err: Error) => {
             if (ctx.request.files) {

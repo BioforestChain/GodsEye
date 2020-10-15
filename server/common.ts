@@ -153,17 +153,23 @@ export enum RESPONSE_CODE {
     DATA_NOT_EXIST_OR_LOSE_EFFICACY = 10148,
     /**节点通信异常 */
     NODE_COMMUNICATION_ERROR = 10149,
+    /**邮件配置出错 */
+    MAIL_CONFIGURATION_ERROR = 10150,
+    /**邮件配置身份出错 */
+    MAIL_CONFIGURATION_AUTH_ERROR = 10151,
+    /**邮件配置连接出错 */
+    MAIL_CONFIGURATION_CONN_ERROR = 10152,
 }
 
 export enum HTTP_METHODS {
-    PUT = 'PUT',
-    POST = 'POST',
-    DELETE = 'DELETE',
-    GET = 'GET',
+    PUT = 'put',
+    POST = 'post',
+    DELETE = 'delete',
+    GET = 'get',
 }
 
 /**未登录可以访问的apiTag */
-export const NO_LOGIN_CAN_CALL_APIS = [
+export const NO_LOGIN_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = [
     'LOGIN',
     'LOGOUT',
     'GET_VERIFICATION_CODE',
@@ -178,9 +184,10 @@ export const NO_LOGIN_CAN_CALL_APIS = [
 ]
 
 /**未激活的用户可以访问的接口标签 */
-export const UNACTICATED_CAN_CALL_APIS = ['CHANGE_USER_PASSWORD']
+export const UNACTICATED_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = ['CHANGE_USER_PASSWORD']
 
-export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
+// export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
+export const API_OPTION = {
     //在当前权限设定下 8为超管专用 6为管理员专用 4为超管,管理用共用 3和1为用户专用 2为用户,管理员共用
     /**登录 */
     LOGIN: { method: HTTP_METHODS.POST, path: '/login', auth: 0 },
@@ -189,7 +196,7 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**关机 */
     SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 4 },
     /**添加用户 */
-    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 4 },
+    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 8 },
     /**添加链 */
     ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 8 },
     /**查看链列表 */
@@ -199,9 +206,9 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**删除链 */
     DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 8 },
     /**获取链自定义配置 */
-    GET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.GET, path: '/chain/customConfig', auth: 2 },
+    GET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.GET, path: '/chain/customConfig', auth: 4 },
     /**设置链自定义配置 */
-    SET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.PUT, path: '/chain/customConfig', auth: 2 },
+    SET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.PUT, path: '/chain/customConfig', auth: 4 },
     /**获取验证码 */
     GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: '/verificationCode', auth: 0 },
     /**验证验证码 */
@@ -221,41 +228,41 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**获取用户详情 */
     GET_USER: { method: HTTP_METHODS.GET, path: '/user', auth: 0 },
     /**新增节点 */
-    ADD_NODE: { method: HTTP_METHODS.POST, path: '/node', auth: 6 },
+    ADD_NODE: { method: HTTP_METHODS.POST, path: '/node', auth: 4 },
     /**批量新增节点 */
-    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: '/node/batch', auth: 6 },
+    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: '/node/batch', auth: 4 },
     /**獲取節點列表 */
-    GET_NODE_LIST: { method: HTTP_METHODS.GET, path: '/node/list', auth: 2 },
+    GET_NODE_LIST: { method: HTTP_METHODS.GET, path: '/node/list', auth: 4 },
     /**批量刪除节点 */
-    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 6 },
+    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 4 },
     /**添加身份 */
-    ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 6 },
+    ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 4 },
     /**获取身份列表 */
-    GET_IDENTITY_LIST: { method: HTTP_METHODS.GET, path: '/node/identity/list', auth: 2 },
+    GET_IDENTITY_LIST: { method: HTTP_METHODS.GET, path: '/node/identity/list', auth: 4 },
     /**批量添加身份 */
-    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/batch', auth: 6 },
+    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/batch', auth: 4 },
     /**批量绑定身份 */
-    BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 2 },
+    BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 4 },
     /**获取身份密钥 */
-    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 6 },
+    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 4 },
     /**設置身份密钥 */
-    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 6 },
-    /**删除身份 */
-    DELETE_IDENTITY: { method: HTTP_METHODS.DELETE, path: '/node/identity', auth: 6 },
+    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 4 },
+    /**批量删除身份 */
+    DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/identity/batch', auth: 4 },
     /**关闭节点 */
-    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 6 },
+    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: '/node/close/batch', auth: 4 },
     /**代理节点 */
-    PROXY_NODE: { method: HTTP_METHODS.POST, path: '/node/proxy', auth: 6 },
+    PROXY_NODE: { method: HTTP_METHODS.POST, path: '/node/proxy', auth: 4 },
     /**批量修改节点密码 */
-    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 6 },
+    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 4 },
     /**绑定链 */
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
     /**解绑链 */
     UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
     /**上传安装包 */
-    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 6 },
+    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 4 },
     /**删除版本 */
-    DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: '/version', auth: 6 },
+    DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: '/version', auth: 4 },
     /**获取版本列表 */
     GET_VERSION_LIST: { method: HTTP_METHODS.GET, path: '/version/list', auth: 0 },
     /**获取版本信息 */
@@ -267,27 +274,29 @@ export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
     /**获取版本图片 */
     GET_VERSION_IMAGE: { method: HTTP_METHODS.GET, path: '/version/image', auth: 0 },
     /**获取最新分析数据 */
-    GET_LATEST_CHAIN_DATA_INFO: { method: HTTP_METHODS.GET, path: '/chain/data', auth: 2 },
+    GET_LATEST_CHAIN_DATA_INFO: { method: HTTP_METHODS.GET, path: '/chain/data', auth: 4 },
     /**导入分析数据 */
-    IMPORT_CHAIN_DATA: { method: HTTP_METHODS.PUT, path: '/chain/data', auth: 2 },
+    IMPORT_CHAIN_DATA: { method: HTTP_METHODS.PUT, path: '/chain/data', auth: 4 },
     /**数据分析:最终权益 */
-    ANALYZE_ASSETS: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/assets', auth: 2 },
+    ANALYZE_ASSETS: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/assets', auth: 4 },
     /**数据分析:奖励明细 */
-    ANALYZE_AWARD_DETAIL: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/awardDetail', auth: 2 },
+    ANALYZE_AWARD_DETAIL: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/awardDetail', auth: 4 },
     /**数据分析:掉块信息 */
-    ANALYZE_DROP_BLOCK: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/dropBlock', auth: 2 },
+    ANALYZE_DROP_BLOCK: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/dropBlock', auth: 4 },
     /**数据分析:查询事件 */
-    ANALYZE_QUERY_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/queryTransaction', auth: 2 },
+    ANALYZE_QUERY_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/queryTransaction', auth: 4 },
     /**数据分析:奖励情况 */
-    ANALYZE_AWARD: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/award', auth: 2 },
+    ANALYZE_AWARD: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/award', auth: 4 },
     /**数据分析:获取高度 */
-    ANALYZE_GET_CHAIN_HEIGHT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/chainHeight', auth: 2 },
+    ANALYZE_GET_CHAIN_HEIGHT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/chainHeight', auth: 4 },
     /**数据分析:完整事件 */
-    ANALYZE_SOURCE_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/sourceTransaction', auth: 2 },
+    ANALYZE_SOURCE_TRANSACTION: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/sourceTransaction', auth: 4 },
     /**获取当前数据导入状态 */
-    GET_IMPORT_CHAIN_DATA_STATUS: { method: HTTP_METHODS.GET, path: '/chain/data/status', auth: 2 },
+    GET_IMPORT_CHAIN_DATA_STATUS: { method: HTTP_METHODS.GET, path: '/chain/data/status', auth: 4 },
     /**导出数据分析结果 */
-    EXPORT_ANALYZE_DATA_RESULT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/export', auth: 2 },
+    EXPORT_ANALYZE_DATA_RESULT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/export', auth: 4 },
+    /**设置邮件发送配置 */
+    SET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.PUT, path: '/mail/config', auth: 8 },
 }
 
 export enum CHAIN_API_PATH {
@@ -297,7 +306,7 @@ export enum CHAIN_API_PATH {
     SET_SYSTEM_KEY = 'post/api/system/setSystemKey',
     GET_SYSTEM_NODE_INFO = 'post/api/system/getSystemNodeInfo',
     SET_SYSTEM_CONFIG = 'post/api/system/setSystemConfig',
-    GET_SYSTEM_CONFIG = 'post/api/system/getSystemConfigInfo',
+    GET_SYSTEM_CONFIG = 'post/api/system/getSystemConfigInfoDetail',
     GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
     RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
     SAFETY_CLOSE = 'post/api/system/safetyClose',
@@ -401,7 +410,8 @@ export const REGEX_OBJECT = {
     HTTP_RANGE: /^bytes=([0-9]+)-/,
     PHONE_NUMBER_STRING: /^1([38][0-9]|4[5-9]|5[0-3,5-9]|66|7[0-8]|9[89])[0-9]{8}$/,
     USER_PASSWORD: /^(?=.*[a-z])(?=.*[\d])(?=.*[A-Z])[^]{6,12}$/,
-    EMAIL: /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*\.[A-Za-z0-9]+\s*$/,
+    // EMAIL: /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*\.[A-Za-z0-9]+\s*$/,
+    EMAIL: /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/,
     HOST: /^.+:\d+$/,
     GET_FILENAME_SUFFIX: /.*\.(.*)$/,
 }
@@ -431,16 +441,6 @@ export const CHAIN_DATA_PATH = path.join(appRootPath, 'chainData')
 export const CONFIG_PATH = {
     /**基础配置路径 */
     baseConfigPath: path.join(confRootPath, `${process.env.NODE_ENV}-baseConfig.json`),
-    // /**身份与ip配置路径 */
-    // ip_secret_ConfigPath: path.join(confRootPath, `${netType}-ip-secret.json`),
-    // /**身份私钥配置路径 */
-    // secretsPath: path.join(confRootPath, `${netType}-secrets.json`),
-    // /**ip配置路径 */
-    // ipsPath: path.join(confRootPath, `${netType}-ips.json`),
-    // /**api配置路径 */
-    // apiPath: path.join(confRootPath, `api.json`),
-    // /**节点广播配置路径 */
-    // broadcastPath: path.join(confRootPath, `${netType}-broadcast.json`),
 }
 
 export const MONGODB_ROOT_PATH = path.join(appRootPath, 'mongoComponents')

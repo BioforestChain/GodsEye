@@ -1,9 +1,9 @@
-import { decodeByContext } from "./jwtToken";
-import { Injectable } from "@bfchain/util";
-import { configHelper } from "./config/configHelper";
-import { logger } from "../logger";
-import { LarkHelper } from "./larkHelper";
-import { wrapMessage } from "./wrapResult";
+import { decodeByContext } from './jwtToken'
+import { Injectable } from '@bfchain/util'
+import { configHelper } from './config/configHelper'
+import { logger } from '../logger'
+import { LarkHelper } from './larkHelper'
+import { wrapMessage } from './wrapResult'
 
 /**
  * 记录操作并发出相关消息
@@ -12,26 +12,26 @@ import { wrapMessage } from "./wrapResult";
 export class LogOpHelper {
     constructor(private __larkHelper: LarkHelper) {}
     preLog() {
-        return `${new Date().toLocaleString()}`;
+        return `${new Date().toLocaleString()}`
     }
     /**
      * 发送消息至飞书
      */
     loginMessage(username: string) {
-        let msg = `${this.preLog()} ${username} 登录了`;
-        logger.info(msg);
-        this.__larkHelper.emit("sendMsg", msg);
+        let msg = `${this.preLog()} ${username} 登录了`
+        logger.info(msg)
+        this.__larkHelper.emit('sendMsg', msg)
     }
     /**
      * 根据操作类型，打印日志，并向飞书发送消息提醒
      */
     logOp(ctx: KoaContext, opType: string, respData?: BFChainGodEyes.ApiRetData) {
-        const userInfo = decodeByContext(ctx);
-        let msg = `${this.preLog()} ${userInfo.name} 执行了 ${opType}`;
+        const userInfo = ctx.userInfo!
+        let msg = `${this.preLog()} ${userInfo.name} 执行了 ${opType}`
         if (respData) {
-            msg += ` ${wrapMessage(respData)}`;
+            msg += ` ${wrapMessage(respData)}`
         }
-        logger.info(msg);
-        this.__larkHelper.emit("sendMsg", msg);
+        logger.info(msg)
+        this.__larkHelper.emit('sendMsg', msg)
     }
 }

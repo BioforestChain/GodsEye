@@ -25,7 +25,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
             }
             if (ctx.status === HTTP_STATUS_CODE.OK) ctx.status = HTTP_STATUS_CODE.SERVER_ERR
             let message = e || ''
-            if (e.hasOwnProperty('message')) message = e.message
+            if (e.hasOwnProperty('message')) message = e.message || ''
             ctx.body = wrapResult(code, util.format(message))
         }
     }

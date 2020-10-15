@@ -17,7 +17,8 @@ import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
 import { configHelper } from '../helpers/config/configHelper'
 import { MongoTools } from '../helpers/mongoTools'
 import { ChainDataQueryApi } from '../helpers/chainDataQuery/chainDataQueryApi'
-import { Stream } from 'nodemailer/lib/xoauth2'
+import { OperationalHelper } from '../helpers/operationalHelper'
+import { SetApiTag } from '../helpers/apiTagHelper'
 
 @Injectable()
 export class LocalOp {
@@ -30,14 +31,15 @@ export class LocalOp {
         private __cacheHelper: CacheHelper,
         private __mongoTools: MongoTools,
         private __chainDataQueryApi: ChainDataQueryApi,
-        private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB
+        private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB,
+        private __operationalHelper: OperationalHelper
     ) {}
 
     /**
      * 添加链
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('ADD_CHAIN')
     async addChain(ctx: KoaContext) {
         const genesisBlockFile = ctx.request.files!['genesisBlock']
         const licenseFile = ctx.request.files!['license']
@@ -91,7 +93,7 @@ export class LocalOp {
      * 查看链列表
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('GET_CHAIN_LIST')
     async getChainList(ctx: KoaContext) {
         const query = ctx.request.query
         const { role, bindingMagics } = ctx.userInfo!
@@ -105,28 +107,28 @@ export class LocalOp {
         delete query['limit']
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
         for (let info of infos) {
-            const user = await this.__userDB.model.findOne({ bindingMagics: info.magic, role: ROLE.ADMIN }, { _id: 0, email: 1, name: 1 }).lean()
-            if (user) info.manager = user
+            const users = await this.__userDB.model.find({ bindingMagics: info.magic, role: ROLE.ADMIN }, { _id: 0, email: 1, name: 1 }).lean()
+            info.manager = users
         }
         const count = await this.__gensisBlockInfoDB.getCounts(query)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })
     }
 
-    /**
-     * 查看链
-     */
-    @bindThis
-    async getChain(ctx: KoaContext) {
-        const query = ctx.request.query
-        const info = await this.__gensisBlockInfoDB.getOneData({ 'gensisBlock.magic': query.magic }, {}, { _id: 0 })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, info)
-    }
+    // /**
+    //  * 查看链
+    //  */
+    // @SetApiTag('GET_CHAIN')
+    // async getChain(ctx: KoaContext) {
+    //     const query = ctx.request.query
+    //     const info = await this.__gensisBlockInfoDB.getOneData({ 'gensisBlock.magic': query.magic }, {}, { _id: 0 })
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, info)
+    // }
 
     /**
      * 删除链
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('DELETE_CHAIN')
     async deleteChain(ctx: KoaContext) {
         const query = ctx.request.body
         await this.__nodeManageConfigDB.dbDelete({ magic: query.magic })
@@ -138,11 +140,10 @@ export class LocalOp {
      * 获取链的自定义配置
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('GET_CHAIN_CUSTOM_CONFIG')
     async getChainCustomConfig(ctx: KoaContext) {
         const { magic, name } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__nodeManageConfigDB.model.findOne({ magic, name }, { _id: 0, magic: 1, name: 1, config: 1 })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
@@ -151,11 +152,10 @@ export class LocalOp {
      * 设置链的自定义配置
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('SET_CHAIN_CUSTOM_CONFIG')
     async setChainCustomConfig(ctx: KoaContext) {
         const { magic, name, config } = ctx.request.body
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__nodeManageConfigDB.model.findOne({ magic, name }, { _id: 0, config: 1 })
         if (!result) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_CUSTOM_CONFIG_NOT_EXIST)
         this.__baseUtil.mergeO2ToO1(result.config, config)
@@ -167,10 +167,10 @@ export class LocalOp {
      * 绑定链
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('BIND_CHAIN')
     async bindChainBatch(ctx: KoaContext) {
         const { bindDatas } = ctx.request.body
-        const { role, bindingMagics } = ctx.userInfo!
+        const { role } = ctx.userInfo!
         const func = async (email: string, magic: string) => {
             const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
             if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
@@ -178,9 +178,9 @@ export class LocalOp {
             try {
                 if (role === ROLE.SUPER_ADMIN) {
                     if (targetRole !== ROLE.ADMIN) throw 'should be admin'
-                } else if (role === ROLE.ADMIN) {
-                    if (targetRole !== ROLE.USER) throw 'should be user'
-                    if (!bindingMagics.includes(magic)) throw 'should be my bindingMagics'
+                    // } else if (role === ROLE.ADMIN) {
+                    //     if (targetRole !== ROLE.USER) throw 'should be user'
+                    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!,magic)) throw 'should be my bindingMagics'
                 } else {
                     throw `your role wrong`
                 }
@@ -189,13 +189,14 @@ export class LocalOp {
             }
             const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
             if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-            if (targetRole === ROLE.ADMIN) {
-                //如果对管理员操作,需要把原来绑定这个链的管理员给自动解绑了
-                await this.__userDB.model.updateOne({ bindingMagics: magic, role: ROLE.ADMIN }, { $pull: { bindingMagics: magic } })
-                await this.__userDB.model.updateOne({ email }, { $set: { bindingMagics: [magic] } })
-            } else if (targetRole === ROLE.USER) {
-                await this.__userDB.model.updateOne({ email }, { $push: { bindingMagics: magic } })
-            }
+            await this.__userDB.model.updateOne({ email }, { $set: { bindingMagics: [magic] } })
+            // if (targetRole === ROLE.ADMIN) {
+            //     //如果对管理员操作,需要把原来绑定这个链的管理员给自动解绑了
+            //     await this.__userDB.model.updateOne({ bindingMagics: magic, role: ROLE.ADMIN }, { $pull: { bindingMagics: magic } })
+            //     await this.__userDB.model.updateOne({ email }, { $set: { bindingMagics: [magic] } })
+            // } else if (targetRole === ROLE.USER) {
+            //     await this.__userDB.model.updateOne({ email }, { $push: { bindingMagics: magic } })
+            // }
             return email
         }
         const promiseArr = []
@@ -210,10 +211,10 @@ export class LocalOp {
      * 解绑链
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('UNBIND_CHAIN')
     async unbindChainBatch(ctx: KoaContext) {
         const { unbindDatas } = ctx.request.body
-        const { role, bindingMagics } = ctx.userInfo!
+        const { role } = ctx.userInfo!
         const func = async (email: string, magic: string) => {
             const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
             if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
@@ -221,9 +222,9 @@ export class LocalOp {
             try {
                 if (role === ROLE.SUPER_ADMIN) {
                     if (targetRole !== ROLE.ADMIN) throw 'should be admin'
-                } else if (role === ROLE.ADMIN) {
-                    if (targetRole !== ROLE.USER) throw 'should be user'
-                    if (!bindingMagics.includes(magic)) throw 'should be my bindingMagics'
+                    // } else if (role === ROLE.ADMIN) {
+                    //     if (targetRole !== ROLE.USER) throw 'should be user'
+                    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!,magic)) throw 'should be my bindingMagics'
                 } else {
                     throw `your role wrong`
                 }
@@ -232,11 +233,12 @@ export class LocalOp {
             }
             const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
             if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-            if (targetRole === ROLE.ADMIN) {
-                await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
-            } else if (targetRole === ROLE.USER) {
-                await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
-            }
+            await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
+            // if (targetRole === ROLE.ADMIN) {
+            //     await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
+            // } else if (targetRole === ROLE.USER) {
+            //     await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
+            // }
             return email
         }
         const promiseArr = []
@@ -250,7 +252,7 @@ export class LocalOp {
     /**
      * 获取版本信息
      */
-    @bindThis
+    @SetApiTag('GET_VERSION')
     async getVersion(ctx: KoaContext) {
         const { os, use, version, magic } = ctx.request.query
         const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
@@ -260,7 +262,7 @@ export class LocalOp {
     /**
      * 获取最新版本信息
      */
-    @bindThis
+    @SetApiTag('GET_LATEST_VERSION')
     async getLatestVersion(ctx: KoaContext) {
         const { os, use, magic } = ctx.request.query
         const versionInfo = await this.__versionDB.getLatestVersion(use, os, magic)
@@ -270,7 +272,7 @@ export class LocalOp {
     /**
      * 上传安装包
      */
-    @bindThis
+    @SetApiTag('UPLOAD_PACKAGE')
     async postPackage(ctx: KoaContext) {
         const { version, packageType, os, use, versionType, content, height, magic } = ctx.request.body
         const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
@@ -280,8 +282,9 @@ export class LocalOp {
         const packageSavePath = path.join(fileSaveRootPath, './package')
         const pictureSavePath = path.join(fileSaveRootPath, './picture')
         try {
-            const { bindingMagics, name } = ctx.userInfo!
-            if (use === VERSION_USE.BFCHAIN && !bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const { name } = ctx.userInfo!
+            if (use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
             const versionNumber = this.__baseUtil.getVersionNumber(version)
             const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber }, { _id: false, versionNumber: 1 })
             if (isExistVersion) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_ALREADY_EXIST, `version:${version} use:${use} os:${os} already exist`)
@@ -341,7 +344,7 @@ export class LocalOp {
         }
     }
 
-    @bindThis
+    @SetApiTag('GET_VERSION_LIST')
     async getVersionList(ctx: KoaContext) {
         const query = Object.assign({}, ctx.request.query)
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0
@@ -357,14 +360,13 @@ export class LocalOp {
      * 删除版本和安装包
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('DELETE_VERSION')
     async deleteVersion(ctx: KoaContext) {
         const { id } = ctx.request.body
         const versionInfo = await this.__versionDB.model.findOneAndDelete({ id })
         if (versionInfo) {
             const { use, os, magic, version } = versionInfo
-            const { bindingMagics } = ctx.userInfo!
-            if (magic && !bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            if (magic && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
             const versionFormatStr = this.__baseUtil.getVersion(version)
             const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
             const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/`)
@@ -376,7 +378,7 @@ export class LocalOp {
     /**
      * 下载更新包
      */
-    @bindThis
+    @SetApiTag('GET_PACKAGE')
     async getPackage(ctx: KoaContext) {
         const { use, version, filename, os, magic } = ctx.request.query
 
@@ -404,7 +406,7 @@ export class LocalOp {
     /**
      * 获取图片
      */
-    @bindThis
+    @SetApiTag('GET_VERSION_IMAGE')
     async getVersionImage(ctx: KoaContext) {
         const { use, version, filename, os, magic } = ctx.request.query
 
@@ -432,11 +434,10 @@ export class LocalOp {
      * 获取最新的数据文件
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('GET_LATEST_CHAIN_DATA_INFO')
     async getLatestChainDataInfo(ctx: KoaContext) {
         const { magic } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         this.__baseUtil.forceMkdir(configHelper.chainDataPath)
         const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
         let resData = null
@@ -450,11 +451,10 @@ export class LocalOp {
      * 导入数据文件
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('IMPORT_CHAIN_DATA')
     async importChainData(ctx: KoaContext) {
         const { magic } = ctx.request.body
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         let importStatusCache: Map<string, boolean> = new Map()
         const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
         if (this.__cacheHelper.getData(cacheName)) importStatusCache = this.__cacheHelper.getData(cacheName)
@@ -493,11 +493,10 @@ export class LocalOp {
     /**
      * 获取当前导入数据进行状态
      */
-    @bindThis
+    @SetApiTag('GET_IMPORT_CHAIN_DATA_STATUS')
     async getImportStatus(ctx: KoaContext) {
         const { magic } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
         let status = IMPORT_STATUS.NO_IMPORTED_AND_CAN_NOT
         if (this.__cacheHelper.getData(cacheName)) {
@@ -516,11 +515,10 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, status)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_ASSETS')
     async analyzeAssets(ctx: KoaContext) {
         const { magic, address, startHeight, endHeight, offset, limit } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [magic, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_ASSETS,
@@ -530,11 +528,10 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_AWARD_DETAIL')
     async analyzeAwardDetail(ctx: KoaContext) {
         const { magic, address, startHeight, endHeight, offset, limit } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [magic, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD_DETAIL,
@@ -544,11 +541,10 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_DROP_BLOCK')
     async analyzeDropBlock(ctx: KoaContext) {
         const { magic, startHeight, endHeight, offset, limit } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [magic, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_DROP_BLOCK,
@@ -558,11 +554,10 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_QUERY_TRANSACTION')
     async analyzeQueryTransaction(ctx: KoaContext) {
         const { magic, startHeight, endHeight, signature, senderId, recipientId, type, offset, limit } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [magic, startHeight, endHeight, signature, senderId, recipientId, type],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_QUERY_TRANSACTION,
@@ -572,11 +567,10 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_AWARD')
     async analyzeAward(ctx: KoaContext) {
         const { magic, startRound, endRound, offset, limit } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [magic, startRound, endRound],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD,
@@ -586,32 +580,29 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_GET_CHAIN_HEIGHT')
     async getChainHeight(ctx: KoaContext) {
         const { magic } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.getChainHeight(magic)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('ANALYZE_SOURCE_TRANSACTION')
     async queryTransactionBySignature(ctx: KoaContext) {
         const { magic, signature } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.queryTransactionBySignature(magic, signature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
-    @bindThis
+    @SetApiTag('EXPORT_ANALYZE_DATA_RESULT')
     async exportChainDataAnalysisResult(ctx: KoaContext) {
         const { id } = ctx.request.query
-        const { bindingMagics } = ctx.userInfo!
         const chainDataAnalysisResultInfo = await this.__chainDataAnalysisResultDB.model.findById(id)
         if (!chainDataAnalysisResultInfo) throw new CustomError(RESPONSE_CODE.DATA_NOT_EXIST_OR_LOSE_EFFICACY)
         const magic = chainDataAnalysisResultInfo.queryString.split('_')[0]
-        if (!bindingMagics.includes(magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         ctx.type = 'application/json'
         ctx.set('Content-Disposition', `attachment;filename=${chainDataAnalysisResultInfo.queryString}.json`)
         ctx.body = JSON.stringify(chainDataAnalysisResultInfo.results, null, 4)
