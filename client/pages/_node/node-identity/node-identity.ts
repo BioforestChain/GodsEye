@@ -26,26 +26,37 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   boundedIdentityList = []
   unboundedIdentityList = []
   host
-  port = 0
   selectMode = false
   nodeListSub
   result
+  node
   step: 1 | 2 | 3 = 1
   chainInfo = this.appService.getChainInfo()
+  userInfo = this.appService.getUserInfo()
   viewMode: 'bounded' | 'unbounded' = 'bounded'
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
-      const node = nodeList.find(item => item.hostname === this.host)
-      if (node && node.addressList) {
-        this.boundedIdentityList = node.addressList.map(x => {
+      this.node = nodeList.find(item => item.hostname === this.host)
+      if (this.node && this.node.addressList) {
+        this.boundedIdentityList = this.node.addressList.map(x => {
           return { ...x, checked: false }
         })
-        this.port = node.port
       }
       await this.reloadNodeIdentity()
     })
+  }
+  get isMyNode() {
+    if (!this.node || !this.userInfo) {
+      return false
+    }
+    if (this.appService.userIsSuperAdmin) {
+      return true
+    }
+    const { creator } = this.node
+    const { uid } = this.userInfo
+    return uid === creator
   }
   get list() {
     return this.viewMode === 'bounded' ? this.boundedIdentityList : this.unboundedIdentityList
@@ -82,7 +93,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async handleDeleteIdentities() {
-    const addresses = this.list.filter(x => x.checked).map(x=>x.address)
+    const addresses = this.list.filter(x => x.checked).map(x => x.address)
     const res = await this.api.batchDeleteNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic, addresses })
     if (res.code === 0) {
       this.snackBar.success('批量删除成功')
@@ -93,7 +104,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     }
   }
   gotoIdentityAdd() {
-    this.nav.navigateForward(['node', 'identity-add', `${this.host}:${this.port}`])
+    this.nav.navigateForward(['node', 'identity-add', `${this.host}:${this.node.port}`])
   }
   ionViewWillLeave() {
     if (this.nodeListSub) {
@@ -102,7 +113,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   handleIdentityClick(item) {
     if (!this.selectMode) {
-      this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.port}`, item.address])
+      this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.node.port}`, item.address,this.node.creator])
     }
   }
   @asyncLoadingGenerator()

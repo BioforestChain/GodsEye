@@ -24,8 +24,8 @@
     </div>
   </div>
   <div class="button-only" *ngIf="appService.userIsSuperAdmin && !isMe">
-    <button *ngIf="magic" mat-button class="normal" (click)="handleUnbindMagic()">解除绑定链</button>
-    <button *ngIf=" userInfo && !magic" mat-button class="normal" (click)="handleBindMagic()">绑定链</button>
+    <!-- <button *ngIf="magic" mat-button class="normal" (click)="handleUnbindMagic()">解除绑定链</button> -->
+    <button mat-button class="normal" (click)="handleBindMagic()">链管理</button>
   </div>
   <div class="button-only" *ngIf="appService.userIsChainAdmin && !isMe">
     <button *ngIf="isChainBound" mat-button class="normal" (click)="handleUnbindMagic()">解除节点管理员</button>

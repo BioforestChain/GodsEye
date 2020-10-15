@@ -38,7 +38,7 @@
       <span>{{ delegateDetail.joinTime | dateFormat }}</span>
     </div>
   </div>
-  <div class="delete-delegate">
+  <div class="delete-delegate" *ngIf="canDelete">
     <button mat-button (click)="handleDeleteDelegate()">{{ '删除身份' | fanyi }}</button>
   </div>
 </ion-content>

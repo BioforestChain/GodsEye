@@ -9,6 +9,7 @@ import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
+import * as _ from 'lodash'
 
 @Component({
   selector: 'chain-list',
@@ -48,7 +49,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     if (!item.manager) {
       return undefined
     }
-    return item.manager.name
+    return _.take(item.manager as any[],5).map(x=>x.name).join(',')
   }
   getStatIconSuffix(s: any) {
     if (s.status === 'on') {

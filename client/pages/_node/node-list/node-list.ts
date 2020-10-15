@@ -105,7 +105,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       if (!this.checkedForUpdate) {
         const nodeListUpdate = []
         this.nodeListAll
-          .filter(x => x.status !== NODE_LIST_TYPE.CLOSED)
+          .filter(item => item.status === NODE_LIST_TYPE.OPEN)
           .forEach(async x => {
             const { channel } = await this.nodeUpdateHelper.checkStatus(x)
             const info = await this.nodeUpdateHelper.checkForUpdate(channel, x)

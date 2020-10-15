@@ -25,11 +25,15 @@ export class NodeIdentityDetail implements ViewWillEnter {
   host
   port
   address
+  canDelete
   chainInfo = this.appService.getChainInfo()
+  userInfo = this.appService.getUserInfo()
   delegateDetail
   async ionViewWillEnter() {
     try {
       const hostname = this.route.snapshot.paramMap.get('host')
+      const ownerUid = this.route.snapshot.paramMap.get('owner')
+      this.canDelete = this.userInfo.uid === ownerUid
       this.host = hostname.split(':')[0]
       this.port = Number(hostname.split(':')[1])
       this.address = this.route.snapshot.paramMap.get('address')

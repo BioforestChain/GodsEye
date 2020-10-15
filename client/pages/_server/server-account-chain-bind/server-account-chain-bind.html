@@ -1,13 +1,13 @@
-<ion-header  class="common">
-  <ion-toolbar >
+<ion-header class="common">
+  <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
     <ion-title>链绑定</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
-  <mat-selection-list [multiple]="false" [disableRipple]="true">
-    <mat-list-option class="common" *ngFor="let item of chainList" (click)="selectedMagic=item.magic">
-      <div [ngClass]="['card',selectedMagic===item.magic?'active':'']">
+  <mat-selection-list #sel [disableRipple]="true" (selectionChange)="handleSelectionChange($event)">
+    <mat-list-option checkboxPosition="before" [selected]="item.checked" class="common" *ngFor="let item of chainList" [value]="item.magic">
+      <div [ngClass]="['card']">
         <div class="card-inner">
           <p>Magic: {{ item.magic }}</p>
           <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
@@ -18,6 +18,6 @@
   </mat-selection-list>
   <div class="empty" *ngIf="chainList.length === 0">可以绑定的链列表为空</div>
   <div class="button-only">
-    <button mat-button class="normal" [disabled]="!canSubmit" (click)="handleBind()">绑定</button>
+    <button mat-button class="normal" (click)="handleBind()">绑定</button>
   </div>
 </ion-content>
