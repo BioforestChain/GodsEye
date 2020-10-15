@@ -1,7 +1,7 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>链绑定</ion-title>
+    <ion-title>链管理</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
@@ -16,8 +16,8 @@
       </div>
     </mat-list-option>
   </mat-selection-list>
-  <div class="empty" *ngIf="chainList.length === 0">可以绑定的链列表为空</div>
+  <div class="empty" *ngIf="chainList.length === 0">可以操作的链列表为空</div>
   <div class="button-only">
-    <button mat-button class="normal" (click)="handleBind()">绑定</button>
+    <button *ngIf="chainList.length > 0" mat-button class="normal" (click)="handleBind()">确定</button>
   </div>
 </ion-content>

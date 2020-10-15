@@ -61,15 +61,10 @@ export class ServerAccountChainBind implements ViewWillEnter {
   @asyncLoadingGenerator()
   async handleBind() {
     const magics = this.chainList.filter(x => x.checked).map(x => x.magic)
-    const bindDatas = {}
-    magics.forEach(x => {
-      bindDatas[this.email] = x
-    })
-    const res = await this.api.batchBindChain({
-      bindDatas,
-    })
+    const { email } = this
+    const res = await this.api.batchBindChain({ email, magics })
     if (res.code === 0) {
-      this.snackBar.success('绑定成功')
+      this.snackBar.success('设置成功')
       this.nav.navigateBack(['server', 'account-manage'])
     } else {
       this.snackBar.error(`r_${res.code}`)
