@@ -18,14 +18,18 @@ import { Confirm } from '@helpers/confirm'
 export class ServerAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
   get nameKey() {
-    if(this.appService.userIsChainAdmin){
+    if (this.appService.userIsChainAdmin) {
       return '节点管理员'
     }
     return '管理员'
   }
   public newAdminRole = USER_ROLE.ChainAdmin
   public form = new FormGroup({
-    name: new FormControl(env === 'development' ? Math.floor(Math.random() * 1000000).toString() : '', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
+    name: new FormControl(env === 'development' ? Math.floor(Math.random() * 1000000).toString() : '', [
+      Validators.required,
+      Validators.maxLength(12),
+      Validators.minLength(2),
+    ]),
     email: new FormControl(env === 'development' ? 'wenyuqiang@bnqkl.net' : '', [Validators.required, Validators.email]),
   })
   public isSuperAdmin
@@ -73,9 +77,6 @@ export class ServerAccountAdd implements ViewWillEnter {
         if (x) {
           if (this.appService.userIsSuperAdmin) {
             this.nav.navigateForward(['server', 'account-chain-bind', value.email])
-          } else if (this.appService.userIsChainAdmin) {
-            console.log(`bind node -admin`)
-            this.nav.navigateForward(['server', 'account-node-admin-bind'])
           }
         } else {
           this.nav.navigateBack(['server', 'account-manage'])
