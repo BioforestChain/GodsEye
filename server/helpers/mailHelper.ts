@@ -56,7 +56,7 @@ export class MailHelper {
      */
     async sendVerificationCodeMail(to: string, code: string, expirationTime: string) {
         const subject = `上帝之眼验证码`
-        const text = `以下是您的验证码信息:验证码${code},过期时间:${expirationTime}`
+        const text = `以下是您的验证码信息:\n验证码: ${code} \n过期时间:${expirationTime}`
         return await this.sendTextMail(to, subject, text)
     }
 
@@ -67,7 +67,7 @@ export class MailHelper {
      */
     async sendAddUserMail(to: string, password: string) {
         const subject = `欢迎使用上帝之眼`
-        const text = `以下是您的初始账号信息:账号即您的邮箱地址:${to},密码:${password}`
+        const text = `以下是您的初始账号信息:\n账号即您的邮箱地址: ${to} \n密码: ${password}`
         return await this.sendTextMail(to, subject, text)
     }
 
