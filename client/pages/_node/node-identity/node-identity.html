@@ -11,7 +11,6 @@
     <a [class.active]="viewMode==='bounded'" (click)="viewMode='bounded'">已绑定</a>
     <a [class.active]="viewMode==='unbounded'" (click)="viewMode='unbounded'">未绑定</a>
   </nav>
-
   <ul *ngIf="step===1">
     <li *ngFor="let item of list" (click)="handleIdentityClick(item)">
       <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[selectMode ? '' : 'hidden', item.checked ? 'active' : '', 'common']"></mat-checkbox>
