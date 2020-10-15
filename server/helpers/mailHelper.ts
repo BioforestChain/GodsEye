@@ -8,6 +8,33 @@ import { logger } from '../logger'
 
 @Injectable()
 export class MailHelper {
+    async setTransporter(option: { hostname: string; port: number; secure: boolean; username: string; password: string }) {
+        const { hostname, port, secure, username, password } = option
+        const transporter = nodemailer.createTransport({
+            host: hostname,
+            port,
+            secure,
+            auth: {
+                user: username,
+                pass: password,
+            },
+            tls: {
+                rejectUnauthorized: false,
+            },
+        })
+        await transporter.verify()
+        //写入配置文件
+        const config = configHelper.baseConfig
+        config.mail = {
+            host: hostname,
+            port,
+            username,
+            password,
+            secure: true,
+        }
+        configHelper.setBaseConfig(config, true)
+    }
+
     private _transporter = nodemailer.createTransport({
         host: configHelper.mail.host,
         port: configHelper.mail.port,

@@ -10,7 +10,7 @@ import {
 } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { sign, InvalidTokenHelper } from '../helpers/jwtToken'
-import { Injectable, bindThis } from '@bfchain/util'
+import { Injectable } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
 import { SystemCmd } from '../helpers/systemCmd'
 import { RandomStringHelper } from '../helpers/randomStringHelper'
@@ -18,10 +18,11 @@ import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { MailHelper } from '../helpers/mailHelper'
 import { UserDB } from '../db/userDB'
 import { VerificationDB } from '../db/VerificationDB'
-import { CustomError } from '../helpers/moduleError/customError'
+import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 import { CacheHelper } from '../helpers/cacheHelper'
-import { DeleteUserApi } from '../helpers/apiReuse/deleteUser'
+import { OperationalHelper } from '../helpers/operationalHelper'
 import { logger } from '../logger'
+import { SetApiTag } from '../helpers/apiTagHelper'
 
 // const serverBaseInfoCache = new CacheHelper()
 
@@ -31,18 +32,18 @@ export class BaseOp {
         private __randomStringHelper: RandomStringHelper,
         private __userDB: UserDB,
         private __systemCmd: SystemCmd,
-        // private __logOpHelper: LogOpHelper,
+        private __logOpHelper: LogOpHelper,
         private __mailHelper: MailHelper,
         private __verificationDB: VerificationDB,
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __cacheHelper: CacheHelper,
         private __invalidTokenHelper: InvalidTokenHelper,
-        private __deleteUserApi: DeleteUserApi
+        private __operationalHelper: OperationalHelper
     ) {}
     /**
      * 登录
      */
-    @bindThis
+    @SetApiTag('LOGIN')
     async login(ctx: KoaContext) {
         const body = ctx.request.body
         const user = await this.__userDB.checkUser(body.email, body.password).catch(e => {
@@ -59,13 +60,15 @@ export class BaseOp {
             role: user.role,
             status: user.status,
             token: token,
+            uid: user.uid,
         })
+        this.__logOpHelper.loginMessage(user.name)
     }
 
     /**
      * 登出
      */
-    @bindThis
+    @SetApiTag('LOGOUT')
     async logout(ctx: KoaContext) {
         const user = ctx.userInfo
         if (user) await this.__invalidTokenHelper.set(user.uid)
@@ -76,7 +79,7 @@ export class BaseOp {
     /**
      * 获取,发送验证码
      */
-    @bindThis
+    @SetApiTag('GET_VERIFICATION_CODE')
     async getVerificationCode(ctx: KoaContext) {
         let email
         const user = ctx.userInfo
@@ -103,7 +106,7 @@ export class BaseOp {
     /**
      * 验证验证码
      */
-    @bindThis
+    @SetApiTag('VERIFY_VERIFICATION_CODE')
     async verifyCode(ctx: KoaContext) {
         const { email, code } = ctx.request.body
         const codeInfo = await this.__verificationDB.getByEmail(email)
@@ -123,7 +126,7 @@ export class BaseOp {
     /**
      * 重置密码
      */
-    @bindThis
+    @SetApiTag('RESET_USER_PASSWORD')
     async resetUserPassword(ctx: KoaContext) {
         const { email, newPassword } = ctx.request.body
         const codeInfo = await this.__verificationDB.getByEmail(email)
@@ -148,7 +151,7 @@ export class BaseOp {
     /**
      * 关机
      */
-    @bindThis
+    @SetApiTag('SHUTDOWN')
     async shutDown(ctx: KoaContext) {
         const { password } = ctx.request.body
         const myPassword = ctx.userInfo!.password
@@ -163,7 +166,7 @@ export class BaseOp {
     /**
      * 添加用户
      */
-    @bindThis
+    @SetApiTag('ADD_USER')
     async addUser(ctx: KoaContext) {
         const args = ctx.request.body
         const password = this.__randomStringHelper.generateRandomPassword(8)
@@ -182,7 +185,7 @@ export class BaseOp {
     /**
      * 删除用户
      */
-    @bindThis
+    @SetApiTag('DELETE_USER')
     async deleteUser(ctx: KoaContext) {
         const email = ctx.request.body.email
         const { role } = ctx.userInfo!
@@ -204,7 +207,7 @@ export class BaseOp {
             ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
             throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
         }
-        await this.__deleteUserApi.execute(targetUser.uid)
+        await this.__operationalHelper.deleteUser(targetUser.uid)
         // await this.__userDB.dbDelete({ email })
         //把用户加入token失效名单!
         await this.__invalidTokenHelper.set(targetUser.uid)
@@ -214,7 +217,7 @@ export class BaseOp {
     /**
      * 批量删除用户
      */
-    @bindThis
+    @SetApiTag('DELETE_USER_BATCH')
     async deleteUserBatch(ctx: KoaContext) {
         const { emails } = ctx.request.body
         const { role } = ctx.userInfo!
@@ -237,7 +240,7 @@ export class BaseOp {
                 ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
                 throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
             }
-            await this.__deleteUserApi.execute(targetUser.uid)
+            await this.__operationalHelper.deleteUser(targetUser.uid)
             await this.__invalidTokenHelper.set(targetUser.uid)
         }
         const promiseArr = []
@@ -251,10 +254,10 @@ export class BaseOp {
     /**
      * 获取用户管理列表
      */
-    @bindThis
+    @SetApiTag('GET_USER_LIST')
     async getUserList(ctx: KoaContext) {
         const { role, email } = ctx.userInfo!
-        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1 }
+        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1, uid: 1 }
         const me = await this.__userDB.getOneData({ email }, {}, project)
         let otherList: any[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
@@ -271,11 +274,11 @@ export class BaseOp {
     /**
      * 获取用户详情
      */
-    @bindThis
+    @SetApiTag('GET_USER')
     async getUser(ctx: KoaContext) {
         const { role, email, bindingMagics, name } = ctx.userInfo!
         const targetEmail = ctx.request.query.email
-        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1 }
+        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1, uid: 1 }
         let returnData
         if (targetEmail === email) {
             //我看我自己,直接返回token资料
@@ -305,7 +308,7 @@ export class BaseOp {
      * 修改密码
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('CHANGE_USER_PASSWORD')
     async changeUserPassword(ctx: KoaContext) {
         const { oldPassword, newPassword } = ctx.request.body
         const { email, password, uid, status } = ctx.userInfo!
@@ -325,7 +328,7 @@ export class BaseOp {
      * 获取服务器基础信息
      * @param ctx
      */
-    @bindThis
+    @SetApiTag('GET_SERVER_BASE_INFO')
     async getServerBaseInfo(ctx: KoaContext) {
         let data
         const cacheName = CacheHelper.NAMES.SERVER_BASE_INFO
@@ -338,5 +341,24 @@ export class BaseOp {
             this.__cacheHelper.setCache(cacheName, data, SERVER_INFO_CACHE_DURATION_TIME)
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data)
+    }
+
+    /**
+     * 设置邮件发送服务
+     * @param ctx
+     */
+    @SetApiTag('SET_MAIL_SEND_CONFIG')
+    async setEmailSendService(ctx: KoaContext) {
+        const { hostname, port, username, password, secure } = ctx.request.body
+        try {
+            await this.__mailHelper.setTransporter({ hostname, port, secure, username, password })
+        } catch (e) {
+            logger.error(e.message)
+            let code = RESPONSE_CODE.MAIL_CONFIGURATION_ERROR
+            if (e && e.command === 'AUTH LOGIN') code = RESPONSE_CODE.MAIL_CONFIGURATION_AUTH_ERROR
+            else if (e && e.command === 'CONN') code = RESPONSE_CODE.MAIL_CONFIGURATION_CONN_ERROR
+            throw new BadRequestError(ctx, code)
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 }

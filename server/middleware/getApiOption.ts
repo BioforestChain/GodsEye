@@ -1,5 +1,5 @@
 import { Injectable } from '@bfchain/util'
-import { API_OPTION } from '../common'
+import { API_OPTION, HTTP_STATUS_CODE } from '../common'
 import { logger } from '../logger'
 
 /**
@@ -13,11 +13,15 @@ export class GetApiTag implements BFChainGodEyes.MiddlewareInterface {
         const originalUrl = ctx.path
         const method = ctx.method
         for (let key in API_OPTION) {
-            const urlOption = API_OPTION[key]
-            if (urlOption.method === method && urlOption.path.toLowerCase() === originalUrl.toLowerCase()) {
-                ctx.apiTag = key
+            const urlOption = API_OPTION[key as BFChainGodEyes.API_TAGS]
+            if (urlOption.method.toLowerCase() === method.toLowerCase() && urlOption.path.toLowerCase() === originalUrl.toLowerCase()) {
+                ctx.apiTag = key as BFChainGodEyes.API_TAGS
                 break
             }
+        }
+        if (!ctx.apiTag) {
+            ctx.status = HTTP_STATUS_CODE.NOT_FOUND
+            throw new Error('Not Found')
         }
         logger.debug(`apiTag:${ctx.apiTag}`)
         await next()

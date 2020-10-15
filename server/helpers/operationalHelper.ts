@@ -1,13 +1,14 @@
-import { Injectable, bindThis } from '@bfchain/util'
-import { NodeManageApi } from '../remote/nodeManageApi'
-import { CustomError, BadRequestError } from '../moduleError/customError'
-import { coreHelper } from '../coreFactory'
-import { NodeIdentityDB } from '../../db/nodeIdentityDB'
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'
+import { Injectable } from '@bfchain/util'
+import { NodeManageApi } from './remote/nodeManageApi'
+import { CustomError } from './moduleError/customError'
+import { NodeIdentityDB } from '../db/nodeIdentityDB'
+import { RESPONSE_CODE, ROLE } from '../common'
+import { UserDB } from '../db/userDB'
+import { NodeDB } from '../db/nodeDB'
 
 @Injectable()
-export class AddIdentityApi {
-    constructor(private __nodeManageApi: NodeManageApi, private __nodeIdentityDB: NodeIdentityDB) {}
+export class OperationalHelper {
+    constructor(private __nodeManageApi: NodeManageApi, private __nodeIdentityDB: NodeIdentityDB, private __userDB: UserDB, private __nodeDB: NodeDB) {}
 
     /**
      * 添加或更新节点身份
@@ -19,7 +20,7 @@ export class AddIdentityApi {
      * @param secrets
      * @param addresses
      */
-    async execute(
+    async addIdentity(
         hostname: string,
         port: number,
         password: string,
@@ -69,5 +70,34 @@ export class AddIdentityApi {
             }
         }
         return apiResults
+    }
+
+    /**
+     * 根据hostnames删除节点及附属身份
+     * @param hostnames
+     * @param magic
+     */
+    async deleteNodeBatch(hostnames: string[], magic: string) {
+        await this.__nodeIdentityDB.dbDelete({ hostname: { $in: hostnames }, magic })
+        await this.__nodeDB.dbDelete({ hostname: { $in: hostnames }, magic })
+    }
+
+    /**
+     * 刪除用戶及相關數據
+     * @param uid
+     */
+    async deleteUser(uid: string) {
+        // await this.__nodeIdentityDB.dbDelete({ creator: uid })
+        // await this.__nodeDB.dbDelete({ creator: uid })
+        await this.__userDB.dbDelete({ uid })
+    }
+
+    /**
+     * 用户是否具有该链操作权限
+     * @param user
+     * @param magic
+     */
+    async isCanOperateChain(user: { bindingMagics: string[]; role: ROLE }, magic: string) {
+        return user.role === ROLE.SUPER_ADMIN || user.bindingMagics.includes(magic)
     }
 }

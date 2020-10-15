@@ -19,6 +19,8 @@ declare namespace BFChainGodEyes {
 
     type ApiOption = { method: HTTP_METHODS; path: string; auth: number }
 
+    type API_TAGS = keyof typeof import('../common').API_OPTION
+
     type UserInfo = {
         /**邮箱 */
         email: string
@@ -273,5 +275,5 @@ declare namespace BFChainGodEyes {
     }
 }
 
-type KoaContext = import('koa').ParameterizedContext & { apiTag: string } & { userInfo?: BFChainGodEyes.UserInfo }
+type KoaContext = import('koa').ParameterizedContext & { apiTag:BFChainGodEyes.API_TAGS } & { userInfo?: BFChainGodEyes.UserInfo }
 type KoaNext = import('koa').Next

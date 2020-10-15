@@ -481,7 +481,7 @@ export class CheckModel {
 
         const crco = this.__createRuleCheckOption
         /**规则数组 [检测用的函数,检测不通过时返回的错误码(可选),该参数是否选填(默认false,即必填)] */
-        const ruleConfigs: { [apiTag: string]: BFChainGodEyes.RuleOption } = {
+        const ruleConfigs: { [apiTag in BFChainGodEyes.API_TAGS]: BFChainGodEyes.RuleOption } = {
             LOGIN: {
                 email: crco([stringOfLengthGT0]),
                 password: crco([stringOfLengthGT0]),
@@ -568,11 +568,11 @@ export class CheckModel {
                 hostname: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
             },
-            DELETE_IDENTITY: {
+            DELETE_IDENTITY_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
                 magic: crco([stringOfLengthGT0]),
                 // creator: crco([stringOfLengthGT0]),
-                address: crco([stringOfLengthGT0]),
+                addresses: crco([notEmptyStringArray]),
             },
             ADD_IDENTITY_BATCH: {
                 // hostname: crco([stringOfLengthGT0]),
@@ -588,7 +588,7 @@ export class CheckModel {
                 bnid: crco([stringOfLengthGT0]),
             },
             CLOSE_NODE_BATCH: {
-                hostnames: crco([notEmptyStringArray]),
+                data: crco([object]),
                 magic: crco([stringOfLengthGT0]),
             },
             CHANGE_NODE_PASSWORD_BATCH: {
@@ -733,6 +733,13 @@ export class CheckModel {
             },
             EXPORT_ANALYZE_DATA_RESULT: {
                 id: crco([stringOfLengthGT0]),
+            },
+            SET_MAIL_SEND_CONFIG: {
+                hostname: crco([stringOfLengthGT0]),
+                port: crco([integerGte0]),
+                username: crco([stringOfLengthGT0]),
+                password: crco([stringOfLengthGT0]),
+                secure: crco([isBoolean]),
             },
         }
         return ruleConfigs
