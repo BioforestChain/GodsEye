@@ -18,6 +18,7 @@ node-detail {
   }
   ion-content {
     --padding-bottom: 10rem;
+    background: $color-bg;
   }
   .common-list.selection-list {
     .mat-list-option {
@@ -141,61 +142,22 @@ node-detail {
   }
   .add-identity {
     margin-top: $size-24;
+    margin-left: auto;
+    margin-right: auto;
     display: flex;
-    flex-direction: column;
-    & > div {
-      // 添加身份 - 绑定失败地址
-      &:nth-child(1) {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        .title {
-          margin-top: 0rem;
-        }
-        a {
-          font-size: $size-12;
-          color: $color-main;
-          margin-right: $size-16;
-        }
-      }
+    width: 25.58rem;
+    height: 4.67rem;
+    padding: 1.42rem 1.33rem;
+    font-size: 1.5rem;
+    font-weight: $semi-bold;
+    align-items: center;
+    background: #fff;
+    p {
+      margin-left: $size-8;
     }
-    .add-secret-btn {
-      margin-top: $size-12;
-      background-color: #fff;
-      display: flex;
-      align-items: center;
-      padding: 1.33rem;
-      font-size: 1.5rem;
-      font-weight: $semi-bold;
-      color: $color-text-subheading;
-      & > div {
-        margin-left: $size-8;
-      }
-    }
-    ul {
-      li.list-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-top: 1px solid $color-bg;
-        padding: $size-16;
-        background-color: #fff;
-        & > div {
-          display: flex;
-          flex-direction: column;
-          // 名称
-          & > div:nth-child(1) {
-            color: $color-dark;
-            font-weight: $semi-bold;
-            font-size: 1.5rem;
-          }
-          // 地址
-          & > div:nth-child(2) {
-            font-size: $size-12;
-            color: $color-text-subheading;
-          }
-        }
-      }
+    span:last-of-type {
+      margin-right: $size-16;
+      margin-left: auto;
     }
   }
   // 底部banner

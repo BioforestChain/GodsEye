@@ -1,0 +1,94 @@
+node-identity {
+  .title-right {
+    margin-top: 0;
+  }
+  ion-content {
+    mat-tab-group {
+      width: 100%;
+      height: 4rem;
+      background: #fff;
+      .mat-tab-label {
+        font-size: $size-16;
+        &.mat-tab-label-active {
+          opacity: 1;
+          .mat-tab-label-content {
+            color: $color-text-heading;
+            font-weight: $semi-bold;
+          }
+        }
+      }
+    }
+    nav {
+      width: 100%;
+      height: 4rem;
+      padding: $size-16;
+      background: #fff;
+      box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
+      a {
+        font-size: $size-16;
+        margin-right: 2rem;
+        color: $color-text-assist;
+        &.active {
+          color: $color-text-heading;
+          font-weight: $semi-bold;
+        }
+      }
+    }
+    ul {
+      margin-top: 5rem;
+      li {
+        margin-top: 0.08rem;
+        padding: $size-16;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid $color-bg;
+        height: 5.83rem;
+        & > div {
+          display: flex;
+          flex-direction: column;
+          .name {
+            font-size: $size-16;
+            font-weight: $semi-bold;
+            span {
+              margin-left: $size-8;
+              font-size: 0.83rem;
+              font-weight: $semi-regular;
+              color: $color-sub;
+            }
+          }
+          .address {
+            margin-top: $size-8;
+            color: $color-text-subheading;
+          }
+        }
+        .operation {
+          margin-right: 0;
+          margin-left: auto;
+        }
+      }
+    }
+    .batch-op-bar {
+      position: fixed;
+      bottom: 0rem;
+      width: 100%;
+      background-color: #fff;
+      height: 4.17rem;
+      box-shadow: 0 -2px 7px 0 rgba(21, 22, 26, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.42rem auto;
+      padding-left: $size-16;
+      padding-right: $size-20;
+      transition: all 0.3s ease-in-out;
+      &.hidden {
+        margin-bottom: -4.17rem;
+      }
+      button {
+        width: 10rem;
+        color: #fff;
+        background-color: $color-main;
+      }
+    }
+  }
+}
