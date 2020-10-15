@@ -175,7 +175,18 @@ export class NodeAdd implements ViewWillLeave {
   async submitBatch() {
     if (!this.node) return
     try {
-      const json: any = await new Promise((resolve, reject) => {
+      const json: {
+        autoGroup: boolean
+        host: string[]
+        password: string
+        secrets: (string | string[])[]
+        peers: {
+          host: string
+          password: string
+          name?: string
+          secrets: (string | string[])[]
+        }[]
+      } = await new Promise((resolve, reject) => {
         const reader = new FileReader()
         reader.readAsText(this.node)
         reader.onload = function(event) {
@@ -193,7 +204,7 @@ export class NodeAdd implements ViewWillLeave {
       })
       console.log(json)
 
-      if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+      // if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
       const params = {
         magic: this.chainInfo.magic,
         bnid: this.chainInfo.bnid,
@@ -204,27 +215,68 @@ export class NodeAdd implements ViewWillLeave {
        * 若以二次密码的方式填写，就暂时抛错 “目前暂时不支持二次密码” ，但要预留这个配置方式
        * @zpl
        */
-      for (const item of json) {
-        if (!item.host || !item.password || !Array.isArray(item.secrets)) continue
-        const accounts = {}
-        for (const item2 of item.secrets) {
-          let secret
-          if (Array.isArray(item2)) {
-            secret = item2[0]
-          } else {
-            secret = item2
+      if (json.autoGroup) {
+        const { host, password, secrets } = json
+        const Allhost = host.length
+        const AllSecret = secrets.length
+        if (!Allhost) {
+          return (this.errorMessage = '缺少 所需要管理的节点数组')
+        }
+        if (!AllSecret) {
+          return (this.errorMessage = '缺少 节点私钥')
+        }
+        if (Allhost > AllSecret) {
+          return (this.errorMessage = '自动分组时，私钥数应多于节点数')
+        }
+        const aveCount = Math.floor(AllSecret / Allhost)
+        let begin = 0
+        for (let i = 0; i < host.length; i++) {
+          const p = host[i]
+          const accounts = {}
+          secrets.slice(aveCount, aveCount + aveCount)
+          // 平均分配节点，多余的给最后一台
+          for (const _secret of secrets.slice(begin, i === host.length - 1 ? undefined : begin + aveCount)) {
+            let secret!: string
+            if (Array.isArray(_secret)) {
+              secret = _secret[0]
+            } else {
+              secret = _secret
+            }
+            const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+            accounts[address] = await mapp2pProtocolHelper.encrypt(password, secret)
           }
-          const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
-          accounts[address] = await mapp2pProtocolHelper.encrypt(item.password, secret)
+          const node = {
+            host: p,
+            password: await cryptoSha256(password),
+            accounts,
+          }
+          params.nodes.push(node)
+          begin += aveCount
         }
-        const node = {
-          host: item.host,
-          name: item.name,
-          password: await cryptoSha256(item.password),
-          accounts,
+      } else {
+        const peers = json.peers
+        for (const item of peers) {
+          if (!item.host || !item.password || !Array.isArray(item.secrets)) continue
+          const accounts = {}
+          for (const item2 of item.secrets) {
+            let secret
+            if (Array.isArray(item2)) {
+              secret = item2[0]
+            } else {
+              secret = item2
+            }
+            const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+            accounts[address] = await mapp2pProtocolHelper.encrypt(item.password, secret)
+          }
+          const node = {
+            host: item.host,
+            name: item.name,
+            password: await cryptoSha256(item.password),
+            accounts,
+          }
+          // await this.nodeService.addNode({ ip: node.host, password: item.password })
+          params.nodes.push(node)
         }
-        // await this.nodeService.addNode({ ip: node.host, password: item.password })
-        params.nodes.push(node)
       }
       if (params.nodes.length === 0) return (this.errorMessage = '文件格式不对，未读取到节点内容')
       const res = await this.api.batchAddNode(params)
@@ -232,7 +284,12 @@ export class NodeAdd implements ViewWillLeave {
         this.showResDetail(res)
         const successList = []
         ;[].concat(this.result.successInfo, this.result.bindFailInfo).forEach(item => {
-          for (const item2 of json) {
+          /**
+           * @zpl @FIXME
+           * 这里为什么要用json文件里面的对象去操作
+           */
+          for (const item2 of json.peers) {
+            // for (const item2 of json) {
             if (item.host === item2.host) {
               successList.push({
                 password: item2.password,
