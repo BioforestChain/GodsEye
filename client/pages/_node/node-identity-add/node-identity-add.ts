@@ -150,7 +150,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       this.step = 2
     } else {
       if (this.host) {
-        this.nav.navigateBack(['node', 'detail', this.host])
+        this.nav.back()
       } else {
         this.nav.navigateBack(['node', 'list'])
       }

@@ -143,6 +143,9 @@ export class Api {
   deleteNodeIdentity(params: { hostname: string; magic: string; address: string }) {
     return this.ajax.delete('/node/identity', params)
   }
+  batchDeleteNodeIdentity(params: { hostname: string; magic: string; addresses: string[] }) {
+    return this.ajax.delete('/node/identity/batch', params)
+  }
   batchNodeClose(params: { hostnames: string[]; magic: string }) {
     return this.ajax.put('/node/close/batch', params)
   }
