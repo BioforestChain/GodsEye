@@ -410,24 +410,6 @@ node-list {
       }
     }
   }
-  .empty {
-    width: 18.66667rem;
-    height: 13.34rem;
-    text-align: center;
-    margin: 4.666667rem auto;
-    background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
-    background-size: 18.6667rem 9.5rem;
-    background-image: image-set(
-      url(/assets/imgs/dummy_status_no_chain.png) 1x,
-      url(/assets/imgs/dummy_status_no_chain@2x.png) 2x,
-      url(/assets/imgs/dummy_status_no_chain@3x.png) 3x
-    );
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    font-size: 1.16667rem;
-    color: $color-gray;
-  }
 
   // version
   .version-list {

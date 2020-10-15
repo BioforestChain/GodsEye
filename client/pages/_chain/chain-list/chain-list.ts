@@ -95,20 +95,20 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   }
   goDetail(item) {
     // console.log(magic)
-    if (!this.userIsSuperAdmin) {
-      this.appService.setChainInfo(item)
-      this.nav.navigateRoot(['node'])
-    } else {
-      const d = this.confirm.open({
-        type: 'regular',
-        btn2: '确定',
-        title: '提示',
-        showClose: true,
-        content: '请登录管理员或者节点管理员账号管理节点',
-      }).afterClosed().subscribe(x => {
-        d.unsubscribe()
-      })
-    }
+    // if (!this.userIsSuperAdmin) {
+    this.appService.setChainInfo(item)
+    this.nav.navigateRoot(['node'])
+    // } else {
+    //   const d = this.confirm.open({
+    //     type: 'regular',
+    //     btn2: '确定',
+    //     title: '提示',
+    //     showClose: true,
+    //     content: '请登录管理员或者节点管理员账号管理节点',
+    //   }).afterClosed().subscribe(x => {
+    //     d.unsubscribe()
+    //   })
+    // }
   }
 
   async deleteChain(magic) {

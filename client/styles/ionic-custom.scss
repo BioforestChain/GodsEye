@@ -27,6 +27,15 @@
 ion-input {
   font-size: $size-16;
   font-weight: $semi-bold;
+  .input-clear-icon {
+    transition: all .2s;
+    visibility: hidden !important;
+  }
+  &.has-focus.has-value {
+    .input-clear-icon {
+      visibility: visible !important;
+    }
+  }
 }
 ion-select {
   font-weight: $semi-bold;

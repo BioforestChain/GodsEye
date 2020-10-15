@@ -133,7 +133,7 @@
           </li>
         </ul>
       </div>
-      <a class="common-add-btn" routerDirection="forward" routerLink="../add/null"></a>
+      <div class="common-add" routerDirection="forward" routerLink="../add/null"></div>
     </mat-tab>
     <mat-tab label="版本管理">
       <ul class="version-list">
@@ -186,7 +186,7 @@
         </ion-slides>
       </ul>
       <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
-      <div class="common-add-btn" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>
+      <div class="common-add" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>
     </mat-tab>
     <mat-tab label="数据分析">
       <div class="da" *ngIf="daStatus && daStatus !== 5">

@@ -253,7 +253,7 @@ ion-header.common {
       height: 1.16667rem;
       line-height: 1.16667rem;
       margin-right: 1.16667rem;
-      margin-top: 0.7rem;
+      //margin-top: 0.7rem;
       span {
         margin-left: .8rem;
         cursor: pointer;
@@ -328,21 +328,6 @@ ion-content.common {
     }
   }
   // 样式描述页面（通常是列表页）没有内容可操作时
-  // 展示空状态
-  .empty {
-    width: 18.66667rem;
-    height: 13.34rem;
-    margin: 4.666667rem auto;
-    background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
-    background-size: 18.6667rem 9.5rem;
-    background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    font-size: 1.16667rem;
-    color: $color-gray;
-  }
-
 }
 
 mat-checkbox.common {
@@ -393,7 +378,7 @@ mat-checkbox.common {
     @extend .triangle;
   }
 }
-.common-add-btn {
+.common-add {
   outline: none;
   animation: appear-7 .8s forwards;
   position: fixed;
@@ -408,29 +393,29 @@ mat-checkbox.common {
   background-size: 6.75rem 7.4167rem;
   background-image: image-set(url(/assets/imgs/btn_add.png) 1x, url(/assets/imgs/btn_add@2x.png) 2x, url(/assets/imgs/btn_add@3x.png) 3x);
 }
-@mixin img($url) {
-  background: url('/assets/imgs/' + $url + '.png');
-  background-repeat: no-repeat;
-  background-image: image-set(
-    url('/assets/imgs/' + $url + '.png') 1x,
-    url('/assets/imgs/' + $url + '@2x.png') 2x,
-    url('/assets/imgs/' + $url + '@3x.png') 3x,
-  );
-}
+//@mixin img($url) {
+//  background: url('/assets/imgs/' + $url + '.png');
+//  background-repeat: no-repeat;
+//  background-image: image-set(
+//    url('/assets/imgs/' + $url + '.png') 1x,
+//    url('/assets/imgs/' + $url + '@2x.png') 2x,
+//    url('/assets/imgs/' + $url + '@3x.png') 3x,
+//  );
+//}
 
 // 通用悬浮按钮
-.common-fab {
-  position: fixed;
-  left: auto;
-  right: $size-16;
-  top: auto;
-  bottom: 5.17rem;
-  width: 6.75rem;
-  height: 7.4167rem;
-  z-index: 1;
-  cursor: pointer;
-  outline: none;
-}
+//.common-fab {
+//  position: fixed;
+//  left: auto;
+//  right: $size-16;
+//  top: auto;
+//  bottom: 5.17rem;
+//  width: 6.75rem;
+//  height: 7.4167rem;
+//  z-index: 1;
+//  cursor: pointer;
+//  outline: none;
+//}
 
 .common-list {
   background: $color-bg;
@@ -666,5 +651,35 @@ ion-header.header-ios {
     margin-left: 3.66rem;
     padding-left: 0;
     width: auto;
+  }
+}
+
+.empty {
+  width: 18.6667rem;
+  height: 13.34rem;
+  margin: 4.666667rem auto;
+  background: url(/assets/imgs/dummy_status_no_chain.png) no-repeat top center;
+  background-size: 18.6667rem 9.5rem;
+  background-image: image-set(url(/assets/imgs/dummy_status_no_chain.png) 1x, url(/assets/imgs/dummy_status_no_chain@2x.png) 2x, url(/assets/imgs/dummy_status_no_chain@3x.png) 3x);
+  font-size: 1.16667rem;
+  color: $color-gray;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  &.empty-person {
+    margin: 5rem auto;
+    width: 14rem;
+    height: 17rem;
+    background: url(/assets/imgs/dummy_status_admin.png) no-repeat top center;
+    background-size: 14rem 14rem;
+    background-image: image-set(url(/assets/imgs/dummy_status_admin.png) 1x, url(/assets/imgs/dummy_status_admin@2x.png) 2x, url(/assets/imgs/dummy_status_admin@3x.png) 3x);
+  }
+  &.empty-chain {
+    margin: 5rem auto;
+    width: 14rem;
+    height: 17rem;
+    background: url(/assets/imgs/dummy_status_chain.png) no-repeat top center;
+    background-size: 14rem 14rem;
+    background-image: image-set(url(/assets/imgs/dummy_status_chain.png) 1x, url(/assets/imgs/dummy_status_chain@2x.png) 2x, url(/assets/imgs/dummy_status_chain@3x.png) 3x);
   }
 }

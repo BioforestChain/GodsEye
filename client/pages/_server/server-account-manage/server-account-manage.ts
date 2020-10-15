@@ -15,6 +15,7 @@ import { zhReg } from '@helpers/utils'
   templateUrl: 'server-account-manage.html',
 })
 export class ServerAccountManage implements ViewWillEnter {
+  @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -25,7 +26,6 @@ export class ServerAccountManage implements ViewWillEnter {
   public me: { email: string; role: number; name: string; bindingMagics: string[] }
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string }[] }[] = []
   selectMode = false
-  @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   @asyncLoadingGenerator()
   async initList(event?) {
     const res = await this.api.getUserList()
@@ -38,9 +38,9 @@ export class ServerAccountManage implements ViewWillEnter {
   ionViewWillEnter() {
     this.initList()
   }
-  notNodeAdmin(role: USER_ROLE) {
-    return role !== USER_ROLE.NodeAdmin
-  }
+  // notNodeAdmin(role: USER_ROLE) {
+  //   return role !== USER_ROLE.NodeAdmin
+  // }
   getMagic(user) {
     if (!user) {
       return undefined
@@ -50,15 +50,15 @@ export class ServerAccountManage implements ViewWillEnter {
     }
     return user.bindingMagics[0]
   }
-  get newAccountName() {
-    if (this.appService.userIsSuperAdmin) {
-      return '管理员'
-    } else if (this.appService.userIsChainAdmin) {
-      return '节点管理员'
-    } else {
-      return '--'
-    }
-  }
+  // get newAccountName() {
+  //   if (this.appService.userIsSuperAdmin) {
+  //     return '管理员'
+  //   } else if (this.appService.userIsChainAdmin) {
+  //     return '节点管理员'
+  //   } else {
+  //     return '--'
+  //   }
+  // }
   getRole(role: USER_ROLE) {
     switch (role) {
       case USER_ROLE.NodeAdmin:

@@ -127,5 +127,9 @@
       "build/myMongoDb.*"
     ]
   },
-  "browserslist": ["last 1 versions", "iOS >= 8", "Android >= 4"]
+  "browserslist": [
+    "last 1 versions",
+    "iOS >= 8",
+    "Android >= 4"
+  ]
 }

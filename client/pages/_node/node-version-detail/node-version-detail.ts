@@ -1,22 +1,21 @@
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core'
-import './node-version-detail.scss'
+import { Component, ViewChild } from '@angular/core'
 import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
-import { Subscription } from 'rxjs'
-import { AppService, ChainInfo } from '@app/app.service'
+import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
-import { IMAGE_FILE_SIZE_LIMIT, NODE_LIST_TYPE, FILE_SIZE_LIMIT } from '@helpers/constants'
+import { IMAGE_FILE_SIZE_LIMIT } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256 } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
 import { ActivatedRoute } from '@angular/router'
+
+import './node-version-detail.scss'
 
 @Component({
   selector: 'node-version-detail',
   templateUrl: 'node-version-detail.html',
 })
-export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
+export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -110,6 +109,7 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     if (!v) return
     return this.versionTypes.find(item => item.value === v).label
   }
+  @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     version: new FormControl('', [Validators.required, Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
     packageType: new FormControl(2, [Validators.required]),
@@ -122,7 +122,6 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
   @ViewChild('uploadBox') uploadBox
   @ViewChild('fileInput') fileInput
   file
-
   @ViewChild('imageInput') imageInput
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
   currentImageViewIndex: number | null = null
@@ -146,7 +145,6 @@ export class NodeVersionDetail implements OnInit, ViewWillEnter, ViewWillLeave {
     return true
   }
 
-  ngOnInit() {}
   async ionViewWillEnter() {
     const m = this.route.snapshot.paramMap.get('mode')
     if (m === 'view' || m === 'add') {
