@@ -58,6 +58,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   result
   step: 1 | 2 | 3 | 4 = 1 // 1： 选择； 2：填表； 3：请求结果
   nodeListSub: Subscription
+  userInfo = this.appService.getUserInfo()
   constructor(
     private api: Api,
     private nav: NavController,
@@ -81,7 +82,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListAll = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
+      this.nodeListAll = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN && item.creator===this.userInfo.uid)
     })
   }
   ionViewWillLeave() {

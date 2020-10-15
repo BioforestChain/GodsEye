@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
     <ion-title>身份管理</ion-title>
-    <a class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
+    <a *ngIf="isMyNode" class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
   </ion-toolbar>
 </ion-header>
 
@@ -29,7 +29,7 @@
   </ul>
 
   <div *ngIf="viewMode==='bounded'">
-    <a *ngIf="!selectMode" class="common-add-btn"  (click)="gotoIdentityAdd()"></a>
+    <a *ngIf="!selectMode && isMyNode" class="common-add"  (click)="gotoIdentityAdd()"></a>
   </div>
 
   <div *ngIf="viewMode==='unbounded'">
