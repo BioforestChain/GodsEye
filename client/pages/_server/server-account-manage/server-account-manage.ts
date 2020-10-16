@@ -72,10 +72,7 @@ export class ServerAccountManage implements ViewWillEnter {
     }
   }
   isChainBound(item) {
-    if (!this.me.bindingMagics || this.me.bindingMagics.length === 0) {
-      return false
-    }
-    return item.bindingMagics.includes(this.me.bindingMagics[0])
+    return item.bindingMagics && item.bindingMagics.length>0
   }
   get selectedCount() {
     let c = 0

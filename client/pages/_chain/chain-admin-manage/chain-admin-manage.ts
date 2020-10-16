@@ -32,9 +32,20 @@ export class ChainAdminManage implements ViewWillEnter {
       event.target.complete()
     }
   }
+  @asyncLoadingGenerator()
+  async getChainList(event?) {
+    const res = await this.api.getChainList({ limit: 50, offset: 0 })
+    const chain = res.data.infos.find(x=>x.magic===this.magic)
+    if(chain){
+      this.otherList = pySegSort(chain.manager.map(x=>({...x,checked:false})))
+    }
+    if(event){
+      event.target.complete()
+    }
+  }
   ionViewWillEnter() {
     this.magic = this.route.snapshot.paramMap.get('magic')
-    this.initList()
+    this.getChainList()
   }
   getMagic(user) {
     if (!user) {

@@ -14,9 +14,6 @@
             <stat-item [className]="'icon_chain_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.chainCount" [name]="'chainCount' | fanyi"></stat-item>
             <stat-item [className]="'icon_admin_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.managerCount" [name]="'admin' | fanyi"></stat-item>
           </div>
-          <div class="stat-row">
-            <stat-item [className]="'icon_users_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.userCount" [name]="'userCount' | fanyi"></stat-item>
-          </div>
         </div>
         <div class="menu">
           <a class="menu-item" (click)="gotoAccountManagement()">
@@ -35,17 +32,15 @@
           </a>
         </div>
         <div class="bottom-action">
-          <button mat-button [disableRipple]="true" (click)="logout()">
-            <span class="i-icon icon_off_16"></span>{{ 'logoutServer' | fanyi }}
-          </button>
+          <button mat-button [disableRipple]="true" (click)="logout()"><span class="i-icon icon_off_16"></span>{{ 'logoutServer' | fanyi }}</button>
         </div>
       </div>
     </div>
   </mat-sidenav>
 
   <mat-sidenav-content *ngIf="serverInfo && userInfo">
-    <ion-header  class="common">
-      <ion-toolbar >
+    <ion-header class="common">
+      <ion-toolbar>
         <ion-buttons slot="start">
           <div (click)="sidenav.toggle()" class="i-icon icon_nav_Navmenu_18"></div>
         </ion-buttons>
@@ -56,8 +51,7 @@
     </ion-header>
     <ion-content class="common bg2">
       <ion-refresher slot="fixed" (ionRefresh)="getChainList($event)">
-        <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
-        </ion-refresher-content>
+        <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."> </ion-refresher-content>
       </ion-refresher>
       <ul class="chain-list">
         <li *ngFor="let item of list; let i = index">
@@ -77,14 +71,24 @@
               </div>
             </div>
           </div>-->
-          <ion-slides  [options]="{ slidesPerView: 'auto', allowSlideNext: userIsSuperAdmin, allowSlidePrev: userIsSuperAdmin }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+          <ion-slides
+            [options]="{ slidesPerView: 'auto', allowSlideNext: userIsSuperAdmin, allowSlidePrev: userIsSuperAdmin }"
+            class="slide-delete"
+            #slides
+            (ionSlideReachEnd)="slidesActiveAny(i)"
+          >
             <ion-slide>
-              <div class="chain-content common-card" (click)="goDetail(item)">
-                <p class="magic">Magic: {{ item.magic }}</p>
-                <p class="admin">{{ 'admin' | fanyi }}: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
-                <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
-                <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
-                <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
+              <div class="chain-content common-card">
+                <div class="detail" (click)="goDetail(item)">
+                  <p class="magic">链: {{ item.magic }}</p>
+                  <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
+                  <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
+                  <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
+                </div>
+                <div class="manager" (click)="gotoAdminManagement(item.magic)">
+                  <p>管理员: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
+                  <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
+                </div>
               </div>
             </ion-slide>
             <ion-slide class="delete-btn">

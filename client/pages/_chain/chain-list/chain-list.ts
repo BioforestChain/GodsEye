@@ -49,7 +49,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     if (!item.manager) {
       return undefined
     }
-    return _.take(item.manager as any[],5).map(x=>x.name).join(',')
+    return _.take(item.manager as any[],5).map(x=>x.name).join('、')
   }
   getStatIconSuffix(s: any) {
     if (s.status === 'on') {
@@ -58,6 +58,9 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
       return '_dis'
     }
     return ''
+  }
+  gotoAdminManagement(magic){
+    this.nav.navigateForward(['chain','admin-manage',magic])
   }
   async gotoAccountManagement() {
     let url = ''
