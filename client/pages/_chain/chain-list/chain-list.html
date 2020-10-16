@@ -84,7 +84,7 @@
                 <p class="admin">{{ 'admin' | fanyi }}: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
                 <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
                 <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
-                <a class="chain-list-detail" *ngIf="!appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
+                <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
               </div>
             </ion-slide>
             <ion-slide class="delete-btn">
