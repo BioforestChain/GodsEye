@@ -7,7 +7,7 @@
 
 <ion-content class="common no-bg-img">
   <div class="common-list selection-list">
-    <div class="split-block"></div>
+    <content-tip text="仅能删除当前账号添加的节点" subject="node-batch-delete" type="warn"></content-tip>
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeListAll" [value]="item.hostname">
         <div class="left">
