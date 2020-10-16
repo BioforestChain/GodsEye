@@ -63,10 +63,10 @@ chain-list {
             & > div {
               display: flex;
               flex-direction: column;
-              .user-info{
+              .user-info {
                 margin-top: $size-8;
                 display: flex;
-                span{
+                span {
                   font-size: $size-12;
                   color: $color-text-assist;
                   margin-right: $size-12;
@@ -98,7 +98,7 @@ chain-list {
               margin-top: -0.2rem;
               margin-right: $size-8;
             }
-            margin-left: .75rem;
+            margin-left: 0.75rem;
             padding-left: 0;
             padding-right: 0;
             // focus的按钮样式不要，但保留focus的功能
@@ -118,9 +118,12 @@ chain-list {
       border-right: $size-4;
       position: relative;
       color: #606266;
-      &:first-child {
-        margin-top: $size-16;
+      .detail {
+        padding-bottom: $size-16;
+        position: relative;
+        border-bottom: 1px solid $color-bg;
       }
+
       p {
         font-size: $size-12;
         margin-bottom: $size-4;
@@ -147,7 +150,7 @@ chain-list {
       }
       .chain-list-detail {
         height: 100%;
-        width: $size-40;
+        width: $size-16;
         position: absolute;
         right: 0;
         top: 0;
@@ -155,6 +158,21 @@ chain-list {
         align-items: center;
         justify-content: center;
         color: #606266;
+      }
+      div.manager {
+        display: flex;
+        position: relative;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 1.42rem;
+        p {
+          font-size: 1.17rem;
+          color: $color-text-heading;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          overflow: hidden;
+          width: 23.08rem;
+        }
       }
     }
   }

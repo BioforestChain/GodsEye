@@ -1,5 +1,5 @@
-<ion-header  class="common">
-  <ion-toolbar >
+<ion-header class="common">
+  <ion-toolbar>
     <a class="batch-delete" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
     <ion-buttons slot="start"><i-backbutton href="chain"></i-backbutton></ion-buttons>
     <ion-title>{{ 'accountManagement' | fanyi }}</ion-title>
@@ -7,8 +7,7 @@
 </ion-header>
 <ion-content>
   <ion-refresher slot="fixed" (ionRefresh)="initList($event)">
-    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading...">
-    </ion-refresher-content>
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."> </ion-refresher-content>
   </ion-refresher>
   <ul>
     <li class="item" *ngIf="me">
@@ -31,15 +30,12 @@
       <mat-checkbox [(ngModel)]="item2.checked" [ngClass]="[selectMode ? '' : 'hidden', item2.checked ? 'active' : '', 'common']"></mat-checkbox>
       <a class="op" (click)="handleDetailClick(item2)">
         <div class="avatar">{{ item2.name[0].toUpperCase() }}</div>
-        <div class="detail" *ngIf="appService.userIsSuperAdmin">
-          <p>{{ item2.name }}<span [class]="'role-'+getRole(item2.role)">{{ getRole(item2.role) |fanyi }}</span></p>
+        <div class="detail">
+          <p>{{ item2.name }}<span *ngIf="isChainBound(item2)" [class]="'status-chain-bound'">已绑定</span></p>
           <span>{{ item2.email }}</span>
           <span>Magic: {{ getMagic(item2)||'暂无' }}</span>
         </div>
-        <div class="detail" *ngIf="appService.userIsChainAdmin">
-          <p>{{ item2.name }}<span *ngIf="isChainBound(item2)" [class]="'status-chain-bound'">已绑定</span></p>
-          <span>{{ item2.email }}</span>
-        </div>
+
         <a [ngClass]="['operation',selectMode?'hidden':'']">
           <span class="i-icon icon_more"></span>
         </a>

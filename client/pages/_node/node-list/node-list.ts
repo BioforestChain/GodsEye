@@ -39,9 +39,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   versionList = []
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   goVersionDetail(v) {
-    if (!this.userIsSuperAdmin) {
-      this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
-    }
+    this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
   }
   @ViewChildren('slides') slides
   slidesActiveAny(i) {

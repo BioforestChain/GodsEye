@@ -83,7 +83,9 @@ server-list {
       .stat {
         margin-top: 1rem;
         display: flex;
-        justify-content: space-between;
+        stat-item {
+          margin-right: 5rem;
+        }
       }
     }
   }
