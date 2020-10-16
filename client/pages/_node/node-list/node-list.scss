@@ -202,11 +202,11 @@ node-list {
         );
       }
       &.invalid-node {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_failure.png);
+        background-image: url(/assets/imgs/menu/icon_jingangqu_checkpassword.png);
         background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_failure.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_failure@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_failure@3x.png) 3x
+          url(/assets/imgs/menu/icon_jingangqu_checkpassword.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_checkpassword@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_checkpassword@3x.png) 3x
         );
       }
     }

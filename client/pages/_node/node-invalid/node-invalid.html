@@ -10,7 +10,7 @@
     <div *ngIf="nodeList && nodeList.length > 0">
       <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
         <div class="left">
-          <p>{{item.hostname}}</p>
+          <p>{{item.hostname + ':' + item.port}}</p>
           <p>{{item.name}}</p>
         </div>
         <a class="detail"><span class="i-icon icon_more"></span></a>

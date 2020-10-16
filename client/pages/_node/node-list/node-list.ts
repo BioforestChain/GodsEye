@@ -34,7 +34,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   nodeListNoBindIdentity = []
   nodeListUpdate = []
   nodeListMy = []
-  checkedForUpdate = false
   packageTypes = ['unknown', 'PC节点', '移动节点']
   versionTypes = ['unknown', '正式版', '尝鲜版']
   versionList = []
@@ -85,7 +84,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     private loadingController: LoadingController
   ) {}
   ngOnInit() {}
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
+    await this.reloadVersionList()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeListAll = nodeList.sort((a, b) => {
         if (a.status === NODE_LIST_TYPE.OPEN) return -1
@@ -102,19 +102,14 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
       this.nodeListMy = nodeList.filter(item => item.creator === this.userInfo.uid)
-      if (!this.checkedForUpdate) {
-        const res = await this.api.getVersionList({ limit: 50, offset: 0 })
-        const nodeListUpdate = []
-        this.nodeListAll
-          .filter(item => item.status === NODE_LIST_TYPE.OPEN)
-          .forEach(async x => {
-            if (this.nodeService.hasUpdate(x, res.data.infos)) {
-              nodeListUpdate.push(x)
-            }
-          })
-        this.nodeListUpdate = nodeListUpdate
-        this.checkedForUpdate = true
-      }
+      this.nodeListUpdate = []
+      this.nodeListAll
+        .filter(item => item.status === NODE_LIST_TYPE.OPEN)
+        .forEach(x => {
+          if (this.nodeService.hasUpdate(x, this.versionList)) {
+            this.nodeListUpdate.push(x)
+          }
+        })
     })
     if (this.tabGroup.selectedIndex === 1) {
       this.reloadVersionList()
@@ -127,9 +122,9 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
         this.onContentScroll()
       }, 500)
     }
-    if (event.index === 1) {
-      this.reloadVersionList()
-    }
+    // if (event.index === 1) {
+    //   this.reloadVersionList()
+    // }
     if (event.index == 2) {
       this.daReload()
     }
@@ -151,12 +146,11 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   ionViewWillLeave() {
     this.versionList = []
-    this.checkedForUpdate = false
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   @asyncLoadingGenerator()
   async reloadVersionList() {
-    const res = await this.api.getVersionList({ offset: 0, limit: 50 })
+    const res = await this.api.getVersionList({ offset: 0, limit: 999 })
     if (res.code === 0) {
       this.versionList = res.data.infos
     } else {
