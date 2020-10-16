@@ -1,11 +1,15 @@
-<div *ngIf="type==='warn'" [ngClass]="['content-tip','tip-warn']">
-  <span class="i-icon icon_tip_c"></span>
-  <p>{{text}}</p>
-  <span class="i-icon icon_nav_error" (click)="close()"></span>
+<div *ngIf="show">
+  <div *ngIf="type==='warn'" class="tip tip-warn">
+    <span class="i-icon icon_tip_c"></span>
+    <p>{{text}}</p>
+    <span class="i-icon icon_tip_yellow" (click)="close()"></span>
+  </div>
+  <div *ngIf="type==='info'" class="tip tip-info">
+    <span class="i-icon icon_tip"></span>
+    <p>{{text}}</p>
+    <span class="i-icon icon_tip_blue" (click)="close()"></span>
+  </div>
 </div>
-
-<div *ngIf="type==='info'" [ngClass]="['content-tip','tip-info']">
-  <span class="i-icon icon_tip"></span>
-  <p>{{text}}</p>
-  <span class="i-icon icon_nav_error" (click)="close()"></span>
+<div *ngIf="!show">
+  <div class="split-block"></div>
 </div>

@@ -1,11 +1,12 @@
 <ion-header  class="common">
   <ion-toolbar  [ngClass]="[step===2 ? 'colored' : '']">
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="step===2" [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>失效节点</ion-title>
+    <ion-title>密码校验</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content>
   <div class="common-list" *ngIf="step === 1">
+    <div class="split-block"></div>
     <div *ngIf="nodeList && nodeList.length > 0">
       <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
         <div class="left">
@@ -19,7 +20,7 @@
       </div>
     </div>
   </div>
-  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">失效的节点列表为空</div>
+  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以密码校验的节点列表为空</div>
   <div class="single" *ngIf="step === 2">
     <div class="top">
       <div class="host">{{ selectedNode.hostname + ':' + selectedNode.port }}</div>

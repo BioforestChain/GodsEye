@@ -391,7 +391,6 @@ mat-checkbox.common {
 }
 .common-list {
   background: $color-bg;
-  padding-top: 1rem;
   .mat-selection-list {
     padding-top: 0;
     .mat-list-item {
@@ -626,6 +625,7 @@ span.template-download {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  text-align: center;
   &.empty-person {
     margin: 5rem auto;
     width: 14rem;

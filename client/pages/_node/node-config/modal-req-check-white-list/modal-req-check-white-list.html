@@ -7,6 +7,7 @@
 </ion-header>
 <ion-content>
   <div class="list common-list selection-list" *ngIf="step === 1">
+    <div class="split-block"></div>
     <ul>
       <li (click)="switchToAddNodePage()" class="peer add" [class.hidden]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
       <li class="peer" *ngFor="let item of _localList">

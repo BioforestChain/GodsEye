@@ -202,10 +202,16 @@
     @include a(icon_status, 20, 20)
   }
   &.icon_tip {
-    @include a(icon_tip, 18, 18)
+    @include a(icon_tip, 16, 16)
+  }
+  &.icon_tip_blue {
+    @include a(icon_tip_blue, 14, 14)
   }
   &.icon_tip_c {
-    @include a(icon_tip_c, 18, 18)
+    @include a(icon_tip_c, 16, 16)
+  }
+  &.icon_tip_yellow {
+    @include a(icon_tip_yellow, 14, 14)
   }
   &.icon_download {
     @include a(icon_download, 12, 12)

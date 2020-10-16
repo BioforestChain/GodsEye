@@ -7,6 +7,7 @@
 
 <ion-content class="common no-bg-img">
   <div class="common-list selection-list">
+    <div class="split-block"></div>
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeListAll" [value]="item.hostname">
         <div class="left">
@@ -21,5 +22,5 @@
       <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
   </div>
-  <div class="empty empty-chain" *ngIf="nodeListAll && nodeListAll.length === 0">可以删除的节点列表为空</div>
+  <div class="empty" *ngIf="nodeListAll && nodeListAll.length === 0">可以删除的节点列表为空</div>
 </ion-content>

@@ -6,11 +6,7 @@
 </ion-header>
 
 <ion-content>
-  <div class="content-tip tip-yellow">
-    <span class="i-icon icon_tip_c"></span>
-    <p>仅能关闭已校验密码的节点</p>
-    <span class="i-icon icon_nav_error"></span>
-  </div>
+  <content-tip text="仅能关闭已校验密码的节点" subject="node-shutdown" type="warn"></content-tip>
   <div class="common-list selection-list" *ngIf="step === 1">
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeListOpened" [value]="item.hostname">
