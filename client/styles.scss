@@ -649,26 +649,3 @@ span.template-download {
   height: 1rem;
   background-color: #F5F8FF;
 }
-.content-tip {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  height: 3.67rem;
-  padding: 1.25rem;
-  font-size: 1.17rem;
-  &.tip-yellow{
-    background: #FF913550;
-    color: $color-label1;
-  }
-  &.tip-blue{
-    background: #364AFE50;
-    color: $color-main;
-  }
-  p {
-    margin-left: $size-8;
-  }
-  .i-icon.icon_nav_error {
-    margin-right: 0;
-    margin-left: auto;
-  }
-}

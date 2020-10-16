@@ -28,6 +28,11 @@ export interface ChainInfo {
   assetType: string,
   chainName: string
 }
+export interface AppConfig{
+  dismissedTip: {
+    [subject:string]: boolean
+  }
+}
 
 @Injectable()
 export class AppService {
@@ -37,6 +42,8 @@ export class AppService {
   private userInfo: UserInfo | null = null
   // 链信息
   private chainInfo: ChainInfo | null = null
+  // 应用配置
+  private appConfig: AppConfig | null = null
 
   constructor(private api: Api, private nav: NavController, private snackBar: SnackBar) {
     if (env === 'development') {
@@ -68,6 +75,19 @@ export class AppService {
       this.nav.navigateRoot(['server'])
     }
     return this.serverInfo
+  }
+
+  setAppConfig(config) {
+    this.appConfig = config
+    if (env === 'development') {
+      localStorage.setItem('appConfig', JSON.stringify(config))
+    }
+  }
+  getAppConfig() {
+    if (!this.appConfig) {
+      this.appConfig = {dismissedTip:{}}
+    }
+    return this.appConfig
   }
 
   getUserInfo() {

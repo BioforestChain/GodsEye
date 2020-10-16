@@ -19,12 +19,14 @@ import { ConfirmDialog } from './confirm-dialog/confirm-dialog'
 import { SliderVerify } from './slider-verify/slider-verify'
 import { ISnackBar } from './i-snackbar/i-snackbar'
 import { IBackButton } from './i-backbutton/i-backbutton'
+import { ContentTip } from './content-tip/content-tip'
 
 const components = [
   ConfirmDialog,
   SliderVerify,
   ISnackBar,
   IBackButton,
+  ContentTip,
 ]
 @NgModule({
   declarations: [...components],
