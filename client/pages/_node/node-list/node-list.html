@@ -2,8 +2,8 @@
   <ion-toolbar  [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
     <ion-title>
-      <span class="sticky-title" [class.hide]="showStickMenu">{{chainInfo.magic}}（{{chainInfo.bnid === 'b' ? '正式网络' : '测试网络'}}）</span>
-      <div class="menu-sticky" [class.hide]="!showStickMenu" #stickyMenu>
+      <span class="sticky-title" [class.hidden]="showStickMenu">{{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span>
+      <div class="menu-sticky" [class.hidden]="!showStickMenu" #stickyMenu>
         <a class="menu-list update-node" routerDirection="forward" routerLink="../update"></a>
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown"></a>
         <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null"></a>
@@ -55,7 +55,7 @@
           <li *ngIf="nodeListClose" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭({{nodeListClose.length}})</li>
           <li *ngIf="nodeListAll" [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">我添加的({{nodeListMy.length}})</li>
         </ul>
-        <div class="list-content-head-support" [class.hide]="!fixListHeader"></div>
+        <div class="list-content-head-support" [class.hidden]="!fixListHeader"></div>
         <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListClose.length === 0)">
           无节点信息
         </div>

@@ -1,4 +1,4 @@
-<ion-header  class="common" #header>
+<ion-header  class="common">
   <ion-toolbar  [ngClass]="[step===2 ? 'colored' : '']">
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="step===2" [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>失效节点</ion-title>
@@ -45,7 +45,7 @@
       </form>
     </div>
   </div>
-  <div [class.hide]="step !== 3">
+  <div [class.hidden]="step !== 3">
     <div class="title">上传节点密码</div>
     <div class="batch-input">
       <div class="upload">
@@ -66,7 +66,7 @@
       <div class="upload-btn">
         <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
       </div>
-      <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-secret.json"><mat-icon>arrow_downward</mat-icon>下载模板</a></span>
+      <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-secret.json"><span class="i-icon icon_download"></span>下载模板</a></span>
     </div>
   </div>
 </ion-content>

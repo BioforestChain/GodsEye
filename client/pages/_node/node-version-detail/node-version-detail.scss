@@ -260,9 +260,6 @@ node-version-detail {
               border: 1px dashed $color-gray;
               display: block;
               margin: 0.25rem;
-              &.hidden {
-                display: none;
-              }
               input {
                 display: block;
                 width: 100%;
