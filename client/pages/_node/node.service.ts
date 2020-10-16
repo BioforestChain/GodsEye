@@ -10,7 +10,6 @@ import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import XLSX from 'xlsx'
 import { getVersionNumber } from '@helpers/utils'
-import * as _ from 'lodash'
 
 
 
@@ -211,12 +210,12 @@ export class NodeService {
     }
   }
   hasUpdate(node, versionList) {
-    if(!node.platform){
-      return false //没有系统信息，无法判断升级
+    let currentOS = node.platform // 'win32','darwin', 'linux'
+    if(!currentOS){
+      currentOS = 'win32'
     }
     const currentVersionNumber = getVersionNumber(node.version)
-    const currentOS = node.platform // 'win32','darwin', 'linux'
-    const latestVersionNumber = _.max<number>(versionList.filter(x => x.os === currentOS).map(x => x.versionNumber))
+    const latestVersionNumber = Math.max(...versionList.filter(x => x.os === currentOS).map(x => x.versionNumber))
     return latestVersionNumber > currentVersionNumber
   }
 }

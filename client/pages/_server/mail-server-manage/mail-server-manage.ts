@@ -15,6 +15,7 @@ import { env } from '@helpers/constants'
   templateUrl: 'mail-server-manage.html',
 })
 export class MailServerManage implements ViewWillEnter {
+  @ViewChild(FormGroupDirective) formDirective
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -29,7 +30,6 @@ export class MailServerManage implements ViewWillEnter {
     return this.form.status === 'VALID'
   }
   isShowPassword = false
-  @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     hostname: new FormControl('', [Validators.required, Validators.pattern(domainReg)]),
     port: new FormControl('', [Validators.required, Validators.min(1), Validators.max(65535)]),
@@ -38,15 +38,20 @@ export class MailServerManage implements ViewWillEnter {
     secure: new FormControl(false),
   })
   ionViewWillEnter() {
-    if (env === 'development') {
-      this.form.setValue({
-        hostname: '192.168.250.110',
-        port: 110,
-        username: 'bngj@bnqkl.net',
-        password: 'pAsSwOrD',
-        secure: true,
-      })
-    }
+    // if (env === 'development') {
+    //   this.form.setValue({
+    //     hostname: '192.168.250.110',
+    //     port: 110,
+    //     username: 'bngj@bnqkl.net',
+    //     password: 'pAsSwOrD',
+    //     secure: true,
+    //   })
+    // }
+    // setTimeout(() => {
+    //   // this.form.reset()
+    //   debugger
+    //   this.formDirective.resetForm()
+    // }, 1000)
   }
   @asyncLoadingGenerator()
   async submit() {

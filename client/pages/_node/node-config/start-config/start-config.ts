@@ -21,7 +21,7 @@ export class StartConfig implements OnInit, OnDestroy {
     remark: new FormControl(''),
     useCheckPoint: new FormControl(false),
     numberOfReservedCheckPoint: new FormControl(1, [Validators.required]),
-    maxChannelNumber: new FormControl(1, [Validators.required]),
+    maxChannelNumber: new FormControl('1', [Validators.required]),
     peers: new FormControl([]),
   })
   // peers=[]
@@ -56,21 +56,21 @@ export class StartConfig implements OnInit, OnDestroy {
     }
   }
   async ngOnInit() {
-    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
-      this.config = config
-      this.host = this.nodeConfigService.host
-      if (config) {
-        this.helper.setupForm(this.form, config.startConfig)
-        ;['useCheckPoint'].forEach(x => {
-          this.handleToggleChange(x, this.form.get(x).value)
-        })
-      }
-      this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-        this.nodeDetail = nodeList.find(item => {
-          return item.hostname === this.host
-        })
-      })
-    })
+    // this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
+    //   this.config = config
+    //   this.host = this.nodeConfigService.host
+    //   if (config) {
+    //     this.helper.setupForm(this.form, config.startConfig)
+    //     ;['useCheckPoint'].forEach(x => {
+    //       this.handleToggleChange(x, this.form.get(x).value)
+    //     })
+    //   }
+    //   this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+    //     this.nodeDetail = nodeList.find(item => {
+    //       return item.hostname === this.host
+    //     })
+    //   })
+    // })
 
   }
   save() {
