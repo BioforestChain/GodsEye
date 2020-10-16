@@ -194,129 +194,121 @@ node-config {
   }
 }
 modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
-  .hide {
-    display: none !important;
-  }
-  ion-content {
-  }
-  .list {
-    div.list-header {
-      padding: 0 1.33rem;
-      display: flex;
-      height: 3.67rem;
-      margin-top: -1rem;
-      align-items: center;
-      .name {
-        font-size: 1.16667rem;
-        color: #333;
-        flex: 1;
-      }
-      .count {
-        width: 10rem;
-        text-align: right;
-      }
-    }
-    ul {
-      li.peer {
-        &.disabled {
-          color: $color-text-invalid;
-        }
-        background-color: #fff;
-        display: flex;
-        align-items: center;
-        height: 4.17rem;
-        padding: 0 1.33rem;
-        font-size: $size-16;
-        font-weight: $semi-bold;
-        border-bottom: 1px solid $color-bg;
-        mat-checkbox {
-          margin-right: $size-8;
-        }
-        .name {
-          font-size: 1.16667rem;
-          flex: 1;
-        }
-        .count {
-          width: 15rem;
-          text-align: center;
-          ion-input {
-            width: 9rem;
-          }
-        }
-      }
-      li.add {
-        color: #606266;
-        font-size: 1.5rem;
-        span {
-          margin-right: $size-8;
-        }
-      }
-    }
-    .api-list {
-      margin-bottom: 5rem;
-      .count.disabled {
-        position: relative;
-        &:before {
-          content: "";
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          left: 0;
-          top: 0;
-          background-color: rgba(255, 255, 255, 0.6);
-          z-index: 12;
-        }
-      }
-    }
-    .common-list-bottom {
-      background-color: #fff;
-      z-index: 13;
-    }
-    button.confirm-btn {
-      width: 25.25rem;
-      position: fixed;
-      bottom: 3.5rem;
-      left: 0;
-      right: 0;
-      margin: auto;
-    }
-    &.edit {
-      .count {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        span {
-          width: 2rem;
-          height: 2rem;
-          color: $color-main;
-          position: relative;
-          &:before, &:after {
-            cursor: pointer;
-            content: "";
-            width: 1rem;
-            height: .17rem;
-            background-color: $color-main;
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            margin: auto;
-          }
-          &:last-child:after {
-            height: 1rem;
-            width: .17rem;
-          }
-        }
-      }
-      ion-input {
-        flex: unset;
-        width: 5.17rem;
-        height: 2rem;
-        font-size: 1.16668rem;
-        color: $color-dark;
-        --background: #f5f8ff;
-      }
-    }
-  }
+  //.list {
+  //  div.list-header {
+  //    padding: 0 1.33rem;
+  //    display: flex;
+  //    height: 3.67rem;
+  //    margin-top: -1rem;
+  //    align-items: center;
+  //    .name {
+  //      font-size: 1.16667rem;
+  //      color: #333;
+  //      flex: 1;
+  //    }
+  //    .count {
+  //      width: 10rem;
+  //      text-align: right;
+  //    }
+  //  }
+  //  ul {
+  //    li.peer {
+  //      &.disabled {
+  //        color: $color-text-invalid;
+  //      }
+  //      background-color: #fff;
+  //      display: flex;
+  //      align-items: center;
+  //      height: 4.17rem;
+  //      padding: 0 1.33rem;
+  //      font-size: $size-16;
+  //      font-weight: $semi-bold;
+  //      border-bottom: 1px solid $color-bg;
+  //      mat-checkbox {
+  //        margin-right: $size-8;
+  //      }
+  //      .name {
+  //        font-size: 1.16667rem;
+  //        flex: 1;
+  //      }
+  //      .count {
+  //        width: 15rem;
+  //        text-align: center;
+  //        ion-input {
+  //          width: 9rem;
+  //        }
+  //      }
+  //    }
+  //    li.add {
+  //      color: #606266;
+  //      font-size: 1.5rem;
+  //      span {
+  //        margin-right: $size-8;
+  //      }
+  //    }
+  //  }
+  //  .api-list {
+  //    margin-bottom: 5rem;
+  //    .count.disabled {
+  //      position: relative;
+  //      &:before {
+  //        content: "";
+  //        position: absolute;
+  //        width: 100%;
+  //        height: 100%;
+  //        left: 0;
+  //        top: 0;
+  //        background-color: rgba(255, 255, 255, 0.6);
+  //        z-index: 12;
+  //      }
+  //    }
+  //  }
+  //
+  //  button.confirm-btn {
+  //    width: 25.25rem;
+  //    position: fixed;
+  //    bottom: 3.5rem;
+  //    left: 0;
+  //    right: 0;
+  //    margin: auto;
+  //  }
+  //  &.edit {
+  //    .count {
+  //      display: flex;
+  //      justify-content: space-between;
+  //      align-items: center;
+  //      span {
+  //        width: 2rem;
+  //        height: 2rem;
+  //        color: $color-main;
+  //        position: relative;
+  //        &:before, &:after {
+  //          cursor: pointer;
+  //          content: "";
+  //          width: 1rem;
+  //          height: .17rem;
+  //          background-color: $color-main;
+  //          position: absolute;
+  //          left: 0;
+  //          right: 0;
+  //          top: 0;
+  //          bottom: 0;
+  //          margin: auto;
+  //        }
+  //        &:last-child:after {
+  //          height: 1rem;
+  //          width: .17rem;
+  //        }
+  //      }
+  //    }
+  //    ion-input {
+  //      flex: unset;
+  //      width: 5.17rem;
+  //      height: 2rem;
+  //      font-size: 1.16668rem;
+  //      color: $color-dark;
+  //      --background: #f5f8ff;
+  //    }
+  //  }
+  //}
 }

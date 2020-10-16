@@ -1,6 +1,6 @@
 <ion-header  class="common">
   <ion-toolbar >
-    <a class="title-right" [class.hide]="step === 2" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '删除' | fanyi }}</a>
+    <a class="title-right" [class.hidden]="step === 2" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '删除' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>初始连接节点</ion-title>
   </ion-toolbar>
@@ -8,13 +8,13 @@
 <ion-content>
   <div class="list common-list selection-list" *ngIf="step === 1">
     <ul>
-      <li (click)="switchToAddNodePage()" class="peer add" [class.hide]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
+      <li (click)="switchToAddNodePage()" class="peer add" [class.hidden]="selectMode"><span class="i-icon icon_add_circle_blue"></span>添加初始连接节点</li>
       <li class="peer" *ngFor="let item of _localList">
-        <mat-checkbox [(ngModel)]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hide]="!selectMode"></mat-checkbox>
+        <mat-checkbox [(ngModel)]="item.selected" [ngClass]="['common',item.selected?'active':'']" [class.hidden]="!selectMode"></mat-checkbox>
         <div class="detail" (click)="item.selected=!item.selected">{{ item.item }}</div>
       </li>
     </ul>
-    <div class="common-list-bottom" [class.hide]="!selectMode">
+    <div class="common-list-bottom" [class.hidden]="!selectMode">
       <mat-checkbox
         #checkAllRef
         (change)="handleCheckAllChange(checkAllRef.checked)"
@@ -23,16 +23,16 @@
       >全选（{{selectLength}}/{{ _localList.length }}）</mat-checkbox>
       <button mat-button class="normal" [disabled]="selectLength === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
-    <button [class.hide]="selectMode" [disabled]="_localList && _localList.length === 0" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
+    <button [class.hidden]="selectMode" [disabled]="_localList && _localList.length === 0" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
   </div>
-  <div [class.hide]="step !== 2">
+  <div [class.hidden]="step !== 2">
     <div class="title">{{ 'n_newNode' | fanyi }}</div>
     <div class="add-type">
       <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
       <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
     </div>
     <!-- 批量添加 -->
-    <div [ngClass]="['batch-input', mode!=='batch'?'hide':'']">
+    <div [ngClass]="['batch-input', mode!=='batch'?'hidden':'']">
       <div class="upload">
         <div class="upload-content" #nodeBox>
           <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />
@@ -51,11 +51,11 @@
       <div class="upload-btn">
         <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
       </div>
-      <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-ip-add.json"><mat-icon>arrow_downward</mat-icon>下载模板</a></span>
+      <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-ip-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
     </div>
 
     <!-- 单个添加 -->
-    <div [ngClass]="['single',mode!=='single'?'hide':'']">
+    <div [ngClass]="['single',mode!=='single'?'hidden':'']">
       <form class="common" [formGroup]="form" #formDirective autocomplete="off">
         <div class="secret add" (click)="addHost()">
           <span class="i-icon icon_add_circle_blue"></span>

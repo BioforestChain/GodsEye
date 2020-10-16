@@ -3,7 +3,7 @@
   background-image: image-set(
     url('/assets/icon/' + $url + '.png') 1x,
     url('/assets/icon/' + $url + '@2x.png') 2x,
-    url('/assets/icon/' + $url + '@3x.png') 3x,
+    url('/assets/icon/' + $url + '@3x.png') 3x
   );
   width: $width/$r + rem;
   height: $height/$r + rem;
@@ -17,7 +17,7 @@
   background-image: image-set(
     url('/assets/imgs/menu/icon_jingangqu_' + $url + '.png') 1x,
     url('/assets/imgs/menu/icon_jingangqu_' + $url + '@2x.png') 2x,
-    url('/assets/imgs/menu/icon_jingangqu_' + $url + '@3x.png') 3x,
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '@3x.png') 3x
   );
   width: $width/$r + rem;
   height: $height/$r + rem;
@@ -207,5 +207,7 @@
   &.icon_tip_c {
     @include a(icon_tip_c, 18, 18)
   }
-
+  &.icon_download {
+    @include a(icon_download, 12, 12)
+  }
 }

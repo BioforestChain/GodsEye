@@ -10,12 +10,12 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <form class="common da-form" [class.hide]="step === 2" #formDirective [formGroup]="form">
+  <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form">
     <div class="range">
       <div class="label">轮次范围<span>(不输入范围则默认全部)</span></div>
       <div class="item">
         <mat-form-field floatLabel="always">
-          <div class="label hide">{{ '轮次范围' | fanyi }}</div>
+          <div class="label hidden">{{ '轮次范围' | fanyi }}</div>
           <mat-label></mat-label>
           <input type="number" matInput formControlName="startRound" placeholder="请输入最低范围" autocomplete="off" />
           <mat-error *ngIf="form.controls['startRound'].hasError('min')">
@@ -27,7 +27,7 @@
         </mat-form-field>
         <div class="line"></div>
         <mat-form-field floatLabel="always">
-          <div class="label hide">{{ '轮次范围' | fanyi }}</div>
+          <div class="label hidden">{{ '轮次范围' | fanyi }}</div>
           <mat-label></mat-label>
           <input type="number" matInput formControlName="endRound" placeholder="请输入最高范围" autocomplete="off" />
           <mat-error *ngIf="form.controls['endRound'].hasError('min')">
@@ -42,7 +42,7 @@
     </div>
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
   </form>
-  <div [class.hide]="step !== 2" #tableContainer class="da-result">
+  <div [class.hidden]="step !== 2" #tableContainer class="da-result">
     <table mat-table [dataSource]="dataSource" *ngIf="viewType === 1" class="table-1">
       <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn">
         <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>

@@ -8,7 +8,6 @@ server-account-manage {
   }
   ion-content {
     --background: #f5f8ff;
-
     ul {
       li.item {
         display: flex;
@@ -91,9 +90,6 @@ server-account-manage {
         .operation {
           display: flex;
           align-items: center;
-          &.hidden {
-            display: none;
-          }
         }
       }
       li.letter {
@@ -110,16 +106,13 @@ server-account-manage {
       bottom: 4.33rem;
       text-align: center;
       width: 100%;
-      &.hidden {
-        display: none;
-      }
       button {
         width: 25.25rem;
       }
     }
     .batch-op-bar {
       position: fixed;
-      bottom: 0rem;
+      bottom: 0;
       width: 100%;
       background-color: #fff;
       height: 4.17rem;
@@ -127,13 +120,10 @@ server-account-manage {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.42rem auto;
+      padding: 0.42rem;
       padding-left: $size-16;
       padding-right: $size-20;
       transition: all 0.3s ease-in-out;
-      &.hidden {
-        margin-bottom: -4.17rem;
-      }
       button {
         width: 10rem;
         color: #fff;

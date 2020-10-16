@@ -6,7 +6,7 @@
 </ion-header>
 
 <ion-content class="common">
-  <div [class.hide]="step !== 1">
+  <div [class.hidden]="step !== 1">
     <div *ngIf="pageStatus==='input'">
       <div class="title">{{ 'n_newIdentity' | fanyi }}</div>
       <div class="add-type">
@@ -33,7 +33,7 @@
         <div class="upload-btn">
           <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
         </div>
-        <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-identity-add.json"><mat-icon>arrow_downward</mat-icon>下载模板</a></span>
+        <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-identity-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
       </div>
 
       <!-- 单个添加 -->
