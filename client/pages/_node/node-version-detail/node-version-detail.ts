@@ -72,7 +72,6 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   _osTypes = [
     { value: 'win32', label: 'Windows', type: 1 },
     { value: 'linux', label: 'Linux', type: 1 },
-    { value: 'macos', label: 'MAC OS', type: 1 },
     { value: 'ios', label: 'iOS', type: 2 },
     { value: 'android', label: 'Android', type: 2 },
   ]
