@@ -9,6 +9,8 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import XLSX from 'xlsx'
+import { getVersionNumber } from '@helpers/utils'
+import * as _ from 'lodash'
 
 
 
@@ -207,5 +209,14 @@ export class NodeService {
       if ( window.saveAs)  window.saveAs(new Blob([buf]), title)
       else this.snackBar.error('当前暂不支持导出')
     }
+  }
+  hasUpdate(node, versionList) {
+    if(!node.platform){
+      return false //没有系统信息，无法判断升级
+    }
+    const currentVersionNumber = getVersionNumber(node.version)
+    const currentOS = node.platform // 'win32','darwin', 'linux'
+    const latestVersionNumber = _.max<number>(versionList.filter(x => x.os === currentOS).map(x => x.versionNumber))
+    return latestVersionNumber > currentVersionNumber
   }
 }

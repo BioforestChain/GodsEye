@@ -101,18 +101,16 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
-      this.nodeListMy = nodeList.filter(item=>item.creator===this.userInfo.uid)
+      this.nodeListMy = nodeList.filter(item => item.creator === this.userInfo.uid)
       if (!this.checkedForUpdate) {
+        const res = await this.api.getVersionList({ limit: 50, offset: 0 })
         const nodeListUpdate = []
         this.nodeListAll
           .filter(item => item.status === NODE_LIST_TYPE.OPEN)
           .forEach(async x => {
-            const { channel } = await this.nodeUpdateHelper.checkStatus(x)
-            const info = await this.nodeUpdateHelper.checkForUpdate(channel, x)
-            if (info) {
+            if (this.nodeService.hasUpdate(x, res.data.infos)) {
               nodeListUpdate.push(x)
             }
-            this.nodeUpdateHelper.close(channel)
           })
         this.nodeListUpdate = nodeListUpdate
         this.checkedForUpdate = true

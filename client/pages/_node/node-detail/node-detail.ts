@@ -9,7 +9,6 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
 import { NodeUpdateHelper } from '../node-update-helper'
-
 @Component({
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
@@ -45,15 +44,15 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     if (!this.node || !this.userInfo) {
       return false
     }
-    if(this.appService.userIsSuperAdmin){
+    if (this.appService.userIsSuperAdmin) {
       return true
     }
     const { creator } = this.node
     const { uid } = this.userInfo
     return uid === creator
   }
-  gotoIdentityManagement(){
-    this.nav.navigateForward(['node','identity',this.host])
+  gotoIdentityManagement() {
+    this.nav.navigateForward(['node', 'identity', this.host])
   }
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
@@ -62,27 +61,31 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       if (this.node && this.node.addressList) {
         this.addressList = this.node.addressList.map(item => item.address)
         this.getNodeIdentity()
-        const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node)
-        const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
-        console.log(info)
-        if (info && !updating) {
-          this.node.isUpdateAvailable = true
-          this.node.channel = channel
-        }
+        const res = await this.api.getVersionList({ limit: 50, offset: 0 })
+        const hasUpdate = this.nodeService.hasUpdate(this.node, res.data.infos)
+        this.node.isUpdateAvailable = hasUpdate
         console.log(this.node)
       }
     })
   }
+
+  @asyncLoadingGenerator()
   async handleUpgradeNode() {
     if (!this.node.isUpdateAvailable) {
       this.snackBar.success('已是最新版本')
       return
     }
+    const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node)
+    const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
+    console.log(info)
+    if (info && !updating) {
+      this.node.channel = channel
+    }
     await this.nodeUpdateHelper.update(this.node)
     this.snackBar.success('已提交更新请求')
   }
   ionViewWillLeave() {
-    if (this.node.channel) {
+    if (this.node && this.node.channel) {
       this.nodeUpdateHelper.close(this.node.channel)
     }
     if (this.nodeListSub) this.nodeListSub.unsubscribe()

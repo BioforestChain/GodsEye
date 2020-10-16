@@ -94,6 +94,20 @@ export function infiniteScroll(event, viewType, pages, cb) {
     cb()
   }
 }
+export function getVersionNumber(version: string) {
+  const vcode = version[0] === 'v' ? version.substring(1) : version
+  /* 一共分三位：
+   * 大版本号：*100000000
+   * 中版本号：*10000
+   * 小版本号：*1
+   */
+  const vcodeArr = vcode.split('.')
+  let res = 0
+  res += (parseInt(vcodeArr[0]) || 0) * 100000000
+  res += (parseInt(vcodeArr[1]) || 0) * 10000
+  res += parseInt(vcodeArr[2]) || 0
+  return res
+}
 // export async function aes256Encrypt(data: string, key: string, version: number = 1) {
 //   if (!data) return ''
 //   const dataBuffer = Buffer.from(data)

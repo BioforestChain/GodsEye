@@ -163,7 +163,7 @@
             </div>
           </div>
         </li>-->
-        <ion-slides  [options]="{ slidesPerView: 'auto', allowSlideNext: !userIsSuperAdmin, allowSlidePrev: !userIsSuperAdmin }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
+        <ion-slides  [options]="{ slidesPerView: 'auto', allowSlideNext: true, allowSlidePrev: true }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
           <ion-slide>
             <div class="version-content common-card" (click)="goVersionDetail(item)">
               <p class="title">版本号: V{{ item.version }}</p>
@@ -181,7 +181,7 @@
             </div>
           </ion-slide>
           <ion-slide class="delete-btn">
-            <span *ngIf="!appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
+            <span class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
           </ion-slide>
         </ion-slides>
       </ul>
