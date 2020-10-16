@@ -248,7 +248,10 @@ export class Api {
   getVersionImageUrl(version, os, magic, name) {
     return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=1&magic=${magic}&filename=${name}`
   }
-  configMailServer(params: { hostname: string; port: number; username: string; password: string; secure: boolean }) {
+  setMailServer(params: { hostname: string; port: number; username: string; password: string; secure: boolean }) {
     return this.ajax.put('/mail/config', params)
+  }
+  getMailServer(){
+    return this.ajax.get('/mail/config')
   }
 }

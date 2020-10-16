@@ -37,7 +37,14 @@ export class MailServerManage implements ViewWillEnter {
     password: new FormControl('', [Validators.required]),
     secure: new FormControl(false),
   })
-  ionViewWillEnter() {
+  async ionViewWillEnter() {
+    const res = await this.api.getMailServer()
+    if (res.code === 0) {
+      this.form.setValue(res.data)
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+      this.nav.back()
+    }
     // if (env === 'development') {
     //   this.form.setValue({
     //     hostname: '192.168.250.110',
@@ -59,7 +66,7 @@ export class MailServerManage implements ViewWillEnter {
       return
     }
     const value = this.form.value
-    const res = await this.api.configMailServer(value)
+    const res = await this.api.setMailServer(value)
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.back()
