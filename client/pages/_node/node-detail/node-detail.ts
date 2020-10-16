@@ -68,13 +68,8 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       }
     })
   }
-
   @asyncLoadingGenerator()
-  async handleUpgradeNode() {
-    if (!this.node.isUpdateAvailable) {
-      this.snackBar.success('已是最新版本')
-      return
-    }
+  async upgradeNode() {
     const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node)
     const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
     console.log(info)
@@ -83,6 +78,26 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     }
     await this.nodeUpdateHelper.update(this.node)
     this.snackBar.success('已提交更新请求')
+  }
+
+  handleUpgradeNode() {
+    if (!this.node.isUpdateAvailable) {
+      this.snackBar.success('已是最新版本')
+      return
+    }
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        btn1: '取消',
+        btn2: '确定',
+        title: '更新节点',
+        content: '确定更新节点',
+      })
+      .afterClosed()
+      .subscribe(res => {
+        sub.unsubscribe()
+        if (res) this.upgradeNode()
+      })
   }
   ionViewWillLeave() {
     if (this.node && this.node.channel) {

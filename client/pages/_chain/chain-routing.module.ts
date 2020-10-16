@@ -14,12 +14,14 @@ import { MatIconModule } from '@angular/material/icon'
 import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
+import { MatCheckboxModule } from '@angular/material/checkbox'
 import { IonicModule } from '@ionic/angular'
 
 import { ChainComponents } from './chain.components'
 import { ChainList } from './chain-list/chain-list'
 import { ChainAdd } from './chain-add/chain-add'
 import { StatItem } from '@pages/_server/components/stat-item/stat-item'
+import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
 
 const routes: Routes = [
   {
@@ -28,6 +30,7 @@ const routes: Routes = [
     children: [
       { path: 'list', component: ChainList },
       { path: 'add', component: ChainAdd },
+      { path: 'admin-manage/:magic', component: ChainAdminManage },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -35,7 +38,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ChainComponents, ChainList, ChainAdd, StatItem],
+  declarations: [ChainComponents, ChainList, ChainAdd, ChainAdminManage, StatItem],
   imports: [
     CommonModule,
     ComponentsModule,
@@ -50,6 +53,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     MatToolbarModule,
+    MatCheckboxModule,
     IonicModule,
     RouterModule.forChild(routes),
   ],

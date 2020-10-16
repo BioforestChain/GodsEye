@@ -1,0 +1,36 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>链管理员管理</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common">
+  <ion-refresher slot="fixed" (ionRefresh)="initList($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."> </ion-refresher-content>
+  </ion-refresher>
+  <ul *ngFor="let item of otherList">
+    <li class="letter">{{ item.letter.toUpperCase() }}</li>
+    <li class="item" *ngFor="let item2 of item.data">
+      <mat-checkbox [(ngModel)]="item2.checked" [ngClass]="[ item2.checked ? 'active' : '', 'common']"></mat-checkbox>
+      <a class="op">
+        <div class="avatar">{{ item2.name[0] }}</div>
+        <div class="detail">
+          <p>{{ item2.name }}</p>
+          <span>{{ item2.email }}</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+  <div class="empty" *ngIf="otherList.length === 0"></div>
+  <div [ngClass]="['batch-op-bar']">
+    <mat-checkbox
+      #checkAllRef
+      [checked]="selectedCount===totalCount"
+      [ngClass]="[selectedCount===totalCount?'active':'','common']"
+      (change)="handleCheckAllChange(checkAllRef.checked)"
+    >
+      {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
+    </mat-checkbox>
+    <button mat-flat-button [disabled]="selectedCount === 0" (click)="handleBindAdmins()">保存</button>
+  </div>
+</ion-content>
