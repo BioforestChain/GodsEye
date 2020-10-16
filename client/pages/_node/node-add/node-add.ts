@@ -217,23 +217,20 @@ export class NodeAdd implements ViewWillLeave {
        */
       if (json.autoGroup) {
         const { host, password, secrets } = json
-        const Allhost = host.length
+        if (!Array.isArray(host) || host.length === 0) return (this.errorMessage = '自动分组失败，未读取到节点')
+        if (!Array.isArray(secrets) || secrets.length === 0) return (this.errorMessage = '自动分组失败，未读取到私钥')
+        if (!password) return (this.errorMessage = '自动分组失败，未读取到矿及密码')
+
+        const AllHost = host.length
         const AllSecret = secrets.length
-        if (!Allhost) {
-          return (this.errorMessage = '缺少 所需要管理的节点数组')
-        }
-        if (!AllSecret) {
-          return (this.errorMessage = '缺少 节点私钥')
-        }
-        if (Allhost > AllSecret) {
-          return (this.errorMessage = '自动分组时，私钥数应多于节点数')
-        }
-        const aveCount = Math.floor(AllSecret / Allhost)
+
+        if (AllHost > AllSecret) return (this.errorMessage = '自动分组失败，私钥数应多于节点数')
+        const aveCount = Math.floor(AllSecret / AllHost)
         let begin = 0
         for (let i = 0; i < host.length; i++) {
           const p = host[i]
           const accounts = {}
-          secrets.slice(aveCount, aveCount + aveCount)
+          // secrets.slice(aveCount, aveCount + aveCount)
           // 平均分配节点，多余的给最后一台
           for (const _secret of secrets.slice(begin, i === host.length - 1 ? undefined : begin + aveCount)) {
             let secret!: string
@@ -284,17 +281,20 @@ export class NodeAdd implements ViewWillLeave {
         this.showResDetail(res)
         const successList = []
         ;[].concat(this.result.successInfo, this.result.bindFailInfo).forEach(item => {
-          /**
-           * @zpl @FIXME
-           * 这里为什么要用json文件里面的对象去操作
-           */
-          for (const item2 of json.peers) {
-            // for (const item2 of json) {
-            if (item.host === item2.host) {
-              successList.push({
-                password: item2.password,
-                host: item.host.split(':')[0],
-              })
+          // 返回成功的列表里没有矿机密码，要从源json找一下
+          if (json.autoGroup) {
+            successList.push({
+              password: json.password,
+              host: item.host.split(':')[0]
+            })
+          } else {
+            for (const item2 of json.peers) {
+              if (item.host === item2.host) {
+                successList.push({
+                  password: item2.password,
+                  host: item.host.split(':')[0]
+                })
+              }
             }
           }
         })
