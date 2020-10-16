@@ -66,7 +66,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   magic = this.appService.getChainInfo().magic
   serverInfo = this.appService.getServerInfo()
   appTypes = [
-    { value: 2, label: '移动节点' },
+    // { value: 2, label: '移动节点' },
     { value: 1, label: 'PC节点' },
   ]
   _osTypes = [
@@ -111,8 +111,8 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     version: new FormControl('', [Validators.required, Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
-    packageType: new FormControl(2, [Validators.required]),
-    os: new FormControl('android', [Validators.required]),
+    packageType: new FormControl(1, [Validators.required]),
+    os: new FormControl('win32', [Validators.required]),
     versionType: new FormControl(1, [Validators.required]),
     content: new FormControl('', [Validators.required]),
     height: new FormControl('', [Validators.required, Validators.min(1)]),
