@@ -134,4 +134,13 @@ export class AppService {
   removeChainInfo() {
     this.chainInfo = null
   }
+  // 获取用户交互方面的缓存，一般记录只展示一次的东西
+  getUserUICache() {
+    const cache = localStorage.getItem(`${this.userInfo.uid}_userUICache`)
+    if (cache) return JSON.parse(cache)
+    return {}
+  }
+  setUserUICache(cache) {
+    localStorage.setItem(`${this.userInfo.uid}_userUICache`, JSON.stringify(cache))
+  }
 }

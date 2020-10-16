@@ -1,22 +1,30 @@
 content-tip {
-  .content-tip {
+  .tip {
     width: 100%;
+    max-width: 31.25rem;
     display: flex;
     align-items: center;
     height: 3.67rem;
     padding: 1.25rem;
     font-size: 1.17rem;
+
     &.tip-warn {
-      background: #ff913550;
+      background: rgba(255, 145, 53, .05);
       color: $color-label1;
     }
+
     &.tip-info {
-      background: #364afe50;
+      background: rgba(54, 74, 254, .05);
       color: $color-main;
     }
+
     p {
       margin-left: $size-8;
+      flex: 1;
+      max-width: 25.583333rem;
+      @extend .ellipsis-text
     }
+
     .i-icon.icon_nav_error {
       margin-right: 0;
       margin-left: auto;

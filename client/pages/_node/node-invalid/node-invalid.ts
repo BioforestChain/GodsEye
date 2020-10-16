@@ -146,7 +146,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
         }))
         nodeArr.push({ host: node.hostname, password: item.password })
       }
-      if (nodeArr.length === 0) return this.errorMessage = '文件中未发现失效节点'
+      if (nodeArr.length === 0) return this.errorMessage = '文件中未发现可以校验密码的节点'
       const resArr = await Promise.all(promiseArr)
       const successNodeArr = [], failNodeArr = []
       for (let i = 0, l = resArr.length; i < l; i++) {

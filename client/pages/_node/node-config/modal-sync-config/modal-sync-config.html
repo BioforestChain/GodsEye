@@ -6,6 +6,7 @@
 </ion-header>
 <ion-content>
   <div class="common-list selection-list" *ngIf="step === 1">
+    <div class="split-block"></div>
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
         <div class="left">
