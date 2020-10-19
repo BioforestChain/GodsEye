@@ -80,7 +80,7 @@
             <ion-slide>
               <div class="chain-content common-card">
                 <div class="detail" (click)="goDetail(item)">
-                  <p class="magic">链: {{ item.magic }}</p>
+                  <p class="magic">{{ item.chainName }} - {{ item.magic }}</p>
                   <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
                   <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
                   <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
