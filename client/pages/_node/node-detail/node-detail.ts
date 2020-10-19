@@ -61,10 +61,6 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       if (this.node && this.node.addressList) {
         this.addressList = this.node.addressList.map(item => item.address)
         this.getNodeIdentity()
-        const res = await this.api.getVersionList({ limit: 50, offset: 0 })
-        const hasUpdate = this.nodeService.hasUpdate(this.node, res.data.infos)
-        this.node.isUpdateAvailable = hasUpdate
-        console.log(this.node)
       }
     })
   }
@@ -81,7 +77,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
 
   handleUpgradeNode() {
-    if (!this.node.isUpdateAvailable) {
+    if (!this.node.hasUpdate) {
       this.snackBar.success('已是最新版本')
       return
     }

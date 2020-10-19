@@ -62,7 +62,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       .subscribe(async x => {
         if (x) {
           await this.api.deleteVersion({ id: v.id })
-          await this.reloadVersionList()
+          this.versionList = await this.nodeService.updateVersionList(true)
         }
       })
   }
@@ -78,12 +78,10 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     private nav: NavController,
     private nodeService: NodeService,
     private confirm: Confirm,
-    private nodeUpdateHelper: NodeUpdateHelper,
     private loadingController: LoadingController
   ) {}
   ngOnInit() {}
   async ionViewWillEnter() {
-    await this.reloadVersionList()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeListAll = nodeList.sort((a, b) => {
         if (a.status === NODE_LIST_TYPE.OPEN) return -1
@@ -92,7 +90,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       })
       this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
-      this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
+      this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || (item.status === NODE_LIST_TYPE.OPEN && !item.hasAuth))
       this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
       })
@@ -100,29 +98,19 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       })
       this.nodeListMy = nodeList.filter(item => item.creator === this.userInfo.uid)
-      this.nodeListUpdate = []
-      this.nodeListAll
-        .filter(item => item.status === NODE_LIST_TYPE.OPEN)
-        .forEach(x => {
-          if (this.nodeService.hasUpdate(x, this.versionList)) {
-            this.nodeListUpdate.push(x)
-          }
-        })
+      this.nodeListUpdate = nodeList.filter(item => item.hasUpdate)
     })
-    if (this.tabGroup.selectedIndex === 1) {
-      this.reloadVersionList()
-    }
   }
-  selectedTabChange(event) {
+  async selectedTabChange(event) {
     // 有动画延迟
     if (event.index === 0) {
       setTimeout(() => {
         this.onContentScroll()
       }, 500)
     }
-    // if (event.index === 1) {
-    //   this.reloadVersionList()
-    // }
+    if (event.index === 1) {
+      this.versionList = await this.nodeService.updateVersionList(true)
+    }
     if (event.index == 2) {
       this.daReload()
     }
@@ -133,7 +121,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
         await this.nodeService.updateNodeList()
       }
       if (this.tabGroup.selectedIndex === 1) {
-        this.reloadVersionList()
+        this.versionList = await this.nodeService.updateVersionList(true)
       }
       if (this.tabGroup.selectedIndex == 2) {
         this.daReload()
@@ -145,15 +133,6 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ionViewWillLeave() {
     this.versionList = []
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-  }
-  @asyncLoadingGenerator()
-  async reloadVersionList() {
-    const res = await this.api.getVersionList({ offset: 0, limit: 999 })
-    if (res.code === 0) {
-      this.versionList = res.data.infos
-    } else {
-      this.snackBar.error(`r_${res.code}`)
-    }
   }
   daStatus: 1 | 2 | 3 | 4 | 5 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
   daHeight: null | number = null

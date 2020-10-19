@@ -9,7 +9,7 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import XLSX from 'xlsx'
-import { getVersionNumber } from '@helpers/utils'
+import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 
 
 
@@ -34,6 +34,8 @@ export interface NodeDetail {
   status: NODE_LIST_TYPE // 开机/关机/加载中
   identityStatus: NODE_LIST_TYPE // 有无身份
   bindIdentityStatus: NODE_LIST_TYPE // 有无绑定身份
+  hasUpdate: boolean,
+  hasAuth: boolean
 }
 
 @Injectable()
@@ -41,11 +43,13 @@ export class NodeService {
   private nodeListSubject: ReplaySubject<any> = new ReplaySubject(1)
   nodeListObservable = this.nodeListSubject.asObservable()
   nodeList: NodeDetail[] = []
+  versionList = []
 
   constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes, private snackBar: SnackBar) {}
   serverInfo = this.appService.getServerInfo()
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
+  // 获取节点列表
   async updateNodeList() {
     this.serverInfo = this.appService.getServerInfo()
     this.chainInfo = this.appService.getChainInfo()
@@ -55,6 +59,7 @@ export class NodeService {
      * 1：开机 => 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * */
     const { data } = await this.api.getNodeList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    await this.updateVersionList()
     const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map((item) => {
       item.identityStatus = NODE_LIST_TYPE.IDENTITY
       return item
@@ -71,6 +76,23 @@ export class NodeService {
     this.nodeListSubject.next(this.nodeList)
     this.pollingNodeDetail()
   }
+  // 获取更新列表，isUpdateHasUpdate： 是否主动更新 nodeList 的 hasUpdate，用于版本增删改查之后
+  async updateVersionList(isUpdateHasUpdate = false) {
+    const res = await this.api.getVersionList({ offset: 0, limit: 999 })
+    if (res.code === 0) {
+      this.versionList = res.data.infos
+      if (isUpdateHasUpdate) {
+        this.nodeList.forEach(item => {
+          item.hasUpdate = this.hasUpdate(item, this.versionList)
+        })
+        this.nodeListSubject.next(this.nodeList)
+      }
+      return this.versionList
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  // 轮询获取节点详情
   pollingNodeDetail(host?) {
     if (host) {
       this.getNodeDetailAjax(host)
@@ -84,50 +106,57 @@ export class NodeService {
   }
 
   async getNodeDetailAjax(detail) {
-    const node = await this.getDbNode(detail.hostname)
-    if (!node) {
-      Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
-    } else {
-      const a = Date.now()
-      const res = await this.api.getSystemNodeInfo({
-        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-        hostname: detail.hostname,
-        port: detail.port,
-        data: { verifyType: '001', verifyKey: '' },
-      })
-      if (res.code === 0) {
-        if (res.data.success) {
-          const b = Date.now()
-          let bindIdentityStatus,
-            identityStatus,
-            status = NODE_LIST_TYPE.OPEN
-          if (res.data.data.nodeInfo.addressList && res.data.data.nodeInfo.addressList.length > 0) {
-            res.data.data.nodeInfo.addressList = res.data.data.nodeInfo.addressList.reverse()
-            bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
-            identityStatus = NODE_LIST_TYPE.IDENTITY
-          } else {
-            bindIdentityStatus = NODE_LIST_TYPE.NOT_BIND_IDENTITY
-            identityStatus = detail.identityStatus
-          }
-          Object.assign(detail, res.data.data.nodeInfo, {
-            delay: b - a,
-            status,
-            bindIdentityStatus,
-            identityStatus,
-          })
-        } else if (res.code === 10149) { // 节点通信异常， websocket error
-          Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
+    // 能获取到节点信息，在判断是否有密码
+    const dbNode = await this.getDbNode(detail.hostname)
+
+    const a = Date.now()
+    const res = await this.api.getSystemNodeInfo({
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,      hostname: detail.hostname,
+      port: detail.port,
+      data: dbNode ? { verifyType: '001', verifyKey: await cryptoSha256(dbNode.password)} : { verifyType: '001', verifyKey: '' }, // 有密码传密码，没密码用服务器的
+    })
+    if (res.code === 0) {
+      if (res.data.success) {
+        const b = Date.now()
+        let bindIdentityStatus,
+          identityStatus,
+          status = NODE_LIST_TYPE.OPEN
+        if (res.data.data.nodeInfo.addressList && res.data.data.nodeInfo.addressList.length > 0) {
+          res.data.data.nodeInfo.addressList = res.data.data.nodeInfo.addressList.reverse() // 倒叙，让后加的节点在前面
+          bindIdentityStatus = NODE_LIST_TYPE.BIND_IDENTITY
+          identityStatus = NODE_LIST_TYPE.IDENTITY
         } else {
+          bindIdentityStatus = NODE_LIST_TYPE.NOT_BIND_IDENTITY
+          identityStatus = detail.identityStatus
+        }
+        Object.assign(detail, res.data.data.nodeInfo, {
+          delay: b - a,
+          status,
+          bindIdentityStatus,
+          identityStatus,
+        })
+        detail.hasUpdate = this.hasUpdate(detail, this.versionList)
+        detail.hasAuth = !!dbNode // 有密码并且请求成功就是有权限
+      } else if (res.data.data.code === '31001') { // 矿机验证密码错误
+        if (dbNode) { // 如果用的本地密码
+            // 矿机密码错误，直接本地密码删了，不做标记，用服务器的密码在请求一遍
+            await this.deleteDbNode(detail.hostname)
+          this.getNodeDetailAjax(detail)
+        } else { // 如果用的服务器密码，就标记为失效节点
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
-      } else if (res.code === 1) {
-        Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
+      } else {
+        Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
       }
+    } else if (res.code === 1) {
+      Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
+    } else if (res.code === 10149) { // 节点通信异常， websocket error
+      Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
     }
     this.nodeListSubject.next(this.nodeList)
     return detail
   }
-
+  // 数据库查询、添加节点
   async getDbNode(host: string) {
     const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, gensisBlockSignature: this.chainInfo.gensisBlockSignature, email: this.userInfo.email, host })
     return node
@@ -135,6 +164,9 @@ export class NodeService {
   async getDbNodes() {
     const nodes = await this.dbNodes.getNodes()
     return nodes
+  }
+  async deleteDbNode(host: string) {
+    await this.dbNodes.deleteNode({ serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, host })
   }
 
   async addNode(node: { host: string; password: string }) {
@@ -147,6 +179,7 @@ export class NodeService {
     })
     await this.dbNodes.addNodes(entities)
   }
+  // 数据分析相关功能
   daTableDataTransfer(data) {
     data.forEach((item) => {
       if (item.type !== undefined) item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
@@ -209,6 +242,7 @@ export class NodeService {
       else this.snackBar.error('当前暂不支持导出')
     }
   }
+  // 节点更新相关
   hasUpdate(node, versionList) {
     let currentOS = node.platform // 'win32','darwin', 'linux'
     if(!currentOS){

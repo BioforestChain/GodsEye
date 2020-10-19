@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core'
+import { Component, ViewChild } from '@angular/core'
 import './node-invalid.scss'
 import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { Subscription } from 'rxjs'
@@ -17,7 +17,7 @@ import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
   selector: 'node-invalid',
   templateUrl: 'node-invalid.html',
 })
-export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
+export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   @ViewChild('input') input
   @ViewChild(FormGroupDirective) formDirective
   public form = new FormGroup({
@@ -45,11 +45,9 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
 
   result
 
-  ngOnInit() {
-  }
   ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID)
+      this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || (item.status === NODE_LIST_TYPE.OPEN && !item.hasAuth))
     })
   }
   handleFileChange(f){

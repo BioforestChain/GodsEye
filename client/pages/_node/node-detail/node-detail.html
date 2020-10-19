@@ -80,7 +80,7 @@
       <span class="i-icon menu-dle2"></span>
       <div>{{ 'n_deleteNode' | fanyi }}</div>
     </div>
-    <div [ngClass]="['btn',node.isUpdateAvailable?'dot':'']" (click)="handleUpgradeNode()">
+    <div [ngClass]="['btn',node.hasUpdate?'dot':'']" (click)="handleUpgradeNode()">
       <span class="i-icon menu-up"></span>
       <div>{{ 'n_upgradeNode' | fanyi }}</div>
     </div>

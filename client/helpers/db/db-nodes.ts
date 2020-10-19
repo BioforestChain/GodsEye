@@ -48,6 +48,9 @@ export class DBNodes {
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }
+  async deleteNode({ serverName, magic, host, email }) {
+    await this.store.where({ serverName, magic, host, email }).delete()
+  }
   async existKey(obj: { [s: string]: any }) {
     const key = Object.keys(obj)[0]
     return this.store.get(key)

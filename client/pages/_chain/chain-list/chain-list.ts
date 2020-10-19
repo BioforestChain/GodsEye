@@ -16,7 +16,7 @@ import * as _ from 'lodash'
   templateUrl: 'chain-list.html',
 })
 export class ChainList implements ViewWillEnter, ViewWillLeave {
-  public list: { gensisBlockSignature:string, magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
+  public list: { gensisBlockSignature:string,  chainName: string, magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   userIsSuperAdmin = this.appService.userIsSuperAdmin
