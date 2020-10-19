@@ -229,18 +229,20 @@ export class NodeAdd implements ViewWillLeave {
         let begin = 0
         for (let i = 0; i < host.length; i++) {
           const p = host[i]
-          const accounts = {}
+          const accounts: { [address: string]: { secret: string; secondSecret?: string } } = {}
           // secrets.slice(aveCount, aveCount + aveCount)
           // 平均分配节点，多余的给最后一台
           for (const _secret of secrets.slice(begin, i === host.length - 1 ? undefined : begin + aveCount)) {
-            let secret!: string
             if (Array.isArray(_secret)) {
-              secret = _secret[0]
+              const address = await getAddressFromSecret(_secret[0], this.chainInfo.bnid)
+              accounts[address] = {
+                secret: await mapp2pProtocolHelper.encrypt(password, _secret[0]),
+                secondSecret: await mapp2pProtocolHelper.encrypt(password, _secret[1]),
+              }
             } else {
-              secret = _secret
+              const address = await getAddressFromSecret(_secret, this.chainInfo.bnid)
+              accounts[address] = { secret: await mapp2pProtocolHelper.encrypt(password, _secret) }
             }
-            const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
-            accounts[address] = await mapp2pProtocolHelper.encrypt(password, secret)
           }
           const node = {
             host: p,
@@ -254,16 +256,18 @@ export class NodeAdd implements ViewWillLeave {
         const peers = json.peers
         for (const item of peers) {
           if (!item.host || !item.password || !Array.isArray(item.secrets)) continue
-          const accounts = {}
+          const accounts: { [address: string]: { secret: string; secondSecret?: string } } = {}
           for (const item2 of item.secrets) {
-            let secret
             if (Array.isArray(item2)) {
-              secret = item2[0]
+              const address = await getAddressFromSecret(item2[0], this.chainInfo.bnid)
+              accounts[address] = {
+                secret: await mapp2pProtocolHelper.encrypt(item.password, item2[0]),
+                secondSecret: await mapp2pProtocolHelper.encrypt(item.password, item2[1]),
+              }
             } else {
-              secret = item2
+              const address = await getAddressFromSecret(item2, this.chainInfo.bnid)
+              accounts[address] = { secret: await mapp2pProtocolHelper.encrypt(item.password, item2) }
             }
-            const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
-            accounts[address] = await mapp2pProtocolHelper.encrypt(item.password, secret)
           }
           const node = {
             host: item.host,
@@ -285,14 +289,14 @@ export class NodeAdd implements ViewWillLeave {
           if (json.autoGroup) {
             successList.push({
               password: json.password,
-              host: item.host.split(':')[0]
+              host: item.host.split(':')[0],
             })
           } else {
             for (const item2 of json.peers) {
               if (item.host === item2.host) {
                 successList.push({
                   password: item2.password,
-                  host: item.host.split(':')[0]
+                  host: item.host.split(':')[0],
                 })
               }
             }
