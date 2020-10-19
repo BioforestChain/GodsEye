@@ -166,7 +166,7 @@ export class NodeService {
     return nodes
   }
   async deleteDbNode(host: string) {
-    await this.dbNodes.deleteNode({ serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, host })
+    await this.dbNodes.deleteNode({ serverName: this.serverInfo.name, gensisBlockSignature: this.chainInfo.gensisBlockSignature, email: this.userInfo.email, host })
   }
 
   async addNode(node: { host: string; password: string }) {
