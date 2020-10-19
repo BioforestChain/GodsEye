@@ -307,8 +307,8 @@ mat-checkbox.common {
         background-color: transparent;
         .mat-checkbox-checkmark {
           margin-top: 0.2rem;
-          margin-left: 0.25rem;
-          width: 70%;
+          margin-left: 0.15rem;
+          width: 80%;
           .mat-checkbox-checkmark-path {
             stroke-width: 4px;
           }
@@ -391,7 +391,7 @@ mat-checkbox.common {
 }
 .common-list {
   background: $color-bg;
-  .mat-selection-list {
+  mat-selection-list {
     padding-top: 0;
     .mat-list-item {
       background-color: #fff !important;
@@ -402,8 +402,7 @@ mat-checkbox.common {
       flex-direction: row !important;
     }
     .mat-list-text {
-      display: flex;
-      flex-direction: row;
+      flex-direction: row !important;
       .left {
         flex: 1;
         :nth-child(1) {
@@ -429,15 +428,19 @@ mat-checkbox.common {
   }
   &.selection-list {
     mat-pseudo-checkbox {
-      //width: $size-20;
-      //height: $size-20;
+      width: $size-20;
+      height: $size-20;
       border-radius: $size-20;
       margin-right: $size-8;
       &.mat-pseudo-checkbox-checked {
         border-color: $color-main;
-        background: #fff;
+        background: unset;
         &:after {
           color: $color-main;
+          width: .8rem;
+          height: .33rem;
+          top: .3rem;
+          left: .13rem;
         }
       }
     }
