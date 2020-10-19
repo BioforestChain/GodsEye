@@ -34,10 +34,22 @@ export class ChainAdminManage implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async getChainList(event?) {
-    const res = await this.api.getChainList({ limit: 50, offset: 0 })
+    
+    let otherList=[]
+    const usersRes = await this.api.getUserList()
+    if(usersRes.code===0){
+      otherList = usersRes.data.otherList
+    }
+    const res = await this.api.getChainList({ limit: 100, offset: 0 })
     const chain = res.data.infos.find(x=>x.magic===this.magic)
     if(chain){
-      this.otherList = pySegSort(chain.manager.map(x=>({...x,checked:false})))
+      chain.manager.forEach(x=>{
+        const user = otherList.find(m=>m.email===x.email)
+        if(user){
+          user.checked=true
+        }
+      })
+      this.otherList = pySegSort(otherList)
     }
     if(event){
       event.target.complete()
