@@ -15,9 +15,10 @@ export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisB
             {
                 $project: {
                     magic: '$gensisBlock.magic',
-                    bnid: '$gensisBlock.remark.bnid',
-                    assetType: '$gensisBlock.remark.assetType',
-                    chainName: '$gensisBlock.remark.chainName',
+                    bnid: '$gensisBlock.asset.genesisAsset.bnid',
+                    assetType: '$gensisBlock.asset.genesisAsset.assetType',
+                    chainName: '$gensisBlock.asset.genesisAsset.chainName',
+                    gensisBlockSignature: '$gensisBlock.signature',
                     createdAt: 1,
                     _id: 0,
                 },
@@ -25,5 +26,17 @@ export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisB
             { $limit: limit },
             { $skip: offset },
         ])
+    }
+
+    async isChainExist(signature: string) {
+        // const [chainName, magic] = chainTag.split('-')
+        const gensisBlockInfo = await this.getOneData({ 'gensisBlock.signature': signature }, {}, { _id: 0, 'gensisBlock.signature': 1 })
+        return !!gensisBlockInfo
+    }
+
+    async getGensisBlockBySignature(signature: string) {
+        const genesisInfo = await this.model.findOne({ 'gensisBlock.signature': signature }, { _id: 0, gensisBlock: 1 })
+        if (!genesisInfo) throw new Error('genesisInfo not exist')
+        return genesisInfo.gensisBlock
     }
 }

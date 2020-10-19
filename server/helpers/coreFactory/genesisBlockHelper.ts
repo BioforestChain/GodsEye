@@ -6,7 +6,7 @@ export class GenesisBlockHelper {
     constructor(private configOptions: BFChainCoreTools.ConfigOptions) {
         this._bfchainGenesisInfo = new BFChainGenesisInfo(this.configOptions);
     }
-    _genesisBlock: BFChainCore.BlockJSON<BFChainCore.GenesisBlockRemarkJSON> | undefined;
+    _genesisBlock: BFChainCore.BlockJSON<BFChainCore.GenesisBlockAssetJSON> | undefined;
     get genesisBlockJson() {
         if (!this._genesisBlock) {
             const { genesisBlock } = this._bfchainGenesisInfo.getGenesisInfo();

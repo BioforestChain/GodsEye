@@ -71,7 +71,6 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         const ruleConfig = this._checkModel.model[model]
         if (!ruleConfig) return
         try {
-            logger.debug(`_sendToCheck`)
             logger.debug(args)
             await this._check(ruleConfig, args, '', ctx)
         } catch (e) {

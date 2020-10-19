@@ -32,11 +32,11 @@ class CoreHelper {
      * @param genesisBlock
      * @param netType
      */
-    getConfigHelper(genesisBlock: BFChainCore.BlockJSON<BFChainCore.GenesisBlockRemarkJSON> /*  = this.getGenesisBlock() */) {
+    getConfigHelper(genesisBlock: BFChainCore.BlockJSON<BFChainCore.GenesisBlockAssetJSON> /*  = this.getGenesisBlock() */) {
         if (!genesisBlock) {
             throw new Error(`Failed to get genesis block`)
         }
-        return new ConfigHelper(genesisBlock)
+        return new ConfigHelper(genesisBlock, '')
     }
 
     cacheMap = new Map<string, BFChainCore>()
@@ -44,7 +44,7 @@ class CoreHelper {
      * 获取 core 包对象
      *
      */
-    getBfchainCore(genesisBlock: BFChainCore.BlockJSON<BFChainCore.GenesisBlockRemarkJSON> /*  = this.getGenesisBlock() */) {
+    getBfchainCore(genesisBlock: BFChainCore.BlockJSON<BFChainCore.GenesisBlockAssetJSON> /*  = this.getGenesisBlock() */) {
         const signature = genesisBlock && genesisBlock.signature
         if (signature) {
             const core = this.cacheMap.get(signature)

@@ -30,24 +30,20 @@ export class RemoteOp {
      */
     @SetApiTag('ADD_NODE')
     async addNodeInfo(ctx: KoaContext) {
-        let { name, host, accounts, password, magic, bnid } = ctx.request.body
+        let { name, host, accounts, password, gensisBlockSignature, bnid } = ctx.request.body
         const { uid } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const { hostname, port } = baseUtil.parseHost(host)
         //链存在否
-        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
-            { 'gensisBlock.magic': magic, 'gensisBlock.remark.bnid': bnid },
-            {},
-            { _id: 0, gensisBlock: 1 }
-        )) as any
+        const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         //节点名重复了吗
         if (name) {
-            const nameInfo = await this.__nodeDB.getOneData({ name, magic }, {}, { magic: 1, _id: 0 })
+            const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
             if (nameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
         }
         //hostname是否已有记录
-        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { magic: 1, _id: 0 })
+        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
         if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
         //验证节点密码
         const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY).catch(e => {
@@ -68,12 +64,12 @@ export class RemoteOp {
             .catch(e => {
                 throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
             })
-        if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.magic !== magic)
+        if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
             throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
-        await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+        await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, gensisBlockSignature, bnid, port })
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
-        const results = await this.__operationalHelper.addIdentity(hostname, port, password, uid, magic, secrets, addresses)
+        const results = await this.__operationalHelper.setAndBindIdentity(hostname, port, password, uid, gensisBlockSignature, secrets, addresses)
         const respData = baseUtil.calcResult(results, '绑定身份')
         let resultStatus = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
         if (respData.successCount > 0) resultStatus = ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
@@ -86,14 +82,10 @@ export class RemoteOp {
     @SetApiTag('ADD_NODE_BATCH')
     async addNodeInfoBatch(ctx: KoaContext) {
         const { uid } = ctx.userInfo!
-        let { magic, bnid, nodes } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        let { gensisBlockSignature, bnid, nodes } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         //链存在否
-        const gensisBlockInfo = (await this.__gensisBlockInfoDB.getOneData(
-            { 'gensisBlock.magic': magic, 'gensisBlock.remark.bnid': bnid },
-            {},
-            { _id: 0, gensisBlock: 1 }
-        )) as any
+        const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         const promiseArr = []
         const func = async (node: { name: string; host: string; accounts: { [key: string]: string }; password: string }) => {
@@ -120,11 +112,11 @@ export class RemoteOp {
                 })
                 //节点名重复了吗
                 if (name) {
-                    const nameInfo = await this.__nodeDB.getOneData({ name, magic }, {}, { magic: 1, _id: 0 })
+                    const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
                     if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
                 }
                 //hostname是否已有记录
-                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { magic: 1, _id: 0 })
+                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
                 if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
                 //验证节点密码
                 const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
@@ -143,19 +135,19 @@ export class RemoteOp {
                     .catch(e => {
                         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
                     })
-                if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.magic !== magic)
+                if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
                     throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
-                await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, magic, bnid, port })
+                await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, gensisBlockSignature, bnid, port })
             } catch (e) {
                 logger.error(`host:${host} e:`, e.message || e)
                 //添加节点失败
                 result.type = ADD_NODE_STATUS.ADD_NODE_FAIL
-                result.code = e.code ? e.code : RESPONSE_CODE.ERROR
+                result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
                 return result
             }
             const secrets: string[] = Object.values(accounts)
             const addresses: string[] = Object.keys(accounts)
-            const bindAccountResult = await this.__operationalHelper.addIdentity(hostname, port, password, uid, magic, secrets, addresses)
+            const bindAccountResult = await this.__operationalHelper.setAndBindIdentity(hostname, port, password, uid, gensisBlockSignature, secrets, addresses)
             if (!bindAccountResult) {
                 result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
@@ -196,15 +188,27 @@ export class RemoteOp {
      */
     @SetApiTag('ADD_IDENTITY')
     async addIdentity(ctx: KoaContext) {
-        let { hostname, accounts, magic } = ctx.request.body
+        let { hostname, accounts, gensisBlockSignature } = ctx.request.body
         const { uid } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1, creator: 1 })
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData(
+            { hostname, gensisBlockSignature },
+            {},
+            { _id: 0, gensisBlockSignature: 1, bnid: 1, password: 1, port: 1, creator: 1 }
+        )
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         if (nodeInfo.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
-        const results = await this.__operationalHelper.addIdentity(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+        const results = await this.__operationalHelper.setAndBindIdentity(
+            hostname,
+            nodeInfo.port,
+            nodeInfo.password,
+            uid,
+            gensisBlockSignature,
+            secrets,
+            addresses
+        )
         const respData = baseUtil.calcResult(results, '绑定身份')
         this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
@@ -216,15 +220,27 @@ export class RemoteOp {
     @SetApiTag('ADD_IDENTITY_BATCH')
     async addIdentityBatch(ctx: KoaContext) {
         const { uid } = ctx.userInfo!
-        let { magic, identityDatas /* hostname, accounts */ } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        let { gensisBlockSignature, identityDatas /* hostname, accounts */ } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const func = async (hostname: string, accounts: object) => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1, creator: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData(
+                { hostname, gensisBlockSignature },
+                {},
+                { _id: 0, gensisBlockSignature: 1, bnid: 1, password: 1, port: 1, creator: 1 }
+            )
             if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
             if (nodeInfo.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
             const secrets: string[] = Object.values(accounts)
             const addresses: string[] = Object.keys(accounts)
-            const results = await this.__operationalHelper.addIdentity(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+            const results = await this.__operationalHelper.setAndBindIdentity(
+                hostname,
+                nodeInfo.port,
+                nodeInfo.password,
+                uid,
+                gensisBlockSignature,
+                secrets,
+                addresses
+            )
             // const respData = baseUtil.calcResult(results, '绑定身份')
             return baseUtil.calcResult(results, '绑定身份')
         }
@@ -259,13 +275,13 @@ export class RemoteOp {
      */
     @SetApiTag('DELETE_IDENTITY_BATCH')
     async delIdentityBatch(ctx: KoaContext) {
-        const { hostname, addresses, magic } = ctx.request.body
+        const { hostname, addresses, gensisBlockSignature } = ctx.request.body
         const { uid } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, creator: 1 })
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1, creator: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         if (nodeInfo.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-        await this.__nodeIdentityDB.model.remove({ address: { $in: addresses }, hostname, magic })
+        await this.__nodeIdentityDB.model.remove({ address: { $in: addresses }, hostname, gensisBlockSignature })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -274,11 +290,15 @@ export class RemoteOp {
      */
     @SetApiTag('GET_IDENTITY_LIST')
     async getIdentitieList(ctx: KoaContext) {
-        const { hostname, magic } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const { hostname, gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData(
+            { hostname, gensisBlockSignature },
+            {},
+            { _id: 0, gensisBlockSignature: 1, bnid: 1, password: 1, port: 1 }
+        )
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const identities = await this.__nodeIdentityDB.model.find({ hostname, magic }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
+        const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
@@ -287,20 +307,32 @@ export class RemoteOp {
      */
     @SetApiTag('BIND_IDENTITY_BATCH')
     async bindingIdentityBatch(ctx: KoaContext) {
-        const { hostnames, magic } = ctx.request.body
+        const { hostnames, gensisBlockSignature } = ctx.request.body
         const { uid } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const func = async (hostname: string) => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData(
+                { hostname, gensisBlockSignature },
+                {},
+                { _id: 0, gensisBlockSignature: 1, bnid: 1, password: 1, port: 1 }
+            )
             if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-            const identities = await this.__nodeIdentityDB.model.find({ hostname, magic }, { _id: 0, key: 1, address: 1 })
+            const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, key: 1, address: 1 })
             const secrets: string[] = []
             const addresses: string[] = []
             for (let identity of identities) {
                 secrets.push(identity.key)
                 addresses.push(identity.address)
             }
-            const apiResult = await this.__operationalHelper.addIdentity(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
+            const apiResult = await this.__operationalHelper.setAndBindIdentity(
+                hostname,
+                nodeInfo.port,
+                nodeInfo.password,
+                uid,
+                gensisBlockSignature,
+                secrets,
+                addresses
+            )
             return baseUtil.calcResult(apiResult, '绑定身份')
         }
         const promiseArr = []
@@ -336,11 +368,11 @@ export class RemoteOp {
      */
     @SetApiTag('CLOSE_NODE_BATCH')
     async closeNodeBatch(ctx: KoaContext) {
-        const { data, magic } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { data, gensisBlockSignature } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
         const func = async (hostname: string, password: string): Promise<BFChainGodEyes.ApiReturnType> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, hostname: 1, port: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, port: 1 })
             if (!nodeInfo)
                 return {
                     success: false,
@@ -382,8 +414,8 @@ export class RemoteOp {
      */
     @SetApiTag('CHANGE_NODE_PASSWORD_BATCH')
     async changePasswordBatch(ctx: KoaContext) {
-        const { data, magic, onlyLocal } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { data, gensisBlockSignature, onlyLocal } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
         const func = async (
             hostname: string,
@@ -392,7 +424,7 @@ export class RemoteOp {
             newEncryptedPassword: string,
             accounts: { [key: string]: string }
         ): Promise<BFChainGodEyes.ApiReturnType> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
             if (!nodeInfo)
                 return {
                     success: false,
@@ -428,10 +460,10 @@ export class RemoteOp {
                     )
                 }
                 if (result && result.success) {
-                    await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
+                    await this.__nodeDB.model.updateOne({ hostname, gensisBlockSignature }, { $set: { password: newPassword } })
                     //只有远程节点修改成功才更新身份的密钥
                     const subFunc = async (address: string, secret: string) => {
-                        await this.__nodeIdentityDB.model.updateOne({ address, hostname, magic }, { $set: { key: secret } })
+                        await this.__nodeIdentityDB.model.updateOne({ address, hostname, gensisBlockSignature }, { $set: { key: secret } })
                     }
                     const subPromiseArr = []
                     for (let address in accounts) {
@@ -463,11 +495,11 @@ export class RemoteOp {
      */
     @SetApiTag('GET_IDENTITY_SECRET_BATCH')
     async getIdentitySecerts(ctx: KoaContext) {
-        const { hostname, magic } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1 })
+        const { hostname, gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const identities = await this.__nodeIdentityDB.model.find({ hostname, magic }, { _id: 0, address: 1, key: 1 })
+        const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, key: 1 })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
@@ -476,18 +508,22 @@ export class RemoteOp {
      */
     @SetApiTag('SET_IDENTITY_SECRET_BATCH')
     async setIdentitySecertsAndNodePassword(ctx: KoaContext) {
-        const { hostname, magic, accounts, newPassword } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const { hostname, gensisBlockSignature, accounts, newPassword } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData(
+            { hostname, gensisBlockSignature },
+            {},
+            { _id: 0, gensisBlockSignature: 1, bnid: 1, password: 1, port: 1 }
+        )
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const func = async (address: string, secret: string) => {
-            await this.__nodeIdentityDB.model.updateOne({ address, hostname, magic }, { $set: { key: secret } })
+            await this.__nodeIdentityDB.model.updateOne({ address, hostname, gensisBlockSignature }, { $set: { key: secret } })
         }
         const promiseArr = []
         for (let address in accounts) {
             promiseArr.push(func(address, accounts[address]))
         }
-        await this.__nodeDB.model.updateOne({ hostname, magic }, { $set: { password: newPassword } })
+        await this.__nodeDB.model.updateOne({ hostname, gensisBlockSignature }, { $set: { password: newPassword } })
         await Promise.all(promiseArr)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
@@ -497,14 +533,14 @@ export class RemoteOp {
      */
     @SetApiTag('DEL_NODE_BATCH')
     async delNodeBatch(ctx: KoaContext) {
-        const { hostnames, magic } = ctx.request.body
+        const { hostnames, gensisBlockSignature } = ctx.request.body
         const { uid } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodes = await this.__nodeDB.model.find({ hostname: { $in: hostnames }, magic }, { _id: 0, creator: 1, hostname: 1 })
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodes = await this.__nodeDB.model.find({ hostname: { $in: hostnames }, gensisBlockSignature }, { _id: 0, creator: 1, hostname: 1 })
         for (let node of nodes) {
             if (node.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `hostname: ${node.hostname}`)
         }
-        await this.__operationalHelper.deleteNodeBatch(hostnames, magic)
+        await this.__operationalHelper.deleteNodeBatch(hostnames, gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -513,11 +549,11 @@ export class RemoteOp {
      */
     @SetApiTag('GET_NODE_LIST')
     async getNodeList(ctx: KoaContext) {
-        const { magic, uid } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature, uid } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const myNodes = await this.__nodeDB.model.find(
-            { magic, uid },
-            { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, magic: 1, password: 1, name: 1 }
+            { gensisBlockSignature, uid },
+            { _id: 0, updatedAt: 1, createdAt: 1, creator: 1, hostname: 1, port: 1, gensisBlockSignature: 1, password: 1, name: 1 }
         )
         const func = async (node: BFChainGodEyesMongoModel.NodeInfoMongoModel) => {
             let result: {
@@ -541,7 +577,7 @@ export class RemoteOp {
                 password: node.password,
                 creator: node.creator,
             }
-            const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, magic }, {}, { _id: 0, hostname: 1 })
+            const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1 })
             if (haveData) {
                 result.type = NODE_LIST_TYPE.HAVE_IDENTITY
                 return result
@@ -587,9 +623,13 @@ export class RemoteOp {
      */
     @SetApiTag('PROXY_NODE')
     async proxy(ctx: KoaContext) {
-        const { hostname, port, data, apiPath, magic } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, magic }, {}, { _id: 0, magic: 1, bnid: 1, password: 1, port: 1 })
+        const { hostname, port, data, apiPath, gensisBlockSignature } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeInfo = await this.__nodeDB.getOneData(
+            { hostname, gensisBlockSignature },
+            {},
+            { _id: 0, gensisBlockSignature: 1, bnid: 1, password: 1, port: 1 }
+        )
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         if (data.hasOwnProperty('verifyKey') && !data['verifyKey']) {
             data.verifyKey = nodeInfo.password

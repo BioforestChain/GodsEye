@@ -257,8 +257,8 @@ export const API_OPTION = {
     CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 4 },
     /**绑定链 */
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
-    /**解绑链 */
-    UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
+    // /**解绑链 */
+    // UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
     /**上传安装包 */
     UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 4 },
     /**删除版本 */
@@ -297,6 +297,8 @@ export const API_OPTION = {
     EXPORT_ANALYZE_DATA_RESULT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/export', auth: 4 },
     /**设置邮件发送配置 */
     SET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.PUT, path: '/mail/config', auth: 8 },
+    /**获取邮件发送配置 */
+    GET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.GET, path: '/mail/config', auth: 8 },
 }
 
 export enum CHAIN_API_PATH {

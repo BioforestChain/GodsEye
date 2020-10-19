@@ -505,17 +505,17 @@ export class CheckModel {
                 offset: crco([integerGte0], undefined, true),
             },
             GET_CHAIN: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             DELETE_CHAIN: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             GET_CHAIN_CUSTOM_CONFIG: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 name: crco([stringOfLengthGT0]),
             },
             SET_CHAIN_CUSTOM_CONFIG: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 name: crco([stringOfLengthGT0]),
                 config: crco([object]),
             },
@@ -553,12 +553,12 @@ export class CheckModel {
                 // secrets: crco([stringArray], [RESPONSE_CODE.UNQUALIFIED_NODE_SECRET], true),
                 // addresses: crco([stringArray], undefined, true),
                 accounts: crco([object]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 bnid: crco([stringOfLengthGT0]),
             },
             ADD_IDENTITY: {
                 hostname: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 accounts: crco([object]),
                 // creator: crco([stringOfLengthGT0]),
                 // secrets: crco([notEmptyStringArray]),
@@ -566,11 +566,11 @@ export class CheckModel {
             },
             GET_IDENTITY_LIST: {
                 hostname: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             DELETE_IDENTITY_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 // creator: crco([stringOfLengthGT0]),
                 addresses: crco([notEmptyStringArray]),
             },
@@ -580,56 +580,57 @@ export class CheckModel {
                 // secrets: crco([notEmptyStringArray]),
                 // addresses: crco([notEmptyStringArray]),
                 identityDatas: crco([identityDatas]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             ADD_NODE_BATCH: {
                 nodes: crco([array]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 bnid: crco([stringOfLengthGT0]),
             },
             CLOSE_NODE_BATCH: {
                 data: crco([object]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             CHANGE_NODE_PASSWORD_BATCH: {
                 data: crco([nodeChangePassword]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 onlyLocal: crco([isBoolean], undefined, true),
             },
             BIND_IDENTITY_BATCH: {
                 hostnames: crco([notEmptyStringArray]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             GET_IDENTITY_SECRET_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             SET_IDENTITY_SECRET_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 accounts: crco([object]),
                 newPassword: crco([stringOfLengthGT0]),
             },
             DEL_NODE_BATCH: {
                 hostnames: crco([notEmptyStringArray]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             PROXY_NODE: {
                 hostname: crco([stringOfLengthGT0]),
                 data: crco([object]),
                 port: crco([numbergte0], undefined, true),
                 apiPath: crco([stringOfLengthGT0]),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             GET_NODE_LIST: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             BIND_CHAIN: {
-                bindDatas: crco([object]),
+                email: crco([stringOfLengthGT0]),
+                gensisBlockSignatures: crco([stringArray]),
             },
-            UNBIND_CHAIN: {
-                unbindDatas: crco([object]),
-            },
+            // UNBIND_CHAIN: {
+            //     unbindDatas: crco([object]),
+            // },
             UPLOAD_PACKAGE: {
                 packageFiles: crco([fileArrayNotEmpty]),
                 pictures: crco([fileArray], undefined, true),
@@ -640,7 +641,7 @@ export class CheckModel {
                 versionType: crco([versionType]),
                 content: crco([stringOfLength1_2000]),
                 height: crco([numbergte0]),
-                magic: crco([stringOfLengthGT0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0], undefined, true),
             },
             DELETE_VERSION: {
                 id: crco([stringOfLengthGT0]),
@@ -653,37 +654,37 @@ export class CheckModel {
                 version: crco([version]),
                 os: crco([packageOs]),
                 use: crco([versionUse]),
-                magic: crco([stringOfLengthGT0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0], undefined, true),
             },
             GET_LATEST_VERSION: {
                 os: crco([packageOs]),
                 use: crco([versionUse]),
-                magic: crco([stringOfLengthGT0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0], undefined, true),
             },
             GET_PACKAGE: {
                 version: crco([version]),
                 os: crco([packageOs]),
                 use: crco([versionUse]),
-                magic: crco([stringOfLengthGT0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0], undefined, true),
                 filename: crco([stringOfLengthGT0]),
             },
             GET_VERSION_IMAGE: {
                 version: crco([version]),
                 os: crco([packageOs]),
                 use: crco([versionUse]),
-                magic: crco([stringOfLengthGT0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0], undefined, true),
                 filename: crco([stringOfLengthGT0]),
             },
             GET_LATEST_CHAIN_DATA_INFO: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             IMPORT_CHAIN_DATA: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             ANALYZE_ASSETS: {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 address: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte1]),
                 endHeight: crco([integerGte1]),
@@ -691,7 +692,7 @@ export class CheckModel {
             ANALYZE_AWARD_DETAIL: {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 address: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte1]),
                 endHeight: crco([integerGte1]),
@@ -699,14 +700,14 @@ export class CheckModel {
             ANALYZE_DROP_BLOCK: {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte2]),
                 endHeight: crco([integerGte2]),
             },
             ANALYZE_QUERY_TRANSACTION: {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte1]),
                 endHeight: crco([integerGte1]),
                 // signature: crco([stringOfLengthGT0], undefined, true),
@@ -717,19 +718,19 @@ export class CheckModel {
             ANALYZE_AWARD: {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 startRound: crco([integerGte1]),
                 endRound: crco([integerGte1]),
             },
             ANALYZE_GET_CHAIN_HEIGHT: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             ANALYZE_SOURCE_TRANSACTION: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
                 signature: crco([stringOfLengthGT0]),
             },
             GET_IMPORT_CHAIN_DATA_STATUS: {
-                magic: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             EXPORT_ANALYZE_DATA_RESULT: {
                 id: crco([stringOfLengthGT0]),
@@ -741,6 +742,7 @@ export class CheckModel {
                 password: crco([stringOfLengthGT0]),
                 secure: crco([isBoolean]),
             },
+            GET_MAIL_SEND_CONFIG: {},
         }
         return ruleConfigs
     }

@@ -53,13 +53,14 @@ export class LocalOp {
         } catch (e) {
             throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
         }
-        if (genesisBlockJson.magic) {
-            const gensisBlockInfo = await this.__gensisBlockInfoDB.getOneData(
-                { 'gensisBlock.magic': genesisBlockJson.magic },
-                {},
-                { _id: 0, 'gensisBlock.magic': 1 }
-            )
-            if (gensisBlockInfo) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
+        if (genesisBlockJson.signature) {
+            // const gensisBlockInfo = await this.__gensisBlockInfoDB.getOneData(
+            //     { 'gensisBlock.magic': genesisBlockJson.magic },
+            //     {},
+            //     { _id: 0, 'gensisBlock.magic': 1 }
+            // )
+            const isExist = await this.__gensisBlockInfoDB.isChainExist(genesisBlockJson.signature)
+            if (isExist) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
         }
         try {
             const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
@@ -73,11 +74,15 @@ export class LocalOp {
             throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
         }
 
-        const configDoc = new this.__nodeManageConfigDB.model({ magic: genesisBlockJson.magic, name: 'default', config: NODE_MANAGE_DEFAULT_CONFIG })
-        await configDoc.save()
         const uid = ctx.userInfo!.uid
         const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
         await doc.save()
+        const configDoc = new this.__nodeManageConfigDB.model({
+            gensisBlockSignature: genesisBlockJson.signature,
+            name: 'default',
+            config: NODE_MANAGE_DEFAULT_CONFIG,
+        })
+        await configDoc.save()
 
         //存到数据库,然后删除
         for (const filename in ctx.request.files) {
@@ -96,10 +101,10 @@ export class LocalOp {
     @SetApiTag('GET_CHAIN_LIST')
     async getChainList(ctx: KoaContext) {
         const query = ctx.request.query
-        const { role, bindingMagics } = ctx.userInfo!
+        const { role, bindingGensisBlockSignatures } = ctx.userInfo!
         //除了超管,其他人只能看到自己绑定的链
         if (role !== ROLE.SUPER_ADMIN) {
-            query['gensisBlock.magic'] = { $in: bindingMagics }
+            query['gensisBlock.signature'] = { $in: bindingGensisBlockSignatures }
         }
         const offset = Number.isInteger(parseInt(query.offset)) ? parseInt(query.offset) : 0
         const limit = Number.isInteger(parseInt(query.limit)) ? parseInt(query.limit) : 10
@@ -107,7 +112,9 @@ export class LocalOp {
         delete query['limit']
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
         for (let info of infos) {
-            const users = await this.__userDB.model.find({ bindingMagics: info.magic, role: ROLE.ADMIN }, { _id: 0, email: 1, name: 1 }).lean()
+            const users = await this.__userDB.model
+                .find({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: ROLE.ADMIN }, { _id: 0, email: 1, name: 1 })
+                .lean()
             info.manager = users
         }
         const count = await this.__gensisBlockInfoDB.getCounts(query)
@@ -131,8 +138,8 @@ export class LocalOp {
     @SetApiTag('DELETE_CHAIN')
     async deleteChain(ctx: KoaContext) {
         const query = ctx.request.body
-        await this.__nodeManageConfigDB.dbDelete({ magic: query.magic })
-        const result = await this.__gensisBlockInfoDB.dbDelete({ 'gensisBlock.magic': query.magic })
+        await this.__nodeManageConfigDB.dbDelete({ gensisBlockSignature: query.gensisBlockSignature })
+        const result = await this.__gensisBlockInfoDB.dbDelete({ 'gensisBlock.signature': query.gensisBlockSignature })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -142,9 +149,9 @@ export class LocalOp {
      */
     @SetApiTag('GET_CHAIN_CUSTOM_CONFIG')
     async getChainCustomConfig(ctx: KoaContext) {
-        const { magic, name } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__nodeManageConfigDB.model.findOne({ magic, name }, { _id: 0, magic: 1, name: 1, config: 1 })
+        const { gensisBlockSignature, name } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__nodeManageConfigDB.model.findOne({ gensisBlockSignature, name }, { _id: 0, gensisBlockSignature: 1, name: 1, config: 1 })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -154,12 +161,12 @@ export class LocalOp {
      */
     @SetApiTag('SET_CHAIN_CUSTOM_CONFIG')
     async setChainCustomConfig(ctx: KoaContext) {
-        const { magic, name, config } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__nodeManageConfigDB.model.findOne({ magic, name }, { _id: 0, config: 1 })
+        const { gensisBlockSignature, name, config } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__nodeManageConfigDB.model.findOne({ gensisBlockSignature, name }, { _id: 0, config: 1 })
         if (!result) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_CUSTOM_CONFIG_NOT_EXIST)
         this.__baseUtil.mergeO2ToO1(result.config, config)
-        await this.__nodeManageConfigDB.model.updateOne({ magic, name }, { $set: { config: result.config } })
+        await this.__nodeManageConfigDB.model.updateOne({ gensisBlockSignature, name }, { $set: { config: result.config } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -169,93 +176,78 @@ export class LocalOp {
      */
     @SetApiTag('BIND_CHAIN')
     async bindChainBatch(ctx: KoaContext) {
-        const { bindDatas } = ctx.request.body
+        const { email, gensisBlockSignatures } = ctx.request.body
         const { role } = ctx.userInfo!
-        const func = async (email: string, magic: string) => {
-            const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
-            if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
-            const targetRole = targetUser.role
-            try {
-                if (role === ROLE.SUPER_ADMIN) {
-                    if (targetRole !== ROLE.ADMIN) throw 'should be admin'
-                    // } else if (role === ROLE.ADMIN) {
-                    //     if (targetRole !== ROLE.USER) throw 'should be user'
-                    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!,magic)) throw 'should be my bindingMagics'
-                } else {
-                    throw `your role wrong`
-                }
-            } catch (e) {
-                throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
+        // const func = async (email: string, gensisBlockSignature: string) => {
+        const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
+        if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
+        const targetRole = targetUser.role
+        try {
+            if (role === ROLE.SUPER_ADMIN) {
+                if (targetRole !== ROLE.ADMIN) throw 'should be admin'
+            } else {
+                throw `your role wrong`
             }
-            const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
-            if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-            await this.__userDB.model.updateOne({ email }, { $set: { bindingMagics: [magic] } })
-            // if (targetRole === ROLE.ADMIN) {
-            //     //如果对管理员操作,需要把原来绑定这个链的管理员给自动解绑了
-            //     await this.__userDB.model.updateOne({ bindingMagics: magic, role: ROLE.ADMIN }, { $pull: { bindingMagics: magic } })
-            //     await this.__userDB.model.updateOne({ email }, { $set: { bindingMagics: [magic] } })
-            // } else if (targetRole === ROLE.USER) {
-            //     await this.__userDB.model.updateOne({ email }, { $push: { bindingMagics: magic } })
-            // }
-            return email
+        } catch (e) {
+            throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
         }
-        const promiseArr = []
-        for (let email in bindDatas) {
-            promiseArr.push(func(email, bindDatas[email]))
+        for (let gensisBlockSignature of gensisBlockSignatures) {
+            const chain = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
+            if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST, gensisBlockSignature)
         }
-        await Promise.all(promiseArr)
+        await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: gensisBlockSignatures } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
-    /**
-     * 解绑链
-     * @param ctx
-     */
-    @SetApiTag('UNBIND_CHAIN')
-    async unbindChainBatch(ctx: KoaContext) {
-        const { unbindDatas } = ctx.request.body
-        const { role } = ctx.userInfo!
-        const func = async (email: string, magic: string) => {
-            const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
-            if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
-            const targetRole = targetUser.role
-            try {
-                if (role === ROLE.SUPER_ADMIN) {
-                    if (targetRole !== ROLE.ADMIN) throw 'should be admin'
-                    // } else if (role === ROLE.ADMIN) {
-                    //     if (targetRole !== ROLE.USER) throw 'should be user'
-                    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!,magic)) throw 'should be my bindingMagics'
-                } else {
-                    throw `your role wrong`
-                }
-            } catch (e) {
-                throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
-            }
-            const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
-            if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-            await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
-            // if (targetRole === ROLE.ADMIN) {
-            //     await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
-            // } else if (targetRole === ROLE.USER) {
-            //     await this.__userDB.model.updateOne({ email }, { $pull: { bindingMagics: magic } })
-            // }
-            return email
-        }
-        const promiseArr = []
-        for (let email in unbindDatas) {
-            promiseArr.push(func(email, unbindDatas[email]))
-        }
-        await Promise.all(promiseArr)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-    }
+    // /**
+    //  * 解绑链
+    //  * @param ctx
+    //  */
+    // @SetApiTag('UNBIND_CHAIN')
+    // async unbindChainBatch(ctx: KoaContext) {
+    //     const { unbindDatas } = ctx.request.body
+    //     const { role } = ctx.userInfo!
+    //     const func = async (email: string, magic: string) => {
+    //         const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
+    //         if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
+    //         const targetRole = targetUser.role
+    //         try {
+    //             if (role === ROLE.SUPER_ADMIN) {
+    //                 if (targetRole !== ROLE.ADMIN) throw 'should be admin'
+    //                 // } else if (role === ROLE.ADMIN) {
+    //                 //     if (targetRole !== ROLE.USER) throw 'should be user'
+    //                 //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!,magic)) throw 'should be my bindingGensisBlockSignatures'
+    //             } else {
+    //                 throw `your role wrong`
+    //             }
+    //         } catch (e) {
+    //             throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
+    //         }
+    //         const chain = await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': magic }, { _id: 0 })
+    //         if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
+    //         await this.__userDB.model.updateOne({ email }, { $pull: { bindingGensisBlockSignatures: magic } })
+    //         // if (targetRole === ROLE.ADMIN) {
+    //         //     await this.__userDB.model.updateOne({ email }, { $pull: { bindingGensisBlockSignatures: magic } })
+    //         // } else if (targetRole === ROLE.USER) {
+    //         //     await this.__userDB.model.updateOne({ email }, { $pull: { bindingGensisBlockSignatures: magic } })
+    //         // }
+    //         return email
+    //     }
+    //     const promiseArr = []
+    //     for (let email in unbindDatas) {
+    //         promiseArr.push(func(email, unbindDatas[email]))
+    //     }
+    //     await Promise.all(promiseArr)
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    // }
 
     /**
      * 获取版本信息
      */
     @SetApiTag('GET_VERSION')
     async getVersion(ctx: KoaContext) {
-        const { os, use, version, magic } = ctx.request.query
-        const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
+        const { os, use, version, gensisBlockSignature } = ctx.request.query
+        const versionInfo = await this.__versionDB.getVersion(version, use, os, gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo)
     }
 
@@ -264,8 +256,8 @@ export class LocalOp {
      */
     @SetApiTag('GET_LATEST_VERSION')
     async getLatestVersion(ctx: KoaContext) {
-        const { os, use, magic } = ctx.request.query
-        const versionInfo = await this.__versionDB.getLatestVersion(use, os, magic)
+        const { os, use, gensisBlockSignature } = ctx.request.query
+        const versionInfo = await this.__versionDB.getLatestVersion(use, os, gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo)
     }
 
@@ -274,16 +266,16 @@ export class LocalOp {
      */
     @SetApiTag('UPLOAD_PACKAGE')
     async postPackage(ctx: KoaContext) {
-        const { version, packageType, os, use, versionType, content, height, magic } = ctx.request.body
+        const { version, packageType, os, use, versionType, content, height, gensisBlockSignature } = ctx.request.body
         const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
-        if (use === VERSION_USE.BFCHAIN && !magic) throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `magic should be a string`)
+        if (use === VERSION_USE.BFCHAIN && !gensisBlockSignature) throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `gensisBlockSignature should be a string`)
         const versionFormatStr = this.__baseUtil.getVersion(version)
-        const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/`)
+        const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + gensisBlockSignature}/${versionFormatStr}/`)
         const packageSavePath = path.join(fileSaveRootPath, './package')
         const pictureSavePath = path.join(fileSaveRootPath, './picture')
         try {
             const { name } = ctx.userInfo!
-            if (use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic))
+            if (use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
             const versionNumber = this.__baseUtil.getVersionNumber(version)
             const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber }, { _id: false, versionNumber: 1 })
@@ -332,7 +324,7 @@ export class LocalOp {
                 totalSize,
                 files,
                 versionNumber,
-                magic,
+                gensisBlockSignature,
                 uploaderName: name,
                 images,
             })
@@ -365,11 +357,11 @@ export class LocalOp {
         const { id } = ctx.request.body
         const versionInfo = await this.__versionDB.model.findOneAndDelete({ id })
         if (versionInfo) {
-            const { use, os, magic, version } = versionInfo
-            if (magic && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const { use, os, gensisBlockSignature, version } = versionInfo
+            if (gensisBlockSignature && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
             const versionFormatStr = this.__baseUtil.getVersion(version)
             const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
-            const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/`)
+            const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + gensisBlockSignature}/${versionFormatStr}/`)
             this.__baseUtil.deleteDir(fileSaveRootPath)
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
@@ -380,16 +372,16 @@ export class LocalOp {
      */
     @SetApiTag('GET_PACKAGE')
     async getPackage(ctx: KoaContext) {
-        const { use, version, filename, os, magic } = ctx.request.query
+        const { use, version, filename, os, gensisBlockSignature } = ctx.request.query
 
         // 获取对应版本
-        const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
+        const versionInfo = await this.__versionDB.getVersion(version, use, os, gensisBlockSignature)
         if (!versionInfo) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_NOT_EXIST)
         const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const filePath = path.join(
             process.cwd(),
-            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/package/${filename}`
+            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + gensisBlockSignature}/${versionFormatStr}/package/${filename}`
         )
         if (!fs.existsSync(filePath)) {
             logger.error(`err requst filePath:${filePath}`)
@@ -408,16 +400,16 @@ export class LocalOp {
      */
     @SetApiTag('GET_VERSION_IMAGE')
     async getVersionImage(ctx: KoaContext) {
-        const { use, version, filename, os, magic } = ctx.request.query
+        const { use, version, filename, os, gensisBlockSignature } = ctx.request.query
 
         // 获取对应版本
-        const versionInfo = await this.__versionDB.getVersion(version, use, os, magic)
+        const versionInfo = await this.__versionDB.getVersion(version, use, os, gensisBlockSignature)
         if (!versionInfo) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_NOT_EXIST)
         const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const filePath = path.join(
             process.cwd(),
-            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + magic}/${versionFormatStr}/picture/${filename}`
+            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + gensisBlockSignature}/${versionFormatStr}/picture/${filename}`
         )
         if (!fs.existsSync(filePath)) {
             logger.error(`err requst filePath:${filePath}`)
@@ -436,10 +428,10 @@ export class LocalOp {
      */
     @SetApiTag('GET_LATEST_CHAIN_DATA_INFO')
     async getLatestChainDataInfo(ctx: KoaContext) {
-        const { magic } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         this.__baseUtil.forceMkdir(configHelper.chainDataPath)
-        const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+        const dataZipPath = path.join(configHelper.chainDataPath, `${gensisBlockSignature}.zip`)
         let resData = null
         if (fs.existsSync(dataZipPath)) {
             resData = fs.statSync(dataZipPath)
@@ -453,25 +445,25 @@ export class LocalOp {
      */
     @SetApiTag('IMPORT_CHAIN_DATA')
     async importChainData(ctx: KoaContext) {
-        const { magic } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         let importStatusCache: Map<string, boolean> = new Map()
         const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
         if (this.__cacheHelper.getData(cacheName)) importStatusCache = this.__cacheHelper.getData(cacheName)
-        if (importStatusCache && importStatusCache.get(magic)) throw new CustomError(RESPONSE_CODE.ALREADY_IN_IMPORT)
-        importStatusCache.set(magic, true)
+        if (importStatusCache && importStatusCache.get(gensisBlockSignature)) throw new CustomError(RESPONSE_CODE.ALREADY_IN_IMPORT)
+        importStatusCache.set(gensisBlockSignature, true)
         this.__cacheHelper.setCache(cacheName, importStatusCache)
         try {
-            const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+            const dataZipPath = path.join(configHelper.chainDataPath, `${gensisBlockSignature}.zip`)
             if (!fs.existsSync(dataZipPath)) {
                 throw new BadRequestError(ctx, RESPONSE_CODE.FILE_NOT_EXIST)
             }
-            const unzipPath = path.join(configHelper.chainDataPath, magic)
+            const unzipPath = path.join(configHelper.chainDataPath, gensisBlockSignature)
             if (fs.existsSync(unzipPath)) this.__baseUtil.deleteDir(unzipPath)
             //先返回成功吧
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
             await this.__baseUtil.unzip(dataZipPath, unzipPath)
-            await this.__mongoTools.mongoRestore(magic, unzipPath)
+            await this.__mongoTools.mongoRestore(gensisBlockSignature, unzipPath)
             logger.info(`import finish,delete file begin`)
             fs.unlink(dataZipPath, err => {
                 if (err) {
@@ -481,11 +473,11 @@ export class LocalOp {
                 logger.info(`import finish,delete file finish`)
             })
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
-            cacheData.delete(magic)
+            cacheData.delete(gensisBlockSignature)
             await this.__chainDataAnalysisResultDB.model.deleteMany({})
         } catch (e) {
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
-            cacheData.delete(magic)
+            cacheData.delete(gensisBlockSignature)
             throw e
         }
     }
@@ -495,17 +487,17 @@ export class LocalOp {
      */
     @SetApiTag('GET_IMPORT_CHAIN_DATA_STATUS')
     async getImportStatus(ctx: KoaContext) {
-        const { magic } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
         let status = IMPORT_STATUS.NO_IMPORTED_AND_CAN_NOT
         if (this.__cacheHelper.getData(cacheName)) {
             const importStatusCache = this.__cacheHelper.getData(cacheName)
-            if (importStatusCache && importStatusCache.get(magic)) {
+            if (importStatusCache && importStatusCache.get(gensisBlockSignature)) {
                 status = IMPORT_STATUS.IN_THE_IMPORT
             } else {
-                const height = await this.__chainDataQueryApi.getChainHeight(magic)
-                const dataZipPath = path.join(configHelper.chainDataPath, `${magic}.zip`)
+                const height = await this.__chainDataQueryApi.getChainHeight(gensisBlockSignature)
+                const dataZipPath = path.join(configHelper.chainDataPath, `${gensisBlockSignature}.zip`)
                 const fileExist = fs.existsSync(dataZipPath)
                 if (height && fileExist) status = IMPORT_STATUS.IMPORTED_AND_CAN_UPDATE
                 else if (height && !fileExist) status = IMPORT_STATUS.IMPORTED_AND_NO_UPDATE
@@ -517,10 +509,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_ASSETS')
     async analyzeAssets(ctx: KoaContext) {
-        const { magic, address, startHeight, endHeight, offset, limit } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [magic, address, startHeight, endHeight],
+            [gensisBlockSignature, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_ASSETS,
             offset,
             limit
@@ -530,10 +522,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_AWARD_DETAIL')
     async analyzeAwardDetail(ctx: KoaContext) {
-        const { magic, address, startHeight, endHeight, offset, limit } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [magic, address, startHeight, endHeight],
+            [gensisBlockSignature, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD_DETAIL,
             offset,
             limit
@@ -543,10 +535,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_DROP_BLOCK')
     async analyzeDropBlock(ctx: KoaContext) {
-        const { magic, startHeight, endHeight, offset, limit } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature, startHeight, endHeight, offset, limit } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [magic, startHeight, endHeight],
+            [gensisBlockSignature, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_DROP_BLOCK,
             offset,
             limit
@@ -556,10 +548,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_QUERY_TRANSACTION')
     async analyzeQueryTransaction(ctx: KoaContext) {
-        const { magic, startHeight, endHeight, signature, senderId, recipientId, type, offset, limit } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type, offset, limit } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [magic, startHeight, endHeight, signature, senderId, recipientId, type],
+            [gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_QUERY_TRANSACTION,
             offset,
             limit
@@ -569,10 +561,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_AWARD')
     async analyzeAward(ctx: KoaContext) {
-        const { magic, startRound, endRound, offset, limit } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const { gensisBlockSignature, startRound, endRound, offset, limit } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [magic, startRound, endRound],
+            [gensisBlockSignature, startRound, endRound],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD,
             offset,
             limit
@@ -582,17 +574,17 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_GET_CHAIN_HEIGHT')
     async getChainHeight(ctx: KoaContext) {
-        const { magic } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryApi.getChainHeight(magic)
+        const { gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryApi.getChainHeight(gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
     @SetApiTag('ANALYZE_SOURCE_TRANSACTION')
     async queryTransactionBySignature(ctx: KoaContext) {
-        const { magic, signature } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryApi.queryTransactionBySignature(magic, signature)
+        const { gensisBlockSignature, signature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const result = await this.__chainDataQueryApi.queryTransactionBySignature(gensisBlockSignature, signature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -601,8 +593,8 @@ export class LocalOp {
         const { id } = ctx.request.query
         const chainDataAnalysisResultInfo = await this.__chainDataAnalysisResultDB.model.findById(id)
         if (!chainDataAnalysisResultInfo) throw new CustomError(RESPONSE_CODE.DATA_NOT_EXIST_OR_LOSE_EFFICACY)
-        const magic = chainDataAnalysisResultInfo.queryString.split('_')[0]
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, magic)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const gensisBlockSignature = chainDataAnalysisResultInfo.queryString.split('_')[0]
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         ctx.type = 'application/json'
         ctx.set('Content-Disposition', `attachment;filename=${chainDataAnalysisResultInfo.queryString}.json`)
         ctx.body = JSON.stringify(chainDataAnalysisResultInfo.results, null, 4)

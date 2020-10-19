@@ -46,14 +46,10 @@ declare namespace BFChainGodEyesMongoModel {
     type CachePersistenceMongoModel = CachePersistenceInsertModel & MongooseDocument
 
     //区块
-    type BlockRemarkJSON = BFChainCore.CommonBlockRemarkJSON & BFChainCore.RoundLastBlockRemarkJSON & BFChainCore.GenesisBlockRemarkJSON
-    interface BlockRemarkModel extends BlockRemarkJSON {
-        rate: string
+    interface BlocksInsertModel extends BFChainCore.BlockJSON {
+        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON;
     }
-    interface BlocksInsertModel<BlockRemarkModel> extends BFChainCore.BlockJSON<BlockRemarkModel> {
-        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON<BlockRemarkJSON>
-    }
-    type BlocksMongoModel<BlockRemarkModel> = BlocksInsertModel<BlockRemarkModel> & MongooseDocument
+    type BlocksMongoModel = BlocksInsertModel & MongooseDocument;
 
     //授权文件
     type LicenseJSON = BFChainLicense.LicenseJSON

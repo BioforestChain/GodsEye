@@ -34,8 +34,8 @@ declare namespace BFChainGodEyes {
         status: import('../common').USER_STATUS
         /**uid */
         uid: string
-        /**绑定的magic数组,管理员目前只有一个元素,超级管理员没有(空数组),节点管理员可有多个 */
-        bindingMagics: string[]
+        /**绑定的gensisBlockSignature数组,管理员目前只有一个元素,超级管理员没有(空数组),节点管理员可有多个 */
+        bindingGensisBlockSignatures: string[]
     }
 
     /**验证码信息 */
@@ -74,10 +74,14 @@ declare namespace BFChainGodEyes {
         /**是否开启静态服务器 */
         turnOnStaticServer: boolean
         /**用户信息 */
-        userInfo: UserInfo
+        userInfo: {
+            email: string
+            password: string
+            name: string
+        }
         /**发邮件的配置 */
         mail: {
-            host: string
+            hostname: string
             port: number
             username: string
             password: string
@@ -124,6 +128,8 @@ declare namespace BFChainGodEyes {
             /**超时时间 */
             timeout: number
         }
+        /**是否开启飞书消息 */
+        isOpenLarkEmit: boolean
         logLevel: 'debug' | 'info' | 'error'
     }
 
@@ -191,7 +197,8 @@ declare namespace BFChainGodEyes {
         password: string
         /**端口 */
         port: number
-        magic: string
+        /**链标识 */
+        gensisBlockSignature: string
         bnid: string
         // createdAt: Date
         // updatedAt: Date
@@ -206,7 +213,8 @@ declare namespace BFChainGodEyes {
         key: string
         /**地址 */
         address: string
-        magic: string
+        /**链标识 */
+        gensisBlockSignature: string
         // status: import('../common').NODE_IDENTITY_STATUS
         // createdAt: Date
         // updatedAt: Date
@@ -263,17 +271,17 @@ declare namespace BFChainGodEyes {
         os: import('../common').PACKAGE_OS
         content: string
         uploaderName: string
-        magic?: string
+        gensisBlockSignature?: string
         images: string[]
     }
 
     /**节点管理配置 */
     type NodeManageConfig = {
-        magic: string
+        gensisBlockSignature: string
         name: string
         config: object
     }
 }
 
-type KoaContext = import('koa').ParameterizedContext & { apiTag:BFChainGodEyes.API_TAGS } & { userInfo?: BFChainGodEyes.UserInfo }
+type KoaContext = import('koa').ParameterizedContext & { apiTag: BFChainGodEyes.API_TAGS } & { userInfo?: BFChainGodEyes.UserInfo }
 type KoaNext = import('koa').Next

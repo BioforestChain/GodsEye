@@ -11,21 +11,21 @@ export class OperationalHelper {
     constructor(private __nodeManageApi: NodeManageApi, private __nodeIdentityDB: NodeIdentityDB, private __userDB: UserDB, private __nodeDB: NodeDB) {}
 
     /**
-     * 添加或更新节点身份
+     * 设置并绑定节点身份
      * @param hostname
      * @param port
      * @param password
      * @param creator
-     * @param magic
+     * @param gensisBlockSignature
      * @param secrets
      * @param addresses
      */
-    async addIdentity(
+    async setAndBindIdentity(
         hostname: string,
         port: number,
         password: string,
         creator: string,
-        magic: string,
+        gensisBlockSignature: string,
         secrets: undefined | string[],
         addresses: undefined | string[]
     ) {
@@ -41,12 +41,11 @@ export class OperationalHelper {
                 apiResult.data.address = address
                 apiResults.push(apiResult)
                 //密码错误,抛错
-                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === 'BFT_MOB_BUS_MODULES_SYSTEM_1050')
-                    throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === '31001') throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
                 const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
                     address,
                     key: secret,
-                    magic,
+                    gensisBlockSignature,
                     hostname,
                     nodeCreator: creator,
                     // status: NODE_IDENTITY_STATUS.UNBOUND,
@@ -60,7 +59,7 @@ export class OperationalHelper {
                 await this.__nodeIdentityDB.model.updateOne(
                     {
                         address: identityInsertInfo.address,
-                        magic,
+                        gensisBlockSignature,
                         hostname,
                         nodeCreator: creator,
                     },
@@ -75,11 +74,11 @@ export class OperationalHelper {
     /**
      * 根据hostnames删除节点及附属身份
      * @param hostnames
-     * @param magic
+     * @param gensisBlockSignature
      */
-    async deleteNodeBatch(hostnames: string[], magic: string) {
-        await this.__nodeIdentityDB.dbDelete({ hostname: { $in: hostnames }, magic })
-        await this.__nodeDB.dbDelete({ hostname: { $in: hostnames }, magic })
+    async deleteNodeBatch(hostnames: string[], gensisBlockSignature: string) {
+        await this.__nodeIdentityDB.model.deleteMany({ hostname: { $in: hostnames }, gensisBlockSignature })
+        await this.__nodeDB.model.deleteMany({ hostname: { $in: hostnames }, gensisBlockSignature })
     }
 
     /**
@@ -95,9 +94,9 @@ export class OperationalHelper {
     /**
      * 用户是否具有该链操作权限
      * @param user
-     * @param magic
+     * @param gensisBlockSignature
      */
-    async isCanOperateChain(user: { bindingMagics: string[]; role: ROLE }, magic: string) {
-        return user.role === ROLE.SUPER_ADMIN || user.bindingMagics.includes(magic)
+    async isCanOperateChain(user: { bindingGensisBlockSignatures: string[]; role: ROLE }, gensisBlockSignature: string) {
+        return user.role === ROLE.SUPER_ADMIN || user.bindingGensisBlockSignatures.includes(gensisBlockSignature)
     }
 }

@@ -26,7 +26,7 @@ export class MailHelper {
         //写入配置文件
         const config = configHelper.baseConfig
         config.mail = {
-            host: hostname,
+            hostname,
             port,
             username,
             password,
@@ -36,7 +36,7 @@ export class MailHelper {
     }
 
     private _transporter = nodemailer.createTransport({
-        host: configHelper.mail.host,
+        host: configHelper.mail.hostname,
         port: configHelper.mail.port,
         secure: configHelper.mail.secure,
         auth: {

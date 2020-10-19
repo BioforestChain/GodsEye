@@ -10,6 +10,9 @@ export class WsManager {
     /**网络配置 */
     constructor() {}
 
+    /**连接池大小限制 */
+    private __poolSizeLimit = 100
+
     /**
      * 初始化 socket 连接
      *
@@ -18,11 +21,12 @@ export class WsManager {
      */
     private async _init(url: string) {
         return new Promise<SocketIOClient.Socket>((resolve, reject) => {
-            const wsHost = `${url}/systemChannel`
-            const socket = io.connect(wsHost, {
+            const uri = `${url}/systemChannel`
+            const socket = io.connect(uri, {
                 transports: ['websocket'],
                 reconnection: false,
                 timeout: configHelper.baseConfig.timeout,
+                forceNew: true,
             })
             this._sockets.set(url, socket)
             socket.on('connect', () => {
@@ -69,9 +73,13 @@ export class WsManager {
         const url = `http://${hostname}:${port}`
         let socket = this._sockets.get(url)
         if (!socket) {
+            //对连接池的连接数量进行管理
+            if (this._sockets.size === this.__poolSizeLimit) {
+                const deleteKey = [...this._sockets.keys()][0]
+                this._sockets.delete(deleteKey)
+            }
             socket = await this._init(url)
         }
-        //todo 对连接池的连接数量进行管理,在这里可以回收
         return socket
     }
 
@@ -94,7 +102,7 @@ export class WsManager {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
                     clearTimeout(timeout)
-                    return resolve({ success: false, hostname, port, data: result, message: result.errorMessage })
+                    return resolve({ success: false, hostname, port, data: result.error, message: result.error.message })
                 }
                 delete result.success
                 clearTimeout(timeout)

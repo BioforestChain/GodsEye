@@ -280,7 +280,7 @@ export class ChainDataQueryUtil {
         }
         realAmount = realAmount + myVoteAward + myForgeAward
         //俺是创世账户 加钱
-        if (isGenesisAddress) realAmount += BigInt(bfchainCore.config.generateTotalAmount)
+        if (isGenesisAddress) realAmount += BigInt(bfchainCore.config.genesisAmount)
 
         return realAmount
     }

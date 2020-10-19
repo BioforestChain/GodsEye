@@ -22,7 +22,7 @@ export class NodeManageApi {
             logger.debug(`request node ${api}`, result)
             return result
         } catch (e) {
-            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e)
+            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e.message || e)
         }
     }
 

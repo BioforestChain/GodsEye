@@ -24,11 +24,11 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
     async saveFromConfig() {
         const configUsers = configHelper.baseConfig.userInfo
         if (configUsers && Object.prototype.toString.call(configUsers) === '[object Object]') {
-            const user = Object.assign({}, configUsers)
+            const user = Object.assign({}, configUsers) as BFChainGodEyes.UserInfo
             user.password = UserDB.encryptPassword(user.password)
             user.status = USER_STATUS.NORMAL
             user.role = ROLE.SUPER_ADMIN
-            user.bindingMagics = []
+            user.bindingGensisBlockSignatures = []
             user.uid = this._randomStringHelper.generateUidByEmail(user.email)
             const superAdminInfo = await this.model.findOne({ role: ROLE.SUPER_ADMIN, email: { $ne: user.email } }, { _id: 0, email: 1 })
             const myEmailAccount = await this.model.findOne({ email: user.email }, { _id: 0, role: 1, email: 1 })
@@ -69,8 +69,8 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
 
     async addUser(insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS }) {
         const uid = this._randomStringHelper.generateUidByEmail(insertUser.email)
-        const user = Object.assign(insertUser, { uid }, { bindingMagics: [] })
-        user.bindingMagics = []
+        const user = Object.assign(insertUser, { uid }, { bindingGensisBlockSignatures: [] })
+        user.bindingGensisBlockSignatures = []
         user.password = UserDB.encryptPassword(user.password)
         await this.model.insertMany([user])
     }
