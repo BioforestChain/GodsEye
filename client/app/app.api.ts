@@ -165,7 +165,7 @@ export class Api {
     return this.ajax.post('/node/proxy', params, {}, config)
   }
 
-  batchBindChain(params: { email: string, gensisBlockSignatures: string[] }) {
+  batchBindChain(params: { bindData:{ [email: string]:string[] }}) {
     return this.ajax.put('/user/bindChain/batch', params)
   }
   batchUnbindChain(params: { unbindDatas: { [email: string]: string } }) {

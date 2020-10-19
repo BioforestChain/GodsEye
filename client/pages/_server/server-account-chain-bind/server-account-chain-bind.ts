@@ -62,7 +62,9 @@ export class ServerAccountChainBind implements ViewWillEnter {
   async handleBind() {
     const gensisBlockSignatures = this.chainList.filter(x => x.checked).map(x => x.gensisBlockSignature)
     const { email } = this
-    const res = await this.api.batchBindChain({ email, gensisBlockSignatures })
+    const bindData = {}
+    bindData[email] = gensisBlockSignatures
+    const res = await this.api.batchBindChain({ bindData })
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.navigateBack(['server', 'account-manage'])

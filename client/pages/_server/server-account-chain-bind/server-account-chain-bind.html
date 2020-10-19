@@ -6,7 +6,7 @@
 </ion-header>
 <ion-content class="common">
   <mat-selection-list #sel [disableRipple]="true" (selectionChange)="handleSelectionChange($event)">
-    <mat-list-option checkboxPosition="before" [selected]="item.checked" class="common" *ngFor="let item of chainList" [value]="item.magic">
+    <mat-list-option checkboxPosition="before" [selected]="item.checked" class="common" *ngFor="let item of chainList" [value]="item.gensisBlockSignature">
       <div [ngClass]="['card']">
         <div class="card-inner">
           <p>Magic: {{ item.magic }}</p>

@@ -21,7 +21,7 @@ export class ChainAdminManage implements ViewWillEnter {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; gensisBlockSignature: string }[] }[] = []
+  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; bindingGensisBlockSignatures: string[] }[] }[] = []
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   gensisBlockSignature
   @asyncLoadingGenerator()
@@ -34,24 +34,23 @@ export class ChainAdminManage implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async getChainList(event?) {
-    
-    let otherList=[]
+    let otherList = []
     const usersRes = await this.api.getUserList()
-    if(usersRes.code===0){
+    if (usersRes.code === 0) {
       otherList = usersRes.data.otherList
     }
     const res = await this.api.getChainList({ limit: 100, offset: 0 })
-    const chain = res.data.infos.find(x=>x.gensisBlockSignature===this.gensisBlockSignature)
-    if(chain){
-      chain.manager.forEach(x=>{
-        const user = otherList.find(m=>m.email===x.email)
-        if(user){
-          user.checked=true
+    const chain = res.data.infos.find(x => x.gensisBlockSignature === this.gensisBlockSignature)
+    if (chain) {
+      chain.manager.forEach(x => {
+        const user = otherList.find(m => m.email === x.email)
+        if (user) {
+          user.checked = true
         }
       })
       this.otherList = pySegSort(otherList)
     }
-    if(event){
+    if (event) {
       event.target.complete()
     }
   }
@@ -101,20 +100,24 @@ export class ChainAdminManage implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async handleBindAdmins() {
-    const emails = []
+    const bindData = {}
     this.otherList.forEach(v => {
-      const e = v.data.filter(x => x.checked).map(x => x.email)
-      emails.push(...e)
+      const e = v.data.filter(x => x.checked)
+      e.forEach(n => {
+        const sigs = [...n.bindingGensisBlockSignatures]
+        if(!sigs.includes(this.gensisBlockSignature)){
+          sigs.push(this.gensisBlockSignature)
+        }
+        bindData[n.email] = sigs
+      })
     })
-    console.log(emails)
-    this.snackBar.error('暂未实现')
-
-    // const r = await this.api.batchBindChain({ bindDatas })
-    // if (r.code === 0) {
-    //   this.snackBar.success('绑定成功')
-    // } else {
-    //   this.snackBar.error(`r_${r.code}`)
-    // }
+    const r = await this.api.batchBindChain({ bindData })
+    if (r.code === 0) {
+      this.snackBar.success('绑定成功')
+      this.nav.back()
+    } else {
+      this.snackBar.error(`r_${r.code}`)
+    }
   }
 }
 function pySegSort(arr, empty?) {
