@@ -101,7 +101,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async shutdown() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const res = await this.api.batchNodeClose({ magic: this.appService.getChainInfo().magic, hostnames: this.selectedList })
+    const res = await this.api.batchNodeClose({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: this.selectedList })
     if (res.code === 0) {
       this.result = res.data
       this.step = 2

@@ -63,7 +63,7 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async confirmSelect() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const res = await this.api.batchBindNodeIdentity({ magic: this.appService.getChainInfo().magic, hostnames: this.selectedList })
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: this.selectedList })
     if (res.code === 0) {
       this.result = res.data
       this.step = 2

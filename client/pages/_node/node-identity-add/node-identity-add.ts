@@ -56,7 +56,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
   secretPrefix = 'secretKey'
   secretIndex = 0
   isShowPassword = false
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   serverName = this.appService.getServerInfo().name
 
   constructor(
@@ -169,7 +169,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     }
 
     const params = {
-      magic: this.chainInfo.magic,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       hostname: this.host,
       accounts,
     }

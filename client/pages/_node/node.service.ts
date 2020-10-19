@@ -54,7 +54,7 @@ export class NodeService {
      * 0：加载中； 1：开机； 2：关机； 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * 1：开机 => 3：有受托人 4：无受托人 5：有身份 6：无有身份
      * */
-    const { data } = await this.api.getNodeList({ magic: this.chainInfo.magic })
+    const { data } = await this.api.getNodeList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map((item) => {
       item.identityStatus = NODE_LIST_TYPE.IDENTITY
       return item
@@ -90,7 +90,7 @@ export class NodeService {
     } else {
       const a = Date.now()
       const res = await this.api.getSystemNodeInfo({
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         hostname: detail.hostname,
         port: detail.port,
         data: { verifyType: '001', verifyKey: '' },
@@ -129,7 +129,7 @@ export class NodeService {
   }
 
   async getDbNode(host: string) {
-    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, host })
+    const node = await this.dbNodes.getNode({ serverName: this.serverInfo.name, gensisBlockSignature: this.chainInfo.gensisBlockSignature, email: this.userInfo.email, host })
     return node
   }
   async getDbNodes() {
@@ -138,12 +138,12 @@ export class NodeService {
   }
 
   async addNode(node: { host: string; password: string }) {
-    const entity = { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...node }
+    const entity = { serverName: this.serverInfo.name, gensisBlockSignature: this.chainInfo.gensisBlockSignature, email: this.userInfo.email, ...node }
     await this.dbNodes.addNode(entity)
   }
   async addNodes(nodes) {
     const entities = nodes.map((x) => {
-      return { serverName: this.serverInfo.name, magic: this.chainInfo.magic, email: this.userInfo.email, ...x }
+      return { serverName: this.serverInfo.name, gensisBlockSignature: this.chainInfo.gensisBlockSignature, email: this.userInfo.email, ...x }
     })
     await this.dbNodes.addNodes(entities)
   }

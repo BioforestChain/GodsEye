@@ -41,8 +41,8 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
   }
   get isChainBound() {
-    if (this.userInfo && this.userInfo.bindingMagics) {
-      return this.userInfo.bindingMagics.includes(this.managingAccountMagic)
+    if (this.userInfo && this.userInfo.bindingGensisBlockSignatures) {
+      return this.userInfo.bindingGensisBlockSignatures.includes(this.managingAccountMagic)
     }
     return false
   }
@@ -50,20 +50,20 @@ export class ServerAccountDetail implements ViewWillEnter {
     if (!this.userInfo) {
       return undefined
     }
-    if (!this.userInfo.bindingMagics) {
+    if (!this.userInfo.bindingGensisBlockSignatures) {
       return undefined
     }
-    if (this.userInfo.bindingMagics.length === 0) {
+    if (this.userInfo.bindingGensisBlockSignatures.length === 0) {
       return undefined
     }
-    return this.userInfo.bindingMagics[0]
+    return this.userInfo.bindingGensisBlockSignatures[0]
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     try {
       this.email = this.route.snapshot.paramMap.get('email')
       const res = await this.api.getUser({ email: this.appService.getUserInfo().email })
-      const magics = res.data.bindingMagics
+      const magics = res.data.bindingGensisBlockSignatures
       if (magics && magics.length > 0) {
         this.managingAccountMagic = magics[0]
       }

@@ -94,7 +94,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async handleDeleteIdentities() {
     const addresses = this.list.filter(x => x.checked).map(x => x.address)
-    const res = await this.api.batchDeleteNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic, addresses })
+    const res = await this.api.batchDeleteNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature, addresses })
     if (res.code === 0) {
       this.snackBar.success('批量删除成功')
       await this.nodeService.updateNodeList()
@@ -118,7 +118,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic })
+    const res = await this.api.getNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.unboundedIdentityList = []
       res.data.forEach(item => {
@@ -140,7 +140,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async handleSubmit() {
-    const res = await this.api.batchBindNodeIdentity({ magic: this.appService.getChainInfo().magic, hostnames: [this.host] })
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: [this.host] })
     if (res.code === 0) {
       this.result = res.data
       this.step = 2

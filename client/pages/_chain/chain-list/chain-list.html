@@ -85,14 +85,14 @@
                   <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
                   <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
                 </div>
-                <div class="manager" (click)="gotoAdminManagement(item.magic)">
+                <div class="manager" (click)="gotoAdminManagement(item.gensisBlockSignature)">
                   <p>管理员: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
                   <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
                 </div>
               </div>
             </ion-slide>
             <ion-slide class="delete-btn">
-              <span class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
+              <span class="i-icon icon_delete_circle_40" (click)="deleteChain(item.gensisBlockSignature)"></span>
             </ion-slide>
           </ion-slides>
         </li>

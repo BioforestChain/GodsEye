@@ -89,8 +89,8 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     const systemKey = await cryptoSha256(nodePassword)
     const res = await this.api.verifySystemKey({
       hostname: this.selectedNode.hostname,
-      port: this.selectedNode.port, magic:
-      this.chainInfo.magic,
+      port: this.selectedNode.port, gensisBlockSignature:
+      this.chainInfo.gensisBlockSignature,
       data: { systemKey }
     })
     if (res.code === 0) {
@@ -141,7 +141,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
         promiseArr.push(this.api.verifySystemKey({
           hostname: node.hostname,
           port: node.port,
-          magic: this.chainInfo.magic,
+          gensisBlockSignature: this.chainInfo.gensisBlockSignature,
           data: { systemKey }
         }))
         nodeArr.push({ host: node.hostname, password: item.password })
@@ -175,7 +175,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
       const node = nodeArr[i]
       const oldNode = await this.nodeService.getDbNode(node.host)
       if (!oldNode) continue
-      const identitySecretList = await this.api.getIdentitySecret({ magic: this.chainInfo.magic, hostname: node.host })
+      const identitySecretList = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, hostname: node.host })
       const accounts = {}
       for (const item of identitySecretList.data) {
         try {
@@ -197,7 +197,7 @@ export class NodeInvalid implements OnInit, ViewWillEnter, ViewWillLeave {
     if (Object.keys(params).length === 0) {
       return
     }
-    const res = await this.api.batchNodeChangePassword({ data: params, magic: this.chainInfo.magic, onlyLocal: true })
+    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature, onlyLocal: true })
     if (res.code === 0) {
       console.log('修改上帝之眼密码成功')
     } else {

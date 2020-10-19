@@ -4,7 +4,7 @@ import { UINodesModel } from '@helpers/db/model'
 
 interface Node {
   serverName: string
-  magic: string
+  gensisBlockSignature: string
   host: string
   password: string
 }
@@ -21,7 +21,7 @@ export class DBNodes {
   async addNode(node) {
     node.createTime = new Date().getTime()
     const s = UINodesModel.fromObject(node)
-    await this.store.put({ serverName: node.serverName, host: node.host, magic: node.magic, email:node.email, s: this.serialize(s) })
+    await this.store.put({ serverName: node.serverName, host: node.host, gensisBlockSignature: node.gensisBlockSignature, email:node.email, s: this.serialize(s) })
   }
   async addNodes(nodes) {
     let list = []
@@ -29,7 +29,7 @@ export class DBNodes {
       list.push({
         serverName: item.serverName,
         host: item.host,
-        magic: item.magic,
+        gensisBlockSignature: item.gensisBlockSignature,
         email: item.email,
         createTime: new Date().getTime(),
         s: this.serialize(item)
@@ -43,8 +43,8 @@ export class DBNodes {
     return nodes.map(item => this.deserialize(item.s))
   }
 
-  async getNode({ serverName, magic, host, email }) {
-    const node = await this.store.where({ serverName, magic, host, email }).first()
+  async getNode({ serverName, gensisBlockSignature, host, email }) {
+    const node = await this.store.where({ serverName, gensisBlockSignature, host, email }).first()
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }

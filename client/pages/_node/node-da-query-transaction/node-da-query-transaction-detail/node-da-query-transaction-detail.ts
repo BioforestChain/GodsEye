@@ -13,8 +13,8 @@ import './node-da-query-transaction-detail.scss'
 export class NodeDaQueryTransactionDetail implements OnInit {
   @asyncLoadingGenerator()
   async ngOnInit() {
-    const { magic, signature } = this
-    const res = await this.api.daGetSourceTransaction({ magic, signature })
+    const { gensisBlockSignature, signature } = this
+    const res = await this.api.daGetSourceTransaction({ gensisBlockSignature: gensisBlockSignature, signature })
     if (res.code === 0) {
       this.data = res.data
     } else {
@@ -27,7 +27,7 @@ export class NodeDaQueryTransactionDetail implements OnInit {
     this.snackBar.success(tip)
   }
   data
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   constructor(
     private api: Api,
     private modal: ModalController,

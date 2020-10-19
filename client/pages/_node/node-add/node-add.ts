@@ -33,7 +33,7 @@ export class NodeAdd implements ViewWillLeave {
   secretPrefix = 'secretKey'
   secretIndex = 0
   isShowPassword = false
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   serverName = this.appService.getServerInfo().name
 
   constructor(
@@ -139,7 +139,7 @@ export class NodeAdd implements ViewWillLeave {
       }
     }
     const params = {
-      magic: this.chainInfo.magic,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       bnid: this.chainInfo.bnid,
       host: value.nodeIp,
       password: await cryptoSha256(value.nodePassword),
@@ -206,7 +206,7 @@ export class NodeAdd implements ViewWillLeave {
 
       // if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
       const params = {
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         bnid: this.chainInfo.bnid,
         nodes: [],
       }

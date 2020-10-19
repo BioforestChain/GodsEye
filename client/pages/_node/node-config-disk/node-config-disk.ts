@@ -61,7 +61,7 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     const clearPath = Object.keys(this.form.value).map(k => this.form.value[k])
     const res = await this.api.setSystemConfig({
       hostname: this.node.hostname,
-      magic: this.node.magic,
+      gensisBlockSignature: this.node.gensisBlockSignature,
       port: this.node.port,
       data: {
         verifyKey: '',
@@ -96,7 +96,7 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     const res = await this.api.getSystemConfigInfoDetail({
       hostname: node.hostname,
       port: node.port,
-      magic: node.magic,
+      gensisBlockSignature: node.gensisBlockSignature,
       data: {
         verifyType: '001',
         verifyKey: '',

@@ -160,7 +160,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   daDetail
   @asyncLoadingGenerator()
   async daReload() {
-    const heightRes = await this.api.daGetChainHeight({ magic: this.chainInfo.magic })
+    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (heightRes.code === 0) {
       if (heightRes.data) {
         this.daHeight = heightRes.data
@@ -171,7 +171,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.snackBar.error(`r_${heightRes.code}`)
     }
 
-    const res = await this.api.daGet({ magic: this.chainInfo.magic })
+    const res = await this.api.daGet({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       if (res.data) {
         this.daDetail = res.data
@@ -195,7 +195,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   @asyncLoadingGenerator()
   async daImport() {
-    const res = await this.api.daImport({ magic: this.chainInfo.magic })
+    const res = await this.api.daImport({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.startPollingDaStatus()
       this.daStatus = 2
@@ -208,7 +208,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     setTimeout(async () => {
       this.daStatus = 3
       // 查一下是否可更新
-      const res = await this.api.daGet({ magic: this.chainInfo.magic })
+      const res = await this.api.daGet({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
       if (res.data) {
         this.daDetail = res.data
         this.daStatus = 4

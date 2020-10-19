@@ -52,7 +52,7 @@ export class NodeIdentityRebind implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async getNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic })
+    const res = await this.api.getNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.noBindIdentityList = []
       res.data.forEach(item => {
@@ -62,7 +62,7 @@ export class NodeIdentityRebind implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async confirm() {
-    const res = await this.api.batchBindNodeIdentity({ magic: this.appService.getChainInfo().magic, hostnames: [this.host] })
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: [this.host] })
     if (res.code === 0) {
       this.result = res.data
       this.step = 2

@@ -16,7 +16,7 @@ import * as _ from 'lodash'
   templateUrl: 'chain-list.html',
 })
 export class ChainList implements ViewWillEnter, ViewWillLeave {
-  public list: { magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
+  public list: { gensisBlockSignature:string, magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
   userIsSuperAdmin = this.appService.userIsSuperAdmin
@@ -59,8 +59,8 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     }
     return ''
   }
-  gotoAdminManagement(magic){
-    this.nav.navigateForward(['chain','admin-manage',magic])
+  gotoAdminManagement(gensisBlockSignature){
+    this.nav.navigateForward(['chain','admin-manage',gensisBlockSignature])
   }
   async gotoAccountManagement() {
     let url = ''
@@ -115,14 +115,14 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     // }
   }
 
-  async deleteChain(magic) {
+  async deleteChain(gensisBlockSignature) {
     const sub = this.confirm
       .open({ type: 'regular', btn1: 'cancel', btn2: 'confirm', content: '确定要删除吗' })
       .afterClosed()
       .subscribe(async res => {
         sub.unsubscribe()
         if (res) {
-          const r = await this.api.deleteChain({ magic })
+          const r = await this.api.deleteChain({ gensisBlockSignature })
           if (r.code === 0) {
             this.snackBar.success(`操作成功`)
             this.getChainList()

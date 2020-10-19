@@ -21,13 +21,13 @@ export class ChainAdminManage implements ViewWillEnter {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string }[] }[] = []
+  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; gensisBlockSignature: string }[] }[] = []
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
-  magic
+  gensisBlockSignature
   @asyncLoadingGenerator()
   async initList(event?) {
     const res = await this.api.getUserList()
-    this.otherList = pySegSort(res.data.otherList.filter(x => !x.bindingMagics || x.bindingMagics.length === 0))
+    this.otherList = pySegSort(res.data.otherList.filter(x => !x.bindingGensisBlockSignatures || x.bindingGensisBlockSignatures.length === 0))
     if (event) {
       event.target.complete()
     }
@@ -41,7 +41,7 @@ export class ChainAdminManage implements ViewWillEnter {
       otherList = usersRes.data.otherList
     }
     const res = await this.api.getChainList({ limit: 100, offset: 0 })
-    const chain = res.data.infos.find(x=>x.magic===this.magic)
+    const chain = res.data.infos.find(x=>x.gensisBlockSignature===this.gensisBlockSignature)
     if(chain){
       chain.manager.forEach(x=>{
         const user = otherList.find(m=>m.email===x.email)
@@ -56,17 +56,17 @@ export class ChainAdminManage implements ViewWillEnter {
     }
   }
   ionViewWillEnter() {
-    this.magic = this.route.snapshot.paramMap.get('magic')
+    this.gensisBlockSignature = this.route.snapshot.paramMap.get('gensisBlockSignature')
     this.getChainList()
   }
   getMagic(user) {
     if (!user) {
       return undefined
     }
-    if (!user.bindingMagics || user.bindingMagics.length === 0) {
+    if (!user.bindingGensisBlockSignatures || user.bindingGensisBlockSignatures.length === 0) {
       return undefined
     }
-    return user.bindingMagics[0]
+    return user.bindingGensisBlockSignatures[0]
   }
   get selectedCount() {
     let c = 0
