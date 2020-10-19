@@ -1,0 +1,14 @@
+node-delay {
+  .delay {
+    font-size: 1.17rem;
+    &.high {
+      color: $color-danger;
+    }
+    &.medium {
+      color: $color-label1;
+    }
+    &.low {
+      color: $color-success;
+    }
+  }
+}

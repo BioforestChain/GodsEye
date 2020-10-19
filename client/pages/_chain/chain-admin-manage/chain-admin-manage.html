@@ -21,7 +21,7 @@
       </a>
     </li>
   </ul>
-  <div class="empty" *ngIf="otherList.length === 0"></div>
+  <div class="empty empty-person" *ngIf="otherList.length === 0">当前没有可操作的链管理员</div>
   <div [ngClass]="['batch-op-bar']">
     <mat-checkbox
       #checkAllRef

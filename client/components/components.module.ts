@@ -20,6 +20,7 @@ import { SliderVerify } from './slider-verify/slider-verify'
 import { ISnackBar } from './i-snackbar/i-snackbar'
 import { IBackButton } from './i-backbutton/i-backbutton'
 import { ContentTip } from './content-tip/content-tip'
+import { NodeDelay } from './node-delay/node-delay'
 
 const components = [
   ConfirmDialog,
@@ -27,6 +28,7 @@ const components = [
   ISnackBar,
   IBackButton,
   ContentTip,
+  NodeDelay,
 ]
 @NgModule({
   declarations: [...components],
