@@ -33,7 +33,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListAll = nodeList.filter(x=>x.creator===this.userInfo.uid)
+      this.nodeListAll = nodeList.filter(x=>x.creator === this.userInfo.uid)
     })
   }
   ionViewWillLeave() {
@@ -63,6 +63,10 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       this.snackBar.success(`删除成功`)
       this.nodeService.updateNodeList()
+      // 删了节点当然要把数据库的也删了
+      for (const item of hostnames) {
+        await this.nodeService.deleteDbNode(item)
+      }
       this.nav.navigateBack(['node'])
     } else {
       this.snackBar.error(`r_${res.code}`)

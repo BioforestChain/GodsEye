@@ -8,6 +8,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { MatCheckbox } from '@angular/material/checkbox'
+import { Confirm } from '@helpers/confirm'
 @Component({
   selector: 'node-identity',
   templateUrl: 'node-identity.html',
@@ -19,6 +20,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     private api: Api,
     private nodeService: NodeService,
     public nav: NavController,
+    private confirm: Confirm,
     private snackBar: SnackBar,
     private loadingController: LoadingController
   ) {}
@@ -104,7 +106,18 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     }
   }
   gotoIdentityAdd() {
-    this.nav.navigateForward(['node', 'identity-add', `${this.host}:${this.node.port}`])
+    if (this.node.hasAuth === true) {
+      this.nav.navigateForward(['node', 'identity-add', `${this.host}:${this.node.port}`])
+    } else {
+      const d = this.confirm.open({
+        type: 'regular',
+        btn2: '确定',
+        showClose: true,
+        content: '当前节点密码丢失，请前往验证密码后再添加',
+      }).afterClosed().subscribe(x => {
+        d.unsubscribe()
+      })
+    }
   }
   ionViewWillLeave() {
     if (this.nodeListSub) {

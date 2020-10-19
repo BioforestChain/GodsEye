@@ -90,7 +90,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       })
       this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
-      this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || (item.status === NODE_LIST_TYPE.OPEN && !item.hasAuth))
+      this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
       this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
       })
