@@ -129,10 +129,16 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         passwordErrorList.push({ hostname: item, message: '密码错误' })
         continue
       }
-      const accounts = {}
+      const accounts: { [address: string]: { key: string; secondKey?: string } } = {}
       for (const item2 of identitySecretList.data) {
         const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
-        accounts[item2.address] = await mapp2pProtocolHelper.encrypt(value.newPassword, secret)
+        accounts[item2.address] = {
+          key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret)
+        }
+        if (item2.secondKey) {
+          const secondSecret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.secondKey)
+          accounts[item2.address].secondKey =  await mapp2pProtocolHelper.encrypt(value.newPassword, secondSecret)
+        }
       }
       params[item] = {
         oldPassword: await cryptoSha256(value.oldPassword),
@@ -141,6 +147,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         accounts,
       }
     }
+    debugger
     if (Object.keys(params).length === 0) {
       if (this.host) {
         this.snackBar.error('旧密码错误')

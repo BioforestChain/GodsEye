@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core'
 import { Ajax, Config } from '@helpers/ajax'
-import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
@@ -113,13 +112,13 @@ export class Api {
     return this.ajax.get('/user/list')
   }
   // -----------------------_node----------------------------
-  addNode(params: { name: string, host: string, accounts: { [address: string]: string }, password: string, gensisBlockSignature: string, bnid: string }) {
+  addNode(params: { name: string, host: string, accounts: { [address: string]: { key: string, secondKey?: string } }, password: string, gensisBlockSignature: string, bnid: string }) {
     return this.ajax.post('/node', params)
   }
   batchAddNode(params: {
     gensisBlockSignature: string
     bnid: string
-    nodes: { name: string, host: string, accounts: { [address: string]: string }, password: string }[]
+    nodes: { name: string, host: string, accounts: { [address: string]: { key: string, secondKey?: string } }, password: string }[]
   }) {
     return this.ajax.post('/node/batch', params)
   }
@@ -129,7 +128,7 @@ export class Api {
   batchDeleteNode(params: { hostnames: string[], gensisBlockSignature: string }) {
     return this.ajax.delete('/node/batch', params)
   }
-  addNodeIdentity(params: { hostname: string, gensisBlockSignature: string, accounts: { [address: string]: string } }) {
+  addNodeIdentity(params: { hostname: string, gensisBlockSignature: string, accounts: { [address: string]: { key: string, secondKey?: string } } }) {
     return this.ajax.post('/node/identity', params)
   }
   getNodeIdentity(params: { hostname: string, gensisBlockSignature: string }) {
@@ -154,7 +153,7 @@ export class Api {
     return this.ajax.put('/node/close/batch', params)
   }
   batchNodeChangePassword(params: {
-    data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address: string]: string } } }
+    data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address: string]: { key: string, secondKey?: string } } } }
     gensisBlockSignature: string
     onlyLocal?: boolean
   }) {

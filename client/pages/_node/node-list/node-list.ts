@@ -82,6 +82,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   ) {}
   ngOnInit() {}
   async ionViewWillEnter() {
+    this.versionList = this.nodeService.versionList
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeListAll = nodeList.sort((a, b) => {
         if (a.status === NODE_LIST_TYPE.OPEN) return -1
