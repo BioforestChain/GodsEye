@@ -19,7 +19,7 @@ export class UINodesModel extends Message<UINodesModel> {
   @Field.d(UINodesModel.INC++, 'string')
   email!: string
   @Field.d(UINodesModel.INC++, 'string')
-  magic!: string
+  gensisBlockSignature!: string
   @Field.d(UINodesModel.INC++, 'string')
   host!: string
   @Field.d(UINodesModel.INC++, 'string')
@@ -28,5 +28,5 @@ export class UINodesModel extends Message<UINodesModel> {
 
 export const dbSchema = {
   servers: '&name,&host,s',
-  nodes: 'host,serverName,magic,email,[serverName+magic+host+email],s'
+  nodes: 'host,serverName,gensisBlockSignature,email,[serverName+gensisBlockSignature+host+email],s'
 }

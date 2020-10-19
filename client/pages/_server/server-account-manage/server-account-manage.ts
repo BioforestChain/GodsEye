@@ -23,8 +23,8 @@ export class ServerAccountManage implements ViewWillEnter {
     private nav: NavController,
     private loadingController: LoadingController
   ) {}
-  public me: { email: string; role: number; name: string; bindingMagics: string[] }
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string }[] }[] = []
+  public me: { email: string; role: number; name: string; bindingGensisBlockSignatures: string[] }
+  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string, gensisBlockSignature: string }[] }[] = []
   selectMode = false
   @asyncLoadingGenerator()
   async initList(event?) {
@@ -45,10 +45,10 @@ export class ServerAccountManage implements ViewWillEnter {
     if (!user) {
       return undefined
     }
-    if (!user.bindingMagics || user.bindingMagics.length === 0) {
+    if (!user.bindingGensisBlockSignatures || user.bindingGensisBlockSignatures.length === 0) {
       return undefined
     }
-    return user.bindingMagics[0]
+    return user.bindingGensisBlockSignatures[0]
   }
   // get newAccountName() {
   //   if (this.appService.userIsSuperAdmin) {
@@ -72,7 +72,7 @@ export class ServerAccountManage implements ViewWillEnter {
     }
   }
   isChainBound(item) {
-    return item.bindingMagics && item.bindingMagics.length>0
+    return item.bindingGensisBlockSignatures && item.bindingGensisBlockSignatures.length>0
   }
   get selectedCount() {
     let c = 0

@@ -63,7 +63,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   usingMode: 'view' | 'add' = 'view'
   version
   os
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   serverInfo = this.appService.getServerInfo()
   appTypes = [
     // { value: 2, label: '移动节点' },
@@ -125,7 +125,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
   currentImageViewIndex: number | null = null
   getVersionImage(name) {
-    return this.api.getVersionImageUrl(this.version, this.os, this.magic, name)
+    return this.api.getVersionImageUrl(this.version, this.os, this.gensisBlockSignature, name)
   }
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex(x => x.index === index)
@@ -174,7 +174,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       version: this.version,
       os: this.os,
       use: 1,
-      magic: this.magic,
+      gensisBlockSignature: this.gensisBlockSignature,
     })
     if (res.code === 0) {
       this.versionInfo = res.data
@@ -209,7 +209,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     Object.keys(this.form.value).forEach(k => {
       fd.append(k, this.form.value[k])
     })
-    fd.append('magic', this.magic)
+    fd.append('gensisBlockSignature', this.gensisBlockSignature)
     fd.append('use', '1')
     fd.append('packageFiles', this.file)
     this.uploadImages.forEach(({ file }) => {

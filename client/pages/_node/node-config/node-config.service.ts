@@ -33,7 +33,7 @@ export class NodeConfigService {
     if (this.host) {
       const res = await this.api.getSystemConfigInfoDetail({
         hostname: this.host,
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         data: { verifyType: '001', verifyKey: '' },
       })
       if (res.code === 0 && res.data.success) {
@@ -60,7 +60,7 @@ export class NodeConfigService {
         this.nav.navigateBack(['node', 'list'])
       }
     } else {
-      const res = await this.api.getCustomConfig({ magic: this.chainInfo.magic, name: 'default' })
+      const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
       if (res.code === 0) {
         console.log(res.data.config)
         this.config = res.data.config
@@ -110,7 +110,7 @@ export class NodeConfigService {
     if (this.host) {
       res = await this.api.setSystemConfig({
         hostname: this.host,
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         data: { verifyType: '001', verifyKey: '', config },
       })
       if (res.code !== 0) {
@@ -119,7 +119,7 @@ export class NodeConfigService {
         errMsg = res.data.message
       }
     } else {
-      res = await this.api.setCustomConfig({ magic: this.chainInfo.magic, name: 'default', config })
+      res = await this.api.setCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default', config })
       if (res.code !== 0) {
         errMsg = `r_${res.code}`
       }

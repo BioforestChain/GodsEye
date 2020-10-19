@@ -42,7 +42,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   pages = {
     offset: 0,
     limit: PAGE_SIZE,
@@ -55,7 +55,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
+    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -102,7 +102,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const params = { magic: this.magic, ...value, ...this.pages }
+    const params = { gensisBlockSignature: this.gensisBlockSignature, ...value, ...this.pages }
     if (!params.startRound) params.startRound = 1
     const maxRound = Math.ceil(this.maxHeight / 57)
     if (!params.endRound || params.endRound > maxRound) params.endRound = maxRound

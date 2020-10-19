@@ -89,7 +89,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     for (let i = 0, l = this.selectedList.length; i < l; i++) {
       promiseArr.push(this.api.setSystemConfig({
         hostname: this.selectedList[i],
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         data: { verifyType: '001', verifyKey: '', config }
       }))
     }

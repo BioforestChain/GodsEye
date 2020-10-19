@@ -59,7 +59,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
 
   @asyncLoadingGenerator()
   private async doDeleteNodes(hostnames){
-    const res = await this.api.batchDeleteNode({ magic: this.appService.getChainInfo().magic, hostnames })
+    const res = await this.api.batchDeleteNode({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames })
     if (res.code === 0) {
       this.snackBar.success(`删除成功`)
       this.nodeService.updateNodeList()

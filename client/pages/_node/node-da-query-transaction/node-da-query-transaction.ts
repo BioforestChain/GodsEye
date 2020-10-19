@@ -49,7 +49,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     private modal: ModalController,
     private loadingController: LoadingController
   ) {}
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   pages = {
     offset: 0,
     limit: PAGE_SIZE,
@@ -62,7 +62,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const heightRes = await this.api.daGetChainHeight({ magic: this.magic })
+    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -116,7 +116,7 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const params = { magic: this.magic, ...value, ...this.pages }
+    const params = { gensisBlockSignature: this.gensisBlockSignature, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daQueryTransaction(params)

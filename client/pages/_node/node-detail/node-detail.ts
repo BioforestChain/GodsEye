@@ -107,7 +107,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async getNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ hostname: this.host, magic: this.chainInfo.magic })
+    const res = await this.api.getNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.noBindIdentityList = []
       res.data.forEach(item => {
@@ -120,7 +120,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   async deleteNode() {
     const res = await this.api.batchDeleteNode({
       hostnames: [this.host],
-      magic: this.chainInfo.magic,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
@@ -150,7 +150,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   async doShutdownNode() {
     const res = await this.api.batchNodeClose({
       hostnames: [this.host],
-      magic: this.chainInfo.magic,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {
       if (res.data.successCount === 1) {
@@ -199,7 +199,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   async handleBatchBind() {
     const res = await this.api.batchBindNodeIdentity({
       hostnames: [this.node.hostname],
-      magic: this.chainInfo.magic,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
   }
   handleIdentityClick(address) {

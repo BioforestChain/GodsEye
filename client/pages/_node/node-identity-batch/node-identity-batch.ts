@@ -129,7 +129,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
 
       if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
       const params = {
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         identityDatas: {},
       }
       for (let item of json) {

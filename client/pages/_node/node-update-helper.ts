@@ -16,7 +16,7 @@ interface NodeInfo {
 
 @Injectable()
 export class NodeUpdateHelper {
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   constructor(private appService: AppService) {}
   isUpdating(node: NodeInfo) {
     return ['download', 'update'].includes(node.upgradeStatus)
@@ -89,7 +89,7 @@ export class NodeUpdateHelper {
   // will return {channel, updating}
   async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
     const channel = socket(`ws://${node.hostname}:19007/`, {
-      reconnection:false,
+      reconnection: false,
     })
     return new Promise((resolve, reject) => {
       channel.emit('get/upgrade/process', {}, async data => {
@@ -100,7 +100,7 @@ export class NodeUpdateHelper {
   async checkForUpdate(channel: SocketIOClient.Socket, node: NodeInfo) {
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
-      channel.emit('post/upgrade/info', { verifyType: '001', magic: this.magic, verifyKey }, async data => {
+      channel.emit('post/upgrade/info', { verifyType: '001', gensisBlockSignature: this.gensisBlockSignature, verifyKey }, async data => {
         if (data.success) {
           resolve(data.data)
         } else {
@@ -112,7 +112,7 @@ export class NodeUpdateHelper {
   async downloadUpdatePack(channel: SocketIOClient.Socket, node: NodeInfo, version) {
     node.upgradeStatus = 'download'
     return new Promise((resolve, reject) => {
-      channel.emit('get/download', { version, magic: this.magic }, async data => {
+      channel.emit('get/download', { version, gensisBlockSignature: this.gensisBlockSignature }, async data => {
         resolve(data)
       })
     })
@@ -121,7 +121,7 @@ export class NodeUpdateHelper {
     node.upgradeStatus = 'update'
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
-      channel.emit('post/upgrade', { version, magic: this.magic, verifyType: '001', verifyKey }, async data => {
+      channel.emit('post/upgrade', { version, gensisBlockSignature: this.gensisBlockSignature, verifyType: '001', verifyKey }, async data => {
         console.log(data)
         resolve(data)
       })

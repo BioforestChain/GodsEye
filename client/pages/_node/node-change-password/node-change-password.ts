@@ -77,7 +77,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     }
   }
 
-  magic = this.appService.getChainInfo().magic
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
 
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
@@ -122,7 +122,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const passwordErrorList = []
 
     for (const item of this.selectedList) {
-      const identitySecretList = await this.api.getIdentitySecret({ magic: this.magic, hostname: item })
+      const identitySecretList = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostname: item })
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
       const { password } = await this.nodeService.getDbNode(item)
       if (password !== value.oldPassword) {
@@ -149,7 +149,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
       return
     }
-    const res = await this.api.batchNodeChangePassword({ data: params, magic: this.magic })
+    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.gensisBlockSignature })
     if (res.code === 0) {
       res.data.failCount += passwordErrorList.length
       res.data.failInfo.push(...passwordErrorList)

@@ -40,7 +40,7 @@ export class ModalReqCheckWhiteList {
   selectMode = false
   hostPrefix = 'host'
   isShowPassword = false
-  magic = this.appService.getChainInfo().magic
+  magic = this.appService.getChainInfo().gensisBlockSignature
   serverName = this.appService.getServerInfo().name
 
   get selectLength() {

@@ -24,7 +24,7 @@ export interface UserInfo {
 export interface ChainInfo {
   bnid: string,
   createAt: string
-  magic: string,
+  gensisBlockSignature: string,
   assetType: string,
   chainName: string
 }

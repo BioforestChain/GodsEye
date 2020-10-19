@@ -39,7 +39,7 @@ export class NodeIdentityDetail implements ViewWillEnter {
       this.address = this.route.snapshot.paramMap.get('address')
       const res = await this.api.getSystemDelegateDetail({
         hostname: this.host,
-        magic: this.chainInfo.magic,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
         data: { address: this.address, verifyType: '001', verifyKey: '' },
         port: this.port
       })
@@ -58,7 +58,7 @@ export class NodeIdentityDetail implements ViewWillEnter {
   async doDelete() {
     const res = await this.api.deleteNodeIdentity({
       hostname: this.host,
-      magic: this.chainInfo.magic,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       address: this.address,
     })
     if (res.code === 0) {

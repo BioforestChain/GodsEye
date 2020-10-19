@@ -27,7 +27,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
   userInfo
   selectedMagic
   handleSelectionChange(e) {
-    const x = this.chainList.find(x => x.magic === e.option.value)
+    const x = this.chainList.find(x => x.gensisBlockSignature === e.option.value)
     x.checked = e.option.selected
   }
   async ionViewWillEnter() {
@@ -40,8 +40,8 @@ export class ServerAccountChainBind implements ViewWillEnter {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     //const filter = this.appService.userIsSuperAdmin ? x => !x.manager : x => x
     const chainList = res.data.infos.map(x => ({ ...x, checked: false }))
-    this.userInfo.bindingMagics.forEach(m => {
-      const obj = chainList.find(x => x.magic === m)
+    this.userInfo.bindingGensisBlockSignatures.forEach(m => {
+      const obj = chainList.find(x => x.gensisBlockSignature === m)
       if (obj) {
         obj.checked = true
       }
@@ -60,9 +60,9 @@ export class ServerAccountChainBind implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async handleBind() {
-    const magics = this.chainList.filter(x => x.checked).map(x => x.magic)
+    const gensisBlockSignatures = this.chainList.filter(x => x.checked).map(x => x.gensisBlockSignature)
     const { email } = this
-    const res = await this.api.batchBindChain({ email, magics })
+    const res = await this.api.batchBindChain({ email, gensisBlockSignatures })
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.navigateBack(['server', 'account-manage'])

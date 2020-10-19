@@ -30,7 +30,7 @@ const routes: Routes = [
     children: [
       { path: 'list', component: ChainList },
       { path: 'add', component: ChainAdd },
-      { path: 'admin-manage/:magic', component: ChainAdminManage },
+      { path: 'admin-manage/:gensisBlockSignature', component: ChainAdminManage },
       { path: '**', redirectTo: 'list' },
     ],
   },
