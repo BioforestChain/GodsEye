@@ -47,7 +47,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
 
   ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || (item.status === NODE_LIST_TYPE.OPEN && !item.hasAuth))
+      this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
     })
   }
   handleFileChange(f){

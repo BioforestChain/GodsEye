@@ -9,7 +9,7 @@
   <content-tip text="仅能关闭已校验密码的节点" subject="node-shutdown" type="warn"></content-tip>
   <div class="common-list selection-list" *ngIf="step === 1">
     <mat-selection-list #selectionList>
-      <mat-list-option *ngFor="let item of nodeListOpened" [value]="item.hostname">
+      <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
         <div class="left">
           <p>{{item.hostname}}</p>
           <p>{{item.name}}</p>
@@ -18,11 +18,11 @@
       </mat-list-option>
     </mat-selection-list>
     <div class="common-list-bottom">
-      <div class="common-list-all" *ngIf="nodeListOpened" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeListOpened.length }}）</div>
+      <div class="common-list-all" *ngIf="nodeList" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeList.length }}）</div>
       <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
     </div>
   </div>
-  <div class="empty" *ngIf="nodeListOpened && nodeListOpened.length === 0 && step === 1">可以关闭的节点列表为空</div>
+  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以关闭的节点列表为空</div>
   <div class="result-page" *ngIf="step === 2">
     <div class="bg-finish">关闭完成</div>
     <ul>

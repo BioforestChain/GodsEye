@@ -16,7 +16,7 @@ import { Confirm } from '@helpers/confirm'
 })
 export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
-  nodeListOpened
+  nodeList
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
   selectedList: string[]
   result/* = {
@@ -44,7 +44,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListOpened = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
+      this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
   }
   ionViewWillLeave() {
@@ -52,7 +52,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   get selectAll() {
     try {
-      if (this.selectionList.selectedOptions.selected.length === this.nodeListOpened.length && this.nodeListOpened.length !== 0) {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !== 0) {
         return 'checked'
       }
     } catch (e) {
@@ -61,7 +61,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     return 'unchecked'
   }
   setSelectAll() {
-    if (this.selectionList.selectedOptions.selected.length === this.nodeListOpened.length) {
+    if (this.selectionList.selectedOptions.selected.length === this.nodeList.length) {
       this.selectionList.deselectAll()
     } else {
       this.selectionList.selectAll()
