@@ -2,7 +2,7 @@
   <ion-toolbar  [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
     <ion-title>
-      <span class="sticky-title" [class.hidden]="showStickMenu">{{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span>
+      <span class="sticky-title" [class.hidden]="showStickMenu">{{chainInfo.chainName}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span>
       <div class="menu-sticky" [class.hidden]="!showStickMenu" #stickyMenu>
         <a class="menu-list update-node" routerDirection="forward" routerLink="../update"></a>
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown"></a>
@@ -195,7 +195,7 @@
           <div class="da-status status-1" (click)="daImport()" *ngIf="daStatus === 1">导入</div>
           <div class="da-status status-4" *ngIf="daStatus === 4" (click)="daImport()">更新</div>
           <div class="da-status status-3" *ngIf="daStatus === 3">已导入</div>
-          <div class="da-name">{{ chainInfo.magic }}</div>
+          <div class="da-name">{{ chainInfo.chainName }}</div>
           <div class="da-time" *ngIf="daDetail">推送时间：{{ daDetail.birthtime | dateFormat }}</div>
           <div class="da-time" *ngIf="!daDetail && daHeight">高度：{{ daHeight }}</div>
           <mat-progress-bar *ngIf="daStatus === 2" mode="indeterminate"></mat-progress-bar>
