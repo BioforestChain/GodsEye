@@ -8,15 +8,12 @@ server-account-chain-bind {
         display: none;
        
       }
-      .mat-list-text {
-        padding: 0;
-      }
       &.mat-list-single-selected-option,
       &:hover {
         background: transparent;
       }
       .mat-list-text {
-        padding: 0;
+        padding: 0 !important;
         .card,
         .card-inner {
           clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 1.58rem, calc(100% - 2.08rem) 0);
