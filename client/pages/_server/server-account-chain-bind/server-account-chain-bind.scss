@@ -4,6 +4,13 @@ server-account-chain-bind {
     mat-list-option.common {
       margin-top: $size-16;
       height: 7.83rem;
+      mat-pseudo-checkbox {
+        display: none;
+       
+      }
+      .mat-list-text {
+        padding: 0;
+      }
       &.mat-list-single-selected-option,
       &:hover {
         background: transparent;
@@ -19,6 +26,7 @@ server-account-chain-bind {
           height: 7.83rem;
           width: 28.58rem;
           background: #fff;
+      
           &.active {
             .card-inner {
               box-shadow: 0 2px 6px 0 rgba(21,22,26,0.2);
