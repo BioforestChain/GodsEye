@@ -29,14 +29,19 @@ export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisB
     }
 
     async isChainExist(signature: string) {
-        // const [chainName, magic] = chainTag.split('-')
         const gensisBlockInfo = await this.getOneData({ 'gensisBlock.signature': signature }, {}, { _id: 0, 'gensisBlock.signature': 1 })
         return !!gensisBlockInfo
     }
 
     async getGensisBlockBySignature(signature: string) {
-        const genesisInfo = await this.model.findOne({ 'gensisBlock.signature': signature }, { _id: 0, gensisBlock: 1 })
+        const genesisInfo = await this.model.findOne({ 'gensisBlock.signature': signature }, { _id: 0, gensisBlock: 1 }).lean()
         if (!genesisInfo) throw new Error('genesisInfo not exist')
         return genesisInfo.gensisBlock
+    }
+
+    async getChainTagBySignature(signature: string) {
+        const gensisBlock = await this.getGensisBlockBySignature(signature)
+        const { bnid, chainName, magic } = (gensisBlock.asset as any).genesisAsset
+        return `${bnid}_${chainName}_${magic}`
     }
 }

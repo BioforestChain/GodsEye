@@ -353,7 +353,7 @@ export class CheckRule {
         for (let hostname in arg) {
             await this.stringOfLengthGT0(hostname, ctx)
             const accounts = arg[hostname]
-            await this.object(accounts, ctx).catch(e => {
+            await this.identities(accounts, ctx).catch(e => {
                 throw `value:${e}`
             })
         }
@@ -400,8 +400,40 @@ export class CheckRule {
     }
 
     @bindThis
+    async identities(arg: any, ctx: KoaContext) {
+        await this.object(arg, ctx)
+        for (let address in arg) {
+            await this.stringOfLengthGT0(address, ctx)
+            const secret = arg[address]
+            await this.object(secret, ctx).catch(e => {
+                throw `value:${e}`
+            })
+            await this.stringOfLengthGT0(secret.key, ctx).catch(e => {
+                throw `key:${e}`
+            })
+            if (secret.secondKey) {
+                await this.stringOfLengthGT0(secret.secondKey, ctx).catch(e => {
+                    throw `key:${e}`
+                })
+            }
+        }
+    }
+
+    @bindThis
     async isBoolean(arg: any, ctx: KoaContext) {
         if (typeof arg !== 'boolean') throw 'should be a boolean'
+    }
+
+    @bindThis
+    async bindData(arg: any, ctx: KoaContext) {
+        await this.object(arg, ctx)
+        for (let email in arg) {
+            await this.stringOfLengthGT0(email, ctx)
+            const bindChains = arg[email]
+            await this.stringArray(bindChains, ctx).catch(e => {
+                throw `value:${e}`
+            })
+        }
     }
 
     @bindThis
@@ -422,7 +454,7 @@ export class CheckRule {
             await this.stringOfLengthGT0(passwords.newEncryptedPassword, ctx).catch(e => {
                 throw `newEncryptedPassword:${e}`
             })
-            await this.object(passwords.accounts, ctx).catch(e => {
+            await this.identities(passwords.accounts, ctx).catch(e => {
                 throw `accounts:${e}`
             })
         }
@@ -440,6 +472,7 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            bindData,
             identityDatas,
             object,
             array,
@@ -477,6 +510,7 @@ export class CheckModel {
             isBoolean,
             integerGte1,
             integerGte2,
+            identities,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -552,14 +586,13 @@ export class CheckModel {
                 password: crco([nodePassword], [RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD]),
                 // secrets: crco([stringArray], [RESPONSE_CODE.UNQUALIFIED_NODE_SECRET], true),
                 // addresses: crco([stringArray], undefined, true),
-                accounts: crco([object]),
+                accounts: crco([identities]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
-                bnid: crco([stringOfLengthGT0]),
             },
             ADD_IDENTITY: {
                 hostname: crco([stringOfLengthGT0]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
-                accounts: crco([object]),
+                accounts: crco([identities]),
                 // creator: crco([stringOfLengthGT0]),
                 // secrets: crco([notEmptyStringArray]),
                 // addresses: crco([notEmptyStringArray]),
@@ -585,7 +618,6 @@ export class CheckModel {
             ADD_NODE_BATCH: {
                 nodes: crco([array]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
-                bnid: crco([stringOfLengthGT0]),
             },
             CLOSE_NODE_BATCH: {
                 data: crco([object]),
@@ -607,7 +639,7 @@ export class CheckModel {
             SET_IDENTITY_SECRET_BATCH: {
                 hostname: crco([stringOfLengthGT0]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
-                accounts: crco([object]),
+                accounts: crco([identities]),
                 newPassword: crco([stringOfLengthGT0]),
             },
             DEL_NODE_BATCH: {
@@ -625,8 +657,9 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             BIND_CHAIN: {
-                email: crco([stringOfLengthGT0]),
-                gensisBlockSignatures: crco([stringArray]),
+                bindData: crco([bindData]),
+                // email: crco([stringOfLengthGT0]),
+                // gensisBlockSignatures: crco([stringArray]),
             },
             // UNBIND_CHAIN: {
             //     unbindDatas: crco([object]),

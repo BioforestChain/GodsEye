@@ -2,6 +2,8 @@ import * as nodemailer from 'nodemailer'
 import { Injectable } from '@bfchain/util'
 import { configHelper } from './config/configHelper'
 import { logger } from '../logger'
+import { RESPONSE_CODE } from '../common'
+import { CustomError } from './moduleError/customError'
 // import { configHelper } from '../configHelper/configHelper';
 // import { CustomError } from '../common/customError';
 // import { TemplateType, Template } from '../models/dict/MailTemplate';
@@ -30,8 +32,9 @@ export class MailHelper {
             port,
             username,
             password,
-            secure: true,
+            secure,
         }
+        this._transporter = transporter
         configHelper.setBaseConfig(config, true)
     }
 
@@ -79,12 +82,17 @@ export class MailHelper {
      */
     public async sendTextMail(to: string, subject: string, text: string) {
         logger.info(`Message sent: to:${to}, content:${text}`)
-        const info = await this._transporter.sendMail({
-            from: configHelper.mail.username,
-            to,
-            subject,
-            text,
-        })
+        let info
+        try {
+            info = await this._transporter.sendMail({
+                from: configHelper.mail.username,
+                to,
+                subject,
+                text,
+            })
+        } catch (e) {
+            throw new CustomError(RESPONSE_CODE.SEND_MAIL_FAIL)
+        }
 
         return info
     }

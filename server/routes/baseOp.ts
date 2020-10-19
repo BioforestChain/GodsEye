@@ -268,6 +268,30 @@ export class BaseOp {
             else if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN
             otherList = await this.__userDB.getDataByOffsetAndLimit(queryConditions, project, {}, 0, Number.MAX_SAFE_INTEGER)
         }
+        const gensisBlockSignatures = []
+        for (const user of otherList) {
+            gensisBlockSignatures.push(...user.bindingGensisBlockSignatures)
+        }
+        gensisBlockSignatures.push(...me!.bindingGensisBlockSignatures)
+        const generateMagicObject = async (gensisBlockSignatures: string[]) => {
+            const result: { [key: string]: string } = {}
+            const gensisBlockSignatureArr = [...new Set(gensisBlockSignatures)]
+            for (const gensisBlockSignature of gensisBlockSignatureArr) {
+                result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+            }
+            return result
+        }
+        const MagicObject = await generateMagicObject(gensisBlockSignatures)
+        ;(me as any).magics = []
+        me!.bindingGensisBlockSignatures.forEach(signature => {
+            ;(me as any).magics.push(MagicObject[signature])
+        })
+        for (const user of otherList) {
+            ;(user as any).magics = [] as string[]
+            ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
+                ;(user as any).magics.push(MagicObject[signature])
+            })
+        }
         const returnData = { me, otherList }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData)
     }

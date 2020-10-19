@@ -199,7 +199,6 @@ declare namespace BFChainGodEyes {
         port: number
         /**链标识 */
         gensisBlockSignature: string
-        bnid: string
         // createdAt: Date
         // updatedAt: Date
     }
@@ -211,6 +210,8 @@ declare namespace BFChainGodEyes {
         hostname: string
         /**加密后的私钥 */
         key: string
+        /**加密后的二次密钥 */
+        secondKey?: string
         /**地址 */
         address: string
         /**链标识 */

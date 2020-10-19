@@ -26,9 +26,10 @@ export class OperationalHelper {
         password: string,
         creator: string,
         gensisBlockSignature: string,
-        secrets: undefined | string[],
+        secrets: undefined | { key: string; secondKey?: string }[],
         addresses: undefined | string[]
     ) {
+        const nodePasswordWrongCode = '31001'
         let identityInsertInfos: BFChainGodEyes.NodeIdentity[] = []
         let apiResults: BFChainGodEyes.ApiReturnType[] = []
         if (secrets && secrets.length && addresses && addresses.length && addresses.length === secrets.length) {
@@ -41,13 +42,15 @@ export class OperationalHelper {
                 apiResult.data.address = address
                 apiResults.push(apiResult)
                 //密码错误,抛错
-                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === '31001') throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === nodePasswordWrongCode)
+                    throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
                 const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
                     address,
-                    key: secret,
+                    key: secret.key,
                     gensisBlockSignature,
                     hostname,
                     nodeCreator: creator,
+                    secondKey: secret.secondKey,
                     // status: NODE_IDENTITY_STATUS.UNBOUND,
                 }
                 //成功的状态置为成功
@@ -61,7 +64,7 @@ export class OperationalHelper {
                         address: identityInsertInfo.address,
                         gensisBlockSignature,
                         hostname,
-                        nodeCreator: creator,
+                        // nodeCreator: creator,
                     },
                     identityInsertInfo,
                     { upsert: true }

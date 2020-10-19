@@ -159,6 +159,10 @@ export enum RESPONSE_CODE {
     MAIL_CONFIGURATION_AUTH_ERROR = 10151,
     /**邮件配置连接出错 */
     MAIL_CONFIGURATION_CONN_ERROR = 10152,
+    /**邮件发送失败 */
+    SEND_MAIL_FAIL = 10153,
+    /**连接数据库失败 */
+    CONNECT_DB_FAIL = 10154,
 }
 
 export enum HTTP_METHODS {

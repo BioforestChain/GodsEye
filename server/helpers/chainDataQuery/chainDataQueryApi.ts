@@ -213,8 +213,8 @@ export class ChainDataQueryApi {
 
     //查询奖励
     async analyzeAward(dbName: string, startRound: number, endRound: number): Promise<AnalyzeAwardReturnData[]> {
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(dbName)
+        const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const startHeight = bfchainCore.blockHelper.calcRoundStartHeight(startRound)
         let endHeight = bfchainCore.blockHelper.calcRoundEndHeight(endRound)
@@ -226,8 +226,8 @@ export class ChainDataQueryApi {
     }
 
     async getChainHeight(dbName: string) {
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(dbName)
+        const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         await connect.close()
         if (!lastBlock) return null
@@ -235,8 +235,8 @@ export class ChainDataQueryApi {
     }
 
     async queryTransactionBySignature(dbName: string, signature: string) {
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(dbName)
+        const connect = await this.__chainMongoClient.connectChainDB(dbName)
         const trs = await connect.collection('trs').findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
         await connect.close()
         return trs

@@ -3,15 +3,7 @@ import { NodeJsCryptoHelper, NodeJsKeypairHelper, Ed2curveHelper } from '@bfchai
 import { GenesisBlockHelper } from './genesisBlockHelper'
 import { configHelper } from '../config/configHelper'
 class CoreHelper {
-    // private _genesisBlockHelper: GenesisBlockHelper;
     constructor() {
-        // this._genesisBlockHelper = new GenesisBlockHelper({
-        //     // bnidType: configHelper.BNIDTYPE,
-        //     chainName: "bfchain",
-        //     chainAssetType: "bft",
-        //     blockPerRound: 57,
-        //     forgeInterval: 128,
-        // });
     }
 
     /**

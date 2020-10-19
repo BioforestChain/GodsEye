@@ -138,7 +138,6 @@ function initDataBase(mongoDb: MongoModel) {
             /**节点管理密码 */
             password: { type: String, required: true },
             gensisBlockSignature: { type: String, required: true },
-            // bnid: { type: String, required: true },
             createdAt: Date,
             updatedAt: Date,
         },
@@ -161,6 +160,8 @@ function initDataBase(mongoDb: MongoModel) {
             hostname: { type: String, required: true },
             /**加密后的私钥 */
             key: { type: String, required: true },
+            /**加密后的二次私钥 */
+            secondKey: { type: String },
             /**地址 */
             address: { type: String, required: true },
             // /**状态 */
@@ -173,7 +174,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    nodeIdentitySchema.index({ address: 1, hostname: 1, gensisBlockSignature: 1, nodeCreator: 1, key: 1 }, { unique: true })
+    nodeIdentitySchema.index({ address: 1, hostname: 1, gensisBlockSignature: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
     mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
 
     // 区块信息
@@ -210,7 +211,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    blockMongoSchema.index({ gensisBlockSignature: 1 }, { unique: true })
+    blockMongoSchema.index({ signature: 1 }, { unique: true })
 
     /**授权文件 */
     const licenseSchema = new Schema<BFChainGodEyesMongoModel.LicenseMongoModel>(
