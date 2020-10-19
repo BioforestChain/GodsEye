@@ -406,18 +406,20 @@ mat-checkbox.common {
       .left {
         flex: 1;
         :nth-child(1) {
-          font-size: 1.16667rem;
-          font-weight: $semi-bold;
+          color: #15161A;
+          font-weight: 700;
+          font-size: 1.33333rem;
         }
         :nth-child(2) {
-          font-size: $size-12;
+          font-size: 1.166667rem;
+          color: #8F939A;
         }
       }
       .right {
-        font-size: $size-12;
         color: $color-gray;
         display: flex;
         align-items: center;
+        font-size: 1.17rem;
       }
     }
     mat-list-option:last-child {
