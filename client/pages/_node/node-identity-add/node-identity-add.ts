@@ -163,10 +163,19 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       return
     }
     const accounts = {}
-    for (const x of secrets) {
-      const address = await getAddressFromSecret(x, this.chainInfo.bnid)
-      accounts[address] = await mapp2pProtocolHelper.encrypt(node.password, x)
+    for (const secret of secrets) {
+      if (Array.isArray(secret)) {
+        const address = await getAddressFromSecret(secret[0], this.chainInfo.bnid)
+        accounts[address] = {
+          key: await mapp2pProtocolHelper.encrypt(node.password, secret[0]),
+          secondKey: await mapp2pProtocolHelper.encrypt(node.password, secret[1])
+        }
+      } else {
+        const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+        accounts[address] = { key: await mapp2pProtocolHelper.encrypt(node.password, secret) }
+      }
     }
+    debugger
 
     const params = {
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
@@ -218,19 +227,10 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       console.log(json)
 
       if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
-      const secrets = json.map(item => {
-        let secret
-        if (Array.isArray(item)) {
-          secret = item[0]
-        } else {
-          secret = item
-        }
-        return secret
-      })
-      if (secrets.length === 0) {
+      if (json.length === 0) {
         return (this.errorMessage = '文件格式不对，未读取到身份内容')
       }
-      await this.doSubmit(secrets)
+      await this.doSubmit(json)
     } catch (e) {
       console.error(e)
       this.errorMessage = '文件解析失败'

@@ -107,7 +107,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   gotoIdentityAdd() {
     if (this.node.hasAuth === true) {
-      this.nav.navigateForward(['node', 'identity-add', `${this.host}:${this.node.port}`])
+      this.nav.navigateForward(['node', 'identity-add', `${this.host}`])
     } else {
       const d = this.confirm.open({
         type: 'regular',

@@ -132,10 +132,13 @@ export class NodeAdd implements ViewWillLeave {
     if (this.form.status === 'INVALID') return
     const value = this.form.value
     const accounts = {}
+    // 单个添加不支持二次密码
     for (const item of Object.keys(value)) {
       if (item.includes(this.secretPrefix)) {
         const address = await getAddressFromSecret(value[item], this.chainInfo.bnid)
-        accounts[address] = await mapp2pProtocolHelper.encrypt(value.nodePassword, value[item])
+        accounts[address] = {
+          key: await mapp2pProtocolHelper.encrypt(value.nodePassword, value[item])
+        }
       }
     }
     const params = {
@@ -210,11 +213,7 @@ export class NodeAdd implements ViewWillLeave {
         bnid: this.chainInfo.bnid,
         nodes: [],
       }
-      /**
-       * @FIXME 模板已修改，这里涉及到二次密码，这个版本可以先不用支持，
-       * 若以二次密码的方式填写，就暂时抛错 “目前暂时不支持二次密码” ，但要预留这个配置方式
-       * @zpl
-       */
+
       if (json.autoGroup) {
         const { host, password, secrets } = json
         if (!Array.isArray(host) || host.length === 0) return (this.errorMessage = '自动分组失败，未读取到节点')
@@ -229,19 +228,19 @@ export class NodeAdd implements ViewWillLeave {
         let begin = 0
         for (let i = 0; i < host.length; i++) {
           const p = host[i]
-          const accounts: { [address: string]: { secret: string; secondSecret?: string } } = {}
+          const accounts: { [address: string]: { key: string; secondKey?: string } } = {}
           // secrets.slice(aveCount, aveCount + aveCount)
           // 平均分配节点，多余的给最后一台
           for (const _secret of secrets.slice(begin, i === host.length - 1 ? undefined : begin + aveCount)) {
             if (Array.isArray(_secret)) {
               const address = await getAddressFromSecret(_secret[0], this.chainInfo.bnid)
               accounts[address] = {
-                secret: await mapp2pProtocolHelper.encrypt(password, _secret[0]),
-                secondSecret: await mapp2pProtocolHelper.encrypt(password, _secret[1]),
+                key: await mapp2pProtocolHelper.encrypt(password, _secret[0]),
+                secondKey: await mapp2pProtocolHelper.encrypt(password, _secret[1]),
               }
             } else {
               const address = await getAddressFromSecret(_secret, this.chainInfo.bnid)
-              accounts[address] = { secret: await mapp2pProtocolHelper.encrypt(password, _secret) }
+              accounts[address] = { key: await mapp2pProtocolHelper.encrypt(password, _secret) }
             }
           }
           const node = {
@@ -256,17 +255,17 @@ export class NodeAdd implements ViewWillLeave {
         const peers = json.peers
         for (const item of peers) {
           if (!item.host || !item.password || !Array.isArray(item.secrets)) continue
-          const accounts: { [address: string]: { secret: string; secondSecret?: string } } = {}
+          const accounts: { [address: string]: { key: string; secondKey?: string } } = {}
           for (const item2 of item.secrets) {
             if (Array.isArray(item2)) {
               const address = await getAddressFromSecret(item2[0], this.chainInfo.bnid)
               accounts[address] = {
-                secret: await mapp2pProtocolHelper.encrypt(item.password, item2[0]),
-                secondSecret: await mapp2pProtocolHelper.encrypt(item.password, item2[1]),
+                key: await mapp2pProtocolHelper.encrypt(item.password, item2[0]),
+                secondKey: await mapp2pProtocolHelper.encrypt(item.password, item2[1]),
               }
             } else {
               const address = await getAddressFromSecret(item2, this.chainInfo.bnid)
-              accounts[address] = { secret: await mapp2pProtocolHelper.encrypt(item.password, item2) }
+              accounts[address] = { key: await mapp2pProtocolHelper.encrypt(item.password, item2) }
             }
           }
           const node = {

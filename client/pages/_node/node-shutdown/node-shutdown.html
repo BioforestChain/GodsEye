@@ -1,4 +1,4 @@
-<ion-header  class="common">
+<ion-header mode="ios" class="common">
   <ion-toolbar >
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>关闭节点</ion-title>
@@ -11,7 +11,7 @@
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
         <div class="left">
-          <p>{{item.hostname}}</p>
+          <p>{{item.hostname + ':' + item.port}}</p>
           <p>{{item.name}}</p>
         </div>
         <div class="right">{{ item.delay || '--' }}ms</div>
