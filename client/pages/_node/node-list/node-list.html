@@ -56,7 +56,7 @@
           <li *ngIf="nodeListAll" [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">我添加的({{nodeListMy.length}})</li>
         </ul>
         <div class="list-content-head-support" [class.hidden]="!fixListHeader"></div>
-        <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListClose.length === 0)">
+        <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListClose.length === 0) || (nodeListActive === 3 && nodeListMy.length === 0)">
           无节点信息
         </div>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
@@ -196,7 +196,7 @@
           <div class="da-status status-4" *ngIf="daStatus === 4" (click)="daImport()">更新</div>
           <div class="da-status status-3" *ngIf="daStatus === 3">已导入</div>
           <div class="da-name">{{ chainInfo.chainName }}</div>
-          <div class="da-time" *ngIf="daDetail">推送时间：{{ daDetail.birthtime | dateFormat }}</div>
+          <div class="da-time" *ngIf="daDetail">推送时间：{{ daDetail.birthtime | dateFormat: 'YYYY-MM-DD HH:mm:ss' }}</div>
           <div class="da-time" *ngIf="!daDetail && daHeight">高度：{{ daHeight }}</div>
           <mat-progress-bar *ngIf="daStatus === 2" mode="indeterminate"></mat-progress-bar>
         </div>

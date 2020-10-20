@@ -18,7 +18,7 @@
     </div>
     <div class="item-display2">
       <div class="label">事件类型</div>
-      <div class="item">{{ ('' + data.transaction.type) | fanyi }}</div>
+      <div class="item">{{ ('TRANSACTION_TYPE_' + data.transaction.type.replace('BFT-BFCHAIN-', '')) | fanyi }}</div>
     </div>
     <div class="item-display2" *ngIf="data.transaction.asset.transferAsset">
       <div class="label">权益量</div>
@@ -45,11 +45,11 @@
       <div class="item">{{ data.transaction.remark.remark || '无' }}</div>
     </div>
     <div class="item-split"></div>
-    <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制发送者地址')">
+    <div class="item-display2" *ngIf="data.transaction.senderId" (click)="writeToClipboard(data.signature, '已复制发送者地址')">
       <div class="label">发送者</div>
       <div class="item">{{ data.transaction.senderId }}</div>
     </div>
-    <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制接收者地址')">
+    <div class="item-display2" *ngIf="data.transaction.recipientId" (click)="writeToClipboard(data.signature, '已复制接收者地址')">
       <div class="label">接收者</div>
       <div class="item">{{ data.transaction.recipientId }}</div>
     </div>
