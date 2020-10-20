@@ -51,6 +51,9 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     const { uid } = this.userInfo
     return uid === creator
   }
+  get hasAuth() {
+    return this.node && this.node.hasAuth === true
+  }
   gotoIdentityManagement() {
     this.nav.navigateForward(['node', 'identity', this.host])
   }
@@ -163,16 +166,23 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     }
   }
   handleShutdownNode() {
-    const sub = this.confirm
-      .open({
+    if (!this.hasAuth) {
+      const d = this.confirm.open({
+        type: 'regular',
+        btn2: '确定',
+        showClose: true,
+        content: '当前节点密码丢失，请前往验证密码后再添加',
+      }).afterClosed().subscribe(x => {
+        d.unsubscribe()
+      })
+    } else {
+      const sub = this.confirm.open({
         type: 'regular',
         btn1: '取消',
         btn2: '确定',
         title: '关闭节点',
         content: '确定关闭节点',
-      })
-      .afterClosed()
-      .subscribe(res => {
+      }).afterClosed().subscribe(res => {
         sub.unsubscribe()
         if (res) {
           const sub2 = this.confirm
@@ -190,6 +200,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
             })
         }
       })
+    }
   }
   @asyncLoadingGenerator()
   async handleBatchBind() {

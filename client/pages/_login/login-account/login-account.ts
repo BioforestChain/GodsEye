@@ -41,12 +41,12 @@ export class LoginAccount {
 
     if (res.code === 0) {
       if (res.data.status === 1) {
-        // 第一次登录，需要修改密码
         const sub = this.confirm.open({
-          type: 'float',
+          type: 'regular',
           title: 'l_firstLogin',
           content: 'l_modifyPasswordOnFirstLogin',
-          btn1: 'l_gotoModify'
+          btn1: '取消',
+          btn2: 'l_gotoModify',
         }).afterClosed().subscribe(res => {
           sub.unsubscribe()
           if (res) this.nav.navigateForward(['login', 'reset', 'null'])
