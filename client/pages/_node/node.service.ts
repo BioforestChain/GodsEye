@@ -78,7 +78,7 @@ export class NodeService {
   }
   // 获取更新列表，isUpdateHasUpdate： 是否主动更新 nodeList 的 hasUpdate，用于版本增删改查之后
   async updateVersionList(isUpdateHasUpdate = false) {
-    const res = await this.api.getVersionList({ offset: 0, limit: 999 })
+    const res = await this.api.getVersionList({ offset: 0, limit: 999,gensisBlockSignature:this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.versionList = res.data.infos
       if (isUpdateHasUpdate) {

@@ -51,8 +51,9 @@ export class ServerAccountManage implements ViewWillEnter {
     if (!user.magics || user.magics.length === 0) {
       return undefined
     }
-    const fullName = user.magics[0]
-    return fullName.substring(fullName.lastIndexOf('_') + 1)
+    return user.magics.map(x => {
+      return x.substring(x.lastIndexOf('_') + 1)
+    }).join('、')
   }
   // get newAccountName() {
   //   if (this.appService.userIsSuperAdmin) {

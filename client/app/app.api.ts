@@ -204,7 +204,7 @@ export class Api {
   setCustomConfig(params: { gensisBlockSignature: string, name: string, config: { [s: string]: any } }) {
     return this.ajax.put('/chain/customConfig', params)
   }
-  getVersionList(params: { limit: number, offset: number }) {
+  getVersionList(params: { limit: number, offset: number, gensisBlockSignature?: string }) {
     return this.ajax.get('/version/list', params)
   }
 
