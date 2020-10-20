@@ -79,8 +79,7 @@ server-account-manage {
             margin-top: $size-4;
             font-size: 1.1667rem;
             color: #606266;
-            // 会使有些字母看不到，比如y看成v
-            // overflow: hidden;
+            overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
             max-width: 21rem;
