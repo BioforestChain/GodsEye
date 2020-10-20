@@ -20,7 +20,7 @@
       </div>
     </div>
   </div>
-  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以密码校验的节点列表为空</div>
+  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以校验密码的节点列表为空</div>
   <div class="single" *ngIf="step === 2">
     <div class="top">
       <div class="host">{{ selectedNode.hostname + ':' + selectedNode.port }}</div>

@@ -14,7 +14,7 @@
         <span class="time">更新时间：{{ item.createdAt | dateFormat: 'YYYY-MM-DD hh:mm:ss' }}</span>
       </div>
     </div>
-    <div class="bottom-center">
+    <div class="bottom-center" *ngIf="noBindIdentityList && noBindIdentityList.length > 0 && step === 1">
       <button (click)="confirm()" class="normal" mat-button>重新绑定</button>
     </div>
   </div>

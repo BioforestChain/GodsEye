@@ -47,7 +47,7 @@
   <!--<div *ngIf="me && notNodeAdmin(me.role)" [ngClass]="['add-btn',selectMode?'hidden':'']">
     <button mat-button class="normal" routerLink="../account-add" routerDirection="forward">{{ '新增' + newAccountName }}</button>
   </div>-->
-  <div *ngIf="!selectMode" class="common-add" routerLink="../account-add" routerDirection="forward"></div>
+  <div class="common-add" *ngIf="!selectMode" routerLink="../account-add" routerDirection="forward"></div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
     <mat-checkbox
       #checkAllRef
