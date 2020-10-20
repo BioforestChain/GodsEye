@@ -113,9 +113,11 @@ export class NodeAdd implements ViewWillLeave {
   errorList
   showFail(flag) {
     if (flag === 'failInfo') {
+      if (this.result.failCount === 0) return
       this.errorList = this.result.failInfo
     }
     if (flag === 'bindFailInfo') {
+      if (this.result.bindFailInfoCount === 0) return
       this.errorList = this.result.bindFailInfo
     }
     this.step = 3
