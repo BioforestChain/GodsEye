@@ -46,6 +46,18 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
     return false
   }
+  displayMagics(user) {
+    
+    if (!user) {
+      return undefined
+    }
+    if (!user.magics || user.magics.length === 0) {
+      return undefined
+    }
+    return user.magics.map(x => {
+      return x.substring(x.lastIndexOf('_') + 1)
+    })
+  }
   get magic() {
     if (!this.userInfo) {
       return undefined

@@ -24,14 +24,17 @@ export class ServerAccountManage implements ViewWillEnter {
     private loadingController: LoadingController
   ) {}
   public me: { email: string; role: number; name: string; bindingGensisBlockSignatures: string[] }
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; magic: string, gensisBlockSignature: string }[] }[] = []
+  public otherList: {
+    letter: string
+    data: { email: string; role: number; name: string; checked: boolean; magic: string; gensisBlockSignature: string }[]
+  }[] = []
   selectMode = false
   @asyncLoadingGenerator()
   async initList(event?) {
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
-    if(event){
+    if (event) {
       event.target.complete()
     }
   }
@@ -45,10 +48,11 @@ export class ServerAccountManage implements ViewWillEnter {
     if (!user) {
       return undefined
     }
-    if (!user.bindingGensisBlockSignatures || user.bindingGensisBlockSignatures.length === 0) {
+    if (!user.magics || user.magics.length === 0) {
       return undefined
     }
-    return user.bindingGensisBlockSignatures[0]
+    const fullName = user.magics[0]
+    return fullName.substring(fullName.lastIndexOf('_') + 1)
   }
   // get newAccountName() {
   //   if (this.appService.userIsSuperAdmin) {
@@ -72,7 +76,7 @@ export class ServerAccountManage implements ViewWillEnter {
     }
   }
   isChainBound(item) {
-    return item.bindingGensisBlockSignatures && item.bindingGensisBlockSignatures.length>0
+    return item.bindingGensisBlockSignatures && item.bindingGensisBlockSignatures.length > 0
   }
   get selectedCount() {
     let c = 0
@@ -146,7 +150,8 @@ function pySegSort(arr, empty?) {
   // let curr
   arr.forEach(item => {
     let letter = item.name[0].toLowerCase()
-    if (item.name[0].match(zhReg)) { // 不能用reg.test(...)
+    if (item.name[0].match(zhReg)) {
+      // 不能用reg.test(...)
       letters.forEach((item2, index) => {
         if ((!zh[index - 1] || zh[index - 1].localeCompare(letter, 'zh') <= 0) && letter.localeCompare(zh[index], 'zh') == -1) {
           segs.find(i => i.letter === item2).data.push(item)
