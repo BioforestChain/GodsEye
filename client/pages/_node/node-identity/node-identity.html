@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
     <ion-title>身份管理</ion-title>
-    <a *ngIf="isMyNode" class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
+    <a *ngIf="isMyNode && totalCount>0" class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
   </ion-toolbar>
 </ion-header>
 
@@ -61,7 +61,7 @@
       <button mat-button class="normal" (click)="nav.back()">返回节点详情</button>
     </div>
   </div>
-  <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']" *ngIf="step===1">
+  <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']" *ngIf="step===1 && totalCount>0">
     <mat-checkbox
       #checkAllRef
       [checked]="selectedCount===totalCount"

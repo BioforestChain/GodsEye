@@ -56,10 +56,10 @@ export class NodeIdentityDetail implements ViewWillEnter {
 
   @asyncLoadingGenerator()
   async doDelete() {
-    const res = await this.api.deleteNodeIdentity({
+    const res = await this.api.batchDeleteNodeIdentity({
       hostname: this.host,
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      address: this.address,
+      addresses: [this.address],
     })
     if (res.code === 0) {
       this.snackBar.success('删除成功')
