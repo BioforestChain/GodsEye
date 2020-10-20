@@ -17,7 +17,7 @@
       <div class="avatar">{{ userInfo.name[0].toUpperCase() }}</div>
       <p class="name">{{ userInfo.name }}</p>
       <p class="email">{{ userInfo.email }}</p>
-      <p class="magic" *ngIf="!magic">Magic: 暂无</p>
+<!--      <p class="magic" *ngIf="!magic">Magic: 暂无</p>-->
       <div class="magics">
         <p class="magic" *ngFor="let m of userInfo.bindingMagics">Magic: {{ m }}</p>
       </div>
