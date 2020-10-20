@@ -29,7 +29,7 @@ import { ServerAccountDetail } from './server-account-detail/server-account-deta
 import { ServerAccountAdd } from './server-account-add/server-account-add'
 import { ServerManage } from './server-manage/server-manage'
 import { MailServerManage } from './mail-server-manage/mail-server-manage'
-
+import { InputIntegerDirective } from '@helpers/input-integer.directive'
 
 const routes: Routes = [
   {
@@ -52,7 +52,20 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ServerComponents, ServerList, ServerAdd, ServerManage, MailServerManage, ServerShutdown, ServerAccountAdd, ServerAccountDetail, ServerAccountManage, ServerAccountChainBind, StatItem],
+  declarations: [
+    ServerComponents,
+    ServerList,
+    ServerAdd,
+    ServerManage,
+    MailServerManage,
+    ServerShutdown,
+    ServerAccountAdd,
+    ServerAccountDetail,
+    ServerAccountManage,
+    ServerAccountChainBind,
+    StatItem,
+    InputIntegerDirective,
+  ],
   imports: [
     CommonModule,
     ComponentsModule,
