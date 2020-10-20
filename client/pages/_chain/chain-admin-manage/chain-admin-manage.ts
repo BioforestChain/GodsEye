@@ -25,14 +25,6 @@ export class ChainAdminManage implements ViewWillEnter {
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   gensisBlockSignature
   @asyncLoadingGenerator()
-  async initList(event?) {
-    const res = await this.api.getUserList()
-    this.otherList = pySegSort(res.data.otherList.filter(x => !x.bindingGensisBlockSignatures || x.bindingGensisBlockSignatures.length === 0))
-    if (event) {
-      event.target.complete()
-    }
-  }
-  @asyncLoadingGenerator()
   async getChainList(event?) {
     let otherList = []
     const usersRes = await this.api.getUserList()
