@@ -238,7 +238,7 @@ export class NodeService {
       this.snackBar.success('已保存至Download目录')
     } else {
       // @ts-ignore
-      if ( window.saveAs)  window.saveAs(new Blob([buf]), title)
+      if (window.saveAs) window.saveAs(new Blob([buf]), title)
       else this.snackBar.error('当前暂不支持导出')
     }
   }
