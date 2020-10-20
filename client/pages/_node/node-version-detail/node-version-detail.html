@@ -147,7 +147,7 @@
     <div class="item-input">
       <div class="label">更新区块高度</div>
       <div class="item">
-        <ion-input clearInput  appInputInteger formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
+        <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '高度' | fanyi } }}

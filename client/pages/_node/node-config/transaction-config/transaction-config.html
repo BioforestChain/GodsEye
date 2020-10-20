@@ -10,7 +10,7 @@
   <div class="item-input">
     <div class="label">区块事件阀值</div>
     <div class="item">
-      <ion-input clearInput  appInputInteger formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
+      <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">
@@ -30,7 +30,7 @@
   <div class="item-input" [class.disabled]="!enableReceiveVote">
     <div class="label">每轮可处理的最大投票交易数</div>
     <div class="item">
-      <ion-input clearInput  appInputInteger formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
+      <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('required')">
@@ -62,7 +62,7 @@
   <div class="item-input" [class.disabled]="!useConfigFee">
     <div class="label">投票所使用的手续费</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input clearInput  appInputInteger formControlName="fee" placeholder="请输入每笔投票手续费"></ion-input>
+      <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="fee" placeholder="请输入每笔投票手续费"></ion-input>
       <div class="unit">本</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.fee').hasError('min') || form.get('autoVote.fee').hasError('max')">
@@ -83,7 +83,7 @@
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">选出的推荐人数量上限</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input clearInput  appInputInteger formControlName="maxNumberOfRecommended" placeholder="请输入数量上限"></ion-input>
+      <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="maxNumberOfRecommended" placeholder="请输入数量上限"></ion-input>
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('min')">
@@ -93,7 +93,7 @@
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">投票区块轮次范围</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input clearInput  appInputInteger formControlName="numberOfRounds" placeholder="请输入区块轮次范围(1-无穷大)"></ion-input>
+      <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="numberOfRounds" placeholder="请输入区块轮次范围(1-无穷大)"></ion-input>
       <div class="unit">轮</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">
@@ -103,7 +103,7 @@
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">最小可被推荐的在线率</div>
     <div class="item" formGroupName="autoVote">
-      <ion-input clearInput  appInputInteger formControlName="minBeSelectProductivity" placeholder="请输入数值（1-100）"></ion-input>
+      <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="minBeSelectProductivity" placeholder="请输入数值（1-100）"></ion-input>
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('required')">

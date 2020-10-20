@@ -159,12 +159,13 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
       .subscribe(async res => {
         sub.unsubscribe()
         if (res) {
-          const res = await this.api.logout()
-          if (res.code === 0) {
-            this.nav.navigateRoot(['server'])
-          } else {
-            this.snackBar.error(`r_${res.code}`)
-          }
+          this.api.logout()
+          this.nav.navigateRoot(['server'])
+          // if (res.code === 0) {
+          //   this.nav.navigateRoot(['server'])
+          // } else {
+          //   this.snackBar.error(`r_${res.code}`)
+          // }
         }
       })
   }
