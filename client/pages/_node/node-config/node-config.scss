@@ -119,6 +119,9 @@ node-config {
           font-weight: $semi-bold;
           font-size: $size-16;
         }
+        &.subheading {
+          color: $color-text-subheading;
+        }
       }
       .item-toggle {
 

@@ -15,9 +15,10 @@ export class ContentTip implements OnInit {
   cache = this.appService.getUserUICache()
   constructor(private appService: AppService){}
   ngOnInit() {
-    if (!this.cache[this.subject]) {
-      this.show = true
-    }
+    // if (!this.cache[this.subject]) {
+    //   this.show = true
+    // }
+    this.show = true
   }
   close(){
     this.show = false

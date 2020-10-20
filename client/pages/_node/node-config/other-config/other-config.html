@@ -19,11 +19,7 @@
     <div class="item-toggle">
       <div class="label">自定义配置</div>
       <div class="item">
-        <ion-toggle
-          
-          (ionChange)="handleToggleChange('coreForProcess.forceUseConfig',$event.detail.checked)"
-          formControlName="forceUseConfig"
-        ></ion-toggle>
+        <ion-toggle (ionChange)="handleToggleChange('coreForProcess.forceUseConfig',$event.detail.checked)" formControlName="forceUseConfig"></ion-toggle>
       </div>
     </div>
     <div class="item-input" [class.disabled]="!enableCoreConfig">
@@ -69,7 +65,7 @@
 
   <div *ngIf="chainPort">
     <div class="title2">端口配置<span class="i-icon icon_alert" appHint [hintTitle]="'端口配置'" [hintContent]="'配置相关端口'"></span></div>
-    <div class="item-display disabled" *ngFor="let p of ports">
+    <div class="item-display subheading disabled" *ngFor="let p of ports">
       <div class="label">{{p.name | fanyi}}</div>
       <div class="item">
         {{chainPort[p.field]}}

@@ -15,7 +15,7 @@
         <div class="detail" (click)="item.selected=!item.selected">{{ item.item }}</div>
       </li>
     </ul>
-    <div class="common-list-bottom" [class.hidden]="!selectMode">
+    <div class="common-list-bottom" [class.hidden]="!selectMode || _localList.length === 0">
       <mat-checkbox
         #checkAllRef
         (change)="handleCheckAllChange(checkAllRef.checked)"
@@ -26,6 +26,7 @@
     </div>
     <button [class.hidden]="selectMode" [disabled]="_localList && _localList.length === 0" mat-button class="normal confirm-btn" (click)="confirm()">{{ 'confirm' | fanyi }}</button>
   </div>
+  <div class="empty" *ngIf="selectMode && _localList.length === 0 && step === 1">没有初始连接节点</div>
   <div [class.hidden]="step !== 2">
     <div class="title">{{ 'n_newNode' | fanyi }}</div>
     <div class="add-type">
