@@ -32,6 +32,6 @@
     >
       {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
     </mat-checkbox>
-    <button mat-flat-button [disabled]="selectedCount === 0" (click)="handleBindAdmins()">保存</button>
+    <button mat-flat-button (click)="handleBindAdmins()">保存</button>
   </div>
 </ion-content>

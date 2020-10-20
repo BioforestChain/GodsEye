@@ -9,6 +9,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
+import { cryptoSha256 } from '@helpers/utils'
 
 @Component({
   selector: 'node-shutdown',
@@ -101,7 +102,12 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async shutdown() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const res = await this.api.batchNodeClose({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: this.selectedList })
+    const data = {}
+    for (const item of this.selectedList) {
+      const { password } = await this.nodeService.getDbNode(item)
+      data[item] = await cryptoSha256(password)
+    }
+    const res = await this.api.batchNodeClose({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, data })
     if (res.code === 0) {
       this.result = res.data
       this.step = 2
