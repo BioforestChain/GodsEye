@@ -23,7 +23,7 @@
   </ul>
   <div class="empty empty-person" *ngIf="otherList.length === 0">当前没有可操作的链管理员</div>
   <div class="offset-bottom" *ngIf="otherList.length !== 0"></div>
-  <div [ngClass]="['batch-op-bar']">
+  <div [ngClass]="['batch-op-bar']" *ngIf="otherList.length>0">
     <mat-checkbox
       #checkAllRef
       [checked]="selectedCount===totalCount"

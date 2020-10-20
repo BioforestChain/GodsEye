@@ -7,6 +7,7 @@ import { MatCheckbox } from '@angular/material/checkbox'
 import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { AppService } from '@app/app.service'
+import { pySegSort } from '@helpers/utils'
 
 @Component({
   selector: 'chain-admin-manage',
@@ -118,28 +119,4 @@ export class ChainAdminManage implements ViewWillEnter {
       this.snackBar.error(`r_${r.code}`)
     }
   }
-}
-function pySegSort(arr, empty?) {
-  // if (!String.prototype.localeCompare) return null
-  const letters = '*abcdefghjklmnopqrstwxyz'.split('')
-  const zh = '阿八嚓哒妸发旮哈讥咔垃痳拏噢妑七呥扨它穵夕丫帀'.split('')
-
-  let segs = []
-  let curr
-  letters.forEach((item, index) => {
-    curr = { letter: item, data: [] }
-    arr.forEach(item2 => {
-      if ((!zh[index - 1] || zh[index - 1].localeCompare(item2.name, 'zh') <= 0) && item2.name.localeCompare(zh[index], 'zh') == -1) {
-        curr.data.push(item2)
-      }
-    })
-    if (empty || curr.data.length) {
-      segs.push(curr)
-      curr.data.sort(function(a, b) {
-        return a.name.localeCompare(b.name, 'zh')
-      })
-    }
-  })
-
-  return segs
 }
