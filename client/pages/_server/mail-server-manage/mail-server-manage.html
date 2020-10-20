@@ -9,7 +9,7 @@
     <div class="item-input">
       <div class="label">服务器</div>
       <div class="item">
-        <ion-input formControlName="hostname" placeholder="请输入服务器"></ion-input>
+        <ion-input clearInput formControlName="hostname" placeholder="请输入服务器"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['hostname'].hasError('required')">
         {{'require#key#' | fanyi: {key:'服务器'} }}
@@ -21,7 +21,7 @@
     <div class="item-input">
       <div class="label">端口</div>
       <div class="item">
-        <ion-input type="number" inputmode="decimal" formControlName="port" placeholder="请输入端口"></ion-input>
+        <ion-input clearInput type="number" inputmode="decimal" formControlName="port" placeholder="请输入端口"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['port'].hasError('required')">
         {{'require#key#' | fanyi: {key:'端口'} }}
@@ -33,7 +33,7 @@
     <div class="item-input">
       <div class="label">用户名</div>
       <div class="item">
-        <ion-input formControlName="username" placeholder="请输入用户名"></ion-input>
+        <ion-input clearInput formControlName="username" placeholder="请输入用户名"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['username'].hasError('required')">
         {{'require#key#' | fanyi: {key:'用户名'} }}
