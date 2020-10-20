@@ -1,6 +1,6 @@
 node-detail {
   .title-right {
-    color: #fff;
+    color: #fff !important;
   }
   ion-toolbar {
     &.colored {
@@ -143,7 +143,6 @@ node-detail {
     bottom: 0rem;
     box-shadow: 0 -2px 7px 0 rgba(21, 22, 26, 0.1);
     display: flex;
-    justify-content: space-evenly;
     background-color: #fff;
     width: 100%;
     .btn {
@@ -152,6 +151,8 @@ node-detail {
       align-items: center;
       justify-content: center;
       outline: none;
+      width: 5rem;
+      margin-left: 1rem;
       &.dot:before {
         content: '';
         position: absolute;
