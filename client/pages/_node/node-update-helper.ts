@@ -123,6 +123,9 @@ export class NodeUpdateHelper {
     return new Promise((resolve, reject) => {
       channel.emit('post/upgrade', { version, gensisBlockSignature: this.gensisBlockSignature, verifyType: '001', verifyKey }, async data => {
         console.log(data)
+        if(data.success === false){
+          node.upgradeStatus='fail'
+        }
         resolve(data)
       })
     })
