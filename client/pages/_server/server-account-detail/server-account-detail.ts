@@ -18,7 +18,6 @@ export class ServerAccountDetail implements ViewWillEnter {
   userInfo
   email
   isMe = false
-  managingAccountMagic
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -41,13 +40,9 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
   }
   get isChainBound() {
-    if (this.userInfo && this.userInfo.bindingGensisBlockSignatures) {
-      return this.userInfo.bindingGensisBlockSignatures.includes(this.managingAccountMagic)
-    }
-    return false
+    return this.userInfo && this.userInfo.bindingGensisBlockSignatures && this.userInfo.bindingGensisBlockSignatures.length > 0
   }
   displayMagics(user) {
-    
     if (!user) {
       return undefined
     }
@@ -55,7 +50,9 @@ export class ServerAccountDetail implements ViewWillEnter {
       return undefined
     }
     return user.magics.map(x => {
-      return x.substring(x.lastIndexOf('_') + 1)
+      const n = x.substring(x.indexOf('_') + 1, x.lastIndexOf('_'))
+      const m = x.substring(x.lastIndexOf('_') + 1)
+      return `${n} - ${m}`
     })
   }
   get magic() {
@@ -70,19 +67,8 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
     return this.userInfo.bindingGensisBlockSignatures[0]
   }
-  @asyncLoadingGenerator()
-  async ionViewWillEnter() {
-    try {
-      this.email = this.route.snapshot.paramMap.get('email')
-      const res = await this.api.getUser({ email: this.appService.getUserInfo().email })
-      const magics = res.data.bindingGensisBlockSignatures
-      if (magics && magics.length > 0) {
-        this.managingAccountMagic = magics[0]
-      }
-    } catch (e) {
-      this.snackBar.error('a_failedReadDetail')
-      this.nav.navigateBack(['server', 'account-manage'])
-    }
+  ionViewWillEnter() {
+    this.email = this.route.snapshot.paramMap.get('email')
     this.reloadUserDetail()
   }
   @asyncLoadingGenerator()
@@ -90,36 +76,12 @@ export class ServerAccountDetail implements ViewWillEnter {
     const res = await this.api.getUser({ email: this.email })
     if (res.code === 0) {
       this.userInfo = res.data
-      if (this.userInfo.uid === this.appService.getUserInfo().uid) {
-        this.isMe = true
-      }
+      const remoteUid = this.userInfo.uid
+      const localUid = this.appService.getUserInfo().uid
+      this.isMe = localUid === remoteUid
     } else {
       this.snackBar.error(`r_${res.code}`)
       this.nav.navigateBack(['server', 'account-manage'])
-    }
-  }
-  @asyncLoadingGenerator()
-  async doUnbindMagic() {
-    const unbindDatas = {}
-    unbindDatas[this.userInfo.email] = this.magic
-    const res = await this.api.batchUnbindChain({ unbindDatas })
-    if (res.code === 0) {
-      this.snackBar.success('解绑成功')
-      this.reloadUserDetail()
-    } else {
-      this.snackBar.error(`r_${res.code}`)
-    }
-  }
-  @asyncLoadingGenerator()
-  async doUnassociateMagic() {
-    const unbindDatas = {}
-    unbindDatas[this.userInfo.email] = this.managingAccountMagic
-    const res = await this.api.batchUnbindChain({ unbindDatas })
-    if (res.code === 0) {
-      this.snackBar.success('解绑成功')
-      this.reloadUserDetail()
-    } else {
-      this.snackBar.error(`r_${res.code}`)
     }
   }
   handleBindMagic() {
