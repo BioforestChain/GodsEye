@@ -17,7 +17,7 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ '轮次范围' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="startRound" placeholder="请输入最低范围" autocomplete="off" />
+          <input type="number" inputmode="numeric" matInput formControlName="startRound" placeholder="请输入最低范围" autocomplete="off" />
           <mat-error *ngIf="form.controls['startRound'].hasError('min')">
             {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
           </mat-error>
@@ -29,7 +29,7 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ '轮次范围' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" matInput formControlName="endRound" placeholder="请输入最高范围" autocomplete="off" />
+          <input type="number" inputmode="numeric" matInput formControlName="endRound" placeholder="请输入最高范围" autocomplete="off" />
           <mat-error *ngIf="form.controls['endRound'].hasError('min')">
             {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
           </mat-error>

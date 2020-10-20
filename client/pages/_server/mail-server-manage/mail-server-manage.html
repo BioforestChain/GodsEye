@@ -21,7 +21,7 @@
     <div class="item-input">
       <div class="label">端口</div>
       <div class="item">
-        <ion-input clearInput appInputInteger inputmode="decimal" formControlName="port" placeholder="请输入端口"></ion-input>
+        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="port" placeholder="请输入端口"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['port'].hasError('required')">
         {{'require#key#' | fanyi: {key:'端口'} }}
