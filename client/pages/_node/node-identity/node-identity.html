@@ -28,11 +28,12 @@
   </ul>
 
   <div *ngIf="viewMode==='bounded'">
+    <div class="empty empty-chain" *ngIf="list.length===0 && step === 1">已绑定的身份列表为空</div>
     <a *ngIf="!selectMode && isMyNode" class="common-add"  (click)="gotoIdentityAdd()"></a>
   </div>
 
   <div *ngIf="viewMode==='unbounded'">
-    <div class="empty" *ngIf="!canSubmit && step === 1">可以重新绑定的身份列表为空</div>
+    <div class="empty empty-chain" *ngIf="!canSubmit && step === 1">可以重新绑定的身份列表为空</div>
     <div *ngIf="canSubmit && step===1" class="button-only">
       <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">重新绑定</button>
     </div>
