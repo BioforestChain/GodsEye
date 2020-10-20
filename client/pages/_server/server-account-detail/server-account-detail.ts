@@ -17,7 +17,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 export class ServerAccountDetail implements ViewWillEnter {
   userInfo
   email
-  isMe
+  isMe = false
   managingAccountMagic
   constructor(
     private api: Api,
@@ -90,7 +90,7 @@ export class ServerAccountDetail implements ViewWillEnter {
     const res = await this.api.getUser({ email: this.email })
     if (res.code === 0) {
       this.userInfo = res.data
-      if (this.userInfo.email === this.appService.getUserInfo().email) {
+      if (this.userInfo.uid === this.appService.getUserInfo().uid) {
         this.isMe = true
       }
     } else {
