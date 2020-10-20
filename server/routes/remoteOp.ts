@@ -74,7 +74,7 @@ export class RemoteOp {
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__operationalHelper.addIdentity(hostname, port, password, uid, magic, secrets, addresses)
-        const respData = baseUtil.calcResult(results, '绑定受托人')
+        const respData = baseUtil.calcResult(results, '绑定身份')
         let resultStatus = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
         if (respData.successCount > 0) resultStatus = ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { status: resultStatus })
@@ -160,7 +160,7 @@ export class RemoteOp {
                 result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
             }
-            const respData = baseUtil.calcResult(bindAccountResult, '绑定受托人')
+            const respData = baseUtil.calcResult(bindAccountResult, '绑定身份')
             if (respData.successCount === 0) {
                 result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
@@ -205,8 +205,8 @@ export class RemoteOp {
         const secrets: string[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__operationalHelper.addIdentity(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
-        const respData = baseUtil.calcResult(results, '绑定受托人')
-        this.__logOpHelper.logOp(ctx, '绑定受托人', respData)
+        const respData = baseUtil.calcResult(results, '绑定身份')
+        this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -225,8 +225,8 @@ export class RemoteOp {
             const secrets: string[] = Object.values(accounts)
             const addresses: string[] = Object.keys(accounts)
             const results = await this.__operationalHelper.addIdentity(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
-            // const respData = baseUtil.calcResult(results, '绑定受托人')
-            return baseUtil.calcResult(results, '绑定受托人')
+            // const respData = baseUtil.calcResult(results, '绑定身份')
+            return baseUtil.calcResult(results, '绑定身份')
         }
         const promiseArr = []
         for (let hostname in identityDatas) {
@@ -249,7 +249,7 @@ export class RemoteOp {
                 respData.successInfo.push(...result.successInfo)
             }
         }
-        this.__logOpHelper.logOp(ctx, '绑定受托人', respData)
+        this.__logOpHelper.logOp(ctx, '绑定身份', respData)
 
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
@@ -301,7 +301,7 @@ export class RemoteOp {
                 addresses.push(identity.address)
             }
             const apiResult = await this.__operationalHelper.addIdentity(hostname, nodeInfo.port, nodeInfo.password, uid, magic, secrets, addresses)
-            return baseUtil.calcResult(apiResult, '绑定受托人')
+            return baseUtil.calcResult(apiResult, '绑定身份')
         }
         const promiseArr = []
         for (let hostname of hostnames) {
@@ -327,7 +327,7 @@ export class RemoteOp {
             respData.failInfo.push(...result.failInfo)
             respData.successInfo.push(...result.successInfo)
         }
-        this.__logOpHelper.logOp(ctx, '绑定受托人', respData)
+        this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
