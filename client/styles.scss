@@ -649,6 +649,9 @@ span.template-download {
     background-size: 14rem 14rem;
     background-image: image-set(url(/assets/imgs/dummy_status_chain.png) 1x, url(/assets/imgs/dummy_status_chain@2x.png) 2x, url(/assets/imgs/dummy_status_chain@3x.png) 3x);
   }
+  &.empty-white {
+
+  }
 }
 // 分割块
 .split-block {

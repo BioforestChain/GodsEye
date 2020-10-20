@@ -112,12 +112,15 @@ export class ModalReqCheckWhiteList {
     this._localList.forEach(x => (x.selected = checked))
   }
   appendPeers(p: string[]) {
+    let count = 0
     this._localList = p.reduce((acc, cur) => {
       if (!this._localList.some(k => k.item === cur)) {
         acc.push({ selected: false, item: cur })
+        count++
       }
       return acc
     }, this._localList)
+    this.snackBar.success('成功添加' + count + '个')
   }
 
   @asyncLoadingGenerator()
