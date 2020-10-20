@@ -12,7 +12,7 @@
       <li class="update-info" *ngFor="let item of nodeList; let i = index">
         <div>
           <mat-checkbox *ngIf="['unstarted','fail'].includes(item.upgradeStatus)" class="common" [(ngModel)]="item.selected"></mat-checkbox>
-          <div class="update-content">
+          <div class="update-content" (click)="item.selected=!item.selected">
             <div class="ip">{{ item.hostname + ':' + item.port }}</div>
             <mat-progress-bar *ngIf="['download','update'].includes(item.upgradeStatus)" mode="determinate" [value]="item.progress"></mat-progress-bar>
             <div class="version" *ngIf="!['download','update'].includes(item.upgradeStatus)">当前版本：{{ item.version || '---' }}</div>

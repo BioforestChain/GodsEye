@@ -127,6 +127,8 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   handleIdentityClick(item) {
     if (!this.selectMode) {
       this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.node.port}`, item.address,this.node.creator])
+    }else{
+      item.checked=!item.checked
     }
   }
   @asyncLoadingGenerator()
