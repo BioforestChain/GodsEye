@@ -18,7 +18,7 @@ export class LogOpHelper {
      * 发送消息至飞书
      */
     loginMessage(username: string) {
-        let msg = `${this.preLog()} ${username} 登录了`
+        let msg = `${this.preLog()} ${username} 登录了上帝之眼`
         logger.info(msg)
         this.__larkHelper.emit('sendMsg', msg)
     }
