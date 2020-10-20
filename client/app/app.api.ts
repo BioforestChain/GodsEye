@@ -149,7 +149,7 @@ export class Api {
   batchDeleteNodeIdentity(params: { hostname: string, gensisBlockSignature: string, addresses: string[] }) {
     return this.ajax.delete('/node/identity/batch', params)
   }
-  batchNodeClose(params: { hostnames: string[], gensisBlockSignature: string }) {
+  batchNodeClose(params: { data: { [hostname: string]: string }, gensisBlockSignature: string }) {
     return this.ajax.put('/node/close/batch', params)
   }
   batchNodeChangePassword(params: {
@@ -165,7 +165,7 @@ export class Api {
     return this.ajax.post('/node/proxy', params, {}, config)
   }
 
-  batchBindChain(params: { bindData:{ [email: string]:string[] }}) {
+  batchBindChain(params: { bindData:{ [email: string]: string[] }}) {
     return this.ajax.put('/user/bindChain/batch', params)
   }
   batchUnbindChain(params: { unbindDatas: { [email: string]: string } }) {

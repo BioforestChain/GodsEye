@@ -92,18 +92,25 @@ export class ChainAdminManage implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async handleBindAdmins() {
-    const bindData = {}
+    const bindData: {[email:string]: string[]} = {}
     this.otherList.forEach(v => {
-      const e = v.data.filter(x => x.checked)
-      e.forEach(n => {
-        const sigs = [...n.bindingGensisBlockSignatures]
-        if(!sigs.includes(this.gensisBlockSignature)){
-          sigs.push(this.gensisBlockSignature)
+      // const e = v.data.filter(x => x.checked)
+      v.data.forEach(n => {
+        // const sigs = [...n.bindingGensisBlockSignatures]
+        // if(!sigs.includes(this.gensisBlockSignature)){
+        //   sigs.push(this.gensisBlockSignature)
+        // }
+        bindData[n.email] = n.bindingGensisBlockSignatures || []
+        if (n.checked) {
+          if (!bindData[n.email].includes(this.gensisBlockSignature)) bindData[n.email].push(this.gensisBlockSignature)
+        } else {
+          if (bindData[n.email].includes(this.gensisBlockSignature)) {
+            bindData[n.email].splice(bindData[n.email].findIndex(item => item === this.gensisBlockSignature), 1)
+          }
         }
-        bindData[n.email] = sigs
       })
     })
-    const r = await this.api.batchBindChain({ bindData })
+    const r = await this.api.batchBindChain({bindData})
     if (r.code === 0) {
       this.snackBar.success('绑定成功')
       this.nav.back()

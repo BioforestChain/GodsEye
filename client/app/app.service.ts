@@ -26,7 +26,8 @@ export interface ChainInfo {
   createAt: string
   gensisBlockSignature: string,
   assetType: string,
-  chainName: string
+  chainName: string,
+  magic: string
 }
 export interface AppConfig{
   dismissedTip: {

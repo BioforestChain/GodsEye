@@ -9,6 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
 import { NodeUpdateHelper } from '../node-update-helper'
+import { cryptoSha256 } from '@helpers/utils'
 @Component({
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
@@ -147,8 +148,9 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
 
   @asyncLoadingGenerator()
   async doShutdownNode() {
+    const { password } = await this.nodeService.getDbNode(this.host)
     const res = await this.api.batchNodeClose({
-      hostnames: [this.host],
+      data: { [this.host]: await cryptoSha256(password) },
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {
