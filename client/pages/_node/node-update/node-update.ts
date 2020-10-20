@@ -69,7 +69,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList
-        .filter(item => item.status === NODE_LIST_TYPE.OPEN)
+        .filter(item => item.status === NODE_LIST_TYPE.OPEN && item.hasUpdate === true)
         .map(x => ({ ...x, progress: 0, selected: false, upgradeStatus: 'unstarted' } as NodeInfo))
 
       this.nodeList.forEach(async x => {
