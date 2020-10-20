@@ -7,7 +7,7 @@
 <ion-content class="common">
   <mat-selection-list #sel [disableRipple]="true" (selectionChange)="handleSelectionChange($event)">
     <mat-list-option checkboxPosition="before" [selected]="item.checked" class="common" *ngFor="let item of chainList" [value]="item.gensisBlockSignature">
-      <div [ngClass]="['card','active']">
+      <div [ngClass]="['card']" [class.active]="item.checked">
         <div class="card-inner">
           <p>Magic: {{ item.magic }}</p>
           <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
