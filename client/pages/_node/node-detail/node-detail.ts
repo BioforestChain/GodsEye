@@ -55,9 +55,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   get hasAuth() {
     return this.node && this.node.hasAuth === true
   }
-  gotoIdentityManagement() {
-    this.nav.navigateForward(['node', 'identity', this.host])
-  }
+
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
