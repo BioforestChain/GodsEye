@@ -181,11 +181,17 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       if (oldNode) {
         const accounts = {}
         const identitySecretList = identitySecretListAll.data[node.host]
-        for (const item of identitySecretList.data) {
+        for (const item of identitySecretList) {
           try {
-            const secret = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
-            const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
-            accounts[address] = await mapp2pProtocolHelper.encrypt(node.password, secret)
+            const key = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
+            const address = await getAddressFromSecret(key, this.chainInfo.bnid)
+            accounts[address] = {
+              key: await mapp2pProtocolHelper.encrypt(node.password, key)
+            }
+            if (item.secondKey) {
+              const secondKey = await mapp2pProtocolHelper.decrypt(oldNode.password, item.secondKey)
+              accounts[address].secondKey = await mapp2pProtocolHelper.encrypt(node.password, secondKey)
+            }
           } catch (e) {
             console.error(e)
           }

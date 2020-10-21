@@ -131,7 +131,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         continue
       }
       const accounts: { [address: string]: { key: string; secondKey?: string } } = {}
-      for (const item2 of identitySecretList.data) {
+      for (const item2 of identitySecretList) {
         const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
         accounts[item2.address] = {
           key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret)
