@@ -36,4 +36,57 @@ node-invalid {
       width: 100%;
     }
   }
+  .add-type {
+    margin-top: 2.5rem;
+    margin-left: 1.33rem;
+
+    width: auto;
+    display: inline-flex;
+    align-items: baseline;
+    height: 2rem;
+    span.i-icon {
+      margin-top: $size-4;
+      transform: rotate(180deg);
+    }
+    @keyframes zoomIn {
+      from {
+        transform: scale(0);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+    @keyframes zoomOut {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(0);
+      }
+    }
+    div {
+      font-size: 1.17rem;
+      color: $color-gray;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-left: 2rem;
+      transition: font-size 0.2s ease-in-out;
+      line-height: 1.5rem;
+      & > span.i-icon {
+        visibility: hidden;
+      }
+      //animation: zoomOut .3s ease-in-out;
+      &.active {
+        //animation: zoomIn .3s ease-in-out;
+        & > span.i-icon {
+          visibility: visible;
+        }
+        color: $color-main;
+        font-size: 1.5rem;
+        font-weight: $semi-bold;
+      }
+    }
+  }
 }

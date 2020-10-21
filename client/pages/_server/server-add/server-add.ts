@@ -98,7 +98,7 @@ export class ServerAdd implements ViewWillEnter {
   }
   async validateAndGetServer() {
     try {
-      const { serverName, serverHost } = this.addServerForm.value
+      let { serverName, serverHost } = this.addServerForm.value
 
       // const parts: string[] = serverHost.split(':')
       // if (parts.length > 2) {
@@ -111,7 +111,9 @@ export class ServerAdd implements ViewWillEnter {
       //     throw { control: 'serverHost', error: { port: true } }
       //   }
       // }
-
+      if (serverHost[serverHost.length - 1] === '/') {
+        serverHost = serverHost.substring(0, serverHost.length - 1)
+      }
       const s = { name: serverName, host: serverHost }
       if (await this.dbServers.exists({ name: serverName })) {
         throw { control: 'serverName', error: { exists: true } }

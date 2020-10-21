@@ -33,6 +33,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController,
   ) {
   }
+  mode: 'upload'|'input' = 'input'
   nodeList
   nodeListSub: Subscription
   step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量
@@ -104,6 +105,10 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
+  }
+  @asyncLoadingGenerator()
+  async submitBatch(){
+    // TODO: todo
   }
   @asyncLoadingGenerator()
   async submit() {
