@@ -33,7 +33,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController,
   ) {
   }
-  mode: 'upload'|'input' = 'input'
+  mode: 'upload'|'input' = 'upload'
   nodeList
   nodeListSub: Subscription
   step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量
