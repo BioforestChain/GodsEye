@@ -52,11 +52,11 @@
       <div class="list-content">
         <ul class="list-content-head" [class.fix]="fixListHeader" #listHeader>
           <li *ngIf="nodeListAll" [class.active]="nodeListActive === 1" (click)="nodeListActive = 1">全部节点({{nodeListAll.length}})</li>
-          <li *ngIf="nodeListClose" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭({{nodeListClose.length}})</li>
-          <li *ngIf="nodeListAll" [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">我添加的({{nodeListMy.length}})</li>
+          <li *ngIf="nodeListAll" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">我添加的({{nodeListMy.length}})</li>
+          <li *ngIf="nodeListClose" [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">已关闭({{nodeListClose.length}})</li>
         </ul>
         <div class="list-content-head-support" [class.hidden]="!fixListHeader"></div>
-        <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListClose.length === 0) || (nodeListActive === 3 && nodeListMy.length === 0)">
+        <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListMy.length === 0) || (nodeListActive === 3 && nodeListClose.length === 0)">
           无节点信息
         </div>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
@@ -87,25 +87,6 @@
           </li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 2">
-          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname + ':' + item.port]" routerDirection="forward">
-            <div class="detail">
-              <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-<!--              <span class="state">其他配置</span>-->
-<!--              <span class="delay">55ms</span>-->
-            </div>
-            <div class="address"></div>
-            <div class="line"></div>
-            <div class="equity">
-              <p>--</p>
-              <span>累计收益</span>
-            </div>
-            <div class="height">
-              <p>--</p>
-              <span>当前高度</span>
-            </div>
-          </li>
-        </ul>
-        <ul class="list-content-body" #listBody *ngIf="nodeListActive === 3">
           <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListMy" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
@@ -132,6 +113,26 @@
             </div>
           </li>
         </ul>
+        <ul class="list-content-body" #listBody *ngIf="nodeListActive === 3">
+          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname + ':' + item.port]" routerDirection="forward">
+            <div class="detail">
+              <span class="ip">{{ item.hostname + ':' + item.port }}</span>
+<!--              <span class="state">其他配置</span>-->
+<!--              <span class="delay">55ms</span>-->
+            </div>
+            <div class="address"></div>
+            <div class="line"></div>
+            <div class="equity">
+              <p>--</p>
+              <span>累计收益</span>
+            </div>
+            <div class="height">
+              <p>--</p>
+              <span>当前高度</span>
+            </div>
+          </li>
+        </ul>
+        
       </div>
       <div class="common-add" routerDirection="forward" routerLink="../add/null"></div>
     </mat-tab>

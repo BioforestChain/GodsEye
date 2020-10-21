@@ -1,5 +1,5 @@
-<ion-header  class="common">
-  <ion-toolbar  [ngClass]="[step===2 ? 'colored' : '']">
+<ion-header class="common">
+  <ion-toolbar [ngClass]="[step===2 ? 'colored' : '']">
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="step===2" [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>校验密码</ion-title>
   </ion-toolbar>
@@ -31,9 +31,16 @@
         <mat-form-field [floatLabel]="'always'">
           <div class="label">{{ 'nodePassword' | fanyi }}</div>
           <mat-label></mat-label>
-          <input autofocus [type]="isShowPassword ? 'text' : 'password'"  formControlName="nodePassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}" />
+          <input
+            autofocus
+            [type]="isShowPassword ? 'text' : 'password'"
+            formControlName="nodePassword"
+            autocomplete="off"
+            matInput
+            placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"
+          />
           <div *ngIf="form.controls['nodePassword'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
-            <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword"  [class.icon_eyes_nor_18]="isShowPassword"></span>
+            <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
           </div>
           <mat-error *ngIf="form.controls['nodePassword'].hasError('required')">
             {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
@@ -47,8 +54,41 @@
     </div>
   </div>
   <div [class.hidden]="step !== 3">
-    <div class="title">上传节点密码</div>
-    <div class="batch-input">
+    <div class="title">批量校验密码</div>
+    <div class="add-type">
+      <div [class.active]="mode === 'input'" (click)="mode = 'input'">输入密码校验<span class="i-icon icon_arrow_down_blue"></span></div>      
+      <div [class.active]="mode === 'upload'" (click)="mode = 'upload'">上传文件校验<span class="i-icon icon_arrow_down_blue"></span></div>
+      
+    </div>
+    <div [class.hidden]="mode==='upload'">
+      <div class="bottom">
+        <form class="common" #formDirective [formGroup]="form">
+          <mat-form-field [floatLabel]="'always'">
+            <div class="label">{{ 'nodePassword' | fanyi }}</div>
+            <mat-label></mat-label>
+            <input
+              autofocus
+              [type]="isShowPassword ? 'text' : 'password'"
+              formControlName="nodePassword"
+              autocomplete="off"
+              matInput
+              placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"
+            />
+            <div *ngIf="form.controls['nodePassword'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+              <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
+            </div>
+            <mat-error *ngIf="form.controls['nodePassword'].hasError('required')">
+              {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
+            </mat-error>
+            <mat-error *ngIf="form.controls['nodePassword'].hasError('pattern')">
+              {{ 'invalid#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
+            </mat-error>
+          </mat-form-field>
+          <button (click)="submitBatch()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
+        </form>
+      </div>
+    </div>
+    <div class="batch-input" [class.hidden]="mode==='input'">
       <div class="upload">
         <div class="upload-content">
           <input type="file" (change)="handleFileChange($event.target.files[0])" #input accept="application/json" />
@@ -67,7 +107,9 @@
       <div class="upload-btn">
         <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
       </div>
-      <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-secret.json"><span class="i-icon icon_download"></span>下载模板</a></span>
+      <span class="template-download"
+        >不知道json格式？<a download appDownloadable href="/assets/templates/node-secret.json"><span class="i-icon icon_download"></span>下载模板</a></span
+      >
     </div>
   </div>
 </ion-content>
