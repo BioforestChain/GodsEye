@@ -104,11 +104,13 @@ export class NodeService {
       }
     }
   }
-
-  async getNodeDetailAjax(detail) {
-    // 能获取到节点信息，在判断是否有密码
-    const dbNode = await this.getDbNode(detail.hostname)
-
+  // 获取节点详情，detail为列表数据，引用类型；fromServer：是否用服务器的密码请求，节点失效的时候用
+  async getNodeDetailAjax(detail, fromServer = false) {
+    let dbNode = null
+    if (!fromServer) {
+      // 能获取到节点信息，在判断是否有密码
+      dbNode = await this.getDbNode(detail.hostname)
+    }
     const a = Date.now()
     const res = await this.api.getSystemNodeInfo({
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,      hostname: detail.hostname,
@@ -140,8 +142,8 @@ export class NodeService {
       } else if (res.data.data.code === '31001') { // 矿机验证密码错误
         if (dbNode) { // 如果用的本地密码
             // 矿机密码错误，直接本地密码删了，不做标记，用服务器的密码在请求一遍
-            await this.deleteDbNode(detail.hostname)
-          this.getNodeDetailAjax(detail)
+            // await this.deleteDbNode(detail.hostname)
+          this.getNodeDetailAjax(detail, true)
         } else { // 如果用的服务器密码，就标记为失效节点
           Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
         }
@@ -202,6 +204,10 @@ export class NodeService {
   }
   async exportExcel(id, dataSource, title) {
     const data = await this.api.daExport({ id })
+    if (data.code !== 0) {
+      this.snackBar.error(`r_${data.code}`)
+      return
+    }
     const isCordovaApp = window['cordova'] ? true : false
     // const blob = XLSX.utils.json_to_sheet(data, {
     //   // header: dataSource.map((item) => item.index),
