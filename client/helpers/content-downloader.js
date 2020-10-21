@@ -12,7 +12,7 @@ export async function downloadFile(url, name) {
 export async function saveFile(blob, name) {
   return new Promise((resolve, reject) => {
     window.resolveLocalFileSystemURL(cordova.file.externalRootDirectory, root => {
-      const savedFileName = `/Download/${name}`
+      const savedFileName = `${name}`
       root.getFile(
         savedFileName,
         { create: true },
