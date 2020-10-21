@@ -161,9 +161,9 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
           failNodeArr.push(resArr[i].data)
           failAccount++
         }
-        await this.changePasswordLocal(successNodeArr)
-        await this.nodeService.addNodes(successNodeArr)
       }
+      await this.changePasswordLocal(successNodeArr)
+      await this.nodeService.addNodes(successNodeArr)
       this.snackBar.success(`成功${successCount}个；失败${failAccount}个`)
       this.nodeService.updateNodeList()
       this.nav.back()
@@ -173,6 +173,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     }
   }
   async changePasswordLocal(nodeArr) {
+    if (nodeArr.length === 0) return
     const params = {}
     const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, hostnames: nodeArr.map(node => node.host) })
     for (let i = 0, l = nodeArr.length; i < l; i++) {
@@ -204,9 +205,9 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         }
       } else {
         params[node.host] = {
-          oldPassword: '',
+          oldPassword: 'x',
           newPassword: await cryptoSha256(node.password),
-          newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
+          newEncryptedPassword: 'x',
           accounts: {},
         }
       }
