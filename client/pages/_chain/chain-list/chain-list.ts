@@ -16,10 +16,9 @@ import * as _ from 'lodash'
   templateUrl: 'chain-list.html',
 })
 export class ChainList implements ViewWillEnter, ViewWillLeave {
-  public list: { gensisBlockSignature:string,  chainName: string, magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
+  public list: { gensisBlockSignature: string; chainName: string; magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
-  userIsSuperAdmin = this.appService.userIsSuperAdmin
   @ViewChild('sidenav') sidenav: MatDrawer
 
   @ViewChildren('slides') slides
@@ -36,8 +35,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController,
     private confirm: Confirm,
     private nav: NavController
-  ) {
-  }
+  ) {}
 
   ionViewWillLeave() {
     this.list = []
@@ -49,7 +47,9 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     if (!item.manager) {
       return undefined
     }
-    return _.take(item.manager as any[],5).map(x=>x.name).join('、')
+    return _.take(item.manager as any[], 5)
+      .map(x => x.name)
+      .join('、')
   }
   getStatIconSuffix(s: any) {
     if (s.status === 'on') {
@@ -59,19 +59,22 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     }
     return ''
   }
-  gotoAdminManagement(gensisBlockSignature){
-    if (this.userIsSuperAdmin) {
-      this.nav.navigateForward(['chain','admin-manage',gensisBlockSignature])
+  gotoAdminManagement(gensisBlockSignature) {
+    if (this.appService.userIsSuperAdmin) {
+      this.nav.navigateForward(['chain', 'admin-manage', gensisBlockSignature])
     } else {
-      const sub = this.confirm.open({
-        type: 'regular',
-        title: '无权限',
-        content: '当前登录账号无权限',
-        btn2: '确定',
-        showClose: true
-      }).afterClosed().subscribe(res => {
-        sub.unsubscribe()
-      })
+      const sub = this.confirm
+        .open({
+          type: 'regular',
+          title: '无权限',
+          content: '当前登录账号无权限',
+          btn2: '确定',
+          showClose: true,
+        })
+        .afterClosed()
+        .subscribe(res => {
+          sub.unsubscribe()
+        })
     }
   }
   async gotoAccountManagement() {
@@ -93,7 +96,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   async getChainList(event?) {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     this.list = res.data.infos
-    if(event){
+    if (event) {
       event.target.complete()
     }
   }
