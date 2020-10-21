@@ -174,26 +174,35 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   }
   async changePasswordLocal(nodeArr) {
     const params = {}
+    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, hostnames: nodeArr.map(node => node.host) })
     for (let i = 0, l = nodeArr.length; i < l; i++) {
       const node = nodeArr[i]
       const oldNode = await this.nodeService.getDbNode(node.host)
-      if (!oldNode) continue
-      const identitySecretList = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, hostname: node.host })
-      const accounts = {}
-      for (const item of identitySecretList.data) {
-        try {
-          const secret = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
-          const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
-          accounts[address] = await mapp2pProtocolHelper.encrypt(node.password, secret)
-        } catch (e) {
-          console.error(e)
+      if (oldNode) {
+        const accounts = {}
+        const identitySecretList = identitySecretListAll.data[node.host]
+        for (const item of identitySecretList.data) {
+          try {
+            const secret = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
+            const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+            accounts[address] = await mapp2pProtocolHelper.encrypt(node.password, secret)
+          } catch (e) {
+            console.error(e)
+          }
         }
-      }
-      params[node.host] = {
-        oldPassword: await cryptoSha256(oldNode.password),
-        newPassword: await cryptoSha256(node.password),
-        newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
-        accounts,
+        params[node.host] = {
+          oldPassword: await cryptoSha256(oldNode.password),
+          newPassword: await cryptoSha256(node.password),
+          newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
+          accounts,
+        }
+      } else {
+        params[node.host] = {
+          oldPassword: '',
+          newPassword: await cryptoSha256(node.password),
+          newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
+          accounts: {},
+        }
       }
     }
 

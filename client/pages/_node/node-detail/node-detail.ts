@@ -202,16 +202,6 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       })
     }
   }
-  @asyncLoadingGenerator()
-  async handleBatchBind() {
-    const res = await this.api.batchBindNodeIdentity({
-      hostnames: [this.node.hostname],
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-    })
-  }
-  handleIdentityClick(address) {
-    this.nav.navigateForward(['node', 'identity-detail', this.node.hostname + ':' + this.node.port, address])
-  }
   handleConfigDisk() {
     this.nav.navigateForward(['node', 'node-config-disk', this.node.hostname])
   }

@@ -296,7 +296,7 @@
     "n_rebindDelegates":"重新绑定",
 
     "//":"节点 - 管理节点身份",
-    "n_delegateDetail":"管理节点身份",
+    "n_delegateDetail":"节点身份详情",
     "n_bftAddress":"BFT地址",
     "n_blockCount":"锻造区块数",
     "n_addressName":"地址名称",

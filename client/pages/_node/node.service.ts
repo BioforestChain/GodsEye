@@ -113,7 +113,8 @@ export class NodeService {
     }
     const a = Date.now()
     const res = await this.api.getSystemNodeInfo({
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,      hostname: detail.hostname,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      hostname: detail.hostname,
       port: detail.port,
       data: dbNode ? { verifyType: '001', verifyKey: await cryptoSha256(dbNode.password)} : { verifyType: '001', verifyKey: '' }, // 有密码传密码，没密码用服务器的
     })

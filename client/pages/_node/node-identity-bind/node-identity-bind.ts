@@ -32,7 +32,7 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeList = nodeList.filter(item => {
         return (item.status === NODE_LIST_TYPE.OPEN) &&
           (item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY) &&
