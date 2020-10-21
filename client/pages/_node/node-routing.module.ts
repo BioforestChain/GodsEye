@@ -35,7 +35,7 @@ import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
 
 import { NodeConfigDisk } from './node-config-disk/node-config-disk'
-import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
+// import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
 import { NodeConfigComponent } from './node-config/node-config.component'
 import { NodeConfigService } from './node-config/node-config.service'
 
@@ -72,7 +72,7 @@ const routes: Routes = [
       { path: 'identity-batch', component: NodeIdentityBatch },
       { path: 'identity-add/:host', component: NodeIdentityAdd },
       { path: 'identity-bind', component: NodeIdentityBind },
-      { path: 'identity-rebind/:host', component: NodeIdentityRebind },
+      // { path: 'identity-rebind/:host', component: NodeIdentityRebind }, // 弃用
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config/:host', component: NodeConfig },
       { path: 'node-config-disk/:host', component: NodeConfigDisk },
@@ -104,7 +104,7 @@ const routes: Routes = [
     NodeIdentityDetail,
     NodeIdentityBatch,
     NodeIdentityBind,
-    NodeIdentityRebind,
+    // NodeIdentityRebind,
     NodeIdentityAdd,
     NodeConfigDisk,
     NodeVersionDetail,

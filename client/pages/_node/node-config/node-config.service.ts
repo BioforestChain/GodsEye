@@ -94,7 +94,7 @@ export class NodeConfigService {
     }, false)
 
     const config = cloneDeep(configEmu)
-    if (config.startConfig && config.startConfig.peers.length === 0) delete config.startConfig.peers
+
     if (config.transactionConfig) {
       config.transactionConfig.minFeePerByte = {
         numerator: Number((config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
@@ -108,6 +108,8 @@ export class NodeConfigService {
     // 简化重复代码，提取errMsg，根据是否为null来判定是否成功
     // 有host的情况，除了需要判断res.code还要判断节点返回的是否success
     if (this.host) {
+      // 往矿机发的时候没有就不传
+      if (config.startConfig && config.startConfig.peers.length === 0) delete config.startConfig.peers
       res = await this.api.setSystemConfig({
         hostname: this.host,
         gensisBlockSignature: this.chainInfo.gensisBlockSignature,

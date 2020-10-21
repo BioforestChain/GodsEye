@@ -12,9 +12,9 @@
     <a [class.active]="viewMode==='unbounded'" (click)="viewMode='unbounded'">未绑定</a>
   </nav>
   <ul *ngIf="step===1">
-    <li *ngFor="let item of list" >
+    <li *ngFor="let item of list" (click)="handleIdentityClick(item)">
       <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[selectMode ? '' : 'hidden', item.checked ? 'active' : '', 'common']"></mat-checkbox>
-      <div (click)="handleIdentityClick(item)">
+      <div>
         <p class="name">
           {{item.username}}
 <!--          <span *ngIf="viewMode==='bounded'">已绑定</span>-->
@@ -33,7 +33,7 @@
   </div>
 
   <div *ngIf="viewMode==='unbounded'">
-    <div class="empty empty-chain" *ngIf="!canSubmit && step === 1">可以重新绑定的身份列表为空</div>
+    <div class="empty empty-person" *ngIf="!canSubmit && step === 1">可以重新绑定的身份列表为空</div>
     <div *ngIf="canSubmit && step===1" class="button-only">
       <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">重新绑定</button>
     </div>

@@ -140,8 +140,8 @@ export class Api {
   batchBindNodeIdentity(params: { hostnames: string[], gensisBlockSignature: string }) {
     return this.ajax.put('/node/identity/binding/batch', params)
   }
-  getIdentitySecret(params: { hostname: string, gensisBlockSignature: string }) {
-    return this.ajax.get('/node/identity/secret/batch', params)
+  getIdentitySecret(params: { hostnames: string[], gensisBlockSignature: string }) {
+    return this.ajax.post('/node/identity/getSecret/batch', params)
   }
   deleteNodeIdentity(params: { hostname: string, gensisBlockSignature: string, address: string }) {
     return this.ajax.delete('/node/identity', params)

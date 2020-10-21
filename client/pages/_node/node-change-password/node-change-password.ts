@@ -121,8 +121,9 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const params = {}
     const passwordErrorList = []
 
+    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostnames: this.selectedList })
     for (const item of this.selectedList) {
-      const identitySecretList = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostname: item })
+      const identitySecretList = identitySecretListAll.data[item]
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
       const { password } = await this.nodeService.getDbNode(item)
       if (password !== value.oldPassword) {
@@ -147,7 +148,6 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         accounts,
       }
     }
-    debugger
     if (Object.keys(params).length === 0) {
       if (this.host) {
         this.snackBar.error('旧密码错误')
