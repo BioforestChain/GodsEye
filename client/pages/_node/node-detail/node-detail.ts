@@ -11,7 +11,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { NodeUpdateHelper } from '../node-update-helper'
 import { cryptoSha256 } from '@helpers/utils'
 import { MatDialog } from '@angular/material/dialog'
-import { FormGroup, FormControl } from '@angular/forms'
+import { FormGroup, FormControl, Validators } from '@angular/forms'
 @Component({
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
@@ -39,7 +39,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   addressList: { address: string; username: string }[] = []
   nodeListSub
   form = new FormGroup({
-    name: new FormControl(),
+    name:  new FormControl('', [Validators.required, Validators.maxLength(16), Validators.minLength(2)]),
   })
   dialogRef
   @asyncLoadingGenerator()
@@ -94,7 +94,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     this.host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.node = nodeList.find(item => item.hostname === this.host)
-      this.form.setValue({ name: this.node.name })
+      this.form.setValue({ name: this.node.name || '' })
       if (this.node && this.node.addressList) {
         this.addressList = this.node.addressList.map(item => item.address)
         this.getNodeIdentity()
