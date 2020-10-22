@@ -1,5 +1,5 @@
-<ion-header  class="common">
-  <ion-toolbar >
+<ion-header class="common">
+  <ion-toolbar>
     <a *ngIf="step === 2" class="title-right">
       <span class="i-icon icon_nav_export_file" (click)="exportExcel()"></span>
       <span *ngIf="viewType === 1" class="i-icon icon_nav_switch" (click)="viewType = 2"></span>
@@ -48,7 +48,7 @@
     <div class="item-select">
       <div class="label">交易类型</div>
       <div class="item">
-        <ion-select placeholder="默认为全部类型交易"  interface="action-sheet" formControlName="type">
+        <ion-select placeholder="默认为全部类型交易" interface="action-sheet" formControlName="type">
           <ion-select-option value="">{{ '全部类型交易' | fanyi }}</ion-select-option>
           <ion-select-option *ngFor="let item of transactionTypes" [value]="item">{{ ('TRANSACTION_TYPE_' + item) | fanyi }}</ion-select-option>
         </ion-select>
@@ -99,7 +99,7 @@
       <ng-container [sticky]="column === 'index'" [matColumnDef]="column" *ngFor="let column of displayColumn;let i= index">
         <th mat-header-cell *matHeaderCellDef>{{ column === 'index' ? '序号' : column }}</th>
         <td mat-cell *matCellDef="let element">
-          <span *ngIf="element.aa!=='operate'">{{ element[column] }}</span>
+          <span *ngIf="element.aa!=='operate'" (click)="writeToClipboard(element.aa,element[column])">{{ element[column] }}</span>
           <span *ngIf="element.aa==='operate' && i === 0">操作</span>
           <a class="operate" *ngIf="element.aa==='operate' && i !== 0" mat-button (click)="viewData(data[i-1])">查看</a>
         </td>
@@ -113,7 +113,7 @@
       <ng-container [matColumnDef]="column" *ngFor="let column of displayColumn2; let i = index">
         <th mat-header-cell *matHeaderCellDef>{{ dataSource[i].index }}</th>
         <td mat-cell *matCellDef="let element">
-          <span *ngIf="dataSource[i].aa!=='operate'">{{ element[column] }}</span>
+          <span *ngIf="dataSource[i].aa!=='operate'" (click)="writeToClipboard(dataSource[i].aa,element[column])">{{ element[column] }}</span>
           <a class="operate" *ngIf="dataSource[i].aa==='operate'" mat-button (click)="viewData(element)">查看</a>
         </td>
       </ng-container>
