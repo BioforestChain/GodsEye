@@ -9,21 +9,32 @@
 <ion-content class="common no-bg-img" *ngIf="node">
   <ng-template #dialogModifyNodeName let-data>
     <div class="node-modify">
-      <form [formGroup]="form">
-        <div class="item-input">
-          <div class="label">节点名称</div>
-          <div class="item">
-            <ion-input clearInput formControlName="name" placeholder="请输入节点名称"></ion-input>
+      <form class="common" #formDirective [formGroup]="form">
+        <mat-form-field floatLabel="always">
+          <div class="label">{{ 'nodeName' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="text" matInput maxlength="16" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
+          <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
+            <span class="i-icon icon_error_16_hui"></span>
           </div>
+          <mat-error *ngIf="form.controls['name'].hasError('required')">
+            {{ 'require#key#' | fanyi: { key: 'nodeName' | fanyi } }}
+          </mat-error>
+          <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
+            {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
+          </mat-error>
+          <mat-hint>2-16个字符</mat-hint>
+        </mat-form-field>
+        <div class="btn-group">
+          <button mat-button class="normal" [disabled]="form.status !== 'VALID'" (click)="doSetNodeName()">确定</button>
+          <button mat-button (click)="closeDialog()">取消</button>
         </div>
-        <button mat-button (click)="closeDialog()">取消</button>
-        <button mat-button (click)="doSetNodeName()">确定</button>
       </form>
     </div>
   </ng-template>
 
   <div class="detail">
-    <div class="node-name">{{ node.name }}<span class="i-icon icon_editor" (click)="modifyNodeName()"></span></div>
+    <div class="node-name">{{ node.name || '(未命名)' }}<span class="i-icon icon_editor" (click)="modifyNodeName()"></span></div>
     <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
       <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->

@@ -660,5 +660,21 @@ span.template-download {
   background-color: #F5F8FF;
 }
 .node-modify {
-    background: #fff;
+  padding: 1rem 2rem;
+  form {
+    width: 17rem;
+    mat-form-field {
+      width: 100%;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: row-reverse;
+      button {
+        width: 6rem;
+        height: 3rem;
+        box-shadow: unset;
+      }
+    }
+  }
+  background: #fff;
 }

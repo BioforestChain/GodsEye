@@ -1,26 +1,26 @@
 server-account-chain-bind {
-  ion-content.common {
-    padding: $size-16;
-    ul {
-      margin-top: 5rem;
-      li {
-        margin-top: 0.08rem;
-        padding: $size-16;
+  ul {
+    li {
+      margin-top: 0.08rem;
+      padding: $size-16;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid $color-bg;
+      height: 5.83rem;
+      & > div {
         display: flex;
-        align-items: center;
-        border-bottom: 1px solid $color-bg;
-        .common-card {
-          margin: 0;
-        }
-        & > div {
-          display: flex;
-          flex-direction: column;
-        }
-        .operation {
-          margin-right: 0;
-          margin-left: auto;
+        flex-direction: column;
+        p {
+          font-size: 1.16667rem;
+          color: $color-text-subheading;
+          &:first-child {
+            font-size: $size-16;
+            color: $color-dark;
+            font-weight: $semi-bold
+          }
         }
       }
+
     }
   }
   .batch-op-bar {
