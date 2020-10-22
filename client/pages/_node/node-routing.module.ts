@@ -56,6 +56,7 @@ import { DownloadableDirective } from '@helpers/downloadable.directive'
 import { NodeDaQueryTransactionDetail } from '@pages/_node/node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeUpdateHelper } from './node-update-helper'
 import { NodeIdentity } from './node-identity/node-identity'
+import { NodeIdentityAll } from '@pages/_node/node-identity-all/node-identity-all'
 
 const routes: Routes = [
   {
@@ -84,6 +85,7 @@ const routes: Routes = [
       { path: 'da-reward-detail', component: NodeDaRewardDetail },
       { path: 'update', component: NodeUpdate },
       { path: 'identity/:host', component: NodeIdentity },
+      { path: 'identity-all', component: NodeIdentityAll },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -115,6 +117,7 @@ const routes: Routes = [
     NodeDaRewardDetail,
     NodeUpdate,
     NodeIdentity,
+    NodeIdentityAll,
     NodeDaQueryTransactionDetail,
     HintDirective,
     InputIntegerDirective,

@@ -1,0 +1,43 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar >
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
+    <ion-title>绑定身份</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="common-list selection-list" *ngIf="step === 1">
+    <mat-selection-list #selectionList>
+      <mat-list-option *ngFor="let item of nodeListWithIdentity" [value]="item.hostname">
+        <div class="left">
+          <p>{{item.hostname + ':' + item.port}}</p>
+          <p class="identity-count">已绑定身份数：{{item.addressList.length}} - 未绑定身份数：{{item.identityList.length}}</p>
+          <p>{{item.name}}</p>
+        </div>
+        <div class="right">{{ item.delay || '--' }}ms</div>
+      </mat-list-option>
+    </mat-selection-list>
+    <div class="common-list-bottom" *ngIf="nodeListWithIdentity && nodeListWithIdentity.length > 0 && step === 1">
+      <div class="common-list-all" *ngIf="nodeListWithIdentity" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeListWithIdentity.length }}）</div>
+      <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ '重新绑定' | fanyi }}</button>
+    </div>
+  </div>
+  <div class="empty" *ngIf="nodeListWithIdentity && nodeListWithIdentity.length === 0 && step === 1">可以绑定的节点列表为空</div>
+  <div class="result-page" *ngIf="step === 2">
+    <div class="bg-finish">绑定完成</div>
+    <ul>
+      <li>绑定成功<p>{{ result.successCount }}</p></li>
+      <li (click)="showFail()">绑定失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
+    </ul>
+    <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">完成</button>
+  </div>
+  <div class="result-list-page" *ngIf="step === 3">
+    <ul>
+      <li *ngFor="let item of result.failInfo">
+        <p>{{ item.hostname + ':' + item.port }}</p>
+        <span>{{ item.message }}</span>
+      </li>
+    </ul>
+    <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">返回节点管理</button>
+  </div>
+</ion-content>
