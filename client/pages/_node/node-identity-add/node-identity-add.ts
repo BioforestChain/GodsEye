@@ -175,7 +175,6 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
         accounts[address] = { key: await mapp2pProtocolHelper.encrypt(node.password, secret) }
       }
     }
-    debugger
 
     const params = {
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
