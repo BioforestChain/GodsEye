@@ -26,12 +26,18 @@ export class ServerAccountChainBind implements ViewWillEnter {
   email
   userInfo
   selectedMagic
+  // 页面从哪跳来的，来自详情或者添加管理员页面里的‘去绑定’ 按钮
+  from: 'detail' | 'add' = 'detail'
   handleSelectionChange(e) {
     const x = this.chainList.find(x => x.gensisBlockSignature === e.option.value)
     x.checked = e.option.selected
   }
   async ionViewWillEnter() {
     this.email = this.route.snapshot.paramMap.get('email')
+    const from = this.route.snapshot.paramMap.get('from')
+    if (from === 'detail' || from === 'add') {
+      this.from = from
+    }
     await this.reloadUserDetail()
     await this.reloadChainList()
   }
@@ -58,6 +64,14 @@ export class ServerAccountChainBind implements ViewWillEnter {
       this.nav.navigateBack(['server', 'account-manage'])
     }
   }
+  back() {
+    if (this.from === 'add') {
+      this.nav.navigateBack(['server', 'account-manage'])
+      return
+    } else {
+      this.nav.back()
+    }
+  }
   @asyncLoadingGenerator()
   async handleBind() {
     const gensisBlockSignatures = this.chainList.filter(x => x.checked).map(x => x.gensisBlockSignature)
@@ -67,7 +81,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
     const res = await this.api.batchBindChain({ bindData })
     if (res.code === 0) {
       this.snackBar.success('操作成功')
-      this.nav.navigateBack(['server', 'account-detail', this.email])
+      this.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
