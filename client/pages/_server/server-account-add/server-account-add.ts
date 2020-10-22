@@ -76,7 +76,7 @@ export class ServerAccountAdd implements ViewWillEnter {
       d.afterClosed().subscribe(x => {
         if (x) {
           if (this.appService.userIsSuperAdmin) {
-            this.nav.navigateForward(['server', 'account-chain-bind', value.email])
+            this.nav.navigateForward(['server', 'account-chain-bind', value.email,'add'])
           }
         } else {
           this.nav.navigateBack(['server', 'account-manage'])

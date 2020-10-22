@@ -85,7 +85,7 @@ export class ServerAccountDetail implements ViewWillEnter {
     }
   }
   handleBindMagic() {
-    this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email])
+    this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email, 'detail'])
   }
   deleteUser() {
     const sub = this.confirm

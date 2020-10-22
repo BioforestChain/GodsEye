@@ -44,7 +44,7 @@ const routes: Routes = [
       { path: 'account-manage', component: ServerAccountManage },
       { path: 'account-detail/:email', component: ServerAccountDetail },
       { path: 'account-add', component: ServerAccountAdd },
-      { path: 'account-chain-bind/:email', component: ServerAccountChainBind },
+      { path: 'account-chain-bind/:email/:from', component: ServerAccountChainBind },
       { path: '**', redirectTo: 'list' },
     ],
   },
