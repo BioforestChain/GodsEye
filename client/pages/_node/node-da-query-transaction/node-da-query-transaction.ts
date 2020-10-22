@@ -60,6 +60,13 @@ export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
     if (!startHeight || !endHeight) return false
     return startHeight > endHeight
   }
+  writeToClipboard(field, text) {
+    if (!['senderId', 'recipientId'].includes(field)) {
+      return
+    }
+    navigator.clipboard.writeText(text)
+    this.snackBar.success('已复制')
+  }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature })
