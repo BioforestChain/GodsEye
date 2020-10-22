@@ -4,11 +4,10 @@
     <ion-title>
       <span class="sticky-title" [class.hidden]="showStickMenu">{{chainInfo.chainName}} - {{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span>
       <div class="menu-sticky" [class.hidden]="!showStickMenu" #stickyMenu>
-        <a class="menu-list update-node" routerDirection="forward" routerLink="../update"></a>
+        <a class="menu-list update-node" routerDirection="forward" routerLink="../update" [class.dot]="nodeListUpdate.length > 0"></a>
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown"></a>
         <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null"></a>
-        <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batc
-        h-delete"></a>
+        <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete"></a>
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null"></a>
         <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid" [class.dot]="nodeListInvalid.length > 0"></a>
         <!--        <a class="menu-list admin-manage"></a>-->

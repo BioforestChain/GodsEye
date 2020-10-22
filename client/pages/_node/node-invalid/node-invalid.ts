@@ -33,10 +33,10 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController,
   ) {
   }
-  mode: 'upload'|'input' = 'upload'
+  mode: 'upload'|'input' = 'input'
   nodeList
   nodeListSub: Subscription
-  step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量
+  step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量  4结果  5错误列表
   selectedAll = false
   selectedNode
 
@@ -75,9 +75,13 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     return true
   }
   back() {
-    if(this.step === 2 || this.step === 3) {
+    if (this.step === 2 || this.step === 3) {
       this.step = 1
-    } else if(this.step === 1) {
+    } else if (this.step === 1) {
+      this.nav.back()
+    } else if (this.step === 5) {
+      this.step = 4
+    } else if (this.step === 4) {
       this.nav.back()
     }
   }
@@ -106,71 +110,94 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-  @asyncLoadingGenerator()
-  async submitBatch(){
-    // TODO: todo
-  }
-  @asyncLoadingGenerator()
-  async submit() {
-    if (!this.file) return
-    try {
-      const json: any = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.readAsText(this.file)
-        reader.onload = function(event) {
-          if (typeof event.target.result === 'string') {
-            try {
-              const res = JSON.parse(event.target.result)
-              resolve(res)
-            } catch (e) {
-              reject('导入失败，文件格式错误！')
-            }
-          } else {
-            reject('导入失败，文件格式错误！')
-          }
-        }
-      })
-      console.log(json)
 
-      if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
-      const promiseArr = [], nodeArr = []
-      let successCount = 0, failAccount = 0
-      for (const item of json) {
-        if (!item.host || !item.password) continue
-        const host = item.host.split(':')[0]
-        const node = this.nodeList.find(item => item.hostname === host)
-        if (!node) continue
-        const systemKey = await cryptoSha256(item.password)
+  @asyncLoadingGenerator()
+  async submit(submitForm = false) {
+    // 如果提交的是表单
+    const promiseArr = [], nodeArr = []
+    const successNodeArr = [], failNodeArr = []
+    let successCount = 0, failCount = 0
+    if (submitForm) {
+      // 直接循环一下nodelist生成请求，密码都一样
+      if (this.form.status === 'INVALID') return
+      const { nodePassword } = this.form.value
+      const systemKey = await cryptoSha256(nodePassword)
+      this.nodeList.forEach(node => {
         promiseArr.push(this.api.verifySystemKey({
           hostname: node.hostname,
           port: node.port,
           gensisBlockSignature: this.chainInfo.gensisBlockSignature,
           data: { systemKey }
         }))
-        nodeArr.push({ host: node.hostname, password: item.password })
-      }
-      if (nodeArr.length === 0) return this.errorMessage = '文件中未发现可以校验密码的节点'
-      const resArr = await Promise.all(promiseArr)
-      const successNodeArr = [], failNodeArr = []
-      for (let i = 0, l = resArr.length; i < l; i++) {
-        if (resArr[i].code === 0 && resArr[i].data.success) {
-          // 导入之后要修改服务端的密码
-          successNodeArr.push(nodeArr[i])
-          successCount++
-        } else {
-          failNodeArr.push(resArr[i].data)
-          failAccount++
+        nodeArr.push({ host: node.hostname, password: nodePassword })
+      })
+    } else {
+      if (!this.file) return
+      // 读取json内容
+      try {
+        const json: any = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.readAsText(this.file)
+          reader.onload = function(event) {
+            if (typeof event.target.result === 'string') {
+              try {
+                const res = JSON.parse(event.target.result)
+                resolve(res)
+              } catch (e) {
+                reject('导入失败，文件格式错误！')
+              }
+            } else {
+              reject('导入失败，文件格式错误！')
+            }
+          }
+        })
+        console.log(json)
+        if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到数组')
+        // 循环读取json，然后生成请求
+        for (const item of json) {
+          if (!item.host || !item.password) continue
+          const host = item.host.split(':')[0]
+          const node = this.nodeList.find(item => item.hostname === host)
+          if (!node) continue
+          const systemKey = await cryptoSha256(item.password)
+          promiseArr.push(this.api.verifySystemKey({
+            hostname: node.hostname,
+            port: node.port,
+            gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+            data: { systemKey }
+          }))
+          nodeArr.push({ host: node.hostname, password: item.password })
         }
+        if (nodeArr.length === 0) return this.errorMessage = '文件中未发现可以校验密码的节点'
+
+      } catch (e) {
+        console.error(e)
+        this.errorMessage = '文件解析失败'
       }
-      await this.changePasswordLocal(successNodeArr)
-      await this.nodeService.addNodes(successNodeArr)
-      this.snackBar.success(`成功${successCount}个；失败${failAccount}个`)
-      this.nodeService.updateNodeList()
-      this.nav.back()
-    } catch (e) {
-      console.error(e)
-      this.errorMessage = '文件解析失败'
     }
+    const resArr = await Promise.all(promiseArr)
+    for (let i = 0, l = resArr.length; i < l; i++) {
+      if (resArr[i].code === 0 && resArr[i].data.success) {
+        // 导入之后要修改服务端的密码
+        successNodeArr.push(nodeArr[i])
+        successCount++
+      } else {
+        failNodeArr.push(resArr[i].data)
+        failCount++
+      }
+    }
+
+    await this.changePasswordLocal(successNodeArr)
+    await this.nodeService.addNodes(successNodeArr)
+    this.snackBar.success(`成功${successCount}个；失败${failCount}个`)
+    this.nodeService.updateNodeList()
+
+    this.result = {
+      successCount,
+      failCount,
+      failInfo: failNodeArr
+    }
+    this.step = 4
   }
   async changePasswordLocal(nodeArr) {
     if (nodeArr.length === 0) return
@@ -205,9 +232,9 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         }
       } else {
         params[node.host] = {
-          oldPassword: 'x',
+          oldPassword: '',
           newPassword: await cryptoSha256(node.password),
-          newEncryptedPassword: 'x',
+          newEncryptedPassword: '',
           accounts: {},
         }
       }
@@ -223,8 +250,10 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(`r_${res.code}`)
     }
   }
+  showFail() {
+    if (this.result.failCount > 0) this.step = 5
+  }
   ionViewWillLeave() {
-
     this.step = 1
     this.file = null
     this.errorMessage = null

@@ -29,7 +29,7 @@ node-version-detail {
         display: flex;
         justify-content: center;
         span {
-          padding: $size-24;
+          padding: 0 $size-24;
           background: #fff;
           font-size: 1.5rem;
           font-weight: $semi-bold;
@@ -38,6 +38,7 @@ node-version-detail {
           margin-top: 1.5rem;
           height: 5.5rem;
           box-shadow: 0 5px 10px 0 rgba(21, 22, 26, 0.05);
+          line-height: 5.5rem;
         }
       }
       form {

@@ -253,7 +253,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
           btn2: '确定',
           title: '提示',
           showClose: true,
-          content: '抱歉，已关闭节点或者失效节点无法查看详情',
+          content: '抱歉，连接中、已关闭和失效节点无法查看详情',
         })
         .afterClosed()
         .subscribe(x => {
