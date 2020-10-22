@@ -23,9 +23,7 @@
   </ng-template>
 
   <div class="detail">
-    <div class="node-name">{{ node.name }}
-      <span class="i-icon icon_more" (click)="modifyNodeName()"></span>
-    </div>
+    <div class="node-name">{{ node.name }}<span class="i-icon icon_editor" (click)="modifyNodeName()"></span></div>
     <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
       <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->

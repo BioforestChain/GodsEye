@@ -7,7 +7,7 @@
 <ion-content class="common">
   <div class="common-card" *ngIf="serverInfo">
     <div class="header">{{ serverInfo.name }}</div>
-    <div class="ip">IP:{{ serverInfo.host }}</div>
+    <div class="ip">IP: {{ serverInfo.host }}</div>
   </div>
   <div class="button-only" *ngIf="userIsSuperAdmin || userIsChainAdmin">
     <button mat-button class="normal" routerLink="../shutdown">{{ 'shutdownServer' | fanyi }}</button>
