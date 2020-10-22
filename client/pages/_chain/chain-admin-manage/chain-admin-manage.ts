@@ -24,6 +24,7 @@ export class ChainAdminManage implements ViewWillEnter {
   ) {}
   public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; bindingGensisBlockSignatures: string[] }[] }[] = []
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
+  selectMode
   gensisBlockSignature
   @asyncLoadingGenerator()
   async getChainList(event?) {
@@ -48,6 +49,7 @@ export class ChainAdminManage implements ViewWillEnter {
     }
   }
   ionViewWillEnter() {
+    this.selectMode = this.appService.userIsSuperAdmin
     this.gensisBlockSignature = this.route.snapshot.paramMap.get('gensisBlockSignature')
     this.getChainList()
   }
@@ -93,7 +95,7 @@ export class ChainAdminManage implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async handleBindAdmins() {
-    const bindData: {[email:string]: string[]} = {}
+    const bindData: { [email: string]: string[] } = {}
     this.otherList.forEach(v => {
       // const e = v.data.filter(x => x.checked)
       v.data.forEach(n => {
@@ -106,12 +108,15 @@ export class ChainAdminManage implements ViewWillEnter {
           if (!bindData[n.email].includes(this.gensisBlockSignature)) bindData[n.email].push(this.gensisBlockSignature)
         } else {
           if (bindData[n.email].includes(this.gensisBlockSignature)) {
-            bindData[n.email].splice(bindData[n.email].findIndex(item => item === this.gensisBlockSignature), 1)
+            bindData[n.email].splice(
+              bindData[n.email].findIndex(item => item === this.gensisBlockSignature),
+              1
+            )
           }
         }
       })
     })
-    const r = await this.api.batchBindChain({bindData})
+    const r = await this.api.batchBindChain({ bindData })
     if (r.code === 0) {
       this.snackBar.success('绑定成功')
       this.nav.back()

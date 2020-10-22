@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { Component, ViewChild, TemplateRef } from '@angular/core'
 import './node-detail.scss'
 import { ViewWillEnter, LoadingController, ViewWillLeave, NavController } from '@ionic/angular'
 import { Api } from '@app/app.api'
@@ -10,6 +10,8 @@ import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
 import { NodeUpdateHelper } from '../node-update-helper'
 import { cryptoSha256 } from '@helpers/utils'
+import { MatDialog } from '@angular/material/dialog'
+import { FormGroup, FormControl } from '@angular/forms'
 @Component({
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
@@ -24,8 +26,10 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private nodeService: NodeService,
     private nodeUpdateHelper: NodeUpdateHelper,
+    private dialog: MatDialog,
     private loadingController: LoadingController
   ) {}
+  @ViewChild('dialogModifyNodeName') dialogModifyNodeName: TemplateRef<any>
 
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
@@ -34,6 +38,34 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   noBindIdentityList = []
   addressList: { address: string; username: string }[] = []
   nodeListSub
+  form = new FormGroup({
+    name: new FormControl(),
+  })
+  dialogRef
+  @asyncLoadingGenerator()
+  async doSetNodeName() {
+    if (this.form.status !== 'VALID') {
+      return
+    }
+    const { name } = this.form.value
+    const res = await this.api.setNodeName({
+      name,
+      hostname: this.host,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+    })
+    if (res.code === 0) {
+      this.snackBar.success('修改成功')
+      await this.nodeService.updateNodeList()
+      this.closeDialog()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  closeDialog() {
+    if (this.dialogRef) {
+      this.dialogRef.close()
+    }
+  }
   get delayStatus() {
     const d = this.node.delay
     if (d < 500) return 'low'
@@ -55,11 +87,14 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   get hasAuth() {
     return this.node && this.node.hasAuth === true
   }
-
+  modifyNodeName() {
+    this.dialogRef = this.dialog.open(this.dialogModifyNodeName, { data: this.node })
+  }
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.node = nodeList.find(item => item.hostname === this.host)
+      this.form.setValue({ name: this.node.name })
       if (this.node && this.node.addressList) {
         this.addressList = this.node.addressList.map(item => item.address)
         this.getNodeIdentity()
@@ -167,39 +202,45 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   handleShutdownNode() {
     if (!this.hasAuth) {
-      const d = this.confirm.open({
-        type: 'regular',
-        btn2: '确定',
-        showClose: true,
-        content: '当前节点密码丢失，请前往验证密码后再添加',
-      }).afterClosed().subscribe(x => {
-        d.unsubscribe()
-      })
+      const d = this.confirm
+        .open({
+          type: 'regular',
+          btn2: '确定',
+          showClose: true,
+          content: '当前节点密码丢失，请前往验证密码后再添加',
+        })
+        .afterClosed()
+        .subscribe(x => {
+          d.unsubscribe()
+        })
     } else {
-      const sub = this.confirm.open({
-        type: 'regular',
-        btn1: '取消',
-        btn2: '确定',
-        title: '关闭节点',
-        content: '确定关闭节点',
-      }).afterClosed().subscribe(res => {
-        sub.unsubscribe()
-        if (res) {
-          const sub2 = this.confirm
-            .open({
-              type: 'regular',
-              btn1: '取消',
-              btn2: '确定',
-              title: '关闭节点',
-              content: '请注意关闭之后无法通过上帝之眼再次启动节点',
-            })
-            .afterClosed()
-            .subscribe(res => {
-              sub2.unsubscribe()
-              if (res) this.doShutdownNode()
-            })
-        }
-      })
+      const sub = this.confirm
+        .open({
+          type: 'regular',
+          btn1: '取消',
+          btn2: '确定',
+          title: '关闭节点',
+          content: '确定关闭节点',
+        })
+        .afterClosed()
+        .subscribe(res => {
+          sub.unsubscribe()
+          if (res) {
+            const sub2 = this.confirm
+              .open({
+                type: 'regular',
+                btn1: '取消',
+                btn2: '确定',
+                title: '关闭节点',
+                content: '请注意关闭之后无法通过上帝之眼再次启动节点',
+              })
+              .afterClosed()
+              .subscribe(res => {
+                sub2.unsubscribe()
+                if (res) this.doShutdownNode()
+              })
+          }
+        })
     }
   }
   handleConfigDisk() {

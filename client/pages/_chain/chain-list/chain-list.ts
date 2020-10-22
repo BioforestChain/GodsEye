@@ -60,21 +60,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     return ''
   }
   gotoAdminManagement(gensisBlockSignature) {
-    if (this.appService.userIsSuperAdmin) {
-      this.nav.navigateForward(['chain', 'admin-manage', gensisBlockSignature])
-    } else {
-      const sub = this.confirm
-        .open({
-          type: 'regular',
-          title: '无权限',
-          content: '当前登录账号无权限',
-          btn2: '确定',
-        })
-        .afterClosed()
-        .subscribe(res => {
-          sub.unsubscribe()
-        })
-    }
+    this.nav.navigateForward(['chain', 'admin-manage', gensisBlockSignature])
   }
   async gotoAccountManagement() {
     let url = ''

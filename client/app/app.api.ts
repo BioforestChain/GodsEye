@@ -53,7 +53,7 @@ export class Api {
   getServerInfo(url: string, config: Config) {
     return this.ajax.get(url, {}, {}, config)
   }
-  login(params: { email: string, password: string }) {
+  login(params: { email: string; password: string }) {
     return this.ajax.post('/login', params).then(res => {
       if (res.code === 0) {
         const token = res.data.token
@@ -70,20 +70,20 @@ export class Api {
       return res
     })
   }
-  changePassword(params: { oldPassword: string, newPassword: string }) {
+  changePassword(params: { oldPassword: string; newPassword: string }) {
     return this.ajax.put('/user/changePassword', params)
   }
-  resetPassword(params: { email: string, newPassword: string }) {
+  resetPassword(params: { email: string; newPassword: string }) {
     return this.ajax.put('/user/resetPassword', params)
   }
   getVerificationCode(params: { email: string }) {
     return this.ajax.get('/verificationCode', params)
   }
-  verificationCode(params: { email: string, code: string }) {
+  verificationCode(params: { email: string; code: string }) {
     return this.ajax.put('/verify/verificationCode', params)
   }
 
-  getChainList(params: { limit: number, offset: number }) {
+  getChainList(params: { limit: number; offset: number }) {
     return this.ajax.get('/chain/list', params)
   }
   // 文件接口: { genesisBlock: File, license: File }
@@ -96,7 +96,7 @@ export class Api {
   shutdown(params: { password: string }) {
     return this.ajax.post('/shutDown', params)
   }
-  addUser(params: { role: USER_ROLE, email: string, name: string }) {
+  addUser(params: { role: USER_ROLE; email: string; name: string }) {
     return this.ajax.post('/user', params)
   }
   delUser(params: { email: string }) {
@@ -112,48 +112,62 @@ export class Api {
     return this.ajax.get('/user/list')
   }
   // -----------------------_node----------------------------
-  addNode(params: { name: string, host: string, accounts: { [address: string]: { key: string, secondKey?: string } }, password: string, gensisBlockSignature: string, bnid: string }) {
+  addNode(params: {
+    name: string
+    host: string
+    accounts: { [address: string]: { key: string; secondKey?: string } }
+    password: string
+    gensisBlockSignature: string
+    bnid: string
+  }) {
     return this.ajax.post('/node', params)
   }
   batchAddNode(params: {
     gensisBlockSignature: string
     bnid: string
-    nodes: { name: string, host: string, accounts: { [address: string]: { key: string, secondKey?: string } }, password: string }[]
+    nodes: { name: string; host: string; accounts: { [address: string]: { key: string; secondKey?: string } }; password: string }[]
   }) {
     return this.ajax.post('/node/batch', params)
   }
-  getNodeList(params: { gensisBlockSignature: string, uid?: string }) {
+  getNodeList(params: { gensisBlockSignature: string; uid?: string }) {
     return this.ajax.get('/node/list', params)
   }
-  batchDeleteNode(params: { hostnames: string[], gensisBlockSignature: string }) {
+  batchDeleteNode(params: { hostnames: string[]; gensisBlockSignature: string }) {
     return this.ajax.delete('/node/batch', params)
   }
-  addNodeIdentity(params: { hostname: string, gensisBlockSignature: string, accounts: { [address: string]: { key: string, secondKey?: string } } }) {
+  addNodeIdentity(params: { hostname: string; gensisBlockSignature: string; accounts: { [address: string]: { key: string; secondKey?: string } } }) {
     return this.ajax.post('/node/identity', params)
   }
-  getNodeIdentity(params: { hostname: string, gensisBlockSignature: string }) {
+  getNodeIdentity(params: { hostname: string; gensisBlockSignature: string }) {
     return this.ajax.get('/node/identity/list', params)
   }
-  batchAddNodeIdentity(params: { gensisBlockSignature: string, identityDatas: { [s: string]: { [s: string]: string } } }) {
+  batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [s: string]: { [s: string]: string } } }) {
     return this.ajax.post('/node/identity/batch', params)
   }
-  batchBindNodeIdentity(params: { hostnames: string[], gensisBlockSignature: string }) {
+  batchBindNodeIdentity(params: { hostnames: string[]; gensisBlockSignature: string }) {
     return this.ajax.put('/node/identity/binding/batch', params)
   }
-  getIdentitySecret(params: { hostnames: string[], gensisBlockSignature: string }) {
+  getIdentitySecret(params: { hostnames: string[]; gensisBlockSignature: string }) {
     return this.ajax.post('/node/identity/getSecret/batch', params)
   }
-  deleteNodeIdentity(params: { hostname: string, gensisBlockSignature: string, address: string }) {
+  deleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; address: string }) {
     return this.ajax.delete('/node/identity', params)
   }
-  batchDeleteNodeIdentity(params: { hostname: string, gensisBlockSignature: string, addresses: string[] }) {
+  batchDeleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; addresses: string[] }) {
     return this.ajax.delete('/node/identity/batch', params)
   }
-  batchNodeClose(params: { data: { [hostname: string]: string }, gensisBlockSignature: string }) {
+  batchNodeClose(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
     return this.ajax.put('/node/close/batch', params)
   }
   batchNodeChangePassword(params: {
-    data: { [hostname: string]: { oldPassword: string, newPassword: string, newEncryptedPassword: string, accounts: { [address: string]: { key: string, secondKey?: string } } } }
+    data: {
+      [hostname: string]: {
+        oldPassword: string
+        newPassword: string
+        newEncryptedPassword: string
+        accounts: { [address: string]: { key: string; secondKey?: string } }
+      }
+    }
     gensisBlockSignature: string
     onlyLocal?: boolean
   }) {
@@ -161,11 +175,11 @@ export class Api {
     if (!params.onlyLocal) params.onlyLocal = false
     return this.ajax.put('/node/changePassword/batch', params)
   }
-  private proxyNode(params: { hostname: string, data: any, port?: number, apiPath: string }, config?) {
+  private proxyNode(params: { hostname: string; data: any; port?: number; apiPath: string }, config?) {
     return this.ajax.post('/node/proxy', params, {}, config)
   }
 
-  batchBindChain(params: { bindData:{ [email: string]: string[] }}) {
+  batchBindChain(params: { bindData: { [email: string]: string[] } }) {
     return this.ajax.put('/user/bindChain/batch', params)
   }
   batchUnbindChain(params: { unbindDatas: { [email: string]: string } }) {
@@ -178,40 +192,40 @@ export class Api {
   //   address: string,
   //   username?: string,
   // }
-  getSystemNodeInfo(params: { hostname: string, gensisBlockSignature: string, port: number, data: { verifyType: string, verifyKey: string } }, config?) {
+  getSystemNodeInfo(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
   }
   getSystemDelegateDetail(params: {
     hostname: string
     gensisBlockSignature: string
     port: number
-    data: { address: string, verifyType: string, verifyKey: string }
+    data: { address: string; verifyType: string; verifyKey: string }
   }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateDetail', ...params })
   }
-  getSystemConfigInfoDetail(params: { hostname: string, gensisBlockSignature: string, port?: number, data: { verifyType: string, verifyKey: string } }) {
+  getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
-  verifySystemKey(params: { hostname: string, gensisBlockSignature: string, port: number, data: { systemKey: string } }) {
+  verifySystemKey(params: { hostname: string; gensisBlockSignature: string; port: number; data: { systemKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/verifySystemKey', ...params })
   }
-  setSystemConfig(params: { hostname: string, gensisBlockSignature: string, port?: number, data: { verifyType: string, verifyKey: string, config: any } }) {
+  setSystemConfig(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string; config: any } }) {
     return this.proxyNode({ apiPath: 'post/api/system/setSystemConfig', ...params })
   }
-  getCustomConfig(params: { gensisBlockSignature: string, name: string }) {
+  getCustomConfig(params: { gensisBlockSignature: string; name: string }) {
     return this.ajax.get('/chain/customConfig', params)
   }
-  setCustomConfig(params: { gensisBlockSignature: string, name: string, config: { [s: string]: any } }) {
+  setCustomConfig(params: { gensisBlockSignature: string; name: string; config: { [s: string]: any } }) {
     return this.ajax.put('/chain/customConfig', params)
   }
-  getVersionList(params: { limit: number, offset: number, gensisBlockSignature?: string }) {
+  getVersionList(params: { limit: number; offset: number; gensisBlockSignature?: string }) {
     return this.ajax.get('/version/list', params)
   }
 
   addVersion(params: FormData) {
     return this.ajax.post('/package', params)
   }
-  getVersionInfo(params: { os: string, version: string, gensisBlockSignature: string, use: number }) {
+  getVersionInfo(params: { os: string; version: string; gensisBlockSignature: string; use: number }) {
     return this.ajax.get('/version', params)
   }
   deleteVersion(params: { id: string }) {
@@ -221,7 +235,7 @@ export class Api {
   daGetChainHeight(params: { gensisBlockSignature: string }) {
     return this.ajax.get('/chain/data/analyze/chainHeight', params)
   }
-  daGetSourceTransaction(params: { gensisBlockSignature: string, signature: string }) {
+  daGetSourceTransaction(params: { gensisBlockSignature: string; signature: string }) {
     return this.ajax.get('/chain/data/analyze/sourceTransaction', params)
   }
   daGet(params: { gensisBlockSignature: string }) {
@@ -234,19 +248,19 @@ export class Api {
     return this.ajax.put('/chain/data/status', params)
   }
   // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
-  daAssets(params: { gensisBlockSignature: string, address: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daAssets(params: { gensisBlockSignature: string; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/assets', params)
   }
-  daAwardDetail(params: { gensisBlockSignature: string, address: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daAwardDetail(params: { gensisBlockSignature: string; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/awardDetail', params)
   }
-  daDropBlock(params: { gensisBlockSignature: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daDropBlock(params: { gensisBlockSignature: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/dropBlock', params)
   }
-  daQueryTransaction(params: { gensisBlockSignature: string, startHeight?: number, endHeight?: number, offset?: number, limit?: number }) {
+  daQueryTransaction(params: { gensisBlockSignature: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/queryTransaction', params)
   }
-  daAward(params: { gensisBlockSignature: string, startRound?: number, endRound?: number, offset?: number, limit?: number }) {
+  daAward(params: { gensisBlockSignature: string; startRound?: number; endRound?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/award', params)
   }
   daExport(params: { id: string }) {
@@ -256,10 +270,13 @@ export class Api {
   getVersionImageUrl(version, os, gensisBlockSignature, name) {
     return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=1&gensisBlockSignature=${gensisBlockSignature}&filename=${name}`
   }
-  setMailServer(params: { hostname: string, port: number, username: string, password: string, secure: boolean }) {
+  setMailServer(params: { hostname: string; port: number; username: string; password: string; secure: boolean }) {
     return this.ajax.put('/mail/config', params)
   }
   getMailServer() {
     return this.ajax.get('/mail/config')
+  }
+  setNodeName(params: { name: string; hostname: string; gensisBlockSignature: string }) {
+    return this.ajax.put('/node/name', params)
   }
 }
