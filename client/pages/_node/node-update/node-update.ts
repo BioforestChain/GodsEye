@@ -82,11 +82,12 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     })
   }
   ionViewWillLeave() {
-    this.nodeList && this.nodeList.forEach(x => {
-      if (x.channel !== undefined) {
-        this.nodeUpdateHelper.close(x.channel)
-      }
-    })
+    this.nodeList &&
+      this.nodeList.forEach(x => {
+        if (x.channel !== undefined) {
+          this.nodeUpdateHelper.close(x.channel)
+        }
+      })
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     this.nodeService.updateNodeList()
   }

@@ -69,7 +69,6 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
           title: '无权限',
           content: '当前登录账号无权限',
           btn2: '确定',
-          showClose: true,
         })
         .afterClosed()
         .subscribe(res => {
