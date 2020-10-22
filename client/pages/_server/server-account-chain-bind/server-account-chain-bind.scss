@@ -1,57 +1,46 @@
 server-account-chain-bind {
   ion-content.common {
     padding: $size-16;
-    mat-list-option.common {
-      margin-top: $size-16;
-      height: 7.83rem;
-      mat-pseudo-checkbox {
-        display: none;
-       
-      }
-      &.mat-list-single-selected-option,
-      &:hover {
-        background: transparent;
-      }
-      .mat-list-text {
-        padding: 0 !important;
-        .card,
-        .card-inner {
-          clip-path: polygon(0 0, 0 100%, 100% 100%, 100% 1.58rem, calc(100% - 2.08rem) 0);
+    ul {
+      margin-top: 5rem;
+      li {
+        margin-top: 0.08rem;
+        padding: $size-16;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid $color-bg;
+        .common-card {
+          margin: 0;
         }
-        .card {
-          display: block;
-          height: 7.83rem;
-          width: 28.58rem;
-          background: #fff;
-      
-          &.active {
-            .card-inner {
-              box-shadow: 0 2px 6px 0 rgba(21,22,26,0.2);
-              background: url(/assets/imgs/card_bg.png) no-repeat;
-              background-size: 28.48rem 7.8rem;
-              background-image: image-set(url(/assets/imgs/card_bg.png) 1x, url(/assets/imgs/card_bg@2x.png) 2x, url(/assets/imgs/card_bg@3x.png) 3x);
-            }
-          }
-          .card-inner {
-            position: relative;
-            display: block;
-            background: #fff;
-            width: 100%;
-            height: 100%;
-            padding: $size-12;
-            p {
-              font-size: $size-12;
-              margin-top: $size-4;
-              color: $color-text-assist;
-            }
-            p:first-child {
-              color: $color-dark;
-              font-weight: $semi-bold;
-              font-size: 1.5rem;
-            }
-          }
+        & > div {
+          display: flex;
+          flex-direction: column;
+        }
+        .operation {
+          margin-right: 0;
+          margin-left: auto;
         }
       }
+    }
+  }
+  .batch-op-bar {
+    position: fixed;
+    bottom: 0rem;
+    width: 100%;
+    background-color: #fff;
+    height: 4.17rem;
+    box-shadow: 0 -2px 7px 0 rgba(21, 22, 26, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.42rem;
+    padding-left: $size-16;
+    padding-right: $size-20;
+    transition: all 0.3s ease-in-out;
+    button {
+      width: 10rem;
+      color: #fff;
+      background-color: $color-main;
     }
   }
 }

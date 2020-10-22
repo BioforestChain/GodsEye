@@ -72,6 +72,29 @@ export class ServerAccountChainBind implements ViewWillEnter {
       this.nav.back()
     }
   }
+  get selectedCount() {
+    return this.chainList.filter(x => x.checked).length
+  }
+  get totalCount() {
+    return this.chainList.length
+  }
+  selectAll() {
+    this.chainList.forEach(v => {
+      v.checked = true
+    })
+  }
+  deSelectAll() {
+    this.chainList.forEach(v => {
+      v.checked = false
+    })
+  }
+  handleCheckAllChange(checked: boolean) {
+    if (checked) {
+      this.selectAll()
+    } else {
+      this.deSelectAll()
+    }
+  }
   @asyncLoadingGenerator()
   async handleBind() {
     const gensisBlockSignatures = this.chainList.filter(x => x.checked).map(x => x.gensisBlockSignature)

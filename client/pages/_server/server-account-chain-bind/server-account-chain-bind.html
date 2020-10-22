@@ -4,20 +4,29 @@
     <ion-title>链管理</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common">
-  <mat-selection-list #sel [disableRipple]="true" (selectionChange)="handleSelectionChange($event)">
-    <mat-list-option checkboxPosition="before" [selected]="item.checked" class="common" *ngFor="let item of chainList" [value]="item.gensisBlockSignature">
-      <div [ngClass]="['card']" [class.active]="item.checked">
-        <div class="card-inner">
-          <p>Magic: {{ item.magic }}</p>
-          <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
-          <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
-        </div>
+<ion-content>
+  <ul >
+    <li class="item" *ngFor="let item of chainList">
+      <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[ item.checked ? 'active' : '', 'common']"></mat-checkbox>
+      <div class="common-card" (click)="item.checked=!item.checked">
+        <p>Magic: {{ item.magic }}</p>
+        <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
+        <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
       </div>
-    </mat-list-option>
-  </mat-selection-list>
-  <div class="empty" *ngIf="chainList.length === 0">可以操作的链列表为空</div>
-  <div class="button-only">
-    <button *ngIf="chainList.length > 0" mat-button class="normal" (click)="handleBind()">确定</button>
+    </li>
+  </ul>
+
+  <div class="empty empty-chain" *ngIf="chainList.length === 0">当前没有可操作的链</div>
+  <div class="offset-bottom" *ngIf=" chainList.length !== 0"></div>
+  <div [ngClass]="['batch-op-bar']" *ngIf=" chainList.length>0">
+    <mat-checkbox
+      #checkAllRef
+      [checked]="selectedCount===totalCount"
+      [ngClass]="[selectedCount===totalCount?'active':'','common']"
+      (change)="handleCheckAllChange(checkAllRef.checked)"
+    >
+      {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
+    </mat-checkbox>
+    <button mat-flat-button (click)="handleBind()">保存</button>
   </div>
 </ion-content>
