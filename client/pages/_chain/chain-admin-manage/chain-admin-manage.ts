@@ -28,21 +28,25 @@ export class ChainAdminManage implements ViewWillEnter {
   gensisBlockSignature
   @asyncLoadingGenerator()
   async getChainList(event?) {
-    let otherList = []
-    const usersRes = await this.api.getUserList()
-    if (usersRes.code === 0) {
-      otherList = usersRes.data.otherList
-    }
     const res = await this.api.getChainList({ limit: 100, offset: 0 })
     const chain = res.data.infos.find(x => x.gensisBlockSignature === this.gensisBlockSignature)
     if (chain) {
-      chain.manager.forEach(x => {
-        const user = otherList.find(m => m.email === x.email)
-        if (user) {
-          user.checked = true
+      if (this.appService.userIsSuperAdmin) {
+        let otherList = []
+        const usersRes = await this.api.getUserList()
+        if (usersRes.code === 0) {
+          otherList = usersRes.data.otherList
         }
-      })
-      this.otherList = pySegSort(otherList)
+        chain.manager.forEach(x => {
+          const user = otherList.find(m => m.email === x.email)
+          if (user) {
+            user.checked = true
+          }
+        })
+        this.otherList = pySegSort(otherList)
+      } else {
+        this.otherList = pySegSort(chain.manager)
+      }
     }
     if (event) {
       event.target.complete()
