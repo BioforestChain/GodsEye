@@ -34,7 +34,11 @@ export class NodeUpdateHelper {
     }
   }
   async update(node: NodeInfo) {
-    if (this.isUpdating(node) || !node.channel) {
+    if (this.isUpdating(node)) {
+      return
+    }
+    if (!node.channel) {
+      node.upgradeStatus = 'fail'
       return
     }
     const channel = node.channel
@@ -92,6 +96,9 @@ export class NodeUpdateHelper {
       reconnection: false,
     })
     return new Promise((resolve, reject) => {
+      if (!channel.connected) {
+        resolve({ channel: null, updating: false })
+      }
       channel.emit('get/upgrade/process', {}, async data => {
         resolve({ channel, updating: data.data.ongoing })
       })
@@ -123,8 +130,8 @@ export class NodeUpdateHelper {
     return new Promise((resolve, reject) => {
       channel.emit('post/upgrade', { version, gensisBlockSignature: this.gensisBlockSignature, verifyType: '001', verifyKey }, async data => {
         console.log(data)
-        if(data.success === false){
-          node.upgradeStatus='fail'
+        if (data.success === false) {
+          node.upgradeStatus = 'fail'
         }
         resolve(data)
       })
