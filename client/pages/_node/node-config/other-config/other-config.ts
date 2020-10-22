@@ -17,9 +17,9 @@ export class OtherConfig implements OnInit {
     // serviceMarket: new FormControl(true),
     coreForProcess: this.fb.group({
       forceUseConfig: new FormControl(true),
-      coreNumForDealTransaction: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
-      coreNumForMemInfo: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
-      coreNumForUntreatedTrs: new FormControl(1, [Validators.required, Validators.pattern(patternReg)]),
+      coreNumForDealTransaction: new FormControl(1, [Validators.required, Validators.min(1)]),
+      coreNumForMemInfo: new FormControl(1, [Validators.required, Validators.min(1)]),
+      coreNumForUntreatedTrs: new FormControl(1, [Validators.required, Validators.min(1)]),
     }),
   })
 

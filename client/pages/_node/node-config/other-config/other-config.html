@@ -25,40 +25,40 @@
     <div class="item-input" [class.disabled]="!enableCoreConfig">
       <div class="label">交易处理并发进程数</div>
       <div class="item">
-        <ion-input clearInput  type="number" formControlName="coreNumForDealTransaction" placeholder="请输入进程数(1或2)"></ion-input>
+        <ion-input clearInput appInputInteger type="number" formControlName="coreNumForDealTransaction" placeholder="请输入正整数"></ion-input>
         <span class="unit">个</span>
       </div>
       <mat-error *ngIf="form.get('coreForProcess.coreNumForDealTransaction').hasError('required')">
         {{ 'require#key#' | fanyi: { key: '进程数' } }}
       </mat-error>
-      <mat-error *ngIf="form.get('coreForProcess.coreNumForDealTransaction').hasError('pattern')">
-        {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
+      <mat-error *ngIf="form.get('coreForProcess.coreNumForDealTransaction').hasError('min')">
+        请输入正整数
       </mat-error>
     </div>
     <div class="item-input" [class.disabled]="!enableCoreConfig">
       <div class="label">账务缓存并发进程数</div>
       <div class="item">
-        <ion-input clearInput  type="number" formControlName="coreNumForMemInfo" placeholder="请输入进程数(1或2)"></ion-input>
+        <ion-input clearInput appInputInteger  type="number" formControlName="coreNumForMemInfo" placeholder="请输入正整数"></ion-input>
         <span class="unit">个</span>
       </div>
       <mat-error *ngIf="form.get('coreForProcess.coreNumForMemInfo').hasError('required')">
         {{ 'require#key#' | fanyi: { key: '进程数' } }}
       </mat-error>
-      <mat-error *ngIf="form.get('coreForProcess.coreNumForMemInfo').hasError('pattern') ">
-        {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
+      <mat-error *ngIf="form.get('coreForProcess.coreNumForMemInfo').hasError('min') ">
+        请输入正整数
       </mat-error>
     </div>
     <div class="item-input" [class.disabled]="!enableCoreConfig">
       <div class="label">未处理事件并发进程数</div>
       <div class="item">
-        <ion-input clearInput  type="number" formControlName="coreNumForUntreatedTrs" placeholder="请输入进程数(1或2)"></ion-input>
+        <ion-input clearInput appInputInteger  type="number" formControlName="coreNumForUntreatedTrs" placeholder="请输入正整数"></ion-input>
         <span class="unit">个</span>
       </div>
       <mat-error *ngIf="form.get('coreForProcess.coreNumForUntreatedTrs').hasError('required')">
         {{ 'require#key#' | fanyi: { key: '进程数' } }}
       </mat-error>
-      <mat-error *ngIf="form.get('coreForProcess.coreNumForUntreatedTrs').hasError('pattern')">
-        {{ 'invalid#key#' | fanyi: { key: '进程数' } }}
+      <mat-error *ngIf="form.get('coreForProcess.coreNumForUntreatedTrs').hasError('min')">
+        请输入正整数
       </mat-error>
     </div>
   </div>
