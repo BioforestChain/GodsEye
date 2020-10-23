@@ -1,4 +1,4 @@
-import { Component, ViewChildren } from '@angular/core'
+import { Component, ViewChildren, Injectable } from '@angular/core'
 import { LoadingController, ViewWillEnter, NavController, ViewWillLeave } from '@ionic/angular'
 
 import './server-list.scss'
@@ -9,6 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DBServers } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
+import { ServerService } from '../server.service'
 
 @Component({
   selector: 'server-list',
@@ -23,13 +24,27 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private api: Api,
     private nav: NavController,
+    private serverService: ServerService
   ) {
+    this.serverService.list.subscribe(s => {
+      if (s.servers === null) {
+        this.snackBar.open('loadServerFail', 'close')
+        return
+      }
+      if (s.servers.length === 0) {
+        this.nav.navigateForward(['server', 'add', 'bind'])
+      }
+      if ((s.type === 'unsorted' && this.servers.length === 0) || s.type === 'sorted') {
+        this.servers = s.servers
+      }
+    })
   }
 
   ionViewWillEnter(): void {
-    this.reloadServers()
+    this.serverService.startUpdating()
   }
   ionViewWillLeave() {
+    this.serverService.stopUpdating()
     this.servers = []
     this.alreadySortedOnlineCount = 0
   }
@@ -59,69 +74,12 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     this.appService.setServerInfo(serverInfo)
     this.nav.navigateRoot(['login'])
   }
-  buildQueryTask(url, index): Promise<any> {
-    return new Promise((resolve, reject) => {
-      const ajaxCallback = (res, statusCode) => {
-        if (res.code === 0) {
-          return Promise.resolve(res)
-        } else {
-          return Promise.reject(res)
-        }
-      }
-      this.api
-        .getServerInfo(url, { callback: ajaxCallback })
-        .then(info => resolve({ data: info.data, index }))
-        .catch(e => reject(e))
-    })
-  }
-  async updateInfoFromServer() {
-    // 从服务器加载信息
-    const tasks = this.servers.map((server, idx) => {
-      const a = `${server.host}/serverInfo`
-      const url = /^https?:\/\//i.test(a) ? a : 'http://' + a
-      // console.log(url)
-      return this.buildQueryTask(url, idx)
-        .then(({ data, index }) => {
-          server.managerCount = data.managerCount
-          server.chainCount = data.chainCount
-          server.userCount = data.userCount
-          server.status = 'on'
-          this.sortServers()
-        })
-        .catch(e => {
-          server.status = 'off'
-          console.warn(`warn: server info update (from server) fail: ${server.name}, error info: ${e}`)
-        })
-    })
-    await Promise.all(tasks)
-    this.sortServers()
-  }
-  sortServers() {
-    const servers = this.servers
-    const sortByTime = (a: ServerInfo, b: ServerInfo) => a.createTime - b.createTime
-    const onServers = servers.filter(x => x.status === 'on').sort(sortByTime)
-    const offServers = servers.filter(x => x.status === 'off').sort(sortByTime)
-    this.servers = [...onServers, ...offServers]
-  }
+
   @asyncLoadingGenerator()
   async reloadServers(event?) {
-    this.alreadySortedOnlineCount = 0
-    try {
-      const servers = await this.dbServers.getServers()
-      if (servers.length === 0) {
-        this.nav.navigateForward(['server', 'add', 'bind'])
-      }
-      this.servers = servers.map((s: any) => {
-        return { ...s, status: 'off', managerCount: '--', userCount: '--', chainCount: '--' } as ServerInfo
-      })
-      this.updateInfoFromServer()
-    } catch (e) {
-      console.error(e)
-      this.snackBar.open('loadServerFail', 'close')
-    } finally {
-      if (event) {
-        event.target.complete()
-      }
+    await this.serverService.reloadServers()
+    if (event) {
+      event.target.complete()
     }
   }
 
