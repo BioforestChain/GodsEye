@@ -17,7 +17,7 @@ export class DownloadableDirective {
     if (window['cordova']) {
       e.preventDefault()
       const file = await downloadFile(this.url, name)
-      this.snackBar.success('已保存至根目录')
+      this.snackBar.success(`已保存《${name}》至根目录`)
     }
   }
 }

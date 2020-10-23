@@ -7,7 +7,8 @@
 
 <ion-content class="common no-bg-img">
   <div class="common-list selection-list">
-    <content-tip text="仅能删除当前账号添加的节点" subject="node-batch-delete" type="warn"></content-tip>
+    <content-tip *ngIf="!userIsSuperAdmin" text="仅能删除当前账号添加的节点" subject="node-batch-delete" type="warn"></content-tip>
+    <div class="split-block" *ngIf="userIsSuperAdmin"></div>
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeListAll" [value]="item.hostname">
         <div class="left">

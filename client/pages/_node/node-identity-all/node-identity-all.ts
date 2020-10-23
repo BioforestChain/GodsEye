@@ -65,7 +65,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       console.log(this.nodeList)
       this.nodeListWithIdentity = []
       this.nodeList.forEach(node => {
-        const identityList = this.identityListAll[node.hostname]
+        const identityList = this.identityListAll[node.hostname] || []
         if (identityList.length === 0) return
         if (node.addressList && node.addressList.length > 0) {
           const addressList = node.addressList.map(item => item.address)
@@ -100,6 +100,18 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: this.selectedList })
     if (res.code === 0) {
       this.result = res.data
+      this.result.successNodeList = {}
+      this.result.failNodeList = {}
+      this.nodeListWithIdentity.forEach(item => {
+        this.result.successNodeList[item.hostname] = []
+        this.result.failNodeList[item.hostname] = []
+      })
+      res.data.successInfo.forEach(item => {
+        this.result.successNodeList[item.hostname].push(item.data.address)
+      })
+      res.data.failInfo.forEach(item => {
+        this.result.failNodeList[item.hostname].push(item.data.address)
+      })
       this.step = 2
       this.selectionList = []
       this.nodeService.updateNodeList()
@@ -107,9 +119,9 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-  showFail() {
-    if (this.result.failCount > 0) this.step = 3
-  }
+  // showFail() {
+  //   if (this.result.failCount > 0) this.step = 3
+  // }
   back() {
     if (this.step === 3) {
       this.step = 2

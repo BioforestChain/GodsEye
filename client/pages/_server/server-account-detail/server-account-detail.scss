@@ -11,13 +11,8 @@ server-account-detail {
       background: $color-main;
     }
   }
-  .change-password {
-    float: right;
-    font-size: 1.16667rem;
-    color: #fff;
-    line-height: 1.16667rem;
-    margin-right: 1.16667rem;
-    margin-top: .7rem;
+  .title-right {
+    color: #fff !important;
   }
   ion-content {
     --background: #F5F8FF;
@@ -82,13 +77,15 @@ server-account-detail {
         .email,.magic {
           font-size: $size-16;
           color: #606266;
-          margin-top: $size-16;
+          margin-top: $size-4;
+          margin-bottom: $size-16;
           text-overflow: ellipsis;
           white-space: nowrap;
           overflow: hidden;
         }
         .magic{
-          margin-top: $size-4;
+          color: $color-dark;
+          margin-bottom: $size-4;
         }
       }
     }

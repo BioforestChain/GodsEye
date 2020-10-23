@@ -1,7 +1,7 @@
 <ion-header  class="common">
   <ion-toolbar >
-    <a class="change-password" routerLink="/login/reset/null" *ngIf="isMe">{{ 'modifyPassword' | fanyi }}</a>
-    <a class="change-password" *ngIf="!isMe" (click)="deleteUser()">{{ 'delete' | fanyi }}</a>
+    <a class="title-right" routerLink="/login/reset/null" *ngIf="isMe">{{ 'modifyPassword' | fanyi }}</a>
+    <a class="title-right" *ngIf="!isMe" (click)="deleteUser()">{{ 'delete' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'accountDetail' | fanyi}}</ion-title>
   </ion-toolbar>
@@ -20,7 +20,9 @@
       <p class="email">{{ userInfo.email }}</p>
 <!--      <p class="magic" *ngIf="!magic">Magic: 暂无</p>-->
       <div class="magics">
-        <p class="magic" *ngFor="let m of displayMagics(userInfo)">Magic: {{ m }}</p>
+          <p class="magic" *ngFor="let m of displayMagics(userInfo)">Magic: {{ m }}</p>
+          <p class="magic" *ngFor="let m of displayMagics(userInfo)">Magic: {{ m }}</p>
+          <p class="magic" *ngFor="let m of displayMagics(userInfo)">Magic: {{ m }}</p>
       </div>
     </div>
   </div>

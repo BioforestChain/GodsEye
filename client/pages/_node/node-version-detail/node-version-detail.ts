@@ -148,6 +148,13 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     const m = this.route.snapshot.paramMap.get('mode')
     if (m === 'view' || m === 'add') {
       this.usingMode = m
+      if (m === 'add') {
+        setTimeout(() => {
+          Object.keys(this.form.controls).forEach(key => {
+            this.form.get(key).setErrors(null)
+          })
+        }, 50)
+      }
     }
     this.version = this.route.snapshot.paramMap.get('version')
     this.os = this.route.snapshot.paramMap.get('os')

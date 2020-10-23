@@ -11,8 +11,8 @@
       <mat-list-option *ngFor="let item of nodeListWithIdentity" [value]="item.hostname">
         <div class="left">
           <p>{{item.hostname + ':' + item.port}}</p>
-          <p class="identity-count">已绑定身份数：{{item.addressList.length}} - 未绑定身份数：{{item.identityList.length}}</p>
           <p>{{item.name}}</p>
+          <p class="identity-count">已绑定身份：{{item.addressList.length}} - 待绑定身份：{{item.identityList.length}}</p>
         </div>
         <div class="right">{{ item.delay || '--' }}ms</div>
       </mat-list-option>
@@ -26,18 +26,17 @@
   <div class="result-page" *ngIf="step === 2">
     <div class="bg-finish">绑定完成</div>
     <ul>
-      <li>绑定成功<p>{{ result.successCount }}</p></li>
-      <li (click)="showFail()">绑定失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
+      <li *ngFor="let item of nodeListWithIdentity">{{ item.hostname }}<p>成功：{{ result.successNodeList[item.hostname].length }}，失败：{{ result.failNodeList[item.hostname].length }}</p></li>
     </ul>
     <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">完成</button>
   </div>
-  <div class="result-list-page" *ngIf="step === 3">
-    <ul>
-      <li *ngFor="let item of result.failInfo">
-        <p>{{ item.hostname + ':' + item.port }}</p>
-        <span>{{ item.message }}</span>
-      </li>
-    </ul>
-    <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">返回节点管理</button>
-  </div>
+<!--  <div class="result-list-page" *ngIf="step === 3">-->
+<!--    <ul>-->
+<!--      <li *ngFor="let item of result.failInfo">-->
+<!--        <p>{{ item.hostname + ':' + item.port }}</p>-->
+<!--        <span>{{ item.message }}</span>-->
+<!--      </li>-->
+<!--    </ul>-->
+<!--    <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">返回节点管理</button>-->
+<!--  </div>-->
 </ion-content>

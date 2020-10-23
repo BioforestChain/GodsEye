@@ -19,6 +19,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   selectedList: string[]
   nodeListSub: Subscription
   userInfo = this.appService.getUserInfo()
+  userIsSuperAdmin = this.appService.userIsSuperAdmin
   constructor(
     private api: Api,
     private nav: NavController,
@@ -33,7 +34,11 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeListAll = nodeList.filter(x=>x.creator === this.userInfo.uid)
+      if (this.userIsSuperAdmin) {
+        this.nodeListAll = nodeList
+      } else {
+        this.nodeListAll = nodeList.filter(x=>x.creator === this.userInfo.uid)
+      }
     })
   }
   ionViewWillLeave() {
