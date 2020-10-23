@@ -29,6 +29,7 @@ import { CheckArgs } from './middleware/checkArgs/checkArgs'
 import { CheckUserStatus } from './middleware/checkUserStatus'
 import { GetUserFromToken } from './middleware/getUserFromToken'
 import { BaseUtil } from './helpers/utils'
+import { ProcessStartCheck } from './helpers/processStartCheck'
 
 @Injectable()
 export class BFChainGodEyes {
@@ -47,6 +48,7 @@ export class BFChainGodEyes {
         const app = new Koa()
 
         this.__baseUtil.forceMkdir(configHelper.chainDataPath)
+        this.__baseUtil.forceMkdir(configHelper.apkPath)
 
         if (configHelper.baseConfig.turnOnStaticServer) {
             app.use(serve.default('./static'))
@@ -142,6 +144,18 @@ export class BFChainGodEyes {
 //     }
 // })()
 ;(async () => {
+    //start check
+    const processStartCheck = new ProcessStartCheck()
+    try {
+        await processStartCheck.checkConfigUser()
+    } catch (e) {
+        logger.error(e.message)
+        setTimeout(() => {
+            process.exit()
+        }, 5000)
+        return
+    }
+    //-----
     const { MyMongoDb } = require('./myMongoDb')
     await new MyMongoDb().bootstrap().catch((err: any) => {
         logger.error(err)

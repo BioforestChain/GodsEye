@@ -11,7 +11,7 @@
   },
   "//timeout": "区块链链接超时时间，单位毫秒",
   "timeout": 10000,
-  "//userInfo": "用户信息,name为用户名称,email为邮箱,password为登录密码",
+  "//userInfo": "用户信息,name为用户名称(长度2~12的字符串),email为邮箱,password为登录密码(同时包含大小写字母,且长度在6~12的字符串)",
   "userInfo": {
     "email": "bngj@bnqkl.net",
     "password": "Qq1234",
@@ -19,7 +19,7 @@
   },
   "//mail": "发邮件的邮箱配置",
   "mail": {
-    "host": "xmn-mail-vps01.bnqkl.net",
+    "hostname": "xmn-mail-vps01.bnqkl.net",
     "port": 587,
     "username": "godeyes-service@bnqkl.net",
     "password": "Abc12345",
@@ -50,5 +50,7 @@
     "timeout": 6000000
   },
   "//logLevel": "日志等级:debug info error",
-  "logLevel": "debug"
+  "logLevel": "debug",
+  "//isOpenLarkEmit": "是否开启飞书消息",
+  "isOpenLarkEmit": false
 }

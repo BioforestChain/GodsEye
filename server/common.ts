@@ -159,6 +159,10 @@ export enum RESPONSE_CODE {
     MAIL_CONFIGURATION_AUTH_ERROR = 10151,
     /**邮件配置连接出错 */
     MAIL_CONFIGURATION_CONN_ERROR = 10152,
+    /**邮件发送失败 */
+    SEND_MAIL_FAIL = 10153,
+    /**连接数据库失败 */
+    CONNECT_DB_FAIL = 10154,
 }
 
 export enum HTTP_METHODS {
@@ -181,6 +185,7 @@ export const NO_LOGIN_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = [
     'GET_LATEST_VERSION',
     'GET_VERSION_IMAGE',
     'GET_PACKAGE',
+    'DOWNLOAD_APK',
 ]
 
 /**未激活的用户可以访问的接口标签 */
@@ -244,9 +249,9 @@ export const API_OPTION = {
     /**批量绑定身份 */
     BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 4 },
     /**获取身份密钥 */
-    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 4 },
+    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/getSecret/batch', auth: 4 },
     /**設置身份密钥 */
-    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 4 },
+    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setSecret/batch', auth: 4 },
     /**批量删除身份 */
     DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/identity/batch', auth: 4 },
     /**关闭节点 */
@@ -257,8 +262,8 @@ export const API_OPTION = {
     CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 4 },
     /**绑定链 */
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
-    /**解绑链 */
-    UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
+    // /**解绑链 */
+    // UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
     /**上传安装包 */
     UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 4 },
     /**删除版本 */
@@ -297,6 +302,12 @@ export const API_OPTION = {
     EXPORT_ANALYZE_DATA_RESULT: { method: HTTP_METHODS.GET, path: '/chain/data/analyze/export', auth: 4 },
     /**设置邮件发送配置 */
     SET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.PUT, path: '/mail/config', auth: 8 },
+    /**获取邮件发送配置 */
+    GET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.GET, path: '/mail/config', auth: 8 },
+    /**设置节点名 */
+    SET_NODE_NAME: { method: HTTP_METHODS.PUT, path: '/node/name', auth: 4 },
+    /**下载前端apk */
+    DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: '/apk/download', auth: 0 },
 }
 
 export enum CHAIN_API_PATH {
@@ -416,6 +427,9 @@ export const REGEX_OBJECT = {
     GET_FILENAME_SUFFIX: /.*\.(.*)$/,
 }
 
+/**项目版本 */
+export const VERSION = '0.0.1'
+
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000
 /**验证码有效时间 */
@@ -434,6 +448,9 @@ const confRootPath = path.join(appRootPath, 'conf')
 
 /**分析数据存放目录 */
 export const CHAIN_DATA_PATH = path.join(appRootPath, 'chainData')
+
+/**前端apk存放目录 */
+export const APK_PATH = path.join(appRootPath, 'apk')
 
 /**
  * 配置文件路径

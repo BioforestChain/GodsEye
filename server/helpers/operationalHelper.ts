@@ -5,30 +5,38 @@ import { NodeIdentityDB } from '../db/nodeIdentityDB'
 import { RESPONSE_CODE, ROLE } from '../common'
 import { UserDB } from '../db/userDB'
 import { NodeDB } from '../db/nodeDB'
+import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 
 @Injectable()
 export class OperationalHelper {
-    constructor(private __nodeManageApi: NodeManageApi, private __nodeIdentityDB: NodeIdentityDB, private __userDB: UserDB, private __nodeDB: NodeDB) {}
+    constructor(
+        private __nodeManageApi: NodeManageApi,
+        private __nodeIdentityDB: NodeIdentityDB,
+        private __userDB: UserDB,
+        private __nodeDB: NodeDB,
+        private __gensisBlockInfoDB: GensisBlockInfoDB
+    ) {}
 
     /**
-     * 添加或更新节点身份
+     * 设置并绑定节点身份
      * @param hostname
      * @param port
      * @param password
      * @param creator
-     * @param magic
+     * @param gensisBlockSignature
      * @param secrets
      * @param addresses
      */
-    async addIdentity(
+    async setAndBindIdentity(
         hostname: string,
         port: number,
         password: string,
         creator: string,
-        magic: string,
-        secrets: undefined | string[],
+        gensisBlockSignature: string,
+        secrets: undefined | { key: string; secondKey?: string }[],
         addresses: undefined | string[]
     ) {
+        const nodePasswordWrongCode = '31001'
         let identityInsertInfos: BFChainGodEyes.NodeIdentity[] = []
         let apiResults: BFChainGodEyes.ApiReturnType[] = []
         if (secrets && secrets.length && addresses && addresses.length && addresses.length === secrets.length) {
@@ -41,14 +49,16 @@ export class OperationalHelper {
                 apiResult.data.address = address
                 apiResults.push(apiResult)
                 //密码错误,抛错
-                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === 'BFT_MOB_BUS_MODULES_SYSTEM_1050')
+                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === nodePasswordWrongCode)
                     throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
                 const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
                     address,
-                    key: secret,
-                    magic,
+                    key: secret.key,
+                    gensisBlockSignature,
                     hostname,
                     nodeCreator: creator,
+                    secondKey: secret.secondKey,
+                    nodePassword: password,
                     // status: NODE_IDENTITY_STATUS.UNBOUND,
                 }
                 //成功的状态置为成功
@@ -60,9 +70,9 @@ export class OperationalHelper {
                 await this.__nodeIdentityDB.model.updateOne(
                     {
                         address: identityInsertInfo.address,
-                        magic,
+                        gensisBlockSignature,
                         hostname,
-                        nodeCreator: creator,
+                        // nodeCreator: creator,
                     },
                     identityInsertInfo,
                     { upsert: true }
@@ -75,11 +85,11 @@ export class OperationalHelper {
     /**
      * 根据hostnames删除节点及附属身份
      * @param hostnames
-     * @param magic
+     * @param gensisBlockSignature
      */
-    async deleteNodeBatch(hostnames: string[], magic: string) {
-        await this.__nodeIdentityDB.dbDelete({ hostname: { $in: hostnames }, magic })
-        await this.__nodeDB.dbDelete({ hostname: { $in: hostnames }, magic })
+    async deleteNodeBatch(hostnames: string[], gensisBlockSignature: string) {
+        await this.__nodeIdentityDB.model.deleteMany({ hostname: { $in: hostnames }, gensisBlockSignature })
+        await this.__nodeDB.model.deleteMany({ hostname: { $in: hostnames }, gensisBlockSignature })
     }
 
     /**
@@ -95,9 +105,35 @@ export class OperationalHelper {
     /**
      * 用户是否具有该链操作权限
      * @param user
-     * @param magic
+     * @param gensisBlockSignature
      */
-    async isCanOperateChain(user: { bindingMagics: string[]; role: ROLE }, magic: string) {
-        return user.role === ROLE.SUPER_ADMIN || user.bindingMagics.includes(magic)
+    async isCanOperateChain(user: { bindingGensisBlockSignatures: string[]; role: ROLE }, gensisBlockSignature: string) {
+        return user.role === ROLE.SUPER_ADMIN || user.bindingGensisBlockSignatures.includes(gensisBlockSignature)
+    }
+
+    /**
+     * 给用户生成添加magics属性
+     * @param users
+     */
+    async generateChainTagsByBindingGensisBlockSignatures(users: { bindingGensisBlockSignatures: string[]; [key: string]: any }[]) {
+        const gensisBlockSignatures = []
+        for (const user of users) {
+            gensisBlockSignatures.push(...user.bindingGensisBlockSignatures)
+        }
+        const generateMagicObject = async (gensisBlockSignatures: string[]) => {
+            const result: { [key: string]: string } = {}
+            const gensisBlockSignatureArr = [...new Set(gensisBlockSignatures)]
+            for (const gensisBlockSignature of gensisBlockSignatureArr) {
+                result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+            }
+            return result
+        }
+        const MagicObject = await generateMagicObject(gensisBlockSignatures)
+        for (const user of users) {
+            ;(user as any).magics = [] as string[]
+            ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
+                ;(user as any).magics.push(MagicObject[signature])
+            })
+        }
     }
 }

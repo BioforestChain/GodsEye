@@ -280,7 +280,7 @@ export class ChainDataQueryUtil {
         }
         realAmount = realAmount + myVoteAward + myForgeAward
         //俺是创世账户 加钱
-        if (isGenesisAddress) realAmount += BigInt(bfchainCore.config.generateTotalAmount)
+        if (isGenesisAddress) realAmount += BigInt(bfchainCore.config.genesisAmount)
 
         return realAmount
     }
@@ -327,7 +327,7 @@ export class ChainDataQueryUtil {
             if (blocks) {
                 const equity = voteInfo[key]
                 for (let block of blocks) {
-                    const totalEquity = BigInt(block.remark.generatorEquity)
+                    const totalEquity = BigInt(block.generatorEquity)
                     let { vrewards } = bfchainCore.blockHelper.calcForgingAndVotingReward(block, [], totalEquity)
                     totalVoteAward += bfchainCore.blockHelper.calcVotingRewards(equity, totalEquity, vrewards)
                 }
@@ -346,7 +346,7 @@ export class ChainDataQueryUtil {
         let totalForgetAward = BigInt(0)
         for (let height of blockCache.keys()) {
             const block = blockCache.get(height)
-            const totalEquity = BigInt(block.remark.generatorEquity)
+            const totalEquity = BigInt(block.generatorEquity)
             const generator = block.generator
             if (generator === address) {
                 let { reward } = bfchainCore.blockHelper.calcForgingAndVotingReward(block, [], totalEquity)
@@ -377,11 +377,11 @@ export class ChainDataQueryUtil {
         if (!block) throw 'block not exist in cache'
         // ||            (await connect
         //     .collection('blocks')
-        //     .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'remark.generatorEquity': 1 } }))
+        //     .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'generatorEquity': 1 } }))
         let forgeAward = BigInt(0)
         let voteAward = BigInt(0)
         const generator = block.generator
-        const totalEquity = BigInt(block.remark.generatorEquity)
+        const totalEquity = BigInt(block.generatorEquity)
         const round = bfchainCore.blockHelper.calcRoundByHeight(height)
         const voteInfos = voteCache.get(`${round - 1}_${generator}`) || []
         const addressesEquity: { [key: string]: bigint } = {}
@@ -425,8 +425,8 @@ export class ChainDataQueryUtil {
         if (!block) throw 'block not exist in cache'
         // ||            (await connect
         //     .collection('blocks')
-        //     .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'remark.generatorEquity': 1 } }))
-        let totalEquity = BigInt(block.remark.generatorEquity)
+        //     .findOne({ height }, { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'generatorEquity': 1 } }))
+        let totalEquity = BigInt(block.generatorEquity)
         const generator = block.generator
         const round = bfchainCore.blockHelper.calcRoundByHeight(height)
         const voteInfos = voteCache.get(`${round - 1}_${generator}`) || []
@@ -482,22 +482,22 @@ export class ChainDataQueryUtil {
     async _generateBlockCacheAndVoteCache(connect: Connection, bfchainCore: BFChainCore, startHeight: number, endHeight: number, address?: string) {
         const blockCache = new Map<number, any>()
         const voteCache = new Map<string, { address: string; equity: bigint }[]>()
-        console.time('time:1')
+        // console.time('time:1')
         const blocks = await connect
             .collection('blocks')
             .find(
                 { height: { $lte: endHeight, $gte: startHeight } },
-                { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, 'remark.generatorEquity': 1 } }
+                { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, generatorEquity: 1 } }
             )
             .toArray()
-        console.timeEnd('time:1')
-        console.time('time:2')
+        // console.timeEnd('time:1')
+        // console.time('time:2')
         for (let block of blocks) {
             block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey)
             // block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey, 'b' as any) //测试用
             blockCache.set(block.height, block)
         }
-        console.timeEnd('time:2')
+        // console.timeEnd('time:2')
         const endHeightRoundStartHeight = bfchainCore.blockHelper.calcRoundStartHeightByHeight(endHeight)
         const queryEndHeight = endHeightRoundStartHeight - 1
         const startHeightRoundStartHeight = bfchainCore.blockHelper.calcRoundStartHeightByHeight(startHeight)
@@ -508,16 +508,16 @@ export class ChainDataQueryUtil {
             'transaction.asset.vote.equity': { $ne: '0' },
         }
         if (address) query['transaction.senderId'] = address
-        console.time('time:3')
+        // console.time('time:3')
         const trsArray = await connect
             .collection('trs')
             .find(query, { projection: { _id: 0, 'transaction.senderId': 1, height: 1, 'transaction.recipientId': 1, 'transaction.asset.vote.equity': 1 } })
             .toArray()
-        console.timeEnd('time:3')
+        // console.timeEnd('time:3')
         // console.time('time:5')
         // const trsArray = queryTrsArrya.filter(trs => trs.transaction.asset.vote.equity !== '0')
         // console.timeEnd('time:5')
-        console.time('time:4')
+        // console.time('time:4')
         for (let trs of trsArray) {
             const round = bfchainCore.blockHelper.calcRoundByHeight(trs.height)
             const recipientId = trs.transaction.recipientId
@@ -530,7 +530,7 @@ export class ChainDataQueryUtil {
             })
             voteCache.set(key, arr)
         }
-        console.timeEnd('time:4')
+        // console.timeEnd('time:4')
         return { blockCache, voteCache, trsArray }
     }
 
@@ -605,8 +605,8 @@ export class ChainDataQueryUtil {
             voteAward: '0',
             forgeAward: '0',
         }
-        result.forgeAward = voteAward.toString()
-        result.voteAward = forgeAward.toString()
+        result.forgeAward = forgeAward.toString()
+        result.voteAward = voteAward.toString()
         return result
     }
 
@@ -651,23 +651,22 @@ export class ChainDataQueryUtil {
                 { 'transaction.range': recipientId },
                 { 'transaction.asset.trustAsset.trustees': recipientId },
             ]
-        const trsArray = await connect
-            .collection('trs')
-            .find(query, {
-                projection: {
-                    _id: 0,
-                    'transaction.signature': 1,
-                    'transaction.senderId': 1,
-                    'transaction.recipientId': 1,
-                    height: 1,
-                    'transaction.type': 1,
-                    transactionAssetChanges: 1,
-                    'transaction.asset': 1,
-                },
-            })
-            .toArray()
+        const cursor = await connect.collection('trs').find(query, {
+            projection: {
+                _id: 0,
+                'transaction.signature': 1,
+                'transaction.senderId': 1,
+                'transaction.recipientId': 1,
+                height: 1,
+                'transaction.type': 1,
+                transactionAssetChanges: 1,
+                'transaction.asset': 1,
+            },
+        })
+        // .toArray()
         const results = []
-        for (let trs of trsArray) {
+        while (await cursor.hasNext()) {
+            const trs = await cursor.next()
             const { transactionAssetChanges, transaction, height } = trs
             const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
             const result: AnalyzeQueryTransactionReturnData = {
@@ -687,6 +686,26 @@ export class ChainDataQueryUtil {
             result.changeAssets = this._calcAssetChangeByAssetAndType(transaction.asset, type)
             results.push(result)
         }
+        // for (let trs of trsArray) {
+        //     const { transactionAssetChanges, transaction, height } = trs
+        //     const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
+        //     const result: AnalyzeQueryTransactionReturnData = {
+        //         signature: transaction.signature,
+        //         senderBalance: null,
+        //         recipientBalance: null,
+        //         height,
+        //         type,
+        //         senderId: transaction.senderId,
+        //         recipientId: transaction.recipientId,
+        //         changeAssets: {},
+        //     }
+        //     for (let balanceInfo of transactionAssetChanges) {
+        //         if (balanceInfo.accountType === 0) result.senderBalance = balanceInfo.assetBalance
+        //         else if (balanceInfo.accountType === 1) result.recipientBalance = balanceInfo.assetBalance
+        //     }
+        //     result.changeAssets = this._calcAssetChangeByAssetAndType(transaction.asset, type)
+        //     results.push(result)
+        // }
         return results
     }
 

@@ -10,12 +10,12 @@ export class VersionDB extends Database<BFChainGodEyesMongoModel.VersionInfoMong
         super(_mongoClient.mongoDb.modVersion, 'VersionDB')
     }
 
-    async getVersion(version: string, use: VERSION_USE, os: PACKAGE_OS, magic: string) {
+    async getVersion(version: string, use: VERSION_USE, os: PACKAGE_OS, gensisBlockSignature: string) {
         const versionNumber = baseUtil.getVersionNumber(version)
-        return await this.getOneData({ versionNumber, use, os, magic }, {}, { _id: 0 })
+        return await this.getOneData({ versionNumber, use, os, gensisBlockSignature }, {}, { _id: 0 })
     }
 
-    async getLatestVersion(use: VERSION_USE, os: PACKAGE_OS, magic: string) {
-        return await this.getOneData({ use, os, magic }, { versionNumber: -1 }, { _id: 0 })
+    async getLatestVersion(use: VERSION_USE, os: PACKAGE_OS, gensisBlockSignature: string) {
+        return await this.getOneData({ use, os, gensisBlockSignature }, { versionNumber: -1 }, { _id: 0 })
     }
 }

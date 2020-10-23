@@ -24,26 +24,26 @@
 
 1. 上帝之眼程序正常启动后会在根目录生成一个名字为 chainData 的文件夹
 2. 将节点程序的数据通过 mongodump 导出后,在数据(就是存放 bson,json 的这一层目录,即没有任何外层目录)所在目录将所有文件压缩为一个 zip 格式的文件
-3. 将文件重命名为链名,如 当前链 magic 为 FHO44IAJ4Z,则文件名为 FHO44IAJ4Z.zip
+3. 将文件重命名为链的"bnid_chainName_magic.zip",如 当前链的 bnid 为 c,chainName 为 bfchain,magic 为 LE4EE ,则文件名为 c_bfchain_LE4EE.zip
 4. 将压缩文件复制到上帝之眼根目录的 chainData 文件夹中
 
-<<<<<<< HEAD
-* 注意,数据导入成功后会将压缩文件删除!重要数据请自己保存一份
-
+- 注意,数据导入成功后会将压缩文件删除!重要数据请自己保存一份
 
 ### 前端打包相关资源
+
 #### android
+
     - Windows + R 打开 mstsc
     - 地址： 192.168.110.178
     - 账号： IFMCHAIN\android
     - 密码： Passw0rd
+
 #### ios
+
     - VNC viwer
     - 地址： 192.168.250.70
     - 密码： 1234
     - 登录账号： bngj
     - 登录密码： 123456
-    
-=======
+
 - 注意,数据导入成功后会将压缩文件删除!重要数据请自己保存一份
->>>>>>> sprint 5

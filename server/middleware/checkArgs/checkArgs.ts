@@ -71,7 +71,6 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         const ruleConfig = this._checkModel.model[model]
         if (!ruleConfig) return
         try {
-            logger.debug(`_sendToCheck`)
             logger.debug(args)
             await this._check(ruleConfig, args, '', ctx)
         } catch (e) {
@@ -144,12 +143,6 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (files.pictures && Object.prototype.toString.call(files.pictures) !== '[object Array]') files.pictures = [files.pictures] as any
             return Object.assign(ctx.request.files, ctx.request.body, {})
         },
-        // ADD_IDENTITY_BATCH: async (ctx: KoaContext) => {
-        //     return Object.assign(ctx.request.files, ctx.request.body, {})
-        // },
-        // ADD_NODE_BATCH: async (ctx: KoaContext) => {
-        //     return Object.assign(ctx.request.files, ctx.request.body, {})
-        // },
         GET_VERSION: async (ctx: KoaContext) => {
             const args = ctx.request.query || {}
             if (args.use) args.use = Number(args.use)

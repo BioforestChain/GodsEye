@@ -1,6 +1,6 @@
 import * as fs from 'fs'
 // import { cacheGetter } from '@bfchain/util'
-import { MAIN_DB_NAME, CONFIG_PATH, CHAIN_DATA_PATH } from '../../common'
+import { MAIN_DB_NAME, CONFIG_PATH, CHAIN_DATA_PATH, VERSION, APK_PATH } from '../../common'
 
 class ConfigHelper {
     private static _configHelper: ConfigHelper
@@ -52,6 +52,14 @@ class ConfigHelper {
 
     get chainDataPath() {
         return CHAIN_DATA_PATH
+    }
+
+    get apkPath() {
+        return APK_PATH
+    }
+
+    get version() {
+        return VERSION
     }
 }
 

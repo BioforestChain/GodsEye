@@ -22,18 +22,39 @@ export class NodeManageApi {
             logger.debug(`request node ${api}`, result)
             return result
         } catch (e) {
-            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e)
+            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e.message || e)
         }
     }
 
-    async setDelegate(hostname: string, port: number, secrets: string[], systemKey: string) {
+    async setDelegate(
+        hostname: string,
+        port: number,
+        secrets: {
+            key: string
+            secondKey?: string
+        }[],
+        systemKey: string
+    ) {
         if (secrets.length === 1) {
-            const result = await this.request(hostname, port, { systemKey, cryptoSecret: secrets[0] }, CHAIN_API_PATH.BINDING_ACCOUNT)
+            const secret = secrets[0]
+            const args: {
+                systemKey: string
+                cryptoSecret: string
+                secondSecret?: string
+            } = { systemKey, cryptoSecret: secret.key }
+            if (secret.secondKey) args['secondSecret'] = secret.secondKey
+            const result = await this.request(hostname, port, args, CHAIN_API_PATH.BINDING_ACCOUNT)
             return [result]
         } else {
             const promiseArr = []
             for (let secret of secrets) {
-                promiseArr.push(this.request(hostname, port, { systemKey, cryptoSecret: secret }, CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI))
+                const args: {
+                    systemKey: string
+                    cryptoSecret: string
+                    secondSecret?: string
+                } = { systemKey, cryptoSecret: secret.key }
+                if (secret.secondKey) args['secondSecret'] = secret.secondKey
+                promiseArr.push(this.request(hostname, port, args, CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI))
             }
             return await Promise.all(promiseArr)
         }

@@ -1,4 +1,5 @@
 import { RESPONSE_CODE } from '../common'
+import { format } from 'util'
 class Result {
     code: RESPONSE_CODE
     message: string
@@ -26,6 +27,9 @@ export const wrapMessage = (respData: BFChainGodEyes.ApiRetData) => {
     let msg = ''
     if (respData.successInfo) {
         msg += ` 成功${respData.successInfo.length}.`
+        for (let successInfo of respData.successInfo) {
+            if (successInfo.arg.config) msg += `hostname: ${successInfo.hostname}, args: ${format(successInfo.arg.config)}`
+        }
     }
     if (respData.failInfo) {
         msg += ` 失败${respData.failInfo.length}.`

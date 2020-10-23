@@ -132,13 +132,13 @@ export class BaseUtil {
             if (value.success === true) {
                 //todo 加address
                 successCount++
-                successInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data })
+                successInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data, arg: value.arg })
                 if (slicen) {
                     logger.info(`${type}成功 `, value.data)
                 }
             } else {
                 failCount++
-                failInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data })
+                failInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data, arg: value.arg })
                 if (slicen) {
                     logger.info(`${type}失败 `, value.data)
                 }

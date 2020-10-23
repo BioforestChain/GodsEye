@@ -18,8 +18,8 @@ export const NODE_MANAGE_DEFAULT_CONFIG = {
         flowRequestLimit: { count: 60, enable: true, time: 1 },
     },
     logConfig: {
-        consoleLogLevel: 3,
-        fileLogLevel: 3,
+        consoleLogLevel: 'error',
+        fileLogLevel: 'error',
         fileLogLimit: 100,
         fileLogBackup: 60,
         fileLogDateExpire: true,
@@ -80,5 +80,10 @@ export const NODE_MANAGE_DEFAULT_CONFIG = {
         coreNumForMemInfo: 1,
         coreNumForUntreatedTrs: 1,
     },
-    serviceMarket: true,
+    serviceConfig: {
+        serverMarketEnable: true,
+        userMaxUploadNumber: 5,
+        uploadTokenExpireTime: 60,
+        remainTimeToClearUserSessoin: 5,
+    },
 }

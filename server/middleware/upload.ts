@@ -115,14 +115,6 @@ export const uploadMiddlewareManager = async (ctx: KoaContext, next: KoaNext) =>
             await bodyPlus(packageOptions, ctx, next)
             break
         }
-        // case 'ADD_IDENTITY_BATCH':{
-        //     await bodyPlus(addIdentityOptions, ctx, next)
-        //     break
-        // }
-        // case "ADD_NODE_BATCH":{
-        //     await bodyPlus(addNodeOptions, ctx, next)
-        //     break
-        // }
         default: {
             await next()
         }

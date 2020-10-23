@@ -39,12 +39,18 @@ export class ChainDataQueryApi {
         offset = Number.isInteger(offset) ? offset : 0
         limit = Number.isInteger(limit) ? limit : 10
         const queryString = [...args, funcName].join('_')
-        const dbData = await this.__chainDataAnalysisResultDB.model.findOne({ queryString }, { _id: 1, count: 1, results: { $slice: [offset, limit] } })
+        const dbData = await this.__chainDataAnalysisResultDB.findByQueryStringAndLimitAndOffset(queryString, limit, offset)
         const expires = new Date(Date.now() + CHAIN_DATA_ANALYSIS_DATA_VALID_TIME)
-        if (dbData) {
+        if (dbData && dbData.length) {
+            const results = []
+            for (let subData of dbData) {
+                results.push(subData.result)
+            }
             logger.debug(`get chainDataAnalysisResult from db :${queryString}`)
             // await this.__chainDataAnalysisResultDB.model.updateOne({ queryString }, { $set: { expires } })
-            return { results: dbData.results, count: dbData.count, id: dbData._id }
+            // return { results: dbData.results, count: dbData.count, id: dbData._id }
+            const count = await this.__chainDataAnalysisResultDB.getCountByQueryString(queryString)
+            return { results, count, id: queryString }
         } else {
             if (this._promiseOutMap.get(queryString)) {
                 logger.debug(`wait promiseOut :${queryString}`)
@@ -53,22 +59,36 @@ export class ChainDataQueryApi {
             }
             const analyzePromiseOut = new PromiseOut<AnalyzeChainDataPagingReturnData>()
             this._promiseOutMap.set(queryString, analyzePromiseOut)
-            const func = this[funcName].bind(this) as Function
-            const results = await func(...args)
-            const chainDataAnalysisResult = new this.__chainDataAnalysisResultDB.model({ queryString, results, count: results.length, expires })
-            const newInfo = await chainDataAnalysisResult.save()
-            const returnData = { results: results.slice(offset, limit + offset), count: results.length, id: newInfo._id }
-            analyzePromiseOut.resolve(returnData)
-            this._promiseOutMap.set(queryString, undefined)
-            return returnData
+            try {
+                const func = this[funcName].bind(this) as Function
+                const results = await func(...args)
+                const insertDatas = []
+                let index = 0
+                for (let result of results) {
+                    insertDatas.push({ queryString, result, expires, index: index++ })
+                }
+                await this.__chainDataAnalysisResultDB.model.insertMany(insertDatas)
+                // const chainDataAnalysisResult = new this.__chainDataAnalysisResultDB.model({ queryString, results, count: results.length, expires })
+                // const newInfo = await chainDataAnalysisResult.save()
+                // const returnData = { results: results.slice(offset, limit + offset), count: results.length, id: newInfo._id }
+                const returnData = { results: results.slice(offset, limit + offset), count: results.length, id: queryString }
+                analyzePromiseOut.resolve(returnData)
+                // this._promiseOutMap.set(queryString, undefined)
+                return returnData
+            } catch (e) {
+                analyzePromiseOut.reject(e)
+                throw e
+            } finally {
+                this._promiseOutMap.set(queryString, undefined)
+            }
         }
     }
 
     //最终权益
-    async analyzeAssets(dbName: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAssetsReturnData[]> {
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
-        const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+    async analyzeAssets(gensisBlockSignature: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAssetsReturnData[]> {
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
+        const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
@@ -142,29 +162,45 @@ export class ChainDataQueryApi {
     }
 
     //奖励明细
-    async analyzeAwardDetail(dbName: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAwardDetailReturnData[]> {
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
-        const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+    async analyzeAwardDetail(gensisBlockSignature: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAwardDetailReturnData[]> {
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
+        const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
-        const promiseArr = []
+        let promiseTmpArr = []
+        let results = []
+        const concurrency = 5
         for (let i = startHeight; i <= endHeight; i++) {
-            promiseArr.push(this.__chainDataQueryUtil.calcAwardDetail(connect, bfchainCore, address, i))
+            // promiseArr.push(this.__chainDataQueryUtil.calcAwardDetail(connect, bfchainCore, address, i))
+            promiseTmpArr.push(this.__chainDataQueryUtil.calcAwardDetail(connect, bfchainCore, address, i))
+            if (promiseTmpArr.length >= concurrency || i === endHeight) {
+                results.push(...(await Promise.all(promiseTmpArr)))
+                promiseTmpArr = []
+            }
         }
-        const results = await Promise.all(promiseArr)
+        // let results = await Promise.all(promiseArr)
+        results = results
+            .filter(x => {
+                return x.voteAward !== '0' || x.forgeAward !== '0'
+            })
+            .sort((a, b) => {
+                //投票奖励+锻块奖励大的拍前面
+                if (BigInt(a.voteAward) + BigInt(a.forgeAward) > BigInt(b.voteAward) + BigInt(b.forgeAward)) return -1
+                return 1
+            })
         await connect.close()
         return results
     }
 
     //掉块信息
-    async analyzeDropBlock(dbName: string, startHeight: number, endHeight: number): Promise<AnalyzeDropBlockReturnData[]> {
-        if (startHeight <= 1) throw 'startHeight need gt 1'
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
-        const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+    async analyzeDropBlock(gensisBlockSignature: string, startHeight: number, endHeight: number): Promise<AnalyzeDropBlockReturnData[]> {
+        if (startHeight <= 1) throw new Error('startHeight need gt 1')
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
+        const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
@@ -176,11 +212,17 @@ export class ChainDataQueryApi {
         for (let block of blocks) {
             blockCache[block.height] = block
         }
-        const promiseArr = []
+        let promiseTmpArr = []
+        let results = []
+        const concurrency = 5
         for (let i = startHeight; i <= endHeight; i++) {
-            promiseArr.push(this.__chainDataQueryUtil.calcDropBlock(connect, bfchainCore, i, blockCache))
+            promiseTmpArr.push(this.__chainDataQueryUtil.calcDropBlock(connect, bfchainCore, i, blockCache))
+            if (promiseTmpArr.length >= concurrency || i === endHeight) {
+                results.push(...(await Promise.all(promiseTmpArr)))
+                promiseTmpArr = []
+            }
         }
-        const results = await (await Promise.all(promiseArr)).filter(x => {
+        results = results.filter(x => {
             x.dropCount > 0
         })
         await connect.close()
@@ -189,7 +231,7 @@ export class ChainDataQueryApi {
 
     //事件相关
     async analyzeQueryTransaction(
-        dbName: string,
+        gensisBlockSignature: string,
         startHeight: number,
         endHeight: number,
         signature?: string,
@@ -197,10 +239,10 @@ export class ChainDataQueryApi {
         recipientId?: string,
         type?: string
     ): Promise<AnalyzeQueryTransactionReturnData[]> {
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
-        const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
+        const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const results = await this.__chainDataQueryUtil.queryTransactionBaseInfo(
             connect,
             bfchainCore,
@@ -216,34 +258,38 @@ export class ChainDataQueryApi {
     }
 
     //查询奖励
-    async analyzeAward(dbName: string, startRound: number, endRound: number): Promise<AnalyzeAwardReturnData[]> {
+    async analyzeAward(gensisBlockSignature: string, startRound: number, endRound: number): Promise<AnalyzeAwardReturnData[]> {
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
-        const bfchainCore = coreHelper.getBfchainCore(genesisInfo.gensisBlock)
+        const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const startHeight = bfchainCore.blockHelper.calcRoundStartHeight(startRound)
         let endHeight = bfchainCore.blockHelper.calcRoundEndHeight(endRound)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
-        const results = await this.__chainDataQueryUtil.analyzeAward(connect, bfchainCore, startHeight, endHeight)
+        const results = (await this.__chainDataQueryUtil.analyzeAward(connect, bfchainCore, startHeight, endHeight)).sort((a, b) => {
+            //截至高度最终权益值大的排前面
+            if (BigInt(a.assets) > BigInt(b.assets)) return -1
+            return 1
+        })
         await connect.close()
         return results
     }
 
-    async getChainHeight(dbName: string) {
+    async getChainHeight(gensisBlockSignature: string) {
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
         const lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         await connect.close()
         if (!lastBlock) return null
         return lastBlock.height
     }
 
-    async queryTransactionBySignature(dbName: string, signature: string) {
+    async queryTransactionBySignature(gensisBlockSignature: string, signature: string) {
+        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const connect = await this.__chainMongoClient.connectChainDB(dbName)
-        const genesisInfo = (await this.__gensisBlockInfoDB.model.findOne({ 'gensisBlock.magic': dbName }, { _id: 0, gensisBlock: 1 })) as any
-        if (!genesisInfo) throw 'genesisInfo not exist'
         const trs = await connect.collection('trs').findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
         await connect.close()
         return trs

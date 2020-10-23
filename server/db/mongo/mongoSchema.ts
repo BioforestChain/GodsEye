@@ -1,4 +1,4 @@
-import { Schema } from 'mongoose'
+import { Schema, SchemaType } from 'mongoose'
 import { VERIFICATION_CODE_VALID_TIME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
 
 function initDataBase(mongoDb: MongoModel) {
@@ -17,7 +17,7 @@ function initDataBase(mongoDb: MongoModel) {
             os: { type: String, required: true },
             content: { type: String, required: true },
             uploaderName: { type: String, required: true },
-            magic: { type: String, required: false },
+            gensisBlockSignature: { type: String, required: false },
             images: { type: Array, required: true },
             // description: { type: String, required: true },
             // i18n: { content: { 'zh-Hans': String, eng: String }, description: { 'zh-Hans': String, eng: String } }, //国际化
@@ -29,7 +29,7 @@ function initDataBase(mongoDb: MongoModel) {
     )
 
     // versionInfoSchema.index({ id: 1 });
-    versionInfoSchema.index({ versionNumber: -1, magic: 1, use: 1, os: 1 }, { unique: true })
+    versionInfoSchema.index({ versionNumber: -1, gensisBlockSignature: 1, use: 1, os: 1 }, { unique: true })
     mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
 
     /**链数据分析结果表 */
@@ -37,18 +37,18 @@ function initDataBase(mongoDb: MongoModel) {
         {
             /**查询条件 */
             queryString: { type: String, required: true },
-            /**结果集 */
-            results: { type: Array, required: true },
+            /**结果 */
+            result: { type: Schema.Types.Mixed, required: true },
+            /**在结果集中的索引 */
+            index: { type: Number, required: true },
             /**过期时间 */
             expires: { type: Date, required: true },
-            /**结果集长度 */
-            count: { type: Number, required: true },
         },
         {
             versionKey: false,
         }
     )
-    chainDataAnalysisResultSchema.index({ queryString: 1 }, { unique: true })
+    chainDataAnalysisResultSchema.index({ queryString: 1, index: 1 }, { unique: true })
     chainDataAnalysisResultSchema.index({ expires: 1 }, { expires: `0ms` })
     mongoDb.modChainDataAnalysisResult = mongoDb.model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
         'chainDataAnalysisResult',
@@ -80,8 +80,8 @@ function initDataBase(mongoDb: MongoModel) {
         {
             /**名字 */
             name: { type: String, required: true },
-            /**magic */
-            magic: { type: String, required: true },
+            /**链标识 */
+            gensisBlockSignature: { type: String, required: true },
             /**配置 */
             config: { type: Object, required: true },
         },
@@ -91,7 +91,7 @@ function initDataBase(mongoDb: MongoModel) {
             minimize: false,
         }
     )
-    nodeManageConfigSchema.index({ magic: 1, name: 1 }, { unique: true })
+    nodeManageConfigSchema.index({ gensisBlockSignature: 1, name: 1 }, { unique: true })
     mongoDb.modNodeManageConfig = mongoDb.model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>('nodeManageConfigs', nodeManageConfigSchema)
 
     // 用户信息表
@@ -103,7 +103,7 @@ function initDataBase(mongoDb: MongoModel) {
             name: { type: String, required: true },
             role: { type: Number, required: true }, //角色
             status: { type: Number, required: true }, //账户状态
-            bindingMagics: { type: Array, required: true }, //绑定的角色数组
+            bindingGensisBlockSignatures: { type: Array, required: true }, //绑定的角色数组
             // createdAt: Number,
             // updatedAt: Number,
             // verificationCode: { type: verificationCodeSchema, required: false },
@@ -120,7 +120,7 @@ function initDataBase(mongoDb: MongoModel) {
     // userSchema.index({ email: 1 }, { unique: true })
     userSchema.index({ name: 1 }, { unique: true })
     userSchema.index({ uid: 1 }, { unique: true })
-    userSchema.index({ bindingMagics: 1 })
+    userSchema.index({ bindingGensisBlockSignatures: 1 })
     userSchema.index({ email: 1, password: 1 }) //这个复合索引可以免费获得 email:1 索引,隐式索引
     mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
 
@@ -137,8 +137,7 @@ function initDataBase(mongoDb: MongoModel) {
             port: { type: Number, required: true },
             /**节点管理密码 */
             password: { type: String, required: true },
-            magic: { type: String, required: true },
-            bnid: { type: String, required: true },
+            gensisBlockSignature: { type: String, required: true },
             createdAt: Date,
             updatedAt: Date,
         },
@@ -148,8 +147,8 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    nodeInfoSchema.index({ hostname: 1, magic: 1 }, { unique: true })
-    nodeInfoSchema.index({ magic: 1, name: 1 }, { unique: true })
+    nodeInfoSchema.index({ hostname: 1, gensisBlockSignature: 1 }, { unique: true })
+    // nodeInfoSchema.index({ gensisBlockSignature: 1, name: 1 }, { unique: true })//项目代码限制
     mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
 
     // 节点身份信息表
@@ -161,11 +160,15 @@ function initDataBase(mongoDb: MongoModel) {
             hostname: { type: String, required: true },
             /**加密后的私钥 */
             key: { type: String, required: true },
+            /**加密后的二次私钥 */
+            secondKey: { type: String },
             /**地址 */
             address: { type: String, required: true },
+            /**节点密码 */
+            nodePassword:{ type: String, required: true },
             // /**状态 */
             // status: { type: Number, required: true },
-            magic: { type: String, required: true },
+            gensisBlockSignature: { type: String, required: true },
         },
         {
             versionKey: false,
@@ -173,11 +176,11 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    nodeIdentitySchema.index({ address: 1, hostname: 1, magic: 1, nodeCreator: 1, key: 1 }, { unique: true })
+    nodeIdentitySchema.index({ address: 1, hostname: 1, gensisBlockSignature: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
     mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
 
     // 区块信息
-    const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel<BFChainGodEyesMongoModel.BlockRemarkModel>>(
+    const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel>(
         {
             version: { type: Number, required: true }, // 区块版本号
             height: { type: Number, required: true }, // 区块高度
@@ -193,10 +196,11 @@ function initDataBase(mongoDb: MongoModel) {
             totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
             reward: { type: String, required: true, default: '0' }, // 区块的锻造奖励
             magic: { type: String, required: true }, // 区块所属的网络标识符
+            asset: { type: Object, required: true },
             remark: { type: Object, required: false }, // 区块的备注信息
             statisticInfo: { type: Object, required: true, default: {} },
             roundOfflineGeneratersHashMap: { type: Object, required: true, default: {} },
-            // dateCreated: { type: Number, required: true, default: 0 }, // 文档的保存时间 // 文档的保存时间
+            dateCreated: { type: Number, required: true, default: 0 }, // 文档的保存时间 // 文档的保存时间
         },
         {
             toObject: {
@@ -209,7 +213,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    blockMongoSchema.index({ magic: 1 }, { unique: true })
+    blockMongoSchema.index({ signature: 1 }, { unique: true })
 
     /**授权文件 */
     const licenseSchema = new Schema<BFChainGodEyesMongoModel.LicenseMongoModel>(

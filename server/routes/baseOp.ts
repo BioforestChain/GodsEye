@@ -23,6 +23,7 @@ import { CacheHelper } from '../helpers/cacheHelper'
 import { OperationalHelper } from '../helpers/operationalHelper'
 import { logger } from '../logger'
 import { SetApiTag } from '../helpers/apiTagHelper'
+import { configHelper } from '../helpers/config/configHelper'
 
 // const serverBaseInfoCache = new CacheHelper()
 
@@ -55,7 +56,7 @@ export class BaseOp {
         //将用户从失效名单中移除
         await this.__invalidTokenHelper.del(user.uid)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, {
-            bindingMagics: user.bindingMagics,
+            bindingGensisBlockSignatures: user.bindingGensisBlockSignatures,
             name: user.name,
             role: user.role,
             status: user.status,
@@ -89,6 +90,10 @@ export class BaseOp {
         if (!email) {
             ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
             throw new CustomError(RESPONSE_CODE.UNQUALIFIED_USER_EMAIL)
+        }
+        let userOfEmail = await this.__userDB.getOneData({ email })
+        if (!userOfEmail) {
+            throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
         }
         const codeInfo = await this.__verificationDB.getByEmail(email)
         const now = new Date()
@@ -257,7 +262,7 @@ export class BaseOp {
     @SetApiTag('GET_USER_LIST')
     async getUserList(ctx: KoaContext) {
         const { role, email } = ctx.userInfo!
-        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1, uid: 1 }
+        const project = { _id: 0, name: 1, email: 1, role: 1, bindingGensisBlockSignatures: 1, uid: 1 }
         const me = await this.__userDB.getOneData({ email }, {}, project)
         let otherList: any[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
@@ -267,6 +272,32 @@ export class BaseOp {
             else if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN
             otherList = await this.__userDB.getDataByOffsetAndLimit(queryConditions, project, {}, 0, Number.MAX_SAFE_INTEGER)
         }
+        const users = [me, ...otherList]
+        await this.__operationalHelper.generateChainTagsByBindingGensisBlockSignatures(users)
+        // const gensisBlockSignatures = []
+        // for (const user of otherList) {
+        //     gensisBlockSignatures.push(...user.bindingGensisBlockSignatures)
+        // }
+        // gensisBlockSignatures.push(...me!.bindingGensisBlockSignatures)
+        // const generateMagicObject = async (gensisBlockSignatures: string[]) => {
+        //     const result: { [key: string]: string } = {}
+        //     const gensisBlockSignatureArr = [...new Set(gensisBlockSignatures)]
+        //     for (const gensisBlockSignature of gensisBlockSignatureArr) {
+        //         result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        //     }
+        //     return result
+        // }
+        // const MagicObject = await generateMagicObject(gensisBlockSignatures)
+        // ;(me as any).magics = []
+        // me!.bindingGensisBlockSignatures.forEach(signature => {
+        //     ;(me as any).magics.push(MagicObject[signature])
+        // })
+        // for (const user of otherList) {
+        //     ;(user as any).magics = [] as string[]
+        //     ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
+        //         ;(user as any).magics.push(MagicObject[signature])
+        //     })
+        // }
         const returnData = { me, otherList }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData)
     }
@@ -276,13 +307,13 @@ export class BaseOp {
      */
     @SetApiTag('GET_USER')
     async getUser(ctx: KoaContext) {
-        const { role, email, bindingMagics, name } = ctx.userInfo!
+        const { role, email, bindingGensisBlockSignatures, name, uid } = ctx.userInfo!
         const targetEmail = ctx.request.query.email
-        const project = { _id: 0, name: 1, email: 1, role: 1, bindingMagics: 1, uid: 1 }
+        const project = { _id: 0, name: 1, email: 1, role: 1, bindingGensisBlockSignatures: 1, uid: 1 }
         let returnData
         if (targetEmail === email) {
             //我看我自己,直接返回token资料
-            returnData = { name, email, role, bindingMagics }
+            returnData = { name, email, role, bindingGensisBlockSignatures, uid }
         } else {
             //普通用户不能看别人资料,管理员可以看普通用户
             if (role === ROLE.USER) {
@@ -301,6 +332,7 @@ export class BaseOp {
                 returnData = targetUser
             }
         }
+        await this.__operationalHelper.generateChainTagsByBindingGensisBlockSignatures([returnData])
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData)
     }
 
@@ -360,5 +392,14 @@ export class BaseOp {
             throw new BadRequestError(ctx, code)
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取邮件发送服务
+     * @param ctx
+     */
+    @SetApiTag('GET_MAIL_SEND_CONFIG')
+    async getEmailSendService(ctx: KoaContext) {
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, configHelper.mail)
     }
 }
