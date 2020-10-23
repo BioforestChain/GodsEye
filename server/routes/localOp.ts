@@ -4,6 +4,7 @@ import { BaseUtil } from '../helpers/utils/baseUtil'
 import * as path from 'path'
 import * as fs from 'fs'
 import { logger } from '../logger'
+import { NodeDB } from '../db/nodeDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { ChainDataAnalysisResultDB } from '../db/chainDataAnalysisResultDB'
 import { VersionDB } from '../db/versionDB'
@@ -32,7 +33,8 @@ export class LocalOp {
         private __mongoTools: MongoTools,
         private __chainDataQueryApi: ChainDataQueryApi,
         private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB,
-        private __operationalHelper: OperationalHelper
+        private __operationalHelper: OperationalHelper,
+        private __nodeDB: NodeDB
     ) {}
 
     /**
@@ -351,7 +353,7 @@ export class LocalOp {
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const filePath = path.join(
             process.cwd(),
-            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/package/${filename}`
+            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/package/${path.parse(filename).base}`
         )
         if (!fs.existsSync(filePath)) {
             logger.error(`err requst filePath:${filePath}`)
@@ -380,7 +382,7 @@ export class LocalOp {
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const filePath = path.join(
             process.cwd(),
-            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/picture/${filename}`
+            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/picture/${path.parse(filename).base}`
         )
         if (!fs.existsSync(filePath)) {
             logger.error(`err requst filePath:${filePath}`)
@@ -485,9 +487,8 @@ export class LocalOp {
     async analyzeAssets(ctx: KoaContext) {
         const { gensisBlockSignature, address, startHeight, endHeight, offset, limit } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [dbName, address, startHeight, endHeight],
+            [gensisBlockSignature, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_ASSETS,
             offset,
             limit
@@ -499,9 +500,8 @@ export class LocalOp {
     async analyzeAwardDetail(ctx: KoaContext) {
         const { gensisBlockSignature, address, startHeight, endHeight, offset, limit } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [dbName, address, startHeight, endHeight],
+            [gensisBlockSignature, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD_DETAIL,
             offset,
             limit
@@ -513,9 +513,8 @@ export class LocalOp {
     async analyzeDropBlock(ctx: KoaContext) {
         const { gensisBlockSignature, startHeight, endHeight, offset, limit } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [dbName, startHeight, endHeight],
+            [gensisBlockSignature, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_DROP_BLOCK,
             offset,
             limit
@@ -527,9 +526,8 @@ export class LocalOp {
     async analyzeQueryTransaction(ctx: KoaContext) {
         const { gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type, offset, limit } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [dbName, startHeight, endHeight, signature, senderId, recipientId, type],
+            [gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_QUERY_TRANSACTION,
             offset,
             limit
@@ -541,9 +539,8 @@ export class LocalOp {
     async analyzeAward(ctx: KoaContext) {
         const { gensisBlockSignature, startRound, endRound, offset, limit } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [dbName, startRound, endRound],
+            [gensisBlockSignature, startRound, endRound],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD,
             offset,
             limit
@@ -555,8 +552,7 @@ export class LocalOp {
     async getChainHeight(ctx: KoaContext) {
         const { gensisBlockSignature } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        const result = await this.__chainDataQueryApi.getChainHeight(dbName)
+        const result = await this.__chainDataQueryApi.getChainHeight(gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -564,20 +560,46 @@ export class LocalOp {
     async queryTransactionBySignature(ctx: KoaContext) {
         const { gensisBlockSignature, signature } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        const result = await this.__chainDataQueryApi.queryTransactionBySignature(dbName, signature)
+        const result = await this.__chainDataQueryApi.queryTransactionBySignature(gensisBlockSignature, signature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
     @SetApiTag('EXPORT_ANALYZE_DATA_RESULT')
     async exportChainDataAnalysisResult(ctx: KoaContext) {
         const { id } = ctx.request.query
-        const chainDataAnalysisResultInfo = await this.__chainDataAnalysisResultDB.model.findById(id)
-        if (!chainDataAnalysisResultInfo) throw new CustomError(RESPONSE_CODE.DATA_NOT_EXIST_OR_LOSE_EFFICACY)
-        const gensisBlockSignature = chainDataAnalysisResultInfo.queryString.split('_')[0]
+        const chainDataAnalysisResultInfo = await this.__chainDataAnalysisResultDB.findAllByQueryString(id)
+        if (!chainDataAnalysisResultInfo || !chainDataAnalysisResultInfo.length) throw new CustomError(RESPONSE_CODE.DATA_NOT_EXIST_OR_LOSE_EFFICACY)
+        const gensisBlockSignature = id.split('_')[0]
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        ctx.type = 'application/json'
-        ctx.set('Content-Disposition', `attachment;filename=${chainDataAnalysisResultInfo.queryString}.json`)
-        ctx.body = JSON.stringify(chainDataAnalysisResultInfo.results, null, 4)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, chainDataAnalysisResultInfo)
+        // ctx.type = 'application/json'
+        // ctx.set('Content-Disposition', `attachment;filename=${id}.json`)
+        // ctx.body = JSON.stringify(chainDataAnalysisResultInfo, null, 4)
+    }
+
+    @SetApiTag('SET_NODE_NAME')
+    async setNodeName(ctx: KoaContext) {
+        const { name, gensisBlockSignature, hostname } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
+        if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+        const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        await this.__nodeDB.model.updateOne({ hostname, gensisBlockSignature }, { $set: { name } })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    @SetApiTag('DOWNLOAD_APK')
+    async downloadApk(ctx: KoaContext) {
+        const { filename } = ctx.request.query
+        const filePath = path.join(configHelper.apkPath, path.parse(filename).base)
+        if (!fs.existsSync(filePath)) {
+            logger.error(`err requst filePath:${filePath}`)
+            throw new CustomError(RESPONSE_CODE.FILE_NOT_EXIST, `err requst filePath:${filePath}`)
+        }
+        //send file
+        ctx.type = 'application/vnd.android.package-archive'
+        ctx.set('Content-Disposition', `attachment;filename=${filename}`)
+        ctx.body = fs.createReadStream(filePath)
     }
 }

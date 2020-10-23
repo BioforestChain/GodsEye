@@ -71,6 +71,7 @@ export class RemoteOp {
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__operationalHelper.setAndBindIdentity(hostname, port, password, uid, gensisBlockSignature, secrets, addresses)
         const respData = baseUtil.calcResult(results, '绑定身份')
+        this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         let resultStatus = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
         if (respData.successCount > 0) resultStatus = ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { status: resultStatus })
@@ -83,6 +84,7 @@ export class RemoteOp {
     async addNodeInfoBatch(ctx: KoaContext) {
         const { uid } = ctx.userInfo!
         let { gensisBlockSignature, nodes } = ctx.request.body
+        const logOpResults: BFChainGodEyes.ApiReturnType[] = []
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         //链存在否
         const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
@@ -152,6 +154,7 @@ export class RemoteOp {
                 result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
             }
+            logOpResults.push(...bindAccountResult)
             const respData = baseUtil.calcResult(bindAccountResult, '绑定身份')
             if (respData.successCount === 0) {
                 result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
@@ -180,6 +183,8 @@ export class RemoteOp {
             if (result.code) obj.code = result.code
             resData[result.type].push(obj)
         }
+        const respData = baseUtil.calcResult(logOpResults, '绑定身份')
+        this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
     }
 
@@ -241,7 +246,6 @@ export class RemoteOp {
                 secrets,
                 addresses
             )
-            // const respData = baseUtil.calcResult(results, '绑定身份')
             return baseUtil.calcResult(results, '绑定身份')
         }
         const promiseArr = []
@@ -266,7 +270,6 @@ export class RemoteOp {
             }
         }
         this.__logOpHelper.logOp(ctx, '绑定身份', respData)
-
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -294,7 +297,11 @@ export class RemoteOp {
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
+        // const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
+        const identities = await this.__nodeIdentityDB.model.find(
+            { hostname, gensisBlockSignature, nodePassword: nodeInfo.password },
+            { _id: 0, address: 1, createdAt: 1, updatedAt: 1 }
+        )
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
@@ -309,7 +316,7 @@ export class RemoteOp {
         const func = async (hostname: string) => {
             const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
             if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-            const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, key: 1, address: 1, secondKey: 1 })
+            const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature,nodePassword:nodeInfo.password }, { _id: 0, key: 1, address: 1, secondKey: 1 })
             const secrets: { key: string; secondKey?: string }[] = []
             const addresses: string[] = []
             for (let identity of identities) {
@@ -501,12 +508,21 @@ export class RemoteOp {
      */
     @SetApiTag('GET_IDENTITY_SECRET_BATCH')
     async getIdentitySecerts(ctx: KoaContext) {
-        const { hostname, gensisBlockSignature } = ctx.request.query
+        const { hostnames, gensisBlockSignature } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, key: 1, secondKey: 1 })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
+        const respData: { [hostname: string]: { address: string; key: string; secondKey?: string }[] } = {}
+        const func = async (hostname: string) => {
+            const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1 })
+            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST, hostname)
+            const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, key: 1, secondKey: 1 })
+            respData[hostname] = identities || []
+        }
+        const promiseArr = []
+        for (let hostname of hostnames) {
+            promiseArr.push(func(hostname))
+        }
+        await Promise.all(promiseArr)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
     /**
@@ -570,7 +586,7 @@ export class RemoteOp {
                 port: number
                 createdAt: Date
                 updatedAt: Date
-                delegates: string[]
+                // delegates: string[]
                 name?: string
                 password: string
                 creator: string
@@ -580,12 +596,16 @@ export class RemoteOp {
                 port: node.port,
                 createdAt: (node as any).createdAt,
                 updatedAt: (node as any).updatedAt,
-                delegates: [],
+                // delegates: [],
                 name: node.name,
                 password: node.password,
                 creator: node.creator,
             }
-            const haveData = await this.__nodeIdentityDB.getOneData({ hostname: node.hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1 })
+            const haveData = await this.__nodeIdentityDB.getOneData(
+                { hostname: node.hostname, gensisBlockSignature, nodePassword: node.password },
+                {},
+                { _id: 0, hostname: 1 }
+            )
             if (haveData) {
                 result.type = NODE_LIST_TYPE.HAVE_IDENTITY
                 return result
@@ -598,7 +618,7 @@ export class RemoteOp {
         for (let node of myNodes) {
             promiseArr.push(func(node))
         }
-        const resData: { [key: string]: { hostname: string; port: number; createdAt: Date; updatedAt: Date; delegates: string[] }[] } = {}
+        const resData: { [key: string]: { hostname: string; port: number; createdAt: Date; updatedAt: Date }[] } = {}
         const results = await Promise.all(promiseArr)
         for (let result of results) {
             if (!resData[result.type]) resData[result.type] = []
@@ -607,7 +627,6 @@ export class RemoteOp {
                 port: number
                 createdAt: Date
                 updatedAt: Date
-                delegates: string[]
                 name?: string
                 password: string
                 creator: string
@@ -616,7 +635,6 @@ export class RemoteOp {
                 port: result.port,
                 createdAt: result.createdAt,
                 updatedAt: result.updatedAt,
-                delegates: result.delegates,
                 name: result.name,
                 password: result.password,
                 creator: result.creator,

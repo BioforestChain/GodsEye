@@ -425,6 +425,18 @@ export class CheckRule {
     }
 
     @bindThis
+    async bindIdentityData(arg: any, ctx: KoaContext) {
+        await this.object(arg, ctx)
+        for (let hostname in arg) {
+            await this.stringOfLengthGT0(hostname, ctx)
+            const addresses = arg[hostname]
+            await this.notEmptyStringArray(addresses, ctx).catch(e => {
+                throw `value:${e}`
+            })
+        }
+    }
+
+    @bindThis
     async bindData(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let email in arg) {
@@ -437,6 +449,12 @@ export class CheckRule {
     }
 
     @bindThis
+    async isString(arg: any, ctx: KoaContext) {
+        let result = typeof arg === 'string'
+        if (!result) throw 'should be a string'
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let hostname in arg) {
@@ -445,13 +463,13 @@ export class CheckRule {
             await this.object(passwords, ctx).catch(e => {
                 throw `value:${e}`
             })
-            await this.stringOfLengthGT0(passwords.oldPassword, ctx).catch(e => {
+            await this.isString(passwords.oldPassword, ctx).catch(e => {
                 throw `oldPassword:${e}`
             })
             await this.stringOfLengthGT0(passwords.newPassword, ctx).catch(e => {
                 throw `newPassword:${e}`
             })
-            await this.stringOfLengthGT0(passwords.newEncryptedPassword, ctx).catch(e => {
+            await this.isString(passwords.newEncryptedPassword, ctx).catch(e => {
                 throw `newEncryptedPassword:${e}`
             })
             await this.identities(passwords.accounts, ctx).catch(e => {
@@ -472,6 +490,7 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            bindIdentityData,
             bindData,
             identityDatas,
             object,
@@ -633,7 +652,7 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             GET_IDENTITY_SECRET_BATCH: {
-                hostname: crco([stringOfLengthGT0]),
+                hostnames: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             SET_IDENTITY_SECRET_BATCH: {
@@ -776,6 +795,14 @@ export class CheckModel {
                 secure: crco([isBoolean]),
             },
             GET_MAIL_SEND_CONFIG: {},
+            SET_NODE_NAME: {
+                name: crco([stringOfLength2_16]),
+                hostname: crco([stringOfLengthGT0]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            DOWNLOAD_APK: {
+                filename: crco([stringOfLengthGT0]),
+            },
         }
         return ruleConfigs
     }

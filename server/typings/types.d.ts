@@ -54,12 +54,12 @@ declare namespace BFChainGodEyes {
     type ChainDataAnalysisResult = {
         /**查询条件 */
         queryString: string
-        /**结果集 */
-        results: any[]
+        /**结果 */
+        result: any
+        /**在结果集中的下表 */
+        index:number
         /**过期时间 */
         expires: Date
-        /**结果集长度 */
-        count: number
     }
 
     /**失效token */
@@ -145,7 +145,7 @@ declare namespace BFChainGodEyes {
     }
 
     /**矿机api返回类型 */
-    type ApiReturnType = { success: boolean; hostname: string; data?: any; port: number | undefined; message: string }
+    type ApiReturnType = { success: boolean; hostname: string; data?: any; port: number | undefined; message: string; arg?: data }
 
     /**矿机错误信息类型 */
     type FailInfoType = {
@@ -216,6 +216,8 @@ declare namespace BFChainGodEyes {
         address: string
         /**链标识 */
         gensisBlockSignature: string
+        /**节点密码 */
+        nodePassword:string
         // status: import('../common').NODE_IDENTITY_STATUS
         // createdAt: Date
         // updatedAt: Date

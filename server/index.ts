@@ -48,6 +48,7 @@ export class BFChainGodEyes {
         const app = new Koa()
 
         this.__baseUtil.forceMkdir(configHelper.chainDataPath)
+        this.__baseUtil.forceMkdir(configHelper.apkPath)
 
         if (configHelper.baseConfig.turnOnStaticServer) {
             app.use(serve.default('./static'))

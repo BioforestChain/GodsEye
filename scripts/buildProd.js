@@ -11,15 +11,15 @@ const workDir = 'dist'
 const moduleName = [
   // "@bfchain/commander",
   '@bfchain/core',
-  "@bfchain/coretools",
+  '@bfchain/coretools',
   // "@bfchain/disk-monitor",
   // "@bfchain/duplex",
   // "@bfchain/group-transaction",
   '@bfchain/license',
   // "@bfchain/i18n",
   // "@bfchain/peer",
-  "@bfchain/protobuf",
-  '@bfchain/util'
+  '@bfchain/protobuf',
+  '@bfchain/util',
 ]
 
 // -------------------------------------------------------------------------------------
@@ -243,6 +243,9 @@ function changePackageJson() {
       delete content.dependencies[item]
     }
   })
+  for (let key in content.dependencies) {
+    if (key.includes('dexie') || key.includes('angular') || key.includes('ngx-')) delete content.dependencies[key]
+  }
   fs.writeFileSync(PackageJsonPath, JSON.stringify(content, null, 2))
   console.log(`finish to change package.json...`)
 }

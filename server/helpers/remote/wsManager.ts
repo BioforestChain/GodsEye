@@ -102,11 +102,11 @@ export class WsManager {
             socket.emit(path, data, (result: any) => {
                 if (!result.success) {
                     clearTimeout(timeout)
-                    return resolve({ success: false, hostname, port, data: result.error, message: result.error.message })
+                    return resolve({ success: false, hostname, port, data: result.error, message: result.error.message, arg: data })
                 }
                 delete result.success
                 clearTimeout(timeout)
-                return resolve({ success: true, hostname, port, data: result, message: 'success' })
+                return resolve({ success: true, hostname, port, data: result, message: 'success', arg: data })
             })
             socket.on('error', (data: any) => {
                 clearTimeout(timeout)

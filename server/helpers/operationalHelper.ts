@@ -5,10 +5,17 @@ import { NodeIdentityDB } from '../db/nodeIdentityDB'
 import { RESPONSE_CODE, ROLE } from '../common'
 import { UserDB } from '../db/userDB'
 import { NodeDB } from '../db/nodeDB'
+import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 
 @Injectable()
 export class OperationalHelper {
-    constructor(private __nodeManageApi: NodeManageApi, private __nodeIdentityDB: NodeIdentityDB, private __userDB: UserDB, private __nodeDB: NodeDB) {}
+    constructor(
+        private __nodeManageApi: NodeManageApi,
+        private __nodeIdentityDB: NodeIdentityDB,
+        private __userDB: UserDB,
+        private __nodeDB: NodeDB,
+        private __gensisBlockInfoDB: GensisBlockInfoDB
+    ) {}
 
     /**
      * 设置并绑定节点身份
@@ -51,6 +58,7 @@ export class OperationalHelper {
                     hostname,
                     nodeCreator: creator,
                     secondKey: secret.secondKey,
+                    nodePassword: password,
                     // status: NODE_IDENTITY_STATUS.UNBOUND,
                 }
                 //成功的状态置为成功
@@ -101,5 +109,31 @@ export class OperationalHelper {
      */
     async isCanOperateChain(user: { bindingGensisBlockSignatures: string[]; role: ROLE }, gensisBlockSignature: string) {
         return user.role === ROLE.SUPER_ADMIN || user.bindingGensisBlockSignatures.includes(gensisBlockSignature)
+    }
+
+    /**
+     * 给用户生成添加magics属性
+     * @param users
+     */
+    async generateChainTagsByBindingGensisBlockSignatures(users: { bindingGensisBlockSignatures: string[]; [key: string]: any }[]) {
+        const gensisBlockSignatures = []
+        for (const user of users) {
+            gensisBlockSignatures.push(...user.bindingGensisBlockSignatures)
+        }
+        const generateMagicObject = async (gensisBlockSignatures: string[]) => {
+            const result: { [key: string]: string } = {}
+            const gensisBlockSignatureArr = [...new Set(gensisBlockSignatures)]
+            for (const gensisBlockSignature of gensisBlockSignatureArr) {
+                result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+            }
+            return result
+        }
+        const MagicObject = await generateMagicObject(gensisBlockSignatures)
+        for (const user of users) {
+            ;(user as any).magics = [] as string[]
+            ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
+                ;(user as any).magics.push(MagicObject[signature])
+            })
+        }
     }
 }

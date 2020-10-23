@@ -1,4 +1,4 @@
-import { Schema } from 'mongoose'
+import { Schema, SchemaType } from 'mongoose'
 import { VERIFICATION_CODE_VALID_TIME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
 
 function initDataBase(mongoDb: MongoModel) {
@@ -37,18 +37,18 @@ function initDataBase(mongoDb: MongoModel) {
         {
             /**查询条件 */
             queryString: { type: String, required: true },
-            /**结果集 */
-            results: { type: Array, required: true },
+            /**结果 */
+            result: { type: Schema.Types.Mixed, required: true },
+            /**在结果集中的索引 */
+            index: { type: Number, required: true },
             /**过期时间 */
             expires: { type: Date, required: true },
-            /**结果集长度 */
-            count: { type: Number, required: true },
         },
         {
             versionKey: false,
         }
     )
-    chainDataAnalysisResultSchema.index({ queryString: 1 }, { unique: true })
+    chainDataAnalysisResultSchema.index({ queryString: 1, index: 1 }, { unique: true })
     chainDataAnalysisResultSchema.index({ expires: 1 }, { expires: `0ms` })
     mongoDb.modChainDataAnalysisResult = mongoDb.model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
         'chainDataAnalysisResult',
@@ -164,6 +164,8 @@ function initDataBase(mongoDb: MongoModel) {
             secondKey: { type: String },
             /**地址 */
             address: { type: String, required: true },
+            /**节点密码 */
+            nodePassword:{ type: String, required: true },
             // /**状态 */
             // status: { type: Number, required: true },
             gensisBlockSignature: { type: String, required: true },

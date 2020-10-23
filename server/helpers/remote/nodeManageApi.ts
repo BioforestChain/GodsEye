@@ -36,24 +36,25 @@ export class NodeManageApi {
         systemKey: string
     ) {
         if (secrets.length === 1) {
-            const result = await this.request(
-                hostname,
-                port,
-                { systemKey, cryptoSecret: secrets[0].key, secondSecret: secrets[0].secondKey },
-                CHAIN_API_PATH.BINDING_ACCOUNT
-            )
+            const secret = secrets[0]
+            const args: {
+                systemKey: string
+                cryptoSecret: string
+                secondSecret?: string
+            } = { systemKey, cryptoSecret: secret.key }
+            if (secret.secondKey) args['secondSecret'] = secret.secondKey
+            const result = await this.request(hostname, port, args, CHAIN_API_PATH.BINDING_ACCOUNT)
             return [result]
         } else {
             const promiseArr = []
             for (let secret of secrets) {
-                promiseArr.push(
-                    this.request(
-                        hostname,
-                        port,
-                        { systemKey, cryptoSecret: secret.key, secondSecret: secrets[0].secondKey },
-                        CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI
-                    )
-                )
+                const args: {
+                    systemKey: string
+                    cryptoSecret: string
+                    secondSecret?: string
+                } = { systemKey, cryptoSecret: secret.key }
+                if (secret.secondKey) args['secondSecret'] = secret.secondKey
+                promiseArr.push(this.request(hostname, port, args, CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI))
             }
             return await Promise.all(promiseArr)
         }

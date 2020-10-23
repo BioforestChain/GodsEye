@@ -185,6 +185,7 @@ export const NO_LOGIN_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = [
     'GET_LATEST_VERSION',
     'GET_VERSION_IMAGE',
     'GET_PACKAGE',
+    'DOWNLOAD_APK',
 ]
 
 /**未激活的用户可以访问的接口标签 */
@@ -248,9 +249,9 @@ export const API_OPTION = {
     /**批量绑定身份 */
     BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 4 },
     /**获取身份密钥 */
-    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/secret/batch', auth: 4 },
+    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/getSecret/batch', auth: 4 },
     /**設置身份密钥 */
-    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/secret/batch', auth: 4 },
+    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setSecret/batch', auth: 4 },
     /**批量删除身份 */
     DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/identity/batch', auth: 4 },
     /**关闭节点 */
@@ -303,6 +304,10 @@ export const API_OPTION = {
     SET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.PUT, path: '/mail/config', auth: 8 },
     /**获取邮件发送配置 */
     GET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.GET, path: '/mail/config', auth: 8 },
+    /**设置节点名 */
+    SET_NODE_NAME: { method: HTTP_METHODS.PUT, path: '/node/name', auth: 4 },
+    /**下载前端apk */
+    DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: '/apk/download', auth: 0 },
 }
 
 export enum CHAIN_API_PATH {
@@ -422,6 +427,9 @@ export const REGEX_OBJECT = {
     GET_FILENAME_SUFFIX: /.*\.(.*)$/,
 }
 
+/**项目版本 */
+export const VERSION = '0.0.1'
+
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000
 /**验证码有效时间 */
@@ -440,6 +448,9 @@ const confRootPath = path.join(appRootPath, 'conf')
 
 /**分析数据存放目录 */
 export const CHAIN_DATA_PATH = path.join(appRootPath, 'chainData')
+
+/**前端apk存放目录 */
+export const APK_PATH = path.join(appRootPath, 'apk')
 
 /**
  * 配置文件路径

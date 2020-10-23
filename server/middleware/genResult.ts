@@ -21,7 +21,7 @@ export class GenResult implements BFChainGodEyes.MiddlewareInterface {
                 code = e.code
                 logger.error(`CustomError code:${code}`)
             } else {
-                logger.error(`other error:`, e.message || e)
+                logger.error(`other error:`, e)
             }
             if (ctx.status === HTTP_STATUS_CODE.OK) ctx.status = HTTP_STATUS_CODE.SERVER_ERR
             let message = e || ''
