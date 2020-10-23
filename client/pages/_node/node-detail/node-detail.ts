@@ -39,7 +39,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   addressList: { address: string; username: string }[] = []
   nodeListSub
   form = new FormGroup({
-    name:  new FormControl('', [Validators.required, Validators.maxLength(16), Validators.minLength(2)]),
+    name: new FormControl('', [Validators.required, Validators.maxLength(16), Validators.minLength(2)]),
   })
   dialogRef
   @asyncLoadingGenerator()
@@ -104,6 +104,10 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async upgradeNode() {
     const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node)
+    if (!channel) {
+      this.snackBar.error('更新失败')
+      return
+    }
     const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
     console.log(info)
     if (info && !updating) {
