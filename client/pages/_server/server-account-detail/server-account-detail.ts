@@ -39,9 +39,9 @@ export class ServerAccountDetail implements ViewWillEnter {
         return 'unknown'
     }
   }
-  get isChainBound() {
-    return this.userInfo && this.userInfo.bindingGensisBlockSignatures && this.userInfo.bindingGensisBlockSignatures.length > 0
-  }
+  // get isChainBound() {
+  //   return this.userInfo && this.userInfo.bindingGensisBlockSignatures && this.userInfo.bindingGensisBlockSignatures.length > 0
+  // }
   displayMagics(user) {
     if (!user) {
       return undefined
@@ -55,18 +55,18 @@ export class ServerAccountDetail implements ViewWillEnter {
       return `${n} - ${m}`
     })
   }
-  get magic() {
-    if (!this.userInfo) {
-      return undefined
-    }
-    if (!this.userInfo.bindingGensisBlockSignatures) {
-      return undefined
-    }
-    if (this.userInfo.bindingGensisBlockSignatures.length === 0) {
-      return undefined
-    }
-    return this.userInfo.bindingGensisBlockSignatures[0]
-  }
+  // get magic() {
+  //   if (!this.userInfo) {
+  //     return undefined
+  //   }
+  //   if (!this.userInfo.bindingGensisBlockSignatures) {
+  //     return undefined
+  //   }
+  //   if (this.userInfo.bindingGensisBlockSignatures.length === 0) {
+  //     return undefined
+  //   }
+  //   return this.userInfo.bindingGensisBlockSignatures[0]
+  // }
   ionViewWillEnter() {
     this.email = this.route.snapshot.paramMap.get('email')
     this.reloadUserDetail()
@@ -88,18 +88,36 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email, 'detail'])
   }
   deleteUser() {
-    const sub = this.confirm
-      .open({
-        type: 'regular',
-        content: 'a_confirmUserDelete',
-        btn1: 'cancel',
-        btn2: 'confirm',
-        // highlight
-      })
-      .afterClosed()
-      .subscribe(async status => {
-        sub.unsubscribe()
-        if (status) {
+    const sub = this.confirm.open({
+      type: 'regular',
+      content: 'a_confirmUserDelete',
+      btn1: 'cancel',
+      btn2: 'confirm',
+      // highlight
+    }).afterClosed().subscribe(async status => {
+      sub.unsubscribe()
+      if (status) {
+        // 判断是否绑定链
+        if (this.userInfo.bindingGensisBlockSignatures.length > 0) {
+          const sub2 = this.confirm.open({
+            type: 'regular',
+            content: '该管理员已绑定链，确定删除吗？',
+            btn1: 'cancel',
+            btn2: 'confirm',
+            // highlight
+          }).afterClosed().subscribe(async status => {
+            sub2.unsubscribe()
+            if (status) {
+              const res = await this.api.delUser({ email: this.email })
+              if (res.code === 0) {
+                this.snackBar.success(`a_deleteUserSuccess`)
+                this.nav.navigateBack(['server', 'account-manage'])
+              } else {
+                this.snackBar.error(`r_${res.code}`)
+              }
+            }
+          })
+        } else {
           const res = await this.api.delUser({ email: this.email })
           if (res.code === 0) {
             this.snackBar.success(`a_deleteUserSuccess`)
@@ -108,6 +126,7 @@ export class ServerAccountDetail implements ViewWillEnter {
             this.snackBar.error(`r_${res.code}`)
           }
         }
-      })
+      }
+    })
   }
 }

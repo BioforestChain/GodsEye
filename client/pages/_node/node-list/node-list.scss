@@ -109,6 +109,15 @@ node-list {
   .menu-sticky {
     height: 3.67rem;
     display: flex;
+    .menu-sticky-content {
+      display: flex;
+      width: 22.02rem;
+      overflow: auto;
+      .menu-sticky-content-scroll {
+        display: flex;
+        width: 25.69rem;
+      }
+    }
     .menu-list {
       background-repeat: no-repeat;
       background-position: center 0.25rem;
