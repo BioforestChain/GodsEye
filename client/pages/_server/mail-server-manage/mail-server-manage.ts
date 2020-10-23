@@ -8,7 +8,6 @@ import { FormGroup, FormControl, FormGroupDirective, Validators } from '@angular
 import { domainReg } from '@helpers/utils'
 import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { env } from '@helpers/constants'
 
 @Component({
   selector: 'mail-server-manage',
@@ -20,8 +19,8 @@ export class MailServerManage implements ViewWillEnter {
     private api: Api,
     private snackBar: SnackBar,
     private nav: NavController,
-    private loadingController: LoadingController,
-    private appService: AppService
+    private appService: AppService,
+    private loadingController: LoadingController
   ) {}
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   userIsChainAdmin = this.appService.userIsChainAdmin
@@ -37,7 +36,12 @@ export class MailServerManage implements ViewWillEnter {
     password: new FormControl('', [Validators.required]),
     secure: new FormControl(false),
   })
+  @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    Object.keys(this.form.controls).forEach(key => {
+      this.form.get(key).setErrors(null)
+    })
+
     const res = await this.api.getMailServer()
     if (res.code === 0) {
       this.form.setValue(res.data)

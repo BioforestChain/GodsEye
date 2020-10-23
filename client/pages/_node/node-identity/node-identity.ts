@@ -112,7 +112,6 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
       const d = this.confirm.open({
         type: 'regular',
         btn2: '确定',
-        showClose: true,
         content: '当前节点密码丢失，请前往验证密码后再添加',
       }).afterClosed().subscribe(x => {
         d.unsubscribe()

@@ -11,8 +11,6 @@ import { SnackBar } from '@helpers/snackbar'
 import XLSX from 'xlsx'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 
-
-
 const s2ab = function (s) {
   let buf = new ArrayBuffer(s.length);
   let view = new Uint8Array(buf);
@@ -28,6 +26,7 @@ export interface NodeDetail {
   port: number
   updateAt: string
   delay?: number
+  osType?: string
   accumulativeReward?: number
   height?: number
   version?: string
@@ -204,11 +203,12 @@ export class NodeService {
     return data
   }
   async exportExcel(id, dataSource, title) {
-    const data = await this.api.daExport({ id })
-    if (data.code !== 0) {
-      this.snackBar.error(`r_${data.code}`)
+    const res = await this.api.daExport({ id })
+    if (res.code !== 0) {
+      this.snackBar.error(`r_${res.code}`)
       return
     }
+    const data = res.data
     const isCordovaApp = window['cordova'] ? true : false
     // const blob = XLSX.utils.json_to_sheet(data, {
     //   // header: dataSource.map((item) => item.index),
@@ -242,7 +242,7 @@ export class NodeService {
 
     if (isCordovaApp) {
       await saveFile(new Blob([buf]), title)
-      this.snackBar.success('已保存至Download目录')
+      this.snackBar.success(`已保存《${title}》至根目录`)
     } else {
       // @ts-ignore
       if (window.saveAs) window.saveAs(new Blob([buf]), title)
@@ -251,10 +251,12 @@ export class NodeService {
   }
   // 节点更新相关
   hasUpdate(node, versionList) {
-    let currentOS = node.platform // 'win32','darwin', 'linux'
+    let currentOS = node.osType // 'win32','darwin', 'linux'
     if(!currentOS){
       currentOS = 'win32'
     }
+    // 没有节点详情
+    if (!node.version) return false
     const currentVersionNumber = getVersionNumber(node.version)
     const latestVersionNumber = Math.max(...versionList.filter(x => x.os === currentOS).map(x => x.versionNumber))
     return latestVersionNumber > currentVersionNumber
