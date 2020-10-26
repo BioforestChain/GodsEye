@@ -73,7 +73,7 @@
               <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
               <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
             </div>
-            <div class="node-name">{{ item.name }}</div>
+            <div class="node-name">{{ item.name || '未命名' }}</div>
             <div class="address">
               <div *ngIf="item.addressList && item.addressList.length > 0">
                 <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>

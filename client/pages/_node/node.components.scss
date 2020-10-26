@@ -237,7 +237,8 @@ form.common.da-form {
       min-width: 8rem;
     }
     .mat-column-operate {
-      width: 4rem;
+      min-width: 6rem;
+      width: 6rem;
       .operate {
         color: $color-main;
         cursor: pointer;

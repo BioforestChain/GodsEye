@@ -114,7 +114,7 @@
         <th mat-header-cell *matHeaderCellDef>{{ dataSource[i].index }}</th>
         <td mat-cell *matCellDef="let element">
           <span *ngIf="dataSource[i].aa!=='operate'" (click)="writeToClipboard(dataSource[i].aa,element[column])">{{ element[column] }}</span>
-          <a class="operate" *ngIf="dataSource[i].aa==='operate'" mat-button (click)="viewData(element)">查看</a>
+          <a class="operate" *ngIf="dataSource[i].aa==='operate'" (click)="viewData(element)">查看</a>
         </td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="displayColumn2; sticky: true"></tr>

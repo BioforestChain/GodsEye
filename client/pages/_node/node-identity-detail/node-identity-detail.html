@@ -35,7 +35,7 @@
     </div>
     <div>
       <span>{{ 'n_joinTime' | fanyi }}</span>
-      <span>{{ delegateDetail.joinTime | dateFormat }}</span>
+      <span>{{ delegateDetail.joinTime | dateFormat: 'YYYY-MM-DD HH:mm:ss' }}</span>
     </div>
   </div>
   <div class="delete-delegate" *ngIf="canDelete">

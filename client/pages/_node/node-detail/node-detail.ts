@@ -48,6 +48,12 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       return
     }
     const { name } = this.form.value
+    if (name === this.node.name) {
+      this.snackBar.success('修改成功')
+      this.closeDialog()
+      return
+    }
+
     const res = await this.api.setNodeName({
       name,
       hostname: this.host,

@@ -660,20 +660,30 @@ span.template-download {
   background-color: #F5F8FF;
 }
 .node-modify {
-  padding: 1rem 2rem;
+  padding: 1rem 0 0;
   form {
-    width: 17rem;
+    width: 21rem;
     mat-form-field {
       width: 100%;
+      padding: 0 2rem;
     }
     .btn-group {
+      border-top: 1px solid #f5f8ff;
       display: flex;
-      flex-direction: row-reverse;
+      flex-direction: row;
+      justify-content: space-evenly;
       button {
-        width: 6rem;
-        height: 3rem;
-        box-shadow: unset;
+        flex: 1;
+        border-right: 1px solid #f5f8ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 4.5rem;
+        &.active {
+          color: #364afe;
+        }
       }
+
     }
   }
   background: #fff;
