@@ -105,7 +105,6 @@ export class NodeUpdateHelper {
       channel.on('connect_error',()=>{
         resolve({ channel: null, updating: false })
       })
-      
     })
   }
   async checkForUpdate(channel: SocketIOClient.Socket, node: NodeInfo) {
