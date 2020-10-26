@@ -96,12 +96,16 @@ export class NodeUpdateHelper {
       reconnection: false,
     })
     return new Promise((resolve, reject) => {
-      if (!channel.connected) {
-        resolve({ channel: null, updating: false })
-      }
-      channel.emit('get/upgrade/process', {}, async data => {
-        resolve({ channel, updating: data.data.ongoing })
+      
+      channel.on('connect',()=>{
+        channel.emit('get/upgrade/process', {}, async data => {
+          resolve({ channel, updating: data.data.ongoing })
+        })
       })
+      channel.on('connect_error',()=>{
+        resolve({ channel: null, updating: false })
+      })
+      
     })
   }
   async checkForUpdate(channel: SocketIOClient.Socket, node: NodeInfo) {

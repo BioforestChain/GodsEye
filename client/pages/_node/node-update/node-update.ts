@@ -73,6 +73,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
         .map(x => ({ ...x, progress: 0, selected: false, upgradeStatus: 'unstarted' } as NodeInfo))
 
       this.nodeList.forEach(async x => {
+        console.log(`checking status for ${x.hostname}`)
         const ret = await this.nodeUpdateHelper.checkStatus(x)
         x.channel = ret.channel
         if (ret.updating) {

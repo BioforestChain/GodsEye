@@ -10,6 +10,7 @@ import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import XLSX from 'xlsx'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
+import { Confirm } from '@helpers/confirm'
 
 const s2ab = function (s) {
   let buf = new ArrayBuffer(s.length);
@@ -44,7 +45,7 @@ export class NodeService {
   nodeList: NodeDetail[] = []
   versionList = []
 
-  constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes, private snackBar: SnackBar) {}
+  constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes, private snackBar: SnackBar,private confirm: Confirm) {}
   serverInfo = this.appService.getServerInfo()
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
@@ -242,7 +243,12 @@ export class NodeService {
 
     if (isCordovaApp) {
       await saveFile(new Blob([buf]), title)
-      this.snackBar.success(`已保存《${title}》至根目录`)
+      this.confirm.open({
+        type:'regular',
+        btn2:'确定',
+        title:'文件下载',
+        content:`${title}下载成功，已保存至根目录`
+      })
     } else {
       // @ts-ignore
       if (window.saveAs) window.saveAs(new Blob([buf]), title)

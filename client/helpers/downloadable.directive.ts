@@ -1,12 +1,13 @@
 import { Directive, ElementRef, HostListener, Input } from '@angular/core'
 import { downloadFile } from './content-downloader'
 import { SnackBar } from './snackbar'
+import { Confirm } from './confirm'
 @Directive({
   selector: '[appDownloadable]',
 })
 export class DownloadableDirective {
   url
-  constructor(private el: ElementRef, private snackBar: SnackBar) {
+  constructor(private el: ElementRef, private snackBar: SnackBar,private confirm: Confirm) {
     this.url = (el.nativeElement as HTMLAnchorElement).href
   }
   @HostListener('click', ['$event'])
@@ -17,7 +18,12 @@ export class DownloadableDirective {
     if (window['cordova']) {
       e.preventDefault()
       const file = await downloadFile(this.url, name)
-      this.snackBar.success(`已保存《${name}》至根目录`)
+      this.confirm.open({
+        type:'regular',
+        btn2:'确定',
+        title:'文件下载',
+        content:`${name}下载成功，已保存至根目录`
+      })
     }
   }
 }
