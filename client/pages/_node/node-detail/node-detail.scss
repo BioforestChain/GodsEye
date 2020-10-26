@@ -63,6 +63,9 @@ node-detail {
       text-overflow: ellipsis;
       display: flex;
       align-items: center;
+      &:first-child {
+        font-size: 1.166667rem;
+      }
       span {
         margin-left: .5rem;
       }

@@ -6,7 +6,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common no-bg-img" *ngIf="node">
+<ion-content class="common bg2" *ngIf="node">
   <ng-template #dialogModifyNodeName let-data>
     <div class="node-modify">
       <form class="common" #formDirective [formGroup]="form">
@@ -26,15 +26,15 @@
           <mat-hint>2-16个字符</mat-hint>
         </mat-form-field>
         <div class="btn-group">
-          <button mat-button class="normal" [disabled]="form.status !== 'VALID'" (click)="doSetNodeName()">确定</button>
           <button mat-button (click)="closeDialog()">取消</button>
+          <button mat-button class="active" [disabled]="form.status !== 'VALID'" (click)="doSetNodeName()">确定</button>
         </div>
       </form>
     </div>
   </ng-template>
 
   <div class="detail">
-    <div class="node-name">{{ node.name || '(未命名)' }}<span class="i-icon icon_editor" (click)="modifyNodeName()"></span></div>
+    <div class="node-name">{{ node.name || '未命名' }}<span class="i-icon icon_editor" (click)="modifyNodeName()"></span></div>
     <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
       <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->

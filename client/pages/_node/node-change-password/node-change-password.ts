@@ -175,7 +175,9 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   back() {
     if (this.step === 4) {
       this.step = 3
-    } else {
+    } else if (this.step === 2) {
+      this.step = 1
+    }else {
       this.nav.back()
     }
   }
