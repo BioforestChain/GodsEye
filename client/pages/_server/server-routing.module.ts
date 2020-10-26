@@ -30,7 +30,6 @@ import { ServerAccountAdd } from './server-account-add/server-account-add'
 import { ServerManage } from './server-manage/server-manage'
 import { MailServerManage } from './mail-server-manage/mail-server-manage'
 import { InputIntegerDirective } from '@helpers/input-integer.directive'
-import { ServerService } from './server.service'
 
 const routes: Routes = [
   {
@@ -85,7 +84,7 @@ const routes: Routes = [
     IonicModule,
     RouterModule.forChild(routes),
   ],
-  providers: [ServerService],
+  providers: [],
 })
 export class ServerRoutingModule {
   constructor() {}
