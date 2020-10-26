@@ -58,6 +58,7 @@ export class NodeAdd implements ViewWillLeave {
   }
   secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   @ViewChild(FormGroupDirective) formDirective
+  @ViewChild('scroller') scroller
   form = new FormGroup({
     nodeIp: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
     nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
@@ -91,6 +92,11 @@ export class NodeAdd implements ViewWillLeave {
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
     this.form.addControl(name, c)
+    ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
+  setRemoving(s, event) {
+    s.removing = true
+    event.stopPropagation()
   }
 
   deleteSecretKey(name: string) {
@@ -139,7 +145,7 @@ export class NodeAdd implements ViewWillLeave {
       if (item.includes(this.secretPrefix)) {
         const address = await getAddressFromSecret(value[item], this.chainInfo.bnid)
         accounts[address] = {
-          key: await mapp2pProtocolHelper.encrypt(value.nodePassword, value[item])
+          key: await mapp2pProtocolHelper.encrypt(value.nodePassword, value[item]),
         }
       }
     }

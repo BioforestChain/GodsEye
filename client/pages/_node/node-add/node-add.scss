@@ -64,7 +64,6 @@ node-add {
       form {
         display: flex;
         flex-direction: column;
-        margin-bottom: 8rem;
         .removable {
           position: relative;
           overflow: hidden;
@@ -109,6 +108,9 @@ node-add {
           }
         }
       } // .form
+      .scroll-placeholder {
+        margin-top: 20rem;
+      }
       button {
         bottom: 4.33rem;
         position: fixed;
