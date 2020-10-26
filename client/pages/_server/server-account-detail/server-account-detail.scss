@@ -1,13 +1,13 @@
 server-account-detail {
   ion-toolbar {
     background: $color-main;
-    --background: $color-main;
+    --background: #364AFE;
     color: #fff;
     mat-icon {
       color: #fff;
     }
     .toolbar-background {
-      --background: $color-main;
+      --background: #364AFE;
       background: $color-main;
     }
   }
