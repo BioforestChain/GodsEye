@@ -72,6 +72,13 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   async exportExcel() {
     await this.nodeService.exportExcel(this.exportId, this.dataSource, '奖励明细.xlsx')
   }
+  writeToClipboard(field, text) {
+    if (!['address'].includes(field)) {
+      return
+    }
+    navigator.clipboard.writeText(text)
+    this.snackBar.success('已复制')
+  }
   // {
   //   address: 'b6voys2xWztv2qwjLRUvGpscogEZrdoBx',
   //   addressType: 1,

@@ -82,6 +82,13 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   async exportExcel() {
     await this.nodeService.exportExcel(this.exportId, this.dataSource, '账户的最终权益值.xlsx')
   }
+  writeToClipboard(field, text) {
+    if (!['address'].includes(field)) {
+      return
+    }
+    navigator.clipboard.writeText(text)
+    this.snackBar.success('已复制')
+  }
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
     this.data = [].concat(this.data, this.nodeService.daTableDataTransfer(result))
