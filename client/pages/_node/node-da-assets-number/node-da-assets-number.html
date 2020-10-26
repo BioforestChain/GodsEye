@@ -75,7 +75,7 @@
       <tr mat-header-row *matHeaderRowDef="displayColumn2; sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: displayColumn2 "></tr>
     </table>
-    <div *ngIf="data.length===0" class="empty empty-chain">当前暂无数据展示</div>
+    <div *ngIf="data.length===0" class="empty">当前暂无数据展示</div>
   </div>
   <div *ngIf="step === 2&&data.length>0" class="pagesInfo">
     当前展示到 {{ pages.offset + pages.limit < pages.count ? pages.offset + pages.limit : pages.count }} 条，总 {{ pages.count }} 条
