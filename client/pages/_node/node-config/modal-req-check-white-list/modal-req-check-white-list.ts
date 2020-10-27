@@ -29,6 +29,10 @@ export class ModalReqCheckWhiteList {
   get peers() {
     return this._localList.map(x => x.item)
   }
+  setRemoving(s, event) {
+    s.removing = true
+    event.stopPropagation()
+  }
   constructor(
     private nodeConfigService: NodeConfigService,
     private loadingController: LoadingController,

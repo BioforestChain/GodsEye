@@ -35,6 +35,9 @@ export interface NodeDetail {
   identityStatus: NODE_LIST_TYPE // 有无身份
   bindIdentityStatus: NODE_LIST_TYPE // 有无绑定身份
   hasUpdate: boolean,
+  // 节点当前是否处于更新中
+  // 更新中的节点也需要在更新页面展示，除了需要hasUpdate判断，还需要多加一个更新中的判断
+  isUpdating: boolean, 
   hasAuth: boolean
 }
 

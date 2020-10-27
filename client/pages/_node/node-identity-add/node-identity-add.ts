@@ -88,6 +88,10 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   host
+  setRemoving(s, event) {
+    s.removing = true
+    event.stopPropagation()
+  }
   ionViewDidEnter() {
     this.form.controls['nodeIp'].disable()
     const host = this.route.snapshot.paramMap.get('host')

@@ -36,6 +36,7 @@ interface NodeInfo {
   port: number
   delay: number
   version: string
+  isUpdating: boolean
 }
 @Component({
   selector: 'node-update',
@@ -69,7 +70,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList
-        .filter(item => item.status === NODE_LIST_TYPE.OPEN && item.hasUpdate === true)
+        .filter(item => item.hasUpdate === true || item.isUpdating === true)
         .map(x => ({ ...x, progress: 0, selected: false, upgradeStatus: 'unstarted' } as NodeInfo))
 
       this.nodeList.forEach(async x => {
@@ -108,12 +109,20 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
       }
     })
   }
+  onNodeUpdateSuccess(node: NodeInfo) {
+    const index = this.nodeList.findIndex(x => x.hostname === node.hostname)
+    if (index >= 0) {
+      setTimeout(() => {
+        this.nodeList.splice(index, 1)
+      }, 1000)
+    }
+  }
 
   submit() {
     this.nodeList
       .filter(x => x.selected === true && !this.isUpdating(x)) // 选中并且没有在更新的
       .forEach(x => {
-        this.nodeUpdateHelper.update(x)
+        this.nodeUpdateHelper.update(x, { success: this.onNodeUpdateSuccess })
       })
   }
 }

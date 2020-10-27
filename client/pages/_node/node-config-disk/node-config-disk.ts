@@ -56,6 +56,10 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
       this.form.removeControl(name)
     }
   }
+  setRemoving(s, event) {
+    s.removing = true
+    event.stopPropagation()
+  }
   @asyncLoadingGenerator()
   async handleSubmit() {
     const clearPath = Object.keys(this.form.value).map(k => this.form.value[k])

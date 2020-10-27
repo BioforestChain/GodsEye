@@ -68,7 +68,7 @@
             <div class="label">{{ 'nodeIpAddress' | fanyi }}({{i+1}})</div>
             <mat-label></mat-label>
             <div class="secret remove">
-              <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>
+              <div (click)="setRemoving(s,$event)" class="i-icon icon_add_circle_del"></div>
               <input
                 type="text"
                 matInput
