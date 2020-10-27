@@ -124,10 +124,10 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     }
   }
   handleIdentityClick(item) {
-    if (!this.selectMode) {
+    if (!this.selectMode && this.viewMode==='bounded') {
       this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.node.port}`, item.address,this.node.creator])
-    }else{
-      item.checked=!item.checked
+    } else {
+      item.checked = !item.checked
     }
   }
   @asyncLoadingGenerator()

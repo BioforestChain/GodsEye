@@ -37,6 +37,9 @@ node-identity {
     ul {
       margin-top: 5rem;
       li {
+        &:last-child {
+          margin-bottom: 10rem;
+        }
         margin-top: 0.08rem;
         padding: $size-16;
         display: flex;

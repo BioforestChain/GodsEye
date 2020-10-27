@@ -34,7 +34,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   nodeListSub: Subscription
   identityListAll = {}
-  nodeListWithIdentity = []
+  nodeListWithIdentity
   constructor(
     private api: Api,
     private nav: NavController,
@@ -51,14 +51,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       if (this.nodeList && this.nodeList.length > 0) {
         if (!this.nodeList.every(node => !!this.identityListAll[node.hostname])) {
-          const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostnames: this.nodeList.map(item => item.hostname) })
-          console.log(this.identityListAll)
-          if (res.code === 0) {
-            this.identityListAll = res.data
-          } else {
-            this.snackBar.error(`r_${res.code}`)
-            this.nav.back()
-          }
+          await this.getIdentitySecret()
         }
       }
       // 找出有身份的
@@ -73,6 +66,17 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
         }
       })
     })
+  }
+  @asyncLoadingGenerator()
+  async getIdentitySecret() {
+    const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostnames: this.nodeList.map(item => item.hostname) })
+    console.log(this.identityListAll)
+    if (res.code === 0) {
+      this.identityListAll = res.data
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+      this.nav.back()
+    }
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
