@@ -70,7 +70,7 @@
               <div class="label">{{ 'n_secretKey' | fanyi }}({{i+1}})</div>
               <mat-label></mat-label>
               <div class="secret remove">
-                <div (click)="s.removing=true" class="i-icon icon_add_circle_del"></div>
+                <div (click)="setRemoving(s,$event)" class="i-icon icon_add_circle_del"></div>
                 <input type="text" matInput (click)="s.removing=false" [formControl]="s.ctrl" [placeholder]="'require#key#' | fanyi:{key:'n_secretKey'|fanyi}"
                 />
               </div>

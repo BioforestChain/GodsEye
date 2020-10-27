@@ -1,6 +1,45 @@
 import socket from 'socket.io-client'
 import { Injectable } from '@angular/core'
 import { AppService } from '@app/app.service'
+
+const CODES = {
+  P00: '初始',
+  P01: '关闭节点服务',
+  P02: '备份原程序',
+  P03: '安装新程序',
+  P04: '重启节点服务',
+  P05: '升级成功',
+  P06: '升级出错，回退原版本',
+  P07: '回退原版本',
+  P08: '回退成功',
+  P09: '升级出错,重启节点服务',
+  P10: '升级出错,关闭节点服务',
+
+  /* 矿机返回的 */
+  C00000: '未知错误 ',
+  C00001: '请求参数错误 ',
+  C00002: '请求参数类型错误 ',
+  C00099: '内部错误 ',
+
+  C10101: '版本不存在 ',
+  C10102: '版本已存在 ',
+  C10108: '版本号格式错误 ',
+  C10110: '文件不存在 ',
+
+  C10201: '获取远程版本失败 ',
+  C10202: '无新版本 ',
+  C10203: '下载安装文件失败 ',
+  C10204: '安装文件损坏，请重新下载 ',
+  C10205: '缺少安装文件 ',
+  C10206: '解压文件失败 ',
+  C10207: '已有正在进行的任务，请稍后再试 ',
+  C10208: '节点服务启动异常 ',
+  C10209: '节点服务停止异常 ',
+  C10210: '未进行升级，无须恢复 ',
+  C10211: '该节点正处于打块，打块结束后方可执行升级 ',
+  C10212: '节点服务通信异常 ',
+}
+
 type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
 interface NodeInfo {
   upgradeStatus: UpgradeStatus
@@ -12,6 +51,12 @@ interface NodeInfo {
   port: number
   delay: number
   version: string
+  // 这个字段跟NodeUpdateHelper.isUpdating(node: NodeInfo)  是不重复的
+  // 这个字段用于保存状态到node service
+  isUpdating: boolean
+}
+interface UpdateOptions {
+  success: (node: NodeInfo) => void
 }
 
 @Injectable()
@@ -33,7 +78,7 @@ export class NodeUpdateHelper {
       console.error(e)
     }
   }
-  async update(node: NodeInfo) {
+  async update(node: NodeInfo, options?: UpdateOptions) {
     if (this.isUpdating(node)) {
       return
     }
@@ -41,12 +86,13 @@ export class NodeUpdateHelper {
       node.upgradeStatus = 'fail'
       return
     }
+    node.isUpdating = true
     const channel = node.channel
     console.log(`checking for update`)
     const upgradeInfo: any = await this.checkForUpdate(channel, node)
     if (upgradeInfo) {
       console.log(`requsting progress`)
-      await this.reportProgress(channel, node, upgradeInfo)
+      await this.reportProgress(channel, node, upgradeInfo, options)
 
       if (!upgradeInfo.downloaded) {
         console.log(`downloading update pack`)
@@ -57,11 +103,11 @@ export class NodeUpdateHelper {
       }
     } else {
       // 更新错误
-      //node.updating = false
+      node.isUpdating = false
       node.upgradeStatus = 'fail'
     }
   }
-  async reportProgress(channel: SocketIOClient.Socket, node: NodeInfo, updateInfo) {
+  async reportProgress(channel: SocketIOClient.Socket, node: NodeInfo, updateInfo, options?: UpdateOptions) {
     const handle = channel.on('upgrade/progress', async data => {
       node.progress = data.progress
 
@@ -73,17 +119,24 @@ export class NodeUpdateHelper {
       let isFinished = false
       if (data.type === 2) {
         if (data.progressCode === 'P05') {
+          console.log('upgrade success (p05)')
           // 更新成功
           node.upgradeStatus = 'success'
           isFinished = true
+          if (options && options.success) {
+            options.success(node)
+          }
         }
         if (data.updateFailResult !== undefined) {
+          console.log(`upgrade fail -> ${CODES[data.progressCode]}`)
+          console.log(data)
           // 更新失败
           node.upgradeStatus = 'fail'
           isFinished = true
         }
         if (isFinished) {
           // 更新结束
+          node.isUpdating = false
           console.log(`upgrade complete. closing channel`)
           channel.off('upgrade/progress')
         }
@@ -96,13 +149,12 @@ export class NodeUpdateHelper {
       reconnection: false,
     })
     return new Promise((resolve, reject) => {
-      
-      channel.on('connect',()=>{
+      channel.on('connect', () => {
         channel.emit('get/upgrade/process', {}, async data => {
           resolve({ channel, updating: data.data.ongoing })
         })
       })
-      channel.on('connect_error',()=>{
+      channel.on('connect_error', () => {
         resolve({ channel: null, updating: false })
       })
     })
@@ -111,6 +163,7 @@ export class NodeUpdateHelper {
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
       channel.emit('post/upgrade/info', { verifyType: '001', gensisBlockSignature: this.gensisBlockSignature, verifyKey }, async data => {
+        console.log(data)
         if (data.success) {
           resolve(data.data)
         } else {
@@ -134,6 +187,7 @@ export class NodeUpdateHelper {
       channel.emit('post/upgrade', { version, gensisBlockSignature: this.gensisBlockSignature, verifyType: '001', verifyKey }, async data => {
         console.log(data)
         if (data.success === false) {
+          console.log(`update fail (from node) -> ${CODES['C' + data.code]}`)
           node.upgradeStatus = 'fail'
         }
         resolve(data)
