@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core'
 
-import { LoadingController, ViewDidEnter, ViewWillLeave, NavController } from '@ionic/angular'
+import { LoadingController, ViewDidEnter, ViewWillLeave, NavController, ViewWillEnter } from '@ionic/angular'
 
 import './node-add.scss'
 import { Api } from '@app/app.api'
@@ -18,7 +18,7 @@ import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
   selector: 'node-add',
   templateUrl: 'node-add.html',
 })
-export class NodeAdd implements ViewWillLeave {
+export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   pageStatus: 'input' | 'result' = 'input'
   mode: 'batch' | 'single' = 'batch'
   result = {
@@ -75,6 +75,12 @@ export class NodeAdd implements ViewWillLeave {
       this.errorMessage = 'fileSizeExceed'
     }
   }
+  ionViewWillEnter() {
+    window.addEventListener('click', this.resetRemoving)
+  }
+  resetRemoving = () => {
+    this.secretKeys.forEach(s => s.removing = false)
+  }
   ionViewWillLeave() {
     if (this.formDirective) {
       this.formDirective.resetForm()
@@ -83,6 +89,8 @@ export class NodeAdd implements ViewWillLeave {
     this.node = null
     this.errorMessage = null
     this.secretIndex = 0
+    window.removeEventListener('click', this.resetRemoving)
+
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
@@ -97,6 +105,9 @@ export class NodeAdd implements ViewWillLeave {
   setRemoving(s, event) {
     s.removing = true
     event.stopPropagation()
+    this.secretKeys.forEach(item => {
+      if (s !== item) item.removing = false
+    })
   }
 
   deleteSecretKey(name: string) {

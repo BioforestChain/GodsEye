@@ -86,6 +86,7 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
   }
   ngOnInit() {}
   ionViewWillEnter() {
+    window.addEventListener('click', this.resetRemoving)
     const host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       const node = nodeList.find(item => item.hostname === host)
@@ -94,6 +95,9 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
         this.reloadConfig(node)
       }
     })
+  }
+  resetRemoving = () => {
+    this.diskPaths.forEach(s => s.removing = false)
   }
   @asyncLoadingGenerator()
   async reloadConfig(node) {
@@ -119,6 +123,7 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
+    window.removeEventListener('click', this.resetRemoving)
   }
 
   ngAfterViewInit() {}

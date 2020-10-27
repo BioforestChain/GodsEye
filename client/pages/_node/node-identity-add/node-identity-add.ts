@@ -73,6 +73,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
   @ViewChild('identityInput') identityInput
   identity: null | File
   errorMessage: null | string
+  @ViewChild('scroller') scroller
   get canSubmitBatch() {
     if (this.errorMessage) return false
     if (!this.identity) return false
@@ -91,6 +92,9 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
   setRemoving(s, event) {
     s.removing = true
     event.stopPropagation()
+    this.secretKeys.forEach(item => {
+      if (s !== item) item.removing = false
+    })
   }
   ionViewDidEnter() {
     this.form.controls['nodeIp'].disable()
@@ -100,6 +104,10 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       this.host = host
     }
     this.addSecretKey()
+    window.addEventListener('click', this.resetRemoving)
+  }
+  resetRemoving = () => {
+    this.secretKeys.forEach(s => s.removing = false)
   }
   handleFileChange(f){
     if (!f) {
@@ -118,7 +126,9 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     this.step = 1
     this.identity = null
     this.errorMessage = null
-    this.secretIndex=0
+    this.secretIndex = 0
+    window.removeEventListener('click', this.resetRemoving)
+
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
@@ -128,6 +138,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
     this.form.addControl(name, c)
+    ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
   }
 
   deleteSecretKey(name: string) {

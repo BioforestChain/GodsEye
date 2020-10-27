@@ -9,7 +9,6 @@ import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
-import { cryptoSha256 } from '@helpers/utils'
 
 @Component({
   selector: 'node-identity-all',
@@ -62,8 +61,12 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
         if (identityList.length === 0) return
         if (node.addressList && node.addressList.length > 0) {
           const addressList = node.addressList.map(item => item.address)
-          this.nodeListWithIdentity.push(Object.assign({}, node, {identityList: identityList.filter(item => !addressList.includes(item.address))}))
+          this.nodeListWithIdentity.push(Object.assign({}, node, { identityList: identityList.filter(item => !addressList.includes(item.address)) }))
         }
+        this.nodeListWithIdentity.sort(item => {
+          if (item.identityList.length > 0) return -1
+          return 1
+        })
       })
     })
   }
