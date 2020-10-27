@@ -8,7 +8,7 @@
 <ion-content *ngIf="delegateDetail">
   <div class="detail">
     <div class="delegate-name">{{ host + ':' + port }}</div>
-    <div class="bft-address">{{ delegateDetail.username }}</div>
+    <div class="bft-address">{{ delegateDetail.username || '无名称' }}</div>
     <div class="bft-address">
       {{ delegateDetail.address }}
     </div>

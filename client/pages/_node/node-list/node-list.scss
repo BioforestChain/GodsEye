@@ -115,10 +115,11 @@ node-list {
       overflow: auto;
       .menu-sticky-content-scroll {
         display: flex;
-        width: 25.69rem;
+        width: 27.69rem;
       }
     }
     .menu-list {
+      margin-right: .5rem;
       background-repeat: no-repeat;
       background-position: center 0.25rem;
       background-size: 3.67rem 3.67rem;
@@ -304,7 +305,7 @@ node-list {
           }
           span.delay.connect {
             &.status-connecting {
-              color: $color-success;
+              color: $color-main;
             }
             &.status-connected {
               color: $color-success;
@@ -312,8 +313,11 @@ node-list {
             &.status-invalid {
               color: $color-text-invalid;
             }
-            &.status-closed, &.status-not-match {
+            &.status-closed {
               color: $color-label1;
+            }
+            &.status-not-match {
+              color: $color-danger;
             }
           }
           .node-name {
@@ -428,21 +432,22 @@ node-list {
       margin-top: 0;
       .props {
         display: flex;
-        & > div {
-          display: flex;
-          flex-direction: column;
+        flex-direction: column;
+        margin-top: $size-8;
+        p {
+          font-size: $size-12;
+          color: $color-text-assist;
+          margin: 0 $size-16;
           margin-top: $size-4;
-          p {
-            font-size: $size-12;
-            color: $color-text-assist;
-            margin: 0 $size-16;
-            margin-top: $size-4;
-            &:first-of-type {
-              color: $color-text-heading;
-              margin-top: $size-8;
-              margin-bottom: $size-20;
-              //font-weight: $semi-bold;
-            }
+          span {
+            margin-left: 5rem;
+          }
+          &:nth-child(1), &:nth-child(2) {
+            color: $color-text-heading;
+            font-size: 1.16667rem;
+          }
+          &:nth-child(3) {
+            margin-top: $size-16;
           }
         }
       }

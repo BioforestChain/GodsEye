@@ -53,12 +53,12 @@ node-identity-detail {
     }
     .delegate-name {
       font-weight: $semi-bold;
-      font-size: 1.17rem;
+      font-size: $size-16;
+      opacity: 0.5;
     }
     .bft-address {
       margin-top: $size-8;
-      opacity: 0.5;
-      font-size: $size-12;
+      font-size: $size-16;
     }
     .highlight {
       width: 28.25rem;
