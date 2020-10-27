@@ -37,7 +37,7 @@
       </div>
 
       <!-- 单个添加 -->
-      <div class="single" *ngIf="mode==='single'">
+      <div class="single" [class.hidden]="mode !== 'single'">
         <form class="common" [formGroup]="form" #formDirective autocomplete="off">
           <mat-form-field floatLabel="always">
             <div class="label">{{ 'nodeIpAddress' | fanyi }}</div>
@@ -86,6 +86,7 @@
             </mat-form-field>
             <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteSecretKey(s.name)"></div>
           </div>
+          <div class="scroll-placeholder" #scroller></div>
         </form>
         <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
       </div>

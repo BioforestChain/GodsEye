@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, AfterViewInit, OnDestroy } from '@angular/core'
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { ModalController, NavController, LoadingController } from '@ionic/angular'
 import { NodeConfigService } from '../node-config.service'
 import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
@@ -15,7 +15,7 @@ import './modal-req-check-white-list.scss'
   selector: 'modal-req-check-white-list',
   templateUrl: 'modal-req-check-white-list.html',
 })
-export class ModalReqCheckWhiteList {
+export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   _localList: { selected: boolean; item: string }[] = []
 
   @Input() set peers(v) {
@@ -40,6 +40,15 @@ export class ModalReqCheckWhiteList {
     private snackBar: SnackBar,
     private modal: ModalController
   ) {}
+  ngOnInit() {
+    window.addEventListener('click', this.resetRemoving)
+  }
+  ngOnDestroy() {
+    window.removeEventListener('click', this.resetRemoving)
+  }
+  resetRemoving = () => {
+    this.hosts.forEach(s => s.removing = false)
+  }
   step: 1 | 2 = 1
   selectMode = false
   hostPrefix = 'host'
