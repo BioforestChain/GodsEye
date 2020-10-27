@@ -109,20 +109,21 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
       }
     })
   }
-  onNodeUpdateSuccess(node: NodeInfo) {
-    const index = this.nodeList.findIndex(x => x.hostname === node.hostname)
-    if (index >= 0) {
-      setTimeout(() => {
-        this.nodeList.splice(index, 1)
-      }, 1000)
-    }
-  }
-
   submit() {
+    const list = this.nodeList
     this.nodeList
       .filter(x => x.selected === true && !this.isUpdating(x)) // 选中并且没有在更新的
       .forEach(x => {
-        this.nodeUpdateHelper.update(x, { success: this.onNodeUpdateSuccess })
+        this.nodeUpdateHelper.update(x, {
+          success: node => {
+            const index = list.findIndex(x => x.hostname === node.hostname)
+            if (index >= 0) {
+              setTimeout(() => {
+                list.splice(index, 1)
+              }, 1000)
+            }
+          },
+        })
       })
   }
 }
