@@ -2,17 +2,18 @@ server-account-chain-bind {
   ul {
     li {
       margin-top: 0.08rem;
-      padding: $size-16;
+      padding: $size-8 $size-16 !important;
       display: flex;
       align-items: center;
       border-bottom: 1px solid $color-bg;
-      height: 5.83rem;
+      //height: 5.83rem;
       & > div {
         display: flex;
         flex-direction: column;
         p {
           font-size: 1.16667rem;
           color: $color-text-subheading;
+          line-height: $size-28;
           &:first-child {
             font-size: $size-16;
             color: $color-dark;

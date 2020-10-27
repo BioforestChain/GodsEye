@@ -7,6 +7,7 @@
 
 <ion-content>
   <div class="common-list selection-list" *ngIf="step === 1">
+    <content-tip text="仅能对当前账号添加的节点进行身份添加" subject="node-batch-delete" type="warn"></content-tip>
     <div class="split-block"></div>
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">

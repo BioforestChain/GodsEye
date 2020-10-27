@@ -86,21 +86,19 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.versionList = this.nodeService.versionList
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
-        const da = moment(a.createdAt)
-          .toDate()
-          .getTime()
-        const db = moment(b.createdAt)
-          .toDate()
-          .getTime()
+        const da = moment(a.createdAt).toDate().getTime()
+        const db = moment(b.createdAt).toDate().getTime()
         if (da === db) {
           return 0
         } else {
           return da > db ? 1 : -1
         }
       })
+      // 其实我也不知道这段怎么跑的 = =
       this.nodeListAll = nodeList.sort((a, b) => {
         if (a.status === NODE_LIST_TYPE.OPEN) return -1
         if (b.status === NODE_LIST_TYPE.CLOSED) return -1
+        if (b.status === NODE_LIST_TYPE.NOT_MATCH) return -1
         return 1
       })
       this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
@@ -247,13 +245,15 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   gotoDetail(item) {
     if (item.status !== 1) {
+      let content = '抱歉，连接中、已关闭和失效节点无法查看详情'
+      if (item.status === 11) content = '节点运行的链和当前选择的链不匹配，无法查看详情，请切换链后重试'
       const d = this.confirm
         .open({
           type: 'regular',
           btn2: '确定',
           title: '提示',
           showClose: true,
-          content: '抱歉，连接中、已关闭和失效节点无法查看详情',
+          content,
         })
         .afterClosed()
         .subscribe(x => {

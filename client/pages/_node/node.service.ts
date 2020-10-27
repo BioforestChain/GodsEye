@@ -155,6 +155,9 @@ export class NodeService {
       Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
     } else if (res.code === 10149) { // 节点通信异常， websocket error
       Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
+    } else if (res.code === 10137) {
+      console.log(NODE_LIST_TYPE.NOT_MATCH)
+      Object.assign(detail, { status: NODE_LIST_TYPE.NOT_MATCH })
     }
     this.nodeListSubject.next(this.nodeList)
     return detail

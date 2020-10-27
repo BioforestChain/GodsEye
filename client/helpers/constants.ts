@@ -69,6 +69,8 @@ export enum NODE_LIST_TYPE {
 
   /**失效 */
   INVALID = 10,
+  /**链不匹配 */
+  NOT_MATCH = 11,
 
 }
 

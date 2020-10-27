@@ -99,7 +99,7 @@
 
     "//":"API",
     "api_timeout":"请求超时，请稍后重试...",
-    "api_notLogin":"未登录...",
+    "api_notLogin":"登录失效...",
     "api_error":"请求错误，请稍后重试",
 
 

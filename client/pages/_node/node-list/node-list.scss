@@ -312,7 +312,7 @@ node-list {
             &.status-invalid {
               color: $color-text-invalid;
             }
-            &.status-closed {
+            &.status-closed, &.status-not-match {
               color: $color-label1;
             }
           }
