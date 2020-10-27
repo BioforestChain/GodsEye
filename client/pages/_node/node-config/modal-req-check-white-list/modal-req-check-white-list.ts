@@ -6,7 +6,7 @@ import { ipPortReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
-import { FILE_SIZE_LIMIT } from '@helpers/constants'
+import { clickEvent, FILE_SIZE_LIMIT } from '@helpers/constants'
 
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import './modal-req-check-white-list.scss'
@@ -44,10 +44,10 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     private modal: ModalController
   ) {}
   ngOnInit() {
-    window.addEventListener('click', this.resetRemoving)
+    window.addEventListener(clickEvent, this.resetRemoving)
   }
   ngOnDestroy() {
-    window.removeEventListener('click', this.resetRemoving)
+    window.removeEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
     this.hosts.forEach(s => s.removing = false)
@@ -200,8 +200,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     const item = { name, ctrl: c, removing: false, index }
     this.hosts.splice(0, 0, item)
     this.form.addControl(name, c)
-    ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
-
+    setTimeout(() => (this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'end', behavior: 'smooth' }), 10)
   }
 
   deleteHost(name: string) {

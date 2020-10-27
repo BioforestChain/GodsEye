@@ -1,4 +1,6 @@
 // @ts-ignore
+import { isMobile } from '@helpers/utils'
+// @ts-ignore
 export const env = ENV
 
 export const fetchUrl = ''
@@ -170,3 +172,4 @@ export enum IMPORT_STATUS {
 }
 
 export const PAGE_SIZE = 20
+export const clickEvent = isMobile() ? 'touchstart' : 'click'

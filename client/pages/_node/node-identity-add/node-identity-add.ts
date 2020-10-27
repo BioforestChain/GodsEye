@@ -8,7 +8,7 @@ import { AppService, ChainInfo } from '@app/app.service'
 import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
-import { FILE_SIZE_LIMIT, NODE_LIST_TYPE, ADD_NODE_STATUS } from '@helpers/constants'
+import { FILE_SIZE_LIMIT, NODE_LIST_TYPE, ADD_NODE_STATUS, clickEvent } from '@helpers/constants'
 import { getAddressFromSecret, ipPortReg, cryptoSha256 } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { DBNodes } from '@helpers/db'
@@ -104,7 +104,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       this.host = host
     }
     this.addSecretKey()
-    window.addEventListener('click', this.resetRemoving)
+    window.addEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
     this.secretKeys.forEach(s => s.removing = false)
@@ -127,7 +127,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     this.identity = null
     this.errorMessage = null
     this.secretIndex = 0
-    window.removeEventListener('click', this.resetRemoving)
+    window.removeEventListener(clickEvent, this.resetRemoving)
 
   }
   addSecretKey() {
@@ -138,7 +138,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
     this.form.addControl(name, c)
-    ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
+    setTimeout(() => (this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'end', behavior: 'smooth' }), 10)
   }
 
   deleteSecretKey(name: string) {

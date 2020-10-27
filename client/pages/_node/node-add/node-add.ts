@@ -12,7 +12,7 @@ import { cryptoSha256, getAddressFromSecret, hostReg, ipPortReg, nodePasswordReg
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
-import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
+import { ADD_NODE_STATUS, clickEvent, FILE_SIZE_LIMIT } from '@helpers/constants'
 
 @Component({
   selector: 'node-add',
@@ -76,7 +76,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     }
   }
   ionViewWillEnter() {
-    window.addEventListener('click', this.resetRemoving)
+    window.addEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
     this.secretKeys.forEach(s => s.removing = false)
@@ -89,7 +89,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     this.node = null
     this.errorMessage = null
     this.secretIndex = 0
-    window.removeEventListener('click', this.resetRemoving)
+    window.removeEventListener(clickEvent, this.resetRemoving)
 
   }
   addSecretKey() {
@@ -100,7 +100,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     const item = { name, ctrl: c, removing: false, index }
     this.secretKeys.splice(0, 0, item)
     this.form.addControl(name, c)
-    ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
+    setTimeout(() => (this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'end', behavior: 'smooth' }), 10)
   }
   setRemoving(s, event) {
     s.removing = true
