@@ -13,7 +13,7 @@
     <ul class="api-list">
       <li class="peer" [class.disabled]="!item.status" *ngFor="let item of apiRequestInterface; let i = index">
         <mat-checkbox [(ngModel)]="item.status" [ngClass]="['common',item.status?'active':'',selectMode?'':'hidden']"></mat-checkbox>
-        <div class="name">{{ item.apiName }}</div>
+        <div class="name" (click)="item.status = !item.status">{{ item.apiName }}</div>
         <div class="count" *ngIf="!selectMode">{{ item.count }}</div>
         <div class="count" *ngIf="selectMode" [class.disabled]="!item.status">
           <span (click)="increaseCount(item,-1)"></span>
