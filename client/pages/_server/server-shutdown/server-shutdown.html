@@ -9,19 +9,19 @@
   <div class="content">
     <form class="common" [formGroup]="form" autocomplete="off">
       <mat-form-field floatLabel="always">
-        <div class="label">{{ 'password' | fanyi }}</div>
+        <div class="label">{{ '登录密码' | fanyi }}</div>
         <mat-label></mat-label>
         <input
           [type]="isShowPassword ? 'text' : 'password'"
           matInput
           formControlName="password"
-          [placeholder]="'require#key#' | fanyi: { key: 'password' | fanyi }"
+          [placeholder]="'require#key#' | fanyi: { key: '登录密码' | fanyi }"
         />
         <div *ngIf="form.controls['password'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
           <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
         </div>
         <mat-error *ngIf="form.controls['password'].hasError('required')">
-          {{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}
+          {{ 'require#key#' | fanyi: { key: '登录密码' | fanyi } }}
         </mat-error>
         <mat-error *ngIf="form.controls['password'].hasError('pattern')">
           {{ 'passwordPatternError' | fanyi }}

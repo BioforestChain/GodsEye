@@ -72,7 +72,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
       for (const item of hostnames) {
         await this.nodeService.deleteDbNode(item)
       }
-      this.nav.navigateBack(['node'])
+      setTimeout(() => this.nav.back(), 1000)
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -86,7 +86,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
       btn1: '取消',
       btn2: '确定',
       title: '删除节点',
-      content: '是否移除所选择的节点？',
+      content: '是否删除所选择的节点？',
     })
     .afterClosed()
     .subscribe(res => {

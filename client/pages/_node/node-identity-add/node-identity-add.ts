@@ -61,7 +61,7 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
 
   constructor(
     private api: Api,
-    private nav: NavController,
+    public nav: NavController,
     private snackBar: SnackBar,
     private route: ActivatedRoute,
     private loadingController: LoadingController,

@@ -29,11 +29,11 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     oldPassword: new FormControl(
       '',
 
-      [Validators.required, Validators.minLength(6), Validators.maxLength(200)]
+      [Validators.required, Validators.minLength(6), Validators.maxLength(72)]
     ),
     newPassword: new FormControl(
       '',
-      [Validators.required, Validators.minLength(6), Validators.maxLength(200)],
+      [Validators.required, Validators.minLength(6), Validators.maxLength(72)],
       [
         control => {
           this.form.controls['newPassword2'].updateValueAndValidity()
@@ -44,7 +44,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         },
       ]
     ),
-    newPassword2: new FormControl('', [Validators.required, Validators.minLength(6), Validators.maxLength(200)], control => {
+    newPassword2: new FormControl('', [Validators.required, Validators.minLength(6), Validators.maxLength(72)], control => {
       if (control.value !== this.form.controls['newPassword'].value) {
         return Promise.resolve({ same: true })
       }
