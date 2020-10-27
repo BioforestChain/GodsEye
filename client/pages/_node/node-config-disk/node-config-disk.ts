@@ -5,7 +5,7 @@ import { debounceTime, last, takeLast } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { clickEvent, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AbstractControl, FormControl, Validators, FormGroup } from '@angular/forms'
@@ -50,7 +50,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
     }
     this.form.addControl(name, c)
     if (!value) {
-      ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
+      setTimeout(() => (this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'end', behavior: 'smooth' }), 10)
     }
   }
 
@@ -94,7 +94,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   }
   ngOnInit() {}
   ionViewWillEnter() {
-    window.addEventListener('click', this.resetRemoving)
+    window.addEventListener(clickEvent, this.resetRemoving)
     const host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       const node = nodeList.find(item => item.hostname === host)
@@ -131,6 +131,6 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-    window.removeEventListener('click', this.resetRemoving)
+    window.removeEventListener(clickEvent, this.resetRemoving)
   }
 }

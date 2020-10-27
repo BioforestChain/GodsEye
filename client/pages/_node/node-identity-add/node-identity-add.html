@@ -98,7 +98,7 @@
       <li>新增成功<p>{{ result.successCount }}</p></li>
       <li (click)="showFail('failInfo')">新增失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
     </ul>
-    <button mat-button class="normal" (click)="nav.back()">完成</button>
+    <button mat-button class="normal" [routerLink]="'../../identity/' + host">完成</button>
   </div>
   <div class="result-list-page" *ngIf="step === 3">
     <ul>
@@ -107,6 +107,6 @@
         <span>{{ getErrorMessage(item) | fanyi }}</span>
       </li>
     </ul>
-    <button mat-button class="normal" (click)="nav.back()">返回节点管理</button>
+    <button mat-button class="normal" [routerLink]="'../../identity/' + host">返回节点管理</button>
   </div>
 </ion-content>
