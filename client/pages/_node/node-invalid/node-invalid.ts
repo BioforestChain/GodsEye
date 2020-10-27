@@ -98,13 +98,13 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     })
     if (res.code === 0) {
       if (res.data.success) {
-        this.snackBar.success('操作成功')
+        this.snackBar.success('校验成功')
         await this.changePasswordLocal([{ host: this.selectedNode.hostname, password: nodePassword }])
         await this.nodeService.addNode({ host: this.selectedNode.hostname, password: nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       } else {
-        this.snackBar.error(res.data.message || '操作失败')
+        this.snackBar.error(res.data.message || '失败成功')
       }
     } else {
       this.snackBar.error(`r_${res.code}`)

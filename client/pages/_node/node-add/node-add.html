@@ -53,7 +53,7 @@
               {{ 'repeat#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
             </mat-error>
             <mat-error *ngIf="form.controls['nodeIp'].hasError('pattern')">
-              {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
+              {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }} (例如: 1.1.1.1:80)
             </mat-error>
             <mat-error *ngIf="form.controls['nodeIp'].hasError('port')">
               {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
@@ -63,7 +63,7 @@
           <mat-form-field floatLabel="always">
             <div class="label">{{ 'nodePassword' | fanyi }}</div>
             <mat-label></mat-label>
-            <input [type]="isShowPassword ? 'text' : 'password'" maxlength="200" formControlName="nodePassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"/>
+            <input [type]="isShowPassword ? 'text' : 'password'" maxlength="72" formControlName="nodePassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"/>
             <div *ngIf="form.controls['nodePassword'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
               <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
             </div>
@@ -73,6 +73,7 @@
             <mat-error *ngIf="form.controls['nodePassword'].hasError('pattern')">
               {{ 'invalid#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
             </mat-error>
+            <mat-hint>6-72个字符，至少包含数字以及大小写字母</mat-hint>
           </mat-form-field>
 
           <mat-form-field floatLabel="always">
