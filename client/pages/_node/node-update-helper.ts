@@ -88,17 +88,17 @@ export class NodeUpdateHelper {
     }
     node.isUpdating = true
     const channel = node.channel
-    console.log(`checking for update`)
+    log(node, `checking for update`)
     const upgradeInfo: any = await this.checkForUpdate(channel, node)
     if (upgradeInfo) {
-      console.log(`requsting progress`)
+      log(node, `requsting progress`)
       await this.reportProgress(channel, node, upgradeInfo, options)
 
       if (!upgradeInfo.downloaded) {
-        console.log(`downloading update pack`)
+        log(node, `downloading update pack`)
         await this.downloadUpdatePack(channel, node, upgradeInfo.version)
       } else {
-        console.log(`updating version`)
+        log(node, `updating version`)
         await this.startUpdate(channel, node, upgradeInfo.version)
       }
     } else {
@@ -113,13 +113,13 @@ export class NodeUpdateHelper {
 
       if (data.progress === 100 && data.type === 1) {
         // 下载完成
-        console.log(`downloading complete, start upgrading`)
+        log(node, `downloading complete, start upgrading`)
         await this.startUpdate(channel, node, updateInfo.version)
       }
       let isFinished = false
       if (data.type === 2) {
         if (data.progressCode === 'P05') {
-          console.log('upgrade success (p05)')
+          log(node, 'upgrade success (P05)')
           // 更新成功
           node.upgradeStatus = 'success'
           isFinished = true
@@ -128,7 +128,7 @@ export class NodeUpdateHelper {
           }
         }
         if (data.updateFailResult !== undefined) {
-          console.log(`upgrade fail -> ${CODES[data.progressCode]}`)
+          logError(node, `C${data.progressCode}`, `update fail`)
           console.log(data)
           // 更新失败
           node.upgradeStatus = 'fail'
@@ -137,7 +137,7 @@ export class NodeUpdateHelper {
         if (isFinished) {
           // 更新结束
           node.isUpdating = false
-          console.log(`upgrade complete. closing channel`)
+          log(node, `upgrade complete. closing channel`)
           channel.off('upgrade/progress')
         }
       }
@@ -167,6 +167,7 @@ export class NodeUpdateHelper {
         if (data.success) {
           resolve(data.data)
         } else {
+          logError(node, `C${data.error.code}`, `check for update fail`)
           resolve(null)
         }
       })
@@ -187,11 +188,18 @@ export class NodeUpdateHelper {
       channel.emit('post/upgrade', { version, gensisBlockSignature: this.gensisBlockSignature, verifyType: '001', verifyKey }, async data => {
         console.log(data)
         if (data.success === false) {
-          console.log(`update fail (from node) -> ${CODES['C' + data.code]}`)
+          logError(node, `C${data.error.code}`, `update fail`)
           node.upgradeStatus = 'fail'
         }
         resolve(data)
       })
     })
   }
+}
+
+function log(node, message) {
+  console.log(`[ ${node.hostname}:${node.port} ] > ${message}`)
+}
+function logError(node, code, message) {
+  log(node, `${message} > ${code} > ${CODES[code]}`)
 }
