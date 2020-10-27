@@ -35,7 +35,8 @@
     <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteDiskPath(s.name)"></div>
   </div>
 </form>
-<div class="button-only">
+  <div class="scroll-placeholder" #scroller></div>
+  <div class="button-only">
   <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">{{'save'|fanyi}}</button>
 </div>
 </ion-content>
