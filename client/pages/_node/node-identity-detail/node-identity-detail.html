@@ -8,10 +8,8 @@
 <ion-content *ngIf="delegateDetail">
   <div class="detail">
     <div class="delegate-name">{{ host + ':' + port }}</div>
-    <div class="bft-address">{{ delegateDetail.username || '无名称' }}</div>
-    <div class="bft-address">
-      {{ delegateDetail.address }}
-    </div>
+    <div class="bft-address">{{ delegateDetail.username || '未命名' }}</div>
+    <div class="bft-address">{{ delegateDetail.address }}</div>
 
     <div class="highlight">
       <div class="detail-item">
@@ -27,18 +25,18 @@
   <div class="properties">
     <div>
       <span>{{ 'n_blockCount' | fanyi }}</span>
-      <span>{{ delegateDetail.forgerBlocks }}</span>
+      <span>{{ delegateDetail.forgerBlocks || 0 }}</span>
     </div>
     <div>
       <span>{{ 'n_addressName' | fanyi }}</span>
-      <span>{{ delegateDetail.username }}</span>
+      <span>{{ delegateDetail.username || '未命名' }}</span>
     </div>
     <div>
       <span>{{ 'n_joinTime' | fanyi }}</span>
       <span>{{ delegateDetail.joinTime | dateFormat: 'YYYY-MM-DD HH:mm:ss' }}</span>
     </div>
   </div>
-  <div class="delete-delegate" *ngIf="canDelete">
-    <button mat-button (click)="handleDeleteDelegate()">{{ '删除身份' | fanyi }}</button>
-  </div>
+<!--  <div class="delete-delegate" *ngIf="canDelete">-->
+<!--    <button mat-button (click)="handleDeleteDelegate()">{{ '删除身份' | fanyi }}</button>-->
+<!--  </div>-->
 </ion-content>

@@ -37,7 +37,6 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
 
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    this.nodeService.updateNodeList()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => {
         return (
