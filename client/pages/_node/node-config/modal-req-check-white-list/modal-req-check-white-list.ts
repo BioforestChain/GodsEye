@@ -32,6 +32,9 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   setRemoving(s, event) {
     s.removing = true
     event.stopPropagation()
+    this.hosts.forEach(item => {
+      if (s !== item) item.removing = false
+    })
   }
   constructor(
     private nodeConfigService: NodeConfigService,
@@ -73,6 +76,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   }
   hosts: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   @ViewChild(FormGroupDirective) formDirective
+  @ViewChild('scroller') scroller
   form = new FormGroup({})
   mode: 'batch' | 'single' = 'batch'
 
@@ -196,6 +200,8 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     const item = { name, ctrl: c, removing: false, index }
     this.hosts.splice(0, 0, item)
     this.form.addControl(name, c)
+    ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
+
   }
 
   deleteHost(name: string) {

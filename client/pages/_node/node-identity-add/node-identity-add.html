@@ -86,8 +86,8 @@
             </mat-form-field>
             <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteSecretKey(s.name)"></div>
           </div>
-          <div class="scroll-placeholder" #scroller></div>
         </form>
+        <div class="scroll-placeholder" #scroller></div>
         <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
       </div>
     </div>

@@ -36,6 +36,7 @@ node-config-disk {
       &.add {
         span {
           margin-left: $size-4;
+          font-size: $size-16;
         }
       }
       &.remove {

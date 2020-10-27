@@ -16,7 +16,7 @@ import { SnackBar } from '@helpers/snackbar'
   selector: 'node-config-disk',
   templateUrl: 'node-config-disk.html',
 })
-export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
+export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   diskPaths: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   diskPrefix = 'diskKey'
   diskIndex = 0
@@ -24,6 +24,8 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
   nodeListSub
   node
   chainInfo = this.appService.getChainInfo()
+  @ViewChild('scroller') scroller
+
   constructor(
     private api: Api,
     private appService: AppService,
@@ -47,6 +49,9 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
       c.setValue(value)
     }
     this.form.addControl(name, c)
+    if (!value) {
+      ;(this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'start', behavior: 'smooth' })
+    }
   }
 
   deleteDiskPath(name: string) {
@@ -59,6 +64,9 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
   setRemoving(s, event) {
     s.removing = true
     event.stopPropagation()
+    this.diskPaths.forEach(item => {
+      if (s !== item) item.removing = false
+    })
   }
   @asyncLoadingGenerator()
   async handleSubmit() {
@@ -125,7 +133,4 @@ export class NodeConfigDisk implements OnInit, ViewWillEnter, ViewWillLeave, Aft
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     window.removeEventListener('click', this.resetRemoving)
   }
-
-  ngAfterViewInit() {}
-  ngOnDestroy() {}
 }
