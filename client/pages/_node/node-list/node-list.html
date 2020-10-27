@@ -175,15 +175,11 @@
             <div class="version-content common-card" (click)="goVersionDetail(item)">
               <p class="title">版本号: V{{ item.version }}</p>
               <div class="props">
-                <div>
-                  <p>发布区块高度: {{item.height}}</p>
-                  <p>应用类型: {{packageTypes[item.packageType]}}</p>
-                  <p>版本类型: {{versionTypes[item.versionType]}}</p>
-                </div>
-                <div>
-                  <p>上传版本时间: {{item.createdAt | dateFormat: "YYYY-MM-DD HH:mm" }}</p>
-                  <p>操作系统: {{item.os}}</p>
-                </div>
+                <p>发布区块高度: {{item.height}}</p>
+                <p>上传版本时间: {{item.createdAt | dateFormat: "YYYY-MM-DD HH:mm:ss" }}</p>
+                <p>应用类型: {{packageTypes[item.packageType]}} <span>操作系统: {{item.os}}</span></p>
+                <p>版本类型: {{versionTypes[item.versionType]}}</p>
+
               </div>
             </div>
           </ion-slide>

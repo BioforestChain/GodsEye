@@ -59,12 +59,13 @@ node-detail {
       }
     }
     .node-name {
-      font-weight: $semi-bold;
       text-overflow: ellipsis;
       display: flex;
       align-items: center;
+      font-size: 1.16667rem;
       &:first-child {
-        font-size: 1.166667rem;
+        font-size: 1.5rem;
+        font-weight: $semi-bold;
       }
       span {
         margin-left: .5rem;

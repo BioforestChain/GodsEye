@@ -16,7 +16,7 @@
       <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[selectMode ? '' : 'hidden', item.checked ? 'active' : '', 'common']"></mat-checkbox>
       <div (click)="handleIdentityClick(item)">
         <p class="name">
-          {{item.username}}
+          {{item.username || '无名称'}}
 <!--          <span *ngIf="viewMode==='bounded'">已绑定</span>-->
         </p>
         <p class="address">{{item.address}}</p>
