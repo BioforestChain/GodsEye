@@ -24,6 +24,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
   result
   nodeListSub
   step: 1 | 2 | 3 | 4 = 1
+  userInfo = this.appService.getUserInfo()
 
   constructor(
     private api: Api,
@@ -42,7 +43,8 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
         return (
           item.status === NODE_LIST_TYPE.OPEN &&
           item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
-          item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY
+          item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY &&
+          item.creator === this.userInfo.uid
         )
       })
     })

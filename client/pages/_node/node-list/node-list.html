@@ -72,6 +72,7 @@
               <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
               <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
               <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
+              <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
             </div>
             <div class="node-name">{{ item.name || '未命名' }}</div>
             <div class="address">
@@ -99,6 +100,7 @@
               <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
               <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
               <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
+              <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
             </div>
             <div class="node-name">{{ item.name }}</div>
             <div class="address">

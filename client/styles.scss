@@ -373,7 +373,6 @@ mat-checkbox.common {
 
 .common-list.selection-list {
   .mat-list-option {
-    height: 6rem;
     .content {
       width: 100%;
       padding: $size-4;
@@ -395,22 +394,28 @@ mat-checkbox.common {
   background: $color-bg;
   mat-selection-list {
     padding-top: 0;
+    margin-bottom: 5rem;
     .mat-list-item {
       background-color: #fff !important;
       margin-bottom: 1px;
-      height: 5rem;
+      height: fit-content;
     }
     .mat-list-item-content-reverse {
       flex-direction: row !important;
+      padding: $size-8 $size-16 !important;
+      min-height: 5rem;
     }
     .mat-list-text {
       flex-direction: row !important;
       .left {
         flex: 1;
+        p {
+          line-height: $size-24;
+        }
         :nth-child(1) {
           color: #15161A;
           font-weight: 700;
-          font-size: 1.33333rem;
+          font-size: $size-16;
         }
         :nth-child(2) {
           font-size: 1.166667rem;
