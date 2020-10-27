@@ -28,7 +28,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   boundedIdentityList = []
   unboundedIdentityList = []
   host
-  selectMode = false
+  _selectMode = false
   nodeListSub
   result
   node
@@ -36,6 +36,14 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   viewMode: 'bounded' | 'unbounded' = 'bounded'
+
+  get selectMode() {
+    return this._selectMode && this.viewMode === 'unbounded'
+  }
+  set selectMode(v: boolean) {
+    this._selectMode = v
+  }
+
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.host = this.route.snapshot.paramMap.get('host')
@@ -109,13 +117,16 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     if (this.node.hasAuth === true) {
       this.nav.navigateForward(['node', 'identity-add', `${this.host}`])
     } else {
-      const d = this.confirm.open({
-        type: 'regular',
-        btn2: '确定',
-        content: '当前节点密码丢失，请前往验证密码后再添加',
-      }).afterClosed().subscribe(x => {
-        d.unsubscribe()
-      })
+      const d = this.confirm
+        .open({
+          type: 'regular',
+          btn2: '确定',
+          content: '当前节点密码丢失，请前往验证密码后再添加',
+        })
+        .afterClosed()
+        .subscribe(x => {
+          d.unsubscribe()
+        })
     }
   }
   ionViewWillLeave() {
@@ -124,8 +135,8 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     }
   }
   handleIdentityClick(item) {
-    if (!this.selectMode && this.viewMode==='bounded') {
-      this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.node.port}`, item.address,this.node.creator])
+    if (!this.selectMode && this.viewMode === 'bounded') {
+      this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.node.port}`, item.address, this.node.creator])
     } else {
       item.checked = !item.checked
     }
