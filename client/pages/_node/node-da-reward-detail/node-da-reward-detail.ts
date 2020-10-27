@@ -12,6 +12,7 @@ import { fromEvent, Subscription } from 'rxjs'
 import { PAGE_SIZE } from '@helpers/constants'
 import { debounceTime } from 'rxjs/operators'
 import { infiniteScroll } from '@helpers/utils'
+import { Clipboard } from '@angular/cdk/clipboard'
 
 @Component({
   selector: 'node-da-reward-detail',
@@ -40,6 +41,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private confirm: Confirm,
     private appService: AppService,
+    private clipboard: Clipboard,
     private loadingController: LoadingController
   ) {}
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
@@ -76,7 +78,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     if (!['address'].includes(field)) {
       return
     }
-    navigator.clipboard.writeText(text)
+    this.clipboard.copy(text)
     this.snackBar.success('已复制')
   }
   // {

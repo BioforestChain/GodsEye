@@ -80,6 +80,8 @@ export class NodeUpdateHelper {
   }
   async update(node: NodeInfo, options?: UpdateOptions) {
     if (this.isUpdating(node)) {
+      log(node, `requsting progress (resume mode)`)
+      await this.reportProgress(node.channel, node, null, options)
       return
     }
     if (!node.channel) {
@@ -107,7 +109,7 @@ export class NodeUpdateHelper {
       node.upgradeStatus = 'fail'
     }
   }
-  async reportProgress(channel: SocketIOClient.Socket, node: NodeInfo, updateInfo, options?: UpdateOptions) {
+  async reportProgress(channel: SocketIOClient.Socket, node: NodeInfo, updateInfo?, options?: UpdateOptions) {
     const handle = channel.on('upgrade/progress', async data => {
       node.progress = data.progress
 
@@ -145,6 +147,7 @@ export class NodeUpdateHelper {
   }
   // will return {channel, updating}
   async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
+    log(node, 'connecting')
     const channel = socket(`ws://${node.hostname}:19007/`, {
       reconnection: false,
     })
@@ -176,6 +179,7 @@ export class NodeUpdateHelper {
   async downloadUpdatePack(channel: SocketIOClient.Socket, node: NodeInfo, version) {
     node.upgradeStatus = 'download'
     return new Promise((resolve, reject) => {
+      log(node, `downloading update ---------`)
       channel.emit('get/download', { version, gensisBlockSignature: this.gensisBlockSignature }, async data => {
         resolve(data)
       })
@@ -185,6 +189,7 @@ export class NodeUpdateHelper {
     node.upgradeStatus = 'update'
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
+      log(node, `up update ---------`)
       channel.emit('post/upgrade', { version, gensisBlockSignature: this.gensisBlockSignature, verifyType: '001', verifyKey }, async data => {
         console.log(data)
         if (data.success === false) {
