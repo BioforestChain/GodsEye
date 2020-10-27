@@ -102,8 +102,10 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     const offServers = servers.filter(x => x.status === 'off').sort(sortByTime)
     this.servers = [...onServers, ...offServers]
   }
-  @asyncLoadingGenerator()
   async reloadServers(event?) {
+    if (event) {
+      event.target.complete()
+    }
     this.alreadySortedOnlineCount = 0
     try {
       const servers = await this.dbServers.getServers()
@@ -117,10 +119,6 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     } catch (e) {
       console.error(e)
       this.snackBar.open('loadServerFail', 'close')
-    } finally {
-      if (event) {
-        event.target.complete()
-      }
     }
   }
 

@@ -6,7 +6,7 @@
 </ion-header>
 <ion-content class="common">
   <ion-refresher slot="fixed" (ionRefresh)="getChainList($event)">
-    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."> </ion-refresher-content>
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
   <ul *ngFor="let item of otherList">
     <li class="letter">{{ item.letter.toUpperCase() }}</li>

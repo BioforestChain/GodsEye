@@ -31,12 +31,12 @@ export class ServerAccountManage implements ViewWillEnter {
   selectMode = false
   @asyncLoadingGenerator()
   async initList(event?) {
-    const res = await this.api.getUserList()
-    this.me = res.data.me
-    this.otherList = pySegSort(res.data.otherList)
     if (event) {
       event.target.complete()
     }
+    const res = await this.api.getUserList()
+    this.me = res.data.me
+    this.otherList = pySegSort(res.data.otherList)
   }
   ionViewWillEnter() {
     this.initList()

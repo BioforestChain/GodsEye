@@ -28,6 +28,9 @@ export class ChainAdminManage implements ViewWillEnter {
   gensisBlockSignature
   @asyncLoadingGenerator()
   async getChainList(event?) {
+    if (event) {
+      event.target.complete()
+    }
     const res = await this.api.getChainList({ limit: 100, offset: 0 })
     const chain = res.data.infos.find(x => x.gensisBlockSignature === this.gensisBlockSignature)
     if (chain) {
@@ -47,9 +50,6 @@ export class ChainAdminManage implements ViewWillEnter {
       } else {
         this.otherList = pySegSort(chain.manager)
       }
-    }
-    if (event) {
-      event.target.complete()
     }
   }
   ionViewWillEnter() {

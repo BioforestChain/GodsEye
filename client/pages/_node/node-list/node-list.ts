@@ -245,8 +245,8 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
   gotoDetail(item) {
     if (item.status !== 1) {
-      let content = '抱歉，连接中、已关闭和失效节点无法查看详情'
-      if (item.status === 11) content = '节点运行的链和当前选择的链不匹配，无法查看详情，请切换链后重试'
+      let content = '抱歉，连接中、已关闭和失效节点无法查看详情。'
+      if (item.status === 11) content = '该节点不属于当前链，请将节点添加至其他链重试。'
       const d = this.confirm
         .open({
           type: 'regular',
