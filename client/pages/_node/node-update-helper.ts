@@ -128,7 +128,7 @@ export class NodeUpdateHelper {
           }
         }
         if (data.updateFailResult !== undefined) {
-          logError(node, `C${data.progressCode}`, `update fail`)
+          logError(node, data.progressCode, `update fail`)
           console.log(data)
           // 更新失败
           node.upgradeStatus = 'fail'
