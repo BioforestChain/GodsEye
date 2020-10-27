@@ -64,13 +64,19 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     success: '更新成功',
     fail: '更新失败',
   }
+  statusChecked = false
   isUpdating(node: NodeInfo) {
     return ['download', 'update'].includes(node.upgradeStatus)
   }
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      if (this.statusChecked) {
+        // 不更新节点列表，否则会造成重复更新。 暂时用这个解决办法
+        return
+      }
+      this.statusChecked = true
       this.nodeList = nodeList
-        .filter(item => item.hasUpdate === true || item.isUpdating === true)
+        .filter(item => item.hasUpdate === true)
         .map(x => ({ ...x, progress: 0, selected: false, upgradeStatus: 'unstarted' } as NodeInfo))
 
       this.nodeList.forEach(async x => {
@@ -78,12 +84,14 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
         const ret = await this.nodeUpdateHelper.checkStatus(x)
         x.channel = ret.channel
         if (ret.updating) {
+          x.upgradeStatus='update'
           await this.nodeUpdateHelper.update(x)
         }
       })
     })
   }
   ionViewWillLeave() {
+    this.statusChecked = false
     this.nodeList &&
       this.nodeList.forEach(x => {
         if (x.channel !== undefined) {
@@ -120,7 +128,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
             if (index >= 0) {
               setTimeout(() => {
                 list.splice(index, 1)
-              }, 1000)
+              }, 3000)
             }
           },
         })

@@ -16,6 +16,7 @@ import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatTabsModule } from '@angular/material/tabs'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatListModule } from '@angular/material/list'
+import { ClipboardModule, Clipboard } from '@angular/cdk/clipboard'
 import { IonicModule } from '@ionic/angular'
 
 import { NodeComponents } from './node.components'
@@ -141,11 +142,12 @@ const routes: Routes = [
     MatCheckboxModule,
     MatListModule,
     MatProgressBarModule,
+    ClipboardModule,
     IonicModule,
     RouterModule.forChild(routes),
     MatTableModule,
   ],
-  providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper],
+  providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper, Clipboard],
 })
 export class NodeRoutingModule {
   constructor() {}

@@ -12,6 +12,7 @@ import { PAGE_SIZE } from '@helpers/constants'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
 import { infiniteScroll } from '@helpers/utils'
+import { Clipboard } from '@angular/cdk/clipboard'
 
 @Component({
   selector: 'node-da-assets-number',
@@ -50,6 +51,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private confirm: Confirm,
     private appService: AppService,
+    private clipboard: Clipboard,
     private loadingController: LoadingController
   ) {}
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
@@ -86,7 +88,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     if (!['address'].includes(field)) {
       return
     }
-    navigator.clipboard.writeText(text)
+    this.clipboard.copy(text)
     this.snackBar.success('已复制')
   }
   transposition(result) {
