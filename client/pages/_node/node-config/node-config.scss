@@ -202,7 +202,7 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
       padding: 0 1.33rem;
       display: flex;
       height: 3.67rem;
-      margin-top: -1rem;
+      //margin-top: -1rem;
       align-items: center;
       .name {
         font-size: 1.16667rem;
@@ -235,10 +235,15 @@ modal-req-check-white-list, modal-api-request-interface, modal-sync-config {
           flex: 1;
         }
         .count {
-          width: 15rem;
+          width: 13rem;
           text-align: center;
           ion-input {
-            width: 9rem;
+            width: 8rem;
+            .input-clear-icon.sc-ion-input-ios {
+              width: 1.166667rem !important;
+              height: 1.166666rem !important;
+              margin-right: .6rem;
+            }
           }
         }
       }
