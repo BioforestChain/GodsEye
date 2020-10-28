@@ -71,6 +71,7 @@ export class OtherConfig implements OnInit {
   }
   save() {
     const config = this.form.value
+    debugger
     this.nodeConfigService.save(config)
   }
 

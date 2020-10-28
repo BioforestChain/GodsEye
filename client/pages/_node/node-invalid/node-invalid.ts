@@ -182,8 +182,12 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         successNodeArr.push(nodeArr[i])
         successCount++
       } else {
-        failNodeArr.push(resArr[i].data)
         failCount++
+        if (resArr[i].code === 0) {
+          failNodeArr.push(resArr[i].data)
+        } else {
+          failNodeArr.push({ hostname: this.nodeList[i].hostname, port: this.nodeList[i].port, message: `r_${resArr[i].code}` })
+        }
       }
     }
 
@@ -191,7 +195,6 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     await this.nodeService.addNodes(successNodeArr)
     this.snackBar.success(`成功${successCount}个；失败${failCount}个`)
     this.nodeService.updateNodeList()
-
     this.result = {
       successCount,
       failCount,

@@ -82,6 +82,7 @@
             <mat-error *ngIf="form.controls['nodePassword'].hasError('pattern')">
               {{ 'invalid#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
             </mat-error>
+            <mat-hint>6-72个字符，至少包含数字以及大小写字母</mat-hint>
           </mat-form-field>
           <button (click)="submit(true)" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
         </form>
@@ -121,7 +122,7 @@
     <ul>
       <li *ngFor="let item of result.failInfo">
         <p>{{ item.hostname + ':' + item.port }}</p>
-        <span>{{ item.message }}</span>
+        <span>{{ item.message | fanyi }}</span>
       </li>
     </ul>
     <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">返回节点管理</button>
