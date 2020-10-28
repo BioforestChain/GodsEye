@@ -148,7 +148,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     }
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
-  @asyncLoadingGenerator()
+  // @asyncLoadingGenerator()
   async getNodeIdentity() {
     const res = await this.api.getNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {

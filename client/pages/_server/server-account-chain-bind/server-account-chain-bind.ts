@@ -69,7 +69,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
       this.nav.navigateBack(['server', 'account-manage'])
       return
     } else {
-      this.nav.back()
+      setTimeout(() => this.nav.back(), 500)
     }
   }
   get selectedCount() {

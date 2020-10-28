@@ -8,7 +8,7 @@ import { Api } from '@app/app.api'
 import { clickEvent, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { Router, ActivatedRoute } from '@angular/router'
-import { AbstractControl, FormControl, Validators, FormGroup } from '@angular/forms'
+import { AbstractControl, FormControl, Validators, FormGroup, FormGroupDirective } from '@angular/forms'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
 
@@ -25,7 +25,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   node
   chainInfo = this.appService.getChainInfo()
   @ViewChild('scroller') scroller
-
+  @ViewChild(FormGroupDirective) formDirective
   constructor(
     private api: Api,
     private appService: AppService,
@@ -87,7 +87,8 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
     })
     if (res.code === 0) {
       this.snackBar.success('设置成功')
-      this.reloadConfig(this.node)
+      // this.reloadConfig(this.node)
+      setTimeout(() => this.nav.back(), 50)
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
