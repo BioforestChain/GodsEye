@@ -2,10 +2,11 @@ import { Injectable } from '@bfchain/util'
 import { NodeManageApi } from './remote/nodeManageApi'
 import { CustomError } from './moduleError/customError'
 import { NodeIdentityDB } from '../db/nodeIdentityDB'
-import { RESPONSE_CODE, ROLE } from '../common'
+import { RESPONSE_CODE, ROLE, BCF_ERROR_CODE } from '../common'
 import { UserDB } from '../db/userDB'
 import { NodeDB } from '../db/nodeDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
+import { logger } from '../logger'
 
 @Injectable()
 export class OperationalHelper {
@@ -36,12 +37,11 @@ export class OperationalHelper {
         secrets: undefined | { key: string; secondKey?: string }[],
         addresses: undefined | string[]
     ) {
-        const nodePasswordWrongCode = '31001'
         let identityInsertInfos: BFChainGodEyes.NodeIdentity[] = []
         let apiResults: BFChainGodEyes.ApiReturnType[] = []
         if (secrets && secrets.length && addresses && addresses.length && addresses.length === secrets.length) {
             secrets = [...new Set(secrets)]
-            const results = await this.__nodeManageApi.setDelegate(hostname, port, secrets, password)
+            const results = await this.__nodeManageApi.setDelegate(hostname, port, secrets, password, gensisBlockSignature)
             for (let i = 0; i < results.length; i++) {
                 const apiResult = results[i]
                 const secret = secrets[i]
@@ -49,7 +49,7 @@ export class OperationalHelper {
                 apiResult.data.address = address
                 apiResults.push(apiResult)
                 //密码错误,抛错
-                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === nodePasswordWrongCode)
+                if (!apiResult.success && apiResult.data && (apiResult.data as any).code === BCF_ERROR_CODE.SYSTEMKEY_INCORRECT)
                     throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
                 const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
                     address,
@@ -107,8 +107,11 @@ export class OperationalHelper {
      * @param user
      * @param gensisBlockSignature
      */
-    async isCanOperateChain(user: { bindingGensisBlockSignatures: string[]; role: ROLE }, gensisBlockSignature: string) {
-        return user.role === ROLE.SUPER_ADMIN || user.bindingGensisBlockSignatures.includes(gensisBlockSignature)
+    async isCanOperateChain(user: { uid: string /* bindingGensisBlockSignatures: string[]; role: ROLE  */ }, gensisBlockSignature: string) {
+        //重新去数据库查用户信息,因为token里面解析出来的可能不是最新的
+        const latestUser = await this.__userDB.model.findOne({ uid: user.uid }, { _id: 0, bindingGensisBlockSignatures: 1, role: 1 })
+        if (!latestUser) throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+        return latestUser.role === ROLE.SUPER_ADMIN || latestUser.bindingGensisBlockSignatures.includes(gensisBlockSignature)
     }
 
     /**
@@ -124,7 +127,12 @@ export class OperationalHelper {
             const result: { [key: string]: string } = {}
             const gensisBlockSignatureArr = [...new Set(gensisBlockSignatures)]
             for (const gensisBlockSignature of gensisBlockSignatureArr) {
-                result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+                try {
+                    result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+                } catch (e) {
+                    logger.debug(e)
+                    // result[gensisBlockSignature]= null
+                }
             }
             return result
         }
@@ -132,7 +140,7 @@ export class OperationalHelper {
         for (const user of users) {
             ;(user as any).magics = [] as string[]
             ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
-                ;(user as any).magics.push(MagicObject[signature])
+                if (MagicObject[signature]) (user as any).magics.push(MagicObject[signature])
             })
         }
     }

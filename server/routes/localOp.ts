@@ -176,10 +176,10 @@ export class LocalOp {
         for (const chains of chainss) {
             for (const chain of chains) chainSet.add(chain)
         }
-        chainSet.forEach(async chain => {
+        for (const chain of chainSet) {
             const chainInfo = await this.__gensisBlockInfoDB.isChainExist(chain)
             if (!chainInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST, chain)
-        })
+        }
         for (let email in bindData) {
             await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: [...new Set<string>(bindData[email])] } })
         }
