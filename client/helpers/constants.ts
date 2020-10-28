@@ -172,4 +172,4 @@ export enum IMPORT_STATUS {
 }
 
 export const PAGE_SIZE = 20
-export const clickEvent = isMobile() ? 'touchstart' : 'click'
+export const clickEvent = isMobile() ? 'pointerdown' : 'click'
