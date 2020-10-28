@@ -76,7 +76,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     }
   }
   ionViewWillEnter() {
-    window.addEventListener(clickEvent, this.resetRemoving)
+    // window.addEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
     this.secretKeys.forEach(s => s.removing = false)
@@ -89,7 +89,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     this.node = null
     this.errorMessage = null
     this.secretIndex = 0
-    window.removeEventListener(clickEvent, this.resetRemoving)
+    // window.removeEventListener(clickEvent, this.resetRemoving)
 
   }
   addSecretKey() {

@@ -94,7 +94,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   }
   ngOnInit() {}
   ionViewWillEnter() {
-    window.addEventListener(clickEvent, this.resetRemoving)
+    // window.addEventListener(clickEvent, this.resetRemoving)
     const host = this.route.snapshot.paramMap.get('host')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       const node = nodeList.find(item => item.hostname === host)
@@ -131,6 +131,6 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-    window.removeEventListener(clickEvent, this.resetRemoving)
+    // window.removeEventListener(clickEvent, this.resetRemoving)
   }
 }
