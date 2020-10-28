@@ -58,11 +58,13 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       this.nodeListWithIdentity = []
       this.nodeList.forEach(node => {
         const identityList = this.identityListAll[node.hostname] || []
+        const addressList = (node.addressList || []).map(item => item.address)
         if (identityList.length === 0) return
-        if (node.addressList && node.addressList.length > 0) {
-          const addressList = node.addressList.map(item => item.address)
-          this.nodeListWithIdentity.push(Object.assign({}, node, { identityList: identityList.filter(item => !addressList.includes(item.address)) }))
+        const identityListNoBind = identityList.filter(item => !addressList.includes(item.address))
+        if (identityListNoBind.length > 0) {
+          this.nodeListWithIdentity.push(Object.assign({}, node, { identityList: identityListNoBind }))
         }
+        console.log(this.nodeListWithIdentity)
         this.nodeListWithIdentity.sort(item => {
           if (item.identityList.length > 0) return -1
           return 1

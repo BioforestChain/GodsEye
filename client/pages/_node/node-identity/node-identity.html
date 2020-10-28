@@ -15,7 +15,7 @@
     <li *ngFor="let item of list">
       <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[selectMode ? '' : 'hidden', item.checked ? 'active' : '', 'common']"></mat-checkbox>
       <div (click)="handleIdentityClick(item)">
-        <p class="name">
+        <p *ngIf="viewMode === 'bounded'" class="name">
           {{item.username || '未命名'}}
 <!--          <span *ngIf="viewMode==='bounded'">已绑定</span>-->
         </p>

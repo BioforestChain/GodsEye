@@ -135,10 +135,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     }
   }
   get canSubmit() {
-    if (this.form.status !== 'VALID') {
-      return false
-    }
-    if (!this.file) {
+    if (this.form.status !== 'VALID' || !this.file) {
       return false
     }
     return true
@@ -212,6 +209,9 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async submit() {
+    if (this.form.status !== 'VALID') {
+      return false
+    }
     const fd = new FormData()
     Object.keys(this.form.value).forEach(k => {
       fd.append(k, this.form.value[k])
