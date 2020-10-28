@@ -30,6 +30,9 @@
       <ion-input clearInput  type="number" appInputInteger inputmode="numeric" formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">轮</span>
     </div>
+    <mat-error *ngIf="form.get('numberOfReservedCheckPoint').hasError('required')">
+      请输入关键检查点保留数
+    </mat-error>
   </div>
   <div class="item-split"></div>
   <div class="item-input">
@@ -38,6 +41,9 @@
       <ion-input clearInput  type="number" appInputInteger inputmode="numeric" formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
       <span class="unit">个</span>
     </div>
+    <mat-error *ngIf="form.get('maxChannelNumber').hasError('required')">
+      请输入节点主动连接上限
+    </mat-error>
   </div>
   <div class="item-split"></div>
   <div class="item-popup" (click)="openPeersModal()">
