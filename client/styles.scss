@@ -153,7 +153,7 @@ form.common {
       overflow: hidden;
     }
   }
-  .removable  .mat-form-field-suffix > div {
+  .removable .mat-form-field-suffix > div {
     top: 2.5rem !important;
   }
   mat-form-field {
@@ -182,7 +182,7 @@ form.common {
     }
     .mat-hint {
       margin-top: $size-4;
-      font-size: $size-12;
+      font-size: .8333rem;
       color: $color-text-assist;
     }
     .mat-form-field-flex {

@@ -48,4 +48,7 @@ node-config-disk {
       }
     }
   } // .form
+  form.common .removable .mat-form-field-suffix > div {
+    top: 1.5rem !important;
+  }
 }

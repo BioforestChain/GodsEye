@@ -138,7 +138,7 @@ export class NodeConfigService {
           .open({
             type: 'regular',
             btn2: '确定',
-            content: '修改的参数需节点重启后才可生效。',
+            content: '部分参数需节点重启后才可生效。',
             title: '保存成功！',
           })
           .afterClosed()

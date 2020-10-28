@@ -55,6 +55,7 @@
     <div class="label">是否使用配置手续费</div>
     <div class="item" formGroupName="autoVote">
       <ion-toggle
+        
         (ionChange)="handleToggleChange('autoVote.useConfigFee',$event.detail.checked)"
         [attr.disabled]="!enableAutoVote"
         formControlName="useConfigFee"
@@ -78,6 +79,7 @@
     <div class="label">是否优先保证推荐人个数</div>
     <div class="item" formGroupName="autoVote">
       <ion-toggle
+        
         (ionChange)="handleToggleChange('autoVote.priorRecommendedNumber',$event.detail.checked)"
         [attr.disabled]="!enableAutoVote"
         formControlName="priorRecommendedNumber"
