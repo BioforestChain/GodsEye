@@ -82,7 +82,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
         numerator: Number((this.config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
         denominator: 100000000
       }
-      if (config.transactionConf-ig.autoVote && config.transactionConfig.autoVote.fee) config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
+      if (config.transactionConfig.autoVote && config.transactionConfig.autoVote.fee) config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
     }
     // 端口不可改，不传
     if (config.chainPort) delete config.chainPort
