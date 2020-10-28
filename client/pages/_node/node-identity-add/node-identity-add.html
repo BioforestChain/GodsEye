@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common">
+<ion-content class="common" (click)="resetRemoving()">
   <div [class.hidden]="step !== 1">
     <div *ngIf="pageStatus==='input'">
       <div class="title">{{ 'n_newIdentity' | fanyi }}</div>

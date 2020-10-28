@@ -44,10 +44,10 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     private modal: ModalController
   ) {}
   ngOnInit() {
-    window.addEventListener(clickEvent, this.resetRemoving)
+    // window.addEventListener(clickEvent, this.resetRemoving)
   }
   ngOnDestroy() {
-    window.removeEventListener(clickEvent, this.resetRemoving)
+    // window.removeEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
     this.hosts.forEach(s => s.removing = false)
