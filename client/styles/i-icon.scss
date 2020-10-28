@@ -36,13 +36,13 @@
     @include m(admin);
   }
   &.menu-chain {
-    @include m(chain, 44, 44);
+    @include m(chain, 45, 45);
   }
   &.menu-close {
     @include m(close);
   }
   &.menu-close-2 {
-    @include m(close_2, 44, 44);
+    @include m(close_2, 45, 45);
   }
   &.menu-configure {
     @include m(configure);
@@ -51,16 +51,16 @@
     @include m(del);
   }
   &.menu-disk {
-    @include m(disk, 44, 44);
+    @include m(disk, 45, 45);
   }
   &.menu-dle2 {
-    @include m(dle2, 44, 44);
+    @include m(dle2, 45, 45);
   }
   &.menu-password {
     @include m(password);
   }
   &.menu-up {
-    @include m(up, 44, 44);
+    @include m(up, 45, 45);
   }
   &.menu-upgrade {
     @include m(upgrade);

@@ -34,7 +34,7 @@ node-config-disk {
         margin-left: $size-8;
       }
       &.add {
-        span {
+        span:nth-child(2) {
           margin-left: $size-4;
           font-size: $size-16;
         }
