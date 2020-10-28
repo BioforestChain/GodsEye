@@ -37,6 +37,9 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (!f) {
       return
     }
+    Object.keys(this.form.controls).forEach(key => {
+      this.form.get(key).updateValueAndValidity()
+    })
     this.file = f
   }
   handleImageFileChange(files) {
@@ -146,11 +149,9 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (m === 'view' || m === 'add') {
       this.usingMode = m
       if (m === 'add') {
-        setTimeout(() => {
-          Object.keys(this.form.controls).forEach(key => {
-            this.form.get(key).setErrors(null)
-          })
-        }, 50)
+        Object.keys(this.form.controls).forEach(key => {
+          this.form.get(key).setErrors(null)
+        })
       }
     }
     this.version = this.route.snapshot.paramMap.get('version')

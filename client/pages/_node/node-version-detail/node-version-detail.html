@@ -59,7 +59,7 @@
     </form>
   </div>
 
-  <form #formDirective [formGroup]="form" *ngIf="usingMode==='add'">
+  <form #formDirective [formGroup]="form" [class.hidden]="usingMode !== 'add'">
     <div class="item-input">
       <div class="label">版本号</div>
       <div class="item">
