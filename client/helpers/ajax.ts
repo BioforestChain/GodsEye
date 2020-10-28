@@ -9,7 +9,7 @@ const DEFAULT_OPTIONS = {
     'Access-Control-Allow-Origin': '*'
   },
 }
-const DEFAULT_TIMEOUT = 300 * 1000
+const DEFAULT_TIMEOUT = 60 * 1000
 export interface Config {
   timeout?: number,
   callback?: (res: any, statusCode: number) => any,

@@ -27,7 +27,7 @@
   <div class="result-page" *ngIf="step === 2">
     <div class="bg-finish">绑定完成</div>
     <ul>
-      <li *ngFor="let item of nodeListWithIdentity">{{ item.hostname }}<p>成功：{{ result.successNodeList[item.hostname].length }}，失败：{{ result.failNodeList[item.hostname].length }}</p></li>
+      <li *ngFor="let item of result.selectedList">{{ item }}<p>成功：{{ result.successNodeList[item].length }}，失败：{{ result.failNodeList[item].length }}</p></li>
     </ul>
     <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">完成</button>
   </div>

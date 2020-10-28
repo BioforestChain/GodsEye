@@ -121,6 +121,8 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       res.data.failInfo.forEach(item => {
         this.result.failNodeList[item.hostname].push(item.data.address)
       })
+      this.result.selectedList = this.selectedList
+      debugger
       this.step = 2
       this.selectionList = []
       this.nodeService.updateNodeList()

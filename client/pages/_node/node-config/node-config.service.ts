@@ -110,6 +110,8 @@ export class NodeConfigService {
     if (this.host) {
       // 往矿机发的时候没有就不传
       if (config.startConfig && config.startConfig.peers.length === 0) delete config.startConfig.peers
+      // 端口不可改，不传
+      if (config.chainPort) delete config.chainPort
       res = await this.api.setSystemConfig({
         hostname: this.host,
         gensisBlockSignature: this.chainInfo.gensisBlockSignature,

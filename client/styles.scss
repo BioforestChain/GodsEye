@@ -181,7 +181,9 @@ form.common {
       color: $color-danger;
     }
     .mat-hint {
-      margin-top: .33rem;
+      margin-top: $size-4;
+      font-size: $size-12;
+      color: $color-text-assist;
     }
     .mat-form-field-flex {
       .mat-form-field-suffix {
