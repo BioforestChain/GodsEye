@@ -9,6 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { USER_ROLE } from '@helpers/constants'
 import { AppService } from '@app/app.service'
 import { zhReg, pySegSort } from '@helpers/utils'
+import { Confirm } from '@helpers/confirm'
 
 @Component({
   selector: 'server-account-manage',
@@ -21,6 +22,7 @@ export class ServerAccountManage implements ViewWillEnter {
     private snackBar: SnackBar,
     public appService: AppService,
     private nav: NavController,
+    private confirm: Confirm,
     private loadingController: LoadingController
   ) {}
   public me: { email: string; role: number; name: string; bindingGensisBlockSignatures: string[] }
@@ -125,7 +127,7 @@ export class ServerAccountManage implements ViewWillEnter {
     }
   }
   @asyncLoadingGenerator()
-  async handleDeleteUsers() {
+  async doDeleteUser() {
     const emails = []
     this.otherList.forEach(v => {
       const e = v.data.filter(x => x.checked).map(x => x.email)
@@ -139,5 +141,20 @@ export class ServerAccountManage implements ViewWillEnter {
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
+  }
+  async handleDeleteUsers() {
+    const sub = this.confirm.open({
+      type: 'regular',
+      content: '是否删除选定用户？',
+      btn1: 'cancel',
+      btn2: 'confirm',
+      // highlight
+    }).afterClosed().subscribe(async status => {
+      sub.unsubscribe()
+      if (status) {
+        this.doDeleteUser()
+      }
+    })
+
   }
 }

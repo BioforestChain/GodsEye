@@ -62,8 +62,13 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       .afterClosed()
       .subscribe(async x => {
         if (x) {
-          await this.api.deleteVersion({ id: v.id })
-          this.versionList = await this.nodeService.updateVersionList(true)
+          const res = await this.api.deleteVersion({ id: v.id })
+          if (res.code === 0) {
+            this.snackBar.success(`删除成功`)
+            this.versionList = await this.nodeService.updateVersionList(true)
+          } else {
+            this.snackBar.error(`r_${res.code}`)
+          }
         }
       })
   }
