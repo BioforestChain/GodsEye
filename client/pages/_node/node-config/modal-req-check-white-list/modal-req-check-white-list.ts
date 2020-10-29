@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { ModalController, NavController, LoadingController } from '@ionic/angular'
 import { NodeConfigService } from '../node-config.service'
 import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { ipPortReg } from '@helpers/utils'
+import { ipPortReg, ipReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
@@ -175,7 +175,9 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
       //   }
       //   return acc
       // }, [])
-      this.appendPeers(json.filter(item => typeof item === 'string'))
+      this.appendPeers(json.filter(item => {
+        return typeof item === 'string' && ipReg.test(item)
+      }))
       this.switchToListPage()
     } catch (e) {
       console.error(e)
@@ -193,7 +195,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
       }
       return null
     }
-    const c = new FormControl('', [Validators.required, Validators.pattern(ipPortReg), existsValidator])
+    const c = new FormControl('', [Validators.required, Validators.pattern(ipReg), existsValidator])
 
     const index = this.hosts.length + 1
     const name = `${this.hostPrefix}_${index}`
