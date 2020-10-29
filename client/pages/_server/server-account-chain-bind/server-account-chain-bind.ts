@@ -100,8 +100,10 @@ export class ServerAccountChainBind implements ViewWillEnter {
     bindData[email] = gensisBlockSignatures
     const res = await this.api.batchBindChain({ bindData })
     if (res.code === 0) {
-      this.chainList = []
-      this.back()
+      setTimeout(() => {
+        this.chainList = []
+        this.back()
+      }, 400)
       this.snackBar.success('操作成功')
     } else {
       this.snackBar.error(`r_${res.code}`)
