@@ -63,11 +63,14 @@ export class ServerAccountChainBind implements ViewWillEnter {
     }
   }
   back() {
-    if (this.from === 'add') {
-      this.nav.navigateBack(['server', 'account-manage'])
-    } else {
-      this.nav.back()
-    }
+    this.chainList = []
+    setTimeout(() => {
+      if (this.from === 'add') {
+        this.nav.navigateBack(['server', 'account-manage'])
+      } else {
+        this.nav.back()
+      }
+    })
   }
   get selectedCount() {
     return this.chainList.filter(x => x.checked).length
@@ -100,10 +103,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
     bindData[email] = gensisBlockSignatures
     const res = await this.api.batchBindChain({ bindData })
     if (res.code === 0) {
-      setTimeout(() => {
-        this.chainList = []
-        this.back()
-      }, 400)
+      this.back()
       this.snackBar.success('操作成功')
     } else {
       this.snackBar.error(`r_${res.code}`)
