@@ -497,12 +497,17 @@ mat-checkbox.common {
     border-bottom: 1px solid $color-bg;
     .left {
       flex: 1;
+      p {
+        line-height: $size-24;
+      }
       :nth-child(1) {
-        font-size: 1.16667rem;
-        font-weight: $semi-bold;
+        color: #15161A;
+        font-weight: 700;
+        font-size: $size-16;
       }
       :nth-child(2) {
-        font-size: $size-12;
+        font-size: 1.166667rem;
+        color: #8F939A;
       }
     }
     .right {

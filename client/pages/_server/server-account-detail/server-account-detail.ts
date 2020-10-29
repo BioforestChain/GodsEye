@@ -71,7 +71,6 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.email = this.route.snapshot.paramMap.get('email')
     this.reloadUserDetail()
   }
-  @asyncLoadingGenerator()
   async reloadUserDetail() {
     const res = await this.api.getUser({ email: this.email })
     if (res.code === 0) {

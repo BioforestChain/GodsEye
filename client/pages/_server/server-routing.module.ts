@@ -67,6 +67,7 @@ const routes: Routes = [
     InputIntegerDirective,
   ],
   imports: [
+    IonicModule,
     CommonModule,
     ComponentsModule,
     PipesModule,
@@ -81,7 +82,6 @@ const routes: Routes = [
     MatIconModule,
     MatToolbarModule,
     MatListModule,
-    IonicModule,
     RouterModule.forChild(routes),
   ],
   providers: [],
