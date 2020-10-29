@@ -38,6 +38,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   packageTypes = ['unknown', 'PC节点', '移动节点']
   versionTypes = ['unknown', '正式版', '尝鲜版']
   versionList = []
+  osDisplay = { win32:'Windows', linux:'Linux' }
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   goVersionDetail(v) {
     this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
