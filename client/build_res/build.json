@@ -1,0 +1,11 @@
+{
+    "android": {
+        "release": {
+            "keystore": "godeyes_prod.jks",
+            "keystoreType": "jks",
+            "password": "FOQFIzUcXh1COYlfNO+9geXyimwlXiKIGr0+53XoGHo",
+            "alias": "key0",
+            "storePassword": "FOQFIzUcXh1COYlfNO+9geXyimwlXiKIGr0+53XoGHo"
+        }
+    }
+}
