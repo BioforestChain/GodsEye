@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256 } from '@helpers/utils'
+import { cryptoSha256, nodePasswordReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
@@ -26,14 +26,10 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   isShowPassword = false
 
   public form = new FormGroup({
-    oldPassword: new FormControl(
-      '',
-
-      [Validators.required, Validators.minLength(6), Validators.maxLength(72)]
-    ),
+    oldPassword: new FormControl('', [Validators.pattern(nodePasswordReg)]),
     newPassword: new FormControl(
       '',
-      [Validators.required, Validators.minLength(6), Validators.maxLength(72)],
+      [Validators.required, Validators.pattern(nodePasswordReg)],
       [
         control => {
           this.form.controls['newPassword2'].updateValueAndValidity()
@@ -44,7 +40,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         },
       ]
     ),
-    newPassword2: new FormControl('', [Validators.required, Validators.minLength(6), Validators.maxLength(72)], control => {
+    newPassword2: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)], control => {
       if (control.value !== this.form.controls['newPassword'].value) {
         return Promise.resolve({ same: true })
       }

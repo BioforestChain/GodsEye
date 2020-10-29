@@ -216,8 +216,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         .open({
           type: 'regular',
           btn2: '确定',
-          showClose: true,
-          content: '当前节点密码丢失，请前往验证密码后再添加',
+          content: '当前节点密码丢失，请前往校验密码后再关闭节点',
         })
         .afterClosed()
         .subscribe(x => {
@@ -259,8 +258,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         .open({
           type: 'regular',
           btn2: '确定',
-          showClose: true,
-          content: '当前节点密码丢失，请前往验证密码后再添加',
+          content: '当前节点密码丢失，请前往校验密码后再修改密码',
         })
         .afterClosed()
         .subscribe(x => {
