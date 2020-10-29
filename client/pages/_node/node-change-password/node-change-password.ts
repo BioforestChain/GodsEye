@@ -120,12 +120,21 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = {}
     const passwordErrorList = []
-
     const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostnames: this.selectedList })
     for (const item of this.selectedList) {
       const identitySecretList = identitySecretListAll.data[item]
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
-      const { password } = await this.nodeService.getDbNode(item)
+      const dbNode = await this.nodeService.getDbNode(item)
+      if (!dbNode || !dbNode.password) {
+        params[item] = {
+          oldPassword: await cryptoSha256(value.oldPassword),
+          newPassword: await cryptoSha256(value.newPassword),
+          newEncryptedPassword: await mapp2pProtocolHelper.encrypt(value.oldPassword, value.newPassword),
+          accounts: {},
+        }
+        continue
+      }
+      const password = dbNode.password
       if (password !== value.oldPassword) {
         passwordErrorList.push({ hostname: item, message: '密码错误' })
         continue
@@ -134,11 +143,11 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       for (const item2 of identitySecretList) {
         const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
         accounts[item2.address] = {
-          key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret)
+          key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret),
         }
         if (item2.secondKey) {
           const secondSecret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.secondKey)
-          accounts[item2.address].secondKey =  await mapp2pProtocolHelper.encrypt(value.newPassword, secondSecret)
+          accounts[item2.address].secondKey = await mapp2pProtocolHelper.encrypt(value.newPassword, secondSecret)
         }
       }
       params[item] = {

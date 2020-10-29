@@ -253,6 +253,23 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         })
     }
   }
+  toChangePassword() {
+    if (this.isMyNode && !this.hasAuth) {
+      const d = this.confirm
+        .open({
+          type: 'regular',
+          btn2: '确定',
+          showClose: true,
+          content: '当前节点密码丢失，请前往验证密码后再添加',
+        })
+        .afterClosed()
+        .subscribe(x => {
+          d.unsubscribe()
+        })
+    } else {
+      this.nav.navigateForward(['node', 'change-password', this.node.hostname])
+    }
+  }
   handleConfigDisk() {
     this.nav.navigateForward(['node', 'node-config-disk', this.node.hostname])
   }
