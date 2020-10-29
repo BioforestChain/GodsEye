@@ -7,7 +7,7 @@
       <div class="unit">本</div>
     </div>
     <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('min') ">
-      输入不符合要求
+      输入不符合要求，最小为 0.00653595
     </mat-error>
   </div>
   <div class="item-input">
@@ -20,7 +20,7 @@
       请填写区块事件阀值
     </mat-error>
     <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">
-      输入不符合要求
+      输入不符合要求，最小为1
     </mat-error>
   </div>
   <div class="item-split"></div>
@@ -40,7 +40,7 @@
       请填写每轮可处理的最大投票交易数
     </mat-error>
     <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('min')">
-      输入不符合要求
+      输入不符合要求，最小为1
     </mat-error>
   </div>
   <div class="item-split"></div>
@@ -55,7 +55,6 @@
     <div class="label">是否使用配置手续费</div>
     <div class="item" formGroupName="autoVote">
       <ion-toggle
-        
         (ionChange)="handleToggleChange('autoVote.useConfigFee',$event.detail.checked)"
         [attr.disabled]="!enableAutoVote"
         formControlName="useConfigFee"
@@ -72,7 +71,7 @@
       请输入投票所使用的手续费
     </mat-error>
     <mat-error *ngIf="form.get('autoVote.fee').hasError('min')">
-      输入不符合要求
+      输入不符合要求，最小为100
     </mat-error>
   </div>
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
