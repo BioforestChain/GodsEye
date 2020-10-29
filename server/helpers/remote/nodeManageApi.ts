@@ -52,7 +52,7 @@ export class NodeManageApi {
             port,
             {
                 verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                verifyKey: data.verifyKey || data.systemKey,
+                verifyKey: data.verifyKey || data.systemKey || data.systemKeyOld || '',
             },
             CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
         )

@@ -166,22 +166,32 @@ export class LocalOp {
         const { bindData } = ctx.request.body
         const { role } = ctx.userInfo!
         const emails = Object.keys(bindData)
-        const chainss: string[][] = Object.values(bindData)
+        // const chainss: string[][] = Object.values(bindData)
         const users = await this.__userDB.model.find({ email: { $in: emails } }, { _id: 0, email: 1, role: 1 })
         if (role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
         for (const user of users) {
             if (user.role !== ROLE.ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin`)
         }
-        const chainSet = new Set<string>()
-        for (const chains of chainss) {
-            for (const chain of chains) chainSet.add(chain)
-        }
-        for (const chain of chainSet) {
-            const chainInfo = await this.__gensisBlockInfoDB.isChainExist(chain)
-            if (!chainInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST, chain)
+        // const chainSet = new Set<string>()
+        // for (const chains of chainss) {
+        //     for (const chain of chains) chainSet.add(chain)
+        // }
+        // for (const chain of chainSet) {
+        //     const chainInfo = await this.__gensisBlockInfoDB.isChainExist(chain)
+        //     if (!chainInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST, chain)
+        // }
+        //删除不存在的gensisBlockSignature
+        const existChains = await this.__gensisBlockInfoDB.model.find({}, { _id: 0, 'gensisBlock.signature': 1 }).lean()
+        const gensisBlockSignatures = []
+        for (const chain of existChains) {
+            gensisBlockSignatures.push(chain.gensisBlock.signature)
         }
         for (let email in bindData) {
-            await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: [...new Set<string>(bindData[email])] } })
+            const chains = new Set<string>(bindData[email])
+            for (let chain of chains) {
+                if (!gensisBlockSignatures.includes(chain)) chains.delete(chain)
+            }
+            await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: [...chains] } })
         }
         // const func = async (email: string, gensisBlockSignature: string) => {
         // const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
