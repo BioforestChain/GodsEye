@@ -26,7 +26,12 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   isShowPassword = false
 
   public form = new FormGroup({
-    oldPassword: new FormControl('', [Validators.pattern(nodePasswordReg)]),
+    oldPassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)], [
+      control => {
+        this.form.controls['newPassword'].updateValueAndValidity()
+        return Promise.resolve(null)
+      },
+    ]),
     newPassword: new FormControl(
       '',
       [Validators.required, Validators.pattern(nodePasswordReg)],
