@@ -25,7 +25,7 @@
       </li>
     </ul>
     <div class="common-list-bottom" *ngIf="nodeList && nodeList.length > 0">
-      <div class="common-list-all"><mat-checkbox class="common" [(ngModel)]="selectAllState"></mat-checkbox>全选（{{selectLength}}/{{ allLength }}）</div>
+      <div class="common-list-all"><mat-checkbox class="common" [(ngModel)]="selectAllState" [disabled]="allLength===0"></mat-checkbox>全选（{{selectLength}}/{{ allLength }}）</div>
       <button mat-button class="normal" [disabled]="selectLength === 0" (click)="submit()">{{ 'confirm' | fanyi }}</button>
     </div>
   </div>
