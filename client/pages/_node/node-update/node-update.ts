@@ -108,7 +108,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
     return this.nodeList.filter(item => item.selected === true && !this.isUpdating(item) && item.upgradeStatus !== 'success').length
   }
   get selectAllState() {
-    return this.selectLength === this.allLength
+    return this.selectLength>0 && this.selectLength === this.allLength
   }
   set selectAllState(flag) {
     this.nodeList.forEach(item => {
