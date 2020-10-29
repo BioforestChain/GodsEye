@@ -25,12 +25,12 @@ export class ServerAccountAdd implements ViewWillEnter {
   }
   public newAdminRole = USER_ROLE.ChainAdmin
   public form = new FormGroup({
-    name: new FormControl(env === 'development' ? Math.floor(Math.random() * 1000000).toString() : '', [
+    name: new FormControl('', [
       Validators.required,
       Validators.maxLength(12),
       Validators.minLength(2),
     ]),
-    email: new FormControl(env === 'development' ? 'wenyuqiang@bnqkl.net' : '', [Validators.required, Validators.email]),
+    email: new FormControl('', [Validators.required, Validators.email]),
   })
   public isSuperAdmin
   constructor(
