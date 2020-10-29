@@ -7,5 +7,9 @@ node-da-miss-block {
         width: 100%;
       }
     }
+    mat-error {
+      margin-top: 1rem;
+      color: $color-danger !important;
+    }
   }
 }
