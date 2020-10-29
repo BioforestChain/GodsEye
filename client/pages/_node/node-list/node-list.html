@@ -119,7 +119,7 @@
           </li>
         </ul>
         <ul class="list-content-body" #listBody *ngIf="nodeListActive === 3">
-          <li *ngFor="let item of nodeListClose" [routerLink]="['node', 'detail', item.hostname + ':' + item.port]" routerDirection="forward">
+          <li *ngFor="let item of nodeListClose" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
 <!--              <span class="state">其他配置</span>-->

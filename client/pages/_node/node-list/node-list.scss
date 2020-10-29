@@ -294,6 +294,7 @@ node-list {
     .list-content-body {
       padding-left: $size-16;
       li {
+        outline: none;
         &.connecting {
           .detail .ip,
           .equity *,
