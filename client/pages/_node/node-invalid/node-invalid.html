@@ -46,8 +46,9 @@
             {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
           </mat-error>
           <mat-error *ngIf="form.controls['nodePassword'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
+            要求8-20个字符，至少包含数字以及大小写字母
           </mat-error>
+          <mat-hint>8-20个字符，至少包含数字以及大小写字母</mat-hint>
         </mat-form-field>
         <button (click)="submitSingle()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
       </form>
@@ -80,9 +81,9 @@
               {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
             </mat-error>
             <mat-error *ngIf="form.controls['nodePassword'].hasError('pattern')">
-              {{ 'invalid#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
+              要求8-20个字符，至少包含数字以及大小写字母
             </mat-error>
-            <mat-hint>6-72个字符，至少包含数字以及大小写字母</mat-hint>
+            <mat-hint>8-20个字符，至少包含数字以及大小写字母</mat-hint>
           </mat-form-field>
           <button (click)="submit(true)" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
         </form>
