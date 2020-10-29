@@ -6,7 +6,6 @@ import { SnackBar } from '@helpers/snackbar'
 import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { AppService } from '@app/app.service'
-import { MatSelectionList } from '@angular/material/list'
 
 @Component({
   selector: 'server-account-chain-bind',
@@ -21,7 +20,6 @@ export class ServerAccountChainBind implements ViewWillEnter {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  @ViewChild('sel') sel: MatSelectionList
   chainList = []
   email
   userInfo
@@ -61,15 +59,14 @@ export class ServerAccountChainBind implements ViewWillEnter {
       this.userInfo = res.data
     } else {
       this.snackBar.error(`r_${res.code}`)
-      this.nav.navigateBack(['server', 'account-manage'])
+      this.back()
     }
   }
   back() {
     if (this.from === 'add') {
       this.nav.navigateBack(['server', 'account-manage'])
-      return
     } else {
-      setTimeout(() => this.nav.back(), 500)
+      this.nav.back()
     }
   }
   get selectedCount() {
@@ -103,8 +100,9 @@ export class ServerAccountChainBind implements ViewWillEnter {
     bindData[email] = gensisBlockSignatures
     const res = await this.api.batchBindChain({ bindData })
     if (res.code === 0) {
-      this.snackBar.success('操作成功')
+      this.chainList = []
       this.back()
+      this.snackBar.success('操作成功')
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
