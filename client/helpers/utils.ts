@@ -119,6 +119,10 @@ export function pySegSort(arr, empty?) {
     let letter = item.name[0].toLowerCase()
     if (item.name[0].match(zhReg)) {
       // 不能用reg.test(...)
+      if (item.name[0] === '曾') {
+        segs.find(i => i.letter === 'z').data.push(item)
+        return
+      }
       letters.forEach((item2, index) => {
         if ((!zh[index - 1] || zh[index - 1].localeCompare(letter, 'zh') <= 0) && letter.localeCompare(zh[index], 'zh') == -1) {
           segs.find(i => i.letter === item2).data.push(item)
