@@ -1,4 +1,4 @@
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE } from '../common'
+import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE, ROLE } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable, bindThis } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
@@ -45,27 +45,27 @@ export class RemoteOp {
         //hostname是否已有记录
         const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
         if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-        //验证节点密码
-        const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY).catch(e => {
-            throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
-        })
-        if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
-        //检查链是否匹配
-        const nodeSystemInfo = await this.__nodeManageApi
-            .request(
-                hostname,
-                port,
-                {
-                    verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                    verifyKey: password,
-                },
-                CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
-            )
-            .catch(e => {
-                throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
-            })
-        if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
-            throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
+        // //验证节点密码
+        // const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY).catch(e => {
+        //     throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
+        // })
+        // if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+        // //检查链是否匹配
+        // const nodeSystemInfo = await this.__nodeManageApi
+        //     .request(
+        //         hostname,
+        //         port,
+        //         {
+        //             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+        //             verifyKey: password,
+        //         },
+        //         CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
+        //     )
+        //     .catch(e => {
+        //         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
+        //     })
+        // if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
+        //     throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
         await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, gensisBlockSignature, port })
         const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
@@ -120,25 +120,25 @@ export class RemoteOp {
                 //hostname是否已有记录
                 const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
                 if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-                //验证节点密码
-                const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
-                if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, isCanCallNode.message)
-                //检查链是否匹配
-                const nodeSystemInfo = await this.__nodeManageApi
-                    .request(
-                        hostname,
-                        port,
-                        {
-                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                            verifyKey: password,
-                        },
-                        CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
-                    )
-                    .catch(e => {
-                        throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
-                    })
-                if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
-                    throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
+                // //验证节点密码
+                // const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
+                // if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, isCanCallNode.message)
+                // //检查链是否匹配
+                // const nodeSystemInfo = await this.__nodeManageApi
+                //     .request(
+                //         hostname,
+                //         port,
+                //         {
+                //             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                //             verifyKey: password,
+                //         },
+                //         CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
+                //     )
+                //     .catch(e => {
+                //         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
+                //     })
+                // if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
+                //     throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
                 await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, gensisBlockSignature, port })
             } catch (e) {
                 logger.error(`host:${host} e:`, e.message || e)
@@ -147,16 +147,30 @@ export class RemoteOp {
                 result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
                 return result
             }
-            const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
-            const addresses: string[] = Object.keys(accounts)
-            const bindAccountResult = await this.__operationalHelper.setAndBindIdentity(hostname, port, password, uid, gensisBlockSignature, secrets, addresses)
-            if (!bindAccountResult) {
-                result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
-                return result
-            }
-            logOpResults.push(...bindAccountResult)
-            const respData = baseUtil.calcResult(bindAccountResult, '绑定身份')
-            if (respData.successCount === 0) {
+            try {
+                const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
+                const addresses: string[] = Object.keys(accounts)
+                const bindAccountResult = await this.__operationalHelper.setAndBindIdentity(
+                    hostname,
+                    port,
+                    password,
+                    uid,
+                    gensisBlockSignature,
+                    secrets,
+                    addresses
+                )
+                if (!bindAccountResult) {
+                    result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+                    return result
+                }
+                logOpResults.push(...bindAccountResult)
+                const respData = baseUtil.calcResult(bindAccountResult, '绑定身份')
+                if (respData.successCount === 0) {
+                    result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
+                    return result
+                }
+            } catch (e) {
+                result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
                 result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
                 return result
             }
@@ -316,7 +330,10 @@ export class RemoteOp {
         const func = async (hostname: string) => {
             const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
             if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-            const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature,nodePassword:nodeInfo.password }, { _id: 0, key: 1, address: 1, secondKey: 1 })
+            const identities = await this.__nodeIdentityDB.model.find(
+                { hostname, gensisBlockSignature, nodePassword: nodeInfo.password },
+                { _id: 0, key: 1, address: 1, secondKey: 1 }
+            )
             const secrets: { key: string; secondKey?: string }[] = []
             const addresses: string[] = []
             for (let identity of identities) {
@@ -388,7 +405,8 @@ export class RemoteOp {
                         verifyKey: password,
                         isShutdown: false,
                     },
-                    CHAIN_API_PATH.SAFETY_CLOSE
+                    CHAIN_API_PATH.SAFETY_CLOSE,
+                    gensisBlockSignature
                 )
             } catch (e) {
                 return {
@@ -460,7 +478,8 @@ export class RemoteOp {
                             systemKeyNew: newEncryptedPassword,
                             newKeyDecryptEnable: true,
                         },
-                        CHAIN_API_PATH.SET_SYSTEM_KEY
+                        CHAIN_API_PATH.SET_SYSTEM_KEY,
+                        gensisBlockSignature
                     )
                 }
                 if (result && result.success) {
@@ -558,11 +577,11 @@ export class RemoteOp {
     @SetApiTag('DEL_NODE_BATCH')
     async delNodeBatch(ctx: KoaContext) {
         const { hostnames, gensisBlockSignature } = ctx.request.body
-        const { uid } = ctx.userInfo!
+        const { uid, role } = ctx.userInfo!
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const nodes = await this.__nodeDB.model.find({ hostname: { $in: hostnames }, gensisBlockSignature }, { _id: 0, creator: 1, hostname: 1 })
         for (let node of nodes) {
-            if (node.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `hostname: ${node.hostname}`)
+            if (role !== ROLE.SUPER_ADMIN && node.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `hostname: ${node.hostname}`)
         }
         await this.__operationalHelper.deleteNodeBatch(hostnames, gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
@@ -658,7 +677,7 @@ export class RemoteOp {
         } else if (data.hasOwnProperty('systemKey') && !data['systemKey']) {
             data.systemKey = nodeInfo.password
         }
-        const result = await this.__nodeManageApi.request(hostname, port || nodeInfo.port, data, apiPath)
+        const result = await this.__nodeManageApi.request(hostname, port || nodeInfo.port, data, apiPath, gensisBlockSignature)
         if (apiPath === CHAIN_API_PATH.SET_SYSTEM_CONFIG) {
             const respData = baseUtil.calcResult([result], '修改配置')
             this.__logOpHelper.logOp(ctx, '修改配置', respData)

@@ -91,7 +91,7 @@ export class MailHelper {
                 text,
             })
         } catch (e) {
-            throw new CustomError(RESPONSE_CODE.SEND_MAIL_FAIL)
+            throw new CustomError(RESPONSE_CODE.SEND_MAIL_FAIL, e)
         }
 
         return info
