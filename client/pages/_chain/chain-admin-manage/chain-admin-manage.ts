@@ -123,7 +123,10 @@ export class ChainAdminManage implements ViewWillEnter {
     const r = await this.api.batchBindChain({ bindData })
     if (r.code === 0) {
       this.snackBar.success('绑定成功')
-      this.nav.back()
+      setTimeout(() => {
+        this.otherList = []
+        this.nav.back()
+      }, 400)
     } else {
       this.snackBar.error(`r_${r.code}`)
     }

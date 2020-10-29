@@ -28,8 +28,8 @@ export class LoginAccount {
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl(env === 'development' ? 'bngj@bnqkl.net' : '', [Validators.required, Validators.email]),
-    password: new FormControl(env === 'development' ? 'Qq1234' : '', [Validators.required, Validators.pattern(passwordReg)]),
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
   @asyncLoadingGenerator()
