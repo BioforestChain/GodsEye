@@ -161,6 +161,16 @@ export class NodeService {
     } else if (res.code === 10137) {
       console.log(NODE_LIST_TYPE.NOT_MATCH)
       Object.assign(detail, { status: NODE_LIST_TYPE.NOT_MATCH })
+    } else if (res.code === 1050) { // 这个也是矿机验证密码错误 = = 新版的
+      if (dbNode) { // 如果用的本地密码
+        // 矿机密码错误，直接本地密码删了，不做标记，用服务器的密码在请求一遍
+        // await this.deleteDbNode(detail.hostname)
+        this.getNodeDetailAjax(detail, true)
+      } else { // 如果用的服务器密码，就标记为失效节点
+        Object.assign(detail, { status: NODE_LIST_TYPE.INVALID })
+      }
+    } else {
+      Object.assign(detail, { status: NODE_LIST_TYPE.CLOSED })
     }
     this.nodeListSubject.next(this.nodeList)
     return detail
