@@ -20,10 +20,10 @@ export class SystemCmd {
             try {
                 switch (platform) {
                     case 'win32':
-                        child_process.execSync(`shutdown -s`)
+                        child_process.exec(`shutdown -s`)
                         break
                     case 'linux':
-                        child_process.execSync(`shutdown -h now`)
+                        child_process.exec(`shutdown -h now`)
                         break
                     default:
                         throw new Error(`Unsupport platform ${platform}`)

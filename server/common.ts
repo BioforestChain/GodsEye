@@ -1,5 +1,9 @@
 import * as path from 'path'
 
+export enum BCF_ERROR_CODE {
+    SYSTEMKEY_INCORRECT = '31001',
+}
+
 export enum HTTP_STATUS_CODE {
     OK = 200,
     BAD_REQUEST = 400,
@@ -123,7 +127,7 @@ export enum RESPONSE_CODE {
     IDENTITY_NOT_EXIST = 10133,
     /**不合法的host */
     INVALID_HOST = 10134,
-    /**添加节点失败 */
+    /**添加节点失败,节点通信异常 */
     ADD_NODE_FAIL = 10135,
     /**无该链权限 */
     NO_CHAIN_PERMISSION = 10136,
