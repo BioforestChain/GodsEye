@@ -42,8 +42,10 @@
       </a>
     </li>
   </ul>
+  <p class="hint" *ngIf="!selectMode">共有{{totalCount}}位管理员</p>
   <div class="empty empty-person" *ngIf="otherList.length === 0"></div>
-  <div class="offset-bottom" *ngIf="otherList.length !== 0"></div>
+  <div class="offset-bottom" *ngIf="selectMode && otherList.length !== 0"></div>
+  
   <!--<div *ngIf="me && notNodeAdmin(me.role)" [ngClass]="['add-btn',selectMode?'hidden':'']">
     <button mat-button class="normal" routerLink="../account-add" routerDirection="forward">{{ '新增' + newAccountName }}</button>
   </div>-->
