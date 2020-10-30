@@ -21,7 +21,7 @@
       </a>
     </li>
   </ul>
-  <p class="hint" *ngIf="!selectMode">共有{{totalCount}}位管理员</p>
+  <p class="hint" *ngIf="!selectMode && otherList.length !== 0">共有{{totalCount}}位管理员</p>
   <div class="empty empty-person" *ngIf="otherList.length === 0">当前没有可操作的链管理员</div>
   <div class="offset-bottom" *ngIf="selectMode && otherList.length !== 0"></div>
   <div [ngClass]="['batch-op-bar']" *ngIf="selectMode && otherList.length>0">

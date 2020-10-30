@@ -13,6 +13,7 @@ export async function saveFile(blob, name) {
   return new Promise((resolve, reject) => {
     window.resolveLocalFileSystemURL(cordova.file.externalRootDirectory, root => {
       const savedFileName = `${name}`
+      // @ts-ignore
       root.getFile(
         savedFileName,
         { create: true },

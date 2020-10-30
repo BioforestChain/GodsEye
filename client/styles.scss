@@ -581,6 +581,7 @@ mat-checkbox.common {
   }
   button {
     width: 25.25rem;
+    // TODO: 居中导致页面动画问题
     margin: 0 auto;
     margin-top: 2.33rem;
     display: block;

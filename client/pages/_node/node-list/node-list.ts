@@ -10,7 +10,6 @@ import { NodeService } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { NodeUpdateHelper } from '../node-update-helper'
 import moment from 'moment'
 
 @Component({
@@ -215,6 +214,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
 
   ngAfterViewInit() {
+    // TODO: 这里会导致在滑动过程中二级悬挂header闪烁，增加debounceTime可能会体验好一些
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(this.onContentScroll.bind(this))
   }
   onContentScroll() {
