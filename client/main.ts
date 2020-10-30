@@ -5,7 +5,6 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
 import { enableDebugTools } from '@angular/platform-browser'
 import { AppModule } from '@app/app.module'
 
-
 function main() {
   let modulePromise: any = null
   // @ts-ignore

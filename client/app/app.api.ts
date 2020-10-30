@@ -3,14 +3,21 @@ import { Ajax, Config } from '@helpers/ajax'
 import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
-
+import { Router } from '@angular/router'
+var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 @Injectable()
 export class Api {
   private ajax: Ajax
   ajaxCallback = (res, statusCode) => {
     // 是否断网
-    if (!window.navigator.onLine) {
+    let offline = false
+    if (navigator.connection) {
+      offline = navigator.connection.type === Connection.NONE
+    } else {
+      offline = !navigator.onLine
+    }
+    if (offline) {
       this.snackBar.error('网络连接失败')
       return Promise.reject(res)
     }
@@ -29,12 +36,18 @@ export class Api {
     }
     if (res && res.code) {
       this.snackBar.error(`r_${res.code}`)
+      if (res.code === 10131) {
+        // 节点被删除
+        if (this.router.url !== '/node/list') {
+          this.nav.navigateRoot(['node'])
+        }
+      }
     } else {
       this.snackBar.error('api_error')
     }
     return Promise.reject(res)
   }
-  constructor(private snackBar: SnackBar, private nav: NavController) {
+  constructor(private snackBar: SnackBar, private nav: NavController, private router: Router) {
     this.ajax = new Ajax(this.ajaxCallback)
     this.setServerIp(serverIp)
   }
