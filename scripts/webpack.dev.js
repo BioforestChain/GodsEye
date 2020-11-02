@@ -31,6 +31,13 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
         ],
         exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
       },
+      // {
+      //   test: /\.js$/,
+      //   use: [
+      //     '@angular-devkit/build-optimizer/webpack-loader',
+      //   ],
+      //   exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
+      // },
     ]
   },
   plugins: [
