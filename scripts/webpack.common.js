@@ -105,7 +105,8 @@ module.exports = function({ env }) {
         'ENV': JSON.stringify(env),
         'PORT': JSON.stringify(helpers.port),
         'HOST': JSON.stringify(helpers.host),
-        'BUILD_VERSION': moment().format('YYMMDD')
+        'BUILD_VERSION': moment().format('YYMMDD'),
+        'TEST_DATA': JSON.stringify(env === 'development' ? { email: 'bngj@bnqkl.net', password: 'Qq1234' } : {})
       }),
       new HtmlWebpackPlugins({
         template: `${baseDir}/client/index.html`,

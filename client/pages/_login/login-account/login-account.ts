@@ -9,7 +9,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { env } from '@helpers/constants'
+import { env, testData } from '@helpers/constants'
 
 @Component({
   selector: 'login-account',
@@ -28,8 +28,8 @@ export class LoginAccount {
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.pattern(passwordReg)]),
+    email: new FormControl(testData.email ||'', [Validators.required, Validators.email]),
+    password: new FormControl(testData.password || '', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
   @asyncLoadingGenerator()
