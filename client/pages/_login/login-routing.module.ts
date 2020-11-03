@@ -20,6 +20,7 @@ import { LoginAccount } from './login-account/login-account'
 import { LoginForget } from './login-forget/login-forget'
 import { LoginVerify } from './login-verify/login-verify'
 import { LoginReset } from './login-reset/login-reset'
+import { DBUsers } from '@helpers/db'
 
 
 const routes: Routes = [
@@ -55,7 +56,7 @@ const routes: Routes = [
     A11yModule,
     RouterModule.forChild(routes),
   ],
-  providers: [],
+  providers: [DBUsers],
 })
 export class TabsRoutingModule {
   constructor() {

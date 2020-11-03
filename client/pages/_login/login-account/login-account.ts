@@ -10,6 +10,7 @@ import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { env, testData } from '@helpers/constants'
+import { DBUsers } from '@helpers/db'
 
 @Component({
   selector: 'login-account',
@@ -24,11 +25,12 @@ export class LoginAccount {
     private appService: AppService,
     private snackBar: SnackBar,
     private confirm: Confirm,
+    private dbUsers: DBUsers,
     private loadingController: LoadingController
   ) {}
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl(testData.email ||'', [Validators.required, Validators.email]),
+    email: new FormControl(testData.email || '', [Validators.required, Validators.email]),
     password: new FormControl(testData.password || '', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
@@ -41,17 +43,21 @@ export class LoginAccount {
 
     if (res.code === 0) {
       if (res.data.status === 1) {
-        const sub = this.confirm.open({
-          type: 'regular',
-          title: 'l_firstLogin',
-          content: 'l_modifyPasswordOnFirstLogin',
-          btn1: '取消',
-          btn2: 'l_gotoModify',
-        }).afterClosed().subscribe(res => {
-          sub.unsubscribe()
-          if (res) this.nav.navigateForward(['login', 'reset', 'null'])
-        })
+        const sub = this.confirm
+          .open({
+            type: 'regular',
+            title: 'l_firstLogin',
+            content: 'l_modifyPasswordOnFirstLogin',
+            btn1: '取消',
+            btn2: 'l_gotoModify',
+          })
+          .afterClosed()
+          .subscribe(res => {
+            sub.unsubscribe()
+            if (res) this.nav.navigateForward(['login', 'reset', 'null'])
+          })
       } else {
+        await this.dbUsers.addUser({ email, password, uid: res.data.uid })
         this.appService.setUserInfo(Object.assign({}, { email }, res.data))
         this.nav.navigateRoot(['chain'])
       }
