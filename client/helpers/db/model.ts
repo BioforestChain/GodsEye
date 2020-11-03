@@ -26,7 +26,13 @@ export class UINodesModel extends Message<UINodesModel> {
   password!: string
 }
 
-export const dbSchema = {
-  servers: '&name,&host,s',
-  nodes: 'host,serverName,gensisBlockSignature,email,[serverName+gensisBlockSignature+host+email],s'
+@Type.d('user')
+export class UIUserModel extends Message<UIUserModel> {
+  static INC = 1
+  @Field.d(UIUserModel.INC++, 'string')
+  uid!: string
+  @Field.d(UIUserModel.INC++, 'string')
+  email!: string
+  @Field.d(UIUserModel.INC++, 'string')
+  password!: string
 }
