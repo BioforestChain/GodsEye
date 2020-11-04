@@ -589,13 +589,16 @@ export class LocalOp {
 
     @SetApiTag('SET_NODE_NAME')
     async setNodeName(ctx: KoaContext) {
-        const { name, gensisBlockSignature, hostname } = ctx.request.body
+        const { name, id } = ctx.request.body
+        const { role, uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const { gensisBlockSignature } = nodeInfo
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
         const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
         if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-        const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        await this.__nodeDB.model.updateOne({ hostname, gensisBlockSignature }, { $set: { name } })
+        await this.__nodeDB.model.updateOne({ _id: id }, { $set: { name } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 

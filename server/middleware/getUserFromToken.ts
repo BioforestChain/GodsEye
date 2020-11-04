@@ -3,13 +3,14 @@ import { Injectable } from '@bfchain/util'
 import { CustomError } from '../helpers/moduleError/customError'
 import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'
 import { logger } from '../logger'
+import { UserDB } from '../db/userDB'
 
 /**
  * koa-jwt验证用户token，用cookie的形式
  */
 @Injectable()
 export class GetUserFromToken implements BFChainGodEyes.MiddlewareInterface {
-    constructor(private __invalidTokenHelper: InvalidTokenHelper) {}
+    constructor(private __invalidTokenHelper: InvalidTokenHelper, private __userDB: UserDB) {}
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         const token = ctx.cookies.get('jwt')
@@ -25,7 +26,9 @@ export class GetUserFromToken implements BFChainGodEyes.MiddlewareInterface {
                 ctx.status = HTTP_STATUS_CODE.AUTH_ERROR
                 throw new CustomError(RESPONSE_CODE.NOT_LOG_IN)
             }
-            ctx.userInfo = userInfo
+            const dbUser = await this.__userDB.model.findOne({ uid: userInfo.uid }).lean()
+            if (!dbUser) throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+            ctx.userInfo = dbUser
         }
         await next()
     }

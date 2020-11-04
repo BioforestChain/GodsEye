@@ -4,7 +4,7 @@ import { TOKEN_EXPIRES } from '../common'
 import { Injectable } from '@bfchain/util'
 import { CacheHelper } from './cacheHelper'
 import { CachePersistenceDB } from '../db/cachePersistenceDB'
-export const secret = 'godEyes'
+export const secret = 'godEyes'//todo 放在配置文件里
 
 /**
  * jwt生成token

@@ -291,7 +291,8 @@ function restorePackageJson() {
   console.log(`start to run pkg package.json ...`)
   try {
     changePackageJson()
-    childProcess.execSync('pkg package.json -t node12-win-x64 --options "max_old_space_size=8172,no_deprecation"', { stdio: ['inherit', 'inherit', 'pipe'] })
+    const pkgTargets = process.argv[2]
+    childProcess.execSync(`pkg package.json -t ${pkgTargets} --options "max_old_space_size=8172,no_deprecation"`, { stdio: ['inherit', 'inherit', 'pipe'] })
     // childProcess.execSync('pkg package.json -t node12-linux-x64 --options "max_old_space_size=8172,no_deprecation"', { stdio: ['inherit', 'inherit', 'pipe'] })
     restorePackageJson()
   } catch (e) {

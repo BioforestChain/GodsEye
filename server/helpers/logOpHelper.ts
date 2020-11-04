@@ -1,9 +1,9 @@
-import { decodeByContext } from './jwtToken'
 import { Injectable } from '@bfchain/util'
 import { configHelper } from './config/configHelper'
 import { logger } from '../logger'
 import { LarkHelper } from './larkHelper'
 import { wrapMessage } from './wrapResult'
+import { format } from 'util'
 
 /**
  * 记录操作并发出相关消息
@@ -25,12 +25,14 @@ export class LogOpHelper {
     /**
      * 根据操作类型，打印日志，并向飞书发送消息提醒
      */
-    logOp(ctx: KoaContext, opType: string, respData?: BFChainGodEyes.ApiRetData) {
+    logOp(ctx: KoaContext, opType: string, respData?: BFChainGodEyes.ApiRetData, exContent?: any) {
         const userInfo = ctx.userInfo!
         let msg = `${this.preLog()} ${userInfo.name} 执行了 ${opType}`
         if (respData) {
+            if (respData.failCount === 0 && respData.successCount === 0) return
             msg += ` ${wrapMessage(respData)}`
         }
+        if (exContent) msg += format(exContent)
         logger.info(msg)
         this.__larkHelper.emit('sendMsg', msg)
     }

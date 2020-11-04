@@ -123,7 +123,7 @@ export class BaseUtil {
      * @param type 命令类型
      * @return 成功数量，失败数量，返回给客户端的内容
      */
-    calcResult(returnArr: BFChainGodEyes.ApiReturnType[], type: string, slicen = true): BFChainGodEyes.ApiRetData {
+    calcResult(returnArr: BFChainGodEyes.ApiReturnType[], type: string, slicen = false): BFChainGodEyes.ApiRetData {
         let successCount = 0
         let failCount = 0
         let successInfo: any[] = []
