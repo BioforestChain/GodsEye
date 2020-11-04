@@ -312,6 +312,8 @@ export const API_OPTION = {
     SET_NODE_NAME: { method: HTTP_METHODS.PUT, path: '/node/name', auth: 4 },
     /**下载前端apk */
     DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: '/apk/download', auth: 0 },
+    /**批量配置节点 */
+    SET_NODE_CONFIG_BATCH: { method: HTTP_METHODS.PUT, path: '/node/config', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -432,7 +434,7 @@ export const REGEX_OBJECT = {
 }
 
 /**项目版本 */
-export const VERSION = '0.0.1'
+export const VERSION = '1.0.0'
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000

@@ -797,11 +797,17 @@ export class CheckModel {
             GET_MAIL_SEND_CONFIG: {},
             SET_NODE_NAME: {
                 name: crco([stringOfLength2_16]),
-                hostname: crco([stringOfLengthGT0]),
-                gensisBlockSignature: crco([stringOfLengthGT0]),
+                id: crco([stringOfLengthGT0]),
+                // hostname: crco([stringOfLengthGT0]),
+                // gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             DOWNLOAD_APK: {
                 filename: crco([stringOfLengthGT0]),
+            },
+            SET_NODE_CONFIG_BATCH: {
+                hostnames: crco([notEmptyStringArray]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                config: crco([object]),
             },
         }
         return ruleConfigs

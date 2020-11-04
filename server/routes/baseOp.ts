@@ -187,8 +187,8 @@ export class BaseOp {
             role: args.role,
             status: USER_STATUS.UNACTICATED,
         }
-        await this.__mailHelper.sendAddUserMail(insertUser.email, password)
         await this.__userDB.addUser(insertUser)
+        await this.__mailHelper.sendAddUserMail(insertUser.email, password)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
