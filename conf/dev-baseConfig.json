@@ -21,7 +21,7 @@
     "mail": {
         "hostname": "xmn-mail-vps01.bnqkl.net",
         "port": 587,
-        "username": "godeyes-service@bnqkl.",
+        "username": "godeyes-service@bnqkl.net",
         "password": "Abc12345",
         "secure": false
     },

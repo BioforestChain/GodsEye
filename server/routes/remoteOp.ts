@@ -46,30 +46,8 @@ export class RemoteOp {
         //hostname是否已有记录
         const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
         if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-        // //验证节点密码
-        // const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY).catch(e => {
-        //     throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
-        // })
-        // if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
-        // //检查链是否匹配
-        // const nodeSystemInfo = await this.__nodeManageApi
-        //     .request(
-        //         hostname,
-        //         port,
-        //         {
-        //             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-        //             verifyKey: password,
-        //         },
-        //         CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
-        //     )
-        //     .catch(e => {
-        //         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
-        //     })
-        // if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
-        //     throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_MATCH)
         const nodeInsertInfo = new this.__nodeDB.model({ creator: uid, name, hostname, password, gensisBlockSignature, port })
         const insertResult = await nodeInsertInfo.save()
-        // await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, gensisBlockSignature, port })
         const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
         const addresses: string[] = Object.keys(accounts)
         const results = await this.__operationalHelper.setAndBindIdentity(hostname, port, password, uid, gensisBlockSignature, secrets, addresses)
@@ -123,26 +101,6 @@ export class RemoteOp {
                 //hostname是否已有记录
                 const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
                 if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-                // //验证节点密码
-                // const isCanCallNode = await this.__nodeManageApi.request(hostname, port, { systemKey: password }, CHAIN_API_PATH.VERIFY_SYSTEM_KEY)
-                // if (!isCanCallNode.success) throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, isCanCallNode.message)
-                // //检查链是否匹配
-                // const nodeSystemInfo = await this.__nodeManageApi
-                //     .request(
-                //         hostname,
-                //         port,
-                //         {
-                //             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                //             verifyKey: password,
-                //         },
-                //         CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
-                //     )
-                //     .catch(e => {
-                //         throw new CustomError(RESPONSE_CODE.ADD_NODE_FAIL, e.message || e)
-                //     })
-                // if (!nodeSystemInfo.success || !nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
-                //     throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
-                // await this.__nodeDB.insertNode({ creator: uid, name, hostname, password, gensisBlockSignature, port })
                 const nodeInsertInfo = new this.__nodeDB.model({ creator: uid, name, hostname, password, gensisBlockSignature, port })
                 const insertResult = await nodeInsertInfo.save()
                 result._id = insertResult._id
@@ -494,7 +452,7 @@ export class RemoteOp {
                     ) => {
                         await this.__nodeIdentityDB.model.updateOne(
                             { address, hostname, gensisBlockSignature },
-                            { $set: { key: secret.key, secondKey: secret.secondKey } }
+                            { $set: { key: secret.key, secondKey: secret.secondKey, nodePassword: newPassword } }
                         )
                     }
                     const subPromiseArr = []
