@@ -24,6 +24,9 @@ export class DBServers {
   }
 
   async getServers() {
+    if(!this.store){
+      return []
+    }
     const servers = await this.store.toArray()
     return servers.map(item => this.deserialize(item.s)) as Server[]
   }

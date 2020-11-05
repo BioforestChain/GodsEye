@@ -175,7 +175,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
         this.snackBar.success('添加节点成功')
-        await this.nodeService.addNode({ host: params.host.split(':')[0], password: value.nodePassword })
+        await this.nodeService.addNode({ _id: res.data._id, host: params.host.split(':')[0], password: value.nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       }
@@ -184,7 +184,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       }
       if (res.data.status === ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL) {
         this.snackBar.success('添加节点成功,但没绑定受托人')
-        await this.nodeService.addNode({ host: params.host.split(':')[0], password: value.nodePassword })
+        await this.nodeService.addNode({_id: res.data._id, host: params.host.split(':')[0], password: value.nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       }
