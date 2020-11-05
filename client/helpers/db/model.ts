@@ -24,6 +24,10 @@ export class UINodesModel extends Message<UINodesModel> {
   host!: string
   @Field.d(UINodesModel.INC++, 'string')
   password!: string
+  @Field.d(UINodesModel.INC++, 'string')
+  uid!: string
+  @Field.d(UINodesModel.INC++, 'string')
+  _id!: string
 }
 
 @Type.d('user')
