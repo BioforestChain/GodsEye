@@ -10,6 +10,7 @@ const SENDMSG_URL = 'https://open.feishu.cn/open-apis/message/v4/send/'
 const GETGROUPLIST_URL = 'https://open.feishu.cn/open-apis/chat/v4/list'
 /**上线敢死队的id */
 const GROUPID = 'oc_ab703a5f429381a37b2df50ff757c5d0'
+// oc_cc5081aba52b1d2923615ab9f1fc27e0 @wyq 上帝之眼群的 id
 /**机器人的appid */
 const APPSECRET = {
     app_id: 'cli_9e0a23b479a8d00e',
