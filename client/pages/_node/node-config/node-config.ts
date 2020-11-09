@@ -25,6 +25,7 @@ import cloneDeep from 'lodash.clonedeep'
 export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   constructor(
     private nodeConfigService: NodeConfigService,
+    private nodeService: NodeService,
     private modal: ModalController,
     private route: ActivatedRoute,
     private confirm: Confirm,
@@ -46,11 +47,19 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   configSub: Subscription
   tabSelectedIndex: number = 0
   lastIndex: number = 0
+  nodeListSub
+
   async ionViewWillEnter() {
-    const host = this.route.snapshot.paramMap.get('host')
-    if (host !== 'null') {
-      this.nodeConfigService.host = host
-      this.host = host
+    const id = this.route.snapshot.paramMap.get('id')
+    if (id !== 'null') {
+      this.nodeListSub = this.nodeService.nodeListObservable.subscribe(list=>{
+        const node = list.find(x=>x._id===id)
+        if(node){
+          this.nodeConfigService.host = node.hostname
+          this.host = node.hostname
+        }
+      })
+      
     } else {
       this.nodeConfigService.host = null
       this.host = null

@@ -48,7 +48,7 @@ interface BatchAddNodeIdentityResult {
   selector: 'node-identity-add',
   templateUrl: 'node-identity-add.html',
 })
-export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
+export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
   pageStatus: 'input' | 'result' = 'input'
   mode: 'batch' | 'single' = 'batch'
   result: BatchAddNodeIdentityResult
@@ -96,12 +96,19 @@ export class NodeIdentityAdd implements ViewDidEnter, ViewWillLeave {
       if (s !== item) item.removing = false
     })
   }
+  ionViewWillEnter(){
+    const id = this.route.snapshot.paramMap.get('id')
+    this.nodeService.nodeListObservable.subscribe(list=>{
+      const node = list.find(x=>x._id===id)
+      if(node){
+        this.host = node.hostname
+      }
+    })
+  }
   ionViewDidEnter() {
     this.form.controls['nodeIp'].disable()
-    const host = this.route.snapshot.paramMap.get('host')
-    if (host !== 'null') {
-      this.form.controls['nodeIp'].setValue(host)
-      this.host = host
+    if (this.host !== 'null') {
+      this.form.controls['nodeIp'].setValue(this.host)
     }
     this.addSecretKey()
     // window.addEventListener(clickEvent, this.resetRemoving)

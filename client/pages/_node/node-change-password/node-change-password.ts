@@ -26,12 +26,16 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   isShowPassword = false
 
   public form = new FormGroup({
-    oldPassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)], [
-      control => {
-        this.form.controls['newPassword'].updateValueAndValidity()
-        return Promise.resolve(null)
-      },
-    ]),
+    oldPassword: new FormControl(
+      '',
+      [Validators.required, Validators.pattern(nodePasswordReg)],
+      [
+        control => {
+          this.form.controls['newPassword'].updateValueAndValidity()
+          return Promise.resolve(null)
+        },
+      ]
+    ),
     newPassword: new FormControl(
       '',
       [Validators.required, Validators.pattern(nodePasswordReg)],
@@ -52,7 +56,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       return Promise.resolve(null)
     }),
   })
-  host: string
+  id: string
   isBatch: boolean = false
   nodeList
   selectedList: string[]
@@ -69,11 +73,10 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {
-    this.host = this.route.snapshot.paramMap.get('host')
-    if (this.host === 'null') {
+    this.id = this.route.snapshot.paramMap.get('id')
+    if (this.id === 'null') {
       this.isBatch = true
     } else {
-      this.selectedList = [this.host]
       this.step = 2
     }
   }
@@ -83,6 +86,12 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+      if (this.id) {
+        const node = nodeList.find(x => x._id === this.id)
+        if (node) {
+          this.selectedList = [node.hostname]
+        }
+      }
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
   }
@@ -113,7 +122,6 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     this.step = 2
   }
-
 
   @asyncLoadingGenerator()
   async submit() {
@@ -159,7 +167,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
     }
     if (Object.keys(params).length === 0) {
-      if (this.host) {
+      if (this.id) {
         this.snackBar.error('旧密码错误')
       } else {
         this.snackBar.error('全部节点旧密码错误')
@@ -191,7 +199,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       } else {
         this.nav.back()
       }
-    }else {
+    } else {
       this.nav.back()
     }
   }

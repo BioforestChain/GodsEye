@@ -252,10 +252,10 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
           d.unsubscribe()
         })
     } else {
-      this.nav.navigateForward(['node', 'change-password', this.node.hostname])
+      this.nav.navigateForward(['node', 'change-password', this.node._id])
     }
   }
   handleConfigDisk() {
-    this.nav.navigateForward(['node', 'node-config-disk', this.node.hostname])
+    this.nav.navigateForward(['node', 'node-config-disk', this.node._id])
   }
 }
