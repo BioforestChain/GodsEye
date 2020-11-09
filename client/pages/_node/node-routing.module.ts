@@ -68,7 +68,7 @@ const routes: Routes = [
       { path: 'add/:type', component: NodeAdd },
       { path: 'shutdown', component: NodeShutdown },
       { path: 'change-password/:host', component: NodeChangePassword },
-      { path: 'detail/:host', component: NodeDetail },
+      { path: 'detail/:id', component: NodeDetail },
       { path: 'identity-detail/:host/:address/:owner', component: NodeIdentityDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
       { path: 'identity-batch', component: NodeIdentityBatch },

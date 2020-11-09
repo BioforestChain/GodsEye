@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import { NodeService } from '@pages/_node/node.service'
+import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { asyncLoadingGenerator } from '@helpers/decorators'
@@ -26,18 +26,18 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   @ViewChild('tabGroup') tabGroup
   showStickMenu = false
   fixListHeader = false
-  nodeListAll = []
-  nodeListClose = []
-  nodeListOpen = []
-  nodeListInvalid = []
-  nodeListNoIdentity = []
-  nodeListNoBindIdentity = []
-  nodeListUpdate = []
-  nodeListMy = []
+  nodeListAll: NodeDetail[] = []
+  nodeListClose: NodeDetail[] = []
+  nodeListOpen: NodeDetail[] = []
+  nodeListInvalid: NodeDetail[] = []
+  nodeListNoIdentity: NodeDetail[] = []
+  nodeListNoBindIdentity: NodeDetail[] = []
+  nodeListUpdate: NodeDetail[] = []
+  nodeListMy: NodeDetail[] = []
   packageTypes = ['unknown', 'PC节点', '移动节点']
   versionTypes = ['unknown', '正式版', '尝鲜版']
   versionList = []
-  osDisplay = { win32:'Windows', linux:'Linux' }
+  osDisplay = { win32: 'Windows', linux: 'Linux' }
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   goVersionDetail(v) {
     this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
@@ -91,8 +91,12 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.versionList = this.nodeService.versionList
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
-        const da = moment(a.createdAt).toDate().getTime()
-        const db = moment(b.createdAt).toDate().getTime()
+        const da = moment(a.createdAt)
+          .toDate()
+          .getTime()
+        const db = moment(b.createdAt)
+          .toDate()
+          .getTime()
         if (da === db) {
           return 0
         } else {
@@ -110,7 +114,11 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
       this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
-        return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY && item.creator === this.userInfo.uid
+        return (
+          item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
+          item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY &&
+          item.creator === this.userInfo.uid
+        )
       })
       this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
         return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
@@ -266,7 +274,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
           d.unsubscribe()
         })
     } else {
-      this.nav.navigateForward(['node', 'detail', item.hostname])
+      this.nav.navigateForward(['node', 'detail', item._id])
     }
   }
   ngOnDestroy() {

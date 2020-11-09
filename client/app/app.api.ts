@@ -4,6 +4,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
 import { Router } from '@angular/router'
+import { GetNodeListResponse } from 'types/api'
 var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 @Injectable()
@@ -142,7 +143,7 @@ export class Api {
   }) {
     return this.ajax.post('/node/batch', params)
   }
-  getNodeList(params: { gensisBlockSignature: string; uid?: string }) {
+  getNodeList(params: { gensisBlockSignature: string; uid?: string }) :Promise<GetNodeListResponse> {
     return this.ajax.get('/node/list', params)
   }
   batchDeleteNode(params: { hostnames: string[]; gensisBlockSignature: string }) {

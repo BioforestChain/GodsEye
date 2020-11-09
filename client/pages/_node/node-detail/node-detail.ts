@@ -7,11 +7,12 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
-import { NodeService } from '@pages/_node/node.service'
-import { NodeUpdateHelper } from '../node-update-helper'
+import { NodeService, NodeDetail as NodeDetailInfo } from '@pages/_node/node.service'
+import { NodeUpdateHelper, NodeUpdateInfo } from '../node-update-helper'
 import { cryptoSha256 } from '@helpers/utils'
 import { MatDialog } from '@angular/material/dialog'
 import { FormGroup, FormControl, Validators } from '@angular/forms'
+interface LocalNodeInfo extends NodeUpdateInfo {}
 @Component({
   selector: 'node-detail',
   templateUrl: 'node-detail.html',
@@ -33,10 +34,9 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
 
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
-  host: string
-  node
+  id: string
+  node: LocalNodeInfo
   noBindIdentityList = []
-  addressList: { address: string; username: string }[] = []
   nodeListSub
   form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(16), Validators.minLength(2)]),
@@ -56,7 +56,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
 
     const res = await this.api.setNodeName({
       name,
-      hostname: this.host,
+      hostname: this.node.hostname,
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {
@@ -97,14 +97,11 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     this.dialogRef = this.dialog.open(this.dialogModifyNodeName, { data: this.node })
   }
   async ionViewWillEnter() {
-    this.host = this.route.snapshot.paramMap.get('host')
+    this.id = this.route.snapshot.paramMap.get('id')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
-      this.node = nodeList.find(item => item.hostname === this.host)
+      const x = nodeList.find(item => item._id === this.id)
+      this.node = { ...x, progress: 0, upgradeStatus: 'unstarted' }
       this.form.setValue({ name: this.node.name || '' })
-      if (this.node && this.node.addressList) {
-        this.addressList = this.node.addressList.map(item => item.address)
-        this.getNodeIdentity()
-      }
     })
   }
   @asyncLoadingGenerator()
@@ -148,21 +145,11 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     }
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
-  // @asyncLoadingGenerator()
-  async getNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-    if (res.code === 0) {
-      this.noBindIdentityList = []
-      res.data.forEach(item => {
-        if (!this.addressList.includes(item.address)) this.noBindIdentityList.push(item)
-      })
-    }
-  }
 
   @asyncLoadingGenerator()
   async deleteNode() {
     const res = await this.api.batchDeleteNode({
-      hostnames: [this.host],
+      hostnames: [this.node.hostname],
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {
@@ -191,9 +178,9 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
 
   @asyncLoadingGenerator()
   async doShutdownNode() {
-    const { password } = await this.nodeService.getDbNode(this.host)
+    const { password } = await this.nodeService.getDbNodeById(this.id)
     const res = await this.api.batchNodeClose({
-      data: { [this.host]: await cryptoSha256(password) },
+      data: { [this.node.hostname]: await cryptoSha256(password) },
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {

@@ -66,31 +66,14 @@
     </div>
   </div>
 
-  <div class="add-identity" [routerLink]="'/node/identity/' + this.host" routerDirection="forward">
+  <div class="add-identity" [routerLink]="'/node/identity/' + this.node.hostname" routerDirection="forward">
     <span class="i-icon icon_status"></span>
     <p>身份管理</p>
     <span class="i-icon icon_more"></span>
-    <!-- <div>
-      <div class="title">{{ '身份列表' | fanyi }}</div>
-      <a *ngIf="noBindIdentityList" [routerLink]="['../../identity-rebind', host]" routerDirection="forward">{{'n_failedDelegates'|fanyi}}({{noBindIdentityList.length}})</a>
-    </div>
-    <a class="add-secret-btn" [routerLink]="['../../identity-add', host]" routerDirection="forward">
-      <span class="i-icon icon_add_circle_blue"></span>
-      <div>{{ 'n_addDelegate' | fanyi }}</div>
-    </a>
-    <ul>
-      <li *ngFor="let item of node.addressList" class="list-item" (click)="handleIdentityClick(item.address)">
-        <div>
-          <div>{{ item.username }}</div>
-          <div>{{ item.address }}<span *ngIf="!item.username"> (非受托人)</span> </div>
-        </div>
-        <a><span class="i-icon icon_more"></span></a>
-      </li>
-    </ul> -->
   </div>
   <!-- 底部banner -->
   <div class="banner">
-    <div class="btn" [routerLink]="['../../node-config', host]">
+    <div class="btn" [routerLink]="['../../node-config', node.hostname]">
       <span class="i-icon menu-chain"></span>
       <div>{{ 'n_runConfig' | fanyi }}</div>
     </div>
