@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { clickEvent, NODE_LIST_TYPE } from '@helpers/constants'
-import { NodeService } from '@pages/_node/node.service'
+import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AbstractControl, FormControl, Validators, FormGroup, FormGroupDirective } from '@angular/forms'
 import { asyncLoadingGenerator } from '@helpers/decorators'
@@ -22,7 +22,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   diskIndex = 0
   form = new FormGroup({})
   nodeListSub
-  node
+  node: NodeDetail
   chainInfo = this.appService.getChainInfo()
   @ViewChild('scroller') scroller
   @ViewChild(FormGroupDirective) formDirective
@@ -73,7 +73,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
     const clearPath = Object.keys(this.form.value).map(k => this.form.value[k])
     const res = await this.api.setSystemConfig({
       hostname: this.node.hostname,
-      gensisBlockSignature: this.node.gensisBlockSignature,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       port: this.node.port,
       data: {
         verifyKey: '',
@@ -96,9 +96,9 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   ngOnInit() {}
   ionViewWillEnter() {
     // window.addEventListener(clickEvent, this.resetRemoving)
-    const host = this.route.snapshot.paramMap.get('host')
+    const id = this.route.snapshot.paramMap.get('id')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      const node = nodeList.find(item => item.hostname === host)
+      const node = nodeList.find(item => item._id === id)
       if (node) {
         this.node = node
         this.reloadConfig(node)

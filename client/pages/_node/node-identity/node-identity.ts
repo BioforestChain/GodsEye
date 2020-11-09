@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { NodeService } from '../node.service'
+import { NodeService, NodeDetail } from '../node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { Confirm } from '@helpers/confirm'
@@ -27,11 +27,11 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   boundedIdentityList = []
   unboundedIdentityList = []
-  host
+  id
   _selectMode = false
   nodeListSub
   result
-  node
+  node:NodeDetail
   step: 1 | 2 | 3 = 1
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
@@ -46,9 +46,9 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
 
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    this.host = this.route.snapshot.paramMap.get('host')
+    this.id = this.route.snapshot.paramMap.get('id')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
-      this.node = nodeList.find(item => item.hostname === this.host)
+      this.node = nodeList.find(item => item._id === this.id)
       if (this.node && this.node.addressList) {
         this.boundedIdentityList = this.node.addressList.map(x => {
           return { ...x, checked: false }
@@ -104,7 +104,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async handleDeleteIdentities() {
     const addresses = this.list.filter(x => x.checked).map(x => x.address)
-    const res = await this.api.batchDeleteNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature, addresses })
+    const res = await this.api.batchDeleteNodeIdentity({ hostname: this.node.hostname, gensisBlockSignature: this.chainInfo.gensisBlockSignature, addresses })
     if (res.code === 0) {
       this.snackBar.success('批量删除成功')
       await this.nodeService.updateNodeList()
@@ -115,7 +115,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   gotoIdentityAdd() {
     if (this.node.hasAuth === true) {
-      this.nav.navigateForward(['node', 'identity-add', `${this.host}`])
+      this.nav.navigateForward(['node', 'identity-add', `${this.id}`])
     } else {
       const d = this.confirm
         .open({
@@ -136,14 +136,14 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   handleIdentityClick(item) {
     if (!this.selectMode && this.viewMode === 'bounded') {
-      this.nav.navigateForward(['node', 'identity-detail', `${this.host}:${this.node.port}`, item.address, this.node.creator])
+      this.nav.navigateForward(['node', 'identity-detail', `${this.node.hostname}:${this.node.port}`, item.address, this.node.creator])
     } else {
       item.checked = !item.checked
     }
   }
   @asyncLoadingGenerator()
   async reloadNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ hostname: this.host, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    const res = await this.api.getNodeIdentity({ hostname: this.node.hostname, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.unboundedIdentityList = []
       res.data.forEach(item => {
@@ -165,7 +165,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async handleSubmit() {
-    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: [this.host] })
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: [this.node.hostname] })
     if (res.code === 0) {
       this.result = res.data
       this.step = 2
