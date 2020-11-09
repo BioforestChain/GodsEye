@@ -11,6 +11,7 @@ import { SnackBar } from '@helpers/snackbar'
 import XLSX from 'xlsx'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
+import { ApiNodeListItem } from 'types/api'
 
 const s2ab = function(s) {
   let buf = new ArrayBuffer(s.length)
@@ -19,14 +20,8 @@ const s2ab = function(s) {
   return buf
 }
 
-export interface NodeDetail {
-  _id: string
-  createAt: string
+export interface NodeDetail extends ApiNodeListItem {
   addressList: { address: string; username: string }[]
-  hostname: string
-  name: string
-  port: number
-  updateAt: string
   delay?: number
   osType?: string
   accumulativeReward?: number
@@ -44,7 +39,7 @@ export interface NodeDetail {
 
 @Injectable()
 export class NodeService {
-  private nodeListSubject: ReplaySubject<any> = new ReplaySubject(1)
+  private nodeListSubject: ReplaySubject<NodeDetail[]> = new ReplaySubject(1)
   nodeListObservable = this.nodeListSubject.asObservable()
   nodeList: NodeDetail[] = []
   versionList = []
@@ -65,12 +60,10 @@ export class NodeService {
     const { data } = await this.api.getNodeList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     await this.updateVersionList()
     const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map(item => {
-      item.identityStatus = NODE_LIST_TYPE.IDENTITY
-      return item
+      return { ...item, identityStatus: NODE_LIST_TYPE.IDENTITY } as NodeDetail
     })
     const noIdentity = (data[NODE_LIST_TYPE_API.HAVE_NOT_IDENTITY] || []).map(item => {
-      item.identityStatus = NODE_LIST_TYPE.NOT_IDENTITY
-      return item
+      return { ...item, identityStatus: NODE_LIST_TYPE.NOT_IDENTITY } as NodeDetail
     })
     this.nodeList = [].concat(identity, noIdentity).map(item => {
       item.status = NODE_LIST_TYPE.ALL
@@ -191,6 +184,10 @@ export class NodeService {
       uid: this.userInfo.uid,
       host,
     })
+    return node
+  }
+  async getDbNodeById(_id: string) {
+    const node = await this.dbNodes.getNodeById({ _id })
     return node
   }
   async getDbNodes() {

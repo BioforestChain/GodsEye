@@ -7,11 +7,11 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
-import { NodeService } from '@pages/_node/node.service'
+import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import socket from 'socket.io-client'
 import { cryptoSha256 } from '@helpers/utils'
-import { NodeUpdateHelper } from '../node-update-helper'
+import { NodeUpdateHelper, NodeUpdateInfo } from '../node-update-helper'
 const PROGRESS_CODES = {
   P01: '关闭节点服务',
   P02: '备份原程序',
@@ -25,18 +25,8 @@ const PROGRESS_CODES = {
   P09: '升级出错,重启节点服务',
   P10: '升级出错,关闭节点服务',
 }
-type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
-interface NodeInfo {
-  upgradeStatus: UpgradeStatus
-  selected: boolean
-  progress: number
-  channel?: SocketIOClient.Socket
-  password: string
-  hostname: string
-  port: number
-  delay: number
-  version: string
-  isUpdating: boolean
+interface NodeInfo extends NodeUpdateInfo{
+  selected:boolean
 }
 @Component({
   selector: 'node-update',

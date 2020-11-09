@@ -58,6 +58,11 @@ export class DBNodes {
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }
+  async getNodeById({ _id }) {
+    const node = await this.store.get({_id})
+    if (node && node.s) return this.deserialize(node.s) as Node
+    return null
+  }
   async deleteNode({ serverName, gensisBlockSignature, host, uid }) {
     await this.store.where({ serverName, gensisBlockSignature, host, uid }).delete()
   }

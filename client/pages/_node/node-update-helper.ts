@@ -1,6 +1,8 @@
 import socket from 'socket.io-client'
 import { Injectable } from '@angular/core'
 import { AppService } from '@app/app.service'
+import { ApiNodeListItem } from 'types/api'
+import { NodeDetail } from './node.service'
 
 const CODES = {
   P00: '初始',
@@ -41,29 +43,20 @@ const CODES = {
 }
 
 type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
-interface NodeInfo {
+export interface NodeUpdateInfo extends NodeDetail{
   upgradeStatus: UpgradeStatus
-  selected: boolean
   progress: number
   channel?: SocketIOClient.Socket
-  password: string
-  hostname: string
-  port: number
-  delay: number
-  version: string
-  // 这个字段跟NodeUpdateHelper.isUpdating(node: NodeInfo)  是不重复的
-  // 这个字段用于保存状态到node service
-  isUpdating: boolean
 }
 interface UpdateOptions {
-  success: (node: NodeInfo) => void
+  success: (node: NodeUpdateInfo) => void
 }
 
 @Injectable()
 export class NodeUpdateHelper {
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   constructor(private appService: AppService) {}
-  isUpdating(node: NodeInfo) {
+  isUpdating(node: NodeUpdateInfo) {
     return ['download', 'update'].includes(node.upgradeStatus)
   }
   close(channel: SocketIOClient.Socket) {
@@ -78,7 +71,7 @@ export class NodeUpdateHelper {
       console.error(e)
     }
   }
-  async update(node: NodeInfo, options?: UpdateOptions) {
+  async update(node: NodeUpdateInfo, options?: UpdateOptions) {
     if (this.isUpdating(node)) {
       log(node, `requsting progress (resume mode)`)
       await this.reportProgress(node.channel, node, null, options)
@@ -109,7 +102,7 @@ export class NodeUpdateHelper {
       node.upgradeStatus = 'fail'
     }
   }
-  async reportProgress(channel: SocketIOClient.Socket, node: NodeInfo, updateInfo?, options?: UpdateOptions) {
+  async reportProgress(channel: SocketIOClient.Socket, node: NodeUpdateInfo, updateInfo?, options?: UpdateOptions) {
     const handle = channel.on('upgrade/progress', async data => {
       node.progress = data.progress
 
@@ -162,7 +155,7 @@ export class NodeUpdateHelper {
       })
     })
   }
-  async checkForUpdate(channel: SocketIOClient.Socket, node: NodeInfo) {
+  async checkForUpdate(channel: SocketIOClient.Socket, node: NodeUpdateInfo) {
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
       channel.emit('post/upgrade/info', { verifyType: '001', gensisBlockSignature: this.gensisBlockSignature, verifyKey }, async data => {
@@ -176,7 +169,7 @@ export class NodeUpdateHelper {
       })
     })
   }
-  async downloadUpdatePack(channel: SocketIOClient.Socket, node: NodeInfo, version) {
+  async downloadUpdatePack(channel: SocketIOClient.Socket, node: NodeUpdateInfo, version) {
     node.upgradeStatus = 'download'
     return new Promise((resolve, reject) => {
       log(node, `downloading update ---------`)
@@ -185,7 +178,7 @@ export class NodeUpdateHelper {
       })
     })
   }
-  async startUpdate(channel: SocketIOClient.Socket, node: NodeInfo, version) {
+  async startUpdate(channel: SocketIOClient.Socket, node: NodeUpdateInfo, version) {
     node.upgradeStatus = 'update'
     const verifyKey = node.password
     return new Promise((resolve, reject) => {
