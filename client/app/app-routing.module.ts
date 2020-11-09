@@ -1,5 +1,5 @@
 import { Injectable, NgModule } from '@angular/core'
-import { Routes, RouterModule, CanActivate, Router, PreloadAllModules } from '@angular/router'
+import { Routes, RouterModule, CanActivate, Router, NoPreloading, PreloadAllModules } from '@angular/router'
 import { CommonModule } from '@angular/common'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 
@@ -21,7 +21,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { DBNodes, DBServers } from '@helpers/db'
 import { DBBase } from '@helpers/db/base'
-
+import { env } from '@helpers/constants'
 @Injectable({ providedIn: 'root' })
 export class checkLoginMachine implements CanActivate {
   constructor(private router: Router) {}
@@ -42,7 +42,6 @@ const routes: Routes = [
   //   component: Login,
   //   canActivate: [checkLoginMachine],
   // },
-
 ]
 
 @NgModule({
@@ -60,7 +59,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     IonicModule,
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
+    RouterModule.forRoot(routes, { preloadingStrategy: env === 'production' ? PreloadAllModules : NoPreloading }),
   ],
   providers: [Api, AppService, DBBase, DBServers, DBNodes, SnackBar, Confirm],
   exports: [RouterModule],

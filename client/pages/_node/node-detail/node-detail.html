@@ -56,11 +56,11 @@
         <span>{{ 'n_currentVersion' | fanyi }}</span>
       </div>
       <div class="detail-item">
-        <span>{{ node.createAt | dateFormat }}</span>
+        <span>{{ node.createdAt | date:'yyyy-MM-dd' }}</span>
         <span>{{'n_createTime' | fanyi }}</span>
       </div>
       <div class="detail-item">
-        <span>{{ node.updateAt | dateFormat }}</span>
+        <span>{{ node.updatedAt | date:'yyyy-MM-dd' }}</span>
         <span>{{ 'n_updateTime'| fanyi }}</span>
       </div>
     </div>
