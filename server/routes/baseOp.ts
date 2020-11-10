@@ -24,6 +24,7 @@ import { OperationalHelper } from '../helpers/operationalHelper'
 import { logger } from '../logger'
 import { SetApiTag } from '../helpers/apiTagHelper'
 import { configHelper } from '../helpers/config/configHelper'
+import { NodeIdentityDB } from '../db/NodeIdentityDB'
 
 // const serverBaseInfoCache = new CacheHelper()
 
@@ -31,6 +32,7 @@ import { configHelper } from '../helpers/config/configHelper'
 export class BaseOp {
     constructor(
         private __randomStringHelper: RandomStringHelper,
+        private __nodeIdentityDB: NodeIdentityDB,
         private __userDB: UserDB,
         private __systemCmd: SystemCmd,
         private __logOpHelper: LogOpHelper,
@@ -45,9 +47,9 @@ export class BaseOp {
      * 登录
      */
     @SetApiTag('LOGIN')
-    async login(ctx: KoaContext) {
-        const body = ctx.request.body
-        const user = await this.__userDB.checkUser(body.email, body.password).catch(e => {
+    async login(ctx: KoaContext<'LOGIN'>) {
+        const { email, password } = ctx.request.body
+        const user = await this.__userDB.checkUser(email, password).catch(e => {
             logger.debug(e.message || e)
             throw new CustomError(RESPONSE_CODE.LOGIN_CHECK_FAIL)
         })
@@ -70,7 +72,7 @@ export class BaseOp {
      * 登出
      */
     @SetApiTag('LOGOUT')
-    async logout(ctx: KoaContext) {
+    async logout(ctx: KoaContext<'LOGOUT'>) {
         const user = ctx.userInfo
         if (user) await this.__invalidTokenHelper.set(user.uid)
         ctx.cookies.set('jwt')
@@ -81,7 +83,7 @@ export class BaseOp {
      * 获取,发送验证码
      */
     @SetApiTag('GET_VERIFICATION_CODE')
-    async getVerificationCode(ctx: KoaContext) {
+    async getVerificationCode(ctx: KoaContext<'GET_VERIFICATION_CODE'>) {
         let email
         const user = ctx.userInfo
         if (user) email = user.email
@@ -112,7 +114,7 @@ export class BaseOp {
      * 验证验证码
      */
     @SetApiTag('VERIFY_VERIFICATION_CODE')
-    async verifyCode(ctx: KoaContext) {
+    async verifyCode(ctx: KoaContext<'VERIFY_VERIFICATION_CODE'>) {
         const { email, code } = ctx.request.body
         const codeInfo = await this.__verificationDB.getByEmail(email)
         if (codeInfo && codeInfo.status === VERIFICATION_CODE_STATUS.ACTICATED) {
@@ -132,7 +134,7 @@ export class BaseOp {
      * 重置密码
      */
     @SetApiTag('RESET_USER_PASSWORD')
-    async resetUserPassword(ctx: KoaContext) {
+    async resetUserPassword(ctx: KoaContext<'RESET_USER_PASSWORD'>) {
         const { email, newPassword } = ctx.request.body
         const codeInfo = await this.__verificationDB.getByEmail(email)
         //未获取验证码或验证码未激活
@@ -148,6 +150,7 @@ export class BaseOp {
         if (user.password !== newPassword) {
             const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
             if (user.status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
+            await this.__nodeIdentityDB.model.deleteMany({ creator: user.uid })
             await this.__userDB.model.updateOne({ email }, { $set: updateData })
             // await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
             // //验证的时候不删除,这里删除(不删除,mongodb会自动删除,而且留着可以限制验证码发送间隔)
@@ -162,7 +165,7 @@ export class BaseOp {
      * 关机
      */
     @SetApiTag('SHUTDOWN')
-    async shutDown(ctx: KoaContext) {
+    async shutDown(ctx: KoaContext<'SHUTDOWN'>) {
         const { password } = ctx.request.body
         const myPassword = ctx.userInfo!.password
         if (myPassword !== password) {
@@ -178,13 +181,13 @@ export class BaseOp {
      */
     @SetApiTag('ADD_USER')
     async addUser(ctx: KoaContext) {
-        const args = ctx.request.body
+        const { email, name, role } = ctx.request.body
         const password = this.__randomStringHelper.generateRandomPassword(8)
         const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
             password,
-            email: args.email,
-            name: args.name,
-            role: args.role,
+            email,
+            name,
+            role,
             status: USER_STATUS.UNACTICATED,
         }
         await this.__userDB.addUser(insertUser)
@@ -208,8 +211,6 @@ export class BaseOp {
             //森严的阶级制度!
             if (role === ROLE.SUPER_ADMIN) {
                 if (targetUser.role !== ROLE.USER && targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
-            } else if (role === ROLE.ADMIN) {
-                if (targetUser.role !== ROLE.USER) throw 'should be user'
             } else {
                 throw `your role wrong`
             }
@@ -241,8 +242,6 @@ export class BaseOp {
                 //森严的阶级制度!
                 if (role === ROLE.SUPER_ADMIN) {
                     if (targetUser.role !== ROLE.USER && targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
-                } else if (role === ROLE.ADMIN) {
-                    if (targetUser.role !== ROLE.USER) throw 'should be user'
                 } else {
                     throw `your role wrong`
                 }
@@ -271,7 +270,6 @@ export class BaseOp {
         const me = await this.__userDB.getOneData({ email }, {}, project)
         let otherList: any[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
-            // const queryConditions: any = { email: { $ne: email } }
             const queryConditions: any = {}
             if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
             else if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN
@@ -279,30 +277,6 @@ export class BaseOp {
         }
         const users = [me, ...otherList]
         await this.__operationalHelper.generateChainTagsByBindingGensisBlockSignatures(users)
-        // const gensisBlockSignatures = []
-        // for (const user of otherList) {
-        //     gensisBlockSignatures.push(...user.bindingGensisBlockSignatures)
-        // }
-        // gensisBlockSignatures.push(...me!.bindingGensisBlockSignatures)
-        // const generateMagicObject = async (gensisBlockSignatures: string[]) => {
-        //     const result: { [key: string]: string } = {}
-        //     const gensisBlockSignatureArr = [...new Set(gensisBlockSignatures)]
-        //     for (const gensisBlockSignature of gensisBlockSignatureArr) {
-        //         result[gensisBlockSignature] = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        //     }
-        //     return result
-        // }
-        // const MagicObject = await generateMagicObject(gensisBlockSignatures)
-        // ;(me as any).magics = []
-        // me!.bindingGensisBlockSignatures.forEach(signature => {
-        //     ;(me as any).magics.push(MagicObject[signature])
-        // })
-        // for (const user of otherList) {
-        //     ;(user as any).magics = [] as string[]
-        //     ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
-        //         ;(user as any).magics.push(MagicObject[signature])
-        //     })
-        // }
         const returnData = { me, otherList }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData)
     }
@@ -347,10 +321,27 @@ export class BaseOp {
      */
     @SetApiTag('CHANGE_USER_PASSWORD')
     async changeUserPassword(ctx: KoaContext) {
-        const { oldPassword, newPassword } = ctx.request.body
+        const { oldPassword, newPassword, accounts } = ctx.request.body
         const { email, password, uid, status } = ctx.userInfo!
         if (oldPassword === newPassword) throw new CustomError(RESPONSE_CODE.SAME_OLD_PASSWORD_AND_NEW_PASSWORD)
         if (oldPassword !== password) throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
+        const func = async (
+            address: string,
+            secret: {
+                encryptedSecret: string
+                encryptedSecondSecret?: string
+            }
+        ) => {
+            await this.__nodeIdentityDB.model.updateOne(
+                { address, creator: uid },
+                { $set: { encryptedSecret: secret.encryptedSecret, encryptedSecondSecret: secret.encryptedSecondSecret } }
+            )
+        }
+        const promiseArr = []
+        for (let address in accounts) {
+            promiseArr.push(func(address, accounts[address]))
+        }
+        await Promise.all(promiseArr)
         const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
         if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
         await this.__userDB.model.updateOne({ email }, { $set: updateData })

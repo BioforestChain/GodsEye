@@ -20,11 +20,13 @@ import { MongoTools } from '../helpers/mongoTools'
 import { ChainDataQueryApi } from '../helpers/chainDataQuery/chainDataQueryApi'
 import { OperationalHelper } from '../helpers/operationalHelper'
 import { SetApiTag } from '../helpers/apiTagHelper'
+import { NodeIdentityDB } from '../db/NodeIdentityDB'
 
 @Injectable()
 export class LocalOp {
     constructor(
         private __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __nodeIdentityDB: NodeIdentityDB,
         private __userDB: UserDB,
         private __versionDB: VersionDB,
         private __nodeManageConfigDB: NodeManageConfigDB,
@@ -172,14 +174,6 @@ export class LocalOp {
         for (const user of users) {
             if (user.role !== ROLE.ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin`)
         }
-        // const chainSet = new Set<string>()
-        // for (const chains of chainss) {
-        //     for (const chain of chains) chainSet.add(chain)
-        // }
-        // for (const chain of chainSet) {
-        //     const chainInfo = await this.__gensisBlockInfoDB.isChainExist(chain)
-        //     if (!chainInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST, chain)
-        // }
         //删除不存在的gensisBlockSignature
         const existChains = await this.__gensisBlockInfoDB.model.find({}, { _id: 0, 'gensisBlock.signature': 1 }).lean()
         const gensisBlockSignatures = []
@@ -193,24 +187,6 @@ export class LocalOp {
             }
             await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: [...chains] } })
         }
-        // const func = async (email: string, gensisBlockSignature: string) => {
-        // const targetUser = await this.__userDB.model.findOne({ email }, { _id: 0, role: 1 })
-        // if (!targetUser) throw new BadRequestError(ctx, RESPONSE_CODE.USER_NOT_EXIST)
-        // const targetRole = targetUser.role
-        // try {
-        //     if (role === ROLE.SUPER_ADMIN) {
-        //         if (targetRole !== ROLE.ADMIN) throw 'should be admin'
-        //     } else {
-        //         throw `your role wrong`
-        //     }
-        // } catch (e) {
-        //     throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, e)
-        // }
-        // for (let gensisBlockSignature of gensisBlockSignatures) {
-        //     const chain = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
-        //     if (!chain) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST, gensisBlockSignature)
-        // }
-        // await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: gensisBlockSignatures } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -603,7 +579,7 @@ export class LocalOp {
     }
 
     @SetApiTag('DOWNLOAD_APK')
-    async downloadApk(ctx: KoaContext) {
+    async downloadApk(ctx: KoaContext<'DOWNLOAD_APK'>) {
         const { filename } = ctx.request.query
         const filePath = path.join(configHelper.apkPath, path.parse(filename).base)
         if (!fs.existsSync(filePath)) {
@@ -614,5 +590,64 @@ export class LocalOp {
         ctx.type = 'application/vnd.android.package-archive'
         ctx.set('Content-Disposition', `attachment;filename=${filename}`)
         ctx.body = fs.createReadStream(filePath)
+    }
+
+    @SetApiTag('GET_IDENTITY_ENCRYPTED_SECRET_BATCH')
+    async getIdentityEncryptedSecrets(ctx: KoaContext) {
+        const { uid } = ctx.userInfo!
+        const results = await this.__nodeIdentityDB.model.find({ creator: uid }, { _id: 0, address: 1, encryptedSecret: 1, encryptedSecondSecret: 1 }).lean()
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
+    }
+
+    @SetApiTag('SET_IDENTITY_ENCRYPTED_SECRET_BATCH')
+    async setIdentityEncryptedSecrets(ctx: KoaContext) {
+        const { accounts } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const func = async (
+            address: string,
+            secret: {
+                encryptedSecret: string
+                encryptedSecondSecret?: string
+            }
+        ) => {
+            await this.__nodeIdentityDB.model.updateOne(
+                { address, creator: uid },
+                { $set: { encryptedSecret: secret.encryptedSecret, encryptedSecondSecret: secret.encryptedSecondSecret } }
+            )
+        }
+        const promiseArr = []
+        for (let address in accounts) {
+            promiseArr.push(func(address, accounts[address]))
+        }
+        await Promise.all(promiseArr)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    @SetApiTag('ASSOCIATE_IDENTITY_AND_NODE')
+    async associateIdentityAndNode(ctx: KoaContext) {
+        const { datas, gensisBlockSignature } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const func = async (nodeId: string, accounts: { [address: string]: { key: string; secondKey?: string } }) => {
+            const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId, gensisBlockSignature }, {}, { _id: 0, password: 1 })
+            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST) //这种写法,一个节点错了,其他也会成功.然而前端收到的是错误信息,而不是成功x个,失败y个
+            const subFunc = async (address: string, secret: { key: string; secondKey?: string }) => {
+                await this.__nodeIdentityDB.model.updateOne(
+                    { address: address, gensisBlockSignature, creator: uid },
+                    { $set: { key: secret.key, secondKey: secret.secondKey, nodeId, nodePassword: nodeInfo.password } }
+                )
+            }
+            const subPromiseArr = []
+            for (const address in accounts) {
+                subPromiseArr.push(subFunc(address, accounts[address]))
+            }
+            await Promise.all(subPromiseArr)
+        }
+        const promiseArr = []
+        for (const nodeId in datas) {
+            promiseArr.push(func(nodeId, datas[nodeId]))
+        }
+        await Promise.all(promiseArr)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 }

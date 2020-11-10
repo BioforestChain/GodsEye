@@ -138,8 +138,6 @@ function initDataBase(mongoDb: MongoModel) {
             /**节点管理密码 */
             password: { type: String, required: true },
             gensisBlockSignature: { type: String, required: true },
-            createdAt: Date,
-            updatedAt: Date,
         },
         {
             versionKey: false,
@@ -154,21 +152,21 @@ function initDataBase(mongoDb: MongoModel) {
     // 节点身份信息表
     const nodeIdentitySchema = new Schema<BFChainGodEyesMongoModel.NodeIdentityInsertModel>(
         {
-            /**矿机添加人的uid */
-            nodeCreator: { type: String, required: true },
-            /**hostname */
-            hostname: { type: String, required: true },
-            /**加密后的私钥 */
-            key: { type: String, required: true },
-            /**加密后的二次私钥 */
-            secondKey: { type: String },
-            /**地址 */
             address: { type: String, required: true },
-            /**节点密码 */
-            nodePassword:{ type: String, required: true },
-            // /**状态 */
-            // status: { type: Number, required: true },
+            /**和address联合主键 */
             gensisBlockSignature: { type: String, required: true },
+            /**添加此身份用户的uid */
+            creator: { type: String, required: true },
+            /**使用登录密码加密后的密钥 */
+            encryptedSecret: { type: String, required: true },
+            encryptedSecondSecret: { type: String },
+            /**标识身份关联到哪个节点 */
+            nodeId: { type: String },
+            /**身份当前使用什么节点密钥进行加密的,如果此字段与真正的节点密码不同,则此密钥无效,可通过重新关联或者校验密码来拯救 */
+            nodePassword: { type: String },
+            /**使用节点密码解密后的密钥,最后发到矿机的就是此字段 */
+            key: { type: String },
+            secondKey: { type: String },
         },
         {
             versionKey: false,
@@ -176,7 +174,7 @@ function initDataBase(mongoDb: MongoModel) {
         }
     )
 
-    nodeIdentitySchema.index({ address: 1, hostname: 1, gensisBlockSignature: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
+    nodeIdentitySchema.index({ address: 1, gensisBlockSignature: 1, creator: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
     mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
 
     // 区块信息

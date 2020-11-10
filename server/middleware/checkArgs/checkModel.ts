@@ -349,13 +349,20 @@ export class CheckRule {
 
     @bindThis
     async identityDatas(arg: any, ctx: KoaContext) {
-        await this.object(arg, ctx)
-        for (let hostname in arg) {
-            await this.stringOfLengthGT0(hostname, ctx)
-            const accounts = arg[hostname]
-            await this.identities(accounts, ctx).catch(e => {
+        for (let address in arg) {
+            await this.stringOfLengthGT0(address, ctx)
+            const secret = arg[address]
+            await this.object(secret, ctx).catch(e => {
                 throw `value:${e}`
             })
+            await this.stringOfLengthGT0(secret.encryptedSecret, ctx).catch(e => {
+                throw `encryptedSecret:${e}`
+            })
+            if (secret.secondKey) {
+                await this.stringOfLengthGT0(secret.encryptedSecondSecret, ctx).catch(e => {
+                    throw `encryptedSecondSecret:${e}`
+                })
+            }
         }
     }
 
@@ -413,7 +420,7 @@ export class CheckRule {
             })
             if (secret.secondKey) {
                 await this.stringOfLengthGT0(secret.secondKey, ctx).catch(e => {
-                    throw `key:${e}`
+                    throw `secondKey:${e}`
                 })
             }
         }
@@ -427,10 +434,10 @@ export class CheckRule {
     @bindThis
     async bindIdentityData(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
-        for (let hostname in arg) {
-            await this.stringOfLengthGT0(hostname, ctx)
-            const addresses = arg[hostname]
-            await this.notEmptyStringArray(addresses, ctx).catch(e => {
+        for (let nodeId in arg) {
+            await this.stringOfLengthGT0(nodeId, ctx)
+            const identitiesId = arg[nodeId]
+            await this.notEmptyStringArray(identitiesId, ctx).catch(e => {
                 throw `value:${e}`
             })
         }
@@ -452,6 +459,30 @@ export class CheckRule {
     async isString(arg: any, ctx: KoaContext) {
         let result = typeof arg === 'string'
         if (!result) throw 'should be a string'
+    }
+
+    @bindThis
+    async associateDatas(arg: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } }, ctx: KoaContext) {
+        await this.object(arg, ctx)
+        for (let nodeId in arg) {
+            await this.stringOfLengthGT0(nodeId, ctx)
+            const accounts = arg[nodeId]
+            for (let address in accounts) {
+                await this.stringOfLengthGT0(address, ctx)
+                const secret = accounts[address]
+                await this.object(secret, ctx).catch(e => {
+                    throw `value:${e}`
+                })
+                await this.stringOfLengthGT0(secret.key, ctx).catch(e => {
+                    throw `key:${e}`
+                })
+                if (secret.secondKey) {
+                    await this.stringOfLengthGT0(secret.secondKey, ctx).catch(e => {
+                        throw `secondKey:${e}`
+                    })
+                }
+            }
+        }
     }
 
     @bindThis
@@ -490,6 +521,7 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            associateDatas,
             bindIdentityData,
             bindData,
             identityDatas,
@@ -594,6 +626,7 @@ export class CheckModel {
             CHANGE_USER_PASSWORD: {
                 oldPassword: crco([stringOfLengthGT0]),
                 newPassword: crco([stringOfLengthGT0] /* , [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD] */),
+                accounts: crco([identityDatas], undefined, true),
             },
             GET_SERVER_BASE_INFO: {},
             GET_USER: {
@@ -605,26 +638,27 @@ export class CheckModel {
                 password: crco([nodePassword], [RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD]),
                 // secrets: crco([stringArray], [RESPONSE_CODE.UNQUALIFIED_NODE_SECRET], true),
                 // addresses: crco([stringArray], undefined, true),
-                accounts: crco([identities]),
+                // accounts: crco([identities]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
-            ADD_IDENTITY: {
-                hostname: crco([stringOfLengthGT0]),
-                gensisBlockSignature: crco([stringOfLengthGT0]),
-                accounts: crco([identities]),
-                // creator: crco([stringOfLengthGT0]),
-                // secrets: crco([notEmptyStringArray]),
-                // addresses: crco([notEmptyStringArray]),
-            },
+            // ADD_IDENTITY: {
+            //     hostname: crco([stringOfLengthGT0]),
+            //     gensisBlockSignature: crco([stringOfLengthGT0]),
+            //     accounts: crco([identities]),
+            //     // creator: crco([stringOfLengthGT0]),
+            //     // secrets: crco([notEmptyStringArray]),
+            //     // addresses: crco([notEmptyStringArray]),
+            // },
             GET_IDENTITY_LIST: {
                 hostname: crco([stringOfLengthGT0]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             DELETE_IDENTITY_BATCH: {
-                hostname: crco([stringOfLengthGT0]),
+                // hostname: crco([stringOfLengthGT0]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 // creator: crco([stringOfLengthGT0]),
-                addresses: crco([notEmptyStringArray]),
+                // addresses: crco([notEmptyStringArray]),
+                ids: crco([notEmptyStringArray]),
             },
             ADD_IDENTITY_BATCH: {
                 // hostname: crco([stringOfLengthGT0]),
@@ -648,21 +682,21 @@ export class CheckModel {
                 onlyLocal: crco([isBoolean], undefined, true),
             },
             BIND_IDENTITY_BATCH: {
-                hostnames: crco([notEmptyStringArray]),
+                datas: crco([bindIdentityData]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
-            GET_IDENTITY_SECRET_BATCH: {
-                hostnames: crco([notEmptyStringArray]),
+            GET_IDENTITY_KEY_BATCH: {
+                nodeIds: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
-            SET_IDENTITY_SECRET_BATCH: {
-                hostname: crco([stringOfLengthGT0]),
+            SET_IDENTITY_KEY_BATCH: {
+                nodeId: crco([stringOfLengthGT0]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 accounts: crco([identities]),
                 newPassword: crco([stringOfLengthGT0]),
             },
             DEL_NODE_BATCH: {
-                hostnames: crco([notEmptyStringArray]),
+                nodeIds: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             PROXY_NODE: {
@@ -808,6 +842,14 @@ export class CheckModel {
                 hostnames: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 config: crco([object]),
+            },
+            GET_IDENTITY_ENCRYPTED_SECRET_BATCH: {},
+            SET_IDENTITY_ENCRYPTED_SECRET_BATCH: {
+                accounts: crco([identityDatas]),
+            },
+            ASSOCIATE_IDENTITY_AND_NODE: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                datas: crco([associateDatas]),
             },
         }
         return ruleConfigs
