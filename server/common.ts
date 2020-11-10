@@ -18,8 +18,8 @@ export enum ROLE {
     SUPER_ADMIN = 12,
     /**管理员 */
     ADMIN = 6,
-    /**用户 */
-    USER = 3,
+    // /**用户 */
+    // USER = 3,
 }
 
 export enum VERIFICATION_CODE_STATUS {
@@ -245,7 +245,7 @@ export const API_OPTION = {
     /**批量刪除节点 */
     DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 4 },
     /**添加身份 */
-    ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 4 },
+    // ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 4 },
     /**获取身份列表 */
     GET_IDENTITY_LIST: { method: HTTP_METHODS.GET, path: '/node/identity/list', auth: 4 },
     /**批量添加身份 */
@@ -253,9 +253,9 @@ export const API_OPTION = {
     /**批量绑定身份 */
     BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/binding/batch', auth: 4 },
     /**获取身份密钥 */
-    GET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/getSecret/batch', auth: 4 },
+    GET_IDENTITY_KEY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/getSecret/batch', auth: 4 },
     /**設置身份密钥 */
-    SET_IDENTITY_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setSecret/batch', auth: 4 },
+    SET_IDENTITY_KEY_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setSecret/batch', auth: 4 },
     /**批量删除身份 */
     DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/identity/batch', auth: 4 },
     /**关闭节点 */
@@ -314,6 +314,12 @@ export const API_OPTION = {
     DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: '/apk/download', auth: 0 },
     /**批量配置节点 */
     SET_NODE_CONFIG_BATCH: { method: HTTP_METHODS.PUT, path: '/node/config', auth: 4 },
+    /**获取登录密码加密后的密钥 */
+    GET_IDENTITY_ENCRYPTED_SECRET_BATCH: { method: HTTP_METHODS.GET, path: '/node/identity/getEncryptedSecrets/batch', auth: 4 },
+    /**设置登录密码加密后的密钥 */
+    SET_IDENTITY_ENCRYPTED_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setEncryptedSecrets/batch', auth: 4 },
+    /**关联节点和身份 */
+    ASSOCIATE_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/associate', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -349,12 +355,13 @@ export const SYSTEMVERIFYTYPE = {
 }
 
 export enum ADD_NODE_STATUS {
-    /**添加节点绑定身份均成功(至少绑成功一个) */
-    ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
+    // /**添加节点绑定身份均成功(至少绑成功一个) */
+    // ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
+    ADD_NODE_SUCCESS = 0,
     /**添加节点失败 */
     ADD_NODE_FAIL = 1,
-    /**添加节点成功,但没绑定受托人 */
-    ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
+    // /**添加节点成功,但没绑定受托人 */
+    // ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
 }
 
 /**
@@ -404,14 +411,6 @@ export enum PACKAGE_TYPE {
 export const MAIN_DB_NAME = 'god_eyes'
 
 /**
- * 区块链网络类型
- */
-export enum CHAIN_NET_TYPE {
-    MAIN = 'mainnet',
-    TEST = 'testnet',
-}
-
-/**
  * 链数据分析函数名
  */
 export enum ANALYZE_CHAIN_DATA_FUNCTION_NAME {
@@ -431,6 +430,24 @@ export const REGEX_OBJECT = {
     EMAIL: /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/,
     HOST: /^.+:\d+$/,
     GET_FILENAME_SUFFIX: /.*\.(.*)$/,
+}
+
+export const LARK_CONFIG = {
+    /**获取飞书机器人的access_token */
+    ACCESSTOKEN_URL: 'https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal/',
+    /**通过机器人发送信息 */
+    SENDMSG_URL: 'https://open.feishu.cn/open-apis/message/v4/send/',
+    /**获取群id */
+    GETGROUPLIST_URL: 'https://open.feishu.cn/open-apis/chat/v4/list',
+    /**上线敢死队的id */
+    PROD_GROUPID: 'oc_ab703a5f429381a37b2df50ff757c5d0',
+    /**上帝之眼群id */
+    DEV_GROUPID: 'oc_cc5081aba52b1d2923615ab9f1fc27e0',
+    /**机器人的appid */
+    APPSECRET: {
+        app_id: 'cli_9e0a23b479a8d00e',
+        app_secret: 'EKi2p6wyXkLtOURrcuGTagOrezF4es7N',
+    },
 }
 
 /**项目版本 */

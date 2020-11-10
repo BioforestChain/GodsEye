@@ -1,11 +1,6 @@
 declare namespace BFChainGodEyes {
     type LarkHelperEvent = { sendMsg: [string] }
 
-    /** /conf/ip-delegate.json */
-    type DelegateIpConfig = {
-        [ip: string]: string[]
-    }
-
     type RESPONSE_CODE = import('../common').RESPONSE_CODE
 
     type ResponseData = any
@@ -57,7 +52,7 @@ declare namespace BFChainGodEyes {
         /**结果 */
         result: any
         /**在结果集中的下表 */
-        index:number
+        index: number
         /**过期时间 */
         expires: Date
     }
@@ -145,7 +140,7 @@ declare namespace BFChainGodEyes {
     }
 
     /**矿机api返回类型 */
-    type ApiReturnType = { success: boolean; hostname: string; data?: any; port: number | undefined; message: string; arg?: data }
+    type ApiReturnType = { success: boolean; hostname: string; data?: any; port: number | undefined; message: string; arg?: any }
 
     /**矿机错误信息类型 */
     type FailInfoType = {
@@ -178,7 +173,6 @@ declare namespace BFChainGodEyes {
 
     /**检查参数配置 */
     type RuleCheckOption = import('../middleware/checkArgs/ruleCheckOption').RuleCheckOption
-    //  { checkFunctionArray: [(arg: any, ctx: KoaContext) => Promise<void>]; errCode?: RESPONSE_CODE; optional?: boolean }
 
     /**检查参数配置包装 */
     type RuleOption = {
@@ -203,24 +197,42 @@ declare namespace BFChainGodEyes {
         // updatedAt: Date
     }
 
+    // type NodeIdentity = {
+    //     /**矿机添加人的uid */
+    //     nodeCreator: string
+    //     /**hostname */
+    //     hostname: string
+    //     /**加密后的私钥 */
+    //     key: string
+    //     /**加密后的二次密钥 */
+    //     secondKey?: string
+    //     /**地址 */
+    //     address: string
+    //     /**链标识 */
+    //     gensisBlockSignature: string
+    //     /**节点密码 */
+    //     nodePassword:string
+    //     // status: import('../common').NODE_IDENTITY_STATUS
+    //     // createdAt: Date
+    //     // updatedAt: Date
+    // }
+
     type NodeIdentity = {
-        /**矿机添加人的uid */
-        nodeCreator: string
-        /**hostname */
-        hostname: string
-        /**加密后的私钥 */
-        key: string
-        /**加密后的二次密钥 */
-        secondKey?: string
-        /**地址 */
         address: string
-        /**链标识 */
+        /**和address联合主键 */
         gensisBlockSignature: string
-        /**节点密码 */
-        nodePassword:string
-        // status: import('../common').NODE_IDENTITY_STATUS
-        // createdAt: Date
-        // updatedAt: Date
+        /**添加此身份用户的uid */
+        creator: string
+        /**使用登录密码加密后的密钥 */
+        encryptedSecret: string
+        encryptedSecondSecret?: string
+        /**标识身份关联到哪个节点 */
+        nodeId?: string
+        /**身份当前使用什么节点密钥进行加密的,如果此字段与真正的节点密码不同,则此密钥无效,可通过重新关联或者校验密码来拯救 */
+        nodePassword?: string
+        /**使用节点密码解密后的密钥,最后发到矿机的就是此字段 */
+        key?: string
+        secondKey?: string
     }
 
     // 配置参数
@@ -286,5 +298,19 @@ declare namespace BFChainGodEyes {
     }
 }
 
-type KoaContext = import('koa').ParameterizedContext & { apiTag: BFChainGodEyes.API_TAGS } & { userInfo?: BFChainGodEyes.UserInfo }
+// type KoaContext = import('koa').ParameterizedContext & { apiTag: BFChainGodEyes.API_TAGS } & { userInfo?: BFChainGodEyes.UserInfo }
+type MixinType<P, C> = Omit<P, keyof C> & C
+// type xxMixinType<P, C> = MixinType<P, C> &
+//     {
+//         [K in keyof C]: xxMixinType<P[K], C[K]>
+//     }
+
+type Apis = import('./api').Apis
+// type CustomKoaContext<T extends keyof Args> = xxMixinType<import('koa').ExtendableContext, Args[T]>
+type CustomKoaContext<T extends keyof Apis> = MixinType<import('koa').ExtendableContext, Apis[T]> &
+    {
+        [K in keyof Apis[T] & keyof import('koa').ExtendableContext]: MixinType<import('koa').ExtendableContext[K], Apis[T][K]>
+    }
+type KoaContext<T extends keyof Apis = 'null'> = MixinType<CustomKoaContext<T>, { apiTag: BFChainGodEyes.API_TAGS }> & { userInfo?: BFChainGodEyes.UserInfo }
+
 type KoaNext = import('koa').Next

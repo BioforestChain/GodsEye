@@ -59,7 +59,7 @@ const addChainOptions: body.IKoaBodyOptions = {
         },
     },
     onError: (e, ctx) => {
-        throw new BadRequestError(ctx as KoaContext, RESPONSE_CODE.FILE_UPLOAD_FAIL, e.message)
+        throw new BadRequestError(ctx as any, RESPONSE_CODE.FILE_UPLOAD_FAIL, e.message)
     },
 }
 
@@ -91,7 +91,7 @@ const addChainOptions: body.IKoaBodyOptions = {
 
 async function bodyPlus(option: body.IKoaBodyOptions, ctx: KoaContext, next: KoaNext) {
     try {
-        await body(option)(ctx, next)
+        await body(option)(ctx as any, next)
     } catch (e) {
         if (ctx.request.files) {
             for (const filename in ctx.request.files) {

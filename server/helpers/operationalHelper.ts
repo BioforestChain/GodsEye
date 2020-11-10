@@ -18,78 +18,113 @@ export class OperationalHelper {
         private __gensisBlockInfoDB: GensisBlockInfoDB
     ) {}
 
+    // /**
+    //  * 设置并绑定节点身份
+    //  * @param hostname
+    //  * @param port
+    //  * @param password
+    //  * @param creator
+    //  * @param gensisBlockSignature
+    //  * @param secrets
+    //  * @param addresses
+    //  */
+    // async setAndBindIdentity(
+    //     hostname: string,
+    //     port: number,
+    //     password: string,
+    //     creator: string,
+    //     gensisBlockSignature: string,
+    //     secrets: undefined | { key: string; secondKey?: string }[],
+    //     addresses: undefined | string[]
+    // ) {
+    //     let identityInsertInfos: BFChainGodEyes.NodeIdentity[] = []
+    //     let apiResults: BFChainGodEyes.ApiReturnType[] = []
+    //     if (secrets && secrets.length && addresses && addresses.length && addresses.length === secrets.length) {
+    //         secrets = [...new Set(secrets)]
+    //         const results = await this.__nodeManageApi.setDelegate(hostname, port, secrets, password, gensisBlockSignature)
+    //         for (let i = 0; i < results.length; i++) {
+    //             const apiResult = results[i]
+    //             const secret = secrets[i]
+    //             const address = addresses[i]
+    //             apiResult.data.address = address
+    //             apiResults.push(apiResult)
+    //             //密码错误,抛错
+    //             if (!apiResult.success && apiResult.data && (apiResult.data as any).code === BCF_ERROR_CODE.SYSTEMKEY_INCORRECT)
+    //                 throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
+    //             const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
+    //                 address,
+    //                 key: secret.key,
+    //                 gensisBlockSignature,
+    //                 hostname,
+    //                 nodeCreator: creator,
+    //                 secondKey: secret.secondKey,
+    //                 nodePassword: password,
+    //                 // status: NODE_IDENTITY_STATUS.UNBOUND,
+    //             }
+    //             //成功的状态置为成功
+    //             // if (apiResult.success) identityInsertInfo.status = NODE_IDENTITY_STATUS.IS_BINDING
+    //             identityInsertInfos.push(identityInsertInfo)
+    //         }
+    //         //不存在就添加,存在就更新
+    //         for (let identityInsertInfo of identityInsertInfos) {
+    //             await this.__nodeIdentityDB.model.updateOne(
+    //                 {
+    //                     address: identityInsertInfo.address,
+    //                     gensisBlockSignature,
+    //                     hostname,
+    //                     // nodeCreator: creator,
+    //                 },
+    //                 identityInsertInfo,
+    //                 { upsert: true }
+    //             )
+    //         }
+    //     }
+    //     return apiResults
+    // }
+
     /**
      * 设置并绑定节点身份
-     * @param hostname
-     * @param port
-     * @param password
-     * @param creator
-     * @param gensisBlockSignature
-     * @param secrets
-     * @param addresses
+     * @param nodeId
+     * @param identitiesId
      */
-    async setAndBindIdentity(
-        hostname: string,
-        port: number,
-        password: string,
-        creator: string,
-        gensisBlockSignature: string,
-        secrets: undefined | { key: string; secondKey?: string }[],
-        addresses: undefined | string[]
-    ) {
-        let identityInsertInfos: BFChainGodEyes.NodeIdentity[] = []
+    async bindIdentity(nodeId: string, identitiesId: string[]) {
         let apiResults: BFChainGodEyes.ApiReturnType[] = []
-        if (secrets && secrets.length && addresses && addresses.length && addresses.length === secrets.length) {
-            secrets = [...new Set(secrets)]
+        const nodeInfo = await this.__nodeDB.model.findOne({ _id: nodeId }, { _id: 0, hostname: 1, port: 1, password: 1, gensisBlockSignature: 1 })
+        if (!nodeInfo) throw new CustomError(RESPONSE_CODE.NODE_NOT_EXIST)
+        const { hostname, port, password, gensisBlockSignature } = nodeInfo
+        const identities = await this.__nodeIdentityDB.model.find({ _id: { $in: identitiesId }, nodeId }, { _id: 0, address: 1, key: 1, secondKey: 1 }).lean()
+        if (identities && identities.length) {
+            const secrets: { key: string; secondKey?: string }[] = []
+            const addresses: string[] = []
+            for (let identity of identities) {
+                const { key, secondKey } = identity
+                if (key) {
+                    secrets.push({ key: key!, secondKey })
+                    addresses.push(identity.address)
+                }
+            }
             const results = await this.__nodeManageApi.setDelegate(hostname, port, secrets, password, gensisBlockSignature)
             for (let i = 0; i < results.length; i++) {
                 const apiResult = results[i]
-                const secret = secrets[i]
                 const address = addresses[i]
                 apiResult.data.address = address
                 apiResults.push(apiResult)
                 //密码错误,抛错
                 if (!apiResult.success && apiResult.data && (apiResult.data as any).code === BCF_ERROR_CODE.SYSTEMKEY_INCORRECT)
                     throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
-                const identityInsertInfo: BFChainGodEyes.NodeIdentity = {
-                    address,
-                    key: secret.key,
-                    gensisBlockSignature,
-                    hostname,
-                    nodeCreator: creator,
-                    secondKey: secret.secondKey,
-                    nodePassword: password,
-                    // status: NODE_IDENTITY_STATUS.UNBOUND,
-                }
-                //成功的状态置为成功
-                // if (apiResult.success) identityInsertInfo.status = NODE_IDENTITY_STATUS.IS_BINDING
-                identityInsertInfos.push(identityInsertInfo)
-            }
-            //不存在就添加,存在就更新
-            for (let identityInsertInfo of identityInsertInfos) {
-                await this.__nodeIdentityDB.model.updateOne(
-                    {
-                        address: identityInsertInfo.address,
-                        gensisBlockSignature,
-                        hostname,
-                        // nodeCreator: creator,
-                    },
-                    identityInsertInfo,
-                    { upsert: true }
-                )
             }
         }
         return apiResults
     }
 
     /**
-     * 根据hostnames删除节点及附属身份
-     * @param hostnames
+     * 根据nodeIds删除节点及附属身份(只使用id就可以删除,加一个gensisBlockSignature防止删除不在管辖范围内的节点)
+     * @param nodeIds
      * @param gensisBlockSignature
      */
-    async deleteNodeBatch(hostnames: string[], gensisBlockSignature: string) {
-        await this.__nodeIdentityDB.model.deleteMany({ hostname: { $in: hostnames }, gensisBlockSignature })
-        await this.__nodeDB.model.deleteMany({ hostname: { $in: hostnames }, gensisBlockSignature })
+    async deleteNodeBatch(nodeIds: string[], gensisBlockSignature: string) {
+        await this.__nodeIdentityDB.model.deleteMany({ nodeId: { $in: nodeIds }, gensisBlockSignature })
+        await this.__nodeDB.model.deleteMany({ _id: { $in: nodeIds }, gensisBlockSignature })
     }
 
     /**
@@ -99,6 +134,7 @@ export class OperationalHelper {
     async deleteUser(uid: string) {
         // await this.__nodeIdentityDB.dbDelete({ creator: uid })
         // await this.__nodeDB.dbDelete({ creator: uid })
+        await this.__nodeIdentityDB.model.deleteMany({ creator: uid })
         await this.__userDB.dbDelete({ uid })
     }
 
@@ -107,11 +143,12 @@ export class OperationalHelper {
      * @param user
      * @param gensisBlockSignature
      */
-    async isCanOperateChain(user: { uid: string /* bindingGensisBlockSignatures: string[]; role: ROLE  */ }, gensisBlockSignature: string) {
+    async isCanOperateChain(user: { uid: string; bindingGensisBlockSignatures: string[]; role: ROLE }, gensisBlockSignature: string) {
         //重新去数据库查用户信息,因为token里面解析出来的可能不是最新的
-        const latestUser = await this.__userDB.model.findOne({ uid: user.uid }, { _id: 0, bindingGensisBlockSignatures: 1, role: 1 })
-        if (!latestUser) throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
-        return latestUser.role === ROLE.SUPER_ADMIN || latestUser.bindingGensisBlockSignatures.includes(gensisBlockSignature)
+        //现在的token是最新的咯
+        // const latestUser = await this.__userDB.model.findOne({ uid: user.uid }, { _id: 0, bindingGensisBlockSignatures: 1, role: 1 })
+        // if (!latestUser) throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+        return user.role === ROLE.SUPER_ADMIN || user.bindingGensisBlockSignatures.includes(gensisBlockSignature)
     }
 
     /**
