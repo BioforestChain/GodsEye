@@ -18,8 +18,8 @@ export enum ROLE {
     SUPER_ADMIN = 12,
     /**管理员 */
     ADMIN = 6,
-    /**用户 */
-    USER = 3,
+    // /**用户 */
+    // USER = 3,
 }
 
 export enum VERIFICATION_CODE_STATUS {

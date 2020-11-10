@@ -180,7 +180,7 @@ export class BaseOp {
      * 添加用户
      */
     @SetApiTag('ADD_USER')
-    async addUser(ctx: KoaContext) {
+    async addUser(ctx: KoaContext<'ADD_USER'>) {
         const { email, name, role } = ctx.request.body
         const password = this.__randomStringHelper.generateRandomPassword(8)
         const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
@@ -199,8 +199,8 @@ export class BaseOp {
      * 删除用户
      */
     @SetApiTag('DELETE_USER')
-    async deleteUser(ctx: KoaContext) {
-        const email = ctx.request.body.email
+    async deleteUser(ctx: KoaContext<'DELETE_USER'>) {
+        const { email } = ctx.request.body
         const { role } = ctx.userInfo!
         const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
         if (!targetUser) {
@@ -210,7 +210,7 @@ export class BaseOp {
         try {
             //森严的阶级制度!
             if (role === ROLE.SUPER_ADMIN) {
-                if (targetUser.role !== ROLE.USER && targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+                if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
             } else {
                 throw `your role wrong`
             }
@@ -229,7 +229,7 @@ export class BaseOp {
      * 批量删除用户
      */
     @SetApiTag('DELETE_USER_BATCH')
-    async deleteUserBatch(ctx: KoaContext) {
+    async deleteUserBatch(ctx: KoaContext<'DELETE_USER_BATCH'>) {
         const { emails } = ctx.request.body
         const { role } = ctx.userInfo!
         const func = async (email: string) => {
@@ -241,7 +241,7 @@ export class BaseOp {
             try {
                 //森严的阶级制度!
                 if (role === ROLE.SUPER_ADMIN) {
-                    if (targetUser.role !== ROLE.USER && targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+                    if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
                 } else {
                     throw `your role wrong`
                 }
@@ -264,15 +264,15 @@ export class BaseOp {
      * 获取用户管理列表
      */
     @SetApiTag('GET_USER_LIST')
-    async getUserList(ctx: KoaContext) {
+    async getUserList(ctx: KoaContext<'GET_USER_LIST'>) {
         const { role, email } = ctx.userInfo!
         const project = { _id: 0, name: 1, email: 1, role: 1, bindingGensisBlockSignatures: 1, uid: 1 }
         const me = await this.__userDB.getOneData({ email }, {}, project)
         let otherList: any[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
             const queryConditions: any = {}
-            if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
-            else if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN
+            // if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
+            if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN
             otherList = await this.__userDB.getDataByOffsetAndLimit(queryConditions, project, {}, 0, Number.MAX_SAFE_INTEGER)
         }
         const users = [me, ...otherList]
@@ -285,9 +285,9 @@ export class BaseOp {
      * 获取用户详情
      */
     @SetApiTag('GET_USER')
-    async getUser(ctx: KoaContext) {
+    async getUser(ctx: KoaContext<'GET_USER'>) {
         const { role, email, bindingGensisBlockSignatures, name, uid } = ctx.userInfo!
-        const targetEmail = ctx.request.query.email
+        const { email: targetEmail } = ctx.request.query
         const project = { _id: 0, name: 1, email: 1, role: 1, bindingGensisBlockSignatures: 1, uid: 1 }
         let returnData
         if (targetEmail === email) {
@@ -295,19 +295,20 @@ export class BaseOp {
             returnData = { name, email, role, bindingGensisBlockSignatures, uid }
         } else {
             //普通用户不能看别人资料,管理员可以看普通用户
-            if (role === ROLE.USER) {
-                logger.error(`permission denied:${role}`)
-                throw `get user fail`
-            }
+            // if (role === ROLE.USER) {
+            //     logger.error(`permission denied:${role}`)
+            //     throw `get user fail`
+            // }
             const targetUser = await this.__userDB.getOneData({ email: targetEmail }, {}, project)
             if (!targetUser) {
                 logger.error(`not exist this user:${targetEmail}`)
                 throw `get user fail`
+                // } else {
+                //     if (role === ROLE.ADMIN && targetUser.role !== ROLE.USER) {
+                //         logger.error(`permission denied:${role},${targetUser.role}`)
+                //         throw `get user fail`
+                //     }
             } else {
-                if (role === ROLE.ADMIN && targetUser.role !== ROLE.USER) {
-                    logger.error(`permission denied:${role},${targetUser.role}`)
-                    throw `get user fail`
-                }
                 returnData = targetUser
             }
         }
@@ -320,7 +321,7 @@ export class BaseOp {
      * @param ctx
      */
     @SetApiTag('CHANGE_USER_PASSWORD')
-    async changeUserPassword(ctx: KoaContext) {
+    async changeUserPassword(ctx: KoaContext<'CHANGE_USER_PASSWORD'>) {
         const { oldPassword, newPassword, accounts } = ctx.request.body
         const { email, password, uid, status } = ctx.userInfo!
         if (oldPassword === newPassword) throw new CustomError(RESPONSE_CODE.SAME_OLD_PASSWORD_AND_NEW_PASSWORD)
@@ -357,14 +358,15 @@ export class BaseOp {
      * @param ctx
      */
     @SetApiTag('GET_SERVER_BASE_INFO')
-    async getServerBaseInfo(ctx: KoaContext) {
+    async getServerBaseInfo(ctx: KoaContext<'GET_SERVER_BASE_INFO'>) {
         let data
         const cacheName = CacheHelper.NAMES.SERVER_BASE_INFO
         if (this.__cacheHelper.getData(cacheName)) data = this.__cacheHelper.getData(cacheName)
         else {
             const chainCount = await this.__gensisBlockInfoDB.getCounts({})
             const managerCount = await this.__userDB.getCounts({ role: { $gte: ROLE.ADMIN } })
-            const userCount = await this.__userDB.getCounts({ role: ROLE.USER })
+            // const userCount = await this.__userDB.getCounts({ role: ROLE.USER })
+            const userCount = 0
             data = { chainCount, managerCount, userCount }
             this.__cacheHelper.setCache(cacheName, data, SERVER_INFO_CACHE_DURATION_TIME)
         }
@@ -376,7 +378,7 @@ export class BaseOp {
      * @param ctx
      */
     @SetApiTag('SET_MAIL_SEND_CONFIG')
-    async setEmailSendService(ctx: KoaContext) {
+    async setEmailSendService(ctx: KoaContext<'SET_MAIL_SEND_CONFIG'>) {
         const { hostname, port, username, password, secure } = ctx.request.body
         try {
             await this.__mailHelper.setTransporter({ hostname, port, secure, username, password })

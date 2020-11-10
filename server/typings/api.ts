@@ -32,7 +32,11 @@ export interface Apis {
     /**添加用户 */
     ADD_USER: {
         request: {
-            body: {}
+            body: {
+                email: string
+                name: string
+                role: import('../common').ROLE
+            }
             query: {}
         }
     }
@@ -41,13 +45,21 @@ export interface Apis {
         request: {
             body: {}
             query: {}
+            files: {
+                genesisBlock: any //找不到它的file类型
+                license: any //找不到它的file类型
+            }
         }
     }
     /**查看链列表 */
     GET_CHAIN_LIST: {
         request: {
             body: {}
-            query: {}
+            query: {
+                'gensisBlock.signature'?: object
+                offset: number | string
+                limit: number | string
+            }
         }
     }
     /**查看链 */
@@ -60,7 +72,9 @@ export interface Apis {
     /**删除链 */
     DELETE_CHAIN: {
         request: {
-            body: {}
+            body: {
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
@@ -68,13 +82,20 @@ export interface Apis {
     GET_CHAIN_CUSTOM_CONFIG: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                name: string
+            }
         }
     }
     /**设置链自定义配置 */
     SET_CHAIN_CUSTOM_CONFIG: {
         request: {
-            body: {}
+            body: {
+                gensisBlockSignature: string
+                name: string
+                config: object
+            }
             query: {}
         }
     }
@@ -106,14 +127,18 @@ export interface Apis {
     /**删除用户 */
     DELETE_USER: {
         request: {
-            body: {}
+            body: {
+                email: string
+            }
             query: {}
         }
     }
     /**批量删除用户 */
     DELETE_USER_BATCH: {
         request: {
-            body: {}
+            body: {
+                emails: string[]
+            }
             query: {}
         }
     }
@@ -127,7 +152,16 @@ export interface Apis {
     /**修改用户密码 */
     CHANGE_USER_PASSWORD: {
         request: {
-            body: {}
+            body: {
+                oldPassword: string
+                newPassword: string
+                accounts: {
+                    [address: string]: {
+                        encryptedSecret: string
+                        encryptedSecondSecret?: string
+                    }
+                }
+            }
             query: {}
         }
     }
@@ -142,20 +176,34 @@ export interface Apis {
     GET_USER: {
         request: {
             body: {}
-            query: {}
+            query: {
+                email: string
+            }
         }
     }
     /**新增节点 */
     ADD_NODE: {
         request: {
-            body: {}
+            body: {
+                name?: string
+                host: string
+                password: string
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
     /**批量新增节点 */
     ADD_NODE_BATCH: {
         request: {
-            body: {}
+            body: {
+                gensisBlockSignature: string
+                nodes: {
+                    name?: string
+                    host: string
+                    password: string
+                }[]
+            }
             query: {}
         }
     }
@@ -163,13 +211,18 @@ export interface Apis {
     GET_NODE_LIST: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+            }
         }
     }
     /**批量刪除节点 */
     DEL_NODE_BATCH: {
         request: {
-            body: {}
+            body: {
+                nodeIds: string[]
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
@@ -179,69 +232,117 @@ export interface Apis {
     GET_IDENTITY_LIST: {
         request: {
             body: {}
-            query: {}
+            query: { gensisBlockSignature: string }
         }
     }
     /**批量添加身份 */
     ADD_IDENTITY_BATCH: {
         request: {
-            body: {}
+            body: {
+                gensisBlockSignature: string
+                identityDatas: {
+                    [address: string]: {
+                        encryptedSecret: string
+                        encryptedSecondSecret?: string
+                    }
+                }
+            }
             query: {}
         }
     }
     /**批量绑定身份 */
     BIND_IDENTITY_BATCH: {
         request: {
-            body: {}
+            body: { datas: { [nodeId: string]: string[] }; gensisBlockSignature: string }
             query: {}
         }
     }
     /**获取身份密钥 */
     GET_IDENTITY_KEY_BATCH: {
         request: {
-            body: {}
+            body: {
+                nodeIds: string[]
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
     /**設置身份密钥 */
     SET_IDENTITY_KEY_BATCH: {
         request: {
-            body: {}
+            body: {
+                nodeId: string
+                gensisBlockSignature: string
+                accounts: {
+                    [address: string]: {
+                        key: string
+                        secondKey?: string
+                    }
+                }
+                newPassword: string
+            }
             query: {}
         }
     }
     /**批量删除身份 */
     DELETE_IDENTITY_BATCH: {
         request: {
-            body: {}
+            body: { ids: string[]; gensisBlockSignature: string }
             query: {}
         }
     }
     /**关闭节点 */
     CLOSE_NODE_BATCH: {
         request: {
-            body: {}
+            body: {
+                data: { [hostname: string]: string }
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
     /**代理节点 */
     PROXY_NODE: {
         request: {
-            body: {}
+            body: {
+                hostname: string
+                port: number
+                data: any
+                apiPath: import('../common').CHAIN_API_PATH
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
     /**批量修改节点密码 */
     CHANGE_NODE_PASSWORD_BATCH: {
         request: {
-            body: {}
+            body: {
+                data: {
+                    [hostname: string]: {
+                        oldPassword: string
+                        newPassword: string
+                        newEncryptedPassword: string
+                        accounts: {
+                            [address: string]: {
+                                key: string
+                                secondKey?: string
+                            }
+                        }
+                    }
+                }
+                gensisBlockSignature: string
+                onlyLocal: boolean
+            }
             query: {}
         }
     }
     /**绑定链 */
     BIND_CHAIN: {
         request: {
-            body: {}
+            body: {
+                bindData: { [email: string]: string[] }
+            }
             query: {}
         }
     }
@@ -250,14 +351,25 @@ export interface Apis {
     /**上传安装包 */
     UPLOAD_PACKAGE: {
         request: {
-            body: {}
+            body: {
+                version: string
+                packageType: import('../common').PACKAGE_TYPE
+                os: import('../common').PACKAGE_OS
+                use: import('../common').VERSION_USE
+                versionType: import('../common').VERSION_TYPE
+                content: string
+                height: number
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
     /**删除版本 */
     DELETE_VERSION: {
         request: {
-            body: {}
+            body: {
+                id: string
+            }
             query: {}
         }
     }
@@ -265,48 +377,77 @@ export interface Apis {
     GET_VERSION_LIST: {
         request: {
             body: {}
-            query: {}
+            query: {
+                offset: string | number
+                limit: string | number
+                [key: string]: any
+            }
         }
     }
     /**获取版本信息 */
     GET_VERSION: {
         request: {
             body: {}
-            query: {}
+            query: {
+                os: import('../common').PACKAGE_OS
+                use: import('../common').VERSION_USE
+                version: string
+                gensisBlockSignature: string
+            }
         }
     }
     /**获取最新版本 */
     GET_LATEST_VERSION: {
         request: {
             body: {}
-            query: {}
+            query: {
+                os: import('../common').PACKAGE_OS
+                use: import('../common').VERSION_USE
+                gensisBlockSignature: string
+            }
         }
     }
     /**下载安装包 */
     GET_PACKAGE: {
         request: {
             body: {}
-            query: {}
+            query: {
+                os: import('../common').PACKAGE_OS
+                use: import('../common').VERSION_USE
+                version: string
+                gensisBlockSignature: string
+                filename: string
+            }
         }
     }
     /**获取版本图片 */
     GET_VERSION_IMAGE: {
         request: {
             body: {}
-            query: {}
+            query: {
+                os: import('../common').PACKAGE_OS
+                use: import('../common').VERSION_USE
+                version: string
+                gensisBlockSignature: string
+                filename: string
+            }
         }
     }
     /**获取最新分析数据 */
     GET_LATEST_CHAIN_DATA_INFO: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+            }
         }
     }
     /**导入分析数据 */
     IMPORT_CHAIN_DATA: {
         request: {
-            body: {}
+            body: {
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
@@ -314,69 +455,120 @@ export interface Apis {
     ANALYZE_ASSETS: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                address: string
+                startHeight: number
+                endHeight: number
+                offset: number
+                limit: number
+            }
         }
     }
     /**数据分析:奖励明细 */
     ANALYZE_AWARD_DETAIL: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                address: string
+                startHeight: number
+                endHeight: number
+                offset: number
+                limit: number
+            }
         }
     }
     /**数据分析:掉块信息 */
     ANALYZE_DROP_BLOCK: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                startHeight: number
+                endHeight: number
+                offset: number
+                limit: number
+            }
         }
     }
     /**数据分析:查询事件 */
     ANALYZE_QUERY_TRANSACTION: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                startHeight?: number
+                endHeight?: number
+                signature?: string
+                senderId?: string
+                recipientId?: string
+                type?: string
+                offset: number
+                limit: number
+            }
         }
     }
     /**数据分析:奖励情况 */
     ANALYZE_AWARD: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                startRound: number
+                endRound: number
+                offset: number
+                limit: number
+            }
         }
     }
     /**数据分析:获取高度 */
     ANALYZE_GET_CHAIN_HEIGHT: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+            }
         }
     }
     /**数据分析:完整事件 */
     ANALYZE_SOURCE_TRANSACTION: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+                signature: string
+            }
         }
     }
     /**获取当前数据导入状态 */
     GET_IMPORT_CHAIN_DATA_STATUS: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+            }
         }
     }
     /**导出数据分析结果 */
     EXPORT_ANALYZE_DATA_RESULT: {
         request: {
             body: {}
-            query: {}
+            query: {
+                id: string
+            }
         }
     }
     /**设置邮件发送配置 */
     SET_MAIL_SEND_CONFIG: {
         request: {
-            body: {}
+            body: {
+                hostname: string
+                port: number
+                username: string
+                password: string
+                secure: boolean
+            }
             query: {}
         }
     }
@@ -390,7 +582,10 @@ export interface Apis {
     /**设置节点名 */
     SET_NODE_NAME: {
         request: {
-            body: {}
+            body: {
+                name: string
+                id: string
+            }
             query: {}
         }
     }
@@ -403,7 +598,11 @@ export interface Apis {
     /**批量配置节点 */
     SET_NODE_CONFIG_BATCH: {
         request: {
-            body: {}
+            body: {
+                hostnames: string[]
+                gensisBlockSignature: string
+                config: object
+            }
             query: {}
         }
     }
@@ -417,14 +616,24 @@ export interface Apis {
     /**设置登录密码加密后的密钥 */
     SET_IDENTITY_ENCRYPTED_SECRET_BATCH: {
         request: {
-            body: {}
+            body: {
+                accounts: {
+                    [address: string]: {
+                        encryptedSecret: string
+                        encryptedSecondSecret?: string
+                    }
+                }
+            }
             query: {}
         }
     }
     /**关联节点和身份 */
     ASSOCIATE_IDENTITY_AND_NODE: {
         request: {
-            body: {}
+            body: {
+                datas: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } }
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }

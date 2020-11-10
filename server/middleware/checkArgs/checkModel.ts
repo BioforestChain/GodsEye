@@ -285,8 +285,8 @@ export class CheckRule {
         const newUserRole = arg
         if (myRole === ROLE.SUPER_ADMIN) {
             if (newUserRole !== ROLE.ADMIN) throw 'should be admin'
-        } else if (myRole === ROLE.ADMIN) {
-            if (newUserRole !== ROLE.USER) throw 'should be user'
+            // } else if (myRole === ROLE.ADMIN) {
+            //     if (newUserRole !== ROLE.USER) throw 'should be user'
         } else {
             throw `your role wrong`
         }

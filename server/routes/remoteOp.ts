@@ -30,7 +30,7 @@ export class RemoteOp {
      * 新增节点信息
      */
     @SetApiTag('ADD_NODE')
-    async addNodeInfo(ctx: KoaContext) {
+    async addNodeInfo(ctx: KoaContext<'ADD_NODE'>) {
         let { name, host, password, gensisBlockSignature } = ctx.request.body
         const { uid } = ctx.userInfo!
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -62,7 +62,7 @@ export class RemoteOp {
      * 批量新增节点信息
      */
     @SetApiTag('ADD_NODE_BATCH')
-    async addNodeInfoBatch(ctx: KoaContext) {
+    async addNodeInfoBatch(ctx: KoaContext<'ADD_NODE_BATCH'>) {
         const { uid } = ctx.userInfo!
         let { gensisBlockSignature, nodes } = ctx.request.body
         // const logOpResults: BFChainGodEyes.ApiReturnType[] = []
@@ -71,7 +71,7 @@ export class RemoteOp {
         const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
         if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
         const promiseArr = []
-        const func = async (node: { name: string; host: string; password: string }) => {
+        const func = async (node: { name?: string; host: string; password: string }) => {
             const { name, host, password } = node || {}
             const { hostname, port } = baseUtil.parseHost(host)
             let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE; _id?: string } = {
@@ -202,7 +202,7 @@ export class RemoteOp {
      * 批量添加身份
      */
     @SetApiTag('ADD_IDENTITY_BATCH')
-    async addIdentityBatch(ctx: KoaContext) {
+    async addIdentityBatch(ctx: KoaContext<'ADD_IDENTITY_BATCH'>) {
         const { uid, role } = ctx.userInfo!
         let { gensisBlockSignature, identityDatas } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -226,7 +226,7 @@ export class RemoteOp {
      * 删除身份
      */
     @SetApiTag('DELETE_IDENTITY_BATCH')
-    async delIdentityBatch(ctx: KoaContext) {
+    async delIdentityBatch(ctx: KoaContext<'DELETE_IDENTITY_BATCH'>) {
         const { ids, gensisBlockSignature } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         await this.__nodeIdentityDB.model.remove({ _id: { $in: ids }, gensisBlockSignature })
@@ -251,7 +251,7 @@ export class RemoteOp {
      * 绑定身份
      */
     @SetApiTag('BIND_IDENTITY_BATCH')
-    async bindingIdentityBatch(ctx: KoaContext) {
+    async bindingIdentityBatch(ctx: KoaContext<'BIND_IDENTITY_BATCH'>) {
         const { datas, gensisBlockSignature } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const func = async (nodeId: string, identitiesId: string[]) => {
@@ -285,7 +285,7 @@ export class RemoteOp {
      * 批量关闭节点
      */
     @SetApiTag('CLOSE_NODE_BATCH')
-    async closeNodeBatch(ctx: KoaContext) {
+    async closeNodeBatch(ctx: KoaContext<'CLOSE_NODE_BATCH'>) {
         const { data, gensisBlockSignature } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
@@ -332,7 +332,7 @@ export class RemoteOp {
      * 批量修改密码
      */
     @SetApiTag('CHANGE_NODE_PASSWORD_BATCH')
-    async changePasswordBatch(ctx: KoaContext) {
+    async changePasswordBatch(ctx: KoaContext<'CHANGE_NODE_PASSWORD_BATCH'>) {
         const { data, gensisBlockSignature, onlyLocal } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const promiseArr = []
@@ -428,7 +428,7 @@ export class RemoteOp {
      * 获取身份加密后的密钥
      */
     @SetApiTag('GET_IDENTITY_KEY_BATCH')
-    async getIdentityKeys(ctx: KoaContext) {
+    async getIdentityKeys(ctx: KoaContext<'GET_IDENTITY_KEY_BATCH'>) {
         const { nodeIds, gensisBlockSignature } = ctx.request.body
         const { uid, role } = ctx.userInfo!
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -453,7 +453,7 @@ export class RemoteOp {
      * 修改身份密钥
      */
     @SetApiTag('SET_IDENTITY_KEY_BATCH')
-    async setIdentityKeysAndNodePassword(ctx: KoaContext) {
+    async setIdentityKeysAndNodePassword(ctx: KoaContext<'SET_IDENTITY_KEY_BATCH'>) {
         const { nodeId, gensisBlockSignature, accounts, newPassword } = ctx.request.body
         const { uid, role } = ctx.userInfo!
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -484,7 +484,7 @@ export class RemoteOp {
      * 批量刪除節點
      */
     @SetApiTag('DEL_NODE_BATCH')
-    async delNodeBatch(ctx: KoaContext) {
+    async delNodeBatch(ctx: KoaContext<'DEL_NODE_BATCH'>) {
         const { nodeIds, gensisBlockSignature } = ctx.request.body
         const { uid, role } = ctx.userInfo!
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -500,8 +500,9 @@ export class RemoteOp {
      * 获取节点列表
      */
     @SetApiTag('GET_NODE_LIST')
-    async getNodeList(ctx: KoaContext) {
-        const { gensisBlockSignature, uid } = ctx.request.query
+    async getNodeList(ctx: KoaContext<'GET_NODE_LIST'>) {
+        const { gensisBlockSignature } = ctx.request.query
+        const { uid } = ctx.userInfo!
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const myNodes = await this.__nodeDB.model.find(
             { gensisBlockSignature, uid }
@@ -559,7 +560,7 @@ export class RemoteOp {
      * 代理請求節點
      */
     @SetApiTag('PROXY_NODE')
-    async proxy(ctx: KoaContext) {
+    async proxy(ctx: KoaContext<'PROXY_NODE'>) {
         const { hostname, port, data, apiPath, gensisBlockSignature } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
@@ -578,7 +579,7 @@ export class RemoteOp {
     }
 
     @SetApiTag('SET_NODE_CONFIG_BATCH')
-    async setNodeConfigBatch(ctx: KoaContext) {
+    async setNodeConfigBatch(ctx: KoaContext<'SET_NODE_CONFIG_BATCH'>) {
         const { hostnames, gensisBlockSignature, config } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const nodes = await this.__nodeDB.model.find({ hostname: { $in: hostnames }, gensisBlockSignature }, { _id: 0, port: 1, hostname: 1, password: 1 })
