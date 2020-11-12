@@ -1,0 +1,36 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>通知管理</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <form class="config-form" #formDirective [formGroup]="form">
+    <div *ngFor="let f of fields">
+      <div [ngClass]="['item-'+f.type,f.disabled?'disabled':'']" *ngIf="f.type==='input'">
+        <div class="label">{{f.label}}</div>
+        <div class="item">
+          <ion-input clearInput [formControlName]="f.field" [disabled]="f.disabled" placeholder="请输入(1-100)"></ion-input>
+          <span class="unit">%</span>
+        </div>
+        <mat-error *ngIf="form.controls[f.field].hasError('required')">
+          {{'require#key#' | fanyi: {key:f.name} }}
+        </mat-error>
+        <mat-error *ngIf="form.controls[f.field].hasError('min') || form.controls[f.field].hasError('max')">
+          {{'invalid#key#' | fanyi: {key:f.name} }}
+        </mat-error>
+      </div>
+
+      <div [ngClass]="['item-'+f.type,f.disabled?'disabled':'']" *ngIf="f.type==='toggle'">
+        <div class="label">{{f.label}}</div>
+        <div class="item">
+          <ion-toggle [formControlName]="f.field" (ionChange)="f.onChange(f.field,$event)"></ion-toggle>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-only">
+      <button class="normal" mat-button>保存</button>
+    </div>
+  </form>
+</ion-content>
