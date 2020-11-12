@@ -22,6 +22,8 @@ import { Confirm } from '@helpers/confirm'
 import { DBNodes, DBServers } from '@helpers/db'
 import { DBBase } from '@helpers/db/base'
 import { env } from '@helpers/constants'
+import { DirectiveModule } from '@directives/directive.module'
+
 @Injectable({ providedIn: 'root' })
 export class checkLoginMachine implements CanActivate {
   constructor(private router: Router) {}
@@ -59,6 +61,7 @@ const routes: Routes = [
     MatFormFieldModule,
     MatIconModule,
     IonicModule,
+    DirectiveModule,
     RouterModule.forRoot(routes, { preloadingStrategy: env === 'production' ? PreloadAllModules : NoPreloading }),
   ],
   providers: [Api, AppService, DBBase, DBServers, DBNodes, SnackBar, Confirm],

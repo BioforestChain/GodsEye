@@ -42,8 +42,6 @@ import { NodeConfigService } from './node-config/node-config.service'
 
 import { NodeVersionDetail } from './node-version-detail/node-version-detail'
 
-import { HintDirective } from '@helpers/hint.directive'
-import { InputIntegerDirective } from '@helpers/input-integer.directive'
 import { MatProgressBarModule } from '@angular/material/progress-bar'
 import { NodeDaAssetsNumber } from '@pages/_node/node-da-assets-number/node-da-assets-number'
 import { MatTableModule } from '@angular/material/table'
@@ -53,11 +51,11 @@ import { NodeDaQueryTransaction } from '@pages/_node/node-da-query-transaction/n
 import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-reward-detail'
 import { NodeConfigHelper } from './node-config/node-config-helper'
 import { NodeUpdate } from '@pages/_node/node-update/node-update'
-import { DownloadableDirective } from '@helpers/downloadable.directive'
 import { NodeDaQueryTransactionDetail } from '@pages/_node/node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeUpdateHelper } from './node-update-helper'
 import { NodeIdentity } from './node-identity/node-identity'
 import { NodeIdentityAll } from '@pages/_node/node-identity-all/node-identity-all'
+import { DirectiveModule } from '@directives/directive.module'
 
 const routes: Routes = [
   {
@@ -120,9 +118,6 @@ const routes: Routes = [
     NodeIdentity,
     NodeIdentityAll,
     NodeDaQueryTransactionDetail,
-    HintDirective,
-    InputIntegerDirective,
-    DownloadableDirective,
     ...NodeConfigComponent,
   ],
   imports: [
@@ -144,8 +139,9 @@ const routes: Routes = [
     MatProgressBarModule,
     ClipboardModule,
     IonicModule,
-    RouterModule.forChild(routes),
     MatTableModule,
+    DirectiveModule,
+    RouterModule.forChild(routes),
   ],
   providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper, Clipboard],
 })
