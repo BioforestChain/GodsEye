@@ -6,29 +6,59 @@
 </ion-header>
 <ion-content>
   <form class="config-form" #formDirective [formGroup]="form">
-    <div *ngFor="let f of fields">
-      <div [ngClass]="['item-'+f.type,f.disabled?'disabled':'']" *ngIf="f.type==='input'">
-        <div class="label">{{f.label}}</div>
-        <div class="item">
-          <ion-input clearInput [formControlName]="f.field" [disabled]="f.disabled" placeholder="请输入(1-100)"></ion-input>
-          <span class="unit">%</span>
-        </div>
-        <mat-error *ngIf="form.controls[f.field].hasError('required')">
-          {{'require#key#' | fanyi: {key:f.name} }}
-        </mat-error>
-        <mat-error *ngIf="form.controls[f.field].hasError('min') || form.controls[f.field].hasError('max')">
-          {{'invalid#key#' | fanyi: {key:f.name} }}
-        </mat-error>
-      </div>
-
-      <div [ngClass]="['item-'+f.type,f.disabled?'disabled':'']" *ngIf="f.type==='toggle'">
-        <div class="label">{{f.label}}</div>
-        <div class="item">
-          <ion-toggle [formControlName]="f.field" (ionChange)="f.onChange(f.field,$event)"></ion-toggle>
-        </div>
-      </div>
-    </div>
-
+    <config-input
+      [form]="form"
+      unit="%"
+      controlName="cpu"
+      label="CPU使用率达X%"
+      placeholder="请输入(1-100)"
+      [errRequired]="'require#key#' | fanyi: {key:'CPU使用率'} "
+      [errMinOrMax]="'invalid#key#' | fanyi: {key:'CPU使用率'} "
+    ></config-input>
+    <config-input
+      [form]="form"
+      unit="%"
+      controlName="disk"
+      label="硬盘使用率达X%"
+      placeholder="请输入(1-100)"
+      [errRequired]="'require#key#' | fanyi: {key:'硬盘使用率'} "
+      [errMinOrMax]="'invalid#key#' | fanyi: {key:'硬盘使用率'} "
+    ></config-input>
+    <config-input
+      [form]="form"
+      unit="%"
+      controlName="memory"
+      label="内存使用率达X%"
+      placeholder="请输入(1-100)"
+      [errRequired]="'require#key#' | fanyi: {key:'内存使用率'} "
+      [errMinOrMax]="'invalid#key#' | fanyi: {key:'内存使用率'} "
+    ></config-input>
+    <config-input
+      [form]="form"
+      unit="块"
+      controlName="missedBlock"
+      label="区块落后数达X"
+      placeholder="请输入(1-100)"
+      [errRequired]="'require#key#' | fanyi: {key:'区块落后数'} "
+      [errMinOrMax]="'invalid#key#' | fanyi: {key:'区块落后数'} "
+    ></config-input>
+    <config-toggle
+      [form]="form"
+      controlName="enableMailNotification"
+      label="邮件通知"
+      (change)="handleToggle('enableMailNotification',$event)"
+      [errRequired]="'require#key#' | fanyi: {key:'邮件通知'} "
+    ></config-toggle>
+    <config-input
+      [form]="form"
+      [disabled]="!form.controls['enableMailNotification'].value"
+      unit="H"
+      controlName="mailSendInterval"
+      label="发送邮件周期"
+      placeholder="请输入发送邮件周期"
+      [errRequired]="'require#key#' | fanyi: {key:'发送邮件周期'} "
+      [errMinOrMax]="'invalid#key#' | fanyi: {key:'发送邮件周期'} "
+    ></config-input>
     <div class="button-only">
       <button class="normal" mat-button>保存</button>
     </div>

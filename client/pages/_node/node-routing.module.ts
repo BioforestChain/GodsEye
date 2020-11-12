@@ -56,6 +56,8 @@ import { NodeUpdateHelper } from './node-update-helper'
 import { NodeIdentity } from './node-identity/node-identity'
 import { NodeIdentityAll } from '@pages/_node/node-identity-all/node-identity-all'
 import { DirectiveModule } from '@directives/directive.module'
+import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
+import ConfigComponents from './components'
 
 const routes: Routes = [
   {
@@ -121,6 +123,7 @@ const routes: Routes = [
     NodeDaQueryTransactionDetail,
     NodeNotificationManagement,
     DirectiveModule,
+    ...ConfigComponents,
     ...NodeConfigComponent,
   ],
   imports: [

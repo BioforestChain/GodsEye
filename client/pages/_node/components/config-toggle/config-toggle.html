@@ -1,0 +1,10 @@
+<div class="item-toggle" [class.disabled]="disabled" [formGroup]="form">
+  <div class="label">{{label}}</div>
+  <div class="item">
+    <ion-toggle [disabled]="disabled" (ionChange)="change.emit($event)" [formControlName]="controlName"></ion-toggle>
+  </div>
+
+  <mat-error *ngIf="err">
+    {{ err }}
+  </mat-error>
+</div>
