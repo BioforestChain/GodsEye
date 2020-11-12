@@ -62,7 +62,7 @@ const routes: Routes = [
     MatIconModule,
     IonicModule,
     DirectiveModule,
-    RouterModule.forRoot(routes, { preloadingStrategy: env === 'production' ? PreloadAllModules : NoPreloading }),
+    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
   providers: [Api, AppService, DBBase, DBServers, DBNodes, SnackBar, Confirm],
   exports: [RouterModule],
