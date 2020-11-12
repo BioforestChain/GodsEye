@@ -1,8 +1,8 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>身份管理</ion-title>
-    <a *ngIf="isMyNode && totalCount>0 && viewMode==='unbounded'" class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
+    <ion-title>身份查看</ion-title>
+    <!-- <a *ngIf="isMyNode && totalCount>0 && viewMode==='unbounded'" class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a> -->
   </ion-toolbar>
 </ion-header>
 
@@ -11,58 +11,19 @@
     <a [class.active]="viewMode==='bounded'" (click)="viewMode='bounded'">已绑定</a>
     <a [class.active]="viewMode==='unbounded'" (click)="viewMode='unbounded'">未绑定</a>
   </nav>
-  <ul *ngIf="step===1">
+  <ul>
     <li *ngFor="let item of list">
-      <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[selectMode ? '' : 'hidden', item.checked ? 'active' : '', 'common']"></mat-checkbox>
       <div (click)="handleIdentityClick(item)">
         <p *ngIf="viewMode === 'bounded'" class="name">
           {{item.username || '未命名'}}
-<!--          <span *ngIf="viewMode==='bounded'">已绑定</span>-->
         </p>
         <p class="address">{{item.address}}</p>
       </div>
-      <a class="operation" *ngIf="!selectMode && viewMode==='bounded'">
+      <a class="operation" *ngIf="viewMode==='bounded'">
         <span class="i-icon icon_more"></span>
       </a>
     </li>
   </ul>
 
-  <div *ngIf="viewMode==='bounded'">
-    <div class="empty empty-chain" *ngIf="list.length===0 && step === 1">已绑定的身份列表为空</div>
-    <a *ngIf="isMyNode" class="common-add"  (click)="gotoIdentityAdd()"></a>
-  </div>
-  <div *ngIf="viewMode==='unbounded'">
-    <div class="empty empty-person" *ngIf="!canSubmit && step === 1">可以重新绑定的身份列表为空</div>
-    <div *ngIf="canSubmit && step===1 && !selectMode" class="button-only">
-      <button class="normal" mat-button [disabled]="!canSubmit" (click)="handleSubmit()">重新绑定</button>
-    </div>
-    <div class="result-page" *ngIf="step === 2">
-      <div class="bg-finish">绑定完成</div>
-      <ul>
-        <li>绑定成功<p>{{ result.successCount }}</p></li>
-        <li (click)="showFail()">绑定失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
-      </ul>
-      <button mat-button class="normal" (click)="handleRebindComplete()">完成</button>
-    </div>
-    <div class="result-list-page" *ngIf="step === 3">
-      <ul>
-        <li *ngFor="let item of result.failInfo">
-          <p>{{ item.hostname }}</p>
-          <span>{{ item.message }}</span>
-        </li>
-      </ul>
-      <button mat-button class="normal" (click)="nav.back()">返回节点详情</button>
-    </div>
-  </div>
-  <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']" *ngIf="step===1 && totalCount>0">
-    <mat-checkbox
-      #checkAllRef
-      [checked]="selectedCount===totalCount"
-      [ngClass]="[selectedCount===totalCount?'active':'','common']"
-      (change)="handleCheckAllChange(checkAllRef.checked)"
-    >
-      {{ 'checkAll' | fanyi }} ({{selectedCount}}/{{totalCount}})
-    </mat-checkbox>
-    <button mat-flat-button [disabled]="selectedCount === 0" (click)="handleDeleteIdentities()">确定</button>
-  </div>
+  <div class="empty empty-person" *ngIf="list.length===0">{{viewMode==='unbounded'?'未':'已'}}绑定的身份列表为空</div>
 </ion-content>

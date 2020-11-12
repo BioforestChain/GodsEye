@@ -85,6 +85,7 @@ const routes: Routes = [
       { path: 'update', component: NodeUpdate },
       { path: 'identity/:id', component: NodeIdentity },
       { path: 'identity-all', component: NodeIdentityAll },
+      { path: 'notification-management', component: NodeNotificationManagement },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -118,6 +119,8 @@ const routes: Routes = [
     NodeIdentity,
     NodeIdentityAll,
     NodeDaQueryTransactionDetail,
+    NodeNotificationManagement,
+    DirectiveModule,
     ...NodeConfigComponent,
   ],
   imports: [
