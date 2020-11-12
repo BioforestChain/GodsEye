@@ -27,7 +27,8 @@
       "@assets/*": ["assets/*"],
       "@pipes/*": ["pipes/*"],
       "@components/*": ["components/*"],
-      "@helpers/*": ["helpers/*"]
+      "@helpers/*": ["helpers/*"],
+      "@directives/*": ["directives/*"]
     },
     "typeRoots": [
       "node_modules/@types"

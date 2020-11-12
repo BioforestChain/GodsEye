@@ -22,14 +22,12 @@ import { ServerList } from './server-list/server-list'
 import { ServerAdd } from './server-add/server-add'
 import { ServerAccountChainBind } from './server-account-chain-bind/server-account-chain-bind'
 
-import { StatItem } from './components/stat-item/stat-item'
 import { ServerShutdown } from './server-shutdown/server-shutdown'
 import { ServerAccountManage } from './server-account-manage/server-account-manage'
 import { ServerAccountDetail } from './server-account-detail/server-account-detail'
 import { ServerAccountAdd } from './server-account-add/server-account-add'
 import { ServerManage } from './server-manage/server-manage'
 import { MailServerManage } from './mail-server-manage/mail-server-manage'
-import { InputIntegerDirective } from '@helpers/input-integer.directive'
 
 const routes: Routes = [
   {
@@ -63,8 +61,6 @@ const routes: Routes = [
     ServerAccountDetail,
     ServerAccountManage,
     ServerAccountChainBind,
-    StatItem,
-    InputIntegerDirective,
   ],
   imports: [
     IonicModule,

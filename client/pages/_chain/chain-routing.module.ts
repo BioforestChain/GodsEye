@@ -20,7 +20,6 @@ import { IonicModule } from '@ionic/angular'
 import { ChainComponents } from './chain.components'
 import { ChainList } from './chain-list/chain-list'
 import { ChainAdd } from './chain-add/chain-add'
-import { StatItem } from '@pages/_server/components/stat-item/stat-item'
 import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
 
 const routes: Routes = [
@@ -38,7 +37,7 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [],
-  declarations: [ChainComponents, ChainList, ChainAdd, ChainAdminManage, StatItem],
+  declarations: [ChainComponents, ChainList, ChainAdd, ChainAdminManage],
   imports: [
     CommonModule,
     ComponentsModule,

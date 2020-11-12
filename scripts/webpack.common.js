@@ -124,6 +124,7 @@ module.exports = function({ env }) {
         sourceMap: !isProd,
         compilerOptions: {
           fullTemplateTypeCheck: isProd,
+          enableIvy: !isProd
         },
       }),
       // 用 file-loader 代替，同时 file-loader 可以解决路径问题，但是国际化文件还是拷贝一下
