@@ -34,14 +34,21 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   viewMode: 'bounded' | 'unbounded' = 'bounded'
+  get selectedIndex() {
+    if (this.viewMode === 'unbounded') {
+      return 1
+    } else {
+      return 0
+    }
+  }
 
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.id = this.route.snapshot.paramMap.get('id')
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
-      this.node = nodeList.find(item => item._id === this.id)
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (nodeList) => {
+      this.node = nodeList.find((item) => item._id === this.id)
       if (this.node && this.node.addressList) {
-        this.boundedIdentityList = this.node.addressList.map(x => {
+        this.boundedIdentityList = this.node.addressList.map((x) => {
           return { ...x, checked: false }
         })
       }
@@ -59,25 +66,22 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     const { uid } = this.userInfo
     return uid === creator
   }
-  get list() {
-    return this.viewMode === 'bounded' ? this.boundedIdentityList : this.unboundedIdentityList
-  }
- 
+
   ionViewWillLeave() {
     if (this.nodeListSub) {
       this.nodeListSub.unsubscribe()
     }
   }
   handleIdentityClick(item) {
-    this.nav.navigateForward(['node', 'identity-detail', `${this.node.hostname}:${this.node.port}`, item.address, this.node.creator])
+    this.nav.navigateForward(['node', 'identity-detail', this.node._id, item.address])
   }
   @asyncLoadingGenerator()
   async reloadNodeIdentity() {
     const res = await this.api.getNodeIdentity({ hostname: this.node.hostname, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.unboundedIdentityList = []
-      res.data.forEach(item => {
-        if (!this.boundedIdentityList.some(x => x.address === item.address)) {
+      res.data.forEach((item) => {
+        if (!this.boundedIdentityList.some((x) => x.address === item.address)) {
           this.unboundedIdentityList.push({ ...item, checked: false })
         }
       })

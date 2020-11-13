@@ -1,8 +1,10 @@
-<ion-header  class="common" #header>
-  <ion-toolbar  [class.shadow]="showStickMenu && !fixListHeader">
+<ion-header class="common" #header>
+  <ion-toolbar [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
     <ion-title>
-      <span class="sticky-title" [class.hidden]="showStickMenu">{{chainInfo.chainName}} - {{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span>
+      <span class="sticky-title" [class.hidden]="showStickMenu"
+        >{{chainInfo.chainName}} - {{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span
+      >
       <div class="menu-sticky" [class.hidden]="!showStickMenu" #stickyMenu>
         <div class="menu-sticky-content">
           <div class="menu-sticky-content-scroll">
@@ -27,12 +29,16 @@
   <mat-tab-group #tabGroup (selectedTabChange)="selectedTabChange($event)" animationDuration="200ms" class="common">
     <mat-tab label="节点管理">
       <div class="menu" #menu>
-        <a class="menu-list update-node" routerDirection="forward" routerLink="../update"><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>升级节点</a>
+        <a class="menu-list update-node" routerDirection="forward" routerLink="../update"
+          ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>升级节点</a
+        >
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown">关闭节点</a>
         <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null">修改密码</a>
         <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete">批量删除</a>
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
-        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a>
+        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"
+          ><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a
+        >
         <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
         <div></div>
       </div>
@@ -49,109 +55,127 @@
         </a>
       </div>
       <div class="list-content">
-        <ul class="list-content-head" [class.fix]="fixListHeader" #listHeader>
-          <li *ngIf="nodeListAll" [class.active]="nodeListActive === 1" (click)="nodeListActive = 1">全部节点({{nodeListAll.length}})</li>
-          <li *ngIf="nodeListAll" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">我添加的({{nodeListMy.length}})</li>
-          <li *ngIf="nodeListClose" [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">已关闭({{nodeListClose.length}})</li>
-        </ul>
+        <nav class="list-content-head tabs-nav-header" [class.fix]="fixListHeader" #listHeader>
+          <a *ngIf="nodeListAll" [class.active]="nodeListActive === 1" (click)="nodeListActive = 1">全部节点({{nodeListAll.length}})</a>
+          <a *ngIf="nodeListAll" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">我添加的({{nodeListMy.length}})</a>
+          <a *ngIf="nodeListClose" [class.active]="nodeListActive === 3" (click)="nodeListActive = 3">已关闭({{nodeListClose.length}})</a>
+        </nav>
         <div class="list-content-head-support" [class.hidden]="!fixListHeader"></div>
-        <div class="empty" *ngIf="(nodeListActive === 1 && nodeListAll.length === 0) || (nodeListActive === 2 && nodeListMy.length === 0) || (nodeListActive === 3 && nodeListClose.length === 0)">
-          无节点信息
-        </div>
-        <ul class="list-content-body" #listBody *ngIf="nodeListActive === 1">
-          <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
-            <div class="detail">
-              <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-              <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
-              <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
-              <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
-              <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
-              <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
-            </div>
-            <div class="node-name">{{ item.name || '未命名' }}</div>
-            <div class="address">
-              <div *ngIf="item.addressList && item.addressList.length > 0">
-                <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
-              </div>
-            </div>
-            <div class="line"></div>
-            <div class="equity">
-              <p>{{ item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--'  }}</p>
-              <span>累计收益</span>
-            </div>
-            <div class="height">
-              <p>{{ item.height || '--' }}</p>
-              <span>当前高度</span>
-            </div>
-          </li>
-        </ul>
-        <ul class="list-content-body" #listBody *ngIf="nodeListActive === 2">
-          <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListMy" (click)="gotoDetail(item)">
-            <div class="detail">
-              <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-              <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
-              <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
-              <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
-              <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
-              <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
-            </div>
-            <div class="node-name">{{ item.name }}</div>
-            <div class="address">
-              <div *ngIf="item.addressList && item.addressList.length > 0">
-                <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
-              </div>
-            </div>
-            <div class="line"></div>
-            <div class="equity">
-              <p>{{ item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--'  }}</p>
-              <span>累计收益</span>
-            </div>
-            <div class="height">
-              <p>{{ item.height || '--' }}</p>
-              <span>当前高度</span>
-            </div>
-          </li>
-        </ul>
-        <ul class="list-content-body" #listBody *ngIf="nodeListActive === 3">
-          <li *ngFor="let item of nodeListClose" (click)="gotoDetail(item)">
-            <div class="detail">
-              <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-            </div>
-            <div class="address"></div>
-            <div class="line"></div>
-            <div class="equity">
-              <p>--</p>
-              <span>累计收益</span>
-            </div>
-            <div class="height">
-              <p>--</p>
-              <span>当前高度</span>
-            </div>
-          </li>
-        </ul>
+
+        <mat-tab-group class="tabs-nav-content" [selectedIndex]="nodeListActive-1">
+          <mat-tab>
+            <div class="empty" *ngIf="nodeListAll.length === 0">无节点信息</div>
+            <ul class="list-content-body" #listBody>
+              <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
+                <div class="detail">
+                  <span class="ip">{{ item.hostname + ':' + item.port }}</span>
+                  <!--              <span class="state">其他配置</span>-->
+                  <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
+                  <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
+                  <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
+                  <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
+                  <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
+                </div>
+                <div class="node-name">{{ item.name || '未命名' }}</div>
+                <div class="address">
+                  <div *ngIf="item.addressList && item.addressList.length > 0">
+                    <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
+                  </div>
+                </div>
+                <div class="line"></div>
+                <div class="equity">
+                  <p>{{ item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--' }}</p>
+                  <span>累计收益</span>
+                </div>
+                <div class="height">
+                  <p>{{ item.height || '--' }}</p>
+                  <span>当前高度</span>
+                </div>
+              </li>
+            </ul>
+          </mat-tab>
+          <mat-tab>
+            <div class="empty" *ngIf="nodeListMy.length === 0">无节点信息</div>
+            <ul class="list-content-body" #listBody>
+              <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListMy" (click)="gotoDetail(item)">
+                <div class="detail">
+                  <span class="ip">{{ item.hostname + ':' + item.port }}</span>
+                  <!--              <span class="state">其他配置</span>-->
+                  <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
+                  <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
+                  <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
+                  <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
+                  <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
+                </div>
+                <div class="node-name">{{ item.name }}</div>
+                <div class="address">
+                  <div *ngIf="item.addressList && item.addressList.length > 0">
+                    <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
+                  </div>
+                </div>
+                <div class="line"></div>
+                <div class="equity">
+                  <p>{{ item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--' }}</p>
+                  <span>累计收益</span>
+                </div>
+                <div class="height">
+                  <p>{{ item.height || '--' }}</p>
+                  <span>当前高度</span>
+                </div>
+              </li>
+            </ul>
+          </mat-tab>
+          <mat-tab>
+            <div class="empty" *ngIf="nodeListClose.length === 0">无节点信息</div>
+            <ul class="list-content-body" #listBody>
+              <li *ngFor="let item of nodeListClose" (click)="gotoDetail(item)">
+                <div class="detail">
+                  <span class="ip">{{ item.hostname + ':' + item.port }}</span>
+                </div>
+                <div class="address"></div>
+                <div class="line"></div>
+                <div class="equity">
+                  <p>--</p>
+                  <span>累计收益</span>
+                </div>
+                <div class="height">
+                  <p>--</p>
+                  <span>当前高度</span>
+                </div>
+              </li>
+            </ul>
+          </mat-tab>
+        </mat-tab-group>
       </div>
       <div class="common-add" routerDirection="forward" routerLink="../add/null"></div>
     </mat-tab>
     <mat-tab label="版本管理">
       <ul class="version-list">
         <li *ngFor="let item of versionList; let i = index">
-        <ion-slides  [options]="{ slidesPerView: 'auto', allowSlideNext: true, allowSlidePrev: true }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
-          <ion-slide>
-            <div class="version-content common-card" (click)="goVersionDetail(item)">
-              <p class="title">版本号: V{{ item.version }}</p>
-              <div class="props">
-                <p>更新区块高度: {{item.height}}</p>
-                <p>上传版本时间: {{item.createdAt | dateFormat: "YYYY-MM-DD HH:mm:ss" }}</p>
-                <p>应用类型: {{packageTypes[item.packageType]}} <span>操作系统: {{ osDisplay[item.os] || item.os }}</span></p>
-                <p>版本类型: {{versionTypes[item.versionType]}}</p>
+          <ion-slides
+            [options]="{ slidesPerView: 'auto', allowSlideNext: true, allowSlidePrev: true }"
+            class="slide-delete"
+            #slides
+            (ionSlideReachEnd)="slidesActiveAny(i)"
+          >
+            <ion-slide>
+              <div class="version-content common-card" (click)="goVersionDetail(item)">
+                <p class="title">版本号: V{{ item.version }}</p>
+                <div class="props">
+                  <p>更新区块高度: {{item.height}}</p>
+                  <p>上传版本时间: {{item.createdAt | dateFormat: "YYYY-MM-DD HH:mm:ss" }}</p>
+                  <p>应用类型: {{packageTypes[item.packageType]}} <span>操作系统: {{ osDisplay[item.os] || item.os }}</span></p>
+                  <p>版本类型: {{versionTypes[item.versionType]}}</p>
+                </div>
               </div>
-            </div>
-          </ion-slide>
-          <ion-slide class="delete-btn">
-            <span class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
-          </ion-slide>
-        </ion-slides>
+            </ion-slide>
+            <ion-slide class="delete-btn">
+              <span class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
+            </ion-slide>
+          </ion-slides>
+        </li>
       </ul>
+
       <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
       <div class="common-add" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>
     </mat-tab>
