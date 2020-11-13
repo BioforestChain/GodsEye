@@ -16,6 +16,7 @@ import { AppComponent } from './app.component'
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular'
 import { RouteReuseStrategy } from '@angular/router'
 import { MatIconRegistry } from '@angular/material/icon'
+import { animations } from '@helpers/animations'
 
 // import { Observable, from } from 'rxjs'
 
@@ -31,12 +32,10 @@ export function createTranslateLoader(http: HttpClient) {
 }
 
 @NgModule({
-  declarations: [
-    AppComponent,
-  ],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
-    IonicModule.forRoot({ mode: 'ios' }),
+    IonicModule.forRoot({ mode: 'ios', ...animations }),
     BrowserAnimationsModule,
     TranslateModule.forRoot({
       loader: {
@@ -56,5 +55,4 @@ export function createTranslateLoader(http: HttpClient) {
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}
