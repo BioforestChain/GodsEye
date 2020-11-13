@@ -23,20 +23,32 @@ node-list {
         background-color: #fff;
         border-bottom: 0;
         padding-top: $size-8;
-        padding-bottom: $size-20;
+        padding-bottom: $size-8;
         position: relative;
-        margin-bottom: 1rem;
+        margin-bottom: 1.75rem;
         &:after {
           @extend .triangle2;
         }
         &:before {
           @extend .triangle3;
         }
+        .mat-tab-header-pagination {
+          display: none;
+        }
+        .mat-tab-label-container {
+          width: 31.25rem;
+          overflow: auto;
+          .mat-tab-labels {
+            width: fit-content;
+            padding: 0 .6rem;
+            height: fit-content;
+            align-items: baseline;
+          }
+        }
         .mat-tab-label {
           font-size: $size-16;
-          padding: $size-16;
+          padding: 1rem .75rem 1.5rem;
           color: $color-gray;
-          height: 4rem;
           opacity: 1;
         }
         .mat-tab-label-active {
@@ -47,9 +59,10 @@ node-list {
         mat-ink-bar {
           height: $size-4;
           //width: $size-8 !important;
-          padding: 0 4rem;
+          padding: 0 3.65rem;
           box-sizing: border-box;
           background-clip: content-box;
+          bottom: .33rem;
           background-color: $color-main !important;
         }
       }

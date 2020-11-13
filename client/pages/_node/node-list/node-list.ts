@@ -222,10 +222,10 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
 
   ngAfterViewInit() {
-    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(100)).subscribe(this.onContentScroll.bind(this))
+    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(60)).subscribe(this.onContentScroll.bind(this))
   }
   onContentScroll() {
-    if (this.tabGroup.selectedIndex) {
+    if (this.tabGroup.selectedIndex !== 1) {
       this.showStickMenu = false
       this.fixListHeader = false
       return
@@ -257,7 +257,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
     this.scrollContent.scrollToTop(200)
   }
   gotoDetail(item) {
-    if (item.status !== 1) {
+    if (item  .status !== 1) {
       let content = '抱歉，连接中、已关闭和失效节点无法查看详情。'
       if (item.status === 11) content = '该节点不属于当前链，请将节点添加至其他链重试。'
       const d = this.confirm
