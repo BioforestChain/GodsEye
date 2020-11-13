@@ -111,7 +111,7 @@
       <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-secret.json"><span class="i-icon icon_download"></span>下载模板</a></span>
     </div>
   </div>
-  <div class="result-page" *ngIf="step === 4">
+  <div class="result-page" *ngIf="result" >
     <div class="bg-finish">校验完成</div>
     <ul>
       <li>校验成功<p>{{ result.successCount }}</p></li>
@@ -119,7 +119,7 @@
     </ul>
     <button mat-button class="normal" [routerLink]="['node']" routerDirection="back">完成</button>
   </div>
-  <div class="result-list-page" *ngIf="step === 5">
+  <div class="result-list-page" *ngIf="result" [@enterLeave]="viewResultListPage?'enter':'leave'">
     <ul>
       <li *ngFor="let item of result.failInfo">
         <p>{{ item.hostname + ':' + item.port }}</p>

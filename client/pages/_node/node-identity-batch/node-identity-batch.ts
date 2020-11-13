@@ -10,10 +10,12 @@ import { NodeService } from '../node.service'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { getAddressFromSecret } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 @Component({
   selector: 'node-identity-batch',
   templateUrl: 'node-identity-batch.html',
+  animations:[enterLeaveAnimation]
 })
 export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
@@ -34,7 +36,9 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
-
+  get viewResultListPage(){
+    return this.step===4
+  }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {

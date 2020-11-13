@@ -9,10 +9,12 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import cloneDeep from 'lodash.clonedeep'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 @Component({
   selector: 'modal-sync-config',
   templateUrl: 'modal-sync-config.html',
+  animations:[enterLeaveAnimation]
 })
 export class ModalSyncConfig implements OnInit, OnDestroy {
   @ViewChild('selectionList') selectionList
@@ -35,6 +37,10 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   nodeListSub: Subscription
   configSub: Subscription
   chainInfo: ChainInfo = this.appService.getChainInfo()
+  result
+  get viewResultListPage(){
+    return this.step===3
+  }
   async ngOnInit() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.host = this.nodeConfigService.host
@@ -66,12 +72,6 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     } else {
       this.selectionList.selectAll()
     }
-  }
-  result = {
-    successCount: 0,
-    succInfo: [],
-    failCount: 0,
-    failInfo: [],
   }
   @asyncLoadingGenerator()
   async confirmSelect() {
@@ -117,6 +117,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   }
   back() {
     if (this.step === 2) {
+      this.result=null
       this.step = 1
     } else {
       this.modal.dismiss()

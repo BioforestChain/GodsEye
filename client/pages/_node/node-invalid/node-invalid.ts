@@ -11,11 +11,13 @@ import { cryptoSha256, getAddressFromSecret, nodePasswordReg } from '@helpers/ut
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 
 @Component({
   selector: 'node-invalid',
   templateUrl: 'node-invalid.html',
+  animations:[enterLeaveAnimation]
 })
 export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   @ViewChild('input') input
@@ -43,6 +45,9 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   errorMessage = null
   file: null | File = null
   chainInfo: ChainInfo = this.appService.getChainInfo()
+  get viewResultListPage(){
+    return this.step===5
+  }
 
   result
 
