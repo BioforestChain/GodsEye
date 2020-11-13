@@ -21,7 +21,6 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import { DBNodes, DBServers } from '@helpers/db'
 import { DBBase } from '@helpers/db/base'
-import { env } from '@helpers/constants'
 import { DirectiveModule } from '@directives/directive.module'
 
 @Injectable({ providedIn: 'root' })
