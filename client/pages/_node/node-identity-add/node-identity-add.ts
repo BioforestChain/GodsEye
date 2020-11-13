@@ -13,6 +13,7 @@ import { getAddressFromSecret, ipPortReg, cryptoSha256 } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { DBNodes } from '@helpers/db'
 import { AbstractControl, FormGroupDirective, FormGroup, FormControl, Validators } from '@angular/forms'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 interface ApiResult<T> {
   code: number
@@ -47,6 +48,7 @@ interface BatchAddNodeIdentityResult {
 @Component({
   selector: 'node-identity-add',
   templateUrl: 'node-identity-add.html',
+  animations: [enterLeaveAnimation],
 })
 export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
   pageStatus: 'input' | 'result' = 'input'
@@ -82,6 +84,9 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
   get canSubmit() {
     return this.form.status === 'VALID'
   }
+  get viewResultListPage() {
+    return this.step === 3
+  }
   secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -92,15 +97,15 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
   setRemoving(s, event) {
     s.removing = true
     event.stopPropagation()
-    this.secretKeys.forEach(item => {
+    this.secretKeys.forEach((item) => {
       if (s !== item) item.removing = false
     })
   }
-  ionViewWillEnter(){
+  ionViewWillEnter() {
     const id = this.route.snapshot.paramMap.get('id')
-    this.nodeService.nodeListObservable.subscribe(list=>{
-      const node = list.find(x=>x._id===id)
-      if(node){
+    this.nodeService.nodeListObservable.subscribe((list) => {
+      const node = list.find((x) => x._id === id)
+      if (node) {
         this.host = node.hostname
       }
     })
@@ -114,13 +119,13 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
     // window.addEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
-    this.secretKeys.forEach(s => s.removing = false)
+    this.secretKeys.forEach((s) => (s.removing = false))
   }
-  handleFileChange(f){
+  handleFileChange(f) {
     if (!f) {
       return
     }
-    this.identity=f
+    this.identity = f
     this.errorMessage = null
     if (this.identity && this.identity.size > FILE_SIZE_LIMIT) {
       this.errorMessage = 'fileSizeExceed'
@@ -135,7 +140,6 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
     this.errorMessage = null
     this.secretIndex = 0
     // window.removeEventListener(clickEvent, this.resetRemoving)
-
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
@@ -149,10 +153,10 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
   }
 
   deleteSecretKey(name: string) {
-    if(this.secretKeys.length===1){
+    if (this.secretKeys.length === 1) {
       return
     }
-    const idx = this.secretKeys.findIndex(x => x.name === name)
+    const idx = this.secretKeys.findIndex((x) => x.name === name)
     if (idx >= 0) {
       this.secretKeys.splice(idx, 1)
       this.form.removeControl(name)
@@ -169,6 +173,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
   }
   back() {
     if (this.step === 3) {
+      this.result = null
       this.step = 2
     } else {
       if (this.host) {
@@ -190,7 +195,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
         const address = await getAddressFromSecret(secret[0], this.chainInfo.bnid)
         accounts[address] = {
           key: await mapp2pProtocolHelper.encrypt(node.password, secret[0]),
-          secondKey: await mapp2pProtocolHelper.encrypt(node.password, secret[1])
+          secondKey: await mapp2pProtocolHelper.encrypt(node.password, secret[1]),
         }
       } else {
         const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
@@ -215,7 +220,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    const secrets = Object.keys(this.form.value).map(x => this.form.value[x])
+    const secrets = Object.keys(this.form.value).map((x) => this.form.value[x])
     await this.doSubmit(secrets)
   }
   getErrorMessage(item) {
@@ -232,7 +237,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
       const json: any = await new Promise((resolve, reject) => {
         const reader = new FileReader()
         reader.readAsText(this.identity)
-        reader.onload = function(event) {
+        reader.onload = function (event) {
           if (typeof event.target.result === 'string') {
             try {
               const res = JSON.parse(event.target.result)

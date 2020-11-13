@@ -10,10 +10,12 @@ import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { cryptoSha256 } from '@helpers/utils'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 @Component({
   selector: 'node-shutdown',
   templateUrl: 'node-shutdown.html',
+  animations:[enterLeaveAnimation]
 })
 export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
@@ -31,6 +33,9 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
       uuid: '00:50:56:ab:5e:90_156_blockChain-systemInfo_1597228461336',
     }],
   }*/
+  get viewResultListPage(){
+    return this.step===3
+  }
   nodeListSub: Subscription
   constructor(
     private api: Api,

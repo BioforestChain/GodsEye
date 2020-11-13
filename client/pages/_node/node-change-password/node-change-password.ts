@@ -12,10 +12,12 @@ import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 @Component({
   selector: 'node-change-password',
   templateUrl: 'node-change-password.html',
+  animations:[enterLeaveAnimation]
 })
 export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
@@ -82,7 +84,9 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   }
 
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
-
+  get viewResultListPage(){
+    return this.step===4
+  }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {

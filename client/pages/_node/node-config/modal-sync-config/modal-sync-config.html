@@ -23,7 +23,7 @@
     </div>
   </div>
   <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以配置的节点列表为空</div>
-  <div class="result-page" *ngIf="step === 2">
+  <div class="result-page" *ngIf="result" >
     <div class="bg-finish">配置完成</div>
     <ul>
       <li>配置成功<p>{{ result.successCount }}</p></li>
@@ -31,7 +31,7 @@
     </ul>
     <button mat-button class="normal" (click)="back()">完成</button>
   </div>
-  <div class="result-list-page" *ngIf="step === 3">
+  <div class="result-list-page" *ngIf="result" [@enterLeave]="viewResultListPage?'enter':'leave'">
     <ul>
       <li *ngFor="let item of result.failInfo">
         <p>{{ item.hostname + ':' + item.port }}</p>

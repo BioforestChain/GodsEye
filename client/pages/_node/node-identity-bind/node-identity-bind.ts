@@ -8,11 +8,13 @@ import { NodeService } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NODE_LIST_TYPE } from '@helpers/constants'
+import { enterLeaveAnimation } from '@helpers/animations'
 
 
 @Component({
   selector: 'node-identity-bind',
   templateUrl: 'node-identity-bind.html',
+  animations:[enterLeaveAnimation]
 })
 export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
@@ -29,6 +31,9 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {
+  }
+  get viewResultListPage(){
+    return this.step===3
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
