@@ -222,8 +222,7 @@ export class NodeList implements OnInit, ViewWillEnter, ViewWillLeave, AfterView
   }
 
   ngAfterViewInit() {
-    // TODO: 这里会导致在滑动过程中二级悬挂header闪烁，增加debounceTime可能会体验好一些
-    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(10)).subscribe(this.onContentScroll.bind(this))
+    this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(100)).subscribe(this.onContentScroll.bind(this))
   }
   onContentScroll() {
     if (this.tabGroup.selectedIndex) {

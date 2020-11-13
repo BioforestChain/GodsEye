@@ -1,4 +1,3 @@
-
 <ion-header  class="common" #header>
   <ion-toolbar  [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
@@ -16,8 +15,6 @@
             <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all"></a>
           </div>
         </div>
-        <!--        <a class="menu-list admin-manage"></a>-->
-<!--        <a class="menu-list update-node dot"></a>-->
         <div class="to-top" (click)="toTop()">回顶部</div>
       </div>
     </ion-title>
@@ -37,8 +34,6 @@
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
         <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a>
         <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
-<!--        <a class="menu-list admin-manage">管理员管理</a>-->
-<!--        <a class="menu-list update-node dot">升级节点</a>-->
         <div></div>
       </div>
       <div class="bind-info">
@@ -67,7 +62,6 @@
           <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-<!--              <span class="state">其他配置</span>-->
               <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
               <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
               <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
@@ -95,7 +89,6 @@
           <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListMy" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-<!--              <span class="state">其他配置</span>-->
               <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
               <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
               <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
@@ -123,8 +116,6 @@
           <li *ngFor="let item of nodeListClose" (click)="gotoDetail(item)">
             <div class="detail">
               <span class="ip">{{ item.hostname + ':' + item.port }}</span>
-<!--              <span class="state">其他配置</span>-->
-<!--              <span class="delay">55ms</span>-->
             </div>
             <div class="address"></div>
             <div class="line"></div>
@@ -138,38 +129,12 @@
             </div>
           </li>
         </ul>
-        
       </div>
       <div class="common-add" routerDirection="forward" routerLink="../add/null"></div>
     </mat-tab>
     <mat-tab label="版本管理">
       <ul class="version-list">
         <li *ngFor="let item of versionList; let i = index">
-          <!--<div class="swiper-container" [attr.data-key]="item.id">
-            <div class="swiper-wrapper">
-              <div class="swiper-slide">
-                <div class="version-content common-card" (click)="goVersionDetail(item)">
-                  <p class="title">版本号: V{{ item.version }}</p>
-                  <div class="props">
-                    <div>
-                      <p>发布区块高度: {{item.height}}</p>
-                      <p>应用类型: {{packageTypes[item.packageType]}}</p>
-                      <p>版本类型: {{versionTypes[item.versionType]}}</p>
-                    </div>
-                    <div>
-                      <p>上传版本时间: {{item.createdAt | dateFormat }}</p>
-                      <p>操作系统: {{item.os}}</p>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-              <div class="swiper-slide">
-                <span *ngIf="!appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
-              </div>
-            </div>
-          </div>
-        </li>-->
         <ion-slides  [options]="{ slidesPerView: 'auto', allowSlideNext: true, allowSlidePrev: true }" class="slide-delete" #slides (ionSlideReachEnd)="slidesActiveAny(i)">
           <ion-slide>
             <div class="version-content common-card" (click)="goVersionDetail(item)">
@@ -179,7 +144,6 @@
                 <p>上传版本时间: {{item.createdAt | dateFormat: "YYYY-MM-DD HH:mm:ss" }}</p>
                 <p>应用类型: {{packageTypes[item.packageType]}} <span>操作系统: {{ osDisplay[item.os] || item.os }}</span></p>
                 <p>版本类型: {{versionTypes[item.versionType]}}</p>
-
               </div>
             </div>
           </ion-slide>
