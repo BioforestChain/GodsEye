@@ -10,6 +10,7 @@ import { treeKill } from './helpers/utils'
 import * as request from 'request'
 import { baseUtil } from './helpers/utils'
 import { MONGODB_ROOT_PATH } from './common'
+import { BFChainGodEyes } from './typings/types'
 const { exec, spawn } = childProcess
 const platform = os.platform()
 const i18n = {

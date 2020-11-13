@@ -1,5 +1,6 @@
 import { Schema, SchemaType } from 'mongoose'
 import { VERIFICATION_CODE_VALID_TIME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
+import { BFChainGodEyesMongoModel, MongoModel } from '../../typings/model'
 
 function initDataBase(mongoDb: MongoModel) {
     // 版本信息表
@@ -263,6 +264,36 @@ function initDataBase(mongoDb: MongoModel) {
     )
     cachePersistenceSchema.index({ key: 1 }, { unique: true })
     mongoDb.modCachePersistence = mongoDb.model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>('cachePersistence', cachePersistenceSchema)
+
+    /**计划任务表 */
+    const scheduledTaskSchema = new Schema<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>(
+        {
+            /**任务名 */
+            name: { type: String, required: true },
+            /**任务名可以重复,用这个字段来标识本组任务 */
+            groupId: { type: String, required: true },
+            /**任务类型 */
+            type: { type: String, required: true },
+            /**备用字段,不同类型的任务有不同的用处 */
+            alternateField: { type: Schema.Types.Mixed },
+            /**任务参数 */
+            args: { type: Schema.Types.Mixed, required: true },
+            /**任务状态 */
+            status: { type: Number, required: true },
+            /**任务执行条件类型,如区块高度,或者时间 */
+            execOnType: { type: Number, required: true },
+            /**任务执行条件 */
+            execOn: { type: Number, required: true },
+            /**任务执行结果 */
+            result: { type: Schema.Types.Mixed },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    scheduledTaskSchema.index({ groupId: 1 })
+    mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
 
     return mongoDb
 }

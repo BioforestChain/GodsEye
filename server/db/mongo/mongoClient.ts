@@ -3,6 +3,7 @@ import { configHelper } from '../../helpers/config/configHelper'
 import { logger } from '../../logger'
 import { connect, connection, createConnection } from 'mongoose'
 import { initDataBase } from './mongoSchema'
+import { MongoModel } from '../../typings/model'
 
 // @Injectable({ singleton: true })
 @Injectable('mongoClient')

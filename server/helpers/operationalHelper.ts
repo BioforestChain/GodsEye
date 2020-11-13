@@ -7,6 +7,7 @@ import { UserDB } from '../db/userDB'
 import { NodeDB } from '../db/nodeDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { logger } from '../logger'
+import { BFChainGodEyes } from '../typings/types'
 
 @Injectable()
 export class OperationalHelper {

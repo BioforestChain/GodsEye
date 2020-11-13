@@ -3,6 +3,7 @@ import { baseUtil } from '../helpers/utils'
 import { Database } from './mongo/database'
 import { VERSION_USE, PACKAGE_OS } from '../common'
 import { MongoClient } from './mongo/MongoClient'
+import { BFChainGodEyesMongoModel } from '../typings/model'
 
 @Injectable()
 export class VersionDB extends Database<BFChainGodEyesMongoModel.VersionInfoMongoModel> {

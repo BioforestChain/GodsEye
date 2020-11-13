@@ -25,6 +25,7 @@ import { logger } from '../logger'
 import { SetApiTag } from '../helpers/apiTagHelper'
 import { configHelper } from '../helpers/config/configHelper'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
+import { KoaContext } from '../typings/types'
 
 // const serverBaseInfoCache = new CacheHelper()
 

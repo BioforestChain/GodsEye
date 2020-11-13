@@ -1,4 +1,6 @@
-declare namespace BFChainGodEyes {
+import { ScheduledTaskDB } from '../db/scheduledTaskDB'
+
+export declare namespace BFChainGodEyes {
     type LarkHelperEvent = { sendMsg: [string] }
 
     type RESPONSE_CODE = import('../common').RESPONSE_CODE
@@ -152,10 +154,6 @@ declare namespace BFChainGodEyes {
 
     /**矿机api返回给客户端的数据 */
     type ApiRetData = {
-        // /**状态码 */
-        // code: RESPONSE_CODE
-        /**自定义的消息 */
-        // msg: string
         /**成功个数 */
         successCount: number
         /**失败个数 */
@@ -235,36 +233,6 @@ declare namespace BFChainGodEyes {
         secondKey?: string
     }
 
-    // 配置参数
-    type BasicSetSystemConfigParam = {
-        autoVoteEnable?: boolean
-        autoVoteNumberOfcheckTrsBlock?: number
-        receiveVoteEnable?: boolean
-        serverMarketEnable?: boolean
-        interceptIllegalRequestEnable?: boolean
-        untrestedTranEnable?: boolean
-        fileLogLimit?: number
-        minFeePerByte?: number
-        remark?: string
-        tradeLimitCount?: number
-        consoleLogLevel?: number
-        requestLimitEnable?: boolean
-        requestLimitCount?: number
-        flowRequestLimitCount?: number
-        pingTimeout?: number
-        isDirectBroadcast?: boolean
-        directBroadcast?: { block: string[]; tr: string[] }
-    }
-
-    /**节点广播列表信息 */
-    type BroadcastInfo = {
-        blockEnable: boolean
-        trEnable: boolean
-        info: {
-            [ip: string]: string[]
-        }
-    }
-
     /** 安装包文件 */
     type PackageFile = {
         name: string
@@ -290,6 +258,43 @@ declare namespace BFChainGodEyes {
         images: string[]
     }
 
+    // type ScheduledTaskArg = {
+    //     SET_NODE_CONFIG: { hostname: string; port: number; password: string; data: any; gensisBlockSignature: string }
+    // }
+
+    type TaskTypeKey = 'SET_NODE_CONFIG' | any
+
+    type GetChild<T, K> = K extends keyof T ? T[K] : never
+
+    type TaskExFields = {
+        SET_NODE_CONFIG: {
+            type: import('../common').TASK_TYPE.SET_NODE_CONFIG
+            args: { hostname: string; port: number; password: string; data: any; gensisBlockSignature: string }
+        }
+    }
+
+    /**计划任务 */
+    type ScheduledTask<T extends TaskTypeKey = any> = {
+        /**任务名 */
+        name: string
+        /**任务名可以重复,用这个字段来标识本组任务 */
+        groupId: string
+        // /**任务类型 */
+        // type: import('../common').TASK_TYPE
+        /**备用字段,不同类型的任务有不同的用处 */
+        alternateField?: any
+        // /**任务参数 */
+        // args: GetChild<ScheduledTaskArg, T>
+        /**任务状态 */
+        status: import('../common').TASK_STATUS
+        /**任务执行条件类型,如区块高度,或者时间 */
+        execOnType: import('../common').TASK_EXEC_ON_TYPE
+        /**任务执行条件,暂时这么写,只有一个条件 */
+        execOn: number
+        /**任务执行结果 */
+        result?: any
+    } & GetChild<TaskExFields, T>
+
     /**节点管理配置 */
     type NodeManageConfig = {
         gensisBlockSignature: string
@@ -311,6 +316,8 @@ type CustomKoaContext<T extends keyof Apis> = MixinType<import('koa').Extendable
     {
         [K in keyof Apis[T] & keyof import('koa').ExtendableContext]: MixinType<import('koa').ExtendableContext[K], Apis[T][K]>
     }
-type KoaContext<T extends keyof Apis = 'null'> = MixinType<CustomKoaContext<T>, { apiTag: BFChainGodEyes.API_TAGS }> & { userInfo?: BFChainGodEyes.UserInfo }
+export type KoaContext<T extends keyof Apis = 'null'> = MixinType<CustomKoaContext<T>, { apiTag: BFChainGodEyes.API_TAGS }> & {
+    userInfo?: BFChainGodEyes.UserInfo
+}
 
-type KoaNext = import('koa').Next
+export type KoaNext = import('koa').Next

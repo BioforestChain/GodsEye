@@ -4,6 +4,7 @@ import { CustomError } from '../../helpers/moduleError/customError'
 import { HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
 import { logger } from '../../logger'
+import { KoaContext, KoaNext, BFChainGodEyes } from '../../typings/types'
 import * as fs from 'fs'
 
 @Injectable()

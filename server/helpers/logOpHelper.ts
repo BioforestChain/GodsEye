@@ -4,6 +4,7 @@ import { logger } from '../logger'
 import { LarkHelper } from './larkHelper'
 import { wrapMessage } from './wrapResult'
 import { format } from 'util'
+import { KoaContext, BFChainGodEyes } from '../typings/types'
 
 /**
  * 记录操作并发出相关消息

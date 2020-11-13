@@ -13,6 +13,8 @@ import { logger } from '../logger'
 import { CheckRule } from '../middleware/checkArgs/CheckModel'
 import { SetApiTag } from '../helpers/apiTagHelper'
 import { format } from 'util'
+import { BFChainGodEyesMongoModel } from '../typings/model'
+import { KoaContext, BFChainGodEyes } from '../typings/types'
 
 @Injectable()
 export class RemoteOp {
@@ -237,7 +239,7 @@ export class RemoteOp {
      * 获取身份
      */
     @SetApiTag('GET_IDENTITY_LIST')
-    async getIdentitieList(ctx: KoaContext) {
+    async getIdentitieList(ctx: KoaContext<'GET_IDENTITY_LIST'>) {
         const { gensisBlockSignature } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         // const nodeInfo = await this.__nodeDB.model.findOne({ _id:nodeId, gensisBlockSignature }, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
