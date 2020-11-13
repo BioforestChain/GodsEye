@@ -26,7 +26,10 @@
   <ion-refresher slot="fixed" (ionRefresh)="reloadNodes($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group #tabGroup (selectedTabChange)="selectedTabChange($event)" animationDuration="200ms" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="selectedTabChange($event)" animationDuration="120ms" class="common">
+    <mat-tab label="运行情况">
+      运行情况
+    </mat-tab>
     <mat-tab label="节点管理">
       <div class="menu" #menu>
         <a class="menu-list update-node" routerDirection="forward" routerLink="../update"
@@ -148,6 +151,9 @@
         </mat-tab-group>
       </div>
       <div class="common-add" routerDirection="forward" routerLink="../add/null"></div>
+    </mat-tab>
+    <mat-tab label="身份管理">
+      身份管理
     </mat-tab>
     <mat-tab label="版本管理">
       <ul class="version-list">
