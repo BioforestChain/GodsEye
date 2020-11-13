@@ -5,6 +5,7 @@ import { Injectable } from '@bfchain/util'
 import { CacheHelper } from './cacheHelper'
 import { CachePersistenceDB } from '../db/cachePersistenceDB'
 export const secret = 'godEyes'//todo 放在配置文件里
+import { KoaContext, BFChainGodEyes } from '../typings/types'
 
 /**
  * jwt生成token

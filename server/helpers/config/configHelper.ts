@@ -1,4 +1,5 @@
 import * as fs from 'fs'
+import { BFChainGodEyes } from '../../typings/types'
 // import { cacheGetter } from '@bfchain/util'
 import { MAIN_DB_NAME, CONFIG_PATH, CHAIN_DATA_PATH, VERSION, APK_PATH } from '../../common'
 

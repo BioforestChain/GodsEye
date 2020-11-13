@@ -1,7 +1,9 @@
+import { BFChainGodEyes } from './types'
+
 type MongooseDocument = import('mongoose').Document
 type DocumentToObjectOptions = import('mongoose').DocumentToObjectOptions
 
-declare type MongoModel = import('mongoose').Connection & {
+export declare type MongoModel = import('mongoose').Connection & {
     modVersion: import('mongoose').Model<BFChainGodEyesMongoModel.VersionInfoMongoModel>
     modUser: import('mongoose').Model<BFChainGodEyesMongoModel.UserInfoMongoModel>
     modNode: import('mongoose').Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>
@@ -11,9 +13,10 @@ declare type MongoModel = import('mongoose').Connection & {
     modNodeIdentity: import('mongoose').Model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>
     modNodeManageConfig: import('mongoose').Model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>
     modChainDataAnalysisResult: import('mongoose').Model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>
+    modScheduledTask: import('mongoose').Model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>
 }
 
-declare namespace BFChainGodEyesMongoModel {
+export declare namespace BFChainGodEyesMongoModel {
     //链数据分析结果
     type ChainDataAnalysisResultInsertModel = BFChainGodEyes.ChainDataAnalysisResult
     type ChainDataAnalysisResultModel = ChainDataAnalysisResultInsertModel & MongooseDocument
@@ -45,11 +48,15 @@ declare namespace BFChainGodEyesMongoModel {
     type CachePersistenceInsertModel = { key: string; data: object }
     type CachePersistenceMongoModel = CachePersistenceInsertModel & MongooseDocument
 
+    //计划任务
+    type ScheduledTaskInsertModel = BFChainGodEyes.ScheduledTask
+    type ScheduledTaskMongoModel = ScheduledTaskInsertModel & MongooseDocument
+
     //区块
     interface BlocksInsertModel extends BFChainCore.BlockJSON {
-        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON;
+        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON
     }
-    type BlocksMongoModel = BlocksInsertModel & MongooseDocument;
+    type BlocksMongoModel = BlocksInsertModel & MongooseDocument
 
     //授权文件
     type LicenseJSON = BFChainLicense.LicenseJSON

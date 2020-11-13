@@ -56,7 +56,7 @@ export interface Apis {
         request: {
             body: {}
             query: {
-                'gensisBlock.signature'?: object
+                // 'gensisBlock.signature'?: object
                 offset: number | string
                 limit: number | string
             }
@@ -632,6 +632,26 @@ export interface Apis {
         request: {
             body: {
                 datas: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } }
+                gensisBlockSignature: string
+            }
+            query: {}
+        }
+    }
+
+    /**设置节点hostname */
+    SET_NODE_HOSTNAME: {
+        request: {
+            body: {
+                id: string
+                hostname: string
+            }
+            query: {}
+        }
+    }
+    DISSOCIATED_IDENTITY_AND_NODE: {
+        request: {
+            body: {
+                ids: string[]
                 gensisBlockSignature: string
             }
             query: {}

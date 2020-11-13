@@ -3,6 +3,7 @@ import { EventEmitterPro, Injectable } from '@bfchain/util'
 import { logger } from '../logger'
 import { configHelper } from './config/configHelper'
 import { LARK_CONFIG } from '../common'
+import { BFChainGodEyes } from '../typings/types'
 
 const { ACCESSTOKEN_URL, SENDMSG_URL, APPSECRET } = LARK_CONFIG
 const GROUPID = process.env.NODE_ENV === 'dev' ? LARK_CONFIG.DEV_GROUPID : LARK_CONFIG.PROD_GROUPID

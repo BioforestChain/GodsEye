@@ -1,4 +1,5 @@
 import * as path from 'path'
+import { BFChainGodEyes } from './typings/types'
 
 export enum BCF_ERROR_CODE {
     SYSTEMKEY_INCORRECT = '31001',
@@ -11,6 +12,27 @@ export enum HTTP_STATUS_CODE {
     PERMISSION_DENIED = 403,
     NOT_FOUND = 404,
     SERVER_ERR = 500,
+}
+export enum TASK_TYPE {
+    /**设置节点配置 */
+    SET_NODE_CONFIG,
+}
+
+export enum TASK_STATUS {
+    /**未执行 */
+    NOT_EXECUTED,
+    /**暂停 */
+    PAUSE,
+    /**执行中 */
+    IN_EXECUTION,
+    /**执行结束 */
+    EXECUTED,
+}
+
+export enum TASK_EXEC_ON_TYPE {
+    /**区块高度 */
+    HEIGHT,
+    TIME,
 }
 
 export enum ROLE {
@@ -320,6 +342,10 @@ export const API_OPTION = {
     SET_IDENTITY_ENCRYPTED_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setEncryptedSecrets/batch', auth: 4 },
     /**关联节点和身份 */
     ASSOCIATE_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/associate', auth: 4 },
+    /**设置节点hostname */
+    SET_NODE_HOSTNAME: { method: HTTP_METHODS.PUT, path: '/node/hostname', auth: 4 },
+    /**解除关联 */
+    DISSOCIATED_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/dissociated', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -330,13 +356,14 @@ export enum CHAIN_API_PATH {
     GET_SYSTEM_NODE_INFO = 'post/api/system/getSystemNodeInfo',
     SET_SYSTEM_CONFIG = 'post/api/system/setSystemConfig',
     GET_SYSTEM_CONFIG = 'post/api/system/getSystemConfigInfoDetail',
-    GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
-    RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
     SAFETY_CLOSE = 'post/api/system/safetyClose',
-    VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',
-    GET_SYSTEM_DELEGATES = 'post/api/system/getSystemDelegate',
-    GET_MACHINE_STATUS = 'get/api/system/getMachineStatus',
-    GET_SYSTEM_DELEGATE_MUTLI = 'post/api/system/getSystemDelegateMutli',
+    GET_LAST_BLOCK = 'get/api/basic/getLastBlock',
+    // GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
+    // RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
+    // VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',
+    // GET_SYSTEM_DELEGATES = 'post/api/system/getSystemDelegate',
+    // GET_MACHINE_STATUS = 'get/api/system/getMachineStatus',
+    // GET_SYSTEM_DELEGATE_MUTLI = 'post/api/system/getSystemDelegateMutli',
 }
 
 export const SYSTEMVERIFYTYPE = {

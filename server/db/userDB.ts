@@ -6,6 +6,8 @@ import { logger } from '../logger'
 import { ROLE, USER_STATUS } from '../common'
 import { MongoClient } from './mongo/MongoClient'
 import { RandomStringHelper } from '../helpers/randomStringHelper'
+import { BFChainGodEyesMongoModel } from '../typings/model'
+import { BFChainGodEyes } from '../typings/types'
 
 @Injectable()
 export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel> {

@@ -1,6 +1,7 @@
 import { Injectable } from '@bfchain/util'
 import { API_OPTION, HTTP_STATUS_CODE } from '../common'
 import { logger } from '../logger'
+import { KoaContext, KoaNext, BFChainGodEyes } from '../typings/types'
 
 /**
  * 获取当前访问的接口tag,并保存在ctx中

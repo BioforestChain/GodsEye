@@ -21,6 +21,7 @@ import { ChainDataQueryApi } from '../helpers/chainDataQuery/chainDataQueryApi'
 import { OperationalHelper } from '../helpers/operationalHelper'
 import { SetApiTag } from '../helpers/apiTagHelper'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
+import { KoaContext } from '../typings/types'
 
 @Injectable()
 export class LocalOp {
@@ -99,7 +100,11 @@ export class LocalOp {
      */
     @SetApiTag('GET_CHAIN_LIST')
     async getChainList(ctx: KoaContext<'GET_CHAIN_LIST'>) {
-        const query = ctx.request.query
+        const query: {
+            offset: string | number
+            limit: string | number
+            'gensisBlock.signature'?: object
+        } = Object.assign({}, ctx.request.query)
         const { role, bindingGensisBlockSignatures } = ctx.userInfo!
         //除了超管,其他人只能看到自己绑定的链
         if (role !== ROLE.SUPER_ADMIN) {
@@ -578,6 +583,21 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
+    @SetApiTag('SET_NODE_HOSTNAME')
+    async setNodeIp(ctx: KoaContext<'SET_NODE_HOSTNAME'>) {
+        const { hostname, id } = ctx.request.body
+        const { role, uid } = ctx.userInfo!
+        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
+        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+        const { gensisBlockSignature } = nodeInfo
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
+        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
+        if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+        await this.__nodeDB.model.updateOne({ _id: id }, { $set: { hostname } })
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
     @SetApiTag('DOWNLOAD_APK')
     async downloadApk(ctx: KoaContext<'DOWNLOAD_APK'>) {
         const { filename } = ctx.request.query
@@ -648,6 +668,32 @@ export class LocalOp {
             promiseArr.push(func(nodeId, datas[nodeId]))
         }
         await Promise.all(promiseArr)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    @SetApiTag('DISSOCIATED_IDENTITY_AND_NODE')
+    async dissociatedIdentityAndNode(ctx: KoaContext<'DISSOCIATED_IDENTITY_AND_NODE'>) {
+        const { ids, gensisBlockSignature } = ctx.request.body
+        const { uid } = ctx.userInfo!
+        const identities = await this.__nodeIdentityDB.model.find({ _id: { $in: ids } }).lean()
+        const updateIds = []
+        for (const identity of identities) {
+            if (identity.creator !== uid || identity.gensisBlockSignature !== gensisBlockSignature)
+                throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, identity._id)
+            updateIds.push(identity._id)
+        }
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        await this.__nodeIdentityDB.model.updateMany(
+            { _id: { $in: updateIds } },
+            {
+                $unset: {
+                    key: 1,
+                    secondKey: 1,
+                    nodeId: 1,
+                    nodePassword: 1,
+                },
+            }
+        )
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 }

@@ -4,6 +4,7 @@ import { CustomError } from '../helpers/moduleError/customError'
 import { Injectable } from '@bfchain/util'
 import * as util from 'util'
 import { logger } from '../logger'
+import { KoaContext,KoaNext, BFChainGodEyes } from '../typings/types'
 
 /**
  * 统一处理返回，改为{code,message,data}形式

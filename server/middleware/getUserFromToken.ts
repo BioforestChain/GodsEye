@@ -4,6 +4,7 @@ import { CustomError } from '../helpers/moduleError/customError'
 import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'
 import { logger } from '../logger'
 import { UserDB } from '../db/userDB'
+import { KoaContext, KoaNext, BFChainGodEyes } from '../typings/types'
 
 /**
  * koa-jwt验证用户token，用cookie的形式

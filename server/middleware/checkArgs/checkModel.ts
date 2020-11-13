@@ -1,9 +1,9 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
 import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
-import { baseUtil } from '../../helpers/utils/baseUtil'
 import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
+import { KoaContext, BFChainGodEyes } from '../../typings/types'
 
 @Injectable()
 export class CheckRule {
@@ -850,6 +850,14 @@ export class CheckModel {
             ASSOCIATE_IDENTITY_AND_NODE: {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 datas: crco([associateDatas]),
+            },
+            SET_NODE_HOSTNAME: {
+                hostname: crco([stringOfLengthGT0]),
+                id: crco([stringOfLengthGT0]),
+            },
+            DISSOCIATED_IDENTITY_AND_NODE: {
+                ids: crco([notEmptyStringArray]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs
