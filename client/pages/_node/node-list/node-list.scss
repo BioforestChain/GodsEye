@@ -291,6 +291,13 @@ node-list {
     .list-content-head-support {
       height: 4rem;
     }
+    nav.tabs-nav-header{
+      background: transparent;
+      box-shadow: none;
+    }
+    mat-tab-group.tabs-nav-content {
+      margin-top: 1.33rem;
+    }
     .list-content-body {
       padding-left: $size-16;
       li {

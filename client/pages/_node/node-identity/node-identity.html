@@ -2,28 +2,38 @@
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
     <ion-title>身份查看</ion-title>
-    <!-- <a *ngIf="isMyNode && totalCount>0 && viewMode==='unbounded'" class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a> -->
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="common no-bg-img">
-  <nav slot="fixed">
+  <nav class="tabs-nav-header" slot="fixed">
     <a [class.active]="viewMode==='bounded'" (click)="viewMode='bounded'">已绑定</a>
     <a [class.active]="viewMode==='unbounded'" (click)="viewMode='unbounded'">未绑定</a>
   </nav>
-  <ul>
-    <li *ngFor="let item of list">
-      <div (click)="handleIdentityClick(item)">
-        <p *ngIf="viewMode === 'bounded'" class="name">
-          {{item.username || '未命名'}}
-        </p>
-        <p class="address">{{item.address}}</p>
-      </div>
-      <a class="operation" *ngIf="viewMode==='bounded'">
-        <span class="i-icon icon_more"></span>
-      </a>
-    </li>
-  </ul>
-
-  <div class="empty empty-person" *ngIf="list.length===0">{{viewMode==='unbounded'?'未':'已'}}绑定的身份列表为空</div>
+  <mat-tab-group class="tabs-nav-content" [selectedIndex]="selectedIndex">
+    <mat-tab>
+      <ul>
+        <li *ngFor="let item of boundedIdentityList">
+          <div (click)="handleIdentityClick(item)">
+            <p class="name">{{item.username || '未命名'}}</p>
+            <p class="address">{{item.address}}</p>
+          </div>
+          <a class="operation">
+            <span class="i-icon icon_more"></span>
+          </a>
+        </li>
+      </ul>
+      <div class="empty empty-person" *ngIf="boundedIdentityList.length===0">已绑定的身份列表为空</div>
+    </mat-tab>
+    <mat-tab>
+      <ul>
+        <li *ngFor="let item of unboundedIdentityList">
+          <div (click)="handleIdentityClick(item)">
+            <p class="address">{{item.address}}</p>
+          </div>
+        </li>
+      </ul>
+      <div class="empty empty-person" *ngIf="unboundedIdentityList.length===0">未绑定的身份列表为空</div>
+    </mat-tab>
+  </mat-tab-group>
 </ion-content>

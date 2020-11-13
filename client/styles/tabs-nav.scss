@@ -1,0 +1,29 @@
+// tab导航
+nav.tabs-nav-header {
+  width: 100%;
+  height: 4rem;
+  padding: $size-16;
+  background: #fff;
+  box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
+  a {
+    transition: all 0.2s;
+    font-size: 1.1667rem;
+    margin-right: 2rem;
+    color: $color-text-assist;
+    &.active {
+      font-size: $size-16;
+      color: $color-text-heading;
+      font-weight: $semi-bold;
+    }
+  }
+}
+mat-tab-group.tabs-nav-content {
+  height: 100%;
+  margin-top: 4rem;
+  mat-tab-header {
+    display:none;
+  }
+  .mat-ink-bar {
+    display: none;
+  }
+}
