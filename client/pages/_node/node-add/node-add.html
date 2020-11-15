@@ -1,127 +1,97 @@
 <ion-header  class="common">
   <ion-toolbar >
+    <a class="title-right">{{ '导入文件' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>{{ (pageStatus==='input'?'n_newNode':'n_addComplete') | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common" (click)="resetRemoving()">
-  <div [class.hidden]="step !== 1">
-    <div *ngIf="pageStatus==='input'">
-      <div class="title">{{ 'n_newNode' | fanyi }}</div>
-      <div class="add-type">
-        <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
-        <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
-      </div>
-      <!-- 批量添加 -->
-      <div [ngClass]="['batch-input',mode!=='batch'?'hidden':'']">
-        <div class="upload">
-          <div class="upload-content" #nodeBox>
-            <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />
-            <div class="upload-content-info" *ngIf="!node">
-              <span class="i-icon icon_add_20"></span>
-              <p>{{ 'n_importFormatHint' | fanyi }}</p>
-            </div>
-            <div class="upload-content-detail" *ngIf="node">
-              <span class="i-icon icon_file"></span>
-              <p>{{ node.name }}</p>
-            </div>
+<ion-content class="common bg2">
+  <form class="common batch-form" [formGroup]="form" #formDirective autocomplete="off">
+    <div class="batch-content" *ngFor="let group of groups; let i = index">
+      <div class="label-title"><span>节点({{ i + 1}})</span><span class="i-icon icon_error_16_hui" *ngIf="groups.length > 1" (click)="removeGroup(group.key)"></span></div>
+      <div class="label-content" [formGroupName]="group.key">
+        <mat-form-field floatLabel="always">
+          <div class="label">{{ 'nodeIpAddress' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="text" matInput maxlength="40" formControlName="host" [placeholder]="'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi }" />
+          <div *ngIf="form.get(group.key + '.host').value" matSuffix aria-label="Clear" (click)="form.get(group.key + 'host').setValue('')">
+            <span class="i-icon icon_error_16_hui"></span>
           </div>
-          <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
-        </div>
-        <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
-        <div class="upload-btn">
-          <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
-        </div>
-        <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
-      </div>
+          <mat-error *ngIf="form.get(group.key + '.host').hasError('required')">
+            {{ 'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
+          </mat-error>
+          <mat-error *ngIf="form.get(group.key + '.host').hasError('exists')">
+            {{ 'repeat#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
+          </mat-error>
+          <mat-error *ngIf="form.get(group.key + '.host').hasError('pattern')">
+            {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }} (例如: 1.1.1.1:80)
+          </mat-error>
+          <mat-error *ngIf="form.get(group.key + '.host').hasError('port')">
+            {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
+          </mat-error>
+        </mat-form-field>
 
-      <!-- 单个添加 -->
-      <div  [ngClass]="['single',mode!=='single'?'hidden':'']">
-        <form class="common" [formGroup]="form" #formDirective autocomplete="off">
-          <mat-form-field floatLabel="always">
-            <div class="label">{{ 'nodeIpAddress' | fanyi }}</div>
-            <mat-label></mat-label>
-            <input type="text" matInput maxlength="40" formControlName="nodeIp" [placeholder]="'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi }" />
-            <div *ngIf="form.value.nodeIp" matSuffix aria-label="Clear" (click)="form.controls['nodeIp'].setValue('')">
-              <span class="i-icon icon_error_16_hui"></span>
-            </div>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('required')">
-              {{ 'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('exists')">
-              {{ 'repeat#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('pattern')">
-              {{ 'invalid#key#' | fanyi: { key: 'nodeIpAddress' | fanyi } }} (例如: 1.1.1.1:80)
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeIp'].hasError('port')">
-              {{ 'invalid#key#' | fanyi: { key: 'port' | fanyi } }}
-            </mat-error>
-          </mat-form-field>
-
-          <mat-form-field floatLabel="always">
-            <div class="label">{{ 'nodePassword' | fanyi }}</div>
-            <mat-label></mat-label>
-            <input [type]="isShowPassword ? 'text' : 'password'" maxlength="72" formControlName="nodePassword" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"/>
-            <div *ngIf="form.controls['nodePassword'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
-              <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
-            </div>
-            <mat-error *ngIf="form.controls['nodePassword'].hasError('required')">
-              {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodePassword'].hasError('pattern')">
-              要求8-20个字符，至少包含数字以及大小写字母
-            </mat-error>
-            <mat-hint>8-20个字符，至少包含数字以及大小写字母</mat-hint>
-          </mat-form-field>
-
-          <mat-form-field floatLabel="always">
-            <div class="label">{{ 'nodeName' | fanyi }}</div>
-            <mat-label></mat-label>
-            <input type="text" matInput maxlength="16" formControlName="nodeName" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
-            <div *ngIf="form.value.nodeName" matSuffix aria-label="Clear" (click)="form.controls['nodeName'].setValue('')">
-              <span class="i-icon icon_error_16_hui"></span>
-            </div>
-            <mat-error *ngIf="form.controls['nodeName'].hasError('required')">
-              {{ 'require#key#' | fanyi: { key: 'nodeName' | fanyi } }}
-            </mat-error>
-            <mat-error *ngIf="form.controls['nodeName'].hasError('maxlength') || form.controls['nodeName'].hasError('minlength')">
-              {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
-            </mat-error>
-            <mat-hint>2-16个字符</mat-hint>
-          </mat-form-field>
-
-          <div class="secret add" (click)="addSecretKey()">
-            <span class="i-icon icon_add_circle_blue"></span>
-            <span>{{'n_addSecretKey' | fanyi}}</span>
+        <mat-form-field floatLabel="always">
+          <div class="label">{{ 'nodePassword' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input [type]="group.isShowPassword ? 'text' : 'password'" maxlength="72" formControlName="password" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"/>
+          <div *ngIf="form.get(group.key + '.password').value" matSuffix aria-label="Clear" (click)="group.isShowPassword = !group.isShowPassword">
+            <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
           </div>
-          <div class="removable" *ngFor="let s of secretKeys;index as i">
-            <mat-form-field floatLabel="always" [ngClass]="[s.removing?'removing':'']">
-              <div class="label">{{ 'n_secretKey' | fanyi }}({{i+1}})</div>
-              <mat-label></mat-label>
-              <div class="secret remove">
-                <div (click)="setRemoving(s,$event)" class="i-icon icon_add_circle_del"></div>
-                <input type="text" matInput (click)="s.removing=false" [formControl]="s.ctrl" [placeholder]="'require#key#' | fanyi:{key:'n_secretKey'|fanyi}" />
-              </div>
-              <div *ngIf="s.ctrl.value" matSuffix aria-label="Clear" (click)="s.ctrl.setValue('')">
-                <span class="i-icon icon_error_16_hui"></span>
-              </div>
-              <mat-error *ngIf="s.ctrl.hasError('required')">
-                {{ 'require#key#' | fanyi: { key: 'n_secretKey' | fanyi } }}
-              </mat-error>
-              <mat-error *ngIf="s.ctrl.hasError('pattern')">
-                {{ 'passwordPatternError' | fanyi }}
-              </mat-error>
-            </mat-form-field>
-            <div class="remove-button i-icon icon_delete_circle_40" (click)="deleteSecretKey(s.name)"></div>
+          <mat-error *ngIf="form.get(group.key + '.password').hasError('required')">
+            {{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}
+          </mat-error>
+          <mat-error *ngIf="form.get(group.key + '.password').hasError('pattern')">
+            要求8-20个字符，至少包含数字以及大小写字母
+          </mat-error>
+          <mat-hint>8-20个字符，至少包含数字以及大小写字母</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field floatLabel="always">
+          <div class="label">{{ 'nodeName' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="text" matInput maxlength="16" formControlName="name" [placeholder]="'require#key#' | fanyi: { key: 'nodeName' | fanyi }" />
+          <div *ngIf="form.get(group.key + '.name').value" matSuffix aria-label="Clear" (click)="form.get(group.key + '.name').setValue('')">
+            <span class="i-icon icon_error_16_hui"></span>
           </div>
-        </form>
-        <div class="scroll-placeholder" #scroller></div>
-        <button [disabled]="!canSubmit" mat-button class="normal" (click)="submit()">{{ 'submit' | fanyi }}</button>
+          <mat-error *ngIf="form.get(group.key + '.name').hasError('required')">
+            {{ 'require#key#' | fanyi: { key: 'nodeName' | fanyi } }}
+          </mat-error>
+          <mat-error *ngIf="form.get(group.key + '.name').hasError('maxlength') || form.get(group.key + '.name').hasError('minlength')">
+            {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
+          </mat-error>
+          <mat-hint>2-16个字符</mat-hint>
+        </mat-form-field>
       </div>
     </div>
+
+    <div matRipple class="add" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加节点</div>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'save' | fanyi }}</button>
+  </form>
+
+  <div [ngClass]="['batch-input',mode!=='batch'?'hidden':'']">
+    <div class="upload">
+      <div class="upload-content" #nodeBox>
+        <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />
+        <div class="upload-content-info" *ngIf="!node">
+          <span class="i-icon icon_add_20"></span>
+          <p>{{ 'n_importFormatHint' | fanyi }}</p>
+        </div>
+        <div class="upload-content-detail" *ngIf="node">
+          <span class="i-icon icon_file"></span>
+          <p>{{ node.name }}</p>
+        </div>
+      </div>
+      <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
+    </div>
+    <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
+    <div class="upload-btn">
+      <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
+    </div>
+    <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
   </div>
+
   <div class="result-page" *ngIf="step === 2">
     <div class="bg-finish">新增完成</div>
     <ul>

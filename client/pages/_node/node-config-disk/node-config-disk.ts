@@ -5,7 +5,6 @@ import { debounceTime, last, takeLast } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
-import { clickEvent, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { AbstractControl, FormControl, Validators, FormGroup, FormGroupDirective } from '@angular/forms'
@@ -95,7 +94,6 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   }
   ngOnInit() {}
   ionViewWillEnter() {
-    // window.addEventListener(clickEvent, this.resetRemoving)
     const id = this.route.snapshot.paramMap.get('id')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       const node = nodeList.find(item => item._id === id)
@@ -132,6 +130,5 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-    // window.removeEventListener(clickEvent, this.resetRemoving)
   }
 }

@@ -6,7 +6,7 @@ import { ipPortReg, ipReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
-import { clickEvent, FILE_SIZE_LIMIT } from '@helpers/constants'
+import { FILE_SIZE_LIMIT } from '@helpers/constants'
 
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import './modal-req-check-white-list.scss'
@@ -44,10 +44,8 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     private modal: ModalController
   ) {}
   ngOnInit() {
-    // window.addEventListener(clickEvent, this.resetRemoving)
   }
   ngOnDestroy() {
-    // window.removeEventListener(clickEvent, this.resetRemoving)
   }
   resetRemoving = () => {
     this.hosts.forEach(s => s.removing = false)

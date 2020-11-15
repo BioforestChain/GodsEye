@@ -214,6 +214,52 @@ form.common {
     }
   }
 }
+form.common.batch-form {
+  .batch-content {
+    width: 28.58rem;
+    margin: 0 auto;
+    .label-title {
+      font-size: $size-16;
+      color: $color-dark;
+      margin: $size-16 0 $size-12;
+      font-weight: $semi-bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .label-content {
+      border-radius: 2px;
+      background-color: #fff;
+      width: 100%;
+      padding: 0 $size-16 $size-16;
+      mat-form-field {
+        width: 100%;
+        margin-bottom: 0;
+      }
+    }
+  }
+  div.add {
+    width: 28.58rem;
+    margin: 0 auto;
+    margin-top: $size-16;
+    background: #fff;
+    color: $color-dark;
+    border-radius: 0.33333rem;
+    height: 4.17rem;
+    font-size: 1.33333rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    .i-icon {
+      margin-right: $size-8;
+    }
+  }
+  button.normal {
+    width: 25.25rem;
+    margin: 3rem auto;
+    display: block;
+  }
+}
 
 ion-header.common {
   ion-toolbar {
