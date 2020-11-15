@@ -191,3 +191,22 @@ export function pySegSort(arr, empty?) {
 //       return ''
 //   }
 // }
+
+export function getFileJson(file: File) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.readAsText(this.node)
+    reader.onload = function(event) {
+      if (typeof event.target.result === 'string') {
+        try {
+          const res = JSON.parse(event.target.result)
+          resolve(res)
+        } catch (e) {
+          reject('导入失败，文件格式错误')
+        }
+      } else {
+        reject('文件读取失败')
+      }
+    }
+  })
+}

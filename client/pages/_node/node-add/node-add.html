@@ -1,13 +1,15 @@
 <ion-header  class="common">
   <ion-toolbar >
-    <a class="title-right">{{ '导入文件' | fanyi }}</a>
+    <a class="title-right" *ngIf="step === 1" (click)="step = 2">{{ '导入文件' | fanyi }}</a>
+    <a class="title-right" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>{{ (pageStatus==='input'?'n_newNode':'n_addComplete') | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 1 || step === 2">{{ 'n_newNode' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 3 || step === 4">{{ 'n_addComplete' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="common bg2">
-  <form class="common batch-form" [formGroup]="form" #formDirective autocomplete="off">
+  <form class="common batch-form" [formGroup]="form" #formDirective autocomplete="off" [class.hidden]="step !== 1" [@enterLeave]=" step === 1 ? 'enter' : 'leave'">
     <div class="batch-content" *ngFor="let group of groups; let i = index">
       <div class="label-title"><span>节点({{ i + 1}})</span><span class="i-icon icon_error_16_hui" *ngIf="groups.length > 1" (click)="removeGroup(group.key)"></span></div>
       <div class="label-content" [formGroupName]="group.key">
@@ -67,10 +69,12 @@
     </div>
 
     <div matRipple class="add" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加节点</div>
-    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'save' | fanyi }}</button>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>
   </form>
 
-  <div [ngClass]="['batch-input',mode!=='batch'?'hidden':'']">
+  <div class="batch-input" [class.hidden]="step !== 2" [@enterLeave]=" step === 2 ? 'enter' : 'leave'">
+    <div class="title">批量新增节点</div>
+    <div class="sub-title">导入文件时，大小限制为10M</div>
     <div class="upload">
       <div class="upload-content" #nodeBox>
         <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />
@@ -92,18 +96,17 @@
     <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
   </div>
 
-  <div class="result-page" *ngIf="step === 2">
+  <div class="result-page" [class.hidden]="step !== 3" [@enterLeave]="step === 3 ? 'enter' : 'leave'">
     <div class="bg-finish">新增完成</div>
     <ul>
-      <li>新增成功，绑定成功<p>{{ result.successCount }}</p></li>
-      <li (click)="showFail('bindFailInfo')">新增成功，绑定失败<p>{{ result.bindFailInfoCount }}<span *ngIf="result.bindFailInfoCount > 0" class="i-icon icon_more"></span></p></li>
-      <li (click)="showFail('failInfo')">新增失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
+      <li>新增成功<p>{{ result.successCount }}</p></li>
+      <li (click)="showFail()">新增失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
     </ul>
     <button mat-button class="normal" routerLink="../../node" routerDirection="back">完成</button>
   </div>
-  <div class="result-list-page" *ngIf="step === 3">
+  <div class="result-list-page" [class.hidden]="step !== 4" [@enterLeave]="step === 4 ? 'enter' : 'leave'">
     <ul>
-      <li *ngFor="let item of errorList">
+      <li *ngFor="let item of this.result.failInfo">
         <p>{{ item.host }}</p>
         <span>{{ (item.code ? ('r_' + item.code) : '未知错误') | fanyi }}</span>
       </li>
