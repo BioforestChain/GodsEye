@@ -58,6 +58,7 @@ import { NodeIdentityAll } from '@pages/_node/node-identity-all/node-identity-al
 import { DirectiveModule } from '@directives/directive.module'
 import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
 import ConfigComponents from './components'
+import { MatRippleModule } from '@angular/material/core'
 
 const routes: Routes = [
   {
@@ -148,6 +149,7 @@ const routes: Routes = [
     MatTableModule,
     DirectiveModule,
     RouterModule.forChild(routes),
+    MatRippleModule,
   ],
   providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper, Clipboard],
 })

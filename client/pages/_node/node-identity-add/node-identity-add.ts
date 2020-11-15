@@ -8,7 +8,7 @@ import { AppService, ChainInfo } from '@app/app.service'
 import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
-import { FILE_SIZE_LIMIT, NODE_LIST_TYPE, ADD_NODE_STATUS, clickEvent } from '@helpers/constants'
+import { FILE_SIZE_LIMIT } from '@helpers/constants'
 import { getAddressFromSecret, ipPortReg, cryptoSha256 } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { DBNodes } from '@helpers/db'
@@ -139,7 +139,6 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
     this.identity = null
     this.errorMessage = null
     this.secretIndex = 0
-    // window.removeEventListener(clickEvent, this.resetRemoving)
   }
   addSecretKey() {
     const c = new FormControl('', [Validators.required])
@@ -237,7 +236,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
       const json: any = await new Promise((resolve, reject) => {
         const reader = new FileReader()
         reader.readAsText(this.identity)
-        reader.onload = function (event) {
+        reader.onload = function(event) {
           if (typeof event.target.result === 'string') {
             try {
               const res = JSON.parse(event.target.result)

@@ -7,12 +7,12 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
-import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, getAddressFromSecret, hostReg, ipPortReg, nodePasswordReg } from '@helpers/utils'
+import { AbstractControl, FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { cryptoSha256, getAddressFromSecret, guid, hostReg, ipPortReg, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 
-import { ADD_NODE_STATUS, clickEvent, FILE_SIZE_LIMIT } from '@helpers/constants'
+import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
 
 @Component({
   selector: 'node-add',
@@ -42,12 +42,14 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private appService: AppService,
-    private nodeService: NodeService
+    private nodeService: NodeService,
+    private fb: FormBuilder
   ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
   node: null | File
   errorMessage: null | string
+  chainInfo: ChainInfo = this.appService.getChainInfo()
   get canSubmitBatch() {
     if (this.errorMessage) return false
     if (!this.node) return false
@@ -56,15 +58,47 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-  secretKeys: { name: string; ctrl: AbstractControl; removing: boolean; index: number }[] = []
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('scroller') scroller
-  form = new FormGroup({
-    nodeIp: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
-    nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
-    nodeName: new FormControl('', [Validators.maxLength(16), Validators.minLength(2)]),
-  })
-  chainInfo: ChainInfo = this.appService.getChainInfo()
+  form = new FormGroup({})
+  groups: { key: string, isShowPassword: boolean }[] = []
+  ionViewWillEnter() {
+    this.addGroup()
+  }
+  ionViewWillLeave() {
+  }
+  addGroup() {
+    const current = guid()
+    this.groups.push({ isShowPassword: false, key: current })
+    const group = this.fb.group({
+      host: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
+      password: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
+      name: new FormControl('', [Validators.maxLength(16), Validators.minLength(2)]),
+    })
+    this.form.addControl(current, group)
+  }
+  removeGroup(key) {
+    this.groups.splice(this.groups.findIndex(item => item.key === key), 1)
+  }
+  @asyncLoadingGenerator()
+  async submit() {
+    if (this.form.status === 'INVALID') return
+    const value = this.form.value
+    const params = {
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      bnid: this.chainInfo.bnid,
+      nodes: []
+    }
+    this.groups.forEach(item => {
+      params.nodes.push(this.form.value[item.key])
+    })
+    const res = await this.api.batchAddNode(params)
+
+  }
+
+
+
+
   handleFileChange(f) {
     if (!f) {
       return
@@ -75,48 +109,9 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       this.errorMessage = 'fileSizeExceed'
     }
   }
-  ionViewWillEnter() {
-    // window.addEventListener(clickEvent, this.resetRemoving)
-  }
-  resetRemoving = () => {
-    this.secretKeys.forEach(s => s.removing = false)
-  }
-  ionViewWillLeave() {
-    if (this.formDirective) {
-      this.formDirective.resetForm()
-    }
-    this.step = 1
-    this.node = null
-    this.errorMessage = null
-    this.secretIndex = 0
-    // window.removeEventListener(clickEvent, this.resetRemoving)
 
-  }
-  addSecretKey() {
-    const c = new FormControl('', [Validators.required])
-    this.secretIndex++
-    const index = this.secretIndex
-    const name = `${this.secretPrefix}_${index}`
-    const item = { name, ctrl: c, removing: false, index }
-    this.secretKeys.splice(0, 0, item)
-    this.form.addControl(name, c)
-    setTimeout(() => (this.scroller.nativeElement as HTMLDivElement).scrollIntoView({ block: 'end', behavior: 'smooth' }), 10)
-  }
-  setRemoving(s, event) {
-    s.removing = true
-    event.stopPropagation()
-    this.secretKeys.forEach(item => {
-      if (s !== item) item.removing = false
-    })
-  }
 
-  deleteSecretKey(name: string) {
-    const idx = this.secretKeys.findIndex(x => x.name === name)
-    if (idx >= 0) {
-      this.secretKeys.splice(idx, 1)
-      this.form.removeControl(name)
-    }
-  }
+
   showResDetail(res) {
     this.result.successInfo = res.data[ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS] || []
     this.result.failInfo = res.data[ADD_NODE_STATUS.ADD_NODE_FAIL] || []
@@ -146,52 +141,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       this.nav.back()
     }
   }
-  @asyncLoadingGenerator()
-  async submit() {
-    if (this.form.status === 'INVALID') return
-    const value = this.form.value
-    const accounts = {}
-    // 单个添加不支持二次密码
-    for (const item of Object.keys(value)) {
-      if (item.includes(this.secretPrefix)) {
-        const address = await getAddressFromSecret(value[item], this.chainInfo.bnid)
-        accounts[address] = {
-          key: await mapp2pProtocolHelper.encrypt(value.nodePassword, value[item]),
-        }
-      }
-    }
-    const params = {
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      bnid: this.chainInfo.bnid,
-      host: value.nodeIp,
-      password: await cryptoSha256(value.nodePassword),
-      name: value.nodeName,
-      accounts,
-    }
-    if (!value.nodeName || value.nodeName.length === 0) {
-      delete params.name
-    }
-    const res = await this.api.addNode(params)
-    if (res.code === 0) {
-      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS) {
-        this.snackBar.success('添加节点成功')
-        await this.nodeService.addNode({ _id: res.data._id, host: params.host.split(':')[0], password: value.nodePassword })
-        this.nodeService.updateNodeList()
-        this.nav.back()
-      }
-      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_FAIL) {
-        this.snackBar.error('添加节点失败')
-      }
-      if (res.data.status === ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL) {
-        this.snackBar.success('添加节点成功,但没绑定受托人')
-        await this.nodeService.addNode({_id: res.data._id, host: params.host.split(':')[0], password: value.nodePassword })
-        this.nodeService.updateNodeList()
-        this.nav.back()
-      }
-    } else {
-      this.snackBar.error(`r_${res.code}`)
-    }
-  }
+
 
   @asyncLoadingGenerator()
   async submitBatch() {
