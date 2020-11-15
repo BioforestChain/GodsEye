@@ -89,11 +89,9 @@ export enum NODE_LIST_TYPE_API {
 //添加節點狀態
 export enum ADD_NODE_STATUS {
   /**添加节点绑定身份均成功(至少绑成功一个) */
-  ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
+  ADD_NODE_SUCCESS = 0,
   /**添加节点失败 */
   ADD_NODE_FAIL = 1,
-  /**添加节点成功,但没绑定受托人 */
-  ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
 }
 
 /**上传文件最大限制 */
