@@ -1,1 +1,16 @@
-node-list-identity
+<div class="tabs-nav identity-list-content">
+  <div class="tabs-nav-header">
+    <a [class.active]="listActive === 0" (click)="listActive = 0">未关联</a>
+    <a [class.active]="listActive === 1" (click)="listActive = 1">未绑定</a>
+    <a [class.active]="listActive === 2" (click)="listActive = 2">已绑定</a>
+  </div>
+  <div class="tabs-nav-header-support"></div>
+  <mat-tab-group class="tabs-nav-content" [selectedIndex]="listActive"  [animationDuration]="animationDuration">
+    <mat-tab>
+    </mat-tab>
+    <mat-tab>
+    </mat-tab>
+    <mat-tab>
+    </mat-tab>
+  </mat-tab-group>
+</div>

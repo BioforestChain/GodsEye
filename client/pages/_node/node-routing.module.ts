@@ -30,8 +30,8 @@ import { NodeChangePassword } from './node-change-password/node-change-password'
 import { NodeService } from './node.service'
 import { NodeInvalid } from './node-invalid/node-invalid'
 import { NodeConfig } from './node-config/node-config'
-import { NodeIdentityBind } from './node-identity-bind/node-identity-bind'
-import { NodeIdentityBatch } from './node-identity-batch/node-identity-batch'
+// import { NodeIdentityBind } from './node-identity-bind/node-identity-bind'
+// import { NodeIdentityBatch } from './node-identity-batch/node-identity-batch'
 import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
 
@@ -73,9 +73,9 @@ const routes: Routes = [
       { path: 'detail/:id', component: NodeDetail },
       { path: 'identity-detail/:id/:address', component: NodeIdentityDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
-      { path: 'identity-batch', component: NodeIdentityBatch },
+      // { path: 'identity-batch', component: NodeIdentityBatch },
       { path: 'identity-add/:id', component: NodeIdentityAdd },
-      { path: 'identity-bind', component: NodeIdentityBind },
+      // { path: 'identity-bind', component: NodeIdentityBind },
       // { path: 'identity-rebind/:host', component: NodeIdentityRebind }, // 弃用
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config/:id', component: NodeConfig },
@@ -108,8 +108,8 @@ const routes: Routes = [
     NodeInvalid,
     NodeConfig,
     NodeIdentityDetail,
-    NodeIdentityBatch,
-    NodeIdentityBind,
+    // NodeIdentityBatch,
+    // NodeIdentityBind,
     // NodeIdentityRebind,
     NodeIdentityAdd,
     NodeConfigDisk,
@@ -124,7 +124,6 @@ const routes: Routes = [
     NodeIdentityAll,
     NodeDaQueryTransactionDetail,
     NodeNotificationManagement,
-    DirectiveModule,
     ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent

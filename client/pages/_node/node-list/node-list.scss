@@ -5,15 +5,6 @@ node-list {
   .sticky-title {
     font-weight: 600;
   }
-  //ion-title {
-  //  .toolbar-title {
-  //    position: relative;
-  //    .sticky-title {
-  //      height: 3.67rem;
-  //      position: absolute;
-  //    }
-  //  }
-  //}
 
   ion-content {
     --background: #f5f8ff;
@@ -270,55 +261,21 @@ node-list {
       }
     }
   }*/
-  .list-content {
-    margin-top: $size-16;
-    .list-content-head {
-      display: flex;
-      align-items: center;
-      top: 3rem;
-      height: 4rem;
-      padding-left: $size-16;
-      width: 100%;
-      &.fix {
-        position: fixed;
-        top: 3.66667rem;
-        background-color: #fff;
-        z-index: 9;
-        box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
-      }
+  .tabs-nav.node-list-content {
+    margin-top: 1rem;
+    .tabs-nav-body {
       li {
-        font-size: 1.1667rem;
-        color: $color-gray;
-        padding-right: 2rem;
-        transition: all 0.2s;
-        height: 2rem;
-        display: flex;
-        align-items: flex-end;
-        &.active {
-          font-size: $size-16;
-          color: $color-dark;
-          font-weight: $semi-bold;
-        }
-      }
-    }
-    .list-content-head-support {
-      height: 4rem;
-    }
-    nav.tabs-nav-header{
-      background: transparent;
-      box-shadow: none;
-    }
-    mat-tab-group.tabs-nav-content {
-      margin-top: 0;
-    }
-    .list-content-body {
-      padding-left: $size-16;
-      li {
-        outline: none;
         &.connecting {
-          .detail .ip,
-          .equity *,
-          .height * {
+          position: relative;
+          padding: $size-16;
+          width: 28.58rem;
+          //height: 10.92rem;
+          background-color: #fff;
+          margin-bottom: $size-12;
+          &:before {
+            @extend .triangle;
+          }
+          .detail .ip, .equity *, .height * {
             &::before {
               background: $color-text-invalid;
             }
@@ -345,15 +302,6 @@ node-list {
             color: $color-text-invalid;
           }
         }
-        position: relative;
-        &:before {
-          @extend .triangle;
-        }
-        padding: $size-16;
-        width: 28.58rem;
-        //height: 10.92rem;
-        background-color: #fff;
-        margin-bottom: $size-12;
         &:last-child {
           margin-bottom: 12rem;
         }
@@ -440,7 +388,14 @@ node-list {
       }
     }
   }
+  .tabs-nav.identity-list-content {
+    .tabs-nav-header {
+      height: fit-content;
+    }
+    .tabs-nav-body {
 
+    }
+  }
   // version
   .version-list {
     li {
