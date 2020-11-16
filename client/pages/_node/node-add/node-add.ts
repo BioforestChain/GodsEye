@@ -8,17 +8,21 @@ import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } f
 import { cryptoSha256, getFileJson, guid, hostReg, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
-import { enterLeaveAnimation } from '@helpers/animations'
+import { animate, trigger, state, style, transition } from '@angular/animations'
 
 import './node-add.scss'
+import { enterLeaveAnimation } from '@helpers/animations'
 
+export const stepAnimation = trigger('stepTrigger', [
+  transition(':increment', [style({ transform: 'translateX(100%)' }), animate('.3s')]),
+  transition(':decrement', [style({ transform: 'translateX(-100%)' }), animate('.3s')]),
+])
 @Component({
   selector: 'node-add',
   templateUrl: 'node-add.html',
-  animations: [enterLeaveAnimation],
+  animations: [enterLeaveAnimation,stepAnimation],
 })
 export class NodeAdd implements ViewWillEnter, ViewWillLeave {
-
   result = {
     successInfo: [],
     failInfo: [],
@@ -55,12 +59,11 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('scroller') scroller
   form = new FormGroup({})
-  groups: { key: string, isShowPassword: boolean }[] = []
+  groups: { key: string; isShowPassword: boolean }[] = []
   ionViewWillEnter() {
     this.addGroup()
   }
-  ionViewWillLeave() {
-  }
+  ionViewWillLeave() {}
   addGroup() {
     const current = guid()
     this.groups.push({ isShowPassword: false, key: current })
@@ -72,13 +75,16 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     this.form.addControl(current, group)
   }
   removeGroup(key) {
-    this.groups.splice(this.groups.findIndex(item => item.key === key), 1)
+    this.groups.splice(
+      this.groups.findIndex((item) => item.key === key),
+      1
+    )
   }
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
     const nodes = []
-    this.groups.forEach(item => {
+    this.groups.forEach((item) => {
       nodes.push(this.form.value[item.key])
     })
     this.batchAddNode(nodes)
@@ -128,13 +134,13 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       cryptoNodes.push({
         host: item.host,
         password: await cryptoSha256(item.password),
-        name: item.name
+        name: item.name,
       })
     }
     const params = {
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       bnid: this.chainInfo.bnid,
-      nodes: cryptoNodes
+      nodes: cryptoNodes,
     }
     const res = await this.api.batchAddNode(params)
     if (res.code === 0) {
@@ -145,10 +151,10 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       this.result.failCount = this.result.failInfo.length
       // 聚合添加成功的节点写入数据库
       const successList = []
-      this.result.successInfo.forEach(item => {
+      this.result.successInfo.forEach((item) => {
         // 返回成功的列表里没有矿机密码，要从源nodes找一下
         successList.push({
-          password: nodes.find(item2 => item2.host === item.host),
+          password: nodes.find((item2) => item2.host === item.host),
           host: item.host.split(':')[0],
         })
       })
@@ -170,7 +176,4 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       this.nav.back()
     }
   }
-
-
-
 }
