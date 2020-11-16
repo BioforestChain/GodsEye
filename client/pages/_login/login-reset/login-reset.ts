@@ -2,12 +2,12 @@ import { Component, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
 import { Api } from '@app/app.api'
-
-import './login-reset.scss'
-import { cryptoSha256, passwordReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, passwordReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
+import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
+import './login-reset.scss'
 
 @Component({
   selector: 'login-reset',
@@ -68,25 +68,37 @@ export class LoginReset {
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-    if (this.email === 'null') {
-      const oldPassword = await cryptoSha256(this.form.value.oldPassword)
-      const newPassword = await cryptoSha256(this.form.value.newPassword)
-      const res = await this.api.changePassword({ oldPassword, newPassword })
-
+    if (this.email === 'null') { // 修改密码
+      const { oldPassword, newPassword } = this.form.value
+      // 重新加密上帝之眼的所有身份
+      const encryptedSecrets = await this.api.getEncryptedSecrets()
+      const accounts = {}
+      for (const item of encryptedSecrets) {
+        const secret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecret)
+        const bind = item.address[0]
+        const address = await getAddressFromSecret(secret, bind)
+        if (address === item.address) {
+          accounts[address] = {
+            encryptedSecret: await mapp2pProtocolHelper.encrypt(newPassword, secret)
+          }
+          if (item.encryptedSecondSecret) {
+            const secondSecret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecondSecret)
+            accounts[address].encryptedSecondSecret = await mapp2pProtocolHelper.encrypt(newPassword, secondSecret)
+          }
+        }
+      }
+      const res = await this.api.changePassword({ oldPassword: await cryptoSha256(oldPassword), newPassword: await cryptoSha256(newPassword), accounts })
       if (res.code === 0) {
         this.snackBar.success('l_passwordModifySuccess')
         this.nav.navigateRoot(['login', 'account'])
+      } else if (res.code===10103) {
+        this.snackBar.error('a_oldPasswordError')
       } else {
-        let msg=`r_${res.code}`
-        if(res.code===10103){
-          msg=`a_oldPasswordError`
-        }
-        this.snackBar.error(msg)
+        this.snackBar.error(`r_${res.code}`)
       }
-    } else {
+    } else { // 重置密码
       const newPassword = await cryptoSha256(this.form.value.newPassword)
       const res = await this.api.resetPassword({ email: this.email, newPassword })
-
       if (res.code === 0) {
         this.snackBar.success('l_passwordResetSuccess')
         this.nav.navigateRoot(['login', 'account'])

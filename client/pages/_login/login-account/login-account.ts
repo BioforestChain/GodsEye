@@ -57,7 +57,7 @@ export class LoginAccount {
             if (res) this.nav.navigateForward(['login', 'reset', 'null'])
           })
       } else {
-        await this.dbUsers.addUser({ email, password, uid: res.data.uid })
+        await this.dbUsers.addUser({ email, password: this.form.value.password, uid: res.data.uid })
         this.appService.setUserInfo(Object.assign({}, { email }, res.data))
         this.nav.navigateRoot(['chain'])
       }
