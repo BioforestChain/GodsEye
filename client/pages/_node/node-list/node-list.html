@@ -26,7 +26,7 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group #tabGroup (selectedTabChange)="reload()" animationDuration="120ms" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
       <node-list-performance #nodeListPerformance></node-list-performance>
     </mat-tab>
@@ -61,7 +61,7 @@
         </nav>
         <div class="list-content-head-support" [class.hidden]="!fixListHeader"></div>
 
-        <mat-tab-group class="tabs-nav-content" [selectedIndex]="nodeListActive" animationDuration="120ms">
+        <mat-tab-group class="tabs-nav-content" [selectedIndex]="nodeListActive" [animationDuration]="animationDuration">
           <mat-tab>
             <div class="empty" *ngIf="nodeListAll.length === 0">无节点信息</div>
             <ul class="list-content-body" #listBody>

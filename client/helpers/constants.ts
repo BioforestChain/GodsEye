@@ -11,6 +11,8 @@ export const port = PORT
 // @ts-ignore
 export const host = HOST
 
+// 动画执行时间
+export const AnimationDuration = '175ms'
 // // 1代表普通更新,2代表强制更新
 // export const typeList = [
 //   { value: 1, name: '普通更新' },
