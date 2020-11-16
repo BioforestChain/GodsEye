@@ -26,7 +26,7 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [animationDuration]="animationDuration" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="2" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
       <node-list-performance #nodeListPerformance></node-list-performance>
     </mat-tab>
@@ -53,18 +53,18 @@
           <span>{{ nodeListNoBindIdentity.length }}个节点</span>
         </a>
       </div>-->
-      <div class="list-content">
-        <nav class="list-content-head tabs-nav-header" [class.fix]="fixListHeader" #listHeader>
+      <div class="tabs-nav node-list-content">
+        <div class="tabs-nav-header" [class.fix]="fixListHeader" #listHeader>
           <a *ngIf="nodeListAll" [class.active]="nodeListActive === 0" (click)="nodeListActive = 0">全部节点({{nodeListAll.length}})</a>
           <a *ngIf="nodeListAll" [class.active]="nodeListActive === 1" (click)="nodeListActive = 1">我添加的({{nodeListMy.length}})</a>
           <a *ngIf="nodeListClose" [class.active]="nodeListActive === 2" (click)="nodeListActive = 2">已关闭({{nodeListClose.length}})</a>
-        </nav>
-        <div class="list-content-head-support" [class.hidden]="!fixListHeader"></div>
+        </div>
+        <div class="tabs-nav-header-support" [class.hidden]="!fixListHeader"></div>
 
         <mat-tab-group class="tabs-nav-content" [selectedIndex]="nodeListActive" [animationDuration]="animationDuration">
           <mat-tab>
             <div class="empty" *ngIf="nodeListAll.length === 0">无节点信息</div>
-            <ul class="list-content-body" #listBody>
+            <ul class="tabs-nav-body" #listBody>
               <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
                 <div class="detail">
                   <span class="ip">{{ item.hostname + ':' + item.port }}</span>

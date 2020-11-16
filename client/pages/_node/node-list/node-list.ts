@@ -38,8 +38,8 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   nodeListClose: NodeDetail[] = []
   nodeListOpen: NodeDetail[] = []
   nodeListInvalid: NodeDetail[] = []
-  nodeListNoIdentity: NodeDetail[] = []
-  nodeListNoBindIdentity: NodeDetail[] = []
+  // nodeListNoIdentity: NodeDetail[] = []
+  // nodeListNoBindIdentity: NodeDetail[] = []
   nodeListUpdate: NodeDetail[] = []
   nodeListMy: NodeDetail[] = []
   userIsSuperAdmin = this.appService.userIsSuperAdmin
@@ -89,16 +89,16 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
       this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
-      this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
-        return (
-          item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
-          item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY &&
-          item.creator === this.userInfo.uid
-        )
-      })
-      this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
-        return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
-      })
+      // this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
+      //   return (
+      //     item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
+      //     item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY &&
+      //     item.creator === this.userInfo.uid
+      //   )
+      // })
+      // this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
+      //   return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
+      // })
       this.nodeListMy = nodeList.filter(item => item.creator === this.userInfo.uid)
       this.nodeListUpdate = nodeList.filter(item => item.hasUpdate)
     })

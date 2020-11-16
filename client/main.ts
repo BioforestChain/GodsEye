@@ -4,7 +4,6 @@ import { ApplicationRef, enableProdMode } from '@angular/core'
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
 import { enableDebugTools } from '@angular/platform-browser'
 import { AppModule } from '@app/app.module'
-import { DBBase } from '@helpers/db/base'
 
 function main() {
   let modulePromise: any = null
