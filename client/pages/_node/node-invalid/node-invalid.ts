@@ -7,7 +7,7 @@ import { Api } from '@app/app.api'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, getAddressFromSecret, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, hwKeyInterceptor, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
@@ -52,6 +52,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   result
 
   ionViewWillEnter() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
     })
@@ -262,6 +263,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (this.result.failCount > 0) this.step = 5
   }
   ionViewWillLeave() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     this.step = 1
     this.file = null
     this.errorMessage = null

@@ -46,10 +46,6 @@ export class AppService {
   // 应用配置
   private appConfig: AppConfig | null = null
 
-  private onBackButtonFn: Function | null = null
-
-  private backButtonHandler
-
   constructor(private api: Api, private nav: NavController, private snackBar: SnackBar) {
     if (env === 'development') {
       const serverInfo = localStorage.getItem('serverInfo')
@@ -64,24 +60,6 @@ export class AppService {
       if (chainInfo) {
         this.chainInfo = JSON.parse(chainInfo)
       }
-    }
-  }
-  setOnBackButtonEventHandler(fn: Function) {
-    this.onBackButtonFn = fn
-  }
-  interceptBackButton() {
-    this.onBackButtonFn = null
-    if (this.backButtonHandler == null) {
-      this.backButtonHandler = (e) => {
-        // @ts-ignore
-        e.detail.register(10, () => {
-          const fn = this.onBackButtonFn
-          if (fn) {
-            fn()
-          }
-        })
-      }
-      document.addEventListener('ionBackButton', this.backButtonHandler)
     }
   }
 

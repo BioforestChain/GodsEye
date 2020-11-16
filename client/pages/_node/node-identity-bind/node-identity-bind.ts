@@ -9,6 +9,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { enterLeaveAnimation } from '@helpers/animations'
+import { hwKeyInterceptor } from '@helpers/utils'
 
 
 @Component({
@@ -37,6 +38,7 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeList = nodeList.filter(item => {
         return (item.status === NODE_LIST_TYPE.OPEN) &&
@@ -46,6 +48,7 @@ export class NodeIdentityBind implements ViewWillEnter, ViewWillLeave {
     })
   }
   ionViewWillLeave() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {

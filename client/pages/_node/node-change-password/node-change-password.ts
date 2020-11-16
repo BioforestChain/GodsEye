@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, hwKeyInterceptor, nodePasswordReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
@@ -89,7 +89,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    this.appService.setOnBackButtonEventHandler(this.back.bind(this))
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       if (this.id) {
         const node = nodeList.find(x => x._id === this.id)
@@ -101,7 +101,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     })
   }
   ionViewWillLeave() {
-    this.appService.setOnBackButtonEventHandler(null)
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
