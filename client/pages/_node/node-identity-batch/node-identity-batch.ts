@@ -8,7 +8,7 @@ import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave, NavContr
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
 import { FILE_SIZE_LIMIT, NODE_LIST_TYPE } from '@helpers/constants'
-import { getAddressFromSecret } from '@helpers/utils'
+import { getAddressFromSecret, hwKeyInterceptor } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { enterLeaveAnimation } from '@helpers/animations'
 
@@ -41,6 +41,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => {
         return (
@@ -65,6 +66,7 @@ export class NodeIdentityBatch implements ViewWillEnter, ViewWillLeave {
   }
 
   ionViewWillLeave() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     if (this.nodeInput) {
       this.nodeInput.nativeElement.onchange = null
       this.nodeInput.nativeElement.value = ''

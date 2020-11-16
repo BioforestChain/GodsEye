@@ -2,8 +2,9 @@ import { encodeUTF8ToBinary } from '@bfchain/util'
 import { keypairHelper } from '@bfchain/core-crypto'
 import { browserCryptoHelper } from './browser-crypto'
 import { decodeBinaryToHex } from '@bfchain/util'
-import { base58 } from "@bfchain/core-util-base58";
-import { BBuffer } from "@bfchain/util";
+import { base58 } from '@bfchain/core-util-base58'
+import { BBuffer } from '@bfchain/util'
+import { Injectable } from '@angular/core'
 
 export function guid() {
   function S4() {
@@ -27,13 +28,15 @@ export const emailReg = /^\s*\w+(?:\.{0,1}[\w-]+)*@[A-Za-z0-9]+(?:[-.][A-Za-z0-9
 export const zhReg = /[\u4E00-\u9FFF]+/g
 
 export function isMobile() {
-  return Boolean((navigator.userAgent.match(/Android/i)
-    || navigator.userAgent.match(/webOS/i)
-    || navigator.userAgent.match(/iPhone/i)
-    || navigator.userAgent.match(/iPad/i)
-    || navigator.userAgent.match(/iPod/i)
-    || navigator.userAgent.match(/BlackBerry/i)
-    || navigator.userAgent.match(/Windows Phone/i)))
+  return Boolean(
+    navigator.userAgent.match(/Android/i) ||
+      navigator.userAgent.match(/webOS/i) ||
+      navigator.userAgent.match(/iPhone/i) ||
+      navigator.userAgent.match(/iPad/i) ||
+      navigator.userAgent.match(/iPod/i) ||
+      navigator.userAgent.match(/BlackBerry/i) ||
+      navigator.userAgent.match(/Windows Phone/i)
+  )
 }
 
 export async function cryptoSha256(value) {
@@ -52,18 +55,18 @@ const FROZEN_PK_ADD_WM = new Map()
  * @param bnid 链的BNID
  */
 export async function getAddressFromSecret(secret, bnid) {
-  const secretKeypair = await keypairHelper.create(await browserCryptoHelper.sha256(encodeUTF8ToBinary(secret)));
+  const secretKeypair = await keypairHelper.create(await browserCryptoHelper.sha256(encodeUTF8ToBinary(secret)))
   const publicKey = secretKeypair.publicKey
   /**根据公钥生成地址的二进制数据 */
-  const cachedResult = FROZEN_PK_ADD_WM.get(publicKey);
-  if (cachedResult) return cachedResult;
-  const h1 = await browserCryptoHelper.sha256(publicKey);
-  const h2 = await browserCryptoHelper.ripemd160(h1);
-  const tmp = await browserCryptoHelper.sha256(h2);
-  const tmp2 = await browserCryptoHelper.sha256(tmp);
-  const address = base58.encode(BBuffer.concat([h2, tmp2], h2.length + 4));
+  const cachedResult = FROZEN_PK_ADD_WM.get(publicKey)
+  if (cachedResult) return cachedResult
+  const h1 = await browserCryptoHelper.sha256(publicKey)
+  const h2 = await browserCryptoHelper.ripemd160(h1)
+  const tmp = await browserCryptoHelper.sha256(h2)
+  const tmp2 = await browserCryptoHelper.sha256(tmp)
+  const address = base58.encode(BBuffer.concat([h2, tmp2], h2.length + 4))
   const finalAddress = `${bnid}${address}`
-  FROZEN_PK_ADD_WM.set(publicKey, finalAddress);
+  FROZEN_PK_ADD_WM.set(publicKey, finalAddress)
   return finalAddress
 }
 
@@ -114,25 +117,25 @@ export function pySegSort(arr, empty?) {
   const letters = '*abcdefghjklmnopqrstwxyz'.split('')
   const zh = '阿八嚓哒妸发旮哈讥咔垃痳拏噢妑七呥扨它穵夕丫帀'.split('')
 
-  let segs = letters.map(item => ({ letter: item, data: [] }))
+  let segs = letters.map((item) => ({ letter: item, data: [] }))
   // let curr
-  arr.forEach(item => {
+  arr.forEach((item) => {
     let letter = item.name[0].toLowerCase()
     if (item.name[0].match(zhReg)) {
       // 不能用reg.test(...)
       if (item.name[0] === '曾') {
-        segs.find(i => i.letter === 'z').data.push(item)
+        segs.find((i) => i.letter === 'z').data.push(item)
         return
       }
       letters.forEach((item2, index) => {
         if ((!zh[index - 1] || zh[index - 1].localeCompare(letter, 'zh') <= 0) && letter.localeCompare(zh[index], 'zh') == -1) {
-          segs.find(i => i.letter === item2).data.push(item)
+          segs.find((i) => i.letter === item2).data.push(item)
         }
       })
     } else if (/[a-zA-Z]/.test(letter)) {
-      segs.find(i => i.letter === letter).data.push(item)
+      segs.find((i) => i.letter === letter).data.push(item)
     } else {
-      segs.find(i => i.letter === '*').data.push(item)
+      segs.find((i) => i.letter === '*').data.push(item)
     }
   })
   // letters.forEach((item, index) => {
@@ -156,7 +159,7 @@ export function pySegSort(arr, empty?) {
   //     })
   //   }
   // })
-  return segs.filter(item => item.data.length > 0)
+  return segs.filter((item) => item.data.length > 0)
 }
 // export async function aes256Encrypt(data: string, key: string, version: number = 1) {
 //   if (!data) return ''
@@ -196,7 +199,7 @@ export function getFileJson(file: File) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.readAsText(this.node)
-    reader.onload = function(event) {
+    reader.onload = function (event) {
       if (typeof event.target.result === 'string') {
         try {
           const res = JSON.parse(event.target.result)
@@ -210,3 +213,30 @@ export function getFileJson(file: File) {
     }
   })
 }
+
+
+class HardwareKeyInterceptor {
+  private onBackButtonFn: Function | null = null
+
+  private backButtonHandler
+
+  setOnBackButtonEventHandler(fn: Function) {
+    this.onBackButtonFn = fn
+  }
+  interceptBackButton() {
+    this.onBackButtonFn = null
+    if (this.backButtonHandler == null) {
+      this.backButtonHandler = (e) => {
+        // @ts-ignore
+        e.detail.register(10, () => {
+          const fn = this.onBackButtonFn
+          if (fn) {
+            fn()
+          }
+        })
+      }
+      document.addEventListener('ionBackButton', this.backButtonHandler)
+    }
+  }
+}
+export const hwKeyInterceptor = new HardwareKeyInterceptor()

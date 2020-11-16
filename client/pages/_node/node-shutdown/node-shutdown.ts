@@ -11,6 +11,7 @@ import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { cryptoSha256 } from '@helpers/utils'
 import { enterLeaveAnimation } from '@helpers/animations'
+import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'node-shutdown',
@@ -49,11 +50,13 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
   }
   ionViewWillLeave() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {

@@ -10,6 +10,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import cloneDeep from 'lodash.clonedeep'
 import { enterLeaveAnimation } from '@helpers/animations'
+import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'modal-sync-config',
@@ -42,6 +43,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     return this.step===3
   }
   async ngOnInit() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.host = this.nodeConfigService.host
       this.nodeList = nodeList.filter(item => {
@@ -53,6 +55,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     })
   }
   ngOnDestroy() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     if (this.configSub) this.configSub.unsubscribe()
   }

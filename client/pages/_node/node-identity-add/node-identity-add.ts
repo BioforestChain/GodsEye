@@ -9,7 +9,7 @@ import { LoadingController, ViewDidEnter, ViewWillEnter, ViewWillLeave, NavContr
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NodeService } from '../node.service'
 import { FILE_SIZE_LIMIT } from '@helpers/constants'
-import { getAddressFromSecret, ipPortReg, cryptoSha256 } from '@helpers/utils'
+import { getAddressFromSecret, ipPortReg, cryptoSha256, hwKeyInterceptor } from '@helpers/utils'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { DBNodes } from '@helpers/db'
 import { AbstractControl, FormGroupDirective, FormGroup, FormControl, Validators } from '@angular/forms'
@@ -102,6 +102,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
     })
   }
   ionViewWillEnter() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     const id = this.route.snapshot.paramMap.get('id')
     this.nodeService.nodeListObservable.subscribe((list) => {
       const node = list.find((x) => x._id === id)
@@ -132,6 +133,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewDidEnter, ViewWillLea
     }
   }
   ionViewWillLeave() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     if (this.formDirective) {
       this.formDirective.resetForm()
     }

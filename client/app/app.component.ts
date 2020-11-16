@@ -3,6 +3,7 @@ import { Component } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 import { AppService } from '@app/app.service'
 import { ViewDidEnter } from '@ionic/angular'
+import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'app',
@@ -19,7 +20,7 @@ export class AppComponent{
     // global['snackBar'] = snackBar
     // api.login({});
     this.initTranslate()
-    this.appService.interceptBackButton()
+    hwKeyInterceptor.interceptBackButton()
   }
   initTranslate() {
     // Set the default language for translation strings, and the current language.
