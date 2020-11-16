@@ -11,7 +11,6 @@ import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '
 import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { Subscription } from 'rxjs'
-import { NODE_LIST_TYPE } from '@helpers/constants'
 import { enterLeaveAnimation } from '@helpers/animations'
 
 @Component({

@@ -5,6 +5,7 @@ import { env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
 import { Router } from '@angular/router'
 import { GetNodeListResponse } from 'types/api'
+
 var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 @Injectable()
@@ -84,7 +85,7 @@ export class Api {
       return res
     })
   }
-  changePassword(params: { oldPassword: string; newPassword: string }) {
+  changePassword(params: { oldPassword: string; newPassword: string, accounts: { [address: string]: { encryptedSecret: string; encryptedSecondSecret?: string } } }) {
     return this.ajax.put('/user/changePassword', params)
   }
   resetPassword(params: { email: string; newPassword: string }) {
@@ -126,16 +127,6 @@ export class Api {
     return this.ajax.get('/user/list')
   }
   // -----------------------_node----------------------------
-  addNode(params: {
-    name: string
-    host: string
-    accounts: { [address: string]: { key: string; secondKey?: string } }
-    password: string
-    gensisBlockSignature: string
-    bnid: string
-  }) {
-    return this.ajax.post('/node', params)
-  }
   batchAddNode(params: {
     gensisBlockSignature: string
     bnid: string
@@ -143,7 +134,7 @@ export class Api {
   }) {
     return this.ajax.post('/node/batch', params)
   }
-  getNodeList(params: { gensisBlockSignature: string; uid?: string }) :Promise<GetNodeListResponse> {
+  getNodeList(params: { gensisBlockSignature: string; uid?: string }): Promise<GetNodeListResponse> {
     return this.ajax.get('/node/list', params)
   }
   batchDeleteNode(params: { hostnames: string[]; gensisBlockSignature: string }) {
@@ -292,5 +283,10 @@ export class Api {
   }
   setNodeName(params: { name: string; hostname: string; gensisBlockSignature: string }) {
     return this.ajax.put('/node/name', params)
+  }
+  // 迭代6
+  // 根据用户获取密钥(获取 encryptedSecret)
+  getEncryptedSecrets(): Promise<{ address: string, encryptedSecret: string, encryptedSecondSecret?: string }[]> {
+    return this.ajax.get('/node/identity/getEncryptedSecrets/batch')
   }
 }
