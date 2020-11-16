@@ -1,5 +1,6 @@
 import { animate, trigger, state, style, transition } from '@angular/animations'
 import { createAnimation } from '@ionic/angular'
+import { AnimationDuration } from '@helpers/constants'
 
 export const enterLeaveAnimation = trigger('enterLeave',[
   state('leave',style({
@@ -8,9 +9,8 @@ export const enterLeaveAnimation = trigger('enterLeave',[
   state('enter',style({
     transform:'translateX(0)'
   })),
-  transition('enter=>leave',[animate('.3s ease')]),
-  transition('leave=>enter',[animate('.3s ease')]),
-  
+  transition('enter=>leave',[animate(`${AnimationDuration} linear`)]),
+  transition('leave=>enter',[animate(`${AnimationDuration} linear`)]),
 ])
 
 export const slideInOutAnimation = trigger('routeAnimation', [

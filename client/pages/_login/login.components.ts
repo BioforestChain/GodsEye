@@ -1,5 +1,5 @@
-import { Component, HostBinding, OnInit } from '@angular/core'
-import { slideInOutAnimation } from '@helpers/animations'
+import { Component, OnInit } from '@angular/core'
+
 @Component({
   selector: 'tabs',
   template: `

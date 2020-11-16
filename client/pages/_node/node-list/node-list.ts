@@ -4,7 +4,7 @@ import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
@@ -17,6 +17,7 @@ import './node-list.scss'
   templateUrl: 'node-list.html',
 })
 export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, OnDestroy {
+  animationDuration = AnimationDuration
   // 滚动相关的容器
   @ViewChild('header') header
   @ViewChild('scrollContent') scrollContent
