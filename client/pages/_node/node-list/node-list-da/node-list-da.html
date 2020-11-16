@@ -1,0 +1,38 @@
+<div class="da" *ngIf="daStatus && daStatus !== 5">
+  <div class="title">数据库</div>
+  <div class="da-item">
+    <div class="da-status status-1" (click)="daImport()" *ngIf="daStatus === 1">导入</div>
+    <div class="da-status status-4" *ngIf="daStatus === 4" (click)="daImport()">更新</div>
+    <div class="da-status status-3" *ngIf="daStatus === 3">已导入</div>
+    <div class="da-name">{{ chainInfo.chainName }}</div>
+    <div class="da-time" *ngIf="daDetail">推送时间：{{ daDetail.birthtime | dateFormat: 'YYYY-MM-DD HH:mm:ss' }}</div>
+    <div class="da-time" *ngIf="!daDetail && daHeight">高度：{{ daHeight }}</div>
+    <mat-progress-bar *ngIf="daStatus === 2" mode="indeterminate"></mat-progress-bar>
+  </div>
+</div>
+<div *ngIf="daStatus === 3 || daStatus === 4">
+  <div class="title">数据查询</div>
+  <ul class="da-query">
+    <li routerLink="../da-query-reward" routerDirection="forward">
+      <div class="da-query-name">查询奖励</div>
+      <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+    </li>
+    <li routerLink="../da-miss-block" routerDirection="forward">
+      <div class="da-query-name">掉块信息</div>
+      <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+    </li>
+    <li routerLink="../da-reward-detail" routerDirection="forward">
+      <div class="da-query-name">奖励明细</div>
+      <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+    </li>
+    <li routerLink="../da-assets-number" routerDirection="forward">
+      <div class="da-query-name">账户的最终权益值</div>
+      <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+    </li>
+    <li routerLink="../da-query-transaction" routerDirection="forward">
+      <div class="da-query-name">事件详情</div>
+      <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
+    </li>
+  </ul>
+</div>
+<div *ngIf="daStatus === 5" class="empty">未找到可用数据库，请联系运维导入数据到 chainData 目录下</div>

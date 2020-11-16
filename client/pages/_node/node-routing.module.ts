@@ -59,6 +59,7 @@ import { DirectiveModule } from '@directives/directive.module'
 import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
 import ConfigComponents from './components'
 import { MatRippleModule } from '@angular/material/core'
+import { NodeListComponent } from '@pages/_node/node-list/node-list.component'
 
 const routes: Routes = [
   {
@@ -126,11 +127,13 @@ const routes: Routes = [
     DirectiveModule,
     ...ConfigComponents,
     ...NodeConfigComponent,
+    ...NodeListComponent
   ],
   imports: [
     CommonModule,
     ComponentsModule,
     PipesModule,
+    DirectiveModule,
     FormsModule,
     ReactiveFormsModule,
     MatSnackBarModule,
@@ -144,12 +147,11 @@ const routes: Routes = [
     MatCheckboxModule,
     MatListModule,
     MatProgressBarModule,
+    MatRippleModule,
+    MatTableModule,
     ClipboardModule,
     IonicModule,
-    MatTableModule,
-    DirectiveModule,
     RouterModule.forChild(routes),
-    MatRippleModule,
   ],
   providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper, Clipboard],
 })

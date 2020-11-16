@@ -234,7 +234,7 @@ node-list {
       }
     }
   }
-  .bind-info {
+  /*.bind-info {
     display: flex;
     padding: 0 $size-16;
     margin-top: 2rem;
@@ -269,7 +269,7 @@ node-list {
         }
       }
     }
-  }
+  }*/
   .list-content {
     margin-top: $size-16;
     .list-content-head {
@@ -309,7 +309,7 @@ node-list {
       box-shadow: none;
     }
     mat-tab-group.tabs-nav-content {
-      margin-top: 1.33rem;
+      margin-top: 0;
     }
     .list-content-body {
       padding-left: $size-16;

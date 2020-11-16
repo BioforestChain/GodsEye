@@ -1,0 +1,28 @@
+<ul class="version-list">
+  <li *ngFor="let item of versionList; let i = index">
+    <ion-slides
+      [options]="{ slidesPerView: 'auto', allowSlideNext: true, allowSlidePrev: true }"
+      class="slide-delete"
+      #slides
+      (ionSlideReachEnd)="slidesActiveAny(i)"
+    >
+      <ion-slide>
+        <div class="version-content common-card" (click)="goVersionDetail(item)">
+          <p class="title">版本号: V{{ item.version }}</p>
+          <div class="props">
+            <p>更新区块高度: {{item.height}}</p>
+            <p>上传版本时间: {{item.createdAt | dateFormat: "YYYY-MM-DD HH:mm:ss" }}</p>
+            <p>应用类型: {{packageTypes[item.packageType]}} <span>操作系统: {{ osDisplay[item.os] || item.os }}</span></p>
+            <p>版本类型: {{versionTypes[item.versionType]}}</p>
+          </div>
+        </div>
+      </ion-slide>
+      <ion-slide class="delete-btn">
+        <span class="i-icon icon_delete_circle_40" (click)="deleteVersion(item)"></span>
+      </ion-slide>
+    </ion-slides>
+  </li>
+</ul>
+
+<div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>
+<div class="common-add" routerLink="/node/node-version-detail/add/null/null" routerDirection="forward"></div>
