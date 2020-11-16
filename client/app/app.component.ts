@@ -2,6 +2,7 @@ import { Component } from '@angular/core'
 
 import { TranslateService } from '@ngx-translate/core'
 import { AppService } from '@app/app.service'
+import { ViewDidEnter } from '@ionic/angular'
 
 @Component({
   selector: 'app',
@@ -11,15 +12,15 @@ import { AppService } from '@app/app.service'
     </ion-app>
   `,
 })
-export class AppComponent {
+export class AppComponent{
   // @ViewChild(Menu, { static: false }) menu!: Menu
   constructor(public translate: TranslateService, private appService: AppService) {
     global['translate'] = translate
     // global['snackBar'] = snackBar
     // api.login({});
     this.initTranslate()
+    this.appService.interceptBackButton()
   }
-
   initTranslate() {
     // Set the default language for translation strings, and the current language.
     this.translate.setDefaultLang('zh-Hans')

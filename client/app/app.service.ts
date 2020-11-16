@@ -15,23 +15,23 @@ export interface ServerInfo {
   status?: 'on' | 'off'
 }
 export interface UserInfo {
-  name: string,
+  name: string
   role: USER_ROLE
-  status: 0 | 1,
-  email: string,
+  status: 0 | 1
+  email: string
   uid: string
 }
 export interface ChainInfo {
-  bnid: string,
+  bnid: string
   createAt: string
-  gensisBlockSignature: string,
-  assetType: string,
-  chainName: string,
+  gensisBlockSignature: string
+  assetType: string
+  chainName: string
   magic: string
 }
-export interface AppConfig{
+export interface AppConfig {
   dismissedTip: {
-    [subject:string]: boolean
+    [subject: string]: boolean
   }
 }
 
@@ -45,6 +45,10 @@ export class AppService {
   private chainInfo: ChainInfo | null = null
   // 应用配置
   private appConfig: AppConfig | null = null
+
+  private onBackButtonFn: Function | null = null
+
+  private backButtonHandler
 
   constructor(private api: Api, private nav: NavController, private snackBar: SnackBar) {
     if (env === 'development') {
@@ -60,6 +64,24 @@ export class AppService {
       if (chainInfo) {
         this.chainInfo = JSON.parse(chainInfo)
       }
+    }
+  }
+  setOnBackButtonEventHandler(fn: Function) {
+    this.onBackButtonFn = fn
+  }
+  interceptBackButton() {
+    this.onBackButtonFn = null
+    if (this.backButtonHandler == null) {
+      this.backButtonHandler = (e) => {
+        // @ts-ignore
+        e.detail.register(10, () => {
+          const fn = this.onBackButtonFn
+          if (fn) {
+            fn()
+          }
+        })
+      }
+      document.addEventListener('ionBackButton', this.backButtonHandler)
     }
   }
 
@@ -86,7 +108,7 @@ export class AppService {
   }
   getAppConfig() {
     if (!this.appConfig) {
-      this.appConfig = {dismissedTip:{}}
+      this.appConfig = { dismissedTip: {} }
     }
     return this.appConfig
   }

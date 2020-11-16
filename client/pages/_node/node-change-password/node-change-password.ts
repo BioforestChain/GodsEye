@@ -81,6 +81,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     } else {
       this.step = 2
     }
+    
   }
 
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
@@ -89,6 +90,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    this.appService.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       if (this.id) {
         const node = nodeList.find(x => x._id === this.id)
@@ -100,6 +102,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     })
   }
   ionViewWillLeave() {
+    this.appService.setOnBackButtonEventHandler(null)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
