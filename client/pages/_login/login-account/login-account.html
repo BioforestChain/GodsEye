@@ -6,11 +6,11 @@
 
 <ion-content class="bg1">
   <div class="title">{{ 'loginAccount' | fanyi }}</div>
-  <form class="common" #formDirective [formGroup]="form">
+  <form class="common" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'email' | fanyi }}</div>
       <mat-label></mat-label>
-      <input autofocus type="email" formControlName="email" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
+      <input autofocus type="email" formControlName="email" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}" />
       <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
@@ -24,7 +24,7 @@
     <mat-form-field [floatLabel]="'always'">
       <div class="label">{{ 'password' | fanyi }}</div>
       <mat-label></mat-label>
-      <input [type]="isShowPassword ? 'text' : 'password'" formControlName="password" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}" />
+      <input [type]="isShowPassword ? 'text' : 'password'" formControlName="password" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'password' | fanyi } }}" />
       <div *ngIf="form.controls['password'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
         <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword"  [class.icon_eyes_nor_18]="isShowPassword"></span>
       </div>

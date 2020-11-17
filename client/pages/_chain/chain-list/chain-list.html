@@ -60,22 +60,6 @@
       </ion-refresher>
       <ul class="chain-list">
         <li *ngFor="let item of list; let i = index">
-          <!--<div class="swiper-container" [attr.data-key]="item.magic" #slide>
-            <div class="swiper-wrapper">
-              <div class="swiper-slide">
-                <div class="chain-content common-card" (click)="goDetail(item)">
-                  <p class="magic">Magic: {{ item.magic }}</p>
-                  <p class="admin">{{ 'admin' | fanyi }}: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
-                  <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
-                  <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
-                  <a class="chain-list-detail" *ngIf="!appService.userIsSuperAdmin"><span class="i-icon icon_more"></span></a>
-                </div>
-              </div>
-              <div class="swiper-slide">
-                <span *ngIf="appService.userIsSuperAdmin" class="i-icon icon_delete_circle_40" (click)="deleteChain(item.magic)"></span>
-              </div>
-            </div>
-          </div>-->
           <ion-slides
             [options]="{ slidesPerView: 'auto', allowSlideNext: appService.userIsSuperAdmin, allowSlidePrev: appService.userIsSuperAdmin }"
             class="slide-delete"

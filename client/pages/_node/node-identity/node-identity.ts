@@ -9,11 +9,14 @@ import { NodeService, NodeDetail } from '../node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { Confirm } from '@helpers/confirm'
+import { AnimationDuration } from '@helpers/constants'
+
 @Component({
   selector: 'node-identity',
   templateUrl: 'node-identity.html',
 })
 export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
+  animationDuration = AnimationDuration
   constructor(
     private route: ActivatedRoute,
     private appService: AppService,
@@ -55,18 +58,6 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
       await this.reloadNodeIdentity()
     })
   }
-  get isMyNode() {
-    if (!this.node || !this.userInfo) {
-      return false
-    }
-    if (this.appService.userIsSuperAdmin) {
-      return true
-    }
-    const { creator } = this.node
-    const { uid } = this.userInfo
-    return uid === creator
-  }
-
   ionViewWillLeave() {
     if (this.nodeListSub) {
       this.nodeListSub.unsubscribe()
@@ -77,7 +68,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ nodeId: this.node._id, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    const res = await this.api.getNodeIdentityList({ nodeIds: [this.node._id], gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.unboundedIdentityList = []
       res.data.forEach((item) => {

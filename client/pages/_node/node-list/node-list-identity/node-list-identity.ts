@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { Component, OnInit } from '@angular/core'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
@@ -10,7 +10,7 @@ import { AnimationDuration } from '@helpers/constants'
   selector: 'node-list-identity',
   templateUrl: 'node-list-identity.html',
 })
-export class NodeListIdentity {
+export class NodeListIdentity implements OnInit {
   animationDuration = AnimationDuration
   chainInfo = this.appService.getChainInfo()
   listActive: 0 | 1 | 2 = 0
@@ -20,8 +20,12 @@ export class NodeListIdentity {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
+  ngOnInit() {
+    this.reload()
+  }
 
   @asyncLoadingGenerator()
   async reload() {
+    const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
   }
 }

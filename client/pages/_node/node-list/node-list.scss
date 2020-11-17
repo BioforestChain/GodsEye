@@ -265,6 +265,7 @@ node-list {
     margin-top: 1rem;
     .tabs-nav-body {
       li {
+        margin: 0 auto;
         position: relative;
         padding: $size-16;
         width: 28.58rem;
@@ -391,9 +392,64 @@ node-list {
   .tabs-nav.identity-list-content {
     .tabs-nav-header {
       height: fit-content;
+      margin-bottom: $size-16;
     }
-    .tabs-nav-body {
-
+    ul.tabs-nav-body {
+      margin-bottom: 8.67rem;
+      li {
+        border-radius: 2px;
+        margin: 0 auto;
+        margin-top: $size-8;
+        width: 28.58rem;
+        background-color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.33rem;
+        color: $color-text-subheading;
+        font-size: 1.16667rem;
+        .name {
+          margin-bottom: $size-8;
+          color: $color-dark;
+          font-size: $size-16;
+          font-weight: $semi-bold;
+        }
+        .address {
+          margin-bottom: $size-16;
+        }
+      }
+    }
+    .tabs-nav-footer {
+      animation: appear-7 .8s forwards;
+      position: fixed;
+      bottom: 0;
+      height: 7.67rem;
+      width: 100%;
+      background-color: rgba(255, 255, 255, .9);
+      padding: $size-8 3rem;
+      display: flex;
+      font-size: $size-16;
+      color: $color-main;
+      span {
+        background-color: #fff;
+      }
+      .associate-btn, .bind-btn, .disassociate-btn {
+        height: 3.66667rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 1px solid rgba(54, 74, 254, 0.5);
+        border-radius: 2px;
+        margin-left: $size-8;
+        padding: 0 1.42rem;
+      }
+      .bind-btn, .associate-btn {
+        background-color: $color-main;
+        color: #fff;
+      }
+      > :last-child {
+        flex: 1
+      }
     }
   }
   // version

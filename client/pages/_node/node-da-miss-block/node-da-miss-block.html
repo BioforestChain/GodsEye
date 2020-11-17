@@ -10,14 +10,14 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form">
+  <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form" autocomplete="off">
     <div class="range">
       <div class="label">高度范围<span>(不输入范围则默认全部，最低高度 > 1)</span></div>
       <div class="item">
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围" autocomplete="off" />
+          <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围"/>
           <mat-error *ngIf="form.controls['startHeight'].hasError('min') || form.controls['startHeight'].hasError('pattern')">
             最低范围必须为>2的整数
           </mat-error>
@@ -26,7 +26,7 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" autocomplete="off" />
+          <input type="number" inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
           <mat-error *ngIf="form.controls['endHeight'].hasError('min') || form.controls['endHeight'].hasError('pattern')">
             最高范围必须为>2的整数
           </mat-error>

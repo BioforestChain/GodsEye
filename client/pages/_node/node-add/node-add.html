@@ -37,7 +37,7 @@
         <mat-form-field floatLabel="always">
           <div class="label">{{ 'nodePassword' | fanyi }}</div>
           <mat-label></mat-label>
-          <input [type]="group.isShowPassword ? 'text' : 'password'" maxlength="72" formControlName="password" autocomplete="off" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"/>
+          <input [type]="group.isShowPassword ? 'text' : 'password'" maxlength="72" formControlName="password" matInput placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"/>
           <div *ngIf="form.get(group.key + '.password').value" matSuffix aria-label="Clear" (click)="group.isShowPassword = !group.isShowPassword">
             <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
           </div>
@@ -68,7 +68,7 @@
       </div>
     </div>
 
-    <div matRipple class="add" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加节点</div>
+    <div matRipple class="common-add-btn" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加节点</div>
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>
   </form>
 

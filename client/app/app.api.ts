@@ -289,8 +289,8 @@ export class Api {
   //   return this.ajax.post('/node/identity', params)
   // }
   // 获取身份
-  getNodeIdentity(params: { gensisBlockSignature: string, nodeId: string }) {
-    return this.ajax.get('/node/identity/list', params)
+  getNodeIdentityList(params: { gensisBlockSignature: string, nodeIds?: string[] }) {
+    return this.ajax.post('/node/identity/getList', params)
   }
   // 批量添加身份
   batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [address: string]: { encryptedSecret: string, encryptedSecondSecret?: string } } }) {
@@ -300,7 +300,7 @@ export class Api {
     return this.ajax.put('/node/identity/binding/batch', params)
   }
   // 根据节点获取密钥(获取 key)
-  getIdentitySecret(params: { nodeIds?: string[]; gensisBlockSignature: string }) {
+  getIdentitySecret(params: { nodeIds: string[]; gensisBlockSignature: string }) {
     return this.ajax.post('/node/identity/getSecret/batch', params)
   }
   // 根据用户获取密钥(获取 encryptedSecret)
