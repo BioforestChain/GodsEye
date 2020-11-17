@@ -27,7 +27,7 @@
       <div class="name">{{ selectedNode.name }}</div>
     </div>
     <div class="bottom">
-      <form class="common" #formDirective [formGroup]="form">
+      <form class="common" #formDirective [formGroup]="form" autocomplete="off">
         <mat-form-field [floatLabel]="'always'">
           <div class="label">{{ 'nodePassword' | fanyi }}</div>
           <mat-label></mat-label>
@@ -35,7 +35,6 @@
             autofocus
             [type]="isShowPassword ? 'text' : 'password'"
             formControlName="nodePassword"
-            autocomplete="off"
             matInput
             placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"
           />
@@ -62,7 +61,7 @@
     </div>
     <div [class.hidden]="mode==='upload'">
       <div class="bottom">
-        <form class="common" #formDirective [formGroup]="form">
+        <form class="common" #formDirective [formGroup]="form" autocomplete="off">
           <mat-form-field [floatLabel]="'always'">
             <div class="label">{{ 'nodePassword' | fanyi }}</div>
             <mat-label></mat-label>
@@ -70,7 +69,6 @@
               autofocus
               [type]="isShowPassword ? 'text' : 'password'"
               formControlName="nodePassword"
-              autocomplete="off"
               matInput
               placeholder="{{ 'require#key#' | fanyi: { key: 'nodePassword' | fanyi } }}"
             />

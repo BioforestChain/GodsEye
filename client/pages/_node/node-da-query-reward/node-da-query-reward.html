@@ -10,11 +10,11 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form">
+  <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field floatLabel="always">
       <div class="label">{{ 'address' | fanyi }}</div>
       <mat-label></mat-label>
-      <input type="text" matInput formControlName="address" [placeholder]="'require#key#' | fanyi: { key: 'address' | fanyi }" autocomplete="off" />
+      <input type="text" matInput formControlName="address" [placeholder]="'require#key#' | fanyi: { key: 'address' | fanyi }" />
       <div *ngIf="form.value.address" matSuffix aria-label="Clear" (click)="form.controls['address'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
@@ -31,7 +31,7 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围" autocomplete="off" />
+          <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围" />
           <mat-error *ngIf="form.controls['startHeight'].hasError('min')">
             {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
           </mat-error>
@@ -43,7 +43,7 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" autocomplete="off" />
+          <input type="number" inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
           <mat-error *ngIf="form.controls['endHeight'].hasError('min')">
             {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
           </mat-error>

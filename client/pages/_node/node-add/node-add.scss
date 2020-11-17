@@ -1,6 +1,9 @@
 node-add {
   ion-content.common {
-    background-color: #fff;
+    .common-add-btn {
+      margin-top: $size-16;
+    }
+    /*background-color: #fff;
     .add-type {
       margin-top: 2.5rem;
       margin-left: 1.33rem;
@@ -53,11 +56,11 @@ node-add {
           font-weight: $semi-bold;
         }
       }
-    }
+    }*/
 
 
     // 单个添加表单
-    .single {
+    /*.single {
       padding-left: 3rem;
       padding-right: 3rem;
       margin-top: $size-32;
@@ -108,13 +111,11 @@ node-add {
           }
         }
       }
-      // .form
-
       button {
         bottom: 4.33rem;
         position: fixed;
         width: 25.25rem;
       }
-    }
+    }*/
   }
 }

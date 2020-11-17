@@ -30,12 +30,10 @@ node-detail {
     margin-top: 0.7rem;
   }
   .detail {
-    padding-left: $size-20;
-    padding-right: $size-20;
-    padding-top: $size-4;
-    padding-bottom: $size-24;
+    padding: $size-4 $size-20 $size-24;
     background-color: $color-main;
     color: #fff;
+    position: relative;
     .detail-item {
       display: flex;
       flex-direction: column;
@@ -58,6 +56,12 @@ node-detail {
         opacity: 0.6;
       }
     }
+    span.icon_editor {
+      margin-left: .5rem;
+      position: absolute;
+      right: 2rem;
+      top: 1.5rem;
+    }
     .node-name {
       text-overflow: ellipsis;
       display: flex;
@@ -66,9 +70,6 @@ node-detail {
       &:first-child {
         font-size: 1.5rem;
         font-weight: $semi-bold;
-      }
-      span {
-        margin-left: .5rem;
       }
     }
     .tag-and-delay {
@@ -183,5 +184,5 @@ node-detail {
 }
 // 弹框容器
 .dialog-modify-node-props {
-  max-width: 91vw;
+  max-width: 91vw !important;
 }

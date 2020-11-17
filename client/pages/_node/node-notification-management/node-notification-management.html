@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <form class="config-form" #formDirective [formGroup]="form">
+  <form class="config-form" #formDirective [formGroup]="form" autocomplete="off">
     <config-input
       [form]="form"
       unit="%"

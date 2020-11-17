@@ -9,7 +9,7 @@
 <ion-content class="common bg2" *ngIf="node">
   <ng-template #dialogModifyNodeProps let-data>
     <div class="node-modify">
-      <form class="common" #formDirective [formGroup]="form">
+      <form class="common" #formDirective [formGroup]="form" autocomplete="off">
         <!-- 修改节点名称 -->
         <mat-form-field floatLabel="always">
           <div class="label">{{ 'nodeName' | fanyi }}</div>
@@ -43,11 +43,12 @@
   </ng-template>
 
   <div class="detail">
-    <div class="node-name">{{ node.name || '未命名' }}<span class="i-icon icon_editor" (click)="modifyNodeName()"></span></div>
+    <span class="i-icon icon_editor" (click)="modifyNodeName()"></span>
+    <div class="node-name">{{ node.name || '未命名' }}</div>
     <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
-      <!--      <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
-      <div [ngClass]="['delay',delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}ms</div>
+      <!-- <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
+      <div [ngClass]="['delay', delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}ms</div>
     </div>
     <div class="highlight">
       <div class="detail-item">

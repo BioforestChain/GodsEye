@@ -82,7 +82,7 @@ button.normal {
   background-image: linear-gradient($color-main-gradient);
   box-shadow: 0 12px 8px -5px rgba(54, 74, 254, 0.20);
   border-radius: $size-4;
-  height: 4.17rem;
+  height: 3.6667rem;
   font-size: $size-16;
   width: 100%;
   span {
@@ -91,6 +91,21 @@ button.normal {
   &[disabled] {
     background: $color-invalid;
     box-shadow: unset;
+  }
+}
+div.common-add-btn {
+  width: 28.58rem;
+  margin: 0 auto;
+  background: #fff;
+  color: $color-dark;
+  height: 3.6667rem;
+  font-size: 1.33333rem;
+  display: flex;
+  align-items: center;
+  border-radius: 2px;
+  justify-content: center;
+  .i-icon {
+    margin-right: $size-8;
   }
 }
 
@@ -178,13 +193,11 @@ form.common {
     }
     mat-error {
       font-size: $size-12;
-      margin-top: $size-4;
       color: $color-danger;
     }
     .mat-hint {
-      margin-top: $size-4;
       font-size: .8333rem;
-      color: $color-text-assist;
+      color: $color-text-tip;
     }
     .mat-form-field-flex {
       .mat-form-field-suffix {
@@ -238,22 +251,7 @@ form.common.batch-form {
       }
     }
   }
-  div.add {
-    width: 28.58rem;
-    margin: 0 auto;
-    margin-top: $size-16;
-    background: #fff;
-    color: $color-dark;
-    border-radius: 0.33333rem;
-    height: 4.17rem;
-    font-size: 1.33333rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    .i-icon {
-      margin-right: $size-8;
-    }
-  }
+
   button.normal {
     width: 25.25rem;
     margin: 3rem auto;
