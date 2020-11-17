@@ -34,7 +34,7 @@ const components = [
 ]
 @NgModule({
   declarations: [...components],
-  entryComponents: [ISnackBar],
+  entryComponents: [ISnackBar, ConfirmDialog],
   imports: [
     IonicModule,
     PipesModule,

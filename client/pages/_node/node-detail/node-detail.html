@@ -7,7 +7,7 @@
 </ion-header>
 
 <ion-content class="common bg2" *ngIf="node">
-  <ng-template #dialogModifyNodeName let-data>
+  <ng-template #dialogModifyNodeProps let-data>
     <div class="node-modify">
       <form class="common" #formDirective [formGroup]="form">
         <!-- 修改节点名称 -->
@@ -27,7 +27,7 @@
         <mat-form-field floatLabel="always">
           <div class="label">{{ '节点IP' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="text" matInput maxlength="16" formControlName="host" [placeholder]="'require#key#' | fanyi: { key: '节点IP' }" />
+          <input type="text" matInput formControlName="host" [placeholder]="'require#key#' | fanyi: { key: '节点IP' }" />
           <div *ngIf="form.value.host" matSuffix aria-label="Clear" (click)="form.controls['host'].setValue('')">
             <span class="i-icon icon_error_16_hui"></span>
           </div>
@@ -36,7 +36,7 @@
         </mat-form-field>
         <div class="btn-group">
           <button mat-button (click)="closeDialog()">取消</button>
-          <button mat-button class="active" [disabled]="form.status !== 'VALID'" (click)="setNodeProps()">确定</button>
+          <button mat-button class="active" (click)="setNodeProps()">确定</button>
         </div>
       </form>
     </div>

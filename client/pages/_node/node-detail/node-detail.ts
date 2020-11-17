@@ -30,13 +30,12 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private dialog: MatDialog,
     private loadingController: LoadingController
   ) {}
-  @ViewChild('dialogModifyNodeName') dialogModifyNodeName: TemplateRef<any>
+  @ViewChild('dialogModifyNodeProps') dialogModifyNodeProps: TemplateRef<any>
 
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   id: string
   node: LocalNodeInfo
-  noBindIdentityList = []
   nodeListSub
   form = new FormGroup({
     name: new FormControl('', [Validators.maxLength(16), Validators.minLength(2)]),
@@ -55,11 +54,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       return
     }
 
-    const res = await this.api.setNodeProps({
-      id: this.node._id,
-      name,
-      host,
-    })
+    const res = await this.api.setNodeProps({ id: this.node._id, name, host })
     if (res.code === 0) {
       this.snackBar.success('修改成功')
       await this.nodeService.updateNodeList()
@@ -95,11 +90,11 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     return this.node && this.node.hasAuth === true
   }
   modifyNodeName() {
-    this.dialogRef = this.dialog.open(this.dialogModifyNodeName, { data: this.node })
+    this.dialogRef = this.dialog.open(this.dialogModifyNodeProps, { data: this.node, panelClass: 'dialog-modify-node-props' })
   }
   async ionViewWillEnter() {
     this.id = this.route.snapshot.paramMap.get('id')
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (nodeList) => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
       const x = nodeList.find((item) => item._id === this.id)
       this.node = { ...x, progress: 0, upgradeStatus: 'unstarted' }
       this.form.setValue({ name: this.node.name || '', host: `${this.node.hostname}:${this.node.port}` })
@@ -145,6 +140,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       this.nodeUpdateHelper.close(this.node.channel)
     }
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
+    this.closeDialog()
   }
 
   @asyncLoadingGenerator()

@@ -265,16 +265,16 @@ node-list {
     margin-top: 1rem;
     .tabs-nav-body {
       li {
+        position: relative;
+        padding: $size-16;
+        width: 28.58rem;
+        //height: 10.92rem;
+        background-color: #fff;
+        margin-bottom: $size-12;
+        &:before {
+          @extend .triangle;
+        }
         &.connecting {
-          position: relative;
-          padding: $size-16;
-          width: 28.58rem;
-          //height: 10.92rem;
-          background-color: #fff;
-          margin-bottom: $size-12;
-          &:before {
-            @extend .triangle;
-          }
           .detail .ip, .equity *, .height * {
             &::before {
               background: $color-text-invalid;
