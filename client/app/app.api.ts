@@ -53,6 +53,11 @@ export class Api {
     this.ajax = new Ajax(this.ajaxCallback)
     this.setServerIp(serverIp)
   }
+  // 代理接口直接访问节点，服务器设置20s的超时
+  private proxyNode(params: { hostname: string; data: any; port?: number; apiPath: string }, config?) {
+    return this.ajax.post('/node/proxy', params, {}, config)
+  }
+
   setServerIp(serverIp) {
     this.ajax.setServerIp(serverIp)
   }
@@ -127,6 +132,7 @@ export class Api {
     return this.ajax.get('/user/list')
   }
   // -----------------------_node----------------------------
+  // 批量添加节点
   batchAddNode(params: {
     gensisBlockSignature: string
     bnid: string
@@ -134,9 +140,11 @@ export class Api {
   }) {
     return this.ajax.post('/node/batch', params)
   }
+  // 获取节点列表
   getNodeList(params: { gensisBlockSignature: string; uid?: string }): Promise<GetNodeListResponse> {
     return this.ajax.get('/node/list', params)
   }
+  // 批量删除节点
   batchDeleteNode(params: { hostnames: string[]; gensisBlockSignature: string }) {
     return this.ajax.delete('/node/batch', params)
   }
@@ -155,15 +163,19 @@ export class Api {
   getIdentitySecret(params: { hostnames: string[]; gensisBlockSignature: string }) {
     return this.ajax.post('/node/identity/getSecret/batch', params)
   }
-  deleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; address: string }) {
-    return this.ajax.delete('/node/identity', params)
-  }
-  batchDeleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; addresses: string[] }) {
+  // 删除身份
+  // deleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; address: string }) {
+  //   return this.ajax.delete('/node/identity', params)
+  // }
+  // 批量删除身份
+  batchDeleteNodeIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
     return this.ajax.delete('/node/identity/batch', params)
   }
+  // 批量关闭节点
   batchNodeClose(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
     return this.ajax.put('/node/close/batch', params)
   }
+  // 批量修改节点密码
   batchNodeChangePassword(params: {
     data: {
       [hostname: string]: {
@@ -180,26 +192,20 @@ export class Api {
     if (!params.onlyLocal) params.onlyLocal = false
     return this.ajax.put('/node/changePassword/batch', params)
   }
-  private proxyNode(params: { hostname: string; data: any; port?: number; apiPath: string }, config?) {
-    return this.ajax.post('/node/proxy', params, {}, config)
-  }
 
+  // 批量绑定链
   batchBindChain(params: { bindData: { [email: string]: string[] } }) {
     return this.ajax.put('/user/bindChain/batch', params)
   }
+  // 批量解绑链
   batchUnbindChain(params: { unbindDatas: { [email: string]: string } }) {
     return this.ajax.put('/user/unbindChain/batch', params)
   }
-  // {
-  //   balance: string,
-  //   reward: string,
-  //   forgerBlocks: number,
-  //   address: string,
-  //   username?: string,
-  // }
+  // 获取节点详情，需要自己计算时间的那个
   getSystemNodeInfo(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
   }
+  // 获取身份详情，通过矿机请求，所有只能获取绑定的
   getSystemDelegateDetail(params: {
     hostname: string
     gensisBlockSignature: string
@@ -208,11 +214,14 @@ export class Api {
   }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateDetail', ...params })
   }
-  getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }) {
-    return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
-  }
+  // 校验矿机密码
   verifySystemKey(params: { hostname: string; gensisBlockSignature: string; port: number; data: { systemKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/verifySystemKey', ...params })
+  }
+  // 配置相关 -------------------------------------
+  // 获取上帝之眼保存的配置
+  getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }) {
+    return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
   setSystemConfig(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string; config: any } }) {
     return this.proxyNode({ apiPath: 'post/api/system/setSystemConfig', ...params })
@@ -223,10 +232,10 @@ export class Api {
   setCustomConfig(params: { gensisBlockSignature: string; name: string; config: { [s: string]: any } }) {
     return this.ajax.put('/chain/customConfig', params)
   }
+  // 版本管理 --------------------------
   getVersionList(params: { limit: number; offset: number; gensisBlockSignature?: string }) {
     return this.ajax.get('/version/list', params)
   }
-
   addVersion(params: FormData) {
     return this.ajax.post('/package', params)
   }
@@ -236,7 +245,7 @@ export class Api {
   deleteVersion(params: { id: string }) {
     return this.ajax.delete('/version', params)
   }
-  // 数据分析
+  // 数据分析 -----------------------
   daGetChainHeight(params: { gensisBlockSignature: string }) {
     return this.ajax.get('/chain/data/analyze/chainHeight', params)
   }
@@ -268,6 +277,7 @@ export class Api {
   daAward(params: { gensisBlockSignature: string; startRound?: number; endRound?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/award', params)
   }
+  // 数据分析导出
   daExport(params: { id: string }) {
     return this.ajax.get('/chain/data/analyze/export', params)
   }
@@ -275,12 +285,15 @@ export class Api {
   getVersionImageUrl(version, os, gensisBlockSignature, name) {
     return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=1&gensisBlockSignature=${gensisBlockSignature}&filename=${name}`
   }
+  // 设置邮箱
   setMailServer(params: { hostname: string; port: number; username: string; password: string; secure: boolean }) {
     return this.ajax.put('/mail/config', params)
   }
+  // 获取邮箱配置
   getMailServer() {
     return this.ajax.get('/mail/config')
   }
+  // 修改节点ip，节点名
   setNodeName(params: { name: string; hostname: string; gensisBlockSignature: string }) {
     return this.ajax.put('/node/name', params)
   }
@@ -288,5 +301,25 @@ export class Api {
   // 根据用户获取密钥(获取 encryptedSecret)
   getEncryptedSecrets(): Promise<{ address: string, encryptedSecret: string, encryptedSecondSecret?: string }[]> {
     return this.ajax.get('/node/identity/getEncryptedSecrets/batch')
+  }
+  // 关联节点
+  associateIdentity(params: { gensisBlockSignature: string, data: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } } }) {
+    return this.ajax.put('/node/identity/associate', params)
+  }
+  // 解除关联
+  dissociatedIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
+    return this.ajax.put('/node/identity/dissociated', params)
+  }
+  // 设置授权用密钥
+  setAuthorizeKey(params: { key: string }) {
+    return this.ajax.put('/authorize/key', params)
+  }
+  // 获取授权用密钥
+  getAuthorizeKey() {
+    return this.ajax.get('/authorize/key')
+  }
+  // 给序列码授权
+  getAuthorize(params: { sequenceCode: string, orderNumber: string }) {
+    return this.ajax.put('/authorize', params)
   }
 }
