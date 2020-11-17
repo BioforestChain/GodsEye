@@ -293,9 +293,9 @@ export class Api {
   getMailServer() {
     return this.ajax.get('/mail/config')
   }
-  // 修改节点ip，节点名
-  setNodeName(params: { name: string; hostname: string; gensisBlockSignature: string }) {
-    return this.ajax.put('/node/name', params)
+  // 修改节点属性
+  setNodeProps(params: { id: string, name: string; host: string; }) {
+    return this.ajax.put('/node/props', params)
   }
   // 迭代6
   // 根据用户获取密钥(获取 encryptedSecret)

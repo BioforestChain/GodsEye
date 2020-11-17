@@ -9,7 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService, NodeDetail as NodeDetailInfo } from '@pages/_node/node.service'
 import { NodeUpdateHelper, NodeUpdateInfo } from '../node-update-helper'
-import { cryptoSha256 } from '@helpers/utils'
+import { cryptoSha256, hostReg } from '@helpers/utils'
 import { MatDialog } from '@angular/material/dialog'
 import { FormGroup, FormControl, Validators } from '@angular/forms'
 interface LocalNodeInfo extends NodeUpdateInfo {}
@@ -39,25 +39,26 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   noBindIdentityList = []
   nodeListSub
   form = new FormGroup({
-    name: new FormControl('', [Validators.required, Validators.maxLength(16), Validators.minLength(2)]),
+    name: new FormControl('', [Validators.maxLength(16), Validators.minLength(2)]),
+    host: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
   })
   dialogRef
   @asyncLoadingGenerator()
-  async doSetNodeName() {
+  async setNodeProps() {
     if (this.form.status !== 'VALID') {
       return
     }
-    const { name } = this.form.value
-    if (name === this.node.name) {
+    const { name, host } = this.form.value
+    if (name === this.node.name && host === `${this.node.hostname}:${this.node.port}`) {
       this.snackBar.success('修改成功')
       this.closeDialog()
       return
     }
 
-    const res = await this.api.setNodeName({
+    const res = await this.api.setNodeProps({
+      id: this.node._id,
       name,
-      hostname: this.node.hostname,
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      host,
     })
     if (res.code === 0) {
       this.snackBar.success('修改成功')
@@ -98,10 +99,10 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   async ionViewWillEnter() {
     this.id = this.route.snapshot.paramMap.get('id')
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
-      const x = nodeList.find(item => item._id === this.id)
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (nodeList) => {
+      const x = nodeList.find((item) => item._id === this.id)
       this.node = { ...x, progress: 0, upgradeStatus: 'unstarted' }
-      this.form.setValue({ name: this.node.name || '' })
+      this.form.setValue({ name: this.node.name || '', host: `${this.node.hostname}:${this.node.port}` })
     })
   }
   @asyncLoadingGenerator()
@@ -134,7 +135,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         content: '确定更新节点',
       })
       .afterClosed()
-      .subscribe(res => {
+      .subscribe((res) => {
         sub.unsubscribe()
         if (res) this.upgradeNode()
       })
@@ -170,7 +171,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         content: '确定删除节点',
       })
       .afterClosed()
-      .subscribe(res => {
+      .subscribe((res) => {
         sub.unsubscribe()
         if (res) this.deleteNode()
       })
@@ -206,7 +207,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
           content: '当前节点密码丢失，请前往校验密码后再关闭节点',
         })
         .afterClosed()
-        .subscribe(x => {
+        .subscribe((x) => {
           d.unsubscribe()
         })
     } else {
@@ -219,7 +220,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
           content: '确定关闭节点',
         })
         .afterClosed()
-        .subscribe(res => {
+        .subscribe((res) => {
           sub.unsubscribe()
           if (res) {
             const sub2 = this.confirm
@@ -231,7 +232,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
                 content: '请注意关闭之后无法通过上帝之眼再次启动节点',
               })
               .afterClosed()
-              .subscribe(res => {
+              .subscribe((res) => {
                 sub2.unsubscribe()
                 if (res) this.doShutdownNode()
               })
@@ -248,7 +249,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
           content: '当前节点密码丢失，请前往校验密码后再修改密码',
         })
         .afterClosed()
-        .subscribe(x => {
+        .subscribe((x) => {
           d.unsubscribe()
         })
     } else {
