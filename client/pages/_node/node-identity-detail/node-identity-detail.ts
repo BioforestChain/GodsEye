@@ -56,33 +56,32 @@ export class NodeIdentityDetail implements ViewWillEnter {
       }
     })
   }
-
-  @asyncLoadingGenerator()
-  async doDelete() {
-    const res = await this.api.batchDeleteNodeIdentity({
-      hostname: this.node.hostname,
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      addresses: [this.address],
-    })
-    if (res.code === 0) {
-      this.snackBar.success('删除成功')
-      this.nav.back()
-    } else {
-      this.snackBar.error(`r_${res.code}`)
-    }
-  }
-  handleDeleteDelegate() {
-    const sub = this.confirm
-      .open({
-        type: 'regular',
-        btn1: '取消',
-        btn2: '确定',
-        title: '删除身份',
-        content: '确定删除身份',
-      })
-      .afterClosed()
-      .subscribe((res) => {
-        if (res) this.doDelete()
-      })
-  }
+  // @asyncLoadingGenerator()
+  // async doDelete() {
+  //   const res = await this.api.batchDeleteNodeIdentity({
+  //     hostname: this.node.hostname,
+  //     gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+  //     addresses: [this.address],
+  //   })
+  //   if (res.code === 0) {
+  //     this.snackBar.success('删除成功')
+  //     this.nav.back()
+  //   } else {
+  //     this.snackBar.error(`r_${res.code}`)
+  //   }
+  // }
+  // handleDeleteDelegate() {
+  //   const sub = this.confirm
+  //     .open({
+  //       type: 'regular',
+  //       btn1: '取消',
+  //       btn2: '确定',
+  //       title: '删除身份',
+  //       content: '确定删除身份',
+  //     })
+  //     .afterClosed()
+  //     .subscribe((res) => {
+  //       if (res) this.doDelete()
+  //     })
+  // }
 }
