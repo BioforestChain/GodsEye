@@ -108,9 +108,9 @@ export class AppService {
   removeUserInfo() {
     this.userInfo = null
   }
-  /*get userIsNodeAdmin() {
-    return this.userInfo && this.userInfo.role === USER_ROLE.NodeAdmin
-  }*/
+  get userIsDeveloper() {
+    return this.userInfo && this.userInfo.role === USER_ROLE.Developer
+  }
   get userIsChainAdmin() {
     return this.userInfo && this.userInfo.role === USER_ROLE.ChainAdmin
   }

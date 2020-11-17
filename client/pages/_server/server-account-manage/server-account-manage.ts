@@ -43,9 +43,6 @@ export class ServerAccountManage implements ViewWillEnter {
   ionViewWillEnter() {
     this.initList()
   }
-  // notNodeAdmin(role: USER_ROLE) {
-  //   return role !== USER_ROLE.NodeAdmin
-  // }
   getMagic(user) {
     if (!user) {
       return undefined
@@ -68,8 +65,8 @@ export class ServerAccountManage implements ViewWillEnter {
   // }
   getRole(role: USER_ROLE) {
     switch (role) {
-      case USER_ROLE.NodeAdmin:
-        return 'nodeAdmin'
+      case USER_ROLE.Developer:
+        return 'developer'
       case USER_ROLE.ChainAdmin:
         return 'admin'
       case USER_ROLE.SuperAdmin:

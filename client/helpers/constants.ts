@@ -30,8 +30,8 @@ export const AnimationDuration = '175ms'
 // ]
 
 export enum USER_ROLE {
-  // 节点管理员
-  NodeAdmin = 3,
+  // 开发者
+  Developer = 3,
   // 链管理员
   ChainAdmin = 6,
   // 超级管理员

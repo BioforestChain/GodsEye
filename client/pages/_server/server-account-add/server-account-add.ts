@@ -47,7 +47,7 @@ export class ServerAccountAdd implements ViewWillEnter {
       this.newAdminRole = USER_ROLE.ChainAdmin
     } else if (this.appService.userIsChainAdmin) {
       this.isSuperAdmin = false
-      this.newAdminRole = USER_ROLE.NodeAdmin
+      this.newAdminRole = USER_ROLE.Developer
     } else {
       this.snackBar.error('a_noPermission')
       this.nav.navigateBack(['server', 'account-manage'])

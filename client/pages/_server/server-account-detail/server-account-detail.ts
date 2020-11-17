@@ -29,8 +29,8 @@ export class ServerAccountDetail implements ViewWillEnter {
   ) {}
   getRole(role: USER_ROLE) {
     switch (role) {
-      case USER_ROLE.NodeAdmin:
-        return 'nodeAdmin'
+      case USER_ROLE.Developer:
+        return 'developer'
       case USER_ROLE.ChainAdmin:
         return 'admin'
       case USER_ROLE.SuperAdmin:
