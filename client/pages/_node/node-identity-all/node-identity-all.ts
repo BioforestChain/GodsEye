@@ -74,7 +74,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async getIdentitySecret() {
-    const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostnames: this.nodeList.map(item => item.hostname) })
+    const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
     console.log(this.identityListAll)
     if (res.code === 0) {
       this.identityListAll = res.data

@@ -131,7 +131,7 @@ export class Api {
   getUserList() {
     return this.ajax.get('/user/list')
   }
-  // -----------------------_node----------------------------
+  // 节点相关 -------------------------------------------
   // 批量添加节点
   batchAddNode(params: {
     gensisBlockSignature: string
@@ -145,23 +145,8 @@ export class Api {
     return this.ajax.get('/node/list', params)
   }
   // 批量删除节点
-  batchDeleteNode(params: { hostnames: string[]; gensisBlockSignature: string }) {
+  batchDeleteNode(params: { nodeIds: string[]; gensisBlockSignature: string }) {
     return this.ajax.delete('/node/batch', params)
-  }
-  addNodeIdentity(params: { hostname: string; gensisBlockSignature: string; accounts: { [address: string]: { key: string; secondKey?: string } } }) {
-    return this.ajax.post('/node/identity', params)
-  }
-  getNodeIdentity(params: { hostname: string; gensisBlockSignature: string }) {
-    return this.ajax.get('/node/identity/list', params)
-  }
-  batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [s: string]: { [s: string]: string } } }) {
-    return this.ajax.post('/node/identity/batch', params)
-  }
-  batchBindNodeIdentity(params: { hostnames: string[]; gensisBlockSignature: string }) {
-    return this.ajax.put('/node/identity/binding/batch', params)
-  }
-  getIdentitySecret(params: { hostnames: string[]; gensisBlockSignature: string }) {
-    return this.ajax.post('/node/identity/getSecret/batch', params)
   }
   // 删除身份
   // deleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; address: string }) {
@@ -205,7 +190,7 @@ export class Api {
   getSystemNodeInfo(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemNodeInfo', ...params }, config)
   }
-  // 获取身份详情，通过矿机请求，所有只能获取绑定的
+  // 获取单个身份详情，通过矿机请求，所有只能获取绑定的
   getSystemDelegateDetail(params: {
     hostname: string
     gensisBlockSignature: string
@@ -294,14 +279,38 @@ export class Api {
     return this.ajax.get('/mail/config')
   }
   // 修改节点属性
-  setNodeProps(params: { id: string, name: string; host: string; }) {
+  setNodeProps(params: { name: string; host: string; id: string }) {
     return this.ajax.put('/node/props', params)
   }
-  // 迭代6
+  // 迭代6，身份和节点分开管理
+  // 身份相关 -----------------------------
+  // 添加身份，单节点，已废弃
+  // addNodeIdentity(params: { hostname: string; gensisBlockSignature: string; accounts: { [address: string]: { key: string; secondKey?: string } } }) {
+  //   return this.ajax.post('/node/identity', params)
+  // }
+  // 获取身份
+  getNodeIdentity(params: { gensisBlockSignature: string, nodeId: string }) {
+    return this.ajax.get('/node/identity/list', params)
+  }
+  // 批量添加身份
+  batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [address: string]: { encryptedSecret: string, encryptedSecondSecret?: string } } }) {
+    return this.ajax.post('/node/identity/batch', params)
+  }
+  batchBindNodeIdentity(params: { hostnames: string[]; gensisBlockSignature: string }) {
+    return this.ajax.put('/node/identity/binding/batch', params)
+  }
+  // 根据节点获取密钥(获取 key)
+  getIdentitySecret(params: { nodeIds?: string[]; gensisBlockSignature: string }) {
+    return this.ajax.post('/node/identity/getSecret/batch', params)
+  }
   // 根据用户获取密钥(获取 encryptedSecret)
   getEncryptedSecrets(): Promise<{ address: string, encryptedSecret: string, encryptedSecondSecret?: string }[]> {
     return this.ajax.get('/node/identity/getEncryptedSecrets/batch')
   }
+  // 根据用户设置密钥(设置 encryptedSecret)，可以用，用不上
+  // getEncryptedSecrets(params: { accounts: { [address: string]: { encryptedSecret: string, encryptedSecondSecret?: string } } }) {
+  //   return this.ajax.get('/node/identity/setEncryptedSecrets/batch', params)
+  // }
   // 关联节点
   associateIdentity(params: { gensisBlockSignature: string, data: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } } }) {
     return this.ajax.put('/node/identity/associate', params)
