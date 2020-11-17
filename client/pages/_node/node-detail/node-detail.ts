@@ -150,7 +150,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async deleteNode() {
     const res = await this.api.batchDeleteNode({
-      hostnames: [this.node.hostname],
+      nodeIds: [this.node._id],
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
     if (res.code === 0) {

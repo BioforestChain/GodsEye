@@ -135,7 +135,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = {}
     const passwordErrorList = []
-    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, hostnames: this.selectedList })
+    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.selectedList })
     for (const item of this.selectedList) {
       const identitySecretList = identitySecretListAll.data[item]
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue

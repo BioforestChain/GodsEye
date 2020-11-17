@@ -63,14 +63,14 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   }
 
   @asyncLoadingGenerator()
-  private async doDeleteNodes(hostnames){
-    const res = await this.api.batchDeleteNode({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames })
+  private async doDeleteNodes(nodeIds){
+    const res = await this.api.batchDeleteNode({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds })
     if (res.code === 0) {
       this.snackBar.success(`删除成功`)
       this.nodeService.updateNodeList()
       // 删了节点当然要把数据库的也删了
-      for (const item of hostnames) {
-        await this.nodeService.deleteDbNode(item)
+      for (const id of nodeIds) {
+        await this.nodeService.getDbNodeById(id)
       }
       setTimeout(() => this.nav.back(), 1000)
     } else {

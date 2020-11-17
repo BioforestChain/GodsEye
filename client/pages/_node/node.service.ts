@@ -21,6 +21,7 @@ const s2ab = function(s) {
 }
 
 export interface NodeDetail extends ApiNodeListItem {
+  _id: string
   addressList: { address: string; username: string }[]
   delay?: number
   osType?: string

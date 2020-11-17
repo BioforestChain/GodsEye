@@ -10,7 +10,7 @@
     <content-tip *ngIf="!userIsSuperAdmin" text="仅能删除当前账号添加的节点" subject="node-batch-delete" type="warn"></content-tip>
     <div class="split-block" *ngIf="userIsSuperAdmin"></div>
     <mat-selection-list #selectionList>
-      <mat-list-option *ngFor="let item of nodeListAll" [value]="item.hostname">
+      <mat-list-option *ngFor="let item of nodeListAll" [value]="item._id">
         <div class="left">
           <p>{{item.hostname + ':' + item.port}}</p>
           <p>{{item.name}}</p>

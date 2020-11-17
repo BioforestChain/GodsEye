@@ -77,7 +77,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async reloadNodeIdentity() {
-    const res = await this.api.getNodeIdentity({ hostname: this.node.hostname, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    const res = await this.api.getNodeIdentity({ nodeId: this.node._id, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.unboundedIdentityList = []
       res.data.forEach((item) => {
