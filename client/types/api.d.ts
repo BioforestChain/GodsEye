@@ -23,8 +23,7 @@ export interface ApiChangePasswordResult {
   successInfo: {
     hostname: string
     port: number
-    // id用于查找数据库记录
-    _id: string
+    nodeId: string
   }[]
   failInfo: any[]
   message: string
