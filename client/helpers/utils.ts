@@ -198,7 +198,7 @@ export function pySegSort(arr, empty?) {
 export function getFileJson(file: File) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.readAsText(this.node)
+    reader.readAsText(file)
     reader.onload = function (event) {
       if (typeof event.target.result === 'string') {
         try {

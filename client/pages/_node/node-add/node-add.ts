@@ -20,7 +20,7 @@ export const stepAnimation = trigger('stepTrigger', [
 @Component({
   selector: 'node-add',
   templateUrl: 'node-add.html',
-  animations: [enterLeaveAnimation,stepAnimation],
+  animations: [enterLeaveAnimation, stepAnimation],
 })
 export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   result = {
@@ -57,7 +57,6 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     return this.form.status === 'VALID'
   }
   @ViewChild(FormGroupDirective) formDirective
-  @ViewChild('scroller') scroller
   form = new FormGroup({})
   groups: { key: string; isShowPassword: boolean }[] = []
   ionViewWillEnter() {
@@ -78,10 +77,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     this.form.addControl(current, group)
   }
   removeGroup(key) {
-    this.groups.splice(
-      this.groups.findIndex((item) => item.key === key),
-      1
-    )
+    this.groups.splice(this.groups.findIndex((item) => item.key === key), 1)
   }
   @asyncLoadingGenerator()
   async submit() {
@@ -157,8 +153,9 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       this.result.successInfo.forEach((item) => {
         // 返回成功的列表里没有矿机密码，要从源nodes找一下
         successList.push({
-          password: nodes.find((item2) => item2.host === item.host),
+          password: nodes.find((item2) => item2.host === item.host).password,
           host: item.host.split(':')[0],
+          _id: item._id
         })
       })
       await this.nodeService.addNodes(successList)

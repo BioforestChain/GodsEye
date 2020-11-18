@@ -17,18 +17,13 @@ export class DBUsers {
     const s = UIUserModel.fromObject(user)
     await this.store.put({ uid: user.uid, email: user.email, s: this.serialize(s) })
   }
-
   async deleteUser(uid: string) {
     await this.store.delete(uid)
   }
-
-  async getUsers() {
-    const users = await this.store.toArray()
-    return users.map(item => this.deserialize(item.s)) as User[]
-  }
-  async exists(obj) {
-    const user = await this.store.get(obj)
-    return !!user
+  async getUser(uid) {
+    const user = await this.store.get(uid)
+    if (user && user.s) return this.deserialize(user.s) as User
+    return null
   }
   private serialize(obj: UIUserModel) {
     return UIUserModel.encode(obj).finish()
