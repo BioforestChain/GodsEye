@@ -9,7 +9,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { env, testData } from '@helpers/constants'
+import { env, testData, USER_ROLE } from '@helpers/constants'
 import { DB } from '@helpers/db'
 
 @Component({
@@ -59,7 +59,11 @@ export class LoginAccount {
       } else {
         await this.db.users.addUser({ email, password: this.form.value.password, uid: res.data.uid })
         this.appService.setUserInfo(Object.assign({}, { email }, res.data))
-        this.nav.navigateRoot(['chain'])
+        if( res.data.role === USER_ROLE.Developer ) {
+          this.nav.navigateRoot(['server', 'account-detail', email])          
+        } else {
+          this.nav.navigateRoot(['chain'])
+        }
       }
     } else {
       this.snackBar.error(`r_${res.code}`)

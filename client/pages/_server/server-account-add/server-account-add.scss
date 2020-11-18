@@ -1,18 +1,46 @@
 server-account-add {
   ion-content.common {
-    background-color: #fff;
+    --background: #fff;
 
     form {
       width: 28.58rem;
       padding: 1.67rem;
       margin: 1rem auto 0;
-      padding-top: .5rem;
+      padding-top: 0.5rem;
       mat-form-field {
+        &:last-of-type {
+          margin-bottom: 0;
+          .mat-form-field-appearance-legacy .mat-form-field-wrapper {
+            padding-bottom: 0;
+          }
+        }
         width: 100%;
+      }
+      .item-select {
+        margin-top: -$size-12;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 25.25rem;
+        height: 4.17rem;
+        border-bottom: 1px solid #e7ebf3;
+        padding: 1.5rem 0;
+        & > .label {
+          font-size: 1.13rem;
+        }
+        mat-error {
+          margin-bottom: 1rem;
+          display: block;
+          font-size: $size-12;
+          color: $color-danger;
+        }
+        &.disabled {
+          color: #ced3db;
+        }
       }
       button {
         float: left;
-        margin-top: $size-16;
+        margin-top: 3.67rem;
       }
     }
   }

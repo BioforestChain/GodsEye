@@ -42,6 +42,20 @@ export class ServerAccountDetail implements ViewWillEnter {
   // get isChainBound() {
   //   return this.userInfo && this.userInfo.bindingGensisBlockSignatures && this.userInfo.bindingGensisBlockSignatures.length > 0
   // }
+  get canManageChain(){
+    if(!this.userInfo) {
+      return false
+    }
+    if ( this.userInfo.role === USER_ROLE.Developer ) {
+      return false
+    }
+    if ( this.isMe) {
+      return false
+    }
+    if(this.appService.userIsSuperAdmin){
+      return true
+    }
+  }
   displayMagics(user) {
     if (!user) {
       return undefined
@@ -127,5 +141,23 @@ export class ServerAccountDetail implements ViewWillEnter {
         }
       }
     })
+  }
+  logout() {
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        title: 'logoutServer',
+        content: 'logoutServerConfirm',
+        btn1: 'cancel',
+        btn2: 'confirm',
+      })
+      .afterClosed()
+      .subscribe(async res => {
+        sub.unsubscribe()
+        if (res) {
+          this.api.logout()
+          this.nav.navigateRoot(['server'])
+        }
+      })
   }
 }
