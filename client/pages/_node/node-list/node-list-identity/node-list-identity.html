@@ -6,13 +6,13 @@
   </div>
   <mat-tab-group class="tabs-nav-content" [selectedIndex]="listActive"  [animationDuration]="animationDuration">
     <mat-tab>
-      <div matRipple class="common-add-btn"><span class="i-icon icon_add_circle_blue"></span>添加节点</div>
+      <div matRipple routerLink="../identity-add" routerDirection="forward" class="common-add-btn"><span class="i-icon icon_add_circle_blue"></span>添加身份</div>
       <ul class="tabs-nav-body">
-        <li>
+        <li *ngFor="let item of disassociateList">
           <div>
-            <p class="name">这是个身份名称</p>
-            <p class="address">dishidiggoejgljsaoeidsjagldjgajsgsdlgjasdjk</p>
-            <p class="associate">关联IP: 193:136.15.47:1212</p>
+<!--            <p class="name">这是个身份名称</p>-->
+            <p class="address">{{ item.address }}</p>
+<!--            <p class="associate">关联IP: 193:136.15.47:1212</p>-->
           </div>
           <a><span class="i-icon icon_more"></span></a>
         </li>

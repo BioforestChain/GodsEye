@@ -32,7 +32,5 @@ export class UIUserModel extends Message<UIUserModel> {
   @Field.d(UIUserModel.INC++, 'string')
   uid!: string
   @Field.d(UIUserModel.INC++, 'string')
-  email!: string
-  @Field.d(UIUserModel.INC++, 'string')
   password!: string
 }

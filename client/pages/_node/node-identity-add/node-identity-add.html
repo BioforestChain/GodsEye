@@ -1,0 +1,63 @@
+<ion-header  class="common">
+  <ion-toolbar >
+    <a class="title-right" *ngIf="step === 1" (click)="step = 2">{{ '导入文件' | fanyi }}</a>
+    <a class="title-right" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</a>
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
+    <ion-title *ngIf="step === 1 || step === 2">{{ '添加身份' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 3 || step === 4">{{ 'n_addComplete' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="common bg2">
+  <form class="common batch-form" [formGroup]="form" #formDirective autocomplete="off" [class.hidden]="step !== 1" [@enterLeave]=" step === 1 ? 'enter' : 'leave'">
+    <div class="batch-content" *ngFor="let group of groups; let i = index">
+      <div class="label-title"><span>身份({{ i + 1}})</span><span class="i-icon icon_error_16_hui" *ngIf="groups.length > 1" (click)="removeGroup(group.key)"></span></div>
+      <div class="label-content" [formGroupName]="group.key">
+        <mat-form-field floatLabel="always">
+          <div class="label">{{ '身份秘钥' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="text" matInput maxlength="40" formControlName="secret" placeholder="请输入身份秘钥" />
+          <div *ngIf="form.get(group.key + '.secret').value" matSuffix aria-label="Clear" (click)="form.get(group.key + 'secret').setValue('')">
+            <span class="i-icon icon_error_16_hui"></span>
+          </div>
+          <mat-error *ngIf="form.get(group.key + '.secret').hasError('required')">请输入身份秘钥</mat-error>
+        </mat-form-field>
+
+        <mat-form-field floatLabel="always">
+          <div class="label">{{ '二次密码' | fanyi }}</div>
+          <mat-label></mat-label>
+          <input type="text" matInput maxlength="16" formControlName="secondSecret" placeholder="请输入二次密码（未设置请忽略）" />
+          <div *ngIf="form.get(group.key + '.secondSecret').value" matSuffix aria-label="Clear" (click)="form.get(group.key + '.secondSecret').setValue('')">
+            <span class="i-icon icon_error_16_hui"></span>
+          </div>
+        </mat-form-field>
+      </div>
+    </div>
+    <div matRipple class="common-add-btn" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加身份</div>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>
+  </form>
+
+  <div class="batch-input" [class.hidden]="step !== 2" [@enterLeave]=" step === 2 ? 'enter' : 'leave'">
+    <div class="title">批量新增节点</div>
+    <div class="sub-title">导入文件时，大小限制为10M</div>
+    <div class="upload">
+      <div class="upload-content" #nodeBox>
+        <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />
+        <div class="upload-content-info" *ngIf="!file">
+          <span class="i-icon icon_add_20"></span>
+          <p>{{ 'n_importFormatHint' | fanyi }}</p>
+        </div>
+        <div class="upload-content-detail" *ngIf="file">
+          <span class="i-icon icon_file"></span>
+          <p>{{ file.name }}</p>
+        </div>
+      </div>
+      <mat-error *ngIf="errorMessage">{{ errorMessage | fanyi }}</mat-error>
+    </div>
+    <p class="size-hint" *ngIf="!errorMessage">{{ 'n_importSizeHint' | fanyi }}</p>
+    <div class="upload-btn">
+      <button [disabled]="!canSubmitBatch" mat-button class="normal" (click)="submitBatch()">{{ 'submit' | fanyi }}</button>
+    </div>
+    <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-identity-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
+  </div>
+</ion-content>

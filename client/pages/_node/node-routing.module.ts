@@ -1,9 +1,7 @@
 import { NgModule } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { Routes, RouterModule } from '@angular/router'
-
-import { PipesModule } from '@pipes/pipes.module'
-import { ComponentsModule } from '@components/components.module'
+import { IonicModule } from '@ionic/angular'
 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
@@ -17,49 +15,46 @@ import { MatTabsModule } from '@angular/material/tabs'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatListModule } from '@angular/material/list'
 import { ClipboardModule, Clipboard } from '@angular/cdk/clipboard'
-import { IonicModule } from '@ionic/angular'
+import { MatTableModule } from '@angular/material/table'
+import { MatRippleModule } from '@angular/material/core'
+
+import { PipesModule } from '@pipes/pipes.module'
+import { DirectiveModule } from '@directives/directive.module'
+import { ComponentsModule } from '@components/components.module'
 
 import { NodeComponents } from './node.components'
+
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
 import { NodeBatchDelete } from './node-batch-delete/node-batch-delete'
-
 import { NodeShutdown } from './node-shutdown/node-shutdown'
 import { NodeChangePassword } from './node-change-password/node-change-password'
 import { NodeService } from './node.service'
 import { NodeInvalid } from './node-invalid/node-invalid'
 import { NodeConfig } from './node-config/node-config'
-// import { NodeIdentityBind } from './node-identity-bind/node-identity-bind'
-// import { NodeIdentityBatch } from './node-identity-batch/node-identity-batch'
-// import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
-
 import { NodeConfigDisk } from './node-config-disk/node-config-disk'
-// import { NodeIdentityRebind } from './node-identity-rebind/node-identity-rebind'
-import { NodeConfigComponent } from './node-config/node-config.component'
 import { NodeConfigService } from './node-config/node-config.service'
-
 import { NodeVersionDetail } from './node-version-detail/node-version-detail'
-
 import { MatProgressBarModule } from '@angular/material/progress-bar'
-import { NodeDaAssetsNumber } from '@pages/_node/node-da-assets-number/node-da-assets-number'
-import { MatTableModule } from '@angular/material/table'
-import { NodeDaMissBlock } from '@pages/_node/node-da-miss-block/node-da-miss-block'
-import { NodeDaQueryReward } from '@pages/_node/node-da-query-reward/node-da-query-reward'
-import { NodeDaQueryTransaction } from '@pages/_node/node-da-query-transaction/node-da-query-transaction'
-import { NodeDaRewardDetail } from '@pages/_node/node-da-reward-detail/node-da-reward-detail'
+import { NodeDaAssetsNumber } from './node-da-assets-number/node-da-assets-number'
+import { NodeDaMissBlock } from './node-da-miss-block/node-da-miss-block'
+import { NodeDaQueryReward } from './node-da-query-reward/node-da-query-reward'
+import { NodeDaQueryTransaction } from './node-da-query-transaction/node-da-query-transaction'
+import { NodeDaRewardDetail } from './node-da-reward-detail/node-da-reward-detail'
 import { NodeConfigHelper } from './node-config/node-config-helper'
-import { NodeUpdate } from '@pages/_node/node-update/node-update'
-import { NodeDaQueryTransactionDetail } from '@pages/_node/node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
-import { NodeUpdateHelper } from './node-update-helper'
+import { NodeUpdate } from './node-update/node-update'
 import { NodeIdentity } from './node-identity/node-identity'
-import { NodeIdentityAll } from '@pages/_node/node-identity-all/node-identity-all'
-import { DirectiveModule } from '@directives/directive.module'
+import { NodeIdentityAll } from './node-identity-all/node-identity-all'
 import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
+import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
+
+import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
+import { NodeUpdateHelper } from './node-update-helper'
 import ConfigComponents from './components'
-import { MatRippleModule } from '@angular/material/core'
-import { NodeListComponent } from '@pages/_node/node-list/node-list.component'
+import { NodeListComponent } from './node-list/node-list.component'
+import { NodeConfigComponent } from './node-config/node-config.component'
 
 const routes: Routes = [
   {
@@ -73,10 +68,7 @@ const routes: Routes = [
       { path: 'detail/:id', component: NodeDetail },
       { path: 'identity-detail/:id/:address', component: NodeIdentityDetail },
       { path: 'batch-delete', component: NodeBatchDelete },
-      // { path: 'identity-batch', component: NodeIdentityBatch },
-      // { path: 'identity-add/:id', component: NodeIdentityAdd },
-      // { path: 'identity-bind', component: NodeIdentityBind },
-      // { path: 'identity-rebind/:host', component: NodeIdentityRebind }, // 弃用
+      { path: 'identity-add', component: NodeIdentityAdd },
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config/:id', component: NodeConfig },
       { path: 'node-config-disk/:id', component: NodeConfigDisk },
@@ -108,10 +100,6 @@ const routes: Routes = [
     NodeInvalid,
     NodeConfig,
     NodeIdentityDetail,
-    // NodeIdentityBatch,
-    // NodeIdentityBind,
-    // NodeIdentityRebind,
-    // NodeIdentityAdd,
     NodeConfigDisk,
     NodeVersionDetail,
     NodeDaAssetsNumber,
@@ -124,6 +112,7 @@ const routes: Routes = [
     NodeIdentityAll,
     NodeDaQueryTransactionDetail,
     NodeNotificationManagement,
+    NodeIdentityAdd,
     ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent

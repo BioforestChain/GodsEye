@@ -14,6 +14,7 @@ export class NodeListIdentity implements OnInit {
   animationDuration = AnimationDuration
   chainInfo = this.appService.getChainInfo()
   listActive: 0 | 1 | 2 = 0
+  disassociateList
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -27,5 +28,6 @@ export class NodeListIdentity implements OnInit {
   @asyncLoadingGenerator()
   async reload() {
     const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    this.disassociateList = res.data.filter(item => !item.nodeId)
   }
 }
