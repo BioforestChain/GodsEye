@@ -13,7 +13,7 @@ const versions = [
     version: 3,
     schema: {
       servers: '&name,&host',
-      nodes: '&_id,uid,host,[serverName+gensisBlockSignature+host+uid]',
+      nodes: '&_id,uid,[serverName+gensisBlockSignature+uid]',
       users: '&uid,email',
     },
     upgrade: async (old: Dexie, current: Dexie) => {

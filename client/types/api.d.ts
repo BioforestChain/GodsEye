@@ -16,3 +16,19 @@ export interface ApiNodeListItem {
 export type GetNodeListResponse = ApiResponse<{
   [type: string]: ApiNodeListItem[]
 }>
+
+export interface ApiChangePasswordResult {
+  successCount: number
+  failCount: number
+  successInfo: {
+    hostname: string
+    port: number
+    // id用于查找数据库记录
+    _id: string
+  }[]
+  failInfo: any[]
+  message: string
+  data: any
+  arg: any
+}
+export type ChangePasswordResponse = ApiResponse<ApiChangePasswordResult>

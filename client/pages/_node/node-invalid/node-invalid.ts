@@ -105,8 +105,8 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data.success) {
         this.snackBar.success('校验成功')
-        await this.changePasswordLocal([{ host: this.selectedNode.hostname, password: nodePassword }])
-        await this.nodeService.addNode({ host: this.selectedNode.hostname, password: nodePassword })
+        await this.changePasswordLocal([{ _id: this.selectedNode._id, password: nodePassword }])
+        await this.nodeService.addNode({ _id: this.selectedNode._id, password: nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
       } else {
@@ -233,14 +233,14 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
             console.error(e)
           }
         }
-        params[node.host] = {
+        params[node._id] = {
           oldPassword: await cryptoSha256(oldNode.password),
           newPassword: await cryptoSha256(node.password),
           newEncryptedPassword: await mapp2pProtocolHelper.encrypt(oldNode.password, node.password),
           accounts,
         }
       } else {
-        params[node.host] = {
+        params[node._id] = {
           oldPassword: '',
           newPassword: await cryptoSha256(node.password),
           newEncryptedPassword: '',

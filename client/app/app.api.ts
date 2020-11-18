@@ -4,7 +4,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
 import { Router } from '@angular/router'
-import { GetNodeListResponse } from 'types/api'
+import { ChangePasswordResponse, GetNodeListResponse } from 'types/api'
 
 var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
@@ -163,7 +163,7 @@ export class Api {
   // 批量修改节点密码
   batchNodeChangePassword(params: {
     data: {
-      [hostname: string]: {
+      [_id: string]: {
         oldPassword: string
         newPassword: string
         newEncryptedPassword: string
@@ -172,7 +172,7 @@ export class Api {
     }
     gensisBlockSignature: string
     onlyLocal?: boolean
-  }) {
+  }) : Promise<ChangePasswordResponse>{
     // 仅修改上帝之眼，不修改矿机
     if (!params.onlyLocal) params.onlyLocal = false
     return this.ajax.put('/node/changePassword/batch', params)
