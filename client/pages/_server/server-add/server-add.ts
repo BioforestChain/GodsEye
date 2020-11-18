@@ -9,7 +9,7 @@ import { ipReg, ipPortReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { DBServers } from '@helpers/db'
+import { Db } from '@helpers/db'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -21,7 +21,7 @@ export class ServerAdd implements ViewWillEnter {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private dbServers: DBServers,
+    private db: Db,
     private snackBar: SnackBar,
     private nav: NavController,
     private loadingController: LoadingController
@@ -47,7 +47,7 @@ export class ServerAdd implements ViewWillEnter {
   //       resolve({ length: true })
   //     }
   //
-  //     this.dbServers.getServers().then(list => {
+  //     this.db.servers.getServers().then(list => {
   //       if (list.some(x => x.name === v)) {
   //         resolve({ exists: true })
   //       } else {
@@ -75,7 +75,7 @@ export class ServerAdd implements ViewWillEnter {
   //     if (!ipReg.test(parts[0])) {
   //       resolve({ invalid: true })
   //     }
-  //     this.dbServers.getServers().then(list => {
+  //     this.db.servers.getServers().then(list => {
   //       const predicate = x => x.ip === parts[0] && x.port === port
   //       if (list.some(predicate)) {
   //         resolve({ exists: true })
@@ -115,9 +115,9 @@ export class ServerAdd implements ViewWillEnter {
         serverHost = serverHost.substring(0, serverHost.length - 1)
       }
       const s = { name: serverName, host: serverHost }
-      if (await this.dbServers.exists({ name: serverName })) {
+      if (await this.db.servers.exists({ name: serverName })) {
         throw { control: 'serverName', error: { exists: true } }
-      } else if (await this.dbServers.exists({ host: serverHost })) {
+      } else if (await this.db.servers.exists({ host: serverHost })) {
         throw { control: 'serverHost', error: { exists: true } }
       }
       return s
@@ -133,7 +133,7 @@ export class ServerAdd implements ViewWillEnter {
     try {
       const s = await this.validateAndGetServer()
       if (s) {
-        await this.dbServers.addServer(s)
+        await this.db.servers.addServer(s)
         this.addServerForm.reset()
         this.nav.navigateRoot(['server'])
       }

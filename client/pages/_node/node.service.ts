@@ -3,7 +3,7 @@ import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
-import { DBNodes } from '@helpers/db'
+import { Db } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { saveFile } from '@helpers/content-downloader'
@@ -45,7 +45,7 @@ export class NodeService {
   nodeList: NodeDetail[] = []
   versionList = []
 
-  constructor(private appService: AppService, private api: Api, private dbNodes: DBNodes, private snackBar: SnackBar, private confirm: Confirm) {}
+  constructor(private appService: AppService, private api: Api, private db: Db, private snackBar: SnackBar, private confirm: Confirm) {}
   serverInfo = this.appService.getServerInfo()
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
@@ -177,66 +177,47 @@ export class NodeService {
     this.nodeListSubject.next(this.nodeList)
     return detail
   }
+  private findIdByHost(host: string){
+    const target = this.nodeList.find(x => x.hostname === host)
+    return target&&target._id
+  }
   // 数据库查询、添加节点
   async getDbNode(host: string) {
-    const node = await this.dbNodes.getNode({
-      serverName: this.serverInfo.name,
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      uid: this.userInfo.uid,
-      host,
-    })
-    return node
+    return await this.getDbNodeById(this.findIdByHost(host))
   }
   async getDbNodeById(_id: string) {
-    const node = await this.dbNodes.getNodeById({ _id })
+    if(!_id) {
+      return undefined
+    }
+    const node = await this.db.nodes.getNodeById({ _id })
     return node
   }
   async getDbNodes() {
-    const nodes = await this.dbNodes.getNodes()
+    const nodes = await this.db.nodes.getNodes()
     return nodes
   }
   async deleteDbNode(host: string) {
-    await this.dbNodes.deleteNode({
-      serverName: this.serverInfo.name,
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      uid: this.userInfo.uid,
-      host,
-    })
+    await this.db.nodes.deleteNodeById({ _id:this.findIdByHost(host) })
   }
-
-  async addNode(node: { host: string; password: string; _id?: string }) {
-    if (!node._id) {
-      const target = this.nodeList.find(x => x.hostname === node.host)
-      if (target) {
-        node._id = target._id
-      }
-    }
+  async addNode(node: { _id: string; password: string; }) {
     const entity = {
       serverName: this.serverInfo.name,
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      email: this.userInfo.email,
       uid: this.userInfo.uid,
       ...node,
     }
-    await this.dbNodes.addNode(entity)
+    await this.db.nodes.addNode(entity)
   }
-  async addNodes(nodes) {
+  async addNodes(nodes: { _id: string; password: string; }[] ) {
     const entities = nodes.map(node => {
-      if (!node._id) {
-        const target = this.nodeList.find(x => x.hostname === node.host)
-        if (target) {
-          node._id = target._id
-        }
-      }
       return {
         serverName: this.serverInfo.name,
         gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-        email: this.userInfo.email,
         uid: this.userInfo.uid,
         ...node,
       }
     })
-    await this.dbNodes.addNodes(entities)
+    await this.db.nodes.addNodes(entities)
   }
   // 数据分析相关功能
   daTableDataTransfer(data) {

@@ -17,11 +17,7 @@ export class UINodesModel extends Message<UINodesModel> {
   @Field.d(UINodesModel.INC++, 'string')
   serverName!: string
   @Field.d(UINodesModel.INC++, 'string')
-  email!: string
-  @Field.d(UINodesModel.INC++, 'string')
   gensisBlockSignature!: string
-  @Field.d(UINodesModel.INC++, 'string')
-  host!: string
   @Field.d(UINodesModel.INC++, 'string')
   password!: string
   @Field.d(UINodesModel.INC++, 'string')

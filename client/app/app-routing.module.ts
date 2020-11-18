@@ -19,8 +19,11 @@ import { AppService } from './app.service'
 import { IonicModule } from '@ionic/angular'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
-import { DBNodes, DBServers } from '@helpers/db'
+import { Db } from '@helpers/db'
 import { DBBase } from '@helpers/db/base'
+import { DBUsers } from '@helpers/db/db-users'
+import { DBServers } from '@helpers/db/db-servers'
+import { DBNodes } from '@helpers/db/db-nodes'
 import { DirectiveModule } from '@directives/directive.module'
 
 @Injectable({ providedIn: 'root' })
@@ -63,7 +66,7 @@ const routes: Routes = [
     DirectiveModule,
     RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
-  providers: [Api, AppService, DBBase, DBServers, DBNodes, SnackBar, Confirm],
+  providers: [Api, AppService, DBBase, DBNodes, DBUsers, DBServers, Db, SnackBar, Confirm],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

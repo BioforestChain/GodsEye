@@ -10,7 +10,7 @@ import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { env, testData } from '@helpers/constants'
-import { DBUsers } from '@helpers/db'
+import { Db } from '@helpers/db'
 
 @Component({
   selector: 'login-account',
@@ -25,7 +25,7 @@ export class LoginAccount {
     private appService: AppService,
     private snackBar: SnackBar,
     private confirm: Confirm,
-    private dbUsers: DBUsers,
+    private db: Db,
     private loadingController: LoadingController
   ) {}
   public isShowPassword = false
@@ -57,7 +57,7 @@ export class LoginAccount {
             if (res) this.nav.navigateForward(['login', 'reset', 'null'])
           })
       } else {
-        await this.dbUsers.addUser({ email, password: this.form.value.password, uid: res.data.uid })
+        await this.db.users.addUser({ email, password: this.form.value.password, uid: res.data.uid })
         this.appService.setUserInfo(Object.assign({}, { email }, res.data))
         this.nav.navigateRoot(['chain'])
       }

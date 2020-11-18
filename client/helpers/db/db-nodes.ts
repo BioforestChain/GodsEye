@@ -7,7 +7,6 @@ interface Node {
   uid: string
   serverName: string
   gensisBlockSignature: string
-  host: string
   password: string
 }
 
@@ -18,15 +17,12 @@ export class DBNodes {
   private store = this.dbBase.get('nodes')
 
   async addNode(node) {
-    node.createTime = new Date().getTime()
     const s = UINodesModel.fromObject(node)
     await this.store.put({
       _id: node._id,
       uid: node.uid,
       serverName: node.serverName,
-      host: node.host,
       gensisBlockSignature: node.gensisBlockSignature,
-      email: node.email,
       s: this.serialize(s),
     })
   }
@@ -38,10 +34,7 @@ export class DBNodes {
         _id: item._id,
         uid: item.uid,
         serverName: item.serverName,
-        host: item.host,
         gensisBlockSignature: item.gensisBlockSignature,
-        email: item.email,
-        createTime: new Date().getTime(),
         s: this.serialize(item),
       })
     })
@@ -50,11 +43,11 @@ export class DBNodes {
 
   async getNodes() {
     const nodes = await this.store.toArray()
-    return nodes.map(item => this.deserialize(item.s))
+    return nodes.map(item => this.deserialize(item.s) as Node)
   }
 
-  async getNode({ serverName, gensisBlockSignature, host, uid }) {
-    const node = await this.store.where({ serverName, gensisBlockSignature, host, uid }).first()
+  async getNode({ serverName, gensisBlockSignature, uid }) {
+    const node = await this.store.where({ serverName, gensisBlockSignature, uid }).first()
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }
@@ -63,8 +56,11 @@ export class DBNodes {
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }
-  async deleteNode({ serverName, gensisBlockSignature, host, uid }) {
-    await this.store.where({ serverName, gensisBlockSignature, host, uid }).delete()
+  async deleteNode({ serverName, gensisBlockSignature, uid }) {
+    await this.store.where({ serverName, gensisBlockSignature, uid }).delete()
+  }
+  async deleteNodeById({ _id }) {
+    await this.store.where({ _id }).delete()
   }
   async existKey(obj: { [s: string]: any }) {
     const key = Object.keys(obj)[0]

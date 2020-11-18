@@ -6,7 +6,7 @@ import './server-list.scss'
 import { SnackBar } from '@helpers/snackbar'
 import { Api } from '@app/app.api'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { DBServers } from '@helpers/db'
+import { Db } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
 
@@ -19,7 +19,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private confirm: Confirm,
-    private dbServers: DBServers,
+    private db: Db,
     private appService: AppService,
     private api: Api,
     private nav: NavController
@@ -108,7 +108,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     }
     this.alreadySortedOnlineCount = 0
     try {
-      const servers = await this.dbServers.getServers()
+      const servers = await this.db.servers.getServers()
       if (servers.length === 0) {
         this.nav.navigateForward(['server', 'add', 'bind'])
       }
@@ -138,7 +138,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       .afterClosed()
       .subscribe(async x => {
         if (x) {
-          await this.dbServers.deleteServer(name)
+          await this.db.servers.deleteServer(name)
           await this.reloadServers()
         }
       })
