@@ -17,22 +17,16 @@ import { Confirm } from '@helpers/confirm'
 })
 export class ServerAccountAdd implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
-  get nameKey() {
-    if (this.appService.userIsChainAdmin) {
-      return '节点管理员'
-    }
-    return '管理员'
-  }
-  public newAdminRole = USER_ROLE.ChainAdmin
+  roles = [
+    { label: '管理员', value: USER_ROLE.ChainAdmin },
+    { label: '开发者', value: USER_ROLE.Developer },
+  ]
   public form = new FormGroup({
-    name: new FormControl('', [
-      Validators.required,
-      Validators.maxLength(12),
-      Validators.minLength(2),
-    ]),
+    name: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
     email: new FormControl('', [Validators.required, Validators.email]),
+    role: new FormControl(USER_ROLE.ChainAdmin, [Validators.required]),
   })
-  public isSuperAdmin
+  newAccountRole
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -41,13 +35,17 @@ export class ServerAccountAdd implements ViewWillEnter {
     private confirm: Confirm,
     private loadingController: LoadingController
   ) {}
+  get canAssociateChain() {
+    if (this.newAccountRole === USER_ROLE.ChainAdmin) {
+      return true
+    }
+    return false
+  }
   ionViewWillEnter() {
     if (this.appService.userIsSuperAdmin) {
-      this.isSuperAdmin = true
-      this.newAdminRole = USER_ROLE.ChainAdmin
     } else if (this.appService.userIsChainAdmin) {
-      this.isSuperAdmin = false
-      this.newAdminRole = USER_ROLE.Developer
+      this.roles = [{ label: '开发者', value: USER_ROLE.Developer }]
+      this.form.controls['role'].setValue(USER_ROLE.Developer)
     } else {
       this.snackBar.error('a_noPermission')
       this.nav.navigateBack(['server', 'account-manage'])
@@ -58,34 +56,32 @@ export class ServerAccountAdd implements ViewWillEnter {
     if (this.form.status === 'INVALID') return
 
     const value = this.form.value
-    const res = await this.api.addUser(Object.assign({}, { role: this.newAdminRole }, value))
+    this.newAccountRole = value.role
+    const res = await this.api.addUser(value)
     if (res.code === 0) {
-      let msg = '新增节点管理员成功。您现在可单击<绑定节点管理员>按钮选择节点管理员与您一起管理节点。'
-      let btnText = '绑定节点管理员'
-      if (this.appService.userIsSuperAdmin) {
-        msg = '您现在可以进行对链的关联'
-        btnText = '绑定链'
-      }
-      const d = this.confirm.open({
-        type: 'regular',
-        btn2: btnText,
-        title: '新增成功',
-        showClose: true,
-        content: msg,
-      })
-      d.afterClosed().subscribe(x => {
-        if (x) {
-          if (this.appService.userIsSuperAdmin) {
-            this.nav.navigateForward(['server', 'account-chain-bind', value.email,'add'])
+      if (this.canAssociateChain) {
+        const d = this.confirm.open({
+          type: 'regular',
+          btn2: '绑定链',
+          title: '新增成功',
+          showClose: true,
+          content: '您现在可以进行对链的关联',
+        })
+        d.afterClosed().subscribe((x) => {
+          if (x) {
+            this.nav.navigateForward(['server', 'account-chain-bind', value.email, 'add'])
+          } else {
+            this.nav.navigateBack(['server', 'account-manage'])
           }
-        } else {
-          this.nav.navigateBack(['server', 'account-manage'])
-        }
-      })
+        })
+      } else {
+        this.snackBar.success('新增成功')
+        this.nav.navigateBack(['server', 'account-manage'])
+      }
     } else {
       let msg = `r_${res.code}`
       if (res.code === 10115) {
-        msg = FanyiPipe.transform('repeat#key#', { key: FanyiPipe.transform('a_adminName') })
+        msg = '账号名称已存在'
       }
       this.snackBar.error(msg)
     }

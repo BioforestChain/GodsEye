@@ -1,26 +1,22 @@
-<ion-header  class="common">
-  <ion-toolbar >
+<ion-header class="common">
+  <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
   </ion-toolbar>
 </ion-header>
 <ion-content class="common">
-  <div class="title">{{ '新增' + nameKey }}</div>
+  <div class="title">新增账号</div>
   <form class="common" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">
-      <div class="label">{{ nameKey + '名称' }}</div>
+      <div class="label">账号名称</div>
       <mat-label></mat-label>
-      <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="('require#key#' | fanyi: { key: nameKey }) +'名称'" />
+      <input matInput maxlength="12" minlength="2" formControlName="name" [placeholder]="('require#key#' | fanyi: { key: '账号名称' }) " />
       <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
-      <mat-error *ngIf="form.controls['name'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: nameKey } }}名称
-      </mat-error>
-      <mat-error *ngIf="form.controls['name'].hasError('exists')">
-        {{ nameKey | fanyi }}名称已存在
-      </mat-error>
+      <mat-error *ngIf="form.controls['name'].hasError('required')"> {{ 'require#key#' | fanyi: { key: '账号名称' } }} </mat-error>
+      <mat-error *ngIf="form.controls['name'].hasError('exists')"> 账号名称已存在 </mat-error>
       <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
-        {{ nameKey | fanyi }}名称不符合要求
+        账号名称不符合要求
       </mat-error>
     </mat-form-field>
     <mat-form-field [floatLabel]="'always'">
@@ -30,13 +26,18 @@
       <div *ngIf="form.controls['email'].value" matSuffix aria-label="Clear" (click)="form.controls['email'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
-      <mat-error *ngIf="form.controls['email'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }}
-      </mat-error>
-      <mat-error *ngIf="form.controls['email'].hasError('email')">
-        {{ 'invalid#key#' | fanyi: { key: 'email' | fanyi } }}
-      </mat-error>
+      <mat-error *ngIf="form.controls['email'].hasError('required')"> {{ 'require#key#' | fanyi: { key: 'email' | fanyi } }} </mat-error>
+      <mat-error *ngIf="form.controls['email'].hasError('email')"> {{ 'invalid#key#' | fanyi: { key: 'email' | fanyi } }} </mat-error>
     </mat-form-field>
+    <div class="item-select">
+      <div class="label">角色选择</div>
+      <div class="item">
+        <ion-select  interface="action-sheet" formControlName="role" [interfaceOptions]="{header:'请选择角色'}">
+          <ion-select-option *ngFor="let item of roles" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+      <mat-error *ngIf="form.controls['role'].hasError('required')">角色必须选择</mat-error>
+    </div>
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>
   </form>
 </ion-content>

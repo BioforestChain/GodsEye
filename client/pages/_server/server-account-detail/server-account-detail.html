@@ -24,7 +24,10 @@
       </div>
     </div>
   </div>
-  <div class="button-only" *ngIf="appService.userIsSuperAdmin && !isMe">
+  <div class="button-only" *ngIf="canManageChain">
     <button mat-button class="normal" (click)="handleBindMagic()">链管理</button>
+  </div>
+  <div class="button-only" *ngIf="appService.userIsDeveloper && isMe">
+    <button mat-button class="normal" (click)="logout()">退出服务器</button>
   </div>
 </ion-content>
