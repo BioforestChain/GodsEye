@@ -19,8 +19,7 @@ import { AppService } from './app.service'
 import { IonicModule } from '@ionic/angular'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
-import { DBNodes, DBServers, DBUsers } from '@helpers/db'
-import { Db } from '@helpers/db'
+import { DB } from '@helpers/db'
 import { DBBase } from '@helpers/db/base'
 import { DBUsers } from '@helpers/db/db-users'
 import { DBServers } from '@helpers/db/db-servers'
@@ -67,7 +66,7 @@ const routes: Routes = [
     DirectiveModule,
     RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
-  providers: [Api, AppService, DBBase, DBNodes, DBUsers, DBServers, Db, SnackBar, Confirm],
+  providers: [Api, AppService, DBBase, DBNodes, DBUsers, DBServers, DB, SnackBar, Confirm],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

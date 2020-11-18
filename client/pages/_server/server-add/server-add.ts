@@ -9,7 +9,7 @@ import { ipReg, ipPortReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { Db } from '@helpers/db'
+import { DB } from '@helpers/db'
 
 type Mode = 'add' | 'bind' | 'edit' //页面使用模式
 
@@ -21,7 +21,7 @@ export class ServerAdd implements ViewWillEnter {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private db: Db,
+    private db: DB,
     private snackBar: SnackBar,
     private nav: NavController,
     private loadingController: LoadingController
