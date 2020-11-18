@@ -187,7 +187,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       this.result = res.data
       this.step = 3
       for (const item of res.data.successInfo) {
-        await this.nodeService.addNode({ _id: item._id, password: value.newPassword })
+        await this.nodeService.addNode({ _id: item.nodeId, password: value.newPassword })
       }
     } else {
       this.snackBar.error(`r_${res.code}`)
