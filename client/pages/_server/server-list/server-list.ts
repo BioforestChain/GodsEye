@@ -6,7 +6,7 @@ import './server-list.scss'
 import { SnackBar } from '@helpers/snackbar'
 import { Api } from '@app/app.api'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { Db } from '@helpers/db'
+import { DB } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
 
@@ -19,7 +19,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private confirm: Confirm,
-    private db: Db,
+    private db: DB,
     private appService: AppService,
     private api: Api,
     private nav: NavController

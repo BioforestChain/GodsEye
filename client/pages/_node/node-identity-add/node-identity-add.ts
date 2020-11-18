@@ -9,7 +9,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { getAddressFromSecret, getFileJson, guid } from '@helpers/utils'
 import { FILE_SIZE_LIMIT } from '@helpers/constants'
-import { DBUsers } from '@helpers/db'
+import { DB } from '@helpers/db'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { enterLeaveAnimation } from '@helpers/animations'
 import { stepAnimation } from '@pages/_node/node-add/node-add'
@@ -41,7 +41,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private nodeService: NodeService,
     private fb: FormBuilder,
-    private dbUsers: DBUsers
+    private db: DB
   ) {}
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
@@ -123,7 +123,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async batchAddIdentity(accounts) {
     const identityDatas = {}
-    const { password } = await this.dbUsers.getUser(this.userInfo.uid)
+    const { password } = await this.db.users.getUser(this.userInfo.uid)
     for (const account of accounts) {
       const address = await getAddressFromSecret(account.secret, this.chainInfo.bnid)
       identityDatas[address] = { encryptedSecret: await mapp2pProtocolHelper.encrypt(password, account.secret) }

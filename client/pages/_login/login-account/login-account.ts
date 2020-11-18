@@ -10,7 +10,7 @@ import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { env, testData } from '@helpers/constants'
-import { Db } from '@helpers/db'
+import { DB } from '@helpers/db'
 
 @Component({
   selector: 'login-account',
@@ -25,7 +25,7 @@ export class LoginAccount {
     private appService: AppService,
     private snackBar: SnackBar,
     private confirm: Confirm,
-    private db: Db,
+    private db: DB,
     private loadingController: LoadingController
   ) {}
   public isShowPassword = false

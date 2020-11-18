@@ -3,7 +3,7 @@ import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
-import { Db } from '@helpers/db'
+import { DB } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { saveFile } from '@helpers/content-downloader'
@@ -45,7 +45,7 @@ export class NodeService {
   nodeList: NodeDetail[] = []
   versionList = []
 
-  constructor(private appService: AppService, private api: Api, private db: Db, private snackBar: SnackBar, private confirm: Confirm) {}
+  constructor(private appService: AppService, private api: Api, private db: DB, private snackBar: SnackBar, private confirm: Confirm) {}
   serverInfo = this.appService.getServerInfo()
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
