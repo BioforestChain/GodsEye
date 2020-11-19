@@ -295,6 +295,23 @@ export declare namespace BFChainGodEyes {
         result?: any
     } & GetChild<TaskExFields, T>
 
+    /**授权用密码 */
+    type AuthorizationKey = {
+        key: string
+    }
+
+    /**授权记录 */
+    type AuthorizeRecord = {
+        /**请求者的上帝之眼用户名 */
+        username: string
+        sequenceCode: string
+        orderNumber: string
+        /**目标账号 */
+        target: string
+        status: import('../common').AUTHORIZE_STATUS
+        message: string
+    }
+
     /**节点管理配置 */
     type NodeManageConfig = {
         gensisBlockSignature: string

@@ -295,6 +295,38 @@ function initDataBase(mongoDb: MongoModel) {
     scheduledTaskSchema.index({ groupId: 1 })
     mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
 
+    /**授权用的密码表 */
+    const authorizationKeySchema = new Schema<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>(
+        {
+            key: { required: true, type: String },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    authorizationKeySchema.set('capped', { size: 1, max: 1 })
+    mongoDb.modAuthorizationKey = mongoDb.model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>('authorization_key', authorizationKeySchema)
+
+    /**授权用的密码表 */
+    const authorizeRecordSchema = new Schema<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>(
+        {
+            username: { required: true, type: String },
+            sequenceCode: { required: true, type: String },
+            orderNumber: { required: true, type: String },
+            /**目标账号 */
+            target: { required: true, type: String },
+            status: { required: true, type: Number },
+            message: { required: true, type: String },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    authorizeRecordSchema.index({ sequenceCode: 1 })
+    mongoDb.modAuthorizeRecord = mongoDb.model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>('authorize_record', authorizeRecordSchema)
+
     return mongoDb
 }
 export { initDataBase }

@@ -26,6 +26,7 @@ import { SetApiTag } from '../helpers/apiTagHelper'
 import { configHelper } from '../helpers/config/configHelper'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
 import { KoaContext } from '../typings/types'
+import { AuthorizationKeyDB } from '../db/authorizationKeyDB'
 
 // const serverBaseInfoCache = new CacheHelper()
 
@@ -36,6 +37,7 @@ export class BaseOp {
         private __nodeIdentityDB: NodeIdentityDB,
         private __userDB: UserDB,
         private __systemCmd: SystemCmd,
+        private __authorizationKeyDB: AuthorizationKeyDB,
         private __logOpHelper: LogOpHelper,
         private __mailHelper: MailHelper,
         private __verificationDB: VerificationDB,
@@ -50,7 +52,7 @@ export class BaseOp {
     @SetApiTag('LOGIN')
     async login(ctx: KoaContext<'LOGIN'>) {
         const { email, password } = ctx.request.body
-        const user = await this.__userDB.checkUser(email, password).catch(e => {
+        const user = await this.__userDB.checkUser(email, password).catch((e) => {
             logger.debug(e.message || e)
             throw new CustomError(RESPONSE_CODE.LOGIN_CHECK_FAIL)
         })
@@ -137,21 +139,23 @@ export class BaseOp {
     @SetApiTag('RESET_USER_PASSWORD')
     async resetUserPassword(ctx: KoaContext<'RESET_USER_PASSWORD'>) {
         const { email, newPassword } = ctx.request.body
+        const { role, password, status, uid } = ctx.userInfo!
         const codeInfo = await this.__verificationDB.getByEmail(email)
         //未获取验证码或验证码未激活
         if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) {
             logger.debug(`resetUserPassword error:VERIFICATION_CODE ${codeInfo && codeInfo.status}`)
             throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
         }
-        let user = await this.__userDB.getOneData({ email })
-        if (!user) {
-            logger.debug(`resetUserPassword error:user ${email}`)
-            throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
-        }
-        if (user.password !== newPassword) {
+        // let user = await this.__userDB.getOneData({ email })
+        // if (!user) {
+        //     logger.debug(`resetUserPassword error:user ${email}`)
+        //     throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
+        // }
+        if (password !== newPassword) {
             const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
-            if (user.status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
-            await this.__nodeIdentityDB.model.deleteMany({ creator: user.uid })
+            if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
+            if (role === ROLE.SUPER_ADMIN) await this.__authorizationKeyDB.updateByUserPassword(password, newPassword)
+            await this.__nodeIdentityDB.model.deleteMany({ creator: uid })
             await this.__userDB.model.updateOne({ email }, { $set: updateData })
             // await this.__userDB.dbUpdate({ email }, { $set: { password: newPassword } })
             // //验证的时候不删除,这里删除(不删除,mongodb会自动删除,而且留着可以限制验证码发送间隔)
@@ -210,11 +214,13 @@ export class BaseOp {
         }
         try {
             //森严的阶级制度!
-            if (role === ROLE.SUPER_ADMIN) {
-                if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
-            } else {
-                throw `your role wrong`
-            }
+            if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`
+            // if (role === ROLE.SUPER_ADMIN) {
+            //     if (targetUser.role !== ROLE.ADMIN||targetUser.role !== ROLE.USER) throw 'should be user or admin'
+            //     else if
+            // } else {
+            //     throw `your role wrong`
+            // }
         } catch (e) {
             ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
             throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
@@ -241,11 +247,12 @@ export class BaseOp {
             }
             try {
                 //森严的阶级制度!
-                if (role === ROLE.SUPER_ADMIN) {
-                    if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
-                } else {
-                    throw `your role wrong`
-                }
+                if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`
+                // if (role === ROLE.SUPER_ADMIN) {
+                //     if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+                // } else {
+                //     throw `your role wrong`
+                // }
             } catch (e) {
                 ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
                 throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
@@ -273,7 +280,7 @@ export class BaseOp {
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
             const queryConditions: any = {}
             // if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
-            if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN
+            // if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN//现在是看到全部  todo
             otherList = await this.__userDB.getDataByOffsetAndLimit(queryConditions, project, {}, 0, Number.MAX_SAFE_INTEGER)
         }
         const users = [me, ...otherList]
@@ -324,7 +331,7 @@ export class BaseOp {
     @SetApiTag('CHANGE_USER_PASSWORD')
     async changeUserPassword(ctx: KoaContext<'CHANGE_USER_PASSWORD'>) {
         const { oldPassword, newPassword, accounts } = ctx.request.body
-        const { email, password, uid, status } = ctx.userInfo!
+        const { email, password, uid, status, role } = ctx.userInfo!
         if (oldPassword === newPassword) throw new CustomError(RESPONSE_CODE.SAME_OLD_PASSWORD_AND_NEW_PASSWORD)
         if (oldPassword !== password) throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
         const func = async (
@@ -339,13 +346,16 @@ export class BaseOp {
                 { $set: { encryptedSecret: secret.encryptedSecret, encryptedSecondSecret: secret.encryptedSecondSecret } }
             )
         }
-        const promiseArr = []
-        for (let address in accounts) {
-            promiseArr.push(func(address, accounts[address]))
+        if (accounts) {
+            const promiseArr = []
+            for (let address in accounts) {
+                promiseArr.push(func(address, accounts[address]))
+            }
+            await Promise.all(promiseArr)
         }
-        await Promise.all(promiseArr)
         const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
         if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
+        if (role === ROLE.SUPER_ADMIN) await this.__authorizationKeyDB.updateByUserPassword(oldPassword, newPassword)
         await this.__userDB.model.updateOne({ email }, { $set: updateData })
         //修改成功后注销用户
         //把用户加入token失效名单!
@@ -366,8 +376,8 @@ export class BaseOp {
         else {
             const chainCount = await this.__gensisBlockInfoDB.getCounts({})
             const managerCount = await this.__userDB.getCounts({ role: { $gte: ROLE.ADMIN } })
-            // const userCount = await this.__userDB.getCounts({ role: ROLE.USER })
-            const userCount = 0
+            const userCount = await this.__userDB.getCounts({ role: ROLE.USER })
+            // const userCount = 0
             data = { chainCount, managerCount, userCount }
             this.__cacheHelper.setCache(cacheName, data, SERVER_INFO_CACHE_DURATION_TIME)
         }
