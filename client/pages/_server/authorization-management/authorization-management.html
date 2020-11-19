@@ -1,0 +1,35 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <a class="title-right" (click)="gotoKeySettings()">密钥设置</a>
+    <ion-title>授权管理</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common bg2">
+  <ul>
+    <li *ngFor="let r of authorizationRecords">
+      <span class="authorization-result" [class.success]="isAuthorizationRecordSuccess(r)">{{isAuthorizationRecordSuccess(r)?'授权成功':'授权失败'}}</span>
+      <div>
+        <span>请求授权方:</span>
+        <p>{{r.username}}</p>
+      </div>
+      <div>
+        <span>授权时间:</span>
+        <p>{{r.updatedAt | date:'yyyy-MM-dd HH:mm:ss'}}</p>
+      </div>
+      <div>
+        <span>订单编号:</span>
+        <p>{{r.orderNumber}}</p>
+      </div>
+      <div>
+        <span>客户账号:</span>
+        <p>{{r.target}}</p>
+      </div>
+      <div>
+        <span>序列号:</span>
+        <p>{{r.sequenceCode}}</p>
+      </div>
+    </li>
+  </ul>
+  <span class="empty" *ngIf="authorizationRecords.length === 0">当前没有授权记录</span>
+</ion-content>

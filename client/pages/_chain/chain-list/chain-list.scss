@@ -63,6 +63,11 @@ chain-list {
             & > div {
               display: flex;
               flex-direction: column;
+              span[class^='error-'] {
+                font-size: 1rem;
+                margin-top: $size-8;
+                color: $color-danger;
+              }
               .user-info {
                 margin-top: $size-8;
                 display: flex;

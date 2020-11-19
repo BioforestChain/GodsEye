@@ -1,7 +1,6 @@
 import socket from 'socket.io-client'
 import { Injectable } from '@angular/core'
 import { AppService } from '@app/app.service'
-import { ApiNodeListItem } from 'types/api'
 import { NodeDetail } from './node.service'
 
 const CODES = {

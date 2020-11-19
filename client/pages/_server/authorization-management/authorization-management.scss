@@ -1,0 +1,43 @@
+authorization-management {
+  ul {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    li {
+      background: #fff;
+      width: 28.58rem;
+      margin-top: $size-8;
+      padding: $size-16;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      span.authorization-result {
+        color: $color-danger;
+        position: absolute;
+        align-self: flex-end;
+        &.success {
+          color: $color-text-tip;
+        }
+      }
+      div {
+        display: flex;
+        font-size: $size-12;
+        color: $color-text-heading;
+        margin-bottom: $size-12;
+        &:last-of-type {
+          margin-bottom: 0;
+        }
+        span {
+          color: $color-text-assist;
+          min-width: 5.33rem;
+        }
+        p {
+          margin-left: $size-8;
+          max-width: 18.67rem;
+          flex-wrap: wrap;
+        }
+      }
+    }
+  }
+}

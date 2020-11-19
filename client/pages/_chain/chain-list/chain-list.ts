@@ -19,6 +19,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   public list: { gensisBlockSignature: string; chainName: string; magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
+  hasAuthorizationKey = false
   @ViewChild('sidenav') sidenav: MatDrawer
 
   @ViewChildren('slides') slides
@@ -70,6 +71,8 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   async ionViewWillEnter() {
     this.userInfo = this.appService.getUserInfo()
     await this.reloadServerInfo()
+    const res = await this.api.getAuthorizeKey()
+    this.hasAuthorizationKey = res.data && res.data.length > 0
     this.getChainList()
   }
   @asyncLoadingGenerator()

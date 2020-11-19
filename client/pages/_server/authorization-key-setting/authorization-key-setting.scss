@@ -1,0 +1,27 @@
+authorization-key-setting {
+  form {
+    background: #fff;
+    height: 20.5rem;
+    padding: $size-16;
+    margin-top: $size-12;
+    .item-textarea {
+      display: block;
+      height: unset;
+      padding-top: 1.42rem;
+      border-bottom: 0;
+      .label {
+        font-size: 1.17rem;
+      }
+      .item {
+        position: relative;
+        margin-top: 0.67rem;
+        height: 12.67rem;
+        ion-textarea {
+          --padding-start: 0.67rem;
+          font-size: 16px;
+          --background: #f5f8ff;
+        }
+      }
+    }
+  }
+}
