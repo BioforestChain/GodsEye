@@ -27,34 +27,43 @@ export class NodeIdentityDetail implements ViewWillEnter {
   node: NodeDetail
   nodeListSub
   address
-  canDelete
+  // canDelete
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   delegateDetail
   async ionViewWillEnter() {
     const id = this.route.snapshot.paramMap.get('id')
     this.address = this.route.snapshot.paramMap.get('address')
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (nodeList) => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
+      if (this.delegateDetail) return
       try {
         this.node = nodeList.find((item) => item._id === id)
-        this.canDelete = this.userInfo.uid === this.node.creator
-
-        const res = await this.api.getSystemDelegateDetail({
-          hostname: this.node.hostname,
-          gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-          data: { address: this.address, verifyType: '001', verifyKey: '' },
-          port: this.node.port,
-        })
-        if (res.code === 0) {
-          this.delegateDetail = res.data.data
-        } else {
-          this.snackBar.error(`r_${res.code}`)
+        // 有nodeList，但是找不到nodeId => 一般不会出现
+        if (nodeList && !this.node) {
+          this.snackBar.error(`节点不存在`)
+          this.nav.back()
         }
+        // this.canDelete = this.userInfo.uid === this.node.creator
+        this.getIdentityDetail()
       } catch (e) {
         console.error(e)
-        this.nav.navigateBack(['node'])
+        this.nav.back()
       }
     })
+  }
+  @asyncLoadingGenerator()
+  async getIdentityDetail() {
+    const res = await this.api.getSystemDelegateDetail({
+      hostname: this.node.hostname,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      data: { address: this.address, verifyType: '001', verifyKey: '' },
+      port: this.node.port,
+    })
+    if (res.code === 0) {
+      this.delegateDetail = res.data.data
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
   }
   // @asyncLoadingGenerator()
   // async doDelete() {

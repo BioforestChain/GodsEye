@@ -127,7 +127,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         btn1: '取消',
         btn2: '确定',
         title: '更新节点',
-        content: '确定更新节点',
+        content: '确定更新节点？',
       })
       .afterClosed()
       .subscribe((res) => {
@@ -164,7 +164,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
         btn1: '取消',
         btn2: '确定',
         title: '删除节点',
-        content: '确定删除节点',
+        content: '确定删除节点？',
       })
       .afterClosed()
       .subscribe((res) => {
@@ -213,7 +213,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
           btn1: '取消',
           btn2: '确定',
           title: '关闭节点',
-          content: '确定关闭节点',
+          content: '确定关闭节点？',
         })
         .afterClosed()
         .subscribe((res) => {

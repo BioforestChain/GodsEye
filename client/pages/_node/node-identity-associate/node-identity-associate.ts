@@ -120,17 +120,17 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       }
       // 用用户密码解密，然后用节点密码加密
       const node = this.selectedNodeList[j]
+      const identity = this.selectedIdentityList[i]
       const { password: nodePassword } = await this.db.nodes.getNodeById(node._id)
-      const secret = await mapp2pProtocolHelper.decrypt(password, this.selectedIdentityList[i].encryptedSecret)
+      const secret = await mapp2pProtocolHelper.decrypt(password, identity.encryptedSecret)
       const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
       // todo: 如果用户密码对不上怎么办?（address 不一样）
-      console.log(secret)
-      params.datas[node._id] = {
-        [address]: { key: await mapp2pProtocolHelper.encrypt(nodePassword, secret) }
+      if (!params.datas[node._id]) {
+        params.datas[node._id] = {}
       }
-      if (this.selectedIdentityList[i].encryptedSecondSecret) {
-        const secondSecret = await mapp2pProtocolHelper.decrypt(password, this.selectedIdentityList[i].encryptedSecondSecret)
-        console.log(secondSecret)
+      params.datas[node._id][address] = { key: await mapp2pProtocolHelper.encrypt(nodePassword, secret) }
+      if (identity.encryptedSecondSecret) {
+        const secondSecret = await mapp2pProtocolHelper.decrypt(password, identity.encryptedSecondSecret)
         params.datas[node._id][address].secondSecret = await mapp2pProtocolHelper.encrypt(nodePassword, secondSecret)
       }
     }

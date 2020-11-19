@@ -24,6 +24,13 @@ import { ComponentsModule } from '@components/components.module'
 
 import { NodeComponents } from './node.components'
 
+
+import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
+import { NodeUpdateHelper } from './node-update-helper'
+import ConfigComponents from './components'
+import { NodeListComponent } from './node-list/node-list.component'
+import { NodeConfigComponent } from './node-config/node-config.component'
+
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
@@ -50,12 +57,6 @@ import { NodeIdentityAll } from './node-identity-all/node-identity-all'
 import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
 import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityAssociate } from './node-identity-associate/node-identity-associate'
-
-import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
-import { NodeUpdateHelper } from './node-update-helper'
-import ConfigComponents from './components'
-import { NodeListComponent } from './node-list/node-list.component'
-import { NodeConfigComponent } from './node-config/node-config.component'
 
 const routes: Routes = [
   {
@@ -90,7 +91,10 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  entryComponents: [],
+  entryComponents: [
+    ...NodeConfigComponent,
+    ...NodeListComponent
+  ],
   declarations: [
     NodeComponents,
     NodeList,

@@ -123,7 +123,6 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     this.syncConfigModal = await this.modal.create({
       component: ModalSyncConfig,
       componentProps: {},
-      mode: 'md',
     })
     await this.syncConfigModal.present()
   }

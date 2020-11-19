@@ -3,10 +3,12 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
-import { LoadingController } from '@ionic/angular'
-import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
+import { LoadingController, ModalController, NavController } from '@ionic/angular'
+import { AnimationDuration } from '@helpers/constants'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
+import { NodeListModalIdentityDisassociate } from '../node-list-modal-identity-disassociate/node-list-modal-identity-disassociate'
+import { NodeListModalIdentityDelete } from '../node-list-modal-identity-delete/node-list-modal-identity-delete'
 
 @Component({
   selector: 'node-list-identity',
@@ -24,9 +26,13 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   nodeList = []
   nodeListWithIdentity = []
   nodeListSub
+  deleteIdentityModal
+  disassociateIdentityModal
   constructor(
     private api: Api,
     private snackBar: SnackBar,
+    private modal: ModalController,
+    private nav: NavController,
     private confirm: Confirm,
     private appService: AppService,
     private nodeService: NodeService,
@@ -40,6 +46,8 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     })
   }
   ngOnDestroy() {
+    if (this.deleteIdentityModal) this.deleteIdentityModal.dismiss()
+    if (this.disassociateIdentityModal) this.disassociateIdentityModal.dismiss()
   }
   getBindAndUnbindList() {
     this.bindList = []
@@ -118,5 +126,27 @@ export class NodeListIdentity implements OnInit, OnDestroy {
       this.snackBar.error(`r_${res.code}`)
     }
     // const res = this.api.
+  }
+
+  async deleteIdentity(listType: 'disassociateList' | 'unbindList') {
+    this.deleteIdentityModal = await this.modal.create({
+      component: NodeListModalIdentityDelete,
+      componentProps: { identityList: this[listType] || [] },
+    })
+    await this.deleteIdentityModal.present()
+    const res = await this.deleteIdentityModal.onWillDismiss()
+    if (res) this.reload()
+  }
+  async disassociateIdentity() {
+    this.disassociateIdentityModal = await this.modal.create({
+      component: NodeListModalIdentityDisassociate,
+      componentProps: { identityList: this.unbindList || [] },
+    })
+    await this.disassociateIdentityModal.present()
+    const res = await this.disassociateIdentityModal.onWillDismiss()
+    if (res) this.reload()
+  }
+  toIdentityDetail(identity) {
+    this.nav.navigateForward(['node', 'identity-detail', identity.nodeId, identity.address])
   }
 }
