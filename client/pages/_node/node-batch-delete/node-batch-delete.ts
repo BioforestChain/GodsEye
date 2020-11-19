@@ -72,7 +72,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
       for (const id of nodeIds) {
         await this.nodeService.getDbNodeById(id)
       }
-      setTimeout(() => this.nav.back(), 1000)
+      this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

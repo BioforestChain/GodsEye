@@ -60,4 +60,22 @@
     </div>
     <span class="template-download">不知道json格式？<a download appDownloadable href="/assets/templates/node-identity-add.json"><span class="i-icon icon_download"></span>下载模板</a></span>
   </div>
+
+  <div class="result-page" [class.hidden]="step !== 3" [@stepTrigger]="step">
+    <div class="bg-finish">新增完成</div>
+    <ul>
+      <li>新增成功<p>{{ result.successInfos.length }}</p></li>
+      <li (click)="showFail()">新增失败<p>{{ result.failInfos.length }}<span *ngIf="result.failInfos.length > 0" class="i-icon icon_more"></span></p></li>
+    </ul>
+    <button mat-button class="normal" routerLink="../../node" routerDirection="back">完成</button>
+  </div>
+  <div class="result-list-page" [class.hidden]="step !== 4" [@stepTrigger]="step">
+    <ul>
+      <li *ngFor="let item of this.result.failInfos">
+        <p>{{ item.address }}</p>
+        <span>{{ (item.code ? ('r_' + item.code) : '未知错误') | fanyi }}</span>
+      </li>
+    </ul>
+    <button mat-button class="normal" routerLink="../../node" routerDirection="back">返回节点管理</button>
+  </div>
 </ion-content>

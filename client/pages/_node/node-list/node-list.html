@@ -26,7 +26,7 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="2" [animationDuration]="animationDuration" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
       <node-list-performance #nodeListPerformance></node-list-performance>
     </mat-tab>

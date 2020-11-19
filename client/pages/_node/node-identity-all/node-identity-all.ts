@@ -4,11 +4,12 @@ import { Api } from '@app/app.api'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
+import { LoadingController, ViewWillEnter, ViewWillLeave, NavController, ModalController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
+import { ResultPage } from '@components/result-page/result-page'
 
 @Component({
   selector: 'node-identity-all',
@@ -18,7 +19,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   nodeList
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
-  selectedList: string[]
+  selectedList
   result/* = {
     successCount: 1,
     failCount: 1,
@@ -34,6 +35,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   nodeListSub: Subscription
   identityListAll = {}
   nodeListWithIdentity
+  bindIdentityResultModal
   constructor(
     private api: Api,
     private nav: NavController,
@@ -41,6 +43,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private nodeService: NodeService,
     private confirm: Confirm,
+    private modal: ModalController,
     private loadingController: LoadingController
   ) {
   }
@@ -49,7 +52,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       if (this.nodeList && this.nodeList.length > 0) {
-        if (!this.nodeList.every(node => !!this.identityListAll[node.hostname])) {
+        if (!this.nodeList.every(node => !!this.identityListAll[node._id])) {
           await this.getIdentitySecret()
         }
       }
@@ -57,7 +60,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       console.log(this.nodeList)
       this.nodeListWithIdentity = []
       this.nodeList.forEach(node => {
-        const identityList = this.identityListAll[node.hostname] || []
+        const identityList = this.identityListAll[node._id] || []
         const addressList = (node.addressList || []).map(item => item.address)
         if (identityList.length === 0) return
         const identityListNoBind = identityList.filter(item => !addressList.includes(item.address))
@@ -75,7 +78,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async getIdentitySecret() {
     const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
-    console.log(this.identityListAll)
+    // console.log(this.identityListAll)
     if (res.code === 0) {
       this.identityListAll = res.data
     } else {
@@ -85,6 +88,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
+    if (this.bindIdentityResultModal) this.bindIdentityResultModal.dismiss()
   }
   get selectAll() {
     try {
@@ -105,23 +109,25 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async confirmSelect() {
-    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value._id)
-    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds: this.selectedList })
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds: this.selectedList.map(item => item._id) })
     if (res.code === 0) {
       this.result = res.data
       this.result.successNodeList = {}
       this.result.failNodeList = {}
       this.nodeListWithIdentity.forEach(item => {
-        this.result.successNodeList[item.hostname] = []
-        this.result.failNodeList[item.hostname] = []
+        this.result.successNodeList[item.hostname + ':' + item.port] = []
+        this.result.failNodeList[item.hostname + ':' + item.port] = []
       })
       res.data.successInfo.forEach(item => {
-        this.result.successNodeList[item.hostname].push(item.data.address)
+        this.result.successNodeList[item.hostname + ':' + item.port].push(item.data.address)
       })
       res.data.failInfo.forEach(item => {
-        this.result.failNodeList[item.hostname].push(item.data.address)
+        this.result.failNodeList[item.hostname + ':' + item.port].push(item.data.address)
       })
-      this.result.selectedList = this.selectedList
+      this.result.selectedList = this.selectedList.map(item => item.hostname + ':' + item.port)
+      // 展示结果
+      this.showBindIdentityResult()
       this.step = 2
       this.selectionList = []
       this.nodeService.updateNodeList()
@@ -129,9 +135,13 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-  // showFail() {
-  //   if (this.result.failCount > 0) this.step = 3
-  // }
+  async showBindIdentityResult() {
+    this.bindIdentityResultModal = await this.modal.create({
+      component: ResultPage,
+      componentProps: { result: this.result },
+    })
+    await this.bindIdentityResultModal.present()
+  }
   back() {
     if (this.step === 3) {
       this.step = 2

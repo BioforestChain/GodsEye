@@ -22,6 +22,7 @@ import { IBackButton } from './i-backbutton/i-backbutton'
 import { ContentTip } from './content-tip/content-tip'
 import { NodeDelay } from './node-delay/node-delay'
 import { StatItem } from './stat-item/stat-item'
+import { ResultPage } from './result-page/result-page'
 
 const components = [
   ConfirmDialog,
@@ -30,11 +31,12 @@ const components = [
   IBackButton,
   ContentTip,
   NodeDelay,
-  StatItem
+  StatItem,
+  ResultPage
 ]
 @NgModule({
   declarations: [...components],
-  entryComponents: [ISnackBar, ConfirmDialog],
+  entryComponents: [ISnackBar, ConfirmDialog, ResultPage],
   imports: [
     IonicModule,
     PipesModule,

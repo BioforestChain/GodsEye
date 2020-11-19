@@ -22,10 +22,8 @@ import { stepAnimation } from '@pages/_node/node-add/node-add'
 })
 export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
   result = {
-    successInfo: [],
-    failInfo: [],
-    successCount: 0,
-    failCount: 0,
+    successInfos: [],
+    failInfos: [],
   }
   step: 1 | 2 | 3 | 4 = 1
   isShowPassword = false
@@ -137,13 +135,21 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
     }
     const res = await this.api.batchAddNodeIdentity(params)
     if (res.code === 0) {
-      this.snackBar.success(`${accounts.length}个身份添加成功`)
-      this.back()
+      this.result = res.data
+      this.step = 3
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
+  showFail() {
+    if (this.result.failInfos.length === 0) return
+    this.step = 4
+  }
   back() {
-    this.nav.back()
+    if (this.step === 4) {
+      this.step = 3
+    } else {
+      this.nav.back()
+    }
   }
 }
