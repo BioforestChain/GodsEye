@@ -296,7 +296,7 @@ export class Api {
   batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [address: string]: { encryptedSecret: string, encryptedSecondSecret?: string } } }) {
     return this.ajax.post('/node/identity/batch', params)
   }
-  batchBindNodeIdentity(params: { hostnames: string[]; gensisBlockSignature: string }) {
+  batchBindNodeIdentity(params: { nodeIds: string[]; gensisBlockSignature: string }) {
     return this.ajax.put('/node/identity/binding/batch', params)
   }
   // 根据节点获取密钥(获取 key)
@@ -312,7 +312,7 @@ export class Api {
   //   return this.ajax.get('/node/identity/setEncryptedSecrets/batch', params)
   // }
   // 关联节点
-  associateIdentity(params: { gensisBlockSignature: string, data: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } } }) {
+  associateIdentity(params: { gensisBlockSignature: string, datas: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } } }) {
     return this.ajax.put('/node/identity/associate', params)
   }
   // 解除关联

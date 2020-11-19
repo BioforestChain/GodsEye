@@ -105,8 +105,8 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async confirmSelect() {
-    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, hostnames: this.selectedList })
+    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value._id)
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds: this.selectedList })
     if (res.code === 0) {
       this.result = res.data
       this.result.successNodeList = {}
@@ -122,7 +122,6 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
         this.result.failNodeList[item.hostname].push(item.data.address)
       })
       this.result.selectedList = this.selectedList
-      debugger
       this.step = 2
       this.selectionList = []
       this.nodeService.updateNodeList()

@@ -430,6 +430,9 @@ node-list {
       display: flex;
       font-size: $size-16;
       color: $color-main;
+      > * {
+        outline: none;
+      }
       span {
         background-color: #fff;
       }

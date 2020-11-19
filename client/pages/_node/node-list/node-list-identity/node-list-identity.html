@@ -1,35 +1,60 @@
 <div class="tabs-nav identity-list-content">
   <div class="tabs-nav-header">
-    <a [class.active]="listActive === 0" (click)="listActive = 0">未关联(0)</a>
-    <a [class.active]="listActive === 1" (click)="listActive = 1">未绑定(0)</a>
-    <a [class.active]="listActive === 2" (click)="listActive = 2">已绑定(0)</a>
+    <a [class.active]="listActive === 0" (click)="listActive = 0">未关联({{ disassociateList && disassociateList.length }})</a>
+    <a [class.active]="listActive === 1" (click)="listActive = 1">未绑定({{ unbindList && unbindList.length }})</a>
+    <a [class.active]="listActive === 2" (click)="listActive = 2">已绑定({{ bindList && bindList.length }})</a>
   </div>
-  <mat-tab-group class="tabs-nav-content" [selectedIndex]="listActive"  [animationDuration]="animationDuration">
+  <mat-tab-group class="tabs-nav-content" [selectedIndex]="listActive" [animationDuration]="animationDuration">
     <mat-tab>
-      <div matRipple routerLink="../identity-add" routerDirection="forward" class="common-add-btn"><span class="i-icon icon_add_circle_blue"></span>添加身份</div>
+    <div matRipple routerLink="../identity-add" routerDirection="forward" class="common-add-btn"><span class="i-icon icon_add_circle_blue"></span>添加身份</div>
       <ul class="tabs-nav-body">
         <li *ngFor="let item of disassociateList">
           <div>
-<!--            <p class="name">这是个身份名称</p>-->
             <p class="address">{{ item.address }}</p>
-<!--            <p class="associate">关联IP: 193:136.15.47:1212</p>-->
+<!--            <p class="ip">添加时间: {{ item.createdAt | dateFormat }}</p>-->
+          </div>
+        </li>
+      </ul>
+      <div class="tabs-nav-footer" *ngIf="disassociateList && disassociateList.length > 0">
+        <span mat-ripple class="i-icon icon_del"></span>
+        <div class="associate-btn" routerLink="../identity-associate" routerDirection="forward" mat-ripple>关联节点</div>
+      </div>
+      <div class="empty empty-person" *ngIf="disassociateList && disassociateList.length === 0">未关联的身份列表为空</div>
+    </mat-tab>
+    <mat-tab>
+      <ul class="tabs-nav-body">
+        <li *ngFor="let item of unbindList">
+          <div>
+            <!--            <p class="name">这是个身份名称</p>-->
+            <p class="address">{{ item.address }}</p>
+            <p class="ip">关联ip: {{ item.hostname + ':' + item.port }}</p>
+          </div>
+        </li>
+      </ul>
+      <div class="tabs-nav-footer" *ngIf="unbindList.length > 0">
+        <span mat-ripple class="i-icon icon_del"></span>
+        <div class="disassociate-btn" mat-ripple>取消关联</div>
+        <div class="bind-btn" mat-ripple (click)="bindIdentity()">绑定节点</div>
+      </div>
+      <div class="empty empty-person" *ngIf="unbindList.length === 0">未绑定的身份列表为空</div>
+    </mat-tab>
+    <mat-tab>
+      <ul class="tabs-nav-body">
+        <li *ngFor="let item of bindList">
+          <div>
+            <p class="name">{{ item.username || '未命名' }}</p>
+            <p class="address">{{ item.address }}</p>
+            <p class="ip">关联ip: {{ item.hostname + ':' + item.port }}</p>
           </div>
           <a><span class="i-icon icon_more"></span></a>
         </li>
       </ul>
-      <div class="tabs-nav-footer">
-        <span mat-ripple class="i-icon icon_del"></span>
-        <div class="associate-btn" mat-ripple>关联节点</div>
-      </div>
-    </mat-tab>
-    <mat-tab>
-      <div class="tabs-nav-footer">
+      <div class="tabs-nav-footer" *ngIf="bindList.length > 0">
         <span mat-ripple class="i-icon icon_del"></span>
         <div class="disassociate-btn" mat-ripple>取消关联</div>
         <div class="bind-btn" mat-ripple>绑定节点</div>
       </div>
-    </mat-tab>
-    <mat-tab>
+      <div class="empty empty-person" *ngIf="bindList.length === 0">已绑定的身份列表为空</div>
     </mat-tab>
   </mat-tab-group>
 </div>

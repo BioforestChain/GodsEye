@@ -9,7 +9,7 @@
   <div class="common-list selection-list" *ngIf="step === 1">
     <div class="split-block"></div>
     <mat-selection-list #selectionList>
-      <mat-list-option *ngFor="let item of nodeListWithIdentity" [value]="item.hostname">
+      <mat-list-option *ngFor="let item of nodeListWithIdentity" [value]="item">
         <div class="left">
           <p>{{item.hostname + ':' + item.port}}</p>
           <p>{{item.name}}</p>
