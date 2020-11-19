@@ -63,12 +63,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     this.nav.navigateForward(['chain', 'admin-manage', gensisBlockSignature])
   }
   async gotoAccountManagement() {
-    let url = ''
-    if (this.appService.userIsSuperAdmin) {
-      url = `/server/account-manage`
-    } else {
-      url = `/server/account-detail/${this.userInfo.email}`
-    }
+    let url = `/server/account-manage`
     await this.sidenav.close()
     this.nav.navigateRoot(url)
   }

@@ -8,6 +8,8 @@ import { LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import './login-reset.scss'
+import { AppService, UserInfo } from '@app/app.service'
+import { USER_ROLE, USER_STATUS } from '@helpers/constants'
 
 @Component({
   selector: 'login-reset',
@@ -40,15 +42,19 @@ export class LoginReset {
   public isShowPasswordConfirm = false
   public isShowPasswordOld = false
   public email
+  private userInfo: UserInfo
   constructor(
     private api: Api,
     private nav: NavController,
     private route: ActivatedRoute,
     private snackBar: SnackBar,
+    private appService: AppService,
     private loadingController: LoadingController
   ) {
     this.email = this.route.snapshot.paramMap.get('email')
     if (this.email === 'null') {
+      // 修改密码说明已经登录了，可以拿到userInfo
+      this.userInfo = this.appService.getUserInfo()
       this.form.addControl(
         'oldPassword',
         new FormControl(
@@ -65,28 +71,42 @@ export class LoginReset {
     }
   }
 
+  get needsReencryptIdentities() {
+    if (this.email === 'null') {
+      const info = this.userInfo
+      if (info) {
+        if (info.role !== USER_ROLE.Developer && info.status === USER_STATUS.NORMAL) {
+          return true
+        }
+      }
+    }
+    return false
+  }
+
   @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
     if (this.email === 'null') { // 修改密码
       const { oldPassword, newPassword } = this.form.value
-      // 重新加密上帝之眼的所有身份
-      const encryptedSecrets = await this.api.getEncryptedSecrets()
       const accounts = {}
-      for (const item of encryptedSecrets) {
-        const secret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecret)
-        const bind = item.address[0]
-        const address = await getAddressFromSecret(secret, bind)
-        if (address === item.address) {
-          accounts[address] = {
-            encryptedSecret: await mapp2pProtocolHelper.encrypt(newPassword, secret)
+      if( this.needsReencryptIdentities ) {
+          // 重新加密上帝之眼的所有身份
+          const encryptedSecrets = await this.api.getEncryptedSecrets()
+          for (const item of encryptedSecrets) {
+            const secret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecret)
+            const bind = item.address[0]
+            const address = await getAddressFromSecret(secret, bind)
+            if (address === item.address) {
+              accounts[address] = {
+                encryptedSecret: await mapp2pProtocolHelper.encrypt(newPassword, secret)
+              }
+              if (item.encryptedSecondSecret) {
+                const secondSecret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecondSecret)
+                accounts[address].encryptedSecondSecret = await mapp2pProtocolHelper.encrypt(newPassword, secondSecret)
+              }
+            }
           }
-          if (item.encryptedSecondSecret) {
-            const secondSecret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecondSecret)
-            accounts[address].encryptedSecondSecret = await mapp2pProtocolHelper.encrypt(newPassword, secondSecret)
-          }
-        }
-      }
+       }
       const res = await this.api.changePassword({ oldPassword: await cryptoSha256(oldPassword), newPassword: await cryptoSha256(newPassword), accounts })
       if (res.code === 0) {
         this.snackBar.success('l_passwordModifySuccess')
