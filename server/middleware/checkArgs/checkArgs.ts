@@ -166,6 +166,12 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             return args
         },
+        GET_AUTHORIZE_RECORD: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
+            return args
+        },
         SET_MAIL_SEND_CONFIG: async (ctx: KoaContext) => {
             const args = ctx.request.body || {}
             if (args.port) args.port = Number(args.port)

@@ -124,7 +124,18 @@ export class OperationalHelper {
      * @param gensisBlockSignature
      */
     async deleteNodeBatch(nodeIds: string[], gensisBlockSignature: string) {
-        await this.__nodeIdentityDB.model.deleteMany({ nodeId: { $in: nodeIds }, gensisBlockSignature })
+        // await this.__nodeIdentityDB.model.deleteMany({ nodeId: { $in: nodeIds }, gensisBlockSignature })
+        await this.__nodeIdentityDB.model.updateMany(
+            { nodeId: { $in: nodeIds } },
+            {
+                $unset: {
+                    key: 1,
+                    secondKey: 1,
+                    nodeId: 1,
+                    nodePassword: 1,
+                },
+            }
+        )
         await this.__nodeDB.model.deleteMany({ _id: { $in: nodeIds }, gensisBlockSignature })
     }
 
@@ -177,7 +188,7 @@ export class OperationalHelper {
         const MagicObject = await generateMagicObject(gensisBlockSignatures)
         for (const user of users) {
             ;(user as any).magics = [] as string[]
-            ;(user!.bindingGensisBlockSignatures as string[]).forEach(signature => {
+            ;(user!.bindingGensisBlockSignatures as string[]).forEach((signature) => {
                 if (MagicObject[signature]) (user as any).magics.push(MagicObject[signature])
             })
         }

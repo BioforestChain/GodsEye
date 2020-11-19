@@ -12,7 +12,7 @@ export class BaseUtil {
     constructor() {}
 
     sleep(ms: number) {
-        return new Promise(cb => setTimeout(cb, ms))
+        return new Promise((cb) => setTimeout(cb, ms))
     }
 
     /**
@@ -69,7 +69,7 @@ export class BaseUtil {
         let files = []
         if (fs.existsSync(dirPath)) {
             files = fs.readdirSync(dirPath)
-            files.forEach(file => {
+            files.forEach((file) => {
                 let curPath = path.join(dirPath, file)
                 if (fs.statSync(curPath).isDirectory()) {
                     this.deleteDir(curPath)
@@ -89,7 +89,7 @@ export class BaseUtil {
      */
     flatten<T>(value: T[][]): T[] {
         let returnArr: T[] = []
-        value.map(v => {
+        value.map((v) => {
             returnArr = returnArr.concat(v)
         })
         return returnArr
@@ -129,17 +129,18 @@ export class BaseUtil {
         let failCount = 0
         let successInfo: any[] = []
         let failInfo: any[] = []
-        returnArr.map(value => {
+        returnArr.map((value) => {
+            const info = value
             if (value.success === true) {
                 //todo 加address
                 successCount++
-                successInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data, arg: value.arg })
+                successInfo.push(info)
                 if (slicen) {
                     logger.info(`${type}成功 `, value.data)
                 }
             } else {
                 failCount++
-                failInfo.push({ hostname: value.hostname, port: value.port, message: value.message, data: value.data, arg: value.arg })
+                failInfo.push(info)
                 if (slicen) {
                     logger.info(`${type}失败 `, value.data)
                 }
@@ -235,7 +236,7 @@ export class BaseUtil {
 
             fs.mkdirSync(unzipPath, { recursive: true })
             const unzipperExtractor = unzipper.Extract({ path: unzipPath })
-            unzipperExtractor.on('error', err => {
+            unzipperExtractor.on('error', (err) => {
                 logger.error(`Get an error when unzip package, unzipPath: ${unzipPath} err:`, err)
                 return reject(new CustomError(RESPONSE_CODE.UNZIP_ERROR))
             })
@@ -245,7 +246,7 @@ export class BaseUtil {
             logger.info(`${zipFile}解压开始`)
             rs.pipe(unzipperExtractor)
 
-            rs.on('data', chunk => {
+            rs.on('data', (chunk) => {
                 // logger.debug(`${zipFile}解压中`);
             })
             rs.on('end', () => {
