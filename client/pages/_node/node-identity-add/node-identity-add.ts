@@ -11,8 +11,7 @@ import { getAddressFromSecret, getFileJson, guid } from '@helpers/utils'
 import { FILE_SIZE_LIMIT } from '@helpers/constants'
 import { DB } from '@helpers/db'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
-import { enterLeaveAnimation } from '@helpers/animations'
-import { stepAnimation } from '@pages/_node/node-add/node-add'
+import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
 
 @Component({
   selector: 'node-identity-add',

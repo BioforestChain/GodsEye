@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { cryptoSha256, getAddressFromSecret } from '@helpers/utils'
-import { enterLeaveAnimation } from '@helpers/animations'
+import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
 import { hwKeyInterceptor } from '@helpers/utils'
 import './node-identity-associate.scss'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
@@ -18,7 +18,7 @@ import { DB } from '@helpers/db'
 @Component({
   selector: 'node-identity-associate',
   templateUrl: 'node-identity-associate.html',
-  animations:[enterLeaveAnimation]
+  animations:[enterLeaveAnimation, stepAnimation]
 })
 export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionIdentityList') selectionIdentityList

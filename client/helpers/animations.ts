@@ -13,6 +13,11 @@ export const enterLeaveAnimation = trigger('enterLeave',[
   transition('leave=>enter',[animate(`${AnimationDuration} linear`)]),
 ])
 
+export const stepAnimation = trigger('stepTrigger', [
+  transition(':increment', [style({ transform: 'translateX(100%)' }), animate('.15s')]),
+  transition(':decrement', [style({ transform: 'translateX(-100%)' }), animate('.15s')]),
+])
+
 export const slideInOutAnimation = trigger('routeAnimation', [
   state(
     '*',

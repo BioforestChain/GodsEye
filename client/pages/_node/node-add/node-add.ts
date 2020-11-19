@@ -11,12 +11,8 @@ import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
 import { animate, trigger, state, style, transition } from '@angular/animations'
 
 import './node-add.scss'
-import { enterLeaveAnimation } from '@helpers/animations'
+import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
 
-export const stepAnimation = trigger('stepTrigger', [
-  transition(':increment', [style({ transform: 'translateX(100%)' }), animate('.15s')]),
-  transition(':decrement', [style({ transform: 'translateX(-100%)' }), animate('.15s')]),
-])
 @Component({
   selector: 'node-add',
   templateUrl: 'node-add.html',
