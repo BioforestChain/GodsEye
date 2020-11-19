@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewChildren } from '@angular/core'
 import { ViewWillEnter, ViewWillLeave, NavController, LoadingController } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
@@ -23,7 +23,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   @ViewChild('stickyMenu') stickyMenu
   @ViewChild('menu') menu
   @ViewChild('listHeader') listHeader
-  @ViewChild('listBody') listBody
+  @ViewChildren('listBody') listBody
   @ViewChild('tabGroup') tabGroup
   // 子页面
   @ViewChild('nodeListPerformance') nodeListPerformance
