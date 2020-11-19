@@ -26,7 +26,7 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [animationDuration]="animationDuration" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="1" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
       <node-list-performance #nodeListPerformance></node-list-performance>
     </mat-tab>
@@ -94,7 +94,7 @@
           </mat-tab>
           <mat-tab>
             <div class="empty" *ngIf="nodeListMy.length === 0">我添加的节点为空</div>
-            <ul class="list-content-body" #listBody>
+            <ul class="tabs-nav-body" #listBody>
               <li [ngClass]="[item.status!==1?'connecting':'']" *ngFor="let item of nodeListMy" (click)="gotoDetail(item)">
                 <div class="detail">
                   <span class="ip">{{ item.hostname + ':' + item.port }}</span>
@@ -105,7 +105,7 @@
                   <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
                   <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
                 </div>
-                <div class="node-name">{{ item.name }}</div>
+                <div class="node-name">{{ item.name || '未命名' }}</div>
                 <div class="address">
                   <div *ngIf="item.addressList && item.addressList.length > 0">
                     <span>{{item.addressList[0].address}}({{item.addressList.length}})</span>
@@ -125,11 +125,12 @@
           </mat-tab>
           <mat-tab>
             <div class="empty" *ngIf="nodeListClose.length === 0">已关闭节点为空</div>
-            <ul class="list-content-body" #listBody>
+            <ul class="tabs-nav-body" #listBody>
               <li *ngFor="let item of nodeListClose" (click)="gotoDetail(item)">
                 <div class="detail">
                   <span class="ip">{{ item.hostname + ':' + item.port }}</span>
                 </div>
+                <div class="node-name">{{ item.name || '未命名' }}</div>
                 <div class="address"></div>
                 <div class="line"></div>
                 <div class="equity">

@@ -7,7 +7,7 @@
 
 <ion-content>
   <div class="common-list selection-list" [class.hidden]="step !== 1" [@stepTrigger]="step">
-    <content-tip text="仅能关联自己添加的身份到节点上" subject="node-shutdown" type="warn"></content-tip>
+    <content-tip text="仅能关联自己添加的身份到节点上" type="warn"></content-tip>
     <mat-selection-list #selectionIdentityList>
       <mat-list-option *ngFor="let item of identityList" [value]="item">
         <div class="left">
@@ -21,10 +21,10 @@
     </div>
     <div class="empty" *ngIf="identityList && identityList.length === 0 && step === 1">可以关联的身份列表为空</div>
   </div>
-  
+
 
   <div class="common-list selection-list" [class.hidden]="step !== 2" [@stepTrigger]="step">
-    <content-tip text="仅能将身份关联到已校验密码的节点" subject="node-shutdown" type="warn"></content-tip>
+    <content-tip text="仅能将身份关联到已校验密码的节点" type="warn"></content-tip>
     <mat-selection-list #selectionNodeList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item">
         <div class="left">
@@ -40,5 +40,4 @@
     </div>
     <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 2">可以关联的节点列表为空</div>
   </div>
-  
 </ion-content>

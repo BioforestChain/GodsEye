@@ -9,7 +9,7 @@ import { AppService } from '@app/app.service'
 })
 export class ContentTip implements OnInit {
   @Input() text = ''
-  @Input() subject = ''
+  @Input() subject? = ''
   @Input() type: 'info' | 'warn' = 'info'
   show = false
   cache = this.appService.getUserUICache()
@@ -22,7 +22,7 @@ export class ContentTip implements OnInit {
   }
   close(){
     this.show = false
-    this.cache[this.subject] = true
-    this.appService.setUserUICache(this.cache)
+    // this.cache[this.subject] = true
+    // this.appService.setUserUICache(this.cache)
   }
 }
