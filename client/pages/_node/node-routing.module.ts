@@ -49,6 +49,7 @@ import { NodeIdentity } from './node-identity/node-identity'
 import { NodeIdentityAll } from './node-identity-all/node-identity-all'
 import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
 import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
+import { NodeIdentityAssociate } from './node-identity-associate/node-identity-associate'
 
 import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeUpdateHelper } from './node-update-helper'
@@ -81,6 +82,7 @@ const routes: Routes = [
       { path: 'update', component: NodeUpdate },
       { path: 'identity/:id', component: NodeIdentity },
       { path: 'identity-all', component: NodeIdentityAll },
+      { path: 'identity-associate', component: NodeIdentityAssociate },
       { path: 'notification-management', component: NodeNotificationManagement },
       { path: '**', redirectTo: 'list' },
     ],
@@ -113,6 +115,7 @@ const routes: Routes = [
     NodeDaQueryTransactionDetail,
     NodeNotificationManagement,
     NodeIdentityAdd,
+    NodeIdentityAssociate,
     ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent

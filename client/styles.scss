@@ -457,6 +457,7 @@ mat-checkbox.common {
       flex-direction: row !important;
       padding-right: 0 !important;
       .left {
+        word-break: break-all;
         flex: 1;
         p {
           line-height: $size-24;
@@ -542,6 +543,7 @@ mat-checkbox.common {
     flex-direction: row;
     border-bottom: 1px solid $color-bg;
     .left {
+      word-break: break-all;
       flex: 1;
       p {
         line-height: $size-24;

@@ -51,8 +51,8 @@ export class DBNodes {
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }
-  async getNodeById({ _id }) {
-    const node = await this.store.get({_id})
+  async getNodeById(_id) {
+    const node = await this.store.get(_id)
     if (node && node.s) return this.deserialize(node.s) as Node
     return null
   }
