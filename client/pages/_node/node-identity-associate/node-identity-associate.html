@@ -6,7 +6,7 @@
 </ion-header>
 
 <ion-content>
-  <div class="common-list selection-list" [class.hidden]="step !== 1">
+  <div class="common-list selection-list" [class.hidden]="step !== 1" [@stepTrigger]="step">
     <content-tip text="仅能关联自己添加的身份到节点上" subject="node-shutdown" type="warn"></content-tip>
     <mat-selection-list #selectionIdentityList>
       <mat-list-option *ngFor="let item of identityList" [value]="item">
@@ -19,10 +19,11 @@
       <div class="common-list-all" *ngIf="identityList" (click)="setSelectIdentityAll()"><mat-pseudo-checkbox [state]="selectIdentityAll"></mat-pseudo-checkbox>全选（{{selectionIdentityList.selectedOptions.selected.length}}/{{ identityList.length }}）</div>
       <button mat-button class="normal" [disabled]="selectionIdentityList.selectedOptions.selected.length === 0" (click)="confirmSelectIdentity()">{{ 'confirm' | fanyi }}</button>
     </div>
+    <div class="empty" *ngIf="identityList && identityList.length === 0 && step === 1">可以关联的身份列表为空</div>
   </div>
-  <div class="empty" *ngIf="identityList && identityList.length === 0 && step === 1">可以关联的身份列表为空</div>
+  
 
-  <div class="common-list selection-list" [class.hidden]="step !== 2">
+  <div class="common-list selection-list" [class.hidden]="step !== 2" [@stepTrigger]="step">
     <content-tip text="仅能将身份关联到已校验密码的节点" subject="node-shutdown" type="warn"></content-tip>
     <mat-selection-list #selectionNodeList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item">
@@ -37,6 +38,7 @@
       <div class="common-list-all" *ngIf="nodeList" (click)="setSelectNodeAll()"><mat-pseudo-checkbox [state]="selectNodeAll"></mat-pseudo-checkbox>全选（{{selectionNodeList.selectedOptions.selected.length}}/{{ nodeList.length }}）</div>
       <button mat-button class="normal" [disabled]="selectionNodeList.selectedOptions.selected.length === 0" (click)="confirmSelectNode()">{{ 'confirm' | fanyi }}</button>
     </div>
+    <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 2">可以关联的节点列表为空</div>
   </div>
-  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 2">可以关联的节点列表为空</div>
+  
 </ion-content>
