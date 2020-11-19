@@ -17,9 +17,9 @@ export class DBUsers {
     const s = UIUserModel.fromObject(user)
     await this.store.put({ uid: user.uid, email: user.email, s: this.serialize(s) })
   }
-  async deleteUser(uid: string) {
-    await this.store.delete(uid)
-  }
+  // async deleteUser(uid: string) {
+  //   await this.store.delete(uid)
+  // }
   async getUser(uid) {
     const user = await this.store.get(uid)
     if (user && user.s) return this.deserialize(user.s) as User

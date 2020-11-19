@@ -7,23 +7,15 @@ export class UIServerModel extends Message<UIServerModel> {
   name!: string
   @Field.d(UIServerModel.INC++, 'string')
   host!: string
-  @Field.d(UIServerModel.INC++, 'uint32')
-  createTime!: number
 }
 
 @Type.d('node')
 export class UINodesModel extends Message<UINodesModel> {
   static INC = 1
   @Field.d(UINodesModel.INC++, 'string')
-  serverName!: string
-  @Field.d(UINodesModel.INC++, 'string')
-  gensisBlockSignature!: string
+  _id!: string
   @Field.d(UINodesModel.INC++, 'string')
   password!: string
-  @Field.d(UINodesModel.INC++, 'string')
-  uid!: string
-  @Field.d(UINodesModel.INC++, 'string')
-  _id!: string
 }
 
 @Type.d('user')

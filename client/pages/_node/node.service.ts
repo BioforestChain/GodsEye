@@ -8,10 +8,10 @@ import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
 import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
-import XLSX from 'xlsx'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import { ApiNodeListItem } from 'types/api'
+import XLSX from 'xlsx'
 
 const s2ab = function(s) {
   let buf = new ArrayBuffer(s.length)
@@ -21,20 +21,19 @@ const s2ab = function(s) {
 }
 
 export interface NodeDetail extends ApiNodeListItem {
-  _id: string
-  addressList: { address: string; username: string }[]
+  addressList?: { address: string; username: string }[]
   delay?: number
   osType?: string
   accumulativeReward?: number
   height?: number
   version?: string
   status: NODE_LIST_TYPE // 开机/关机/加载中
-  identityStatus: NODE_LIST_TYPE // 有无身份
-  bindIdentityStatus: NODE_LIST_TYPE // 有无绑定身份
+  identityStatus?: NODE_LIST_TYPE // 有无身份
+  bindIdentityStatus?: NODE_LIST_TYPE // 有无绑定身份
   hasUpdate: boolean
   // 节点当前是否处于更新中
   // 更新中的节点也需要在更新页面展示，除了需要hasUpdate判断，还需要多加一个更新中的判断
-  isUpdating: boolean
+  isUpdating?: boolean
   hasAuth: boolean
 }
 
@@ -177,6 +176,7 @@ export class NodeService {
     this.nodeListSubject.next(this.nodeList)
     return detail
   }
+  // node indexDB
   private findIdByHost(host: string){
     const target = this.nodeList.find(x => x.hostname === host)
     return target&&target._id
@@ -197,27 +197,13 @@ export class NodeService {
     return nodes
   }
   async deleteDbNode(host: string) {
-    await this.db.nodes.deleteNodeById({ _id:this.findIdByHost(host) })
+    await this.db.nodes.deleteNodeById(this.findIdByHost(host))
   }
   async addNode(node: { _id: string; password: string; }) {
-    const entity = {
-      serverName: this.serverInfo.name,
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      uid: this.userInfo.uid,
-      ...node,
-    }
-    await this.db.nodes.addNode(entity)
+    await this.db.nodes.addNode(node)
   }
   async addNodes(nodes: { _id: string; password: string; }[] ) {
-    const entities = nodes.map(node => {
-      return {
-        serverName: this.serverInfo.name,
-        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-        uid: this.userInfo.uid,
-        ...node,
-      }
-    })
-    await this.db.nodes.addNodes(entities)
+    await this.db.nodes.addNodes(nodes)
   }
   // 数据分析相关功能
   daTableDataTransfer(data) {

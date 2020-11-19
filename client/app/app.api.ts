@@ -152,10 +152,6 @@ export class Api {
   // deleteNodeIdentity(params: { hostname: string; gensisBlockSignature: string; address: string }) {
   //   return this.ajax.delete('/node/identity', params)
   // }
-  // 批量删除身份
-  batchDeleteNodeIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
-    return this.ajax.delete('/node/identity/batch', params)
-  }
   // 批量关闭节点
   batchNodeClose(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
     return this.ajax.put('/node/close/batch', params)
@@ -295,6 +291,10 @@ export class Api {
   // 批量添加身份
   batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [address: string]: { encryptedSecret: string, encryptedSecondSecret?: string } } }) {
     return this.ajax.post('/node/identity/batch', params)
+  }
+  // 批量删除身份
+  batchDeleteNodeIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
+    return this.ajax.delete('/node/identity/batch', params)
   }
   batchBindNodeIdentity(params: { nodeIds: string[]; gensisBlockSignature: string }) {
     return this.ajax.put('/node/identity/binding/batch', params)

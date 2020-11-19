@@ -20,6 +20,7 @@ node-identity {
           .name {
             font-size: $size-16;
             font-weight: $semi-bold;
+            word-break: break-all;
             span {
               margin-left: $size-8;
               font-size: 0.83rem;

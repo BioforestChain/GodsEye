@@ -13,8 +13,8 @@ const versions = [
     version: 3,
     schema: {
       servers: '&name,&host',
-      nodes: '&_id,uid,[serverName+gensisBlockSignature+uid]',
-      users: '&uid,email',
+      nodes: '&_id',
+      users: '&uid',
     },
     upgrade: async (old: Dexie, current: Dexie) => {
       if (await Dexie.exists(old.name)) {
