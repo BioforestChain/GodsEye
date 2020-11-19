@@ -42,6 +42,7 @@ export class LoginAccount {
     const res = await this.api.login({ email, password })
 
     if (res.code === 0) {
+      this.appService.setUserInfo(Object.assign({}, { email }, res.data))
       if (res.data.status === 1) {
         const sub = this.confirm
           .open({
@@ -58,7 +59,6 @@ export class LoginAccount {
           })
       } else {
         await this.db.users.addUser({ email, password: this.form.value.password, uid: res.data.uid })
-        this.appService.setUserInfo(Object.assign({}, { email }, res.data))
         if( res.data.role === USER_ROLE.Developer ) {
           this.nav.navigateRoot(['server', 'account-detail', email])          
         } else {

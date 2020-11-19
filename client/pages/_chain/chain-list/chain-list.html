@@ -18,7 +18,7 @@
         <div class="menu">
           <a class="menu-item" (click)="gotoAccountManagement()">
             <div>
-              <span>{{ (appService.userIsSuperAdmin ? 'c_accountManagement' : '账号详情') | fanyi }}</span>
+              <span>{{ 'c_accountManagement' | fanyi }}</span>
               <div class="user-info">
                 <span>{{userInfo.name}}</span>
                 <span>{{userInfo.email}}</span>
