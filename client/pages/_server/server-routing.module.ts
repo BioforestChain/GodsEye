@@ -28,6 +28,8 @@ import { ServerAccountDetail } from './server-account-detail/server-account-deta
 import { ServerAccountAdd } from './server-account-add/server-account-add'
 import { ServerManage } from './server-manage/server-manage'
 import { MailServerManage } from './mail-server-manage/mail-server-manage'
+import { AuthorizationManagement } from './authorization-management/authorization-management'
+import { AuthorizationKeySetting } from './authorization-key-setting/authorization-key-setting'
 
 const routes: Routes = [
   {
@@ -43,6 +45,8 @@ const routes: Routes = [
       { path: 'account-detail/:email', component: ServerAccountDetail },
       { path: 'account-add', component: ServerAccountAdd },
       { path: 'account-chain-bind/:email/:from', component: ServerAccountChainBind },
+      { path: 'authorization-management', component: AuthorizationManagement },
+      { path: 'authorization-key-setting', component: AuthorizationKeySetting },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -61,6 +65,8 @@ const routes: Routes = [
     ServerAccountDetail,
     ServerAccountManage,
     ServerAccountChainBind,
+    AuthorizationManagement,
+    AuthorizationKeySetting,
   ],
   imports: [
     IonicModule,

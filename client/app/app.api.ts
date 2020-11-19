@@ -4,7 +4,56 @@ import { SnackBar } from '@helpers/snackbar'
 import { env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
 import { Router } from '@angular/router'
-import { ChangePasswordResponse, GetNodeListResponse } from 'types/api'
+interface ApiResponse<T> {
+  code: number
+  data?: T
+}
+
+export interface ApiNodeListItem {
+  _id: string
+  hostname: string
+  port: number
+  createdAt: string
+  updatedAt: string
+  name: string
+  password: string
+  creator: string
+}
+export type GetNodeListResponse = ApiResponse<{
+  [type: string]: ApiNodeListItem[]
+}>
+
+export interface ApiChangePasswordResult {
+  successCount: number
+  failCount: number
+  successInfo: {
+    hostname: string
+    port: number
+    nodeId: string
+  }[]
+  failInfo: any[]
+  message: string
+  data: any
+  arg: any
+}
+export type ChangePasswordResponse = ApiResponse<ApiChangePasswordResult>
+
+export enum AuthorizationStatus {
+  Success = 0,
+  Fail = 1,
+}
+export interface ApiAuthorizationRecord {
+  username: string
+  sequenceCode: string
+  orderNumber: string
+  target: string
+  status: AuthorizationStatus
+  message: string
+  updatedAt: string
+  createdAt: string
+}
+export type GetAuthorizationRecordsResponse = ApiResponse<ApiAuthorizationRecord[]>
+
 
 var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
@@ -330,5 +379,9 @@ export class Api {
   // 给序列码授权
   getAuthorize(params: { sequenceCode: string, orderNumber: string }) {
     return this.ajax.put('/authorize', params)
+  }
+  // 获取授权记录
+  getAuthorizationRecords() : Promise<GetAuthorizationRecordsResponse> {
+    return this.ajax.get('/authorize/record')
   }
 }

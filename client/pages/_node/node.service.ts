@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
-import { Api } from '@app/app.api'
+import { Api, ApiNodeListItem } from '@app/app.api'
 import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
 import { DB } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
@@ -10,7 +10,6 @@ import { saveFile } from '@helpers/content-downloader'
 import { SnackBar } from '@helpers/snackbar'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
-import { ApiNodeListItem } from 'types/api'
 import XLSX from 'xlsx'
 
 const s2ab = function(s) {

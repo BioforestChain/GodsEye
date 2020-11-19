@@ -30,6 +30,13 @@
             <div>邮箱服务器管理</div>
             <span class="i-icon icon_more"></span>
           </a>
+          <a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/server/authorization-management" routerDirection="root">
+            <div>
+              授权管理
+              <span class="error-empty-authkey" *ngIf="!hasAuthorizationKey">当前密钥为空，无法授权</span>
+            </div>
+            <span class="i-icon icon_more"></span>
+          </a>
           <!--todo: 下个版本-->
           <!--<a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/node/notification-management" routerDirection="root">
             <div>通知管理</div>
