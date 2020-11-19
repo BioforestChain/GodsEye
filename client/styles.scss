@@ -618,6 +618,7 @@ mat-checkbox.common {
         position: relative;
         text-align: right;
         padding-right: 1.2rem;
+        margin-left: 1rem;
         span {
           position: absolute;
           float: right;
@@ -627,6 +628,21 @@ mat-checkbox.common {
       }
     }
   }
+  &.type-1 {
+    ul {
+      width: fit-content;
+      min-width: 25.25rem;
+      max-width: 28.25rem;
+      li {
+        p {
+          width: unset;
+        }
+      }
+    }
+    button {
+      margin-bottom: 2rem;
+    }
+  }
   button {
     width: 25.25rem;
     // TODO: 居中导致页面动画问题
@@ -634,6 +650,7 @@ mat-checkbox.common {
     margin-top: 2.33rem;
     display: block;
   }
+
 }
 .result-list-page {
   position: absolute;

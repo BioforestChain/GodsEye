@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core'
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
@@ -9,12 +9,14 @@ import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import { NodeListModalIdentityDisassociate } from '../node-list-modal-identity-disassociate/node-list-modal-identity-disassociate'
 import { NodeListModalIdentityDelete } from '../node-list-modal-identity-delete/node-list-modal-identity-delete'
+import { ResultPage } from '@components/result-page/result-page'
 
 @Component({
   selector: 'node-list-identity',
   templateUrl: 'node-list-identity.html',
 })
 export class NodeListIdentity implements OnInit, OnDestroy {
+  @ViewChild('bindIdentityResult') bindIdentityResult
   animationDuration = AnimationDuration
   chainInfo = this.appService.getChainInfo()
   listActive: 0 | 1 | 2 = 0
@@ -22,10 +24,10 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   bindList = []
   unbindList = []
   associateList = []
-  addressListAll = [] // 已绑定的所有地址 => 用来过滤出已关联且已绑定
   nodeList = []
   nodeListWithIdentity = []
   nodeListSub
+  bindIdentityResultModal
   deleteIdentityModal
   disassociateIdentityModal
   constructor(
@@ -46,6 +48,7 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     })
   }
   ngOnDestroy() {
+    if (this.bindIdentityResultModal) this.bindIdentityResultModal.dismiss()
     if (this.deleteIdentityModal) this.deleteIdentityModal.dismiss()
     if (this.disassociateIdentityModal) this.disassociateIdentityModal.dismiss()
   }
@@ -104,30 +107,36 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     const nodeIds = this.nodeListWithIdentity.map(item => item._id)
     const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds })
     if (res.code === 0) {
-      // this.result = res.data
-      // this.result.successNodeList = {}
-      // this.result.failNodeList = {}
-      // this.nodeListWithIdentity.forEach(item => {
-      //   this.result.successNodeList[item.hostname] = []
-      //   this.result.failNodeList[item.hostname] = []
-      // })
-      // res.data.successInfo.forEach(item => {
-      //   this.result.successNodeList[item.hostname].push(item.data.address)
-      // })
-      // res.data.failInfo.forEach(item => {
-      //   this.result.failNodeList[item.hostname].push(item.data.address)
-      // })
-      // this.result.selectedList = this.selectedList
-      // this.step = 2
-      // this.selectionList = []
-      // this.nodeService.updateNodeList()
-      debugger
+      this.result = res.data
+      this.result.successNodeList = {}
+      this.result.failNodeList = {}
+      this.nodeListWithIdentity.forEach(item => {
+        this.result.successNodeList[item.hostname + ':' + item.port] = []
+        this.result.failNodeList[item.hostname + ':' + item.port] = []
+      })
+      res.data.successInfo.forEach(item => {
+        this.result.successNodeList[item.hostname + ':' + item.port].push(item.data.address)
+      })
+      res.data.failInfo.forEach(item => {
+        this.result.failNodeList[item.hostname + ':' + item.port].push(item.data.address)
+      })
+      this.result.selectedList = this.nodeListWithIdentity.map(item => item.hostname + ':' + item.port)
+      // 展示结果
+      this.showBindIdentityResult()
+      // 刷新节点和身份哦
+      this.reload()
+      this.nodeService.updateNodeList()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
-    // const res = this.api.
   }
-
+  async showBindIdentityResult() {
+    this.bindIdentityResultModal = await this.modal.create({
+      component: ResultPage,
+      componentProps: { result: this.result },
+    })
+    await this.bindIdentityResultModal.present()
+  }
   async deleteIdentity(listType: 'disassociateList' | 'unbindList') {
     this.deleteIdentityModal = await this.modal.create({
       component: NodeListModalIdentityDelete,

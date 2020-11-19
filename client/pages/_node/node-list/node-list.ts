@@ -8,7 +8,6 @@ import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
-import { asyncLoadingGenerator } from '@helpers/decorators'
 import moment from 'moment'
 import './node-list.scss'
 
@@ -69,6 +68,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     if (this.scrollSub) this.scrollSub.unsubscribe()
   }
   async ionViewWillEnter() {
+    this.reload()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
         const da = moment(a.createdAt).toDate().getTime()
@@ -110,10 +110,13 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         case 0: await this.nodeListPerformance.reload(); break;
         // 节点管理
         case 1: {
-          await this.nodeService.updateNodeList()
-          setTimeout(() => {
-            this.onContentScroll()
-          }, 500)
+          // 下拉刷新触发，其他时候均为主动触发
+          if (event) {
+            await this.nodeService.updateNodeList()
+            setTimeout(() => {
+              this.onContentScroll()
+            }, 500)
+          }
           break
         }
         // 身份管理

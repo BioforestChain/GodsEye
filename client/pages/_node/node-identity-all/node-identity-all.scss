@@ -3,19 +3,5 @@ node-identity-all {
    font-size: 1.16666rem;
    color: $color-text-subheading;
  }
-  .result-page {
-    ul {
-      width: fit-content;
-      min-width: 25.25rem;
-      max-width: 28.25rem;
-      li {
-        p {
-          width: unset;
-        }
-      }
-    }
-    button {
-      margin-bottom: 2rem;
-    }
-  }
+
 }
