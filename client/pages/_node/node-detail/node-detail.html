@@ -48,7 +48,7 @@
     <div class="node-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="tag-and-delay">
       <!-- <div class="tag"><span>{{'n_otherConfig'|fanyi}}</span></div>-->
-      <div [ngClass]="['delay', delayStatus]">{{ 'delay' | fanyi }}{{ node.delay }}ms</div>
+      <node-delay class="delay" [delay]="node.delay"></node-delay>
     </div>
     <div class="highlight">
       <div class="detail-item">

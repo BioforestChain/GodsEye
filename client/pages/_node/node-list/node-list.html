@@ -69,7 +69,7 @@
                   <span class="ip">{{ item.hostname + ':' + item.port }}</span>
                   <!--<span class="state">其他配置</span>-->
                   <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
-                  <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
+                  <node-delay *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected']" [delay]="item.delay"></node-delay>
                   <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
                   <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
                   <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>
@@ -100,7 +100,7 @@
                   <span class="ip">{{ item.hostname + ':' + item.port }}</span>
                   <!--<span class="state">其他配置</span>-->
                   <span *ngIf="item.status === 0" class="delay connect status-connecting">{{ '连接中' }}</span>
-                  <span *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected',getDelayStatus(item.delay)]">{{ item.delay }}ms</span>
+                  <node-delay *ngIf="item.status === 1" [ngClass]="['delay','connect','status-connected']" [delay]="item.delay"></node-delay>
                   <span *ngIf="item.status === 2" class="delay connect status-closed">{{ '已关闭' }}</span>
                   <span *ngIf="item.status === 10" class="delay connect status-invalid">{{ '已失效' }}</span>
                   <span *ngIf="item.status === 11" class="delay connect status-not-match">{{ '链不匹配' }}</span>

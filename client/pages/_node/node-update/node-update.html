@@ -20,7 +20,7 @@
           <div *ngIf="item.upgradeStatus!=='unstarted'" [ngClass]="['right','status-'+item.upgradeStatus]">
             {{statusObject[item.upgradeStatus]}}
           </div>
-          <div *ngIf="item.upgradeStatus==='unstarted'" class="right">{{ item.delay || '--' }}ms</div>
+          <node-delay *ngIf="item.upgradeStatus==='unstarted'" class="right" [delay]="item.delay"></node-delay>
         </div>
       </li>
     </ul>

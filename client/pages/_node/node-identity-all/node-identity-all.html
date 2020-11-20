@@ -15,7 +15,7 @@
           <p>{{item.name}}</p>
           <p class="identity-count">已绑定身份：{{item.addressList.length}}&nbsp;&nbsp;&nbsp;&nbsp;待绑定身份：{{item.identityList.length}}</p>
         </div>
-        <div class="right">{{ item.delay || '--' }}ms</div>
+        <node-delay class="right" [delay]="item.delay"></node-delay>
       </mat-list-option>
     </mat-selection-list>
     <div class="common-list-bottom" *ngIf="nodeListWithIdentity && nodeListWithIdentity.length > 0 && step === 1">

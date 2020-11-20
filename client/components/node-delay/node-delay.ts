@@ -7,8 +7,11 @@ import './node-delay.scss'
   templateUrl: 'node-delay.html',
 })
 export class NodeDelay {
-  @Input() delay = 0
+  @Input() delay:any = 0
   get delayStatus() {
+    if ( this.delay === undefined) {
+      return 'invalid'
+    }
     const d = this.delay
     if (d < 500) return 'low'
     else if (d >= 500 && d < 3000) return 'medium'

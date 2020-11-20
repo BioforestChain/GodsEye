@@ -183,10 +183,4 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       this.nav.navigateForward(['node', 'detail', item._id])
     }
   }
-  getDelayStatus(d: number) {
-    if (d < 500) return 'low'
-    else if (d >= 500 && d < 3000) return 'medium'
-    if (d > 300) return 'high'
-    return 'low'
-  }
 }
