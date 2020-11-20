@@ -10,5 +10,8 @@ node-delay {
     &.low {
       color: $color-success;
     }
+    &.invalid {
+      color: $color-invalid;
+    }
   }
 }

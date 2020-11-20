@@ -68,13 +68,6 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       this.dialogRef.close()
     }
   }
-  get delayStatus() {
-    const d = this.node.delay
-    if (d < 500) return 'low'
-    else if (d >= 500 && d < 3000) return 'medium'
-    if (d > 300) return 'high'
-    return 'low'
-  }
   get isMyNode() {
     if (!this.node || !this.userInfo) {
       return false

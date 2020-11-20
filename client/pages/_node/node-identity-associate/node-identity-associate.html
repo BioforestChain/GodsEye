@@ -31,7 +31,7 @@
           <p>{{item.hostname + ':' + item.port}}</p>
           <p>{{item.name}}</p>
         </div>
-        <div class="right">{{ item.delay || '--' }}ms</div>
+        <node-delay class="right" [delay]="item.delay"></node-delay>
       </mat-list-option>
     </mat-selection-list>
     <div class="common-list-bottom" *ngIf="nodeList && nodeList.length > 0 && step === 2">
