@@ -83,7 +83,7 @@ const routes: Routes = [
       { path: 'update', component: NodeUpdate },
       { path: 'identity/:id', component: NodeIdentity },
       { path: 'identity-all', component: NodeIdentityAll },
-      { path: 'identity-associate', component: NodeIdentityAssociate },
+      { path: 'identity-associate/:from', component: NodeIdentityAssociate },
       { path: 'notification-management', component: NodeNotificationManagement },
       { path: '**', redirectTo: 'list' },
     ],

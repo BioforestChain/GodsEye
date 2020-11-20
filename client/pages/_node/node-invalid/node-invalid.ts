@@ -105,7 +105,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data.success) {
         this.snackBar.success('校验成功')
-        await this.changePasswordLocal([{ _id: this.selectedNode._id, password: nodePassword }])
+        await this.changePasswordLocal([{ host: this.selectedNode.hostname, _id: this.selectedNode._id, password: nodePassword }])
         await this.nodeService.addNode({ _id: this.selectedNode._id, password: nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
@@ -135,7 +135,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
           gensisBlockSignature: this.chainInfo.gensisBlockSignature,
           data: { systemKey }
         }))
-        nodeArr.push({ host: node.hostname, password: nodePassword })
+        nodeArr.push({ host: node.hostname, _id: node._id, password: nodePassword })
       })
     } else {
       if (!this.file) return
@@ -172,7 +172,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
             gensisBlockSignature: this.chainInfo.gensisBlockSignature,
             data: { systemKey }
           }))
-          nodeArr.push({ host: node.hostname, password: item.password })
+          nodeArr.push({ host: node.hostname, _id: node._id, password: item.password })
         }
         if (nodeArr.length === 0) return this.errorMessage = '文件中未发现可以校验密码的节点'
 
@@ -209,6 +209,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     this.step = 4
   }
   async changePasswordLocal(nodeArr) {
+    debugger
     if (nodeArr.length === 0) return
     const params = {}
     const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: nodeArr.map(node => node._id) })

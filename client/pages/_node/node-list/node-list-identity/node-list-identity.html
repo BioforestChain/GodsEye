@@ -17,7 +17,7 @@
       </ul>
       <div class="tabs-nav-footer" *ngIf="disassociateList && disassociateList.length > 0">
         <span mat-ripple class="i-icon icon_del" (click)="deleteIdentity('disassociateList')"></span>
-        <div class="associate-btn" routerLink="../identity-associate" routerDirection="forward" mat-ripple>关联节点</div>
+        <div class="associate-btn" routerLink="../identity-associate/identity" routerDirection="forward" mat-ripple>关联节点</div>
       </div>
       <div class="empty empty-person" *ngIf="disassociateList && disassociateList.length === 0">未关联的身份列表为空</div>
     </mat-tab>
