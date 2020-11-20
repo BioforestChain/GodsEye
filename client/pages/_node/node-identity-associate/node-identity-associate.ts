@@ -14,6 +14,7 @@ import { hwKeyInterceptor } from '@helpers/utils'
 import './node-identity-associate.scss'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { DB } from '@helpers/db'
+import { ActivatedRoute } from '@angular/router'
 
 @Component({
   selector: 'node-identity-associate',
@@ -42,6 +43,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     }],
   }*/
   nodeListSub: Subscription
+  isFromNode = false // 从哪个页面跳转过来的，选择身份和节点的顺序不一样
   constructor(
     private api: Api,
     private nav: NavController,
@@ -49,12 +51,16 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private nodeService: NodeService,
     private confirm: Confirm,
+    private route: ActivatedRoute,
     private db: DB,
     private loadingController: LoadingController
   ) {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    const from = this.route.snapshot.paramMap.get('from')
+    this.isFromNode = from === 'node'
+    if (this.isFromNode) this.step = 2
     hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
@@ -102,10 +108,21 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     }
   }
   confirmSelectIdentity() {
-    this.step = 2
+    if (this.isFromNode) {
+      this.submit()
+    } else {
+      this.step = 2
+    }
+  }
+  confirmSelectNode() {
+    if (this.isFromNode) {
+      this.step = 1
+    } else {
+      this.submit()
+    }
   }
   @asyncLoadingGenerator()
-  async confirmSelectNode() {
+  async submit() {
     this.selectedIdentityList = this.selectionIdentityList.selectedOptions.selected.map(item => item.value)
     this.selectedNodeList = this.selectionNodeList.selectedOptions.selected.map(item => item.value)
     const { password } = await this.db.users.getUser(this.userInfo.uid)
@@ -142,12 +159,19 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-
   back() {
     if (this.step === 2) {
-      this.step = 1
+      if (this.isFromNode) {
+        this.nav.back()
+      } else {
+        this.step = 1
+      }
     } else {
-      this.nav.back()
+      if (this.isFromNode) {
+        this.step = 2
+      } else {
+        this.nav.back()
+      }
     }
   }
 }

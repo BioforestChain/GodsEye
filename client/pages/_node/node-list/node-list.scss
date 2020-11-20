@@ -65,26 +65,27 @@ node-list {
     flex-wrap: wrap;
     justify-content: space-between;
     > div {
-      width: 6rem;
-      height: 7rem;
+      width: 5rem;
+      height: 5.5rem;
     }
     .menu-list {
-      background: url(/assets/imgs/menu/icon_jingangqu_upgrade.png) no-repeat center center;
-      background-size: 5rem 5rem;
+      background: url(/assets/imgs/menu/icon_jingangqu_upgrade.png) no-repeat top center;
+      background-size: 4.5rem 4.5rem;
       background-image: image-set(
         url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x,
         url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x,
         url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x
       );
-      font-size: 1.16667rem;
+      font-size: $size-12;
       color: #333;
       display: flex;
       align-items: flex-end;
       vertical-align: middle;
       justify-content: center;
       position: relative;
-      width: 6rem;
-      height: 7rem;
+      width: 5rem;
+      height: 5.5rem;
+      margin-bottom: $size-16;
 
       &.dot:before {
         content: '';
@@ -105,8 +106,8 @@ node-list {
         border-radius: 5rem;
         background: $color-danger;
         font-size: 0.8333rem;
-        top: 1rem;
-        right: 0.5rem;
+        top: 0;
+        right: 0.4rem;
       }
     }
   }
@@ -119,7 +120,7 @@ node-list {
       overflow: auto;
       .menu-sticky-content-scroll {
         display: flex;
-        width: 27.69rem;
+        width: 31.25rem;
       }
     }
     .menu-list {
@@ -137,8 +138,8 @@ node-list {
         height: $size-8;
         border-radius: $size-8;
         background: $color-danger;
-        top: 0.55rem;
-        right: 0.55rem;
+        top: .5rem;
+        right: .2rem;
       }
     }
     .to-top {
@@ -215,6 +216,22 @@ node-list {
           url(/assets/imgs/menu/icon_jingangqu_admin@3x.png) 3x
         );
       }
+      &.identity-associate {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_guanlian.png);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_guanlian.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_guanlian@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_guanlian@3x.png) 3x
+        );
+      }
+      &.schedule-task {
+        background-image: url(/assets/imgs/menu/icon_jingangqu_jihua.png);
+        background-image: image-set(
+          url(/assets/imgs/menu/icon_jingangqu_jihua.png) 1x,
+          url(/assets/imgs/menu/icon_jingangqu_jihua@2x.png) 2x,
+          url(/assets/imgs/menu/icon_jingangqu_jihua@3x.png) 3x
+        );
+      }
       &.invalid-node {
         background-image: url(/assets/imgs/menu/icon_jingangqu_checkpassword.png);
         background-image: image-set(
@@ -262,7 +279,6 @@ node-list {
     }
   }*/
   .tabs-nav.node-list-content {
-    margin-top: 1rem;
     .tabs-nav-body {
       li {
         margin: 0 auto;

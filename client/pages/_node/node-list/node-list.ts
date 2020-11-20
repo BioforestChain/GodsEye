@@ -148,10 +148,10 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       this.showStickMenu = false
     }
     const listHeaderRect = this.listHeader.nativeElement.getBoundingClientRect()
-    const listBody = this.listBody.nativeElement.getBoundingClientRect()
+    const listBodyRect = this.listBody._results[this.nodeListActive].nativeElement.getBoundingClientRect()
     // console.log(listHeaderRect)
     if (this.fixListHeader === true) {
-      if (listBody.top + listHeaderRect.height > headerHeight) {
+      if (listBodyRect.top + listHeaderRect.height > headerHeight) {
         this.fixListHeader = false
       }
     } else {

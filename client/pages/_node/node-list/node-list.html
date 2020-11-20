@@ -14,7 +14,9 @@
             <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete"></a>
             <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null"></a>
             <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid" [class.dot]="nodeListInvalid.length > 0"></a>
+            <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node"></a>
             <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all"></a>
+            <a class="menu-list schedule-task" (click)="snackBar.info('开发中，敬请期待...')"></a>
           </div>
         </div>
         <div class="to-top" (click)="toTop()">回顶部</div>
@@ -38,7 +40,9 @@
         <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete">批量删除</a>
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
         <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a>
+        <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node">关联身份</a>
         <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
+        <a class="menu-list schedule-task" (click)="snackBar.info('开发中，敬请期待...')">计划任务</a>
         <div></div>
       </div>
       <!--<div class="bind-info">
