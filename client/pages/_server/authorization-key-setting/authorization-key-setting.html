@@ -10,7 +10,7 @@
     <div class="item-textarea">
       <div class="label">授权密钥</div>
       <div class="item">
-        <ion-textarea formControlName="secret" rows="6" placeholder="请输入"></ion-textarea>
+        <ion-textarea formControlName="secret" rows="6" placeholder="请输入授权密钥。由于密钥为关键信息，保存后密钥将隐藏不展示。"></ion-textarea>
       </div>
       <mat-error *ngIf="form.controls['secret'].hasError('required')">请输入授权密钥</mat-error>
     </div>
