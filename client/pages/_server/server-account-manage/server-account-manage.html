@@ -31,9 +31,12 @@
       <a class="op" (click)="handleDetailClick(item2)">
         <div class="avatar">{{ item2.name[0].toUpperCase() }}</div>
         <div class="detail">
-          <p>{{ item2.name }}<span *ngIf="isChainBound(item2)" [class]="'status-chain-bound'">已绑定</span></p>
+          <p>{{ item2.name }}
+            <!-- <span *ngIf="isChainBound(item2)" [class]="'status-chain-bound'">已绑定</span> -->
+            <span *ngIf="showRoleLabel(item2)" [class]="'role-' + getRole(item2.role)">{{ getRole(item2.role) | fanyi }}</span>
+          </p>
           <span>{{ item2.email }}</span>
-          <span>Magic: {{ getMagic(item2)||'暂无' }}</span>
+          <span *ngIf="showMagic(item2)">Magic: {{ getMagic(item2)||'暂无' }}</span>
         </div>
 
         <a [ngClass]="['operation',selectMode?'hidden':'']">

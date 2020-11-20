@@ -31,6 +31,13 @@ export class ServerAccountManage implements ViewWillEnter {
     data: { email: string; role: number; name: string; checked: boolean; magic: string; gensisBlockSignature: string }[]
   }[] = []
   selectMode = false
+  showRoleLabel(item) {
+    // 只有超管才能看到账号标签
+    return this.appService.userIsSuperAdmin
+  }
+  showMagic(item) {
+    return item.role !== USER_ROLE.Developer
+  }
   @asyncLoadingGenerator()
   async initList(event?) {
     if (event) {
@@ -54,15 +61,6 @@ export class ServerAccountManage implements ViewWillEnter {
       return x.substring(x.lastIndexOf('_') + 1)
     }).join('、')
   }
-  // get newAccountName() {
-  //   if (this.appService.userIsSuperAdmin) {
-  //     return '管理员'
-  //   } else if (this.appService.userIsChainAdmin) {
-  //     return '节点管理员'
-  //   } else {
-  //     return '--'
-  //   }
-  // }
   getRole(role: USER_ROLE) {
     switch (role) {
       case USER_ROLE.Developer:
