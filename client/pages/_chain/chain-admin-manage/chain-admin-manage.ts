@@ -8,6 +8,7 @@ import { ViewWillEnter, LoadingController, NavController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { AppService } from '@app/app.service'
 import { pySegSort } from '@helpers/utils'
+import { USER_ROLE } from '@helpers/constants'
 
 @Component({
   selector: 'chain-admin-manage',
@@ -38,7 +39,7 @@ export class ChainAdminManage implements ViewWillEnter {
         let otherList = []
         const usersRes = await this.api.getUserList()
         if (usersRes.code === 0) {
-          otherList = usersRes.data.otherList
+          otherList = usersRes.data.otherList.filter(x => x.role !== USER_ROLE.Developer)
         }
         chain.manager.forEach(x => {
           const user = otherList.find(m => m.email === x.email)
