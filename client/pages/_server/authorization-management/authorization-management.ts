@@ -16,15 +16,24 @@ export class AuthorizationManagement implements ViewWillEnter {
   isAuthorizationRecordSuccess(r: ApiAuthorizationRecord) {
     return r.status === AuthorizationStatus.Success
   }
+
+  ionViewWillEnter() {
+    this.reloadAuthorizationRecords()  
+  }
+
   @asyncLoadingGenerator()
-  async ionViewWillEnter() {
+  async reloadAuthorizationRecords(event?) {
     const res = await this.api.getAuthorizationRecords()
     if (res.code !== 0) {
       this.snackBar.error(`r_${res.code}`)
       return
     }
     this.authorizationRecords = res.data
+    if(event){
+      event.target.complete()
+    }
   }
+
   gotoKeySettings() {
     this.nav.navigateForward(['server', 'authorization-key-setting'])
   }

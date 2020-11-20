@@ -6,6 +6,9 @@
   </ion-toolbar>
 </ion-header>
 <ion-content class="common bg2">
+  <ion-refresher slot="fixed" (ionRefresh)="reloadAuthorizationRecords($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
+  </ion-refresher>
   <ul>
     <li *ngFor="let r of authorizationRecords">
       <span class="authorization-result" [class.success]="isAuthorizationRecordSuccess(r)">{{isAuthorizationRecordSuccess(r)?'授权成功':'授权失败'}}</span>
