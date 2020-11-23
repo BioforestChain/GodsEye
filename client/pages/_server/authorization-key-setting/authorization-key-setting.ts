@@ -31,6 +31,7 @@ export class AuthorizationKeySetting {
   @asyncLoadingGenerator()
   async save() {
     if (this.form.status !== 'VALID') {
+      this.snackBar.error('密匙不能为空。')
       return
     }
     const userInfo = this.appService.getUserInfo()
@@ -41,9 +42,7 @@ export class AuthorizationKeySetting {
     const res = await this.api.setAuthorizeKey({ key })
     if (res.code === 0) {
       this.snackBar.success('设置成功')
-      setTimeout(() => {
-        this.nav.back()
-      }, 1000)
+      this.nav.back()
     } else {
       this.snackBar.success(`r_${res.code}`)
     }
