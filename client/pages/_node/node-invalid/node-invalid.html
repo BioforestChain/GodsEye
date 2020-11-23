@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <div class="common-list" *ngIf="step === 1">
+  <div class="common-list" [class.hidden]="step !== 1" [@stepTrigger]="step">
     <div class="split-block"></div>
     <div *ngIf="nodeList && nodeList.length > 0">
       <div class="item" *ngFor="let item of nodeList" (click)="selectNode(item)">
@@ -19,9 +19,10 @@
         <button (click)="selectAll()" class="normal" mat-button>批量校验密码</button>
       </div>
     </div>
+    <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以校验密码的节点列表为空</div>
   </div>
-  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以校验密码的节点列表为空</div>
-  <div class="single" *ngIf="step === 2">
+  
+  <div class="single" [class.hidden]="step !== 2"  [@stepTrigger]="step">
     <div class="top">
       <div class="host">{{ selectedNode.hostname + ':' + selectedNode.port }}</div>
       <div class="name">{{ selectedNode.name }}</div>
@@ -53,7 +54,7 @@
       </form>
     </div>
   </div>
-  <div [class.hidden]="step !== 3">
+  <div [class.hidden]="step !== 3"  [@stepTrigger]="step">
     <div class="title">批量校验密码</div>
     <div class="add-type">
       <div [class.active]="mode === 'input'" (click)="mode = 'input'">输入密码校验<span class="i-icon icon_arrow_down_blue"></span></div>

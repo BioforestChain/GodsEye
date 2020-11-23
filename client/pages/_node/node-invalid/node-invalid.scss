@@ -1,6 +1,9 @@
 node-invalid {
   .common-list {
     margin-bottom: 10rem;
+    button.normal {
+      animation: appear-7 .8s forwards;
+    }
   }
   ion-toolbar {
     &.colored {
