@@ -11,13 +11,13 @@ import { cryptoSha256, getAddressFromSecret, hwKeyInterceptor, nodePasswordReg }
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
-import { enterLeaveAnimation } from '@helpers/animations'
+import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
 
 
 @Component({
   selector: 'node-invalid',
   templateUrl: 'node-invalid.html',
-  animations:[enterLeaveAnimation]
+  animations:[enterLeaveAnimation, stepAnimation]
 })
 export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   @ViewChild('input') input
@@ -40,7 +40,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   nodeListSub: Subscription
   step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量  4结果  5错误列表
   selectedAll = false
-  selectedNode
+  selectedNode = { hostname:'', port: 0, _id: '', name: '' }
 
   errorMessage = null
   file: null | File = null
