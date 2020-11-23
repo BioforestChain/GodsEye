@@ -9,7 +9,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import { NodeListModalIdentityDisassociate } from '../node-list-modal-identity-disassociate/node-list-modal-identity-disassociate'
 import { NodeListModalIdentityDelete } from '../node-list-modal-identity-delete/node-list-modal-identity-delete'
-// import { ResultPage } from '@components/result-page/result-page'
+import { ResultPage } from '@components/result-page/result-page'
 
 @Component({
   selector: 'node-list-identity',
@@ -25,9 +25,9 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   // unbindList = []
   associateList = []
   nodeList = []
-  // nodeListWithIdentity = []
+  nodeListWithIdentity = []
   nodeListSub
-  // bindIdentityResultModal
+  bindIdentityResultModal
   deleteIdentityModal
   disassociateIdentityModal
   constructor(
@@ -62,11 +62,11 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   getBindAndUnbindList() {
     this.bindList = []
     // this.unbindList = []
-    // this.nodeListWithIdentity = []
+    this.nodeListWithIdentity = []
     this.associateList.forEach(item => {
       const node = this.nodeList.find(node => node._id === item.nodeId)
       if (node) {
-        // if (!this.nodeListWithIdentity.includes(node)) this.nodeListWithIdentity.push(node)
+        if (!this.nodeListWithIdentity.includes(node)) this.nodeListWithIdentity.push(node)
         item.hostname = node.hostname
         item.port = node.port
         // 如果能在节点里面的受托人找到当前身份，说明是绑定的，否则是已关联未绑定
@@ -88,56 +88,56 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     })
   }
 
-  // bindIdentity() {
-  //   const sub = this.confirm.open({
-  //     type: 'regular',
-  //     btn1: '取消',
-  //     btn2: '确定',
-  //     title: '绑定节点',
-  //     content: '将所有已关联的身份都进行绑定？',
-  //   }).afterClosed().subscribe(res => {
-  //     sub.unsubscribe()
-  //     if (res) {
-  //       this.toBindIdentity()
-  //     }
-  //   })
-  // }
-  // result
-  // @asyncLoadingGenerator()
-  // async toBindIdentity() {
-  //   const nodeIds = this.nodeListWithIdentity.map(item => item._id)
-  //   const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds })
-  //   if (res.code === 0) {
-  //     this.result = res.data
-  //     this.result.successNodeList = {}
-  //     this.result.failNodeList = {}
-  //     this.nodeListWithIdentity.forEach(item => {
-  //       this.result.successNodeList[item.hostname + ':' + item.port] = []
-  //       this.result.failNodeList[item.hostname + ':' + item.port] = []
-  //     })
-  //     res.data.successInfo.forEach(item => {
-  //       this.result.successNodeList[item.hostname + ':' + item.port].push(item.data.address)
-  //     })
-  //     res.data.failInfo.forEach(item => {
-  //       this.result.failNodeList[item.hostname + ':' + item.port].push(item.data.address)
-  //     })
-  //     this.result.selectedList = this.nodeListWithIdentity.map(item => item.hostname + ':' + item.port)
-  //     // 展示结果
-  //     this.showBindIdentityResult()
-  //     // 刷新节点和身份哦
-  //     this.reload()
-  //     this.nodeService.updateNodeList()
-  //   } else {
-  //     this.snackBar.error(`r_${res.code}`)
-  //   }
-  // }
-  // async showBindIdentityResult() {
-  //   this.bindIdentityResultModal = await this.modal.create({
-  //     component: ResultPage,
-  //     componentProps: { result: this.result },
-  //   })
-  //   await this.bindIdentityResultModal.present()
-  // }
+  bindIdentity() {
+    const sub = this.confirm.open({
+      type: 'regular',
+      btn1: '取消',
+      btn2: '确定',
+      title: '绑定节点',
+      content: '将所有已关联的身份都进行绑定？',
+    }).afterClosed().subscribe(res => {
+      sub.unsubscribe()
+      if (res) {
+        this.toBindIdentity()
+      }
+    })
+  }
+  result
+  @asyncLoadingGenerator()
+  async toBindIdentity() {
+    const nodeIds = this.nodeListWithIdentity.map(item => item._id)
+    const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds })
+    if (res.code === 0) {
+      this.result = res.data
+      this.result.successNodeList = {}
+      this.result.failNodeList = {}
+      this.nodeListWithIdentity.forEach(item => {
+        this.result.successNodeList[item.hostname + ':' + item.port] = []
+        this.result.failNodeList[item.hostname + ':' + item.port] = []
+      })
+      res.data.successInfo.forEach(item => {
+        this.result.successNodeList[item.hostname + ':' + item.port].push(item.data.address)
+      })
+      res.data.failInfo.forEach(item => {
+        this.result.failNodeList[item.hostname + ':' + item.port].push(item.data.address)
+      })
+      this.result.selectedList = this.nodeListWithIdentity.map(item => item.hostname + ':' + item.port)
+      // 展示结果
+      this.showBindIdentityResult()
+      // 刷新节点和身份哦
+      this.reload()
+      this.nodeService.updateNodeList()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  async showBindIdentityResult() {
+    this.bindIdentityResultModal = await this.modal.create({
+      component: ResultPage,
+      componentProps: { result: this.result },
+    })
+    await this.bindIdentityResultModal.present()
+  }
   async deleteIdentity(/*listType: 'disassociateList' | 'unbindList'*/) {
     this.deleteIdentityModal = await this.modal.create({
       component: NodeListModalIdentityDelete,
