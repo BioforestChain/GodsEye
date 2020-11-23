@@ -11,7 +11,6 @@
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of identityList" [value]="item">
         <div class="left">
-          <p *ngIf="item.hostname"></p>
           <p>{{item.address}}</p>
           <p *ngIf="item.hostname">关联ip: {{item.hostname}}</p>
         </div>

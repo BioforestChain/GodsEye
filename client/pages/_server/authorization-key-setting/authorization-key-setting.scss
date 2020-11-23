@@ -1,24 +1,24 @@
 authorization-key-setting {
+  .title-right.disabled {
+    color: $color-text-invalid !important;
+  }
   form {
     background: #fff;
-    height: 20.5rem;
-    padding: 0 $size-16;
+    padding: $size-16 $size-16 4.67rem;
     margin-top: $size-12;
     .item-textarea {
       display: block;
       height: unset;
-      padding-top: 1.42rem;
-      border-bottom: 0;
       .label {
         font-size: 1.17rem;
       }
       .item {
         position: relative;
         margin-top: 0.67rem;
-        height: 12.67rem;
         ion-textarea {
           --padding-start: 0.67rem;
-          font-size: 16px;
+          font-size: $size-16;
+          line-height: $size-24;
           --background: #f5f8ff;
         }
       }

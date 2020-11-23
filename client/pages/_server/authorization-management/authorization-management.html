@@ -12,25 +12,27 @@
   <ul>
     <li *ngFor="let r of authorizationRecords">
       <span class="authorization-result" [class.success]="isAuthorizationRecordSuccess(r)">{{isAuthorizationRecordSuccess(r)?'授权成功':'授权失败'}}</span>
-      <div>
+      <div class="authorization-detail-content name">
         <span>请求授权方:</span>
         <p>{{r.username}}</p>
       </div>
-      <div>
-        <span>授权时间:</span>
-        <p>{{r.updatedAt | date:'yyyy-MM-dd HH:mm:ss'}}</p>
-      </div>
-      <div>
-        <span>订单编号:</span>
-        <p>{{r.orderNumber}}</p>
-      </div>
-      <div>
-        <span>客户账号:</span>
-        <p>{{r.target}}</p>
-      </div>
-      <div>
-        <span>序列号:</span>
-        <p>{{r.sequenceCode}}</p>
+      <div class="authorization-detail">
+        <div class="authorization-detail-content">
+          <span>授权时间:</span>
+          <p>{{r.updatedAt | date:'yyyy-MM-dd HH:mm:ss'}}</p>
+        </div>
+        <div class="authorization-detail-content">
+          <span>订单编号:</span>
+          <p>{{r.orderNumber}}</p>
+        </div>
+        <div class="authorization-detail-content">
+          <span>客户账号:</span>
+          <p>{{r.target}}</p>
+        </div>
+        <div class="authorization-detail-content">
+          <span>序列号:</span>
+          <p>{{r.sequenceCode}}</p>
+        </div>
       </div>
     </li>
   </ul>

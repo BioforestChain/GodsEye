@@ -4,38 +4,65 @@ authorization-management {
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    margin-top: $size-16;
+    font-size: $size-12;
     li {
       background: #fff;
       width: 28.58rem;
-      margin-top: $size-8;
+      margin-bottom: $size-8;
       padding: $size-16;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      span.authorization-result {
+
+      .authorization-result {
         color: $color-danger;
-        position: absolute;
-        align-self: flex-end;
+        float: right;
         &.success {
-          color: $color-text-tip;
+          color: $color-text-assist;
         }
       }
-      div {
+      .authorization-detail {
+        padding: $size-8;
+        background: #F5F8FF;
+      }
+      .authorization-detail-content {
         display: flex;
-        font-size: $size-12;
         color: $color-text-heading;
-        margin-bottom: $size-12;
-        &:last-of-type {
-          margin-bottom: 0;
-        }
+        margin-bottom: $size-8;
         span {
+          min-width: 6rem;
           color: $color-text-assist;
-          min-width: 5.33rem;
         }
         p {
-          margin-left: $size-8;
           max-width: 18.67rem;
           flex-wrap: wrap;
+          color: $color-dark;
+          line-height: 1.5rem;
+        }
+        &.name {
+          span {
+            margin-right: $size-8;
+          }
+          p {
+            position: relative;
+            &:before {
+              content: '';
+              position: absolute;
+              margin: auto;
+              left: 0;
+              right: 0;
+              bottom: 0;
+              top: 2.5rem;
+              width: 0;
+              height: 0;
+              border-style: solid;
+              border-color: #F5F8FF;
+              border-top-width: 0;
+              border-bottom-width: .8rem;
+              border-left-width: .75rem;
+              border-right-width: .75rem;
+              border-right-color: transparent;
+              border-left-color: transparent;
+            }
+          }
         }
       }
     }
