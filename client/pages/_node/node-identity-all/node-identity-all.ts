@@ -18,7 +18,6 @@ import { ResultPage } from '@components/result-page/result-page'
 export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   nodeList
-  step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
   selectedList
   result/* = {
     successCount: 1,
@@ -128,7 +127,6 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       this.result.selectedList = this.selectedList.map(item => item.hostname + ':' + item.port)
       // 展示结果
       this.showBindIdentityResult()
-      this.step = 2
       this.selectionList = []
       this.nodeService.updateNodeList()
     } else {
@@ -143,10 +141,6 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     await this.bindIdentityResultModal.present()
   }
   back() {
-    if (this.step === 3) {
-      this.step = 2
-    } else {
-      this.nav.navigateBack(['node', 'list'])
-    }
+    this.nav.navigateBack(['node', 'list'])
   }
 }
