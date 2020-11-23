@@ -44,6 +44,17 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   }*/
   nodeListSub: Subscription
   isFromNode = false // 从哪个页面跳转过来的，选择身份和节点的顺序不一样
+  get stepForAnimate() {
+    if (this.isFromNode) {
+      if (this.step === 2) {
+        return 1
+      } else if (this.step === 1) {
+        return 2
+      }
+    } else {
+      return this.step
+    }
+  }
   constructor(
     private api: Api,
     private nav: NavController,

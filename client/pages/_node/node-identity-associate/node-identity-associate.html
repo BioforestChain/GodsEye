@@ -6,7 +6,7 @@
 </ion-header>
 
 <ion-content>
-  <div class="common-list selection-list" [class.hidden]="step !== 1" [@stepTrigger]="step">
+  <div class="common-list selection-list" [class.hidden]="step !== 1" [@stepTrigger]="stepForAnimate">
     <content-tip text="仅能关联自己添加的身份到节点上" type="warn"></content-tip>
     <mat-selection-list #selectionIdentityList>
       <mat-list-option *ngFor="let item of identityList" [value]="item">
@@ -23,7 +23,7 @@
   </div>
 
 
-  <div class="common-list selection-list" [class.hidden]="step !== 2" [@stepTrigger]="step">
+  <div class="common-list selection-list" [class.hidden]="step !== 2" [@stepTrigger]="stepForAnimate">
     <content-tip text="仅能将身份关联到已校验密码的节点" type="warn"></content-tip>
     <mat-selection-list #selectionNodeList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item">
