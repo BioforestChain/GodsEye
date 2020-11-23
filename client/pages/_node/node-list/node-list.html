@@ -30,7 +30,7 @@
   </ion-refresher>
   <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="1" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
-      <node-list-performance #nodeListPerformance></node-list-performance>
+      <node-list-stat #nodeListStat></node-list-stat>
     </mat-tab>
     <mat-tab label="节点管理">
       <div class="menu" #menu>

@@ -26,7 +26,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   @ViewChildren('listBody') listBody
   @ViewChild('tabGroup') tabGroup
   // 子页面
-  @ViewChild('nodeListPerformance') nodeListPerformance
+  @ViewChild('nodeListStat') nodeListStat
   @ViewChild('nodeListIdentity') nodeListIdentity
   @ViewChild('nodeListVersion') nodeListVersion
   @ViewChild('nodeListDa') nodeListDa
@@ -107,7 +107,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     try {
       switch (this.tabGroup.selectedIndex) {
         // 运行情况
-        case 0: await this.nodeListPerformance.reload(); break;
+        case 0: await this.nodeListStat.reload(); break;
         // 节点管理
         case 1: {
           // 下拉刷新触发，其他时候均为主动触发

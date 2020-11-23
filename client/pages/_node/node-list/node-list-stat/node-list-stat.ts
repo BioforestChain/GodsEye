@@ -8,10 +8,10 @@ import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 
 @Component({
-  selector: 'node-list-performance',
-  templateUrl: 'node-list-performance.html',
+  selector: 'node-list-stat',
+  templateUrl: 'node-list-stat.html',
 })
-export class NodeListPerformance {
+export class NodeListStat {
 
   constructor(
     private api: Api,
