@@ -1,0 +1,111 @@
+chain-list-left {
+  display: flex;
+  flex-direction: row !important;
+  .sidenav {
+    width: 24.17rem;
+    display: block;
+    height: 100%;
+    position: relative;
+    padding-top: 5rem;
+
+    // 重设anchor样式
+    a {
+      color: $color-text-heading;
+    }
+
+    .sidenav-header {
+      padding: 0 $size-28;
+      border-left: $size-4 solid #364afe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      outline: none;
+      .info {
+        font-size: 1.5rem;
+        font-weight: $semi-bold;
+        .ip {
+          font-size: $size-12;
+          color: $color-text-subheading;
+          margin-top: $size-8;
+          font-weight: normal;
+        }
+      }
+    }
+    .sidenav-content {
+      padding: 0 $size-28;
+      .stat {
+        .stat-row {
+          margin-top: 1.83rem;
+          display: flex;
+          justify-content: space-between;
+          margin-right: 3rem;
+        }
+      }
+      .menu {
+        margin-top: 2.17rem;
+        .menu-item {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          & > div {
+            display: flex;
+            flex-direction: column;
+            span[class^='error-'] {
+              font-size: 1rem;
+              margin-top: $size-8;
+              color: $color-danger;
+            }
+            .user-info {
+              margin-top: $size-8;
+              display: flex;
+              span {
+                font-size: $size-12;
+                color: $color-text-assist;
+                margin-right: $size-12;
+              }
+            }
+          }
+          .mat-button-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+          border-top: $border-regular;
+          &:last-of-type {
+            border-bottom: $border-regular;
+          }
+          padding: $size-20 0;
+          font-size: $size-16;
+        }
+      }
+      .bottom-action {
+        font-size: $size-16;
+        color: $color-text-subheading;
+        position: absolute;
+        bottom: 3.83rem;
+        display: flex;
+        align-items: center;
+        button {
+          .i-icon {
+            margin-top: -0.2rem;
+            margin-right: $size-8;
+          }
+          margin-left: 0.75rem;
+          padding-left: 0;
+          padding-right: 0;
+          // focus的按钮样式不要，但保留focus的功能
+          .mat-button-focus-overlay {
+            opacity: 1;
+            background: transparent;
+          }
+        }
+      }
+    }
+  }
+  .mask {
+    flex: 1;
+    animation: appear-7 linear .17s forwards;
+    background: rgba(0, 0, 0, .6);
+  }
+}

@@ -89,6 +89,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     }
     // 端口不可改，不传
     if (config.chainPort) delete config.chainPort
+    if (config.serviceConfig) delete config.serviceConfig
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.setSystemConfig({ hostnames: this.selectedList, gensisBlockSignature: this.chainInfo.gensisBlockSignature, config })
     if (res.code === 0) {

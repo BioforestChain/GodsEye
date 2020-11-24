@@ -1,15 +1,17 @@
-import { Component, ViewChild, ViewChildren } from '@angular/core'
+import { Component, ViewChildren } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
-import { LoadingController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
+import { createAnimation, LoadingController, ModalController, ViewWillEnter, ViewWillLeave } from '@ionic/angular'
 import { Confirm } from '@helpers/confirm'
-import { MatDrawer } from '@angular/material/sidenav'
 import { AppService, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
 import * as _ from 'lodash'
+import { ChainListLeft } from '@pages/_server/chain-list/chain-list-left/chain-list-left'
+import { AnimationBuilder } from '@ionic/core'
+import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'chain-list',
@@ -19,9 +21,8 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   public list: { gensisBlockSignature: string; chainName: string; magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
-  hasAuthorizationKey = false
-  @ViewChild('sidenav') sidenav: MatDrawer
-
+  hasAuthorizationKey = true
+  chainListLeftModal
   @ViewChildren('slides') slides
   slidesActiveAny(i) {
     this.slides.forEach((item, index) => {
@@ -35,11 +36,20 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private confirm: Confirm,
+    private modal: ModalController,
     private nav: NavController
   ) {}
-
+  async ionViewWillEnter() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.logout.bind(this))
+    this.userInfo = this.appService.getUserInfo()
+    await this.reloadServerInfo()
+    const res = await this.api.getAuthorizeKey()
+    this.hasAuthorizationKey = res.data
+    this.getChainList()
+  }
   ionViewWillLeave() {
-    this.list = []
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    if (this.chainListLeftModal) this.chainListLeftModal.dismiss()
   }
   getManagerName(item) {
     if (!item) {
@@ -48,40 +58,22 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     if (!item.manager) {
       return undefined
     }
-    return _.take(item.manager as any[], 5)
-      .map(x => x.name)
-      .join('、')
-  }
-  getStatIconSuffix(s: any) {
-    if (s.status === 'on') {
-      return '_nor'
-    } else if (s.status === 'off') {
-      return '_dis'
-    }
-    return ''
+    return _.take(item.manager as any[], 5).map(x => x.name).join('、')
   }
   gotoAdminManagement(gensisBlockSignature) {
     this.nav.navigateForward(['server', 'chain-admin-manage', gensisBlockSignature])
   }
-  async gotoAccountManagement() {
-    let url = `/server/account-manage`
-    await this.sidenav.close()
-    this.nav.navigateForward(url)
-  }
-  async ionViewWillEnter() {
-    this.userInfo = this.appService.getUserInfo()
-    await this.reloadServerInfo()
-    const res = await this.api.getAuthorizeKey()
-    this.hasAuthorizationKey = res.data
-    this.getChainList()
-  }
+
   @asyncLoadingGenerator()
   async getChainList(event?) {
-    if (event) {
-      event.target.complete()
+    try {
+      const res = await this.api.getChainList({ limit: 50, offset: 0 })
+      this.list = res.data.infos
+    } finally {
+      if (event) {
+        event.target.complete()
+      }
     }
-    const res = await this.api.getChainList({ limit: 50, offset: 0 })
-    this.list = res.data.infos
   }
   @asyncLoadingGenerator()
   async reloadServerInfo() {
@@ -114,24 +106,38 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   }
 
   async deleteChain(gensisBlockSignature) {
-    const sub = this.confirm
-      .open({ type: 'regular', btn1: 'cancel', btn2: 'confirm', content: '确定要删除吗' })
-      .afterClosed()
-      .subscribe(async res => {
-        sub.unsubscribe()
-        if (res) {
-          const r = await this.api.deleteChain({ gensisBlockSignature })
-          if (r.code === 0) {
-            this.snackBar.success(`操作成功`)
-            this.getChainList()
-            await this.reloadServerInfo()
-          } else {
-            this.snackBar.error(`r_${r.code}`)
-          }
+    const sub = this.confirm.open({
+      type: 'regular',
+      btn1: 'cancel',
+      btn2: 'confirm',
+      content: '确定要删除吗',
+    }).afterClosed().subscribe(async res => {
+      sub.unsubscribe()
+      if (res) {
+        const r = await this.api.deleteChain({ gensisBlockSignature })
+        if (r.code === 0) {
+          this.snackBar.success(`操作成功`)
+          this.getChainList()
+          this.reloadServerInfo()
+        } else {
+          this.snackBar.error(`r_${r.code}`)
         }
-      })
+      }
+    })
   }
 
+  async showChainListLeft() {
+    this.chainListLeftModal = await this.modal.create({
+      component: ChainListLeft,
+      componentProps: {
+        serverInfo: this.serverInfo,
+        hasAuthorizationKey: this.hasAuthorizationKey
+      },
+      enterAnimation: enterAnimation,
+      leaveAnimation: leaveAnimation,
+    })
+    await this.chainListLeftModal.present()
+  }
   logout() {
     const sub = this.confirm
       .open({
@@ -147,12 +153,22 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
         if (res) {
           this.api.logout()
           this.nav.navigateBack(['server'])
-          // if (res.code === 0) {
-          //   this.nav.navigateRoot(['server'])
-          // } else {
-          //   this.snackBar.error(`r_${res.code}`)
-          // }
         }
       })
   }
+}
+
+const enterAnimation = (el) => {
+  const wrapper = createAnimation()
+    .addElement(el.querySelector('.modal-wrapper')!)
+    .beforeStyles({ transform: 'translateX(-90%)', opacity: 1 })
+    .fromTo('transform', 'translateX(-90%)', 'translateX(0)')
+  return createAnimation().addElement(el).easing('ease').duration(200).addAnimation(wrapper)
+}
+const leaveAnimation = (el) => {
+  const wrapper = createAnimation()
+    .addElement(el.querySelector('.modal-wrapper')!)
+    .beforeStyles({ transform: 'translateX(0)', opacity: 1 })
+    .fromTo('opacity', 1, 0)
+  return createAnimation().addElement(el).easing('ease').duration(400).addAnimation(wrapper)
 }
