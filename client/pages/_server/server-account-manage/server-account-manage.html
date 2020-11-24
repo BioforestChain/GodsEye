@@ -49,7 +49,7 @@
   <div class="empty empty-person" *ngIf="otherList.length === 0"></div>
   <div class="offset-bottom" *ngIf="selectMode && otherList.length !== 0"></div>
   
-  <div class="common-add" *ngIf="!selectMode" routerLink="../account-add" routerDirection="forward"></div>
+  <div slot="fixed" class="common-add" *ngIf="!selectMode" routerLink="../account-add" routerDirection="forward"></div>
   <div [ngClass]="['batch-op-bar',selectMode?'':'hidden']">
     <mat-checkbox
       #checkAllRef
