@@ -71,23 +71,23 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   async handleSubmit() {
     const clearPath = Object.keys(this.form.value).map(k => this.form.value[k])
     const res = await this.api.setSystemConfig({
-      hostname: this.node.hostname,
+      hostnames: [this.node.hostname],
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       port: this.node.port,
-      data: {
-        verifyKey: '',
-        verifyType: '001',
-        config: {
-          diskMonitorConfig: {
-            clearPath,
-          },
+      config: {
+        diskMonitorConfig: {
+          clearPath,
         },
       },
     })
     if (res.code === 0) {
-      this.snackBar.success('设置成功')
+      if (res.data.successCount === 1) {
+        this.snackBar.success('设置成功')
+      } else {
+        this.snackBar.error(res.data.failInfo[0].message || '设置失败')
+      }
       // this.reloadConfig(this.node)
-      setTimeout(() => this.nav.back(), 50)
+      this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

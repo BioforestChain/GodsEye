@@ -228,14 +228,15 @@ class HardwareKeyInterceptor {
     if (this.backButtonHandler == null) {
       this.backButtonHandler = (e) => {
         // @ts-ignore
-        e.detail.register(10, () => {
-          const fn = this.onBackButtonFn
-          if (fn) {
-            fn()
+        e.detail.register(10, (next) => {
+          if (this.onBackButtonFn) {
+            this.onBackButtonFn()
+          } else {
+            next()
           }
         })
       }
-      document.addEventListener('ionBackButton', this.backButtonHandler)
+      document.addEventListener('backbutton', this.backButtonHandler)
     }
   }
 }

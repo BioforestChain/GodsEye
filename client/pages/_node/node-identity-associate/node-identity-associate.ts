@@ -77,7 +77,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
     const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-    this.identityList = res.data.filter(item => !item.nodeId/* && item.creator === this.userInfo.uid*/)
+    this.identityList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
   }
   ionViewWillLeave() {
     hwKeyInterceptor.setOnBackButtonEventHandler(null)

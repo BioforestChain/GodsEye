@@ -253,8 +253,8 @@ export class Api {
   getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
   }
-  setSystemConfig(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string; config: any } }) {
-    return this.proxyNode({ apiPath: 'post/api/system/setSystemConfig', ...params })
+  setSystemConfig(params: { hostnames: string[]; gensisBlockSignature: string; port?: number; config: {[s: string]: any} }) {
+    return this.ajax.put('/node/config', params)
   }
   getCustomConfig(params: { gensisBlockSignature: string; name: string }) {
     return this.ajax.get('/chain/customConfig', params)
