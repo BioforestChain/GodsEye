@@ -32,8 +32,8 @@ export class ServerAccountManage implements ViewWillEnter {
   }[] = []
   selectMode = false
   showRoleLabel(item) {
-    // 只有超管才能看到账号标签
-    return this.appService.userIsSuperAdmin
+    // 超管和管理员才能看到账号标签
+    return this.appService.userIsSuperAdmin || this.appService.userIsChainAdmin
   }
   showMagic(item) {
     return item.role !== USER_ROLE.Developer

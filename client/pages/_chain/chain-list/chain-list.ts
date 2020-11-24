@@ -72,7 +72,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     this.userInfo = this.appService.getUserInfo()
     await this.reloadServerInfo()
     const res = await this.api.getAuthorizeKey()
-    this.hasAuthorizationKey = res.data && res.data.length > 0
+    this.hasAuthorizationKey = res.data
     this.getChainList()
   }
   @asyncLoadingGenerator()
