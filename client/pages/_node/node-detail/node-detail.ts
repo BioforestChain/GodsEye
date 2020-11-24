@@ -47,14 +47,20 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     if (this.form.status !== 'VALID') {
       return
     }
+    const params: { name?: string, host?: string } = {}
     const { name, host } = this.form.value
     if (name === this.node.name && host === `${this.node.hostname}:${this.node.port}`) {
       this.snackBar.success('修改成功')
       this.closeDialog()
       return
     }
-
-    const res = await this.api.setNodeProps({ id: this.node._id, name, host })
+    if (name !== this.node.name) {
+      params.name = name
+    }
+    if (host !== `${this.node.hostname}:${this.node.port}`) {
+      params.host = host
+    }
+    const res = await this.api.setNodeProps({ id: this.node._id, ...params })
     if (res.code === 0) {
       this.snackBar.success('修改成功')
       await this.nodeService.updateNodeList()
