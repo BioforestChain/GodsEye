@@ -9,6 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DB } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
+import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'server-list',
@@ -25,10 +26,30 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private nav: NavController
   ) {}
 
+  confirmExitApp(){
+    this.confirm
+      .open({
+        type: 'regular',
+        title: '退出应用',
+        content: '确定退出应用吗？',
+        btn1: '取消',
+        btn2: '确定',
+      })
+      .afterClosed()
+      .subscribe(async x => {
+        if (x) {
+          // @ts-ignore
+          navigator.app.exitApp()
+        }
+      })
+  }
+
   ionViewWillEnter(): void {
+    hwKeyInterceptor.setOnBackButtonEventHandler(this.confirmExitApp.bind(this))
     this.reloadServers()
   }
   ionViewWillLeave() {
+    hwKeyInterceptor.setOnBackButtonEventHandler(null)
     this.servers = []
     this.alreadySortedOnlineCount = 0
   }
