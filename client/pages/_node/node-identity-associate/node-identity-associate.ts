@@ -133,9 +133,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     }
   }
   @asyncLoadingGenerator()
-  async submit() {
-    this.selectedIdentityList = this.selectionIdentityList.selectedOptions.selected.map(item => item.value)
-    this.selectedNodeList = this.selectionNodeList.selectedOptions.selected.map(item => item.value)
+  async doAssociate() {
     const { password } = await this.db.users.getUser(this.userInfo.uid)
     const params = {
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
@@ -168,6 +166,26 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  async submit() {
+    this.selectedIdentityList = this.selectionIdentityList.selectedOptions.selected.map(item => item.value)
+    this.selectedNodeList = this.selectionNodeList.selectedOptions.selected.map(item => item.value)
+    if (this.selectedIdentityList < this.selectedNodeList) {
+      const sub = this.confirm.open({
+        type: 'regular',
+        btn1: '取消',
+        btn2: '确定',
+        title: '关联节点',
+        content: '节点个数太多，存在节点无法匹配到身份，确定要关联？',
+      }).afterClosed().subscribe(res => {
+        sub.unsubscribe()
+        if (res) {
+          this.doAssociate()
+        }
+      })
+    } else {
+      this.doAssociate()
     }
   }
   back() {
