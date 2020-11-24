@@ -15,6 +15,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatListModule } from '@angular/material/list'
+import { MatSidenavModule } from '@angular/material/sidenav'
+import { A11yModule } from '@angular/cdk/a11y'
 import { IonicModule } from '@ionic/angular'
 
 import { ServerComponents } from './server.components'
@@ -30,6 +32,16 @@ import { ServerManage } from './server-manage/server-manage'
 import { MailServerManage } from './mail-server-manage/mail-server-manage'
 import { AuthorizationManagement } from './authorization-management/authorization-management'
 import { AuthorizationKeySetting } from './authorization-key-setting/authorization-key-setting'
+
+import { LoginAccount } from './login-account/login-account'
+import { LoginForget } from './login-forget/login-forget'
+import { LoginReset } from './login-reset/login-reset'
+import { LoginVerify } from './login-verify/login-verify'
+
+import { ChainAdd } from './chain-add/chain-add'
+import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
+import { ChainList } from './chain-list/chain-list'
+
 
 const routes: Routes = [
   {
@@ -47,6 +59,16 @@ const routes: Routes = [
       { path: 'account-chain-bind/:email/:from', component: ServerAccountChainBind },
       { path: 'authorization-management', component: AuthorizationManagement },
       { path: 'authorization-key-setting', component: AuthorizationKeySetting },
+      // login
+      { path: 'login-account', component: LoginAccount },
+      { path: 'login-forget', component: LoginForget },
+      { path: 'login-verify/:email', component: LoginVerify },
+      { path: 'login-reset/:email', component: LoginReset }, // email === null => 修改
+      // chain
+      { path: 'chain-list', component: ChainList },
+      { path: 'chain-add', component: ChainAdd },
+      { path: 'chain-admin-manage/:gensisBlockSignature', component: ChainAdminManage },
+
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -67,6 +89,10 @@ const routes: Routes = [
     ServerAccountChainBind,
     AuthorizationManagement,
     AuthorizationKeySetting,
+    // login components
+    LoginAccount, LoginForget, LoginVerify, LoginReset,
+    // chain components
+    ChainList, ChainAdd, ChainAdminManage
   ],
   imports: [
     IonicModule,
@@ -84,6 +110,8 @@ const routes: Routes = [
     MatIconModule,
     MatToolbarModule,
     MatListModule,
+    A11yModule,
+    MatSidenavModule,
     RouterModule.forChild(routes),
   ],
   providers: [],

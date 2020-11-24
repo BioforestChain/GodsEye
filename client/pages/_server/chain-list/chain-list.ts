@@ -61,12 +61,12 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     return ''
   }
   gotoAdminManagement(gensisBlockSignature) {
-    this.nav.navigateForward(['chain', 'admin-manage', gensisBlockSignature])
+    this.nav.navigateForward(['server', 'chain-admin-manage', gensisBlockSignature])
   }
   async gotoAccountManagement() {
     let url = `/server/account-manage`
     await this.sidenav.close()
-    this.nav.navigateRoot(url)
+    this.nav.navigateForward(url)
   }
   async ionViewWillEnter() {
     this.userInfo = this.appService.getUserInfo()
@@ -146,7 +146,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
         sub.unsubscribe()
         if (res) {
           this.api.logout()
-          this.nav.navigateRoot(['server'])
+          this.nav.navigateBack(['server'])
           // if (res.code === 0) {
           //   this.nav.navigateRoot(['server'])
           // } else {
