@@ -19,6 +19,7 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   @ViewChild('bindIdentityResult') bindIdentityResult
   animationDuration = AnimationDuration
   chainInfo = this.appService.getChainInfo()
+  userInfo = this.appService.getUserInfo()
   listActive: 0 | 1 | 2 = 0
   disassociateList
   bindList = []
@@ -55,8 +56,8 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   @asyncLoadingGenerator()
   async reload() {
     const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-    this.disassociateList = res.data.filter(item => !item.nodeId)
-    this.associateList = res.data.filter(item => item.nodeId)
+    this.disassociateList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
+    this.associateList = res.data.filter(item => item.nodeId && item.creator === this.userInfo.uid)
     this.getBindAndUnbindList()
   }
   getBindAndUnbindList() {

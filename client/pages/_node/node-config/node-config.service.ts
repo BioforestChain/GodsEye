@@ -113,14 +113,14 @@ export class NodeConfigService {
       // 端口不可改，不传
       if (config.chainPort) delete config.chainPort
       res = await this.api.setSystemConfig({
-        hostname: this.host,
+        hostnames: [this.host],
         gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-        data: { verifyType: '001', verifyKey: '', config },
+        config,
       })
       if (res.code !== 0) {
         errMsg = `r_${res.code}`
-      } else if (!res.data.success) {
-        errMsg = res.data.message
+      } else if (!(res.data.successCount === 1)) {
+        errMsg = res.data.failInfo[0].message || '设置失败'
       }
     } else {
       res = await this.api.setCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default', config })

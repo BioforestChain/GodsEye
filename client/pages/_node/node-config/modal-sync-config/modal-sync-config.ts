@@ -90,28 +90,11 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     // 端口不可改，不传
     if (config.chainPort) delete config.chainPort
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const promiseArr = []
-    for (let i = 0, l = this.selectedList.length; i < l; i++) {
-      promiseArr.push(this.api.setSystemConfig({
-        hostname: this.selectedList[i],
-        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-        data: { verifyType: '001', verifyKey: '', config }
-      }))
-    }
-    const resArr = await Promise.all(promiseArr)
-    this.result = {
-      successCount: 0,
-      succInfo: [],
-      failCount: 0,
-      failInfo: [],
-    }
-    for (let i = 0, l = resArr.length; i < l; i++) {
-      if (resArr[i].code === 0 && resArr[i].data.success) {
-        this.result.successCount++
-      } else {
-        this.result.failCount++
-        this.result.failInfo.push(resArr[i].data)
-      }
+    const res = await this.api.setSystemConfig({ hostnames: this.selectedList, gensisBlockSignature: this.chainInfo.gensisBlockSignature, config })
+    if (res.code === 0) {
+      this.result = res.data
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
     this.step = 2
   }
