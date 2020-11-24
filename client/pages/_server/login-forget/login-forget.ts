@@ -29,7 +29,7 @@ export class LoginForget implements AfterViewInit, OnDestroy {
         })
         ;(await loading).dismiss()
         if (res.code === 0) {
-          this.nav.navigateForward(['login', 'verify', email])
+          this.nav.navigateForward(['server', 'login-verify', email])
         } else {
           this.snackBar.error(`r_${res.code}`)
         }

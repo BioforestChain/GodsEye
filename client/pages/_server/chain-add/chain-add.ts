@@ -59,7 +59,7 @@ export class ChainAdd {
     const res = await this.api.addChain(fd)
     if (res.code === 0) {
       this.snackBar.success(`上传成功`)
-      this.nav.navigateForward(['chain', 'list'])
+      this.nav.navigateBack(['server', 'chain-list'])
     } else {
       if (res.code === 10120 || res.code === 10118) {
         this.errorMessage = `r_${res.code}`

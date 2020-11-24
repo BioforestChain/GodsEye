@@ -56,7 +56,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       return
     }
     this.appService.setServerInfo(serverInfo)
-    this.nav.navigateRoot(['login'])
+    this.nav.navigateForward(['server','login-account'])
   }
   buildQueryTask(url, index): Promise<any> {
     return new Promise((resolve, reject) => {

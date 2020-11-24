@@ -1,6 +1,6 @@
 <ion-header  class="common">
   <ion-toolbar >
-      <ion-buttons slot="start"><i-backbutton href="/server" direction="root"></i-backbutton></ion-buttons>
+      <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -36,7 +36,7 @@
       </mat-error>
     </mat-form-field>
     <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'login' | fanyi }}</button>
-    <a class="forget" routerLink="../forget" routerDirection='forward'>{{ 'forgetPassword' | fanyi }}</a>
+    <a class="forget" routerLink="../login-forget" routerDirection='forward'>{{ 'forgetPassword' | fanyi }}</a>
   </form>
 </ion-content>
 

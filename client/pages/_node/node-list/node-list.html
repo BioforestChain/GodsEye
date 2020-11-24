@@ -1,6 +1,6 @@
 <ion-header class="common" #header>
   <ion-toolbar [class.shadow]="showStickMenu && !fixListHeader">
-    <ion-buttons slot="start"><i-backbutton href="/chain"></i-backbutton></ion-buttons>
+    <ion-buttons slot="start"><i-backbutton href="/server/chain-list"></i-backbutton></ion-buttons>
     <ion-title>
       <span class="sticky-title" [class.hidden]="showStickMenu"
         >{{chainInfo.chainName}} - {{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span

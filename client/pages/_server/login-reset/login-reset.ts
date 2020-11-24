@@ -110,7 +110,7 @@ export class LoginReset {
       const res = await this.api.changePassword({ oldPassword: await cryptoSha256(oldPassword), newPassword: await cryptoSha256(newPassword), accounts })
       if (res.code === 0) {
         this.snackBar.success('l_passwordModifySuccess')
-        this.nav.navigateRoot(['login', 'account'])
+        this.nav.navigateBack(['server', 'login-account'])
       } else if (res.code===10103) {
         this.snackBar.error('a_oldPasswordError')
       } else {
@@ -121,7 +121,7 @@ export class LoginReset {
       const res = await this.api.resetPassword({ email: this.email, newPassword })
       if (res.code === 0) {
         this.snackBar.success('l_passwordResetSuccess')
-        this.nav.navigateRoot(['login', 'account'])
+        this.nav.navigateBack(['server', 'login-account'])
       } else {
         this.snackBar.error(`r_${res.code}`)
       }

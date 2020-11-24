@@ -55,14 +55,14 @@ export class LoginAccount {
           .afterClosed()
           .subscribe(res => {
             sub.unsubscribe()
-            if (res) this.nav.navigateForward(['login', 'reset', 'null'])
+            if (res) this.nav.navigateForward(['server', 'login-reset', 'null'])
           })
       } else {
         await this.db.users.addUser({ email, password: this.form.value.password, uid: res.data.uid })
         if( res.data.role === USER_ROLE.Developer ) {
-          this.nav.navigateRoot(['server', 'account-detail', email])          
+          this.nav.navigateForward(['server', 'account-detail', email])          
         } else {
-          this.nav.navigateRoot(['chain'])
+          this.nav.navigateForward(['server','chain-list'])
         }
       }
     } else {
