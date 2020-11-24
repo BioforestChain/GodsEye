@@ -71,6 +71,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
   }
   removeGroup(key) {
     this.groups.splice(this.groups.findIndex((item) => item.key === key), 1)
+    this.form.removeControl(key)
   }
   @asyncLoadingGenerator()
   async submit() {

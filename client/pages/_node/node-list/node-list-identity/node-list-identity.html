@@ -32,7 +32,7 @@
       </ul>
       <div class="tabs-nav-footer" *ngIf="associateList.length > 0">
 <!--        <span mat-ripple class="i-icon icon_del" (click)="deleteIdentity('unbindList')"></span>-->
-        <div class="disassociate-btn" mat-ripple (click)="disassociateIdentity()">取消关联</div>
+        <div class="disassociate-btn" mat-ripple (click)="disassociateIdentity()">解除关联</div>
         <div class="bind-btn" mat-ripple (click)="bindIdentity()">绑定节点</div>
       </div>
       <div class="empty empty-person" *ngIf="associateList.length === 0">已关联的身份列表为空</div>

@@ -105,7 +105,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   }
 
   setSelectIdentityAll() {
-    if (this.selectionIdentityList.selectedOptions.selected.length === this.nodeList.length) {
+    if (this.selectionIdentityList.selectedOptions.selected.length === this.identityList.length) {
       this.selectionIdentityList.deselectAll()
     } else {
       this.selectionIdentityList.selectAll()

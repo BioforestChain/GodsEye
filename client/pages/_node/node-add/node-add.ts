@@ -63,6 +63,10 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     hwKeyInterceptor.setOnBackButtonEventHandler(null)
   }
   addGroup() {
+    if (this.groups.length >= 20) {
+      this.snackBar.info('每次最多只能新增20个')
+      return
+    }
     const current = guid()
     this.groups.push({ isShowPassword: false, key: current })
     const group = this.fb.group({
@@ -74,6 +78,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   }
   removeGroup(key) {
     this.groups.splice(this.groups.findIndex((item) => item.key === key), 1)
+    this.form.removeControl(key)
   }
   @asyncLoadingGenerator()
   async submit() {

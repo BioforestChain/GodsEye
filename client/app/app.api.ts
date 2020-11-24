@@ -324,7 +324,7 @@ export class Api {
     return this.ajax.get('/mail/config')
   }
   // 修改节点属性
-  setNodeProps(params: { name: string; host: string; id: string }) {
+  setNodeProps(params: { name?: string; host?: string; id: string }) {
     return this.ajax.put('/node/props', params)
   }
   // 迭代6，身份和节点分开管理

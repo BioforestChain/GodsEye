@@ -4,7 +4,7 @@
     <a class="title-right" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title *ngIf="step === 1 || step === 2">{{ 'n_newNode' | fanyi}}</ion-title>
-    <ion-title *ngIf="step === 3 || step === 4">{{ 'n_addComplete' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 3 || step === 4">{{ '新增完成' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -17,7 +17,7 @@
           <div class="label">{{ 'nodeIpAddress' | fanyi }}</div>
           <mat-label></mat-label>
           <input type="text" matInput maxlength="40" formControlName="host" [placeholder]="'require#key#' | fanyi: { key: 'nodeIpAddress' | fanyi }" />
-          <div *ngIf="form.get(group.key + '.host').value" matSuffix aria-label="Clear" (click)="form.get(group.key + 'host').setValue('')">
+          <div *ngIf="form.get(group.key + '.host').value" matSuffix aria-label="Clear" (click)="form.get(group.key + '.host').setValue('')">
             <span class="i-icon icon_error_16_hui"></span>
           </div>
           <mat-error *ngIf="form.get(group.key + '.host').hasError('required')">
@@ -74,7 +74,7 @@
 
   <div class="batch-input" [class.hidden]="step !== 2" [@enterLeave]=" step === 2 ? 'enter' : 'leave'">
     <div class="title">批量新增节点</div>
-    <div class="sub-title">导入文件时，大小限制为10M</div>
+<!--    <div class="sub-title">导入文件时，大小限制为10M</div>-->
     <div class="upload">
       <div class="upload-content" #nodeBox>
         <input type="file" (change)="handleFileChange($event.target.files[0])" #nodeInput accept="application/json" />

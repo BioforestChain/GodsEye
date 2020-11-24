@@ -209,7 +209,6 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     this.step = 4
   }
   async changePasswordLocal(nodeArr) {
-    debugger
     if (nodeArr.length === 0) return
     const params = {}
     const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: nodeArr.map(node => node._id) })
