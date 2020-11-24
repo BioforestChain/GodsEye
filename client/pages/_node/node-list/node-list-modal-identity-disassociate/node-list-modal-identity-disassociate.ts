@@ -52,8 +52,8 @@ export class NodeListModalIdentityDisassociate {
       type: 'regular',
       btn1: '取消',
       btn2: '确定',
-      title: '取消关联',
-      content: '确定取消关联身份？',
+      title: '解除关联',
+      content: '确定解除关联身份？',
     }).afterClosed().subscribe(res => {
       sub.unsubscribe()
       if (res) this.toDisassociate()
@@ -64,7 +64,7 @@ export class NodeListModalIdentityDisassociate {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.dissociatedIdentity({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, ids: this.selectedList.map(item => item._id) })
     if (res.code === 0) {
-      this.snackBar.success(`取消关联成功`)
+      this.snackBar.success(`解除关联成功`)
       this.back(true)
     } else {
       this.snackBar.error(`r_${res.code}`)

@@ -1,100 +1,45 @@
-<mat-sidenav-container>
-  <mat-sidenav #sidenav [mode]="'over'">
-    <div class="sidenav" *ngIf="serverInfo && userInfo">
-      <a class="sidenav-header" [routerLink]="'/server/manage'" routerDirection="forward">
-        <div class="info">
-          <div>{{ serverInfo.name }}</div>
-          <div class="ip">IP: {{ serverInfo.host }}</div>
-        </div>
-        <a><span class="i-icon icon_more"></span></a>
-      </a>
-      <div class="sidenav-content">
-        <div class="stat">
-          <div class="stat-row">
-            <stat-item [className]="'icon_chain_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.chainCount" [name]="'chainCount' | fanyi"></stat-item>
-            <stat-item [className]="'icon_admin_30' + getStatIconSuffix(serverInfo)" [count]="serverInfo.managerCount" [name]="'admin' | fanyi"></stat-item>
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <div (click)="showChainListLeft()" class="i-icon icon_nav_Navmenu_18"></div>
+    </ion-buttons>
+    <ion-title>
+      <span>{{ serverInfo.name }}</span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common bg2">
+  <ion-refresher slot="fixed" (ionRefresh)="getChainList($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
+  </ion-refresher>
+  <ul class="chain-list">
+    <li *ngFor="let item of list; let i = index">
+      <ion-slides
+        [options]="{ slidesPerView: 'auto', allowSlideNext: appService.userIsSuperAdmin, allowSlidePrev: appService.userIsSuperAdmin }"
+        class="slide-delete"
+        #slides
+        (ionSlideReachEnd)="slidesActiveAny(i)"
+      >
+        <ion-slide>
+          <div class="chain-content common-card">
+            <div class="detail" (click)="goDetail(item)">
+              <p class="magic">{{ item.chainName }} - {{ item.magic }}</p>
+              <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
+              <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
+              <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
+            </div>
+            <div class="manager" (click)="gotoAdminManagement(item.gensisBlockSignature)">
+              <p>管理员: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
+              <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
+            </div>
           </div>
-        </div>
-        <div class="menu">
-          <a class="menu-item" (click)="gotoAccountManagement()">
-            <div>
-              <span>{{ 'c_accountManagement' | fanyi }}</span>
-              <div class="user-info">
-                <span>{{userInfo.name}}</span>
-                <span>{{userInfo.email}}</span>
-              </div>
-            </div>
-            <span class="i-icon icon_more"></span>
-          </a>
-          <a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/server/mail-server-manage" routerDirection="forward">
-            <div>邮箱服务器管理</div>
-            <span class="i-icon icon_more"></span>
-          </a>
-          <a *ngIf="appService.userIsSuperAdmin || appService.userIsChainAdmin" class="menu-item" routerLink="/server/authorization-management" routerDirection="forward">
-            <div>
-              授权管理
-              <span class="error-empty-authkey" *ngIf="!hasAuthorizationKey">当前密钥为空，无法授权</span>
-            </div>
-            <span class="i-icon icon_more"></span>
-          </a>
-          <!--todo: 下个版本-->
-          <!--<a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/node/notification-management" routerDirection="root">
-            <div>通知管理</div>
-            <span class="i-icon icon_more"></span>
-          </a>-->
-        </div>
-        <div class="bottom-action">
-          <button mat-button [disableRipple]="true" (click)="logout()"><span class="i-icon icon_off_16"></span>{{ 'logoutServer' | fanyi }}</button>
-        </div>
-      </div>
-    </div>
-  </mat-sidenav>
-
-  <mat-sidenav-content *ngIf="serverInfo && userInfo">
-    <ion-header class="common">
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <div (click)="sidenav.toggle()" class="i-icon icon_nav_Navmenu_18"></div>
-        </ion-buttons>
-        <ion-title>
-          <span>{{ serverInfo.name }}</span>
-        </ion-title>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content class="common bg2">
-      <ion-refresher slot="fixed" (ionRefresh)="getChainList($event)">
-        <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
-      </ion-refresher>
-      <ul class="chain-list">
-        <li *ngFor="let item of list; let i = index">
-          <ion-slides
-            [options]="{ slidesPerView: 'auto', allowSlideNext: appService.userIsSuperAdmin, allowSlidePrev: appService.userIsSuperAdmin }"
-            class="slide-delete"
-            #slides
-            (ionSlideReachEnd)="slidesActiveAny(i)"
-          >
-            <ion-slide>
-              <div class="chain-content common-card">
-                <div class="detail" (click)="goDetail(item)">
-                  <p class="magic">{{ item.chainName }} - {{ item.magic }}</p>
-                  <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
-                  <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
-                  <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
-                </div>
-                <div class="manager" (click)="gotoAdminManagement(item.gensisBlockSignature)">
-                  <p>管理员: {{ getManagerName(item) || ('暂无' | fanyi) }}</p>
-                  <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
-                </div>
-              </div>
-            </ion-slide>
-            <ion-slide class="delete-btn">
-              <span class="i-icon icon_delete_circle_40" (click)="deleteChain(item.gensisBlockSignature)"></span>
-            </ion-slide>
-          </ion-slides>
-        </li>
-      </ul>
-      <div class="empty" *ngIf="list && list.length === 0">当前可操作的链列表为空</div>
-      <div slot="fixed" class="common-add" routerLink="/server/chain-add" routerDirection="forward" *ngIf="appService.userIsSuperAdmin"></div>
-    </ion-content>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+        </ion-slide>
+        <ion-slide class="delete-btn">
+          <span class="i-icon icon_delete_circle_40" (click)="deleteChain(item.gensisBlockSignature)"></span>
+        </ion-slide>
+      </ion-slides>
+    </li>
+  </ul>
+  <div class="empty" *ngIf="list && list.length === 0">当前可操作的链列表为空</div>
+  <div slot="fixed" class="common-add" routerLink="/server/chain-add" routerDirection="forward" *ngIf="appService.userIsSuperAdmin"></div>
+</ion-content>

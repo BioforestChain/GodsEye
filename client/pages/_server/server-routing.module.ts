@@ -41,6 +41,7 @@ import { LoginVerify } from './login-verify/login-verify'
 import { ChainAdd } from './chain-add/chain-add'
 import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
 import { ChainList } from './chain-list/chain-list'
+import { ChainListLeft } from './chain-list/chain-list-left/chain-list-left'
 
 
 const routes: Routes = [
@@ -75,7 +76,7 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  entryComponents: [],
+  entryComponents: [ChainListLeft],
   declarations: [
     ServerComponents,
     ServerList,
@@ -92,7 +93,8 @@ const routes: Routes = [
     // login components
     LoginAccount, LoginForget, LoginVerify, LoginReset,
     // chain components
-    ChainList, ChainAdd, ChainAdminManage
+    ChainList, ChainAdd, ChainAdminManage,
+    ChainListLeft
   ],
   imports: [
     IonicModule,
