@@ -5,6 +5,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, NavController, ViewWillEnter } from '@ionic/angular'
 
 import './authorization-management.scss'
+import { AppService } from '@app/app.service'
 
 @Component({
   selector: 'authorization-management',
@@ -12,7 +13,7 @@ import './authorization-management.scss'
 })
 export class AuthorizationManagement implements ViewWillEnter {
   authorizationRecords: ApiAuthorizationRecord[] = []
-  constructor(private nav: NavController, private snackBar: SnackBar, private api: Api, private loadingController: LoadingController) {}
+  constructor(private nav: NavController, private snackBar: SnackBar, private api: Api, public appService: AppService, private loadingController: LoadingController) {}
   isAuthorizationRecordSuccess(r: ApiAuthorizationRecord) {
     return r.status === AuthorizationStatus.Success
   }

@@ -1,7 +1,7 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <a class="title-right" (click)="gotoKeySettings()">密钥设置</a>
+    <a class="title-right" *ngIf="appService.userIsSuperAdmin" (click)="gotoKeySettings()">密钥设置</a>
     <ion-title>授权管理</ion-title>
   </ion-toolbar>
 </ion-header>
