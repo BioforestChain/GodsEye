@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { LoadingController, ModalController } from '@ionic/angular'
 import { NodeConfigService } from '../node-config.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { BackEventName, NODE_LIST_TYPE } from '@helpers/constants'
 import { Subscription } from 'rxjs'
 import { NodeService } from '@pages/_node/node.service'
 import { Api } from '@app/app.api'
@@ -10,7 +10,6 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import cloneDeep from 'lodash.clonedeep'
 import { enterLeaveAnimation } from '@helpers/animations'
-import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'modal-sync-config',
@@ -43,7 +42,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     return this.step===3
   }
   async ngOnInit() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
+    document.addEventListener(BackEventName, this.back, false)
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.host = this.nodeConfigService.host
       this.nodeList = nodeList.filter(item => {
@@ -55,7 +54,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     })
   }
   ngOnDestroy() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.back, false)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     if (this.configSub) this.configSub.unsubscribe()
   }
@@ -102,7 +101,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   showFail() {
     if (this.result.failCount > 0) this.step = 3
   }
-  back() {
+  back = () => {
     if (this.step === 2) {
       this.result=null
       this.step = 1

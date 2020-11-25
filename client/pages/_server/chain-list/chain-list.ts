@@ -10,7 +10,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
 import * as _ from 'lodash'
 import { ChainListLeft } from './chain-list-left/chain-list-left'
-import { hwKeyInterceptor } from '@helpers/utils'
+import { BackEventName } from '@helpers/constants'
 
 @Component({
   selector: 'chain-list',
@@ -39,12 +39,12 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     private nav: NavController
   ) {}
   ionViewWillEnter() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.logout.bind(this))
+    document.addEventListener(BackEventName, this.logout, false)
     this.userInfo = this.appService.getUserInfo()
     this.reload()
   }
   ionViewWillLeave() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.logout, false)
     if (this.chainListLeftModal) this.chainListLeftModal.dismiss()
   }
   getManagerName(item) {
@@ -147,7 +147,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     })
     await this.chainListLeftModal.present()
   }
-  logout() {
+  logout = () => {
     const sub = this.confirm
       .open({
         type: 'regular',

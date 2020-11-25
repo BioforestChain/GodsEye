@@ -5,9 +5,9 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, getFileJson, guid, hostReg, hwKeyInterceptor, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, getFileJson, guid, hostReg, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
+import { ADD_NODE_STATUS, BackEventName, FILE_SIZE_LIMIT } from '@helpers/constants'
 import { animate, trigger, state, style, transition } from '@angular/animations'
 
 import './node-add.scss'
@@ -56,11 +56,11 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   form = new FormGroup({})
   groups: { key: string; isShowPassword: boolean }[] = []
   ionViewWillEnter() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
+    document.addEventListener(BackEventName, this.back, false)
     this.addGroup()
   }
   ionViewWillLeave() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.back, false)
   }
   addGroup() {
     if (this.groups.length >= 20) {
@@ -170,7 +170,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     if (this.result.failCount === 0) return
     this.step = 4
   }
-  back() {
+  back = () => {
     if (this.step === 4) {
       this.step = 3
     } else {

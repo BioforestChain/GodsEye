@@ -9,7 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DB } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
-import { hwKeyInterceptor } from '@helpers/utils'
+import { BackEventName } from '@helpers/constants'
 
 @Component({
   selector: 'server-list',
@@ -26,7 +26,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private nav: NavController
   ) {}
 
-  confirmExitApp(){
+  confirmExitApp = () => {
     this.confirm
       .open({
         type: 'regular',
@@ -36,7 +36,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
         btn2: '确定',
       })
       .afterClosed()
-      .subscribe(async x => {
+      .subscribe(x => {
         if (x) {
           // @ts-ignore
           navigator.app.exitApp()
@@ -44,12 +44,12 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       })
   }
 
-  ionViewWillEnter(): void {
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.confirmExitApp.bind(this))
+  ionViewWillEnter() {
+    document.addEventListener(BackEventName, this.confirmExitApp, false)
     this.reloadServers()
   }
   ionViewWillLeave() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.confirmExitApp, false)
     this.servers = []
     this.alreadySortedOnlineCount = 0
   }

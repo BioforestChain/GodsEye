@@ -174,3 +174,5 @@ export enum IMPORT_STATUS {
 }
 
 export const PAGE_SIZE = 20
+
+export const BackEventName = 'backbutton'

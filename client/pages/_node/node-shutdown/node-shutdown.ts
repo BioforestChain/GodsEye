@@ -7,11 +7,10 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { BackEventName, NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { cryptoSha256 } from '@helpers/utils'
 import { enterLeaveAnimation } from '@helpers/animations'
-import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
   selector: 'node-shutdown',
@@ -50,13 +49,13 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
+    document.addEventListener(BackEventName, this.back, false)
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
   }
   ionViewWillLeave() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.back, false)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
@@ -128,7 +127,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   showFail() {
     if (this.result.failCount > 0) this.step = 3
   }
-  back() {
+  back = () => {
     if (this.step === 3) {
       this.step = 2
     } else {
