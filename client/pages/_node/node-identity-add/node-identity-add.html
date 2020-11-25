@@ -3,8 +3,8 @@
     <a class="title-right" *ngIf="step === 1" (click)="step = 2">{{ '导入文件' | fanyi }}</a>
     <a class="title-right" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title *ngIf="step === 1 || step === 2">{{ '添加身份' | fanyi}}</ion-title>
-    <ion-title *ngIf="step === 3 || step === 4">{{ 'n_addComplete' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 1 || step === 2">{{ '新增身份' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 3 || step === 4">{{ '新增完成' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 

@@ -1,5 +1,14 @@
-import { LoadingController } from '@ionic/angular'
+import { createAnimation, LoadingController } from '@ionic/angular'
 import { FanyiPipe } from '@pipes/fanyi/fanyi'
+
+const leaveAnimation = (el) => {
+  const wrapper = createAnimation().addElement(el)
+    .beforeStyles({ opacity: 1 }).afterStyles({ opacity: 0 })
+    .fromTo('opacity', 1, 0).duration(650).easing('ease')
+  const backdrop = createAnimation().addElement(el.firstElementChild)
+    .fromTo('opacity', .3, 0).duration(300)
+  return createAnimation().addAnimation(wrapper).addAnimation(backdrop)
+}
 
 export function asyncLoadingGenerator(msg?: string) {
   return function asyncLoadingWrap(target, propKey: string, descriptor: PropertyDescriptor) {
@@ -10,18 +19,20 @@ export function asyncLoadingGenerator(msg?: string) {
         throw new Error(target.constructor.name + ' 缺少 LoadingController 依赖')
       }
       msg = FanyiPipe.transform(msg)
-      const loading = loadingCtrl.create({
+      const loading = await loadingCtrl.create({
         message: msg,
+        leaveAnimation: leaveAnimation
       })
-      const res = sourceFn.apply(this, args)
-      ;(await loading).present()
-      if (res && res.finally) {
-        return res.finally(async () => {
-          ;(await loading).dismiss()
-        })
-      } else {
-        return (await loading).dismiss()
-      }
+      await loading.present()
+      await sourceFn.apply(this, args)
+      await loading.dismiss()
+      // if (res && res.finally) {
+      //   return res.finally(async () => {
+      //     ;(await loading).dismiss()
+      //   })
+      // } else {
+      //   return (await loading).dismiss()
+      // }
     }
     descriptor.value.sourceFn = sourceFn
     return descriptor

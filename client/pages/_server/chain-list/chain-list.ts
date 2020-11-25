@@ -9,8 +9,7 @@ import { AppService, UserInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
 import * as _ from 'lodash'
-import { ChainListLeft } from '@pages/_server/chain-list/chain-list-left/chain-list-left'
-import { AnimationBuilder } from '@ionic/core'
+import { ChainListLeft } from './chain-list-left/chain-list-left'
 import { hwKeyInterceptor } from '@helpers/utils'
 
 @Component({
@@ -39,13 +38,10 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     private modal: ModalController,
     private nav: NavController
   ) {}
-  async ionViewWillEnter() {
+  ionViewWillEnter() {
     hwKeyInterceptor.setOnBackButtonEventHandler(this.logout.bind(this))
     this.userInfo = this.appService.getUserInfo()
-    await this.reloadServerInfo()
-    const res = await this.api.getAuthorizeKey()
-    this.hasAuthorizationKey = res.data
-    this.getChainList()
+    this.reload()
   }
   ionViewWillLeave() {
     hwKeyInterceptor.setOnBackButtonEventHandler(null)
@@ -63,8 +59,18 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
   gotoAdminManagement(gensisBlockSignature) {
     this.nav.navigateForward(['server', 'chain-admin-manage', gensisBlockSignature])
   }
-
   @asyncLoadingGenerator()
+  async reload(event?) {
+    try {
+      await this.getChainList()
+      await this.reloadServerInfo()
+      await this.getAuthorizeKey()
+    } finally {
+      if (event) {
+        event.target.complete()
+      }
+    }
+  }
   async getChainList(event?) {
     try {
       const res = await this.api.getChainList({ limit: 50, offset: 0 })
@@ -75,7 +81,6 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
       }
     }
   }
-  @asyncLoadingGenerator()
   async reloadServerInfo() {
     const ajaxCallback = (res, statusCode) => {
       if (res.code === 0) {
@@ -86,6 +91,10 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     }
     const res = await this.api.getServerInfo(`/serverInfo`, { callback: ajaxCallback })
     this.serverInfo = { ...this.serverInfo, ...res.data }
+  }
+  async getAuthorizeKey() {
+    const res = await this.api.getAuthorizeKey()
+    this.hasAuthorizationKey = res.data
   }
   goDetail(item) {
     // console.log(magic)

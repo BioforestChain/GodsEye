@@ -125,6 +125,7 @@ const routes: Routes = [
     ...NodeListComponent
   ],
   imports: [
+    IonicModule,
     CommonModule,
     ComponentsModule,
     PipesModule,
@@ -145,7 +146,6 @@ const routes: Routes = [
     MatRippleModule,
     MatTableModule,
     ClipboardModule,
-    IonicModule,
     RouterModule.forChild(routes),
   ],
   providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper, Clipboard],
