@@ -19,9 +19,9 @@
         <button (click)="selectAll()" class="normal" mat-button>批量校验密码</button>
       </div>
     </div>
-    <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以校验密码的节点列表为空</div>
   </div>
-  
+  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以校验密码的节点列表为空</div>
+
   <div class="single" [class.hidden]="step !== 2"  [@stepTrigger]="step">
     <div class="top">
       <div class="host">{{ selectedNode.hostname + ':' + selectedNode.port }}</div>

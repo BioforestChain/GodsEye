@@ -9,7 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { DB } from '@helpers/db'
 import { AppService, ServerInfo } from '@app/app.service'
 import { Confirm } from '@helpers/confirm'
-import { BackEventName } from '@helpers/constants'
+import { Subscription } from 'rxjs'
 
 @Component({
   selector: 'server-list',
@@ -26,30 +26,43 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private nav: NavController
   ) {}
 
-  confirmExitApp = () => {
-    this.confirm
-      .open({
-        type: 'regular',
-        title: '退出应用',
-        content: '确定退出应用吗？',
-        btn1: '取消',
-        btn2: '确定',
-      })
-      .afterClosed()
-      .subscribe(x => {
-        if (x) {
+  confirmExitApp() {
+    this.backEventSub.unsubscribe()
+    const sub = this.confirm.open({
+      type: 'regular',
+      title: '退出应用',
+      content: '确定退出应用吗？',
+      btn1: '取消',
+      btn2: '确定',
+    }).afterClosed().subscribe(res => {
+      sub.unsubscribe()
+      if (res) {
+        try {
           // @ts-ignore
           navigator.app.exitApp()
+        } catch (e) {
+          console.error(e)
+          this.snackBar.error(`退出失败，请手动关闭进程`)
         }
-      })
+      } else {
+        // todo: 重新订阅，换个优雅的写法
+        this.backEventSub = this.appService.backEvent.subscribe(event => {
+          event.preventDefault()
+          this.confirmExitApp()
+        })
+      }
+    })
   }
-
+  backEventSub: Subscription
   ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.confirmExitApp, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.confirmExitApp()
+    })
     this.reloadServers()
   }
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.confirmExitApp, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     this.servers = []
     this.alreadySortedOnlineCount = 0
   }

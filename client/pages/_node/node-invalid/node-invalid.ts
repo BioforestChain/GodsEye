@@ -38,6 +38,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   mode: 'upload'|'input' = 'input'
   nodeList
   nodeListSub: Subscription
+  backEventSub: Subscription
   step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量  4结果  5错误列表
   selectedAll = false
   selectedNode = { hostname:'', port: 0, _id: '', name: '' }
@@ -50,15 +51,17 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   }
 
   result
-
   ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.back, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.back()
+    })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
     })
   }
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.back, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     this.step = 1
     this.file = null
     this.errorMessage = null
@@ -87,7 +90,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (!this.file) return false
     return true
   }
-  back = () => {
+  back() {
     if (this.step === 2 || this.step === 3) {
       this.step = 1
     } else if (this.step === 1) {

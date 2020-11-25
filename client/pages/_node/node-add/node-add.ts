@@ -12,6 +12,7 @@ import { animate, trigger, state, style, transition } from '@angular/animations'
 
 import './node-add.scss'
 import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
+import { Subscription } from 'rxjs'
 
 @Component({
   selector: 'node-add',
@@ -44,6 +45,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   node: null | File
   errorMessage: null | string
   chainInfo: ChainInfo = this.appService.getChainInfo()
+  backEventSub: Subscription
   get canSubmitBatch() {
     if (this.errorMessage) return false
     if (!this.node) return false
@@ -56,11 +58,14 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   form = new FormGroup({})
   groups: { key: string; isShowPassword: boolean }[] = []
   ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.back, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.back()
+    })
     this.addGroup()
   }
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.back, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
   }
   addGroup() {
     if (this.groups.length >= 20) {
@@ -170,7 +175,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     if (this.result.failCount === 0) return
     this.step = 4
   }
-  back = () => {
+  back() {
     if (this.step === 4) {
       this.step = 3
     } else {

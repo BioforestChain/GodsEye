@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core'
 import { Api } from './app.api'
-import { Router } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
-import { env, USER_ROLE } from '@helpers/constants'
+import { BackEventName, env, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
+import { fromEvent, Observable } from 'rxjs'
 
 export interface ServerInfo {
   name: string
@@ -45,6 +45,8 @@ export class AppService {
   private chainInfo: ChainInfo | null = null
   // 应用配置
   private appConfig: AppConfig | null = null
+
+  public backEvent: Observable<Event> = fromEvent(document, 'keydown')
 
   constructor(private api: Api, private nav: NavController, private snackBar: SnackBar) {
     if (env === 'development') {
