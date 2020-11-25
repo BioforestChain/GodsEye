@@ -42,6 +42,7 @@ import { ChainAdd } from './chain-add/chain-add'
 import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
 import { ChainList } from './chain-list/chain-list'
 import { ChainListLeft } from './chain-list/chain-list-left/chain-list-left'
+import { DirectiveModule } from '@directives/directive.module'
 
 
 const routes: Routes = [
@@ -115,6 +116,7 @@ const routes: Routes = [
     A11yModule,
     MatSidenavModule,
     RouterModule.forChild(routes),
+    DirectiveModule,
   ],
   providers: [],
 })
