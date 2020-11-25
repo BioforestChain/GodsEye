@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, hwKeyInterceptor, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, nodePasswordReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
@@ -12,6 +12,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { Subscription } from 'rxjs'
 import { enterLeaveAnimation } from '@helpers/animations'
+import { BackEventName } from '@helpers/constants'
 
 @Component({
   selector: 'node-change-password',
@@ -89,7 +90,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
+    document.addEventListener(BackEventName, this.back, false)
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       if (this.id) {
         const node = nodeList.find(x => x._id === this.id)
@@ -101,7 +102,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     })
   }
   ionViewWillLeave() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.back, false)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
@@ -196,7 +197,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   showFail() {
     if (this.result.failCount > 0) this.step = 4
   }
-  back() {
+  back = () => {
     if (this.step === 4) {
       this.step = 3
     } else if (this.step === 2) {

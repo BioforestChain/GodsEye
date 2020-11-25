@@ -6,11 +6,10 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { NodeDetail, NodeService } from '@pages/_node/node.service'
 import { Subscription } from 'rxjs'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { BackEventName, NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { cryptoSha256, getAddressFromSecret } from '@helpers/utils'
 import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
-import { hwKeyInterceptor } from '@helpers/utils'
 import './node-identity-associate.scss'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { DB } from '@helpers/db'
@@ -69,10 +68,10 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    document.addEventListener(BackEventName, this.back, false)
     const from = this.route.snapshot.paramMap.get('from')
     this.isFromNode = from === 'node'
     if (this.isFromNode) this.step = 2
-    hwKeyInterceptor.setOnBackButtonEventHandler(this.back.bind(this))
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
@@ -80,7 +79,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     this.identityList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
   }
   ionViewWillLeave() {
-    hwKeyInterceptor.setOnBackButtonEventHandler(null)
+    document.removeEventListener(BackEventName, this.back, false)
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectIdentityAll() {
@@ -188,7 +187,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       this.doAssociate()
     }
   }
-  back() {
+  back = () => {
     if (this.step === 2) {
       if (this.isFromNode) {
         this.nav.back()

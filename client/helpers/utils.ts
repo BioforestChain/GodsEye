@@ -213,31 +213,3 @@ export function getFileJson(file: File) {
     }
   })
 }
-
-
-class HardwareKeyInterceptor {
-  private onBackButtonFn: Function | null = null
-
-  private backButtonHandler
-
-  setOnBackButtonEventHandler(fn: Function) {
-    this.onBackButtonFn = fn
-  }
-  interceptBackButton() {
-    this.onBackButtonFn = null
-    if (this.backButtonHandler == null) {
-      this.backButtonHandler = (e) => {
-        // @ts-ignore
-        e.detail.register(10, (next) => {
-          if (this.onBackButtonFn) {
-            this.onBackButtonFn()
-          } else {
-            next()
-          }
-        })
-      }
-      document.addEventListener('backbutton', this.backButtonHandler)
-    }
-  }
-}
-export const hwKeyInterceptor = new HardwareKeyInterceptor()

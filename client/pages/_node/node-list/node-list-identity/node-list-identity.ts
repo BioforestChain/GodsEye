@@ -42,7 +42,6 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     private loadingController: LoadingController
   ) {}
   ngOnInit() {
-    this.reload()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList
       this.getBindAndUnbindList()

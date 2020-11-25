@@ -48,42 +48,43 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async nodeList => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
-      if (this.nodeList && this.nodeList.length > 0) {
-        if (!this.nodeList.every(node => !!this.identityListAll[node._id])) {
-          await this.getIdentitySecret()
-        }
-      }
-      // 找出有身份的
-      console.log(this.nodeList)
-      this.nodeListWithIdentity = []
-      this.nodeList.forEach(node => {
-        const identityList = this.identityListAll[node._id] || []
-        const addressList = (node.addressList || []).map(item => item.address)
-        if (identityList.length === 0) return
-        const identityListNoBind = identityList.filter(item => !addressList.includes(item.address))
-        if (identityListNoBind.length > 0) {
-          this.nodeListWithIdentity.push(Object.assign({}, node, { identityList: identityListNoBind }))
-        }
-        console.log(this.nodeListWithIdentity)
-        this.nodeListWithIdentity.sort(item => {
-          if (item.identityList.length > 0) return -1
-          return 1
-        })
-      })
+      this.getNodeListWithIdentity()
     })
   }
   @asyncLoadingGenerator()
-  async getIdentitySecret() {
-    const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
-    // console.log(this.identityListAll)
-    if (res.code === 0) {
-      this.identityListAll = res.data
-    } else {
-      this.snackBar.error(`r_${res.code}`)
-      this.nav.back()
+  async getNodeListWithIdentity() {
+    if (this.nodeList && this.nodeList.length > 0) {
+      if (!this.nodeList.every(node => !!this.identityListAll[node._id])) {
+        // 先获取私钥
+        const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
+        // console.log(this.identityListAll)
+        if (res.code === 0) {
+          this.identityListAll = res.data
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+          this.nav.back()
+        }
+      }
     }
+    // 找出有身份的
+    console.log(this.nodeList)
+    this.nodeListWithIdentity = []
+    this.nodeList.forEach(node => {
+      const identityList = this.identityListAll[node._id] || []
+      const addressList = (node.addressList || []).map(item => item.address)
+      if (identityList.length === 0) return
+      const identityListNoBind = identityList.filter(item => !addressList.includes(item.address))
+      if (identityListNoBind.length > 0) {
+        this.nodeListWithIdentity.push(Object.assign({}, node, { identityList: identityListNoBind }))
+      }
+      console.log(this.nodeListWithIdentity)
+      this.nodeListWithIdentity.sort(item => {
+        if (item.identityList.length > 0) return -1
+        return 1
+      })
+    })
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
