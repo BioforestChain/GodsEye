@@ -36,13 +36,17 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   host
   nodeListSub: Subscription
   configSub: Subscription
+  backEventSub: Subscription
   chainInfo: ChainInfo = this.appService.getChainInfo()
   result
   get viewResultListPage(){
     return this.step===3
   }
   async ngOnInit() {
-    document.addEventListener(BackEventName, this.back, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.back()
+    })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.host = this.nodeConfigService.host
       this.nodeList = nodeList.filter(item => {
@@ -54,7 +58,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     })
   }
   ngOnDestroy() {
-    document.removeEventListener(BackEventName, this.back, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     if (this.configSub) this.configSub.unsubscribe()
   }
@@ -101,7 +105,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   showFail() {
     if (this.result.failCount > 0) this.step = 3
   }
-  back = () => {
+  back() {
     if (this.step === 2) {
       this.result=null
       this.step = 1

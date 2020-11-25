@@ -37,6 +37,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     return this.step===3
   }
   nodeListSub: Subscription
+  backEventSub: Subscription
   constructor(
     private api: Api,
     private nav: NavController,
@@ -49,13 +50,16 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.back, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.back()
+    })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
   }
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.back, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
@@ -127,7 +131,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   showFail() {
     if (this.result.failCount > 0) this.step = 3
   }
-  back = () => {
+  back() {
     if (this.step === 3) {
       this.step = 2
     } else {

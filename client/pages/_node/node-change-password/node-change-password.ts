@@ -12,7 +12,6 @@ import { NodeService } from '@pages/_node/node.service'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { Subscription } from 'rxjs'
 import { enterLeaveAnimation } from '@helpers/animations'
-import { BackEventName } from '@helpers/constants'
 
 @Component({
   selector: 'node-change-password',
@@ -65,7 +64,9 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   result
   step: 1 | 2 | 3 | 4 = 1 // 1： 选择； 2：填表； 3：请求结果
   nodeListSub: Subscription
+  backEventSub: Subscription
   userInfo = this.appService.getUserInfo()
+  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   constructor(
     private api: Api,
     private nav: NavController,
@@ -81,16 +82,16 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     } else {
       this.step = 2
     }
-    
   }
-
-  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   get viewResultListPage(){
     return this.step===4
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.back, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.back()
+    })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       if (this.id) {
         const node = nodeList.find(x => x._id === this.id)
@@ -102,7 +103,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     })
   }
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.back, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectAll() {
@@ -197,7 +198,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   showFail() {
     if (this.result.failCount > 0) this.step = 4
   }
-  back = () => {
+  back() {
     if (this.step === 4) {
       this.step = 3
     } else if (this.step === 2) {

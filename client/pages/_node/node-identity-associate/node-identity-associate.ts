@@ -42,6 +42,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     }],
   }*/
   nodeListSub: Subscription
+  backEventSub: Subscription
   isFromNode = false // 从哪个页面跳转过来的，选择身份和节点的顺序不一样
   get stepForAnimate() {
     if (this.isFromNode) {
@@ -68,7 +69,10 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.back, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.back()
+    })
     const from = this.route.snapshot.paramMap.get('from')
     this.isFromNode = from === 'node'
     if (this.isFromNode) this.step = 2
@@ -79,7 +83,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     this.identityList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
   }
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.back, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   get selectIdentityAll() {
@@ -187,7 +191,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       this.doAssociate()
     }
   }
-  back = () => {
+  back() {
     if (this.step === 2) {
       if (this.isFromNode) {
         this.nav.back()

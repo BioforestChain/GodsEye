@@ -1,4 +1,4 @@
-import { Component, ViewChildren } from '@angular/core'
+import { Component, OnDestroy, ViewChildren } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
@@ -10,13 +10,13 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NavController } from '@ionic/angular'
 import * as _ from 'lodash'
 import { ChainListLeft } from './chain-list-left/chain-list-left'
-import { BackEventName } from '@helpers/constants'
+import { Subscription } from 'rxjs'
 
 @Component({
   selector: 'chain-list',
   templateUrl: 'chain-list.html',
 })
-export class ChainList implements ViewWillEnter, ViewWillLeave {
+export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
   public list: { gensisBlockSignature: string; chainName: string; magic: string; createdAt: string; bnid: string; manager?: { email: string; name: string } }[]
   serverInfo = this.appService.getServerInfo()
   userInfo: UserInfo
@@ -38,13 +38,22 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     private modal: ModalController,
     private nav: NavController
   ) {}
+  backEventSub: Subscription
   ionViewWillEnter() {
-    document.addEventListener(BackEventName, this.logout, false)
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      this.logout()
+    })
     this.userInfo = this.appService.getUserInfo()
     this.reload()
   }
+  // 跳转到其他路由不触发，所以要onDestroy
   ionViewWillLeave() {
-    document.removeEventListener(BackEventName, this.logout, false)
+    if (this.backEventSub) this.backEventSub.unsubscribe()
+    if (this.chainListLeftModal) this.chainListLeftModal.dismiss()
+  }
+  ngOnDestroy () {
+    if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.chainListLeftModal) this.chainListLeftModal.dismiss()
   }
   getManagerName(item) {
@@ -147,7 +156,8 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
     })
     await this.chainListLeftModal.present()
   }
-  logout = () => {
+  logout() {
+    this.backEventSub.unsubscribe()
     const sub = this.confirm
       .open({
         type: 'regular',
@@ -162,6 +172,12 @@ export class ChainList implements ViewWillEnter, ViewWillLeave {
         if (res) {
           this.api.logout()
           this.nav.navigateBack(['server'])
+        } else {
+          // todo: 重新订阅，换个优雅的写法
+          this.backEventSub = this.appService.backEvent.subscribe(event => {
+            event.preventDefault()
+            this.logout()
+          })
         }
       })
   }
