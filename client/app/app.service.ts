@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 import { Api } from './app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { BackEventName, env, USER_ROLE } from '@helpers/constants'
-import { NavController } from '@ionic/angular'
+import { NavController, Platform } from '@ionic/angular'
 import { fromEvent, Observable } from 'rxjs'
 
 export interface ServerInfo {
@@ -46,9 +46,14 @@ export class AppService {
   // 应用配置
   private appConfig: AppConfig | null = null
 
-  public backEvent: Observable<Event> = fromEvent(document, 'keydown')
+  public backEvent: Observable<Event> = fromEvent(document, 'backbutton', { capture: true })
 
-  constructor(private api: Api, private nav: NavController, private snackBar: SnackBar) {
+  constructor(
+    private api: Api,
+    private nav: NavController,
+    private snackBar: SnackBar,
+    private platform: Platform
+  ) {
     if (env === 'development') {
       const serverInfo = localStorage.getItem('serverInfo')
       if (serverInfo) {

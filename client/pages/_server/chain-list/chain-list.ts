@@ -42,6 +42,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.preventDefault()
+      event.stopPropagation()
       this.logout()
     })
     this.userInfo = this.appService.getUserInfo()
@@ -176,6 +177,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
           // todo: 重新订阅，换个优雅的写法
           this.backEventSub = this.appService.backEvent.subscribe(event => {
             event.preventDefault()
+            event.stopPropagation()
             this.logout()
           })
         }

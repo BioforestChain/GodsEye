@@ -6,7 +6,7 @@ import { DB } from '@helpers/db'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { SnackBar } from '@helpers/snackbar'
-import { cryptoSha256 } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret } from '@helpers/utils'
 import { LoadingController, NavController, ViewWillEnter } from '@ionic/angular'
 
 import './authorization-key-setting.scss'
@@ -38,8 +38,9 @@ export class AuthorizationKeySetting {
     const { password } = await this.db.users.getUser(userInfo.uid)
 
     const { secret } = this.form.value
+    const address = await getAddressFromSecret(secret, 'b')
     const key = await mapp2pProtocolHelper.encrypt(await cryptoSha256(password), secret)
-    const res = await this.api.setAuthorizeKey({ key })
+    const res = await this.api.setAuthorizeKey({ key, address })
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.back()

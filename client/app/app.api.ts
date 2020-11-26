@@ -368,8 +368,8 @@ export class Api {
   dissociatedIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
     return this.ajax.put('/node/identity/dissociated', params)
   }
-  // 设置授权用密钥
-  setAuthorizeKey(params: { key: string }) {
+  // 设置授权用密钥，顺到传个地址，用b开头
+  setAuthorizeKey(params: { key: string, address: string }) {
     return this.ajax.put('/authorize/key', params)
   }
   // 获取授权用密钥

@@ -60,6 +60,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.preventDefault()
+      event.stopPropagation()
       this.back()
     })
     this.addGroup()

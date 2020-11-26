@@ -54,6 +54,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.preventDefault()
+      event.stopPropagation()
       this.back()
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
@@ -62,10 +63,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.backEventSub) this.backEventSub.unsubscribe()
-    this.step = 1
-    this.file = null
-    this.errorMessage = null
-    this.nodeListSub.unsubscribe()
+    if (this.backEventSub) this.nodeListSub.unsubscribe()
   }
   handleFileChange(f){
     if (!f) {
@@ -222,16 +220,18 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (nodeArr.length === 0) return
     const params = {}
     const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: nodeArr.map(node => node._id) })
+    debugger
     for (let i = 0, l = nodeArr.length; i < l; i++) {
       const node = nodeArr[i]
       const oldNode = await this.nodeService.getDbNode(node.host)
       if (oldNode) {
         const accounts = {}
-        const identitySecretList = identitySecretListAll.data[node.host]
+        const identitySecretList = identitySecretListAll.data[node._id]
         for (const item of identitySecretList) {
           try {
             const key = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
             const address = await getAddressFromSecret(key, this.chainInfo.bnid)
+            if (address !== item.address) continue // 地址不一样，说明解密出来的不是私钥
             accounts[address] = {
               key: await mapp2pProtocolHelper.encrypt(node.password, key)
             }

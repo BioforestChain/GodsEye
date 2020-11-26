@@ -71,6 +71,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.preventDefault()
+      event.stopPropagation()
       this.back()
     })
     const from = this.route.snapshot.paramMap.get('from')
@@ -154,6 +155,9 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       const secret = await mapp2pProtocolHelper.decrypt(password, identity.encryptedSecret)
       const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
       // todo: 如果用户密码对不上怎么办?（address 不一样）
+      if (identity.address !== address) {
+        continue
+      }
       if (!params.datas[node._id]) {
         params.datas[node._id] = {}
       }
