@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { cryptoSha256, nodePasswordReg } from '@helpers/utils'
+import { cryptoSha256, getAddressFromSecret, nodePasswordReg } from '@helpers/utils'
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
 import { AppService } from '@app/app.service'
@@ -66,7 +66,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   nodeListSub: Subscription
   backEventSub: Subscription
   userInfo = this.appService.getUserInfo()
-  gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
+  chainInfo = this.appService.getChainInfo()
   constructor(
     private api: Api,
     private nav: NavController,
@@ -90,6 +90,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.preventDefault()
+      event.stopPropagation()
       this.back()
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
@@ -137,7 +138,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = {}
     const passwordErrorList = []
-    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.selectedList })
+    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: this.selectedList })
     for (const item of this.selectedList) {
       const identitySecretList = identitySecretListAll.data[item]
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
@@ -159,6 +160,8 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       const accounts: { [address: string]: { key: string; secondKey?: string } } = {}
       for (const item2 of identitySecretList) {
         const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
+        const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
+        if (address !== item2.address) continue // 地址不一样，说明解密出来的不是私钥
         accounts[item2.address] = {
           key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret),
         }
@@ -182,7 +185,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
       return
     }
-    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.gensisBlockSignature })
+    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       res.data.failCount += passwordErrorList.length
       res.data.failInfo.push(...passwordErrorList)

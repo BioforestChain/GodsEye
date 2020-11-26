@@ -28,6 +28,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {}
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
+  identityList
   boundedIdentityList = []
   unboundedIdentityList = []
   id
@@ -45,37 +46,37 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
     }
   }
 
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.id = this.route.snapshot.paramMap.get('id')
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (nodeList) => {
       this.node = nodeList.find((item) => item._id === this.id)
-      if (this.node && this.node.addressList) {
-        this.boundedIdentityList = this.node.addressList.map((x) => {
-          return { ...x, checked: false }
-        })
+      if (!this.identityList) {
+        await this.getNodeIdentityList()
       }
-      await this.reloadNodeIdentity()
+      if (this.node && this.node.addressList) {
+        this.boundedIdentityList = this.node.addressList
+        this.unboundedIdentityList = this.identityList.filter(item => {
+          return !this.node.addressList.find(item2 => item2.address === item.address )
+        })
+      } else {
+        this.unboundedIdentityList = this.identityList
+      }
     })
   }
   ionViewWillLeave() {
-    if (this.nodeListSub) {
-      this.nodeListSub.unsubscribe()
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
+  }
+  @asyncLoadingGenerator()
+  async getNodeIdentityList() {
+    const res = await this.api.getNodeIdentityList({ nodeIds: [this.node._id], gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    if (res.code === 0) {
+      this.identityList = res.data || []
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+      this.nav.back()
     }
   }
   handleIdentityClick(item) {
     this.nav.navigateForward(['node', 'identity-detail', this.node._id, item.address])
-  }
-  @asyncLoadingGenerator()
-  async reloadNodeIdentity() {
-    const res = await this.api.getNodeIdentityList({ nodeIds: [this.node._id], gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-    if (res.code === 0) {
-      this.unboundedIdentityList = []
-      res.data.forEach((item) => {
-        if (!this.boundedIdentityList.some((x) => x.address === item.address)) {
-          this.unboundedIdentityList.push({ ...item, checked: false })
-        }
-      })
-    }
   }
 }

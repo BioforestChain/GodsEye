@@ -1,4 +1,4 @@
-import { Component, ViewChildren } from '@angular/core'
+import { Component, OnInit, ViewChildren } from '@angular/core'
 import { LoadingController, ViewWillEnter, NavController, ViewWillLeave } from '@ionic/angular'
 
 import './server-list.scss'
@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs'
   selector: 'server-list',
   templateUrl: 'server-list.html',
 })
-export class ServerList implements ViewWillEnter, ViewWillLeave {
+export class ServerList implements OnInit, ViewWillEnter, ViewWillLeave {
   constructor(
     private snackBar: SnackBar,
     private loadingController: LoadingController,
@@ -48,15 +48,24 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
         // todo: 重新订阅，换个优雅的写法
         this.backEventSub = this.appService.backEvent.subscribe(event => {
           event.preventDefault()
+          event.stopPropagation()
           this.confirmExitApp()
         })
       }
     })
   }
   backEventSub: Subscription
-  ionViewWillEnter() {
-    this.backEventSub = this.appService.backEvent.subscribe(event => {
+  ngOnInit() {
+    if (!this.backEventSub) this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.preventDefault()
+      event.stopPropagation()
+      this.confirmExitApp()
+    })
+  }
+  ionViewWillEnter() {
+    if (!this.backEventSub) this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.preventDefault()
+      event.stopPropagation()
       this.confirmExitApp()
     })
     this.reloadServers()
