@@ -31,6 +31,8 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   @ViewChild('nodeListVersion') nodeListVersion
   @ViewChild('nodeListDa') nodeListDa
 
+  currentPage : 'node' | 'version' | 'none' = 'none'
+
   showStickMenu = false
   fixListHeader = false
   nodeListAll: NodeDetail[] = []
@@ -104,12 +106,14 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     })
   }
   async reload(event?) {
+    this.currentPage = 'none'
     try {
       switch (this.tabGroup.selectedIndex) {
         // 运行情况
         case 0: await this.nodeListStat.reload(); break;
         // 节点管理
         case 1: {
+          this.currentPage = 'node'
           // 下拉刷新触发，其他时候均为主动触发
           if (event) {
             await this.nodeService.updateNodeList()
@@ -122,7 +126,10 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         // 身份管理
         case 2: await this.nodeListIdentity.reload(); break;
         // 版本管理
-        case 3: await this.nodeListVersion.reload(); break;
+        case 3: {
+          this.currentPage = 'version'
+          await this.nodeListVersion.reload(); break;
+        }
         // 数据分析
         case 4: await this.nodeListDa.reload(); break;
       }
