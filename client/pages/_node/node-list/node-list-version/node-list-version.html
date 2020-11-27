@@ -23,5 +23,7 @@
     </ion-slides>
   </li>
 </ul>
-
+<ng-template #fixedView>
+  <div slot="fixed" class="common-add" routerDirection="forward" routerLink="/node/node-version-detail/add/null/null"></div>
+</ng-template>
 <div class="empty" *ngIf="versionList && versionList.length === 0">当前可操作的版本列表为空</div>

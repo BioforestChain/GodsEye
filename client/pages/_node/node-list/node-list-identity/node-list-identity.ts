@@ -17,6 +17,7 @@ import { ResultPage } from '@components/result-page/result-page'
 })
 export class NodeListIdentity implements OnInit, OnDestroy {
   @ViewChild('bindIdentityResult') bindIdentityResult
+  @ViewChild('fixedView') fixedView
   animationDuration = AnimationDuration
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()

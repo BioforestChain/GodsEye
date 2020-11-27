@@ -31,7 +31,20 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   @ViewChild('nodeListVersion') nodeListVersion
   @ViewChild('nodeListDa') nodeListDa
 
-  currentPage : 'node' | 'version' | 'none' = 'none'
+  @ViewChild('addNodeBtn') addNodeBtn
+
+  currentPage : 'node' | 'version' | 'identity' | 'none' = 'none'
+  get fixedView(){
+    if(this.currentPage==='node'){
+      return this.addNodeBtn
+    }else if (this.currentPage==='version'){
+      return this.nodeListVersion.fixedView
+    }
+    else if (this.currentPage==='identity'){
+      return this.nodeListIdentity.fixedView
+    }
+    return null
+  }
 
   showStickMenu = false
   fixListHeader = false
@@ -124,7 +137,10 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
           break
         }
         // 身份管理
-        case 2: await this.nodeListIdentity.reload(); break;
+        case 2: {
+          this.currentPage = 'identity'
+          await this.nodeListIdentity.reload(); break;
+        }
         // 版本管理
         case 3: {
           this.currentPage = 'version'

@@ -405,6 +405,44 @@ node-list {
       }
     }
   }
+  .tabs-nav-footer {
+    animation: appear-7 .8s forwards;
+    position: fixed;
+    bottom: 0;
+    height: 7.67rem;
+    width: 100%;
+    background-color: rgba(255, 255, 255, .9);
+    padding: $size-8 3rem;
+    display: flex;
+    font-size: $size-16;
+    color: $color-main;
+    > * {
+      outline: none;
+      margin-left: $size-8;
+      &:first-child {
+        margin-left: 0;
+      }
+    }
+    span {
+      background-color: #fff;
+    }
+    .associate-btn, .bind-btn, .disassociate-btn {
+      height: 3.66667rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid rgba(54, 74, 254, 0.5);
+      border-radius: 2px;
+      padding: 0 1.42rem;
+    }
+    .bind-btn, .associate-btn {
+      background-color: $color-main;
+      color: #fff;
+    }
+    > :last-child {
+      flex: 1
+    }
+  }
   .tabs-nav.identity-list-content {
     .tabs-nav-header {
       height: fit-content;
@@ -443,44 +481,7 @@ node-list {
         }
       }
     }
-    .tabs-nav-footer {
-      animation: appear-7 .8s forwards;
-      position: fixed;
-      bottom: 0;
-      height: 7.67rem;
-      width: 100%;
-      background-color: rgba(255, 255, 255, .9);
-      padding: $size-8 3rem;
-      display: flex;
-      font-size: $size-16;
-      color: $color-main;
-      > * {
-        outline: none;
-        margin-left: $size-8;
-        &:first-child {
-          margin-left: 0;
-        }
-      }
-      span {
-        background-color: #fff;
-      }
-      .associate-btn, .bind-btn, .disassociate-btn {
-        height: 3.66667rem;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        border: 1px solid rgba(54, 74, 254, 0.5);
-        border-radius: 2px;
-        padding: 0 1.42rem;
-      }
-      .bind-btn, .associate-btn {
-        background-color: $color-main;
-        color: #fff;
-      }
-      > :last-child {
-        flex: 1
-      }
-    }
+    
   }
   // version
   .version-list {
