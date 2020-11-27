@@ -28,8 +28,9 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <div slot="fixed" *ngIf="currentPage === 'node'" class="common-add" routerDirection="forward" routerLink="../add/null"></div>
-  <div slot="fixed" *ngIf="currentPage === 'version'" class="common-add" routerDirection="forward" routerLink="/node/node-version-detail/add/null/null"></div>
+  <div  slot="fixed" *ngIf="fixedView">
+    <ng-container *ngTemplateOutlet="fixedView"></ng-container>
+  </div>
   <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="1" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
       <node-list-stat #nodeListStat></node-list-stat>
@@ -152,6 +153,10 @@
           </mat-tab>
         </mat-tab-group>
       </div>
+      <ng-template #addNodeBtn>
+        <div slot="fixed"  class="common-add" routerDirection="forward" routerLink="../add/null"></div>
+      </ng-template>
+      
     </mat-tab>
     <mat-tab label="身份管理">
       <node-list-identity #nodeListIdentity></node-list-identity>

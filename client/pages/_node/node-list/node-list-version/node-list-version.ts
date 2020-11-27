@@ -1,4 +1,4 @@
-import { Component, ViewChildren } from '@angular/core'
+import { Component, ViewChild, ViewChildren } from '@angular/core'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
@@ -17,6 +17,7 @@ export class NodeListVersion {
   osDisplay = { win32: 'Windows', linux: 'Linux' }
   versionList = []
   @ViewChildren('slides') slides
+  @ViewChild('fixedView') fixedView
   slidesActiveAny(i) {
     this.slides.forEach((item, index) => {
       if (i === index) return
