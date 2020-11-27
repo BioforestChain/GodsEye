@@ -70,9 +70,11 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.back()
+      event.detail.register(10,_=>{
+            event.preventDefault()
+            event.stopPropagation()
+            this.back()
+      })
     })
     const from = this.route.snapshot.paramMap.get('from')
     this.isFromNode = from === 'node'

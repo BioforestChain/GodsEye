@@ -51,9 +51,11 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.back()
+      event.detail.register(10,_=>{
+            event.preventDefault()
+            event.stopPropagation()
+            this.back()
+      })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
