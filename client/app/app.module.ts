@@ -35,7 +35,7 @@ export function createTranslateLoader(http: HttpClient) {
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    IonicModule.forRoot({ mode: 'ios', ...animations }),
+    IonicModule.forRoot({ mode: 'ios', ...animations, swipeBackEnabled: false }),
     BrowserAnimationsModule,
     TranslateModule.forRoot({
       loader: {
