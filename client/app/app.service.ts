@@ -4,6 +4,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { BackEventName, env, USER_ROLE } from '@helpers/constants'
 import { NavController, Platform } from '@ionic/angular'
 import { fromEvent, Observable } from 'rxjs'
+import { BackButtonEvent } from '@ionic/core'
 
 export interface ServerInfo {
   name: string
@@ -46,7 +47,7 @@ export class AppService {
   // 应用配置
   private appConfig: AppConfig | null = null
 
-  public backEvent: Observable<Event> = fromEvent(document, 'backbutton', { capture: true })
+  public backEvent = fromEvent<BackButtonEvent>(document, 'ionBackButton', {capture: true})
 
   constructor(
     private api: Api,
@@ -68,8 +69,8 @@ export class AppService {
         this.chainInfo = JSON.parse(chainInfo)
       }
     }
-  }
-
+  } 
+  
   setServerInfo(serverInfo) {
     this.api.setServerIp(`${serverInfo.host}`)
     this.serverInfo = serverInfo

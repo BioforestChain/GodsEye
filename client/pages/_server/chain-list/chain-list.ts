@@ -41,9 +41,11 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
   backEventSub: Subscription
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.logout()
+      event.detail.register(10,_=>{
+        event.preventDefault()
+        event.stopPropagation()
+        this.logout()
+      })
     })
     this.userInfo = this.appService.getUserInfo()
     this.reload()
@@ -158,7 +160,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
     await this.chainListLeftModal.present()
   }
   logout() {
-    this.backEventSub.unsubscribe()
+    
     const sub = this.confirm
       .open({
         type: 'regular',
@@ -171,15 +173,9 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
       .subscribe(async res => {
         sub.unsubscribe()
         if (res) {
+          this.backEventSub.unsubscribe()
           this.api.logout()
           this.nav.navigateBack(['server'])
-        } else {
-          // todo: 重新订阅，换个优雅的写法
-          this.backEventSub = this.appService.backEvent.subscribe(event => {
-            event.preventDefault()
-            event.stopPropagation()
-            this.logout()
-          })
         }
       })
   }

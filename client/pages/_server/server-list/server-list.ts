@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs'
   selector: 'server-list',
   templateUrl: 'server-list.html',
 })
-export class ServerList implements OnInit, ViewWillEnter, ViewWillLeave {
+export class ServerList implements ViewWillEnter, ViewWillLeave {
   constructor(
     private snackBar: SnackBar,
     private loadingController: LoadingController,
@@ -27,7 +27,6 @@ export class ServerList implements OnInit, ViewWillEnter, ViewWillLeave {
   ) {}
 
   confirmExitApp() {
-    this.backEventSub.unsubscribe()
     const sub = this.confirm.open({
       type: 'regular',
       title: '退出应用',
@@ -38,40 +37,32 @@ export class ServerList implements OnInit, ViewWillEnter, ViewWillLeave {
       sub.unsubscribe()
       if (res) {
         try {
+          this.backEventSub.unsubscribe()
           // @ts-ignore
           navigator.app.exitApp()
         } catch (e) {
           console.error(e)
           this.snackBar.error(`退出失败，请手动关闭进程`)
         }
-      } else {
-        // todo: 重新订阅，换个优雅的写法
-        this.backEventSub = this.appService.backEvent.subscribe(event => {
-          event.preventDefault()
-          event.stopPropagation()
-          this.confirmExitApp()
-        })
       }
     })
   }
   backEventSub: Subscription
-  ngOnInit() {
-    if (!this.backEventSub) this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.confirmExitApp()
-    })
-  }
   ionViewWillEnter() {
     if (!this.backEventSub) this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.confirmExitApp()
+      event.detail.register(10,_=>{
+        event.preventDefault()
+        event.stopPropagation()
+        this.confirmExitApp()
+      })
     })
     this.reloadServers()
   }
   ionViewWillLeave() {
-    if (this.backEventSub) this.backEventSub.unsubscribe()
+    if (this.backEventSub) {
+      this.backEventSub.unsubscribe()
+      this.backEventSub = null
+    }
     this.servers = []
     this.alreadySortedOnlineCount = 0
   }
