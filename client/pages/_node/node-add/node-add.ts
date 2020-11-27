@@ -59,9 +59,11 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   groups: { key: string; isShowPassword: boolean }[] = []
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.back()
+      event.detail.register(10,_=>{
+            event.preventDefault()
+            event.stopPropagation()
+            this.back()
+      })
     })
     this.addGroup()
   }

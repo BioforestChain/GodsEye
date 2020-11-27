@@ -44,9 +44,11 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   }
   async ngOnInit() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.back()
+      event.detail.register(10,_=>{
+            event.preventDefault()
+            event.stopPropagation()
+            this.back()
+      })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.host = this.nodeConfigService.host

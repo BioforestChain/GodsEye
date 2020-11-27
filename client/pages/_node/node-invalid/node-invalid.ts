@@ -53,9 +53,11 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   result
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.preventDefault()
-      event.stopPropagation()
-      this.back()
+      event.detail.register(10,_=>{
+            event.preventDefault()
+            event.stopPropagation()
+            this.back()
+      })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
