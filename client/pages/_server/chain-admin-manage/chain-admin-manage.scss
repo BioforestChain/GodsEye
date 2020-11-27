@@ -102,10 +102,10 @@ chain-admin-manage {
     }
     p.hint {
       text-align: center;
-      margin-top: 4rem;
-      margin-bottom: 0.67rem;
-      font-size: 1.17rem;
-      color: $color-text-subheading;
+      margin-top: $size-32;
+      margin-bottom: $size-32;
+      font-size: $size-12;
+      color: $color-text-assist;
     }
     .offset-bottom {
       height: 5rem;
