@@ -31,7 +31,7 @@
   <div  slot="fixed" *ngIf="fixedView">
     <ng-container *ngTemplateOutlet="fixedView"></ng-container>
   </div>
-  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="1" [animationDuration]="animationDuration" class="common">
+  <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="1" [disablePagination]="true" [animationDuration]="animationDuration" class="common">
     <mat-tab label="运行情况">
       <node-list-stat #nodeListStat></node-list-stat>
     </mat-tab>

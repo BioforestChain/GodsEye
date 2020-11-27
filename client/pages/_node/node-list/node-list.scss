@@ -9,26 +9,26 @@ node-list {
   ion-content {
     --background: #f5f8ff;
     mat-tab-group.common {
+      position: relative;
+      &:after {
+        @extend .triangle2;
+      }
+      &:before {
+        @extend .triangle3;
+      }
       > mat-tab-header {
-        overflow: unset;
+        overflow-x: auto;
         background-color: #fff;
         border-bottom: 0;
         padding-top: $size-8;
         padding-bottom: $size-8;
-        position: relative;
         margin-bottom: 1.75rem;
-        &:after {
-          @extend .triangle2;
-        }
-        &:before {
-          @extend .triangle3;
-        }
-        .mat-tab-header-pagination {
-          display: none;
+        .mat-tab-list {
+          transform: none !important;
         }
         .mat-tab-label-container {
-          width: 31.25rem;
-          overflow: auto;
+          width: 67rem;
+          overflow: unset;
           .mat-tab-labels {
             width: fit-content;
             padding: 0 .6rem;

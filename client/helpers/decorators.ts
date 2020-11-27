@@ -19,20 +19,18 @@ export function asyncLoadingGenerator(msg?: string) {
         throw new Error(target.constructor.name + ' 缺少 LoadingController 依赖')
       }
       msg = FanyiPipe.transform(msg)
-      const loading = await loadingCtrl.create({
+      const loading = loadingCtrl.create({
         message: msg,
-        leaveAnimation: leaveAnimation
       })
-      await loading.present()
-      await sourceFn.apply(this, args)
-      await loading.dismiss()
-      // if (res && res.finally) {
-      //   return res.finally(async () => {
-      //     ;(await loading).dismiss()
-      //   })
-      // } else {
-      //   return (await loading).dismiss()
-      // }
+      const res = sourceFn.apply(this, args)
+      ;(await loading).present()
+      if (res && res.finally) {
+        return res.finally(async () => {
+          ;(await loading).dismiss()
+        })
+      } else {
+        return (await loading).dismiss()
+      }
     }
     descriptor.value.sourceFn = sourceFn
     return descriptor
