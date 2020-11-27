@@ -26,14 +26,7 @@ import { DBServers } from '@helpers/db/db-servers'
 import { DBNodes } from '@helpers/db/db-nodes'
 import { DirectiveModule } from '@directives/directive.module'
 
-@Injectable({ providedIn: 'root' })
-export class checkLoginMachine implements CanActivate {
-  constructor(private router: Router) {}
-  canActivate() {
-    // 这里拦截路由
-    return true
-  }
-}
+
 
 const routes: Routes = [
   {
@@ -50,6 +43,7 @@ const routes: Routes = [
   //   path: 'login',
   //   component: Login,
   //   canActivate: [checkLoginMachine],
+  //   canDeactivate: [CheckCanLeave]
   // },
 ]
 

@@ -73,11 +73,11 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     private confirm: Confirm,
     private loadingController: LoadingController
   ) {}
-  ionViewWillLeave() {
-    if (this.nodeListSub) this.nodeListSub.unsubscribe()
-  }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(60)).subscribe(this.onContentScroll.bind(this))
+  }
+  ionViewWillLeave() {
+    if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
