@@ -1,0 +1,53 @@
+node-schedule {
+  .schedule-content {
+    margin-top: $size-16;
+    margin-bottom: 13rem;
+    li {
+      width: 28.58rem;
+      margin: 0 auto;
+      margin-bottom: $size-8;
+      background-color: #fff;
+      padding: $size-16;
+      padding-top: $size-8;
+      .schedule-content-header {
+        display: flex;
+        .left {
+          flex: 1;
+          font-size: $size-16;
+          line-height: $size-24;
+          color: $color-dark;
+          font-weight: $semi-bold;
+        }
+        .right {
+          color: $color-text-tip;
+          font-size: $size-12;
+          margin-left: 1.58rem;
+          line-height: $size-24;
+        }
+      }
+      .schedule-content-item {
+        margin-top: $size-4;
+        font-size: 1.166667rem;
+        color: $color-text-subheading;
+      }
+      .schedule-content-operate {
+        margin-top: $size-20;
+        display: flex;
+        justify-content: flex-end;
+        div.btn {
+          border: 1px solid rgba(54, 74, 254, 0.5);
+          border-radius: 2px;
+          line-height: 1;
+          font-size: 1.16667rem;
+          padding: $size-8 $size-12;
+          color: $color-main;
+          margin-left: $size-8;
+          &.play {
+            color: #fff;
+            background-color: $color-main;
+          }
+        }
+      }
+    }
+  }
+}
