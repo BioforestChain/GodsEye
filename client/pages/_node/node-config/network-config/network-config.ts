@@ -8,7 +8,7 @@ import { ConfigForm } from '@helpers/decorators'
   selector: 'network-config',
   templateUrl: 'network-config.html',
 })
-@ConfigForm(undefined)
+@ConfigForm('networkConfig')
 export class NetworkConfig implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
