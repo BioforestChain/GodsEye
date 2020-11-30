@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChildren } from '@angular/core'
+import { Component, NgZone, OnInit, ViewChildren } from '@angular/core'
 import { LoadingController, ViewWillEnter, NavController, ViewWillLeave } from '@ionic/angular'
 
 import './server-list.scss'
@@ -23,10 +23,11 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     private db: DB,
     private appService: AppService,
     private api: Api,
+    private zone: NgZone,
     private nav: NavController
   ) {}
-
   confirmExitApp() {
+    this.backEventSub.unsubscribe()
     const sub = this.confirm.open({
       type: 'regular',
       title: '退出应用',
@@ -37,23 +38,29 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       sub.unsubscribe()
       if (res) {
         try {
-          this.backEventSub.unsubscribe()
           // @ts-ignore
           navigator.app.exitApp()
         } catch (e) {
           console.error(e)
           this.snackBar.error(`退出失败，请手动关闭进程`)
         }
+      } else {
+        // todo: 重新订阅，换个优雅的写法
+        this.backEventSub = this.appService.backEvent.subscribe(event => {
+          this.zone.run(() => {
+            this.confirmExitApp()
+          })
+        })
       }
     })
   }
   backEventSub: Subscription
   ionViewWillEnter() {
     if (!this.backEventSub) this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-        event.preventDefault()
-        event.stopPropagation()
-        this.confirmExitApp()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.confirmExitApp()
+        })
       })
     })
     this.reloadServers()

@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, NgZone, ViewChild } from '@angular/core'
 import './node-shutdown.scss'
 import { Api } from '@app/app.api'
 import { AppService } from '@app/app.service'
@@ -45,16 +45,17 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private nodeService: NodeService,
     private confirm: Confirm,
+    private zone: NgZone,
     private loadingController: LoadingController
   ) {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-            event.preventDefault()
-            event.stopPropagation()
-            this.back()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.back()
+        })
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {

@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, NgZone, ViewChild } from '@angular/core'
 import './node-change-password.scss'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { cryptoSha256, getAddressFromSecret, nodePasswordReg } from '@helpers/utils'
@@ -74,6 +74,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     private snackBar: SnackBar,
     private route: ActivatedRoute,
     private nodeService: NodeService,
+    private zone: NgZone,
     private loadingController: LoadingController
   ) {
     this.id = this.route.snapshot.paramMap.get('id')
@@ -89,10 +90,10 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-            event.preventDefault()
-            event.stopPropagation()
-            this.back()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.back()
+        })
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {

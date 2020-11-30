@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, NgZone, ViewChild } from '@angular/core'
 import { LoadingController, ViewWillLeave, NavController, ViewWillEnter } from '@ionic/angular'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
@@ -38,6 +38,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController,
     private appService: AppService,
     private nodeService: NodeService,
+    private zone: NgZone,
     private fb: FormBuilder
   ) {}
   @ViewChild('nodeBox') nodeBox
@@ -59,10 +60,10 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   groups: { key: string; isShowPassword: boolean }[] = []
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-            event.preventDefault()
-            event.stopPropagation()
-            this.back()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.back()
+        })
       })
     })
     this.addGroup()
