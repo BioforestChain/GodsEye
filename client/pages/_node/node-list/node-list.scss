@@ -589,4 +589,46 @@ node-list {
       }
     }
   }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    
+    .stat-title {
+      font-size: $size-16;
+      margin-left: $size-4;
+      font-weight: $semi-bold;
+    }
+    .stat-stat {
+      align-self: center;
+      margin-top: $size-12;
+      width: 28.58rem;
+      height: 13.67rem;
+      background: $color-main;
+      box-shadow: 0 6px 12px 0 rgba(54,74,254,0.20);
+      border-radius: 8px;
+      position: relative;
+      
+      .circle {
+        position: absolute;
+        bottom: 2.58rem;
+        left: 17.83rem;
+        width: 12.75rem;
+        height: 12.75rem;
+        border-radius: 50%;
+        opacity: 0.5;
+        background-image: linear-gradient(43deg, rgba(255,255,255,0.01) 3%, #FFFFFF 99%);
+      }
+      .circle2{
+        position: absolute;
+        left: 24.5rem;
+        top: 7.83rem;
+        width: 5.83rem;
+        height: 5.83rem;
+        border-radius: 50%;
+        opacity: 0.5;
+        background-image: linear-gradient(96deg, rgba(255,255,255,0.01) 0%, #FFFFFF 100%);
+      }
+    }
+  }
+ 
 }
