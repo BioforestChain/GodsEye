@@ -85,12 +85,24 @@ export class LocalOp {
         const uid = ctx.userInfo!.uid
         const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
         await doc.save()
-        const configDoc = new this.__nodeManageConfigDB.model({
-            gensisBlockSignature: genesisBlockJson.signature,
-            name: 'default',
-            config: NODE_MANAGE_DEFAULT_CONFIG,
-        })
-        await configDoc.save()
+        const configExistInfo = await this.__nodeManageConfigDB.model
+            .findOne(
+                {
+                    gensisBlockSignature: genesisBlockJson.signature,
+                    name: 'default',
+                },
+                { _id: 1 }
+            )
+            .lean()
+        //配置可能没删干净,这时候就不修改了
+        if (!configExistInfo) {
+            const configDoc = new this.__nodeManageConfigDB.model({
+                gensisBlockSignature: genesisBlockJson.signature,
+                name: 'default',
+                config: NODE_MANAGE_DEFAULT_CONFIG,
+            })
+            await configDoc.save()
+        }
 
         //存到数据库,然后删除
         for (const filename in ctx.request.files) {
@@ -579,7 +591,6 @@ export class LocalOp {
     @SetApiTag('SET_NODE_PROPS')
     async setNodeProps(ctx: KoaContext<'SET_NODE_PROPS'>) {
         const { name, id, host } = ctx.request.body
-        const { hostname, port } = baseUtil.parseHost(host || '')
         const { role, uid } = ctx.userInfo!
         const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
@@ -592,13 +603,16 @@ export class LocalOp {
             port?: number
         } = {}
         if (name) {
-            const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-            if (nameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+            const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { _id: 1 })
+            //如果不是自己的名字则报错
+            if (nameInfo && nameInfo._id !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
             changeData['name'] = name
         }
-        if (hostname) {
-            const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-            if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+        if (host) {
+            const { hostname, port } = baseUtil.parseHost(host || '')
+            const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 1 })
+            //如果不是自己的hostname则报错
+            if (hostnameInfo && hostnameInfo._id !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
             changeData['hostname'] = hostname
             changeData['port'] = port
         }
@@ -739,8 +753,8 @@ export class LocalOp {
     @SetApiTag('GET_AUTHORIZATION_KEY')
     async getAuthorizationKey(ctx: KoaContext<'GET_AUTHORIZATION_KEY'>) {
         const doc = await this.__authorizationKeyDB.model.findOne({})
-        if (!doc) throw new CustomError(RESPONSE_CODE.AUTHORIZATION_KEY_NOT_SET)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, doc.key)
+        // if (!doc) throw new CustomError(RESPONSE_CODE.AUTHORIZATION_KEY_NOT_SET)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, !!doc)
     }
 
     @SetApiTag('AUTHORIZE')

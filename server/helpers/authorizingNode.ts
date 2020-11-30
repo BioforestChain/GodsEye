@@ -1,5 +1,4 @@
 import { BFChainPeerLicense } from '@bfchain/peer-license'
-import * as v8 from 'v8'
 import { Injectable } from '@bfchain/util'
 import { AuthorizationKeyDB } from '../db/authorizationKeyDB'
 import { UserDB } from '../db/userDB'
@@ -23,6 +22,6 @@ export class AuthorizingNode {
         if (!passwordInfo) throw new CustomError(RESPONSE_CODE.SUPER_ADMIN_NOT_EXIST)
         const licenseSecret = cryptoUtil.aes256Decrypt(keyInfo.key, passwordInfo.password)
         const resultBuffer = await bfchainPeerLicense.createLicenseByCode(sequenceCode, licenseSecret)
-        return v8.deserialize(resultBuffer)
+        return resultBuffer.toString()
     }
 }

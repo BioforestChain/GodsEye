@@ -1,5 +1,5 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
-import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE } from '../../common'
+import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE, TASK_TYPE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
 import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
@@ -486,6 +486,25 @@ export class CheckRule {
     }
 
     @bindThis
+    async taskType(arg: any, ctx: KoaContext) {
+        arg = Number(arg)
+        if (arg !== TASK_TYPE.SET_NODE_CONFIG) throw 'should be 0'
+    }
+
+    @bindThis
+    async isDate(arg: any, ctx: KoaContext) {
+        let result = arg instanceof Date
+        if (!result) throw 'should be a Date'
+    }
+
+    @bindThis
+    async integer(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (!result) throw 'should be a integer'
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let nodeId in arg) {
@@ -521,6 +540,8 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            integer,
+            isDate,
             associateDatas,
             bindIdentityData,
             bindData,
@@ -562,6 +583,7 @@ export class CheckModel {
             integerGte1,
             integerGte2,
             identities,
+            taskType,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -867,6 +889,34 @@ export class CheckModel {
             },
             GET_AUTHORIZATION_KEY: {},
             GET_AUTHORIZE_RECORD: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
+            },
+            ADD_SCHEDULED_TASK: {
+                name: crco([stringOfLengthGT0]),
+                data: crco([object]),
+                time: crco([integerGte0]),
+                height: crco([integer]),
+                nodeIds: crco([notEmptyStringArray]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                type: crco([taskType]),
+            },
+            EDIT_SCHEDULED_TASK: {
+                name: crco([stringOfLengthGT0]),
+                data: crco([object]),
+                time: crco([integerGte0]),
+                height: crco([integer]),
+                nodeIds: crco([notEmptyStringArray]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0]),
+            },
+            STOP_SCHEDULED_TASK: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0]),
+            },
+            GET_SCHEDULED_TASK_LIST: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0], undefined, true),
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
             },

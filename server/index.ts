@@ -12,6 +12,7 @@ import * as path from 'path'
 // import * as os from 'os'
 // import * as cluster from 'cluster'
 // import * as enforceHttps from 'koa-sslify'
+import { TaskManager } from './helpers/task/taskManager'
 import { helper } from './helpers/moduleMap'
 import { Router } from './router'
 import { Injectable, Resolve } from '@bfchain/util'
@@ -43,7 +44,8 @@ export class BFChainGodEyes {
         private __checkArgs: CheckArgs,
         private __checkUserStatus: CheckUserStatus,
         private __getUserFromToken: GetUserFromToken,
-        private __baseUtil: BaseUtil
+        private __baseUtil: BaseUtil,
+        private __taskManager: TaskManager
     ) {
         const app = new Koa()
 
@@ -81,6 +83,9 @@ export class BFChainGodEyes {
         app.use(koaRouter.routes())
         app.use(koaRouter.allowedMethods())
         const { httpsPort, httpPort } = configHelper.baseConfig.ports
+        this.__taskManager.init().catch((e) => {
+            logger.error(`init taskManager error:`, e)
+        })
         //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
             //根据配置启动服务器

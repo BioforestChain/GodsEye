@@ -172,9 +172,15 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             return args
         },
-        SET_MAIL_SEND_CONFIG: async (ctx: KoaContext) => {
-            const args = ctx.request.body || {}
-            if (args.port) args.port = Number(args.port)
+        // SET_MAIL_SEND_CONFIG: async (ctx: KoaContext) => {
+        //     const args = ctx.request.body || {}
+        //     if (args.port) args.port = Number(args.port)
+        //     return args
+        // },
+        GET_SCHEDULED_TASK_LIST: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
             return args
         },
     }

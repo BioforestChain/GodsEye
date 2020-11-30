@@ -3,7 +3,7 @@ import { Database } from './mongo/database'
 import { MongoClient } from './mongo/MongoClient'
 import { BFChainGodEyesMongoModel } from '../typings/model'
 
-@Injectable()
+@Injectable('GensisBlockInfoDB')
 export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel> {
     constructor(private _mongoClient: MongoClient) {
         super(_mongoClient.mongoDb.modGensisBlockInfo, 'GensisBlockInfoDB')

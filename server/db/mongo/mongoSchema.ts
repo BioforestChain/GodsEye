@@ -273,17 +273,19 @@ function initDataBase(mongoDb: MongoModel) {
             /**任务名可以重复,用这个字段来标识本组任务 */
             groupId: { type: String, required: true },
             /**任务类型 */
-            type: { type: String, required: true },
+            type: { type: Number, required: true },
             /**备用字段,不同类型的任务有不同的用处 */
             alternateField: { type: Schema.Types.Mixed },
             /**任务参数 */
             args: { type: Schema.Types.Mixed, required: true },
+            /**节点id */
+            nodeId: { type: String, required: true },
+            /**链签名 */
+            gensisBlockSignature: { type: String, required: true },
             /**任务状态 */
             status: { type: Number, required: true },
-            /**任务执行条件类型,如区块高度,或者时间 */
-            execOnType: { type: Number, required: true },
             /**任务执行条件 */
-            execOn: { type: Number, required: true },
+            execOn: new Schema({ time: { type: Date, required: true }, height: { type: Number, required: true } }, { _id: false }),
             /**任务执行结果 */
             result: { type: Schema.Types.Mixed },
         },
@@ -292,7 +294,7 @@ function initDataBase(mongoDb: MongoModel) {
             timestamps: true,
         }
     )
-    scheduledTaskSchema.index({ groupId: 1 })
+    scheduledTaskSchema.index({ groupId: 1, nodeId: 1 }, { unique: true })
     mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
 
     /**授权用的密码表 */

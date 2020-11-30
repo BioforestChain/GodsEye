@@ -3,6 +3,8 @@ import { ScheduledTaskDB } from '../db/scheduledTaskDB'
 export declare namespace BFChainGodEyes {
     type LarkHelperEvent = { sendMsg: [string] }
 
+    type taskManagerEvent = { addTask: [ScheduledTask]; removeTask: [string, string] }
+
     type RESPONSE_CODE = import('../common').RESPONSE_CODE
 
     type ResponseData = any
@@ -258,9 +260,9 @@ export declare namespace BFChainGodEyes {
         images: string[]
     }
 
-    // type ScheduledTaskArg = {
-    //     SET_NODE_CONFIG: { hostname: string; port: number; password: string; data: any; gensisBlockSignature: string }
-    // }
+    type ScheduledTaskArg = {
+        SET_NODE_CONFIG: { hostname: string; port: number; password: string; data: any; gensisBlockSignature: string }
+    }
 
     type TaskTypeKey = 'SET_NODE_CONFIG' | any
 
@@ -269,7 +271,8 @@ export declare namespace BFChainGodEyes {
     type TaskExFields = {
         SET_NODE_CONFIG: {
             type: import('../common').TASK_TYPE.SET_NODE_CONFIG
-            args: { hostname: string; port: number; password: string; data: any; gensisBlockSignature: string }
+            args: any
+            // alternateField: string
         }
     }
 
@@ -279,6 +282,10 @@ export declare namespace BFChainGodEyes {
         name: string
         /**任务名可以重复,用这个字段来标识本组任务 */
         groupId: string
+        /**节点id */
+        nodeId: string
+        /**链签名 */
+        gensisBlockSignature: string
         // /**任务类型 */
         // type: import('../common').TASK_TYPE
         /**备用字段,不同类型的任务有不同的用处 */
@@ -287,13 +294,16 @@ export declare namespace BFChainGodEyes {
         // args: GetChild<ScheduledTaskArg, T>
         /**任务状态 */
         status: import('../common').TASK_STATUS
-        /**任务执行条件类型,如区块高度,或者时间 */
-        execOnType: import('../common').TASK_EXEC_ON_TYPE
-        /**任务执行条件,暂时这么写,只有一个条件 */
-        execOn: number
+        /**任务执行条件,区块高度和时间 */
+        execOn: {
+            time: Date
+            height: number
+        }
         /**任务执行结果 */
         result?: any
     } & GetChild<TaskExFields, T>
+
+    // type ScheduledTask<T extends TaskTypeKey = any> = MixinType<SubScheduledTask<T>, GetChild<TaskExFields, T>>
 
     /**授权用密码 */
     type AuthorizationKey = {

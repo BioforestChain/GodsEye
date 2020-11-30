@@ -278,9 +278,9 @@ export class BaseOp {
         const me = await this.__userDB.getOneData({ email }, {}, project)
         let otherList: any[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
-            const queryConditions: any = {}
-            // if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
-            // if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN//现在是看到全部  todo
+            const queryConditions: any = { email: { $ne: email } }
+            if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER
+            // else if (role === ROLE.SUPER_ADMIN) queryConditions.role = ROLE.ADMIN //现在是看到全部  todo
             otherList = await this.__userDB.getDataByOffsetAndLimit(queryConditions, project, {}, 0, Number.MAX_SAFE_INTEGER)
         }
         const users = [me, ...otherList]

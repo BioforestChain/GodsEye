@@ -51,8 +51,8 @@ export declare namespace BFChainGodEyesMongoModel {
     type CachePersistenceMongoModel = CachePersistenceInsertModel & MongooseDocument
 
     //计划任务
-    type ScheduledTaskInsertModel = BFChainGodEyes.ScheduledTask
-    type ScheduledTaskMongoModel = ScheduledTaskInsertModel & MongooseDocument
+    type ScheduledTaskInsertModel<T> = BFChainGodEyes.ScheduledTask<T>
+    type ScheduledTaskMongoModel<T extends BFChainGodEyes.TaskTypeKey = any> = ScheduledTaskInsertModel<T> & MongooseDocument
 
     //区块
     interface BlocksInsertModel extends BFChainCore.BlockJSON {
