@@ -57,6 +57,9 @@ import { NodeIdentityAll } from './node-identity-all/node-identity-all'
 import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
 import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityAssociate } from './node-identity-associate/node-identity-associate'
+import { NodeSchedule } from './node-schedule/node-schedule'
+import { NodeScheduleAdd } from './node-schedule-add/node-schedule-add'
+import { NodeScheduleLog } from './node-schedule-log/node-schedule-log'
 
 const routes: Routes = [
   {
@@ -85,6 +88,9 @@ const routes: Routes = [
       { path: 'identity-all', component: NodeIdentityAll },
       { path: 'identity-associate/:from', component: NodeIdentityAssociate },
       { path: 'notification-management', component: NodeNotificationManagement },
+      { path: 'schedule', component: NodeSchedule },
+      { path: 'schedule-add', component: NodeScheduleAdd },
+      { path: 'schedule-log', component: NodeScheduleLog },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -120,6 +126,9 @@ const routes: Routes = [
     NodeNotificationManagement,
     NodeIdentityAdd,
     NodeIdentityAssociate,
+    NodeSchedule,
+    NodeScheduleAdd,
+    NodeScheduleLog,
     ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent

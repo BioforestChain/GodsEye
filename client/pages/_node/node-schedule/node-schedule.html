@@ -1,0 +1,24 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{ '计划任务' | fanyi}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="common bg2">
+  <ul class="schedule-content">
+    <li>
+      <div class="schedule-content-header"><span class="left">任务名称五六七八九十一二三五五六七八九十</span> <span class="right">未开始</span></div>
+      <div class="schedule-content-item">执行高度： 123</div>
+      <div class="schedule-content-item">任务类型： 111</div>
+      <div class="schedule-content-operate">
+        <div class="btn delete" mat-ripple>删除任务</div>
+        <div class="btn play" mat-ripple>启动任务</div>
+        <div class="btn log" routerLink="/node/schedule-log" routerDirection="forward" mat-ripple>查看日志</div>
+      </div>
+    </li>
+  </ul>
+  <div class="empty" *ngIf="1">计划任务列表为空</div>
+  <div slot="fixed" class="common-add" routerLink="/node/schedule-add" routerDirection="forward"></div>
+</ion-content>
+

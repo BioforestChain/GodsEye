@@ -37,54 +37,43 @@ export class NodeConfigService {
         data: { verifyType: '001', verifyKey: '' },
       })
       if (res.code === 0 && res.data.success) {
-        console.log(res.data.data)
         this.config = res.data.data
-        try {
-          if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
-            this.config.transactionConfig.minFeePerByte = {
-              numerator: this.config.transactionConfig.minFeePerByte,
-              denominator: 1,
-            }
-          } else {
-            this.config.transactionConfig.minFeePerByte = {
-              numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
-              denominator: 1,
-            }
-          }
-        } catch (e) {
-          console.error(' transform minFeePerByte error')
-        }
-        this.configSubject.next(this.config)
       } else {
-        this.snackBar.error(`r_${res.code}`)
+        if (res.code === 0) {
+          this.snackBar.error(res.data.message || '无法获取节点配置')
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
         this.nav.navigateBack(['node', 'list'])
+        return
       }
     } else {
       const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
       if (res.code === 0) {
-        console.log(res.data.config)
         this.config = res.data.config
-        try {
-          if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
-            this.config.transactionConfig.minFeePerByte = {
-              numerator: this.config.transactionConfig.minFeePerByte,
-              denominator: 1,
-            }
-          } else {
-            this.config.transactionConfig.minFeePerByte = {
-              numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
-              denominator: 1,
-            }
-          }
-        } catch (e) {
-          console.error(' transform minFeePerByte error')
-        }
-        this.configSubject.next(this.config)
       } else {
         this.snackBar.error(`r_${res.code}`)
         this.nav.navigateBack(['node', 'list'])
+        return
       }
     }
+    try {
+      // 接收到的每字节手续费要自己转换成分子分母，分母为1，页面上填入的单位就是B
+      if (typeof this.config.transactionConfig.minFeePerByte === 'number') {
+        this.config.transactionConfig.minFeePerByte = {
+          numerator: this.config.transactionConfig.minFeePerByte,
+          denominator: 1,
+        }
+      } else {
+        this.config.transactionConfig.minFeePerByte = {
+          numerator: Number((this.config.transactionConfig.minFeePerByte.numerator / this.config.transactionConfig.minFeePerByte.denominator).toFixed(8)),
+          denominator: 1,
+        }
+      }
+    } catch (e) {
+      console.error(' transform minFeePerByte error')
+    }
+    this.configSubject.next(this.config)
   }
   @asyncLoadingGenerator()
   async save(configEmu) {
