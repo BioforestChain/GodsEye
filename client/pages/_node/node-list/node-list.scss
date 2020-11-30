@@ -592,22 +592,24 @@ node-list {
   .stat {
     display: flex;
     flex-direction: column;
-    
+    padding: 0 $size-16;
     .stat-title {
       font-size: $size-16;
-      margin-left: $size-4;
       font-weight: $semi-bold;
     }
     .stat-stat {
+      overflow: hidden;
       align-self: center;
       margin-top: $size-12;
-      width: 28.58rem;
       height: 13.67rem;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
       background: $color-main;
-      box-shadow: 0 6px 12px 0 rgba(54,74,254,0.20);
+      box-shadow: 0 6px 12px 0 rgba(139, 140, 145, 0.2);
       border-radius: 8px;
       position: relative;
-      
+      padding: 2.33rem;
       .circle {
         position: absolute;
         bottom: 2.58rem;
@@ -627,6 +629,35 @@ node-list {
         border-radius: 50%;
         opacity: 0.5;
         background-image: linear-gradient(96deg, rgba(255,255,255,0.01) 0%, #FFFFFF 100%);
+      }
+      p {
+        color: #fff;
+        &.reward-total {
+          font-size: 2.5rem;
+          font-weight: $semi-bold;
+        }
+        &.reward-total-tip {
+          opacity: .8;
+        }
+        &.reward-yesterday-total {
+          margin-top: 3.75rem;
+          span {
+            font-weight: $semi-bold;
+          }
+        }
+      }
+    } // stat-stat
+
+    .tabs-nav {
+      margin-top: $size-12;
+      &-header {
+
+      }
+      &-content {
+        .stat-graph {
+          height: 23rem;
+          background: #fff;
+        }
       }
     }
   }

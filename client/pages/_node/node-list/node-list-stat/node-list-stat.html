@@ -1,7 +1,30 @@
 <div class="stat">
-    <div class="stat-title">节点收益统计</div>
-    <div class="stat-stat">
-        <div class="circle"></div>
-        <div class="circle2"></div>
+  <div class="stat-title">节点收益统计</div>
+  <div class="stat-stat">
+    <div class="circle"></div>
+    <div class="circle2"></div>
+    <p class="reward-total">{{rewardTotal | amountEuler}}</p>
+    <p class="reward-total-tip">累计收益</p>
+    <p class="reward-yesterday-total">昨日收益: <span>{{rewardYesterdayTotal | amountEuler}} ></span></p>
+  </div>
+  <div class="tabs-nav">
+    <div class="tabs-nav-header">
+      <a [class.active]="viewIndex===1" (click)="viewIndex=1">近一周</a>
+      <a [class.active]="viewIndex===2" (click)="viewIndex=2">近6周</a>
+      <a [class.active]="viewIndex===3" (click)="viewIndex=3">近6月</a>
     </div>
+
+    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex - 1">
+      <mat-tab>
+        <div class="stat-graph">图表区1</div>
+      </mat-tab>
+      <mat-tab>
+        <div class="stat-graph">图表区2</div>
+      </mat-tab>
+      <mat-tab>
+        <div class="stat-graph">图表区3</div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+  <div class="stat-title">节点运行预警</div>
 </div>
