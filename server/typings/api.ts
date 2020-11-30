@@ -685,5 +685,48 @@ export interface Apis {
             }
         }
     }
+    /**添加计划任务 */
+    ADD_SCHEDULED_TASK: {
+        request: {
+            body: {
+                name: string
+                data: object
+                time: number
+                height: number
+                nodeIds: string[]
+                gensisBlockSignature: string
+                type: number
+            }
+            query: {}
+        }
+    }
+    EDIT_SCHEDULED_TASK: {
+        body: {
+            name: string
+            data: object
+            time: number
+            height: number
+            nodeIds: string[]
+            gensisBlockSignature: string
+            groupId: string
+        }
+        query: {}
+    }
+    STOP_SCHEDULED_TASK: {
+        body: {
+            gensisBlockSignature: string
+            groupId: string
+        }
+        query: {}
+    }
+    GET_SCHEDULED_TASK_LIST: {
+        body: {}
+        query: {
+            gensisBlockSignature: string
+            groupId?: string
+            limit: number
+            offset: number
+        }
+    }
     null: {}
 }

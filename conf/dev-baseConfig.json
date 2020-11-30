@@ -5,8 +5,8 @@
     "httpOrHttps": "both",
     "//ports": "端口号配置,port: 上帝之眼的https端口号,httpPort: 上帝之眼的http端口号,mongo: mongodb的端口",
     "ports": {
-        "httpsPort": 3000,
-        "httpPort": 3100,
+        "httpsPort": 3002,
+        "httpPort": 3101,
         "mongo": 27027
     },
     "//timeout": "区块链链接超时时间，单位毫秒",

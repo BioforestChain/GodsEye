@@ -1,13 +1,14 @@
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE, ROLE } from '../common'
+import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE, ROLE, TASK_STATUS, TASK_TYPE } from '../common'
 import { wrapResult } from '../helpers/wrapResult'
-import { Injectable, bindThis } from '@bfchain/util'
+import { Injectable } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
 import { baseUtil } from '../helpers/utils'
 import { NodeManageApi } from '../helpers/remote/nodeManageApi'
 import { NodeDB } from '../db/nodeDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
-import { NodeIdentityDB } from '../db/NodeIdentityDB'
+import { NodeIdentityDB } from '../db/nodeIdentityDB'
+import { ScheduledTaskDB } from '../db/scheduledTaskDB'
 import { OperationalHelper } from '../helpers/operationalHelper'
 import { logger } from '../logger'
 import { CheckRule } from '../middleware/checkArgs/CheckModel'
@@ -15,6 +16,9 @@ import { SetApiTag } from '../helpers/apiTagHelper'
 import { format } from 'util'
 import { BFChainGodEyesMongoModel } from '../typings/model'
 import { KoaContext, BFChainGodEyes } from '../typings/types'
+import { SetNodeConfigTask } from '../helpers/task/setNodeConfigTask'
+import { taskEventEmitter } from '../helpers/task/taskEvent'
+import { TaskManager } from '../helpers/task/taskManager'
 
 @Injectable()
 export class RemoteOp {
@@ -25,7 +29,9 @@ export class RemoteOp {
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __nodeIdentityDB: NodeIdentityDB,
         private __checkRule: CheckRule,
-        private __operationalHelper: OperationalHelper
+        private __operationalHelper: OperationalHelper,
+        private __scheduledTaskDB: ScheduledTaskDB,
+        private __taskManager: TaskManager
     ) {}
 
     // /**
@@ -263,10 +269,16 @@ export class RemoteOp {
         // const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
         const query: { gensisBlockSignature: string; nodeIds?: any } = { gensisBlockSignature }
         if (nodeIds && nodeIds.length) query['nodeIds'] = { $in: nodeIds }
-        const identities = await this.__nodeIdentityDB.model.find(
-            { gensisBlockSignature },
-            { _id: 1, nodeId: 1, address: 1, createdAt: 1, updatedAt: 1, encryptedSecret: 1, encryptedSecondSecret: 1, creator: 1 }
-        )
+        const identities = await this.__nodeIdentityDB.model.find(query, {
+            _id: 1,
+            nodeId: 1,
+            address: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            encryptedSecret: 1,
+            encryptedSecondSecret: 1,
+            creator: 1,
+        })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, identities)
     }
 
@@ -471,7 +483,7 @@ export class RemoteOp {
             const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1 })
             if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST, nodeId)
             const identities = await this.__nodeIdentityDB.model
-                .find({ creator: uid, gensisBlockSignature }, { _id: 0, address: 1, key: 1, secondKey: 1 })
+                .find({ nodeId, creator: uid, gensisBlockSignature }, { _id: 0, address: 1, key: 1, secondKey: 1 })
                 .lean()
             respData[nodeId] = identities || []
         }
@@ -649,4 +661,46 @@ export class RemoteOp {
         this.__logOpHelper.logOp(ctx, '修改配置', respData, `config:${format(config)}`)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
+
+    @SetApiTag('ADD_SCHEDULED_TASK')
+    async addTask(ctx: KoaContext<'ADD_SCHEDULED_TASK'>) {
+        const { name, data, time, height, nodeIds, gensisBlockSignature, type } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodeList = await this.__nodeDB.model.find({ _id: { $in: nodeIds } }, { _id: 1 }).lean()
+        const groupId = baseUtil.uuidv1()
+        for (const node of nodeList) {
+            const { _id } = node
+            await this.__taskManager.creatTask({
+                name,
+                args: data,
+                nodeId: _id,
+                gensisBlockSignature,
+                execOn: {
+                    height,
+                    time: new Date(time),
+                },
+                type,
+                groupId,
+            })
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    @SetApiTag('EDIT_SCHEDULED_TASK')
+    async setTask(ctx: KoaContext<'EDIT_SCHEDULED_TASK'>) {
+        const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const nodes = await this.__scheduledTaskDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { nodeId: 1 }).lean()
+        await this.__taskManager.setTaskByGroupId(
+            groupId,
+            { name, args: data, insertNodeIds: [], removeNodeIds: [], execOn: { height, time: new Date(time) } },
+            gensisBlockSignature
+        )
+    }
+
+    @SetApiTag('STOP_SCHEDULED_TASK')
+    async stopTask(ctx: KoaContext<'STOP_SCHEDULED_TASK'>) {}
+
+    @SetApiTag('GET_SCHEDULED_TASK_LIST')
+    async getTaskList(ctx: KoaContext<'GET_SCHEDULED_TASK_LIST'>) {}
 }
