@@ -39,9 +39,12 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       return this.addNodeBtn
     }else if (this.currentPage==='version'){
       return this.nodeListVersion.fixedView
-    }
-    else if (this.currentPage==='identity'){
-      return this.nodeListIdentity.fixedView
+    } else if (this.currentPage==='identity'){
+      if (this.nodeListIdentity.listActive === 0) {
+        return this.nodeListIdentity.fixedViewDis
+      } else if (this.nodeListIdentity.listActive === 1) {
+        return this.nodeListIdentity.fixedView
+      }
     }
     return null
   }

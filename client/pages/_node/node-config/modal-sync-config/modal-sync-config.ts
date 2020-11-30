@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { LoadingController, ModalController } from '@ionic/angular'
 import { NodeConfigService } from '../node-config.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
@@ -26,6 +26,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     private snackBar: SnackBar,
     private nodeService: NodeService,
     private appService: AppService,
+    private zone: NgZone,
     private loadingController: LoadingController
   ) {
   }
@@ -44,10 +45,10 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   }
   async ngOnInit() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-            event.preventDefault()
-            event.stopPropagation()
-            this.back()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.back()
+        })
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {

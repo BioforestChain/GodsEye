@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChildren } from '@angular/core'
+import { Component, NgZone, OnDestroy, ViewChildren } from '@angular/core'
 
 import './chain-list.scss'
 import { Api } from '@app/app.api'
@@ -35,16 +35,17 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
     private snackBar: SnackBar,
     private loadingController: LoadingController,
     private confirm: Confirm,
+    private zone: NgZone,
     private modal: ModalController,
     private nav: NavController
   ) {}
   backEventSub: Subscription
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-        event.preventDefault()
-        event.stopPropagation()
-        this.logout()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.logout()
+        })
       })
     })
     this.userInfo = this.appService.getUserInfo()
@@ -160,7 +161,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
     await this.chainListLeftModal.present()
   }
   logout() {
-    
+    this.backEventSub.unsubscribe()
     const sub = this.confirm
       .open({
         type: 'regular',
@@ -173,9 +174,15 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
       .subscribe(async res => {
         sub.unsubscribe()
         if (res) {
-          this.backEventSub.unsubscribe()
           this.api.logout()
           this.nav.navigateBack(['server'])
+        } else {
+          // todo: 重新订阅，换个优雅的写法
+          this.backEventSub = this.appService.backEvent.subscribe(event => {
+            this.zone.run(() => {
+              this.logout()
+            })
+          })
         }
       })
   }

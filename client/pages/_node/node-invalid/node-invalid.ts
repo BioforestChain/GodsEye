@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, NgZone, ViewChild } from '@angular/core'
 import './node-invalid.scss'
 import { LoadingController, ViewWillEnter, ViewWillLeave, NavController } from '@ionic/angular'
 import { Subscription } from 'rxjs'
@@ -32,6 +32,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     private nav: NavController,
     private appService: AppService,
     private nodeService: NodeService,
+    private zone: NgZone,
     private loadingController: LoadingController,
   ) {
   }
@@ -47,16 +48,16 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   file: null | File = null
   chainInfo: ChainInfo = this.appService.getChainInfo()
   get viewResultListPage(){
-    return this.step===5
+    return this.step === 5
   }
 
   result
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10,_=>{
-            event.preventDefault()
-            event.stopPropagation()
-            this.back()
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.back()
+        })
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {

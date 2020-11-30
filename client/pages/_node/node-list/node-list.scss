@@ -408,6 +408,7 @@ node-list {
   .tabs-nav-footer {
     animation: appear-7 .8s forwards;
     position: fixed;
+    z-index: 10;
     bottom: 0;
     height: 7.67rem;
     width: 100%;
