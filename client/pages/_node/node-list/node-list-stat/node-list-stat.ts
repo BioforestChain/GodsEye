@@ -12,7 +12,9 @@ import { Confirm } from '@helpers/confirm'
   templateUrl: 'node-list-stat.html',
 })
 export class NodeListStat {
-
+  rewardTotal = 0
+  rewardYesterdayTotal = 0
+  viewIndex = 1
   constructor(
     private api: Api,
     private snackBar: SnackBar,

@@ -28,6 +28,10 @@
         <div>邮箱服务器管理</div>
         <span class="i-icon icon_more"></span>
       </a>
+      <a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/node/notification-management" routerDirection="root">
+        <div>通知管理</div>
+        <span class="i-icon icon_more"></span>
+      </a>
       <a *ngIf="appService.userIsSuperAdmin || appService.userIsChainAdmin" class="menu-item" routerLink="/server/authorization-management" routerDirection="forward">
         <div>
           授权管理
@@ -35,11 +39,6 @@
         </div>
         <span class="i-icon icon_more"></span>
       </a>
-      <!--todo: 下个版本-->
-      <!--<a *ngIf="appService.userIsSuperAdmin" class="menu-item" routerLink="/node/notification-management" routerDirection="root">
-        <div>通知管理</div>
-        <span class="i-icon icon_more"></span>
-      </a>-->
     </div>
     <div class="bottom-action">
       <button mat-button [disableRipple]="true" (click)="logout()"><span class="i-icon icon_off_16"></span>{{ 'logoutServer' | fanyi }}</button>
