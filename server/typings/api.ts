@@ -701,31 +701,37 @@ export interface Apis {
         }
     }
     EDIT_SCHEDULED_TASK: {
-        body: {
-            name: string
-            data: object
-            time: number
-            height: number
-            nodeIds: string[]
-            gensisBlockSignature: string
-            groupId: string
+        request: {
+            body: {
+                name: string
+                data: object
+                time: number
+                height: number
+                nodeIds: string[]
+                gensisBlockSignature: string
+                groupId: string
+            }
+            query: {}
         }
-        query: {}
     }
     STOP_SCHEDULED_TASK: {
-        body: {
-            gensisBlockSignature: string
-            groupId: string
+        request: {
+            body: {
+                gensisBlockSignature: string
+                groupId: string
+            }
+            query: {}
         }
-        query: {}
     }
     GET_SCHEDULED_TASK_LIST: {
-        body: {}
-        query: {
-            gensisBlockSignature: string
-            groupId?: string
-            limit: number
-            offset: number
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+                groupId?: string
+                limit?: number
+                offset?: number
+            }
         }
     }
     null: {}
