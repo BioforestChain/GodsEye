@@ -4,7 +4,6 @@ import { AppService } from '@app/app.service'
 import { Api } from '@app/app.api'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
-import './node-da-query-transaction-detail.scss'
 
 @Component({
   selector: 'node-da-query-transaction-detail',
