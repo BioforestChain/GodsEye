@@ -175,4 +175,96 @@ export enum IMPORT_STATUS {
 
 export const PAGE_SIZE = 20
 
-export const BackEventName = 'backbutton'
+export const BackEventName = 'ionbackbutton'
+
+
+
+export const NODE_MANAGE_DEFAULT_CONFIG = {
+  startConfig: {
+    useCheckPoint: true,
+    numberOfReservedCheckPoint: 7,
+    peers: [],
+    maxChannelNumber: 120,
+    generateBlockEnable: true,
+    remark: '',
+  },
+  networkConfig: { grpcEnable: true },
+  flowControlConfig: {
+    requestLimit: {
+      enable: true,
+      count: 1000000,
+      apiRequestInterface: {},
+      time: 1,
+    },
+    flowRequestLimit: { count: 60, enable: true, time: 1 },
+  },
+  logConfig: {
+    consoleLogLevel: 'error',
+    fileLogLevel: 'error',
+    fileLogLimit: 100,
+    fileLogBackup: 60,
+    fileLogDateExpire: true,
+    fileLogDaysToKeep: 30,
+  },
+  transactionConfig: {
+    receiveVoteEnable: true,
+    minFeePerByte: { numerator: 1, denominator: 153 },
+    maxTransactionLimitForVote: 5700000,
+    transactionsLimitPerBlock: 128000,
+    autoVote: {
+      enable: true,
+      useConfigFee: false,
+      fee: '100',
+      priorRecommendedNumber: true,
+      maxNumberOfRecommended: 57,
+      numberOfRounds: 100,
+      productivityPercent: 40,
+      forgedBlocksPercent: 30,
+      applyTxPercent: 15,
+      votePercent: 10,
+      newDelegatePercent: 5,
+      minBeSelectProductivity: 5,
+    },
+  },
+  noticeConfig: {
+    enable: true,
+    sendCondition: {
+      usageCPU: 90,
+      usageDisk: 90,
+      usageMemory: 90,
+      missedBlocks: 3,
+    },
+    sendIntervalTime: 1,
+  },
+  diskMonitorConfig: {
+    enable: true,
+    clearPath: ['logs', 'backup', 'mongobackup'],
+    clearWhenFreeSpaceLowerThan: 10,
+    clearWithSuffix: [],
+    noClearWithSuffix: [],
+    noClearWithLastModifyTimeGreaterThen: 3600,
+    checkInterval: 1,
+  },
+  chainPort: {
+    turnserver: 19001,
+    system_websocket_port: 19003,
+    clusterLock: 19004,
+    grpc: 19005,
+    update_service_port: 19007,
+    service_port: 19009,
+    mongodb: 19010,
+    comlink_port: 19019,
+  },
+  coreForProcess: {
+    forceUseConfig: true,
+    coreNumForDealTransaction: 1,
+    coreNumForMemInfo: 1,
+    coreNumForUntreatedTrs: 1,
+  },
+  // serviceConfig: {
+  //     serverMarketEnable: true,
+  //     userMaxUploadNumber: 5,
+  //     uploadTokenExpireTime: 60,
+  //     remainTimeToClearUserSessoin: 5,
+  // },
+}

@@ -63,7 +63,7 @@
     <div class="item-input">
       <div class="label">版本号</div>
       <div class="item">
-        <ion-input clearInput  formControlName="version" placeholder="请输入版本号（例如1.1.1或v1.1.1）"></ion-input>
+        <ion-input clearInput formControlName="version" placeholder="请输入版本号（例如1.1.1或v1.1.1）"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['version'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '版本号' | fanyi } }}
@@ -147,7 +147,7 @@
     <div class="item-input">
       <div class="label">更新区块高度</div>
       <div class="item">
-        <ion-input clearInput  appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
+        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入区块高度(1~无穷大)"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '高度' | fanyi } }}

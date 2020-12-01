@@ -42,7 +42,6 @@ import { NodeInvalid } from './node-invalid/node-invalid'
 import { NodeConfig } from './node-config/node-config'
 import { NodeIdentityDetail } from './node-identity-detail/node-identity-detail'
 import { NodeConfigDisk } from './node-config-disk/node-config-disk'
-import { NodeConfigService } from './node-config/node-config.service'
 import { NodeVersionDetail } from './node-version-detail/node-version-detail'
 import { MatProgressBarModule } from '@angular/material/progress-bar'
 import { NodeDaAssetsNumber } from './node-da-assets-number/node-da-assets-number'
@@ -50,7 +49,6 @@ import { NodeDaMissBlock } from './node-da-miss-block/node-da-miss-block'
 import { NodeDaQueryReward } from './node-da-query-reward/node-da-query-reward'
 import { NodeDaQueryTransaction } from './node-da-query-transaction/node-da-query-transaction'
 import { NodeDaRewardDetail } from './node-da-reward-detail/node-da-reward-detail'
-import { NodeConfigHelper } from './node-config/node-config-helper'
 import { NodeUpdate } from './node-update/node-update'
 import { NodeIdentity } from './node-identity/node-identity'
 import { NodeIdentityAll } from './node-identity-all/node-identity-all'
@@ -157,7 +155,7 @@ const routes: Routes = [
     ClipboardModule,
     RouterModule.forChild(routes),
   ],
-  providers: [NodeService, NodeConfigService, NodeConfigHelper, NodeUpdateHelper, Clipboard],
+  providers: [NodeService, NodeUpdateHelper, Clipboard],
 })
 export class NodeRoutingModule {
   constructor() {}

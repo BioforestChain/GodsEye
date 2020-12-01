@@ -36,28 +36,7 @@ export function asyncLoadingGenerator(msg?: string) {
     return descriptor
   }
 }
-/**
- * 拦截配置表单切换tab页时，判断表单是否有修改，若用户
- * 选择放弃修改，则还原对应的设置字段
- * 
- * @param confPartName 配置字段，填写对应要还原的配置
- * ```
- * - 填null则表示还原所有config字段
- * - 不填或填写undefined表示不还原
- * ```
- */
-export function ConfigForm(confPartName:string) {
-  return function(constructor: Function) {
-    const saveFn = constructor.prototype.save
-    constructor.prototype.save = function(...args) {
-      if (this.form.status === 'INVALID') return
-      saveFn.apply(this, args)
-      this.form.markAsPristine()
-    }
 
-    constructor.prototype.__configPartName=confPartName
-  }
-}
 
 // export function DAForm(params:{fileName:string}) {
 //   return function(constructor: Function) {

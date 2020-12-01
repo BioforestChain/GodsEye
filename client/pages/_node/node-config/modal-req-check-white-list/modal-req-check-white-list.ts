@@ -1,9 +1,7 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core'
-import { ModalController, NavController, LoadingController } from '@ionic/angular'
-import { NodeConfigService } from '../node-config.service'
+import { ModalController, LoadingController } from '@ionic/angular'
 import { AbstractControl, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { ipPortReg, ipReg } from '@helpers/utils'
-import { Api } from '@app/app.api'
+import { ipReg } from '@helpers/utils'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
 import { FILE_SIZE_LIMIT } from '@helpers/constants'
@@ -37,7 +35,6 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     })
   }
   constructor(
-    private nodeConfigService: NodeConfigService,
     private loadingController: LoadingController,
     private appService: AppService,
     private snackBar: SnackBar,

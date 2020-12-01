@@ -1,18 +1,24 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, Input, ViewChild } from '@angular/core'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { NodeConfigService } from '@pages/_node/node-config/node-config.service'
 import { ModalController } from '@ionic/angular'
 import { Subscription } from 'rxjs'
-import { ModalApiRequestInterface } from '@pages/_node/node-config/modal-api-request-interface/modal-api-request-interface'
-import { ConfigForm } from '@helpers/decorators'
-import { NodeConfigHelper } from '../node-config-helper'
+import { ModalApiRequestInterface } from '../modal-api-request-interface/modal-api-request-interface'
 
 @Component({
   selector: 'flow-control-config',
   templateUrl: 'flow-control-config.html',
 })
-@ConfigForm('flowControlConfig')
 export class FlowControlConfig {
+  @Input() set initConfig(config) {
+    this.config = config
+    this.initForm()
+    this.form.setValue(config.flowControlConfig)
+  }
+  initForm() {
+    this.form.setValue(this.config.flowControlConfig)
+    this.form.markAsPristine()
+  }
+  @Input() save
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     requestLimit: this.fb.group({
@@ -32,7 +38,10 @@ export class FlowControlConfig {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-  constructor(private nodeConfigService: NodeConfigService, private modal: ModalController, private fb: FormBuilder, private helper: NodeConfigHelper) {}
+  constructor(
+    private modal: ModalController,
+    private fb: FormBuilder
+  ) {}
   host
   config
   configSub: Subscription
@@ -40,49 +49,22 @@ export class FlowControlConfig {
   get enableRequestLimit() {
     return this.form.get('requestLimit.enable').value
   }
-  set enableRequestLimit(v) {
-    this.handleToggleChange('requestLimit.enable', v)
-  }
   get enableRequestFlowLimit() {
     return this.form.get('flowRequestLimit.enable').value
   }
-  set enableRequestFlowLimit(v) {
-    this.handleToggleChange('flowRequestLimit.enable', v)
+  ngOnInit() {}
+  ngOnDestroy() {
+    if (this.peersModal) this.peersModal.dismiss()
   }
-  handleToggleChange(name: string, checked) {
-    switch (name) {
-      case 'requestLimit.enable':
-        {
-          this.helper.setControlFor(this.form.get('requestLimit') as FormGroup, x => x !== 'enable', checked)
-        }
-        break
-      case 'flowRequestLimit.enable':
-        {
-          this.helper.setControlFor(this.form.get('flowRequestLimit') as FormGroup, x => x !== 'enable', checked)
-        }
-        break
-    }
-  }
-  async ngOnInit() {
-    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
-      this.config = config
-      this.host = this.nodeConfigService.host
-      if (config) {
-        this.helper.setupForm(this.form, config.flowControlConfig)
-        ;['requestLimit.enable', 'flowRequestLimit.enable'].forEach(x => {
-          this.handleToggleChange(x, this.form.get(x).value)
-        })
-      }
-    })
-  }
-  save() {
+  submit() {
+    if (!this.canSubmit) return
     const flowControlConfig = this.form.value
-    this.nodeConfigService.save({ flowControlConfig })
+    this.save({ flowControlConfig })
   }
   async openModal() {
     if (!this.enableRequestLimit) return
-    const ctrl = (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface']
-    const prevValue = ctrl.value
+    const control = (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface']
+    const prevValue = control.value
     this.peersModal = await this.modal.create({
       component: ModalApiRequestInterface,
       componentProps: {
@@ -94,8 +76,7 @@ export class FlowControlConfig {
     const { data } = await this.peersModal.onWillDismiss()
     // 直接点击返回会返回空数据
     if (data) {
-      let isDirty = false
-      isDirty = Object.keys(prevValue).length != Object.keys(data).length
+      let isDirty = Object.keys(prevValue).length != Object.keys(data).length
       if (!isDirty) {
         for (const p in prevValue) {
           if (prevValue[p] !== data[p]) {
@@ -104,14 +85,11 @@ export class FlowControlConfig {
           }
         }
       }
-      ctrl.setValue(data)
+      control.setValue(data)
       if (isDirty) {
-        ctrl.markAsDirty()
+        control.markAsDirty()
       }
     }
   }
-  ngOnDestroy() {
-    if (this.configSub) this.configSub.unsubscribe()
-    if (this.peersModal) this.peersModal.dismiss()
-  }
+
 }

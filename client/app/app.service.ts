@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { Api } from './app.api'
 import { SnackBar } from '@helpers/snackbar'
-import { BackEventName, env, USER_ROLE } from '@helpers/constants'
+import { env, USER_ROLE } from '@helpers/constants'
 import { NavController, Platform } from '@ionic/angular'
 import { fromEvent, Observable } from 'rxjs'
 import { BackButtonEvent } from '@ionic/core'

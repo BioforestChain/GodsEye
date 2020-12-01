@@ -1,7 +1,5 @@
 import { Component, Input } from '@angular/core'
 import { ModalController } from '@ionic/angular'
-import { NodeConfigService } from '../node-config.service'
-import { MatCheckboxChange } from '@angular/material/checkbox'
 
 const apiPrefix = ''
 const apiList = {
@@ -30,7 +28,7 @@ export class ModalApiRequestInterface {
   get apiRequestInterface() {
     return this._apiRequestInterface
   }
-  constructor(private nodeConfigService: NodeConfigService, public modal: ModalController) {}
+  constructor(public modal: ModalController) {}
   selectMode = true
   get selectLength() {
     return this.apiRequestInterface.filter(item => item.status === true).length

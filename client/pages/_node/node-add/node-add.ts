@@ -7,7 +7,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { cryptoSha256, getFileJson, guid, hostReg, nodePasswordReg } from '@helpers/utils'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { ADD_NODE_STATUS, BackEventName, FILE_SIZE_LIMIT } from '@helpers/constants'
+import { ADD_NODE_STATUS, FILE_SIZE_LIMIT } from '@helpers/constants'
 import { animate, trigger, state, style, transition } from '@angular/animations'
 
 import './node-add.scss'
