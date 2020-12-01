@@ -57,8 +57,8 @@ export interface Apis {
             body: {}
             query: {
                 // 'gensisBlock.signature'?: object
-                offset: number | string
-                limit: number | string
+                offset?: number
+                limit?: number
             }
         }
     }
@@ -155,7 +155,7 @@ export interface Apis {
             body: {
                 oldPassword: string
                 newPassword: string
-                accounts: {
+                accounts?: {
                     [address: string]: {
                         encryptedSecret: string
                         encryptedSecondSecret?: string
@@ -231,8 +231,8 @@ export interface Apis {
     /**获取身份列表 */
     GET_IDENTITY_LIST: {
         request: {
-            body: {}
-            query: { gensisBlockSignature: string }
+            body: { gensisBlockSignature: string; nodeIds?: string[] }
+            query: {}
         }
     }
     /**批量添加身份 */
@@ -253,7 +253,7 @@ export interface Apis {
     /**批量绑定身份 */
     BIND_IDENTITY_BATCH: {
         request: {
-            body: { datas: { [nodeId: string]: string[] }; gensisBlockSignature: string }
+            body: { nodeIds: string[]; gensisBlockSignature: string }
             query: {}
         }
     }
@@ -580,11 +580,12 @@ export interface Apis {
         }
     }
     /**设置节点名 */
-    SET_NODE_NAME: {
+    SET_NODE_PROPS: {
         request: {
             body: {
-                name: string
+                name?: string
                 id: string
+                host?: string
             }
             query: {}
         }
@@ -637,17 +638,7 @@ export interface Apis {
             query: {}
         }
     }
-
-    /**设置节点hostname */
-    SET_NODE_HOSTNAME: {
-        request: {
-            body: {
-                id: string
-                hostname: string
-            }
-            query: {}
-        }
-    }
+    /**解除关联 */
     DISSOCIATED_IDENTITY_AND_NODE: {
         request: {
             body: {
@@ -655,6 +646,92 @@ export interface Apis {
                 gensisBlockSignature: string
             }
             query: {}
+        }
+    }
+    /**设置授权用密钥 */
+    SET_AUTHORIZATION_KEY: {
+        request: {
+            body: {
+                key: string
+            }
+            query: {}
+        }
+    }
+    /**获取授权用密钥 */
+    GET_AUTHORIZATION_KEY: {
+        request: {
+            body: {}
+            query: {}
+        }
+    }
+    /**给序列码授权 */
+    AUTHORIZE: {
+        request: {
+            body: {
+                sequenceCode: string //序列号
+                orderNumber: string //订单号
+                target: string
+            }
+            query: {}
+        }
+    }
+    /**获取授权记录 */
+    GET_AUTHORIZE_RECORD: {
+        request: {
+            body: {}
+            query: {
+                limit?: number
+                offset?: number
+            }
+        }
+    }
+    /**添加计划任务 */
+    ADD_SCHEDULED_TASK: {
+        request: {
+            body: {
+                name: string
+                data: object
+                time: number
+                height: number
+                nodeIds: string[]
+                gensisBlockSignature: string
+                type: number
+            }
+            query: {}
+        }
+    }
+    EDIT_SCHEDULED_TASK: {
+        request: {
+            body: {
+                name: string
+                data: object
+                time: number
+                height: number
+                nodeIds: string[]
+                gensisBlockSignature: string
+                groupId: string
+            }
+            query: {}
+        }
+    }
+    STOP_SCHEDULED_TASK: {
+        request: {
+            body: {
+                gensisBlockSignature: string
+                groupId: string
+            }
+            query: {}
+        }
+    }
+    GET_SCHEDULED_TASK_LIST: {
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+                groupId?: string
+                limit?: number
+                offset?: number
+            }
         }
     }
     null: {}

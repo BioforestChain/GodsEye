@@ -21,27 +21,31 @@ export enum TASK_TYPE {
 export enum TASK_STATUS {
     /**未执行 */
     NOT_EXECUTED,
-    /**暂停 */
-    PAUSE,
     /**执行中 */
     IN_EXECUTION,
-    /**执行结束 */
-    EXECUTED,
+    /**结束 */
+    FINISH,
 }
 
-export enum TASK_EXEC_ON_TYPE {
-    /**区块高度 */
-    HEIGHT,
-    TIME,
-}
+// export enum TASK_EXEC_ON_TYPE {
+//     /**区块高度 */
+//     HEIGHT,
+//     TIME,
+// }
 
 export enum ROLE {
     /**超级管理员 */
     SUPER_ADMIN = 12,
     /**管理员 */
     ADMIN = 6,
-    // /**用户 */
-    // USER = 3,
+    /**用户(开发者) */
+    USER = 3,
+}
+
+/**授权状态 */
+export enum AUTHORIZE_STATUS {
+    success = 0,
+    fail = 1,
 }
 
 export enum VERIFICATION_CODE_STATUS {
@@ -59,14 +63,6 @@ export enum USER_STATUS {
 }
 
 export enum NODE_LIST_TYPE {
-    // /**已關閉 */
-    // CLOSED = 0,
-    // /**運行並綁定了受托人 */
-    // RUN_AND_HAVE_DELEGATES = 1,
-    // /**未綁定受托人但是有身份 */
-    // RUN_AND_HAVE_NOT_DELEGATES_HAVE_IDENTITY = 2,
-    // /**未綁定受托人且沒有身份 */
-    // RUN_AND_HAVE_NOT_DELEGATES_HAVE_NOT_IDENTITY = 3,
     /**有身份 */
     HAVE_IDENTITY = 0,
     /**无身份 */
@@ -189,6 +185,16 @@ export enum RESPONSE_CODE {
     SEND_MAIL_FAIL = 10153,
     /**连接数据库失败 */
     CONNECT_DB_FAIL = 10154,
+    /**授权用密钥未设置 */
+    AUTHORIZATION_KEY_NOT_SET = 10155,
+    /**超级管理员不存在 */
+    SUPER_ADMIN_NOT_EXIST = 10156,
+    /**身份已存在 */
+    IDENTITY_ALREADY_EXIST = 10157,
+    // /**已有任务完成 */
+    // HAVE_TASK_FINISHED = 10158,
+    /**节点已存在此任务 */
+    NODE_ALREADY_HAVE_THIS_TASK = 10158,
 }
 
 export enum HTTP_METHODS {
@@ -215,7 +221,7 @@ export const NO_LOGIN_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = [
 ]
 
 /**未激活的用户可以访问的接口标签 */
-export const UNACTICATED_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = ['CHANGE_USER_PASSWORD']
+export const UNACTICATED_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = ['CHANGE_USER_PASSWORD', 'AUTHORIZE']
 
 // export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
 export const API_OPTION = {
@@ -227,13 +233,13 @@ export const API_OPTION = {
     /**关机 */
     SHUTDOWN: { method: HTTP_METHODS.POST, path: '/shutdown', auth: 4 },
     /**添加用户 */
-    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 8 },
+    ADD_USER: { method: HTTP_METHODS.POST, path: '/user', auth: 4 },
     /**添加链 */
     ADD_CHAIN: { method: HTTP_METHODS.POST, path: '/chain', auth: 8 },
     /**查看链列表 */
-    GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: '/chain/list', auth: 0 },
+    GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: '/chain/list', auth: 4 },
     /**查看链 */
-    GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 0 },
+    GET_CHAIN: { method: HTTP_METHODS.GET, path: '/chain', auth: 4 },
     /**删除链 */
     DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: '/chain', auth: 8 },
     /**获取链自定义配置 */
@@ -269,7 +275,7 @@ export const API_OPTION = {
     /**添加身份 */
     // ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 4 },
     /**获取身份列表 */
-    GET_IDENTITY_LIST: { method: HTTP_METHODS.GET, path: '/node/identity/list', auth: 4 },
+    GET_IDENTITY_LIST: { method: HTTP_METHODS.POST, path: '/node/identity/getList', auth: 4 },
     /**批量添加身份 */
     ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: '/node/identity/batch', auth: 4 },
     /**批量绑定身份 */
@@ -331,7 +337,7 @@ export const API_OPTION = {
     /**获取邮件发送配置 */
     GET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.GET, path: '/mail/config', auth: 8 },
     /**设置节点名 */
-    SET_NODE_NAME: { method: HTTP_METHODS.PUT, path: '/node/name', auth: 4 },
+    SET_NODE_PROPS: { method: HTTP_METHODS.PUT, path: '/node/props', auth: 4 },
     /**下载前端apk */
     DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: '/apk/download', auth: 0 },
     /**批量配置节点 */
@@ -342,10 +348,26 @@ export const API_OPTION = {
     SET_IDENTITY_ENCRYPTED_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setEncryptedSecrets/batch', auth: 4 },
     /**关联节点和身份 */
     ASSOCIATE_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/associate', auth: 4 },
-    /**设置节点hostname */
-    SET_NODE_HOSTNAME: { method: HTTP_METHODS.PUT, path: '/node/hostname', auth: 4 },
+    // /**设置节点hostname */
+    // SET_NODE_HOSTNAME: { method: HTTP_METHODS.PUT, path: '/node/hostname', auth: 4 },
     /**解除关联 */
     DISSOCIATED_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/dissociated', auth: 4 },
+    /**设置授权用密钥 */
+    SET_AUTHORIZATION_KEY: { method: HTTP_METHODS.PUT, path: '/authorize/key', auth: 8 },
+    /**获取授权用密钥是否设置 */
+    GET_AUTHORIZATION_KEY: { method: HTTP_METHODS.GET, path: '/authorize/key', auth: 0 },
+    /**给序列码授权 */
+    AUTHORIZE: { method: HTTP_METHODS.POST, path: '/authorize', auth: 3 },
+    /**获取授权记录 */
+    GET_AUTHORIZE_RECORD: { method: HTTP_METHODS.GET, path: '/authorize/record', auth: 4 },
+    /**添加计划任务 */
+    ADD_SCHEDULED_TASK: { method: HTTP_METHODS.POST, path: '/task', auth: 4 },
+    /**编辑计划任务 */
+    EDIT_SCHEDULED_TASK: { method: HTTP_METHODS.PUT, path: '/task', auth: 4 },
+    /**终止或删除计划任务 */
+    STOP_SCHEDULED_TASK: { method: HTTP_METHODS.DELETE, path: '/task', auth: 4 },
+    /**获取计划任务列表 */
+    GET_SCHEDULED_TASK_LIST: { method: HTTP_METHODS.GET, path: '/task/list', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -382,13 +404,9 @@ export const SYSTEMVERIFYTYPE = {
 }
 
 export enum ADD_NODE_STATUS {
-    // /**添加节点绑定身份均成功(至少绑成功一个) */
-    // ADD_NODE_AND_BIND_ACCOUNT_SUCCESS = 0,
     ADD_NODE_SUCCESS = 0,
     /**添加节点失败 */
     ADD_NODE_FAIL = 1,
-    // /**添加节点成功,但没绑定受托人 */
-    // ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL = 2,
 }
 
 /**
@@ -478,7 +496,7 @@ export const LARK_CONFIG = {
 }
 
 /**项目版本 */
-export const VERSION = '1.0.0'
+export const VERSION = '1.1.0'
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000

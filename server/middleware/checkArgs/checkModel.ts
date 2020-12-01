@@ -1,5 +1,5 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
-import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE } from '../../common'
+import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE, TASK_TYPE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
 import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
@@ -17,16 +17,16 @@ export class CheckRule {
     async nodeInsert(arg: any, ctx: KoaContext) {
         await this.notEmptyArray(arg, ctx)
         for (const nodeInfo of arg) {
-            await this.object(nodeInfo, ctx).catch(e => {
+            await this.object(nodeInfo, ctx).catch((e) => {
                 throw `array element ${e}`
             })
-            await this.stringOfLengthGT0(nodeInfo.ip, ctx).catch(e => {
+            await this.stringOfLengthGT0(nodeInfo.ip, ctx).catch((e) => {
                 throw `array element's attributes ip:${e}`
             })
             // await this.node_netType(nodeInfo.netType).catch(e => {
             //     throw `array element's attributes netType:${e}`;
             // });
-            await this.notEmptyStringArray(nodeInfo.secrets, ctx).catch(e => {
+            await this.notEmptyStringArray(nodeInfo.secrets, ctx).catch((e) => {
                 throw `array element's attributes secrets:${e}`
             })
         }
@@ -40,7 +40,7 @@ export class CheckRule {
     async nodeUpdate_newInfo(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         if (Object.hasOwnProperty.call(arg, 'ip')) {
-            await this.stringOfLengthGT0(arg.ip, ctx).catch(e => {
+            await this.stringOfLengthGT0(arg.ip, ctx).catch((e) => {
                 throw `attributes ip:${e}`
             })
         }
@@ -50,7 +50,7 @@ export class CheckRule {
         //     });
         // }
         if (Object.hasOwnProperty.call(arg, 'secrets')) {
-            await this.notEmptyStringArray(arg.secrets, ctx).catch(e => {
+            await this.notEmptyStringArray(arg.secrets, ctx).catch((e) => {
                 throw `attributes secrets:${e}`
             })
         }
@@ -69,7 +69,7 @@ export class CheckRule {
     async notEmptyStringArray(arg: any, ctx: KoaContext) {
         await this.notEmptyArray(arg, ctx)
         for (const secret of arg) {
-            await this.stringOfLengthGT0(secret, ctx).catch(e => {
+            await this.stringOfLengthGT0(secret, ctx).catch((e) => {
                 throw `element:${e}`
             })
         }
@@ -83,7 +83,7 @@ export class CheckRule {
     async stringArray(arg: any, ctx: KoaContext) {
         await this.array(arg, ctx)
         for (const secret of arg) {
-            await this.stringOfLengthGT0(secret, ctx).catch(e => {
+            await this.stringOfLengthGT0(secret, ctx).catch((e) => {
                 throw `element:${e}`
             })
         }
@@ -243,13 +243,13 @@ export class CheckRule {
     async setNodeAdmin(arg: any, ctx: KoaContext) {
         await this.notEmptyArray(arg, ctx)
         for (const ele of arg) {
-            await this.object(ele, ctx).catch(e => {
+            await this.object(ele, ctx).catch((e) => {
                 throw `array element ${e}`
             })
-            await this.stringOfLengthGT0(ele.ip, ctx).catch(e => {
+            await this.stringOfLengthGT0(ele.ip, ctx).catch((e) => {
                 throw `array element's attributes ip:${e}`
             })
-            await this.array(ele.addresses, ctx).catch(e => {
+            await this.array(ele.addresses, ctx).catch((e) => {
                 throw `array element's attributes addresses:${e}`
             })
         }
@@ -284,9 +284,9 @@ export class CheckRule {
         const myRole = ctx.userInfo!.role
         const newUserRole = arg
         if (myRole === ROLE.SUPER_ADMIN) {
-            if (newUserRole !== ROLE.ADMIN) throw 'should be admin'
-            // } else if (myRole === ROLE.ADMIN) {
-            //     if (newUserRole !== ROLE.USER) throw 'should be user'
+            if (newUserRole !== ROLE.ADMIN && newUserRole !== ROLE.USER) throw 'should be admin or user'
+        } else if (myRole === ROLE.ADMIN) {
+            if (newUserRole !== ROLE.USER) throw 'should be user'
         } else {
             throw `your role wrong`
         }
@@ -352,14 +352,14 @@ export class CheckRule {
         for (let address in arg) {
             await this.stringOfLengthGT0(address, ctx)
             const secret = arg[address]
-            await this.object(secret, ctx).catch(e => {
+            await this.object(secret, ctx).catch((e) => {
                 throw `value:${e}`
             })
-            await this.stringOfLengthGT0(secret.encryptedSecret, ctx).catch(e => {
+            await this.stringOfLengthGT0(secret.encryptedSecret, ctx).catch((e) => {
                 throw `encryptedSecret:${e}`
             })
             if (secret.secondKey) {
-                await this.stringOfLengthGT0(secret.encryptedSecondSecret, ctx).catch(e => {
+                await this.stringOfLengthGT0(secret.encryptedSecondSecret, ctx).catch((e) => {
                     throw `encryptedSecondSecret:${e}`
                 })
             }
@@ -400,7 +400,7 @@ export class CheckRule {
     async fileArray(arg: any, ctx: KoaContext) {
         if (!arg || !(arg.length >= 0)) throw 'should be a file array'
         for (let file of arg) {
-            await this.file(file, ctx).catch(e => {
+            await this.file(file, ctx).catch((e) => {
                 throw `element ${e}`
             })
         }
@@ -412,14 +412,14 @@ export class CheckRule {
         for (let address in arg) {
             await this.stringOfLengthGT0(address, ctx)
             const secret = arg[address]
-            await this.object(secret, ctx).catch(e => {
+            await this.object(secret, ctx).catch((e) => {
                 throw `value:${e}`
             })
-            await this.stringOfLengthGT0(secret.key, ctx).catch(e => {
+            await this.stringOfLengthGT0(secret.key, ctx).catch((e) => {
                 throw `key:${e}`
             })
             if (secret.secondKey) {
-                await this.stringOfLengthGT0(secret.secondKey, ctx).catch(e => {
+                await this.stringOfLengthGT0(secret.secondKey, ctx).catch((e) => {
                     throw `secondKey:${e}`
                 })
             }
@@ -437,7 +437,7 @@ export class CheckRule {
         for (let nodeId in arg) {
             await this.stringOfLengthGT0(nodeId, ctx)
             const identitiesId = arg[nodeId]
-            await this.notEmptyStringArray(identitiesId, ctx).catch(e => {
+            await this.notEmptyStringArray(identitiesId, ctx).catch((e) => {
                 throw `value:${e}`
             })
         }
@@ -449,7 +449,7 @@ export class CheckRule {
         for (let email in arg) {
             await this.stringOfLengthGT0(email, ctx)
             const bindChains = arg[email]
-            await this.stringArray(bindChains, ctx).catch(e => {
+            await this.stringArray(bindChains, ctx).catch((e) => {
                 throw `value:${e}`
             })
         }
@@ -470,14 +470,14 @@ export class CheckRule {
             for (let address in accounts) {
                 await this.stringOfLengthGT0(address, ctx)
                 const secret = accounts[address]
-                await this.object(secret, ctx).catch(e => {
+                await this.object(secret, ctx).catch((e) => {
                     throw `value:${e}`
                 })
-                await this.stringOfLengthGT0(secret.key, ctx).catch(e => {
+                await this.stringOfLengthGT0(secret.key, ctx).catch((e) => {
                     throw `key:${e}`
                 })
                 if (secret.secondKey) {
-                    await this.stringOfLengthGT0(secret.secondKey, ctx).catch(e => {
+                    await this.stringOfLengthGT0(secret.secondKey, ctx).catch((e) => {
                         throw `secondKey:${e}`
                     })
                 }
@@ -486,24 +486,43 @@ export class CheckRule {
     }
 
     @bindThis
+    async taskType(arg: any, ctx: KoaContext) {
+        arg = Number(arg)
+        if (arg !== TASK_TYPE.SET_NODE_CONFIG) throw 'should be 0'
+    }
+
+    @bindThis
+    async isDate(arg: any, ctx: KoaContext) {
+        let result = arg instanceof Date
+        if (!result) throw 'should be a Date'
+    }
+
+    @bindThis
+    async integer(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (!result) throw 'should be a integer'
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
-        for (let hostname in arg) {
-            await this.stringOfLengthGT0(hostname, ctx)
-            const passwords = arg[hostname]
-            await this.object(passwords, ctx).catch(e => {
+        for (let nodeId in arg) {
+            await this.stringOfLengthGT0(nodeId, ctx)
+            const passwords = arg[nodeId]
+            await this.object(passwords, ctx).catch((e) => {
                 throw `value:${e}`
             })
-            await this.isString(passwords.oldPassword, ctx).catch(e => {
+            await this.isString(passwords.oldPassword, ctx).catch((e) => {
                 throw `oldPassword:${e}`
             })
-            await this.stringOfLengthGT0(passwords.newPassword, ctx).catch(e => {
+            await this.stringOfLengthGT0(passwords.newPassword, ctx).catch((e) => {
                 throw `newPassword:${e}`
             })
-            await this.isString(passwords.newEncryptedPassword, ctx).catch(e => {
+            await this.isString(passwords.newEncryptedPassword, ctx).catch((e) => {
                 throw `newEncryptedPassword:${e}`
             })
-            await this.identities(passwords.accounts, ctx).catch(e => {
+            await this.identities(passwords.accounts, ctx).catch((e) => {
                 throw `accounts:${e}`
             })
         }
@@ -521,6 +540,8 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            integer,
+            isDate,
             associateDatas,
             bindIdentityData,
             bindData,
@@ -562,6 +583,7 @@ export class CheckModel {
             integerGte1,
             integerGte2,
             identities,
+            taskType,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -650,8 +672,9 @@ export class CheckModel {
             //     // addresses: crco([notEmptyStringArray]),
             // },
             GET_IDENTITY_LIST: {
-                hostname: crco([stringOfLengthGT0]),
+                // hostname: crco([stringOfLengthGT0]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
+                nodeIds: crco([stringArray], undefined, true),
             },
             DELETE_IDENTITY_BATCH: {
                 // hostname: crco([stringOfLengthGT0]),
@@ -682,7 +705,7 @@ export class CheckModel {
                 onlyLocal: crco([isBoolean], undefined, true),
             },
             BIND_IDENTITY_BATCH: {
-                datas: crco([bindIdentityData]),
+                nodeIds: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
             GET_IDENTITY_KEY_BATCH: {
@@ -829,9 +852,10 @@ export class CheckModel {
                 secure: crco([isBoolean]),
             },
             GET_MAIL_SEND_CONFIG: {},
-            SET_NODE_NAME: {
-                name: crco([stringOfLength2_16]),
+            SET_NODE_PROPS: {
+                name: crco([stringOfLength2_16], undefined, true),
                 id: crco([stringOfLengthGT0]),
+                host: crco([host], undefined, true),
                 // hostname: crco([stringOfLengthGT0]),
                 // gensisBlockSignature: crco([stringOfLengthGT0]),
             },
@@ -851,13 +875,50 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 datas: crco([associateDatas]),
             },
-            SET_NODE_HOSTNAME: {
-                hostname: crco([stringOfLengthGT0]),
-                id: crco([stringOfLengthGT0]),
-            },
             DISSOCIATED_IDENTITY_AND_NODE: {
                 ids: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            SET_AUTHORIZATION_KEY: {
+                key: crco([stringOfLengthGT0]),
+            },
+            AUTHORIZE: {
+                sequenceCode: crco([stringOfLengthGT0]),
+                orderNumber: crco([stringOfLengthGT0]),
+                target: crco([stringOfLengthGT0]),
+            },
+            GET_AUTHORIZATION_KEY: {},
+            GET_AUTHORIZE_RECORD: {
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
+            },
+            ADD_SCHEDULED_TASK: {
+                name: crco([stringOfLengthGT0]),
+                data: crco([object]),
+                time: crco([integerGte0]),
+                height: crco([integer]),
+                nodeIds: crco([notEmptyStringArray]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                type: crco([taskType]),
+            },
+            EDIT_SCHEDULED_TASK: {
+                name: crco([stringOfLengthGT0]),
+                data: crco([object]),
+                time: crco([integerGte0]),
+                height: crco([integer]),
+                nodeIds: crco([notEmptyStringArray]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0]),
+            },
+            STOP_SCHEDULED_TASK: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0]),
+            },
+            GET_SCHEDULED_TASK_LIST: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0], undefined, true),
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
             },
         }
         return ruleConfigs

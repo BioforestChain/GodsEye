@@ -52,5 +52,5 @@
   "//logLevel": "日志等级:debug info error",
   "logLevel": "info",
   "//isOpenLarkEmit": "是否开启飞书消息",
-  "isOpenLarkEmit": false
+  "isOpenLarkEmit": true
 }

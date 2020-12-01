@@ -273,17 +273,19 @@ function initDataBase(mongoDb: MongoModel) {
             /**任务名可以重复,用这个字段来标识本组任务 */
             groupId: { type: String, required: true },
             /**任务类型 */
-            type: { type: String, required: true },
+            type: { type: Number, required: true },
             /**备用字段,不同类型的任务有不同的用处 */
             alternateField: { type: Schema.Types.Mixed },
             /**任务参数 */
             args: { type: Schema.Types.Mixed, required: true },
+            /**节点id */
+            nodeId: { type: String, required: true },
+            /**链签名 */
+            gensisBlockSignature: { type: String, required: true },
             /**任务状态 */
             status: { type: Number, required: true },
-            /**任务执行条件类型,如区块高度,或者时间 */
-            execOnType: { type: Number, required: true },
             /**任务执行条件 */
-            execOn: { type: Number, required: true },
+            execOn: new Schema({ time: { type: Date, required: true }, height: { type: Number, required: true } }, { _id: false }),
             /**任务执行结果 */
             result: { type: Schema.Types.Mixed },
         },
@@ -292,8 +294,40 @@ function initDataBase(mongoDb: MongoModel) {
             timestamps: true,
         }
     )
-    scheduledTaskSchema.index({ groupId: 1 })
+    scheduledTaskSchema.index({ groupId: 1, nodeId: 1 }, { unique: true })
     mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
+
+    /**授权用的密码表 */
+    const authorizationKeySchema = new Schema<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>(
+        {
+            key: { required: true, type: String },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    authorizationKeySchema.set('capped', { size: 1, max: 1 })
+    mongoDb.modAuthorizationKey = mongoDb.model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>('authorization_key', authorizationKeySchema)
+
+    /**授权用的密码表 */
+    const authorizeRecordSchema = new Schema<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>(
+        {
+            username: { required: true, type: String },
+            sequenceCode: { required: true, type: String },
+            orderNumber: { required: true, type: String },
+            /**目标账号 */
+            target: { required: true, type: String },
+            status: { required: true, type: Number },
+            message: { required: true, type: String },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    authorizeRecordSchema.index({ sequenceCode: 1 })
+    mongoDb.modAuthorizeRecord = mongoDb.model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>('authorize_record', authorizeRecordSchema)
 
     return mongoDb
 }

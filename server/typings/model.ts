@@ -14,6 +14,8 @@ export declare type MongoModel = import('mongoose').Connection & {
     modNodeManageConfig: import('mongoose').Model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>
     modChainDataAnalysisResult: import('mongoose').Model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>
     modScheduledTask: import('mongoose').Model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>
+    modAuthorizationKey: import('mongoose').Model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>
+    modAuthorizeRecord: import('mongoose').Model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>
 }
 
 export declare namespace BFChainGodEyesMongoModel {
@@ -49,8 +51,8 @@ export declare namespace BFChainGodEyesMongoModel {
     type CachePersistenceMongoModel = CachePersistenceInsertModel & MongooseDocument
 
     //计划任务
-    type ScheduledTaskInsertModel = BFChainGodEyes.ScheduledTask
-    type ScheduledTaskMongoModel = ScheduledTaskInsertModel & MongooseDocument
+    type ScheduledTaskInsertModel<T> = BFChainGodEyes.ScheduledTask<T>
+    type ScheduledTaskMongoModel<T extends BFChainGodEyes.TaskTypeKey = any> = ScheduledTaskInsertModel<T> & MongooseDocument
 
     //区块
     interface BlocksInsertModel extends BFChainCore.BlockJSON {
@@ -61,6 +63,14 @@ export declare namespace BFChainGodEyesMongoModel {
     //授权文件
     type LicenseJSON = BFChainLicense.LicenseJSON
     type LicenseMongoModel = LicenseJSON & MongooseDocument
+
+    //授权用的密码
+    type AuthorizationKeyInsertModel = BFChainGodEyes.AuthorizationKey
+    type AuthorizationKeyMongoModel = AuthorizationKeyInsertModel & MongooseDocument
+
+    //授权用的密码
+    type AuthorizeRecordInsertModel = BFChainGodEyes.AuthorizeRecord
+    type AuthorizeRecordMongoModel = AuthorizeRecordInsertModel & MongooseDocument
 
     //创世块和授权文件
     type GensisBlockAndLicenseMongoModel = {
