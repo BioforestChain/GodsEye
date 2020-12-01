@@ -646,7 +646,7 @@ node-list {
           }
         }
       }
-    } // stat-stat
+    } // .stat-stat
 
     .tabs-nav {
       margin-top: $size-12;
@@ -656,9 +656,139 @@ node-list {
       &-content {
         .stat-graph {
           height: 23rem;
+          width: 28.58rem;
           background: #fff;
         }
       }
+    } // .tabs-nav
+
+    .stat-alert {
+      margin-top: 2.33rem;
+      .stat-title {
+        a {
+          float: right;
+          font-weight: $semi-regular;
+          font-size: $size-12;
+          color: $color-text-tip;
+          span {
+            margin-left: $size-8;
+          }
+        }
+      }
+      .stat-alert-items {
+        display: flex;
+        margin-top: $size-12;
+        & > div {
+          margin-left: $size-8;
+          width: 6.67rem;
+          height: 4.67rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 2px 8px 0 rgba(0,0,0,0.06);
+          border-radius: 2px;
+          background: #fff;
+          &.alert-memory {
+            border-left: 2px solid $color-label1;
+          }
+          &.alert-cpu {
+            border-left: 2px solid #F56C6C;
+          }
+          &.alert-disk {
+            border-left: 2px solid #67C23A;
+          }
+          &.alert-missed-block {
+            border-left: 2px solid $color-main;
+          }
+          &:first-of-type {
+            margin-left: 0;
+          }
+          p {
+            font-size: 1.5rem;
+            font-weight: $semi-bold;
+          }
+          span {
+            margin-top: .5rem;
+            color: $color-text-assist;
+            font-size: $size-12; 
+          }
+        }
+      } // .stat-alert-items
+    } // .stat-alert
+    
+    .stat-running-status {
+      margin-top: 2.33rem;
+      .graph {
+        margin-top: $size-12;
+        display: flex;
+        background: #fff;
+        .graph-wrapper {
+          width: 50%;
+          height: 15rem;
+          position: relative;
+          .stat-graph {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            z-index: 2;
+          }
+          .node-count {
+            z-index: 1;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            span {
+              font-size: 1.5rem;
+              font-weight: $semi-bold;
+            }
+            p {
+              margin-top: $size-8;
+              font-size: $size-12;
+              color: $color-text-subheading;
+            }
+          }
+        }
+        
+        .legends {
+          width: 50%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding-left: $size-20;
+          & > div {
+            display: flex;
+            align-items: center;
+            margin-top: $size-20;
+            &:first-of-type {
+              margin-top: 0;
+            }
+            .legend-color {
+              width: .83rem;
+              height: .83rem;
+              border-radius: 2px;
+              &.running {
+                background: $color-main;
+              }     
+              &.connecting {
+                background: #FF9135;
+              }   
+              &.closed {
+                background: #CED3DB;
+              }       
+            }
+            p {
+              font-size: 1.17rem;
+              margin-left: $size-8;
+            }
+          }
+        }
+      }
+      margin-bottom: 7.67rem;
     }
   }
  

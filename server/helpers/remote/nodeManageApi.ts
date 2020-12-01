@@ -4,7 +4,7 @@ import { WsManager } from './wsManager'
 import { CHAIN_API_PATH, RESPONSE_CODE, SYSTEMVERIFYTYPE, BCF_ERROR_CODE } from '../../common'
 import { CustomError } from '../moduleError/customError'
 
-@Injectable()
+@Injectable('NodeManageApi')
 export class NodeManageApi {
     constructor(private __wsManager: WsManager) {}
 
@@ -60,6 +60,18 @@ export class NodeManageApi {
             throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG)
         else if (!nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature)
             throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH)
+    }
+
+    /**
+     * 获取高度
+     * @param hostname
+     * @param port
+     * @param gensisBlockSignature
+     */
+    async getHeight(hostname: string, port: number, password: string, gensisBlockSignature: string) {
+        const lsb = await this.request(hostname, port, { verifyKey: password }, CHAIN_API_PATH.GET_LAST_BLOCK, gensisBlockSignature)
+        if (!lsb.success) throw new Error('get node lastBlock error')
+        return lsb.data.height as number
     }
 
     /**

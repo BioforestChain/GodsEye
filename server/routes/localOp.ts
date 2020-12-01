@@ -4,13 +4,16 @@ import { BaseUtil } from '../helpers/utils/baseUtil'
 import * as path from 'path'
 import * as fs from 'fs'
 import { logger } from '../logger'
+import { baseUtil } from '../helpers/utils'
 import { NodeDB } from '../db/nodeDB'
+import { format } from 'util'
+import { AuthorizationKeyDB } from '../db/authorizationKeyDB'
 import { GensisBlockInfoDB } from '../db/gensisBlockInfoDB'
 import { ChainDataAnalysisResultDB } from '../db/chainDataAnalysisResultDB'
 import { VersionDB } from '../db/versionDB'
 import { UserDB } from '../db/userDB'
 import { coreHelper, licenseHelper } from '../helpers/coreFactory'
-import { RESPONSE_CODE, ROLE, VERSION_USE, IMPORT_STATUS, ANALYZE_CHAIN_DATA_FUNCTION_NAME } from '../common'
+import { RESPONSE_CODE, ROLE, VERSION_USE, IMPORT_STATUS, ANALYZE_CHAIN_DATA_FUNCTION_NAME, AUTHORIZE_STATUS } from '../common'
 import { CacheHelper } from '../helpers/cacheHelper'
 import { NodeManageConfigDB } from '../db/nodeManageConfigDB'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
@@ -21,7 +24,9 @@ import { ChainDataQueryApi } from '../helpers/chainDataQuery/chainDataQueryApi'
 import { OperationalHelper } from '../helpers/operationalHelper'
 import { SetApiTag } from '../helpers/apiTagHelper'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
+import { AuthorizeRecordDB } from '../db/authorizeRecordDB'
 import { KoaContext } from '../typings/types'
+import { AuthorizingNode } from '../helpers/authorizingNode'
 
 @Injectable()
 export class LocalOp {
@@ -29,6 +34,8 @@ export class LocalOp {
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __nodeIdentityDB: NodeIdentityDB,
         private __userDB: UserDB,
+        private __authorizationKeyDB: AuthorizationKeyDB,
+        private __authorizeRecordDB: AuthorizeRecordDB,
         private __versionDB: VersionDB,
         private __nodeManageConfigDB: NodeManageConfigDB,
         private __baseUtil: BaseUtil,
@@ -37,6 +44,7 @@ export class LocalOp {
         private __chainDataQueryApi: ChainDataQueryApi,
         private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB,
         private __operationalHelper: OperationalHelper,
+        private __authorizingNode: AuthorizingNode,
         private __nodeDB: NodeDB
     ) {}
 
@@ -77,12 +85,24 @@ export class LocalOp {
         const uid = ctx.userInfo!.uid
         const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
         await doc.save()
-        const configDoc = new this.__nodeManageConfigDB.model({
-            gensisBlockSignature: genesisBlockJson.signature,
-            name: 'default',
-            config: NODE_MANAGE_DEFAULT_CONFIG,
-        })
-        await configDoc.save()
+        const configExistInfo = await this.__nodeManageConfigDB.model
+            .findOne(
+                {
+                    gensisBlockSignature: genesisBlockJson.signature,
+                    name: 'default',
+                },
+                { _id: 1 }
+            )
+            .lean()
+        //配置可能没删干净,这时候就不修改了
+        if (!configExistInfo) {
+            const configDoc = new this.__nodeManageConfigDB.model({
+                gensisBlockSignature: genesisBlockJson.signature,
+                name: 'default',
+                config: NODE_MANAGE_DEFAULT_CONFIG,
+            })
+            await configDoc.save()
+        }
 
         //存到数据库,然后删除
         for (const filename in ctx.request.files) {
@@ -101,8 +121,8 @@ export class LocalOp {
     @SetApiTag('GET_CHAIN_LIST')
     async getChainList(ctx: KoaContext<'GET_CHAIN_LIST'>) {
         const query: {
-            offset: string | number
-            limit: string | number
+            offset?: number
+            limit?: number
             'gensisBlock.signature'?: object
         } = Object.assign({}, ctx.request.query)
         const { role, bindingGensisBlockSignatures } = ctx.userInfo!
@@ -110,8 +130,8 @@ export class LocalOp {
         if (role !== ROLE.SUPER_ADMIN) {
             query['gensisBlock.signature'] = { $in: bindingGensisBlockSignatures }
         }
-        const offset = Number.isInteger(parseInt(query.offset as string)) ? parseInt(query.offset as string) : 0
-        const limit = Number.isInteger(parseInt(query.limit as string)) ? parseInt(query.limit as string) : 10
+        const offset = Number.isInteger(parseInt(query.offset as any)) ? parseInt(query.offset as any) : 0
+        const limit = Number.isInteger(parseInt(query.limit as any)) ? parseInt(query.limit as any) : 10
         delete query['offset']
         delete query['limit']
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit)
@@ -431,7 +451,7 @@ export class LocalOp {
             await this.__baseUtil.unzip(dataZipPath, unzipPath)
             await this.__mongoTools.mongoRestore(dbName, unzipPath)
             logger.info(`import finish,delete file begin`)
-            fs.unlink(dataZipPath, err => {
+            fs.unlink(dataZipPath, (err) => {
                 if (err) {
                     return logger.error(`unlink ${dataZipPath} err,`, err)
                 }
@@ -568,35 +588,54 @@ export class LocalOp {
         // ctx.body = JSON.stringify(chainDataAnalysisResultInfo, null, 4)
     }
 
-    @SetApiTag('SET_NODE_NAME')
-    async setNodeName(ctx: KoaContext<'SET_NODE_NAME'>) {
-        const { name, id } = ctx.request.body
+    @SetApiTag('SET_NODE_PROPS')
+    async setNodeProps(ctx: KoaContext<'SET_NODE_PROPS'>) {
+        const { name, id, host } = ctx.request.body
         const { role, uid } = ctx.userInfo!
         const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const { gensisBlockSignature } = nodeInfo
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-        const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-        if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-        await this.__nodeDB.model.updateOne({ _id: id }, { $set: { name } })
+        const changeData: {
+            name?: string
+            hostname?: string
+            port?: number
+        } = {}
+        if (name) {
+            const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { _id: 1 })
+            //如果不是自己的名字则报错
+            if (nameInfo && nameInfo._id !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+            changeData['name'] = name
+        }
+        if (host) {
+            const { hostname, port } = baseUtil.parseHost(host || '')
+            const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 1 })
+            //如果不是自己的hostname则报错
+            if (hostnameInfo && hostnameInfo._id !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+            changeData['hostname'] = hostname
+            changeData['port'] = port
+        }
+        if (Object.keys(changeData).length > 0) {
+            await this.__nodeDB.model.updateOne({ _id: id }, { $set: changeData })
+        }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
-    @SetApiTag('SET_NODE_HOSTNAME')
-    async setNodeIp(ctx: KoaContext<'SET_NODE_HOSTNAME'>) {
-        const { hostname, id } = ctx.request.body
-        const { role, uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const { gensisBlockSignature } = nodeInfo
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-        const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-        if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-        await this.__nodeDB.model.updateOne({ _id: id }, { $set: { hostname } })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-    }
+    // @SetApiTag('SET_NODE_HOSTNAME')
+    // async setNodeIp(ctx: KoaContext<'SET_NODE_HOSTNAME'>) {
+    //     const { hostname, id } = ctx.request.body
+    //     const { role, uid } = ctx.userInfo!
+    //     const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
+    //     if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+    //     const { gensisBlockSignature } = nodeInfo
+    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+    //     if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
+    //     const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
+    //     if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+    //     await this.__nodeDB.model.updateOne({ _id: id }, { $set: { hostname } })
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    // }
 
     @SetApiTag('DOWNLOAD_APK')
     async downloadApk(ctx: KoaContext<'DOWNLOAD_APK'>) {
@@ -695,5 +734,67 @@ export class LocalOp {
             }
         )
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 设置授权用密钥
+     */
+    @SetApiTag('SET_AUTHORIZATION_KEY')
+    async setAuthorizationKey(ctx: KoaContext<'SET_AUTHORIZATION_KEY'>) {
+        const { key } = ctx.request.body
+        const doc = new this.__authorizationKeyDB.model({ key })
+        await doc.save() //本表只能保存一条数据,所以后面新增的数据会自动替换之前的数据,达到更新的效果
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    /**
+     * 获取授权用密钥
+     */
+    @SetApiTag('GET_AUTHORIZATION_KEY')
+    async getAuthorizationKey(ctx: KoaContext<'GET_AUTHORIZATION_KEY'>) {
+        const doc = await this.__authorizationKeyDB.model.findOne({})
+        // if (!doc) throw new CustomError(RESPONSE_CODE.AUTHORIZATION_KEY_NOT_SET)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, !!doc)
+    }
+
+    @SetApiTag('AUTHORIZE')
+    async authorize(ctx: KoaContext<'AUTHORIZE'>) {
+        const { sequenceCode, orderNumber, target } = ctx.request.body
+        const { name } = ctx.userInfo!
+        const updateData = {
+            sequenceCode,
+            orderNumber,
+            target,
+            username: name,
+            status: AUTHORIZE_STATUS.success,
+            message: 'success',
+        }
+        try {
+            const data = await this.__authorizingNode.authorize(sequenceCode)
+            await this.__authorizeRecordDB.model.updateOne({ sequenceCode }, updateData, { upsert: true })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data)
+        } catch (e) {
+            updateData.status = AUTHORIZE_STATUS.fail
+            updateData.message = format(e)
+            await this.__authorizeRecordDB.model.updateOne({ sequenceCode }, updateData, { upsert: true })
+            throw e
+        }
+    }
+
+    /**
+     * 获取授权记录
+     */
+    @SetApiTag('GET_AUTHORIZE_RECORD')
+    async getAuthorizeRecord(ctx: KoaContext<'GET_AUTHORIZE_RECORD'>) {
+        let { limit, offset } = ctx.request.query
+        limit = Number.isInteger(limit as any) ? limit : 20
+        offset = Number.isInteger(offset as any) ? offset : 0
+        const records = await this.__authorizeRecordDB.model
+            .find({}, { _id: 0 })
+            .limit(offset as number)
+            .skip(offset as number)
+            .sort({ updatedAt: -1 })
+            .lean()
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, records)
     }
 }

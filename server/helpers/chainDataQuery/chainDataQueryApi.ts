@@ -107,11 +107,19 @@ export class ChainDataQueryApi {
             {
                 'transaction.senderId': address,
                 height: { $lte: endHeight },
-                $or: [
-                    { 'transaction.type': bfchainCore.transactionHelper.EMIGRATE_ASSET },
-                    { 'transaction.type': bfchainCore.transactionHelper.ISSUE_ASSET },
-                    { 'transaction.type': bfchainCore.transactionHelper.REGISTER_CHAIN },
-                ],
+                //尽量使用in而不是or  in适用于同字段
+                'transaction.type': {
+                    $in: [
+                        bfchainCore.transactionHelper.EMIGRATE_ASSET,
+                        bfchainCore.transactionHelper.ISSUE_ASSET,
+                        bfchainCore.transactionHelper.REGISTER_CHAIN,
+                    ],
+                },
+                // $or: [
+                //     { 'transaction.type': bfchainCore.transactionHelper.EMIGRATE_ASSET },
+                //     { 'transaction.type': bfchainCore.transactionHelper.ISSUE_ASSET },
+                //     { 'transaction.type': bfchainCore.transactionHelper.REGISTER_CHAIN },
+                // ],
             },
             {
                 projection: {
@@ -183,7 +191,7 @@ export class ChainDataQueryApi {
         }
         // let results = await Promise.all(promiseArr)
         results = results
-            .filter(x => {
+            .filter((x) => {
                 return x.voteAward !== '0' || x.forgeAward !== '0'
             })
             .sort((a, b) => {
@@ -222,7 +230,7 @@ export class ChainDataQueryApi {
                 promiseTmpArr = []
             }
         }
-        results = results.filter(x => {
+        results = results.filter((x) => {
             x.dropCount > 0
         })
         await connect.close()

@@ -80,6 +80,8 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(60)).subscribe(this.onContentScroll.bind(this))
   }
   ionViewWillLeave() {
+    // 离开页面要释放资源
+    this.nodeListStat.destroyCharts()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
   ngOnDestroy() {
@@ -126,7 +128,11 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     try {
       switch (this.tabGroup.selectedIndex) {
         // 运行情况
-        case 0: await this.nodeListStat.reload(); break;
+        case 0: {
+          await this.nodeListStat.reload()
+          this.nodeListStat.renderGraph()
+          break;
+        }
         // 节点管理
         case 1: {
           this.currentPage = 'node'

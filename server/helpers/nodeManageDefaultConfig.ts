@@ -80,10 +80,10 @@ export const NODE_MANAGE_DEFAULT_CONFIG = {
         coreNumForMemInfo: 1,
         coreNumForUntreatedTrs: 1,
     },
-    serviceConfig: {
-        serverMarketEnable: true,
-        userMaxUploadNumber: 5,
-        uploadTokenExpireTime: 60,
-        remainTimeToClearUserSessoin: 5,
-    },
+    // serviceConfig: {
+    //     serverMarketEnable: true,
+    //     userMaxUploadNumber: 5,
+    //     uploadTokenExpireTime: 60,
+    //     remainTimeToClearUserSessoin: 5,
+    // },
 }
