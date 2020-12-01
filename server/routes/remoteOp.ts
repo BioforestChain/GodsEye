@@ -683,24 +683,49 @@ export class RemoteOp {
                 groupId,
             })
         }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, groupId)
     }
 
     @SetApiTag('EDIT_SCHEDULED_TASK')
     async setTask(ctx: KoaContext<'EDIT_SCHEDULED_TASK'>) {
         const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodes = await this.__scheduledTaskDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { nodeId: 1 }).lean()
+        const tasks = await this.__scheduledTaskDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { nodeId: 1 }).lean()
+        const alreadyExistTasks: string[] = []
+        for (const task of tasks) {
+            alreadyExistTasks.push(task.nodeId)
+        }
+        const insertNodeIds = nodeIds.filter((x: string) => {
+            return !alreadyExistTasks.includes(x)
+        })
+        const removeNodeIds = alreadyExistTasks.filter((x) => {
+            return !nodeIds.includes(x)
+        })
         await this.__taskManager.setTaskByGroupId(
             groupId,
-            { name, args: data, insertNodeIds: [], removeNodeIds: [], execOn: { height, time: new Date(time) } },
+            { name, args: data, insertNodeIds, removeNodeIds, execOn: { height, time: new Date(time) } },
             gensisBlockSignature
         )
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     @SetApiTag('STOP_SCHEDULED_TASK')
-    async stopTask(ctx: KoaContext<'STOP_SCHEDULED_TASK'>) {}
+    async stopTask(ctx: KoaContext<'STOP_SCHEDULED_TASK'>) {
+        const { gensisBlockSignature, groupId } = ctx.request.body
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        await this.__taskManager.deleteOrStopByGroupId(groupId)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
 
     @SetApiTag('GET_SCHEDULED_TASK_LIST')
-    async getTaskList(ctx: KoaContext<'GET_SCHEDULED_TASK_LIST'>) {}
+    async getTaskList(ctx: KoaContext<'GET_SCHEDULED_TASK_LIST'>) {
+        let { gensisBlockSignature, groupId, limit, offset } = ctx.request.query
+        limit = (Number.isInteger(limit as any) ? limit : 20) as number
+        offset = (Number.isInteger(offset as any) ? offset : 0) as number
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const query: { groupId?: string } = {}
+        if (groupId) query['groupId'] = groupId
+        const results = await this.__scheduledTaskDB.model.find(query).limit(limit).skip(offset).lean()
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
+    }
 }
