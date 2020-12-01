@@ -1,15 +1,14 @@
-import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { Component, Input, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { LoadingController, ModalController } from '@ionic/angular'
-import { NodeConfigService } from '../node-config.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { BackEventName, NODE_LIST_TYPE } from '@helpers/constants'
+import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Subscription } from 'rxjs'
 import { NodeService } from '@pages/_node/node.service'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
-import cloneDeep from 'lodash.clonedeep'
 import { enterLeaveAnimation } from '@helpers/animations'
+import { transformConfigFromClient } from '@pages/_node/node-config.helper'
 
 @Component({
   selector: 'modal-sync-config',
@@ -17,10 +16,11 @@ import { enterLeaveAnimation } from '@helpers/animations'
   animations:[enterLeaveAnimation]
 })
 export class ModalSyncConfig implements OnInit, OnDestroy {
+  @Input() config
+  @Input() host
   @ViewChild('selectionList') selectionList
 
   constructor(
-    private nodeConfigService: NodeConfigService,
     private modal: ModalController,
     private api: Api,
     private snackBar: SnackBar,
@@ -33,15 +33,12 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   nodeList
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
   selectedList: string[]
-  config
-  host
   nodeListSub: Subscription
-  configSub: Subscription
   backEventSub: Subscription
   chainInfo: ChainInfo = this.appService.getChainInfo()
   result
   get viewResultListPage(){
-    return this.step===3
+    return this.step === 3
   }
   async ngOnInit() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
@@ -52,19 +49,14 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.host = this.nodeConfigService.host
       this.nodeList = nodeList.filter(item => {
         return item.status === NODE_LIST_TYPE.OPEN && item.hostname !== this.host
       })
-    })
-    this.configSub = this.nodeConfigService.configObservable.subscribe(config => {
-      this.config = config
     })
   }
   ngOnDestroy() {
     if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-    if (this.configSub) this.configSub.unsubscribe()
   }
   get selectAll() {
     try {
@@ -85,18 +77,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
   }
   @asyncLoadingGenerator()
   async confirmSelect() {
-    const config = cloneDeep(this.config)
-    if (config.startConfig.peers.length === 0) delete config.startConfig.peers
-    if (config.transactionConfig) {
-      config.transactionConfig.minFeePerByte = {
-        numerator: Number((this.config.transactionConfig.minFeePerByte.numerator * 100000000).toFixed(0)),
-        denominator: 100000000
-      }
-      if (config.transactionConfig.autoVote && config.transactionConfig.autoVote.fee) config.transactionConfig.autoVote.fee = String(config.transactionConfig.autoVote.fee)
-    }
-    // 端口不可改，不传
-    if (config.chainPort) delete config.chainPort
-    if (config.serviceConfig) delete config.serviceConfig
+    const config = transformConfigFromClient(this.config)
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.setSystemConfig({ hostnames: this.selectedList, gensisBlockSignature: this.chainInfo.gensisBlockSignature, config })
     if (res.code === 0) {

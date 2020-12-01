@@ -11,6 +11,8 @@ import { SnackBar } from '@helpers/snackbar'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import XLSX from 'xlsx'
+import { asyncLoadingGenerator } from '@helpers/decorators'
+import cloneDeep from 'lodash.clonedeep'
 
 const s2ab = function(s) {
   let buf = new ArrayBuffer(s.length)
@@ -178,7 +180,7 @@ export class NodeService {
   // node indexDB
   private findIdByHost(host: string){
     const target = this.nodeList.find(x => x.hostname === host)
-    return target&&target._id
+    return target && target._id
   }
   // 数据库查询、添加节点
   async getDbNode(host: string) {

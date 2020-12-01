@@ -7,39 +7,35 @@
 </ion-header>
 <ion-content>
   <div class="custom-tab-header">
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 0" (click)="activeTabs(0, $event)">启动配置</div>
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 1" (click)="activeTabs(1, $event)">事件配置</div>
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 2" (click)="activeTabs(2, $event)">访问配置</div>
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 3" (click)="activeTabs(3, $event)">网络配置</div>
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 4" (click)="activeTabs(4, $event)">日志配置</div>
-    <!-- <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 5" (click)="activeTabs(5, $event)">通知配置</div> -->
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 5" (click)="activeTabs(5, $event)">磁盘配置</div>
-    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 6" (click)="activeTabs(6, $event)">其他配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 0" (click)="changeTab(0)">启动配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 1" (click)="changeTab(1)">事件配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 2" (click)="changeTab(2)">访问配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 3" (click)="changeTab(3)">网络配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 4" (click)="changeTab(4)">日志配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 5" (click)="changeTab(5)">磁盘配置</div>
+    <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 6" (click)="changeTab(6)">其他配置</div>
   </div>
   <mat-tab-group class="config-tab" [selectedIndex]="tabSelectedIndex" animationDuration="200ms">
     <mat-tab label="启动配置">
-      <start-config #start></start-config>
+      <start-config #start [initConfig]="config" [save]="saveConfig" [version]="node?.version"></start-config>
     </mat-tab>
     <mat-tab label="事件配置">
-      <transaction-config #transcation></transaction-config>
+      <transaction-config #transaction [initConfig]="config" [save]="saveConfig"></transaction-config>
     </mat-tab>
     <mat-tab label="访问配置">
-      <flow-control-config #flow></flow-control-config>
+      <flow-control-config #flow [initConfig]="config" [save]="saveConfig"></flow-control-config>
     </mat-tab>
     <mat-tab label="网络配置">
-      <network-config #network></network-config>
+      <network-config #network [initConfig]="config" [save]="saveConfig"></network-config>
     </mat-tab>
     <mat-tab label="日志配置">
-      <log-config #log></log-config>
+      <log-config #log [initConfig]="config" [save]="saveConfig"></log-config>
     </mat-tab>
-    <!-- <mat-tab label="通知配置">
-      <notice-config #notice></notice-config>
-    </mat-tab> -->
     <mat-tab label="磁盘配置">
-      <disk-monitor-config #disk></disk-monitor-config>
+      <disk-monitor-config #disk [initConfig]="config" [save]="saveConfig"></disk-monitor-config>
     </mat-tab>
     <mat-tab label="其他配置">
-      <other-config #other></other-config>
+      <other-config #other [initConfig]="config" [save]="saveConfig"></other-config>
     </mat-tab>
   </mat-tab-group>
 </ion-content>

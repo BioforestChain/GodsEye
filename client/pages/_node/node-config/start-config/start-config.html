@@ -1,8 +1,8 @@
 <form #formDirective [formGroup]="form">
   <div class="title2">基础信息<span class="i-icon icon_alert" appHint [hintTitle]="'基础信息'" [hintContent]="'是否开启锻造区块的功能'"></span></div>
-  <div class="item-display" *ngIf="host && nodeDetail">
+  <div class="item-display" *ngIf="version">
     <div class="label">节点版本名称</div>
-    <div class="item">{{ nodeDetail.version }}</div>
+    <div class="item">{{ version }}</div>
   </div>
   <div class="item-toggle">
     <div class="label">是否启动打块</div>
@@ -21,13 +21,13 @@
   <div class="item-toggle">
     <div class="label">是否使用关键点启动</div>
     <div class="item">
-      <ion-toggle  (ionChange)="handleToggleChange('useCheckPoint',$event.detail.checked)" formControlName="useCheckPoint"></ion-toggle>
+      <ion-toggle formControlName="useCheckPoint"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!enableCheckpoint">
     <div class="label">关键检查点保留数</div>
     <div class="item">
-      <ion-input clearInput  type="number" appInputInteger inputmode="numeric" formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
+      <ion-input clearInput [disabled]="!enableCheckpoint"  type="number" appInputInteger inputmode="numeric" formControlName="numberOfReservedCheckPoint" placeholder="请输入开始保留轮次(1-无限大)"></ion-input>
       <span class="unit">轮</span>
     </div>
     <mat-error *ngIf="form.get('numberOfReservedCheckPoint').hasError('required')">
@@ -38,7 +38,7 @@
   <div class="item-input">
     <div class="label">节点主动连接上限</div>
     <div class="item">
-      <ion-input clearInput  type="number" appInputInteger inputmode="numeric" formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <ion-input clearInput type="number" appInputInteger inputmode="numeric" formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
       <span class="unit">个</span>
     </div>
     <mat-error *ngIf="form.get('maxChannelNumber').hasError('required')">
@@ -51,6 +51,6 @@
     <div class="item">{{ form.controls['peers'].value.length }}<span class="i-icon icon_more"></span></div>
   </div>
   <div class="btn">
-    <button class="normal" mat-button (click)="save()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
+    <button class="normal" mat-button (click)="submit()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
   </div>
 </form>
