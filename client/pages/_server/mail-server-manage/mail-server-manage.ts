@@ -49,20 +49,6 @@ export class MailServerManage implements ViewWillEnter {
       this.snackBar.error(`r_${res.code}`)
       this.nav.back()
     }
-    // if (env === 'development') {
-    //   this.form.setValue({
-    //     hostname: '192.168.250.110',
-    //     port: 110,
-    //     username: 'bngj@bnqkl.net',
-    //     password: 'pAsSwOrD',
-    //     secure: true,
-    //   })
-    // }
-    // setTimeout(() => {
-    //   // this.form.reset()
-    //   debugger
-    //   this.formDirective.resetForm()
-    // }, 1000)
   }
   @asyncLoadingGenerator()
   async submit() {

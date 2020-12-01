@@ -51,6 +51,7 @@ a {
 @import "./styles/material-custom";
 @import "./styles/ionic-custom";
 @import "./styles/i-icon";
+@import "./styles/common-form";
 @import "./styles/config-form";
 @import "./styles/tabs-nav";
 
@@ -156,109 +157,8 @@ ion-content.common {
 }
 
 
-form.common {
-  @keyframes suffix-hide {
-    0% {
-      width: 1.8rem;
-    }
-    99% {
-      width: 1.8rem;
-      overflow: unset;
-    }
-    100% {
-      width: 0;
-      overflow: hidden;
-    }
-  }
-  .removable .mat-form-field-suffix > div {
-    top: 2.5rem !important;
-  }
-  mat-form-field {
-    margin-bottom: 1.9rem;
-    &:last-child {
-      margin-bottom: 1.1rem;
-    }
-    input {
-      font-size: $size-16;
-      line-height: $size-16;
-      margin-bottom: .4rem;
-      font-weight: $semi-bold;
-      &::-webkit-input-placeholder {
-        font-weight: $semi-regular !important;
-      }
-    }
-    .label {
-      margin-bottom: 1rem;
-      color: #333;
-      font-size: 1.17rem;
-    }
-    mat-error {
-      font-size: $size-12;
-      color: $color-danger;
-    }
-    .mat-hint {
-      font-size: .8333rem;
-      color: $color-text-tip;
-    }
-    .mat-form-field-flex {
-      .mat-form-field-suffix {
-        width: 1.8rem;
-        > div {
-          position: absolute;
-          right: 0;
-          top: 1.5rem;
-        }
-      }
-    }
-    // todo: 不生效
-    .mat-form-field-underline {
-      background: #E7EBF3;
-    }
-    .mat-form-field-suffix {
-    }
-  }
-  mat-form-field:not(.mat-focused) {
-    .mat-form-field-suffix {
-      animation: suffix-hide .5s forwards;
-    }
-  }
-  mat-form-field.mat-focused {
-    .mat-form-field-appearance-legacy .mat-form-field-ripple {
-      height: 1px;
-    }
-  }
-}
-form.common.batch-form {
-  .batch-content {
-    width: 28.58rem;
-    margin: 0 auto;
-    .label-title {
-      font-size: $size-16;
-      color: $color-dark;
-      margin: $size-16 0 $size-12;
-      font-weight: $semi-bold;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .label-content {
-      border-radius: 2px;
-      background-color: #fff;
-      width: 100%;
-      padding: 0 $size-16 $size-16;
-      mat-form-field {
-        width: 100%;
-        margin-bottom: 0;
-      }
-    }
-  }
 
-  button.normal {
-    width: 25.25rem;
-    margin: 3rem auto;
-    display: block;
-  }
-}
+
 
 ion-header.common {
   ion-toolbar {

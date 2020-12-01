@@ -52,7 +52,6 @@ import { NodeDaRewardDetail } from './node-da-reward-detail/node-da-reward-detai
 import { NodeUpdate } from './node-update/node-update'
 import { NodeIdentity } from './node-identity/node-identity'
 import { NodeIdentityAll } from './node-identity-all/node-identity-all'
-import { NodeNotificationManagement } from './node-notification-management/node-notification-management'
 import { NodeIdentityAdd } from './node-identity-add/node-identity-add'
 import { NodeIdentityAssociate } from './node-identity-associate/node-identity-associate'
 import { NodeSchedule } from './node-schedule/node-schedule'
@@ -85,7 +84,6 @@ const routes: Routes = [
       { path: 'identity/:id', component: NodeIdentity },
       { path: 'identity-all', component: NodeIdentityAll },
       { path: 'identity-associate/:from', component: NodeIdentityAssociate },
-      { path: 'notification-management', component: NodeNotificationManagement },
       { path: 'schedule', component: NodeSchedule },
       { path: 'schedule-add', component: NodeScheduleAdd },
       { path: 'schedule-log', component: NodeScheduleLog },
@@ -121,7 +119,6 @@ const routes: Routes = [
     NodeIdentity,
     NodeIdentityAll,
     NodeDaQueryTransactionDetail,
-    NodeNotificationManagement,
     NodeIdentityAdd,
     NodeIdentityAssociate,
     NodeSchedule,

@@ -1,9 +1,9 @@
 // 通用配置表单
-form.config-form,
-form.config-form > div {
+form.config-form {
   font-size: 1.16667rem;
   color: #15161a;
-   [class^='item-'] {
+  padding-bottom: 10rem;
+  [class^=item-] {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -52,17 +52,6 @@ form.config-form > div {
     .item {
       font-weight: $semi-bold;
       font-size: $size-16;
-    }
-    &.update-content {
-      padding-top: $size-16;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      height: unset;
-      border-bottom: none;
-      .item {
-        padding-top: $size-16;
-      }
     }
   }
   .item-toggle {
@@ -258,5 +247,19 @@ form.config-form > div {
   .button-only {
     margin: $size-16 0;
     position: static;
+  }
+  .btn {
+    animation: appear-7 .8s forwards;
+    height: 10rem;
+    background-color: #fff;
+    width: 100%;
+    position: fixed;
+    bottom: 0;
+    z-index: 12;
+    text-align: center;
+    padding-top: 2.42rem;
+    button {
+      width: 25.25rem;
+    }
   }
 }

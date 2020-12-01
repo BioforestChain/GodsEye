@@ -1,4 +1,4 @@
-<form #formDirective [formGroup]="form">
+<form class="config-form" #formDirective [formGroup]="form" autocomplete="off">
   <div class="title2">基础信息<span class="i-icon icon_alert" appHint [hintTitle]="'基础信息'" [hintContent]="'是否开启锻造区块的功能'"></span></div>
   <div class="item-display" *ngIf="version">
     <div class="label">节点版本名称</div>
