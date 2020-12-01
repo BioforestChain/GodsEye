@@ -9,22 +9,72 @@
   </div>
   <div class="tabs-nav">
     <div class="tabs-nav-header">
-      <a [class.active]="viewIndex===1" (click)="viewIndex=1">近一周</a>
-      <a [class.active]="viewIndex===2" (click)="viewIndex=2">近6周</a>
-      <a [class.active]="viewIndex===3" (click)="viewIndex=3">近6月</a>
+      <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">近一周</a>
+      <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">近6周</a>
+      <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">近6月</a>
     </div>
 
-    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex - 1">
+    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
       <mat-tab>
-        <div class="stat-graph">图表区1</div>
+        <div class="stat-graph" #graph0>图表区0</div>
       </mat-tab>
       <mat-tab>
-        <div class="stat-graph">图表区2</div>
+        <div class="stat-graph"  #graph1>图表区1</div>
       </mat-tab>
       <mat-tab>
-        <div class="stat-graph">图表区3</div>
+        <div class="stat-graph"  #graph2>图表区2</div>
       </mat-tab>
     </mat-tab-group>
   </div>
-  <div class="stat-title">节点运行预警</div>
+  <div class="stat-alert">
+    <div class="stat-title">
+      节点运行预警
+      <a>实时运行详情<span class="i-icon icon_more"></span></a>
+    </div>
+    <div class="stat-alert-items">
+      <div class="alert-memory">
+        <p>{{alert.memory}}</p>
+        <span>内存预警</span>
+      </div>
+      <div class="alert-disk">
+        <p>{{alert.disk}}</p>
+        <span>硬盘预警</span>
+      </div>
+      <div class="alert-cpu">
+        <p>{{alert.cpu}}</p>
+        <span>CPU预警</span>
+      </div>
+      <div class="alert-missed-block">
+        <p>{{alert.missedBlock}}</p>
+        <span>区块落后预警</span>
+      </div>
+    </div>
+  </div>
+  <div class="stat-running-status">
+    <div class="stat-title">节点运行状态统计</div>
+    <div class="graph">
+      <div class="graph-wrapper">
+        <div class="stat-graph" #graph3>图表区3</div>
+        <div class="node-count">
+          <span>10</span>
+          <p>节点总数</p>
+        </div>
+      </div>      
+      <div class="legends">
+        <div>
+          <div class="legend-color running"></div>
+          <p>正在运行：{{5}}</p>
+        </div>
+        <div>
+          <div class="legend-color connecting"></div>
+          <p>连接中：{{3}}</p>
+        </div>
+        <div>
+          <div class="legend-color closed"></div>
+          <p>已关闭：{{2}}</p>
+        </div>
+      </div>
+    </div>
+    
+  </div>
 </div>
