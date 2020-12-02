@@ -1,5 +1,18 @@
 // tab导航
 .tabs-nav {
+  // 反色 - 一般用于主色背景下
+  &.reversed {
+    .tabs-nav-header {
+      a {
+        color: #fff;
+        opacity: .8;
+        &.active {
+          color: #fff;
+          opacity: 1;
+        }
+      }
+    }
+  }
   .tabs-nav-header {
     width: 100%;
     height: 4.414rem;

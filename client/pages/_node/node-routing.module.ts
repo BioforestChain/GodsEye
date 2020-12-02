@@ -57,6 +57,7 @@ import { NodeIdentityAssociate } from './node-identity-associate/node-identity-a
 import { NodeSchedule } from './node-schedule/node-schedule'
 import { NodeScheduleAdd } from './node-schedule-add/node-schedule-add'
 import { NodeScheduleLog } from './node-schedule-log/node-schedule-log'
+import { NodeStatReward } from './node-stat-reward/node-stat-reward'
 
 const routes: Routes = [
   {
@@ -87,6 +88,7 @@ const routes: Routes = [
       { path: 'schedule', component: NodeSchedule },
       { path: 'schedule-add', component: NodeScheduleAdd },
       { path: 'schedule-log', component: NodeScheduleLog },
+      { path: 'stat-reward', component: NodeStatReward },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -124,6 +126,7 @@ const routes: Routes = [
     NodeSchedule,
     NodeScheduleAdd,
     NodeScheduleLog,
+    NodeStatReward,
     ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent

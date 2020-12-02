@@ -593,14 +593,10 @@ node-list {
     display: flex;
     flex-direction: column;
     padding: 0 $size-16;
-    .stat-title {
-      font-size: $size-16;
-      font-weight: $semi-bold;
-    }
+    
     .stat-stat {
       overflow: hidden;
       align-self: center;
-      margin-top: $size-12;
       height: 13.67rem;
       width: 100%;
       display: flex;
@@ -632,6 +628,7 @@ node-list {
       }
       p {
         color: #fff;
+        outline: none;
         &.reward-total {
           font-size: 2.5rem;
           font-weight: $semi-bold;
@@ -639,7 +636,7 @@ node-list {
         &.reward-total-tip {
           opacity: .8;
         }
-        &.reward-yesterday-total {
+        &.reward-reward-total {
           margin-top: 3.75rem;
           span {
             font-weight: $semi-bold;
@@ -664,7 +661,7 @@ node-list {
 
     .stat-alert {
       margin-top: 2.33rem;
-      .stat-title {
+      .title2 {
         a {
           float: right;
           font-weight: $semi-regular;

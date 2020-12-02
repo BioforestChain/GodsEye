@@ -54,6 +54,7 @@ a {
 @import "./styles/common-form";
 @import "./styles/config-form";
 @import "./styles/tabs-nav";
+@import "./styles/card";
 
 input::-webkit-input-placeholder {
   color: $color-text-tip !important;
@@ -77,6 +78,16 @@ input::-webkit-input-placeholder {
   font-size: 1.16667rem;
   color: $color-text-assist;
   margin: $size-12 $size-16;
+}
+
+// 标题，通常用于各项目统计的标题
+// todo： 应该使用 title.stat 之类的写法，然后把现有的title改成 title.highlight
+.title2 {
+  font-size: $size-16;
+  font-weight: $semi-bold;
+  // 整个项目的margin以left/top 为主，不写right/bottom
+  // 但因为这个是通用类，所有这类标题都应该有margin-bottom，所以写这里了
+  margin-bottom: $size-12;
 }
 
 button.normal {
@@ -676,4 +687,60 @@ span.template-download {
 
 .scroll-placeholder {
   margin-top: 15rem;
+}
+
+// 统计类样式
+// 通常用于一个数值底下加一个辅助说明的情况
+// 例如 收益 / 昨日总收益 等
+div.summary {
+  display: flex;
+  flex-direction: column;
+  // 数值说明居中显示
+  &.centered {
+    align-items: center;  
+  }
+  // 反色，用于主色背景情况
+  &.reversed {
+    p {
+      color: #fff;
+    }
+    span {
+      color: #fff;
+      opacity: .8;
+    }
+  }
+  p {
+    font-size: 2.5rem;
+    font-weight: $semi-bold;
+    color: $color-text-heading;
+  }
+  span {
+    margin-top: $size-12;
+    color: $color-text-subheading;
+  }
+}
+
+// 前面带小颜色块的文本
+p.dot-prefix {
+  position: relative;
+  padding-left: $size-8;
+  display: flex;
+  align-items: center;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: $size-4;
+    height: $size-4;
+  }
+  &.blue {
+    &::before {
+      background: #28b4ff;
+    }
+  }
+  &.orange {
+    &::before {
+      background: #ff9135;
+    }
+  }
 }
