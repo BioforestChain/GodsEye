@@ -46,6 +46,13 @@ node-version-detail {
         margin-bottom: 5rem;
       }
     }
+
+    form.config-form {
+      .button-only {
+        margin: $size-16 0;
+        position: static;
+      }
+    }
   }
   .mask {
     position: absolute;
