@@ -5,8 +5,9 @@
   overflow: hidden;
 
   // 统计类卡片
-  &.stat {
+  &.card-type-stat {
     padding: $size-16;
+    // 所有统计类卡片都带标题，但内容样式不一，所以只定义标题样式
     .card-title {
       font-size: $size-16;
       font-weight: $semi-bold;
@@ -14,7 +15,7 @@
     }
   }
   // 右上角带个缺角的卡片
-  &.triangle {
+  &.card-type-tri {
     margin: 1.33rem;
     margin-bottom: 0;
     &::before {

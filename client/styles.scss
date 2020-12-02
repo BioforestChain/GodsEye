@@ -279,17 +279,6 @@ mat-checkbox.common {
   }
 }
 
-// 通用卡片,列表项
-.common-card {
-  position:relative;
-  margin: 1.33rem;
-  margin-bottom: 0;
-  background: #fff;
-  overflow: hidden;
-  &::before {
-    @extend .triangle;
-  }
-}
 // 通用右下角添加按钮
 .common-add {
   outline: none;
@@ -696,11 +685,11 @@ div.summary {
   display: flex;
   flex-direction: column;
   // 数值说明居中显示
-  &.centered {
+  &.summary-centered {
     align-items: center;  
   }
   // 反色，用于主色背景情况
-  &.reversed {
+  &.summary-reversed {
     p {
       color: #fff;
     }
@@ -733,12 +722,12 @@ p.dot-prefix {
     width: $size-4;
     height: $size-4;
   }
-  &.blue {
+  &.dot-prefix-blue {
     &::before {
       background: #28b4ff;
     }
   }
-  &.orange {
+  &.dot-prefix-orange {
     &::before {
       background: #ff9135;
     }

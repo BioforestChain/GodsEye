@@ -1,7 +1,20 @@
 // tab导航
+// 由header和content构成，一般用mat-tab-group做content
+// 建议使用nav标签做顶层，div做header，a做导航项
+// 例如
+/**
+```
+<nav class="tabs-nav">
+  <div class="tabs-nav-header>
+    <a>nav1</a>
+    <a class="active">nav2</a>
+  </div>
+</nav>
+```
+*/
 .tabs-nav {
   // 反色 - 一般用于主色背景下
-  &.reversed {
+  &.tabs-nav-reversed {
     .tabs-nav-header {
       a {
         color: #fff;
@@ -19,7 +32,7 @@
     padding: 0 $size-16;
     display: flex;
     align-items: center;
-    &.fix {
+    &.tabs-nav-header-fixed {
       position: fixed;
       top: 5rem;
       background-color: #fff;

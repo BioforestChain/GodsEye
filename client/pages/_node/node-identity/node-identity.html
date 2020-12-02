@@ -7,7 +7,7 @@
 
 <ion-content class="common no-bg-img">
   <div class="tabs-nav node-list-content">
-    <div class="tabs-nav-header fix">
+    <div class="tabs-nav-header tabs-nav-header-fixed">
       <a [class.active]="viewMode==='bounded'" (click)="viewMode='bounded'">已绑定({{boundedIdentityList ? boundedIdentityList.length : 0}})</a>
       <a [class.active]="viewMode==='unbounded'" (click)="viewMode='unbounded'">未绑定({{unboundedIdentityList ? unboundedIdentityList.length : 0}})</a>
     </div>
