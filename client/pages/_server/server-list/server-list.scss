@@ -13,7 +13,7 @@ server-list {
   .server-list-swiper-container:last-child {
     margin-bottom: 14rem;
   }
-  .common-card {
+  .card.card-type-tri {
     &.disabled {
       color: #c8ccd3;
       .card-header {

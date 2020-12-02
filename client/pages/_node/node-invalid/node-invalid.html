@@ -55,7 +55,7 @@
     </div>
   </div>
   <div [class.hidden]="step !== 3"  [@stepTrigger]="step">
-    <div class="title">批量校验密码</div>
+    <div class="title title-type-highlight">批量校验密码</div>
     <div class="add-type">
       <div [class.active]="mode === 'input'" (click)="mode = 'input'">输入密码校验<span class="i-icon icon_arrow_down_blue"></span></div>
       <div [class.active]="mode === 'upload'" (click)="mode = 'upload'">上传文件校验<span class="i-icon icon_arrow_down_blue"></span></div>

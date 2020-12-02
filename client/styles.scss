@@ -66,28 +66,30 @@ input::-webkit-input-placeholder {
   display: none !important;
 }
 
+// 通用标题类
 .title {
-  font-size: $size-20;
-  line-height: $size-20;
-  margin-top: $size-20;
-  padding-left: $size-12;
-  border-left: $size-4 solid $color-main;
+  font-size: $size-16;
   font-weight: $semi-bold;
+
+  // 左边带主色高亮的标题
+  &.title-type-highlight {
+    font-size: $size-20;
+    line-height: $size-20;
+    margin-top: $size-20;
+    padding-left: $size-12;
+    border-left: $size-4 solid $color-main;
+  }
+  // 通常用于各项目统计的标题
+  &.title-type-stat {
+    // 整个项目的margin以left/top 为主，不写right/bottom
+    // 但因为这个是通用类，所有这类标题都应该有margin-bottom，所以写这里了
+    margin-bottom: $size-12;
+  }
 }
 .sub-title {
   font-size: 1.16667rem;
   color: $color-text-assist;
   margin: $size-12 $size-16;
-}
-
-// 标题，通常用于各项目统计的标题
-// todo： 应该使用 title.stat 之类的写法，然后把现有的title改成 title.highlight
-.title2 {
-  font-size: $size-16;
-  font-weight: $semi-bold;
-  // 整个项目的margin以left/top 为主，不写right/bottom
-  // 但因为这个是通用类，所有这类标题都应该有margin-bottom，所以写这里了
-  margin-bottom: $size-12;
 }
 
 button.normal {
@@ -279,17 +281,6 @@ mat-checkbox.common {
   }
 }
 
-// 通用卡片,列表项
-.common-card {
-  position:relative;
-  margin: 1.33rem;
-  margin-bottom: 0;
-  background: #fff;
-  overflow: hidden;
-  &::before {
-    @extend .triangle;
-  }
-}
 // 通用右下角添加按钮
 .common-add {
   outline: none;
@@ -696,11 +687,11 @@ div.summary {
   display: flex;
   flex-direction: column;
   // 数值说明居中显示
-  &.centered {
+  &.summary-centered {
     align-items: center;  
   }
   // 反色，用于主色背景情况
-  &.reversed {
+  &.summary-reversed {
     p {
       color: #fff;
     }
@@ -733,12 +724,12 @@ p.dot-prefix {
     width: $size-4;
     height: $size-4;
   }
-  &.blue {
+  &.dot-prefix-blue {
     &::before {
       background: #28b4ff;
     }
   }
-  &.orange {
+  &.dot-prefix-orange {
     &::before {
       background: #ff9135;
     }

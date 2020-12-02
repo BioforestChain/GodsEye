@@ -2,7 +2,7 @@ server-manage {
   display: flex;
   flex-direction: column;
 
-  .common-card {
+  .card.card-type-tri {
     padding: $size-16;
     .header {
       font-size: 1.5rem;

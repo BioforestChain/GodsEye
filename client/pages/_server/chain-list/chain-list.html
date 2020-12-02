@@ -21,7 +21,7 @@
         (ionSlideReachEnd)="slidesActiveAny(i)"
       >
         <ion-slide>
-          <div class="chain-content common-card">
+          <div class="chain-content card card-type-tri">
             <div class="detail" (click)="goDetail(item)">
               <p class="magic">{{ item.chainName }} - {{ item.magic }}</p>
               <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>

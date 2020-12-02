@@ -28,7 +28,7 @@
   </div>
   <div class="empty" *ngIf="selectMode && _localList.length === 0 && step === 1">没有初始连接节点</div>
   <div [class.hidden]="step !== 2">
-    <div class="title">{{ 'n_newNode' | fanyi }}</div>
+    <div class="title title-type-highlight">{{ 'n_newNode' | fanyi }}</div>
     <div class="add-type">
       <div [class.active]="mode === 'batch'" (click)="mode = 'batch'">{{ 'n_newBatchNode' | fanyi }}<span class="i-icon icon_arrow_down_blue"></span></div>
       <div [class.active]="mode === 'single'" (click)="mode = 'single'">{{ 'n_newSingleNode' | fanyi}}<span class="i-icon icon_arrow_down_blue"></span></div>
