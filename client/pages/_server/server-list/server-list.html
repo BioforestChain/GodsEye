@@ -15,7 +15,7 @@
       <ion-slide>
         <div class="card card-type-tri" [class.disabled]="s.status === 'off'" (click)="handleServerClick(s)">
           <div class="card-header">
-            <div class="title">{{ s.name }}</div>
+            <div class="title title-type-highlight">{{ s.name }}</div>
             <div [ngClass]="['status', s.status === 'on' ? 'is-active' : '']">
               <span *ngIf="s.status === 'on'">{{ 'poweron' | fanyi }}</span>
               <span *ngIf="s.status === 'off'">{{ 'poweroff' | fanyi }}</span>
