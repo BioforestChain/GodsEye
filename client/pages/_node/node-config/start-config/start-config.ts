@@ -9,6 +9,7 @@ import { ModalReqCheckWhiteList } from '../modal-req-check-white-list/modal-req-
   templateUrl: 'start-config.html',
 })
 export class StartConfig implements OnDestroy {
+  @Input() isModal = false
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
@@ -30,6 +31,7 @@ export class StartConfig implements OnDestroy {
   })
   constructor(
     private modal: ModalController,
+    private _modal: ModalController,
   ) {}
   nodeListSub: Subscription
   config
@@ -51,7 +53,7 @@ export class StartConfig implements OnDestroy {
     this.save({ startConfig })
   }
   async openPeersModal() {
-    this.peersModal = await this.modal.create({
+    this.peersModal = await this._modal.create({
       component: ModalReqCheckWhiteList,
       componentProps: {
         peers: this.form.controls['peers'].value,

@@ -8,8 +8,8 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
-import { transformConfigFromClient, transformConfigFromServer } from '@pages/_node/node-config.helper'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
+import { transformConfigFromClient, transformConfigFromServer } from '../node-config.helper'
 import './node-config.scss'
 
 @Component({
@@ -154,7 +154,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       component: ModalSyncConfig,
       componentProps: {
         config: this.config,
-        host: this.node.hostname
+        host: this.node?.hostname
       },
     })
     await this.syncConfigModal.present()

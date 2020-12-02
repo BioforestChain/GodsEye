@@ -10,11 +10,14 @@ form.config-form {
     height: 4.17rem;
     border-bottom: 1px solid #f5f8ff;
     padding: 0 $size-16;
-    mat-error {
+    mat-error, mat-hint {
       margin-bottom: 1rem;
       display: block;
       font-size: $size-12;
       color: $color-danger;
+    }
+    mat-hint {
+      color: $color-text-tip
     }
     &.disabled {
       color: #ced3db;
@@ -85,6 +88,7 @@ form.config-form {
   .item-input {
     display: block;
     height: unset;
+    padding-top: 1.42rem;
     .item {
       display: flex;
       align-items: center;
@@ -102,9 +106,13 @@ form.config-form {
     //}
   }
   .item-popup {
-    .item {
+    display: block;
+    height: unset;
+    .popup-content {
+      padding: 1.42rem 0;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       .i-icon {
         margin-left: 1rem;
       }

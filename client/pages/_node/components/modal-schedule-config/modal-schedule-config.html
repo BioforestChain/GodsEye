@@ -1,0 +1,43 @@
+<ion-header mode="ios" class="common">
+  <ion-toolbar >
+    <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
+    <ion-title>同步配置</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="common-list selection-list" *ngIf="step === 1">
+    <content-tip text="可将当前配置信息应用到其他节点" subject="node-sync-config" type="warn"></content-tip>
+    <mat-selection-list #selectionList>
+      <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
+        <div class="left">
+          <p>{{item.hostname + ':' + item.port}}</p>
+          <p>{{item.name}}</p>
+        </div>
+        <node-delay class="right" [delay]="item.delay"></node-delay>
+      </mat-list-option>
+    </mat-selection-list>
+    <div class="common-list-bottom" *ngIf="nodeList && nodeList.length > 0 && step === 1">
+      <div class="common-list-all" *ngIf="nodeList" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeList.length }}）</div>
+      <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ 'confirm' | fanyi }}</button>
+    </div>
+  </div>
+  <div class="empty" *ngIf="nodeList && nodeList.length === 0 && step === 1">可以配置的节点列表为空</div>
+  <div class="result-page" *ngIf="result" >
+    <div class="bg-finish">配置完成</div>
+    <ul>
+      <li>配置成功<p>{{ result.successCount }}</p></li>
+      <li (click)="showFail()">配置失败<p>{{ result.failCount }}<span *ngIf="result.failCount > 0" class="i-icon icon_more"></span></p></li>
+    </ul>
+    <button mat-button class="normal" (click)="back()">完成</button>
+  </div>
+  <div class="result-list-page" *ngIf="result" [@enterLeave]="viewResultListPage?'enter':'leave'">
+    <ul>
+      <li *ngFor="let item of result.failInfo">
+        <p>{{ item.hostname + ':' + item.port }}</p>
+        <span>{{ item.message }}</span>
+      </li>
+    </ul>
+    <button mat-button class="normal" (click)="back()">返回</button>
+  </div>
+</ion-content>

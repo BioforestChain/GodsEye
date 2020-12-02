@@ -69,6 +69,8 @@
 
     "r_10157": "身份已存在",
 
+    "r_10158": "节点已存在此任务",
+
     "//": "transaction-type",
     "TRANSACTION_TYPE_BSE-01": "设置安全密码",
     "TRANSACTION_TYPE_BSE-02": "注册锻造者",

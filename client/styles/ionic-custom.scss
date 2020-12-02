@@ -40,3 +40,18 @@ ion-input {
 ion-select {
   font-weight: $semi-bold;
 }
+
+ion-picker {
+
+}
+.picker-above-highlight, .picker-below-highlight {
+  border-color: $color-text-invalid !important;
+}
+.picker-columns {
+  .picker-col:first-of-type {
+    padding-left: 2rem;
+  }
+  .picker-col:last-of-type {
+    padding-right: 2rem;
+  }
+}
