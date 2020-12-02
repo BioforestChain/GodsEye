@@ -173,9 +173,14 @@ export enum IMPORT_STATUS {
   IMPORTED_AND_NO_UPDATE = 5,
 }
 
+export enum TASK_TYPE {
+  /**设置节点配置 */
+  SET_NODE_CONFIG,
+}
+
 export const PAGE_SIZE = 20
 
-export const BackEventName = 'ionbackbutton'
+export const BackEventName = 'ionBackButton'
 
 
 

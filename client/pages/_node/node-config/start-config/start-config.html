@@ -47,8 +47,11 @@
   </div>
   <div class="item-split"></div>
   <div class="item-popup" (click)="openPeersModal()">
-    <div class="label">初始连接节点</div>
-    <div class="item">{{ form.controls['peers'].value.length }}<span class="i-icon icon_more"></span></div>
+    <div class="popup-content">
+      <div class="label">初始连接节点</div>
+      <div class="item">{{ form.controls['peers'].value.length }}<span class="i-icon icon_more"></span></div>
+    </div>
+    <mat-hint *ngIf="form.controls['peers'].value.length === 0">初始连接节点为空在一键同步时将忽略此配置</mat-hint>
   </div>
   <div class="btn">
     <button class="normal" mat-button (click)="submit()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>

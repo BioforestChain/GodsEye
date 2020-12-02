@@ -6,7 +6,7 @@
 </ion-header>
 
 <ion-content>
-  <div *ngIf="data" class="config-form">
+  <form *ngIf="data" class="config-form">
     <div class="item-split"></div>
     <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制事件签名')">
       <div class="label">事件签名</div>
@@ -63,7 +63,7 @@
       <div class="item">{{ data.transaction.asset.transferAsset.assetType }}</div>
     </div>
     <div class="item-split"></div>
-  </div>
+  </form>
 </ion-content>
 <!--<form #formDirective [formGroup]="form">-->
 <!--  <div class="title2">基础信息<span class="i-icon icon_alert" appHint [hintTitle]="'基础信息'" [hintContent]="'是否开启锻造区块的功能'"></span></div>-->

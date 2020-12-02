@@ -5,7 +5,10 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common bg2">
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
+  </ion-refresher>
   <ul class="schedule-content">
     <li>
       <div class="schedule-content-header"><span class="left">任务名称五六七八九十一二三五五六七八九十</span> <span class="right">未开始</span></div>

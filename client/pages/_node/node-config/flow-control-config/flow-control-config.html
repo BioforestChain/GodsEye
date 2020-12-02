@@ -7,8 +7,10 @@
     </div>
   </div>
   <div class="item-popup" (click)="openModal()" [class.disabled]="!enableRequestLimit">
-    <div class="label">接口请求次数上限管理</div>
-    <div class="item"><span class="i-icon icon_more"></span></div>
+    <div class="popup-content">
+      <div class="label">接口请求次数上限管理</div>
+      <div class="item"><span class="i-icon icon_more"></span></div>
+    </div>
   </div>
   <div class="item-input" [class.disabled]="!enableRequestLimit">
     <div class="label">请求次数上限</div>

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { Api } from './app.api'
 import { SnackBar } from '@helpers/snackbar'
-import { env, USER_ROLE } from '@helpers/constants'
+import { BackEventName, env, USER_ROLE } from '@helpers/constants'
 import { NavController, Platform } from '@ionic/angular'
 import { fromEvent, Observable } from 'rxjs'
 import { BackButtonEvent } from '@ionic/core'
@@ -47,7 +47,7 @@ export class AppService {
   // 应用配置
   private appConfig: AppConfig | null = null
 
-  public backEvent = fromEvent<BackButtonEvent>(document, 'ionBackButton', {capture: true})
+  public backEvent = fromEvent<BackButtonEvent>(document, BackEventName, { capture: true })
 
   constructor(
     private api: Api,

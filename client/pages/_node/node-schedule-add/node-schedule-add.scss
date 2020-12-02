@@ -1,2 +1,41 @@
 node-schedule-add {
+  .item-popup.custom {
+    border-bottom: 0;
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      li {
+        position: relative;
+        padding-top: 1.5rem;
+        padding-right: 1.5rem;
+        margin-top: 1.33rem;
+        .config-btn {
+          font-size: 1.166667rem;
+          color: $color-text-assist;
+          padding: $size-8 $size-12;
+          border: 1px solid $color-text-assist;
+        }
+        span {
+          position: absolute;
+          right: 0;
+          top: 0;
+          width: 1.17rem;
+          height: 1.17rem;
+          background-size: 1.5rem 1.5rem !important;
+          background-position: center center;
+          display: none;
+        }
+        &.active {
+          .config-btn {
+            color: $color-main;
+            border-color: $color-main
+          }
+          span {
+            display: block;
+          }
+        }
+      }
+    }
+  }
 }

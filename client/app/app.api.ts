@@ -384,4 +384,18 @@ export class Api {
   getAuthorizationRecords() : Promise<GetAuthorizationRecordsResponse> {
     return this.ajax.get('/authorize/record')
   }
+  // 计划任务相关 -----------------------------
+  // 添加计划任务 -> 返回groupId:string
+  addScheduledTask(params: { name: string, data: { [s: string]: any }, time: number, height: number, nodeIds: string[], gensisBlockSignature: string, type: number }) {
+    return this.ajax.post('/task', params)
+  }
+  editScheduledTask(params: { name: string, data: { [s: string]: any }, time: number, height: number, nodeIds: string[], gensisBlockSignature: string, groupId: string }) {
+    return this.ajax.put('/task', params)
+  }
+  stopScheduledTask(params: { gensisBlockSignature: string, groupId: string }) {
+    return this.ajax.delete('/task', params)
+  }
+  getScheduledTask(params: { gensisBlockSignature: string, groupId?:string, limit?: number, offset?: number }) {
+    return this.ajax.get('/task/list', params)
+  }
 }
