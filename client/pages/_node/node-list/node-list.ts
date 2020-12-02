@@ -130,7 +130,6 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         // 运行情况
         case 0: {
           await this.nodeListStat.reload()
-          this.nodeListStat.renderGraph()
           break;
         }
         // 节点管理

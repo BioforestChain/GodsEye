@@ -67,7 +67,9 @@ export class NodeListStat implements AfterViewInit {
     this.graphNodes = [this.graph0, this.graph1, this.graph2, this.graph3]
   }
   @asyncLoadingGenerator()
-  async reload() {}
+  async reload() {
+    this.renderGraph()
+  }
   changeViewIndexTo(i: number) {
     this.viewIndex = i
     if (!this.charts[i]) {
@@ -177,6 +179,7 @@ export class NodeListStat implements AfterViewInit {
         x.dispose()
       }
     })
+    this.charts=this.charts.map(x=>null)
   }
   renderGraph() {
     let i = 0
