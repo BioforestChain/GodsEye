@@ -1,0 +1,24 @@
+// 通用卡片类
+.card {
+  position: relative;
+  background: #fff;
+  overflow: hidden;
+
+  // 统计类卡片
+  &.stat {
+    padding: $size-16;
+    .card-title {
+      font-size: $size-16;
+      font-weight: $semi-bold;
+      margin-bottom: $size-8;
+    }
+  }
+  // 右上角带个缺角的卡片
+  &.triangle {
+    margin: 1.33rem;
+    margin-bottom: 0;
+    &::before {
+      @extend .triangle;
+    }
+  }
+}
