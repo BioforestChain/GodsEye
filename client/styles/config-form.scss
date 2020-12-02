@@ -236,7 +236,6 @@ form.config-form {
           }
         }
       }
-
       mat-error {
         float: left;
         margin-top: $size-4;
@@ -244,10 +243,7 @@ form.config-form {
       }
     }
   }
-  .button-only {
-    margin: $size-16 0;
-    position: static;
-  }
+
   .btn {
     animation: appear-7 .8s forwards;
     height: 10rem;
