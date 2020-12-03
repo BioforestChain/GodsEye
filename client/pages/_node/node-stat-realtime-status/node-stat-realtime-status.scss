@@ -1,0 +1,61 @@
+node-stat-realtime-status {
+  ion-header.common {
+    ion-toolbar {
+      .title-right {
+        color: $color-text-heading;
+      }
+    }
+  }
+  ion-content.common {
+    .tabs-nav {
+      .tabs-nav-header-fixed {
+        top: 0;
+      }
+      .tabs-nav-content {
+        .common-list {
+          padding: $size-16;
+          font-size: $size-12;
+          margin-top: 5rem;
+          li.card.card-type-stat {
+            margin-top: $size-8;
+            &:last-of-type {
+              margin-bottom: 13.17rem;
+            }
+            .card-sub-title {
+              margin-top: $size-8;
+              font-size: 1.17rem;
+              color: $color-text-subheading;
+            }
+            .connection-height {
+              margin-top: $size-24;
+              display: flex;
+              p.height {
+                margin-left: 6rem;
+              }
+            }
+            .inner-card.card.card-type-stat {
+              margin-top: $size-12;
+              background: $color-bg;
+              display: flex;
+              padding: $size-20;
+              justify-content: space-around;
+              .summary {
+                p {
+                  font-size: 1.5rem;
+                }
+                span {
+                  margin-top: 0.5rem;
+                  font-size: 0.83rem;
+                }
+              }
+              .seperator {
+                width: 1px;
+                background: #fff;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
