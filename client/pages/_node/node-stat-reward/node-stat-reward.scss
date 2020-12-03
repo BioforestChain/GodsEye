@@ -49,6 +49,9 @@ node-stat-reward {
       .tabs-nav-content {
         margin: 2.33rem $size-16;
         margin-bottom: 0;
+        ul.list.list-type-stat {
+          padding: 0;
+        }
         .summary {
           padding: 2.33rem;
           background: #fff;
@@ -60,14 +63,6 @@ node-stat-reward {
         }
         .card.card-type-stat {
           font-size: 1.17rem;
-          margin-top: $size-8;
-          &:last-of-type {
-            margin-bottom: 13.17rem;
-          }
-          .ip {
-            color: $color-text-subheading;
-            margin-top: $size-8;
-          }
           p.dot-prefix {
             margin-top: $size-24;
           }

@@ -12,20 +12,10 @@ node-stat-realtime-status {
         top: 0;
       }
       .tabs-nav-content {
-        .common-list {
-          padding: $size-16;
+        ul.list.list-type-stat{
           font-size: $size-12;
           margin-top: 5rem;
           li.card.card-type-stat {
-            margin-top: $size-8;
-            &:last-of-type {
-              margin-bottom: 13.17rem;
-            }
-            .card-sub-title {
-              margin-top: $size-8;
-              font-size: 1.17rem;
-              color: $color-text-subheading;
-            }
             .connection-height {
               margin-top: $size-24;
               display: flex;

@@ -13,6 +13,12 @@
       font-weight: $semi-bold;
       margin-bottom: $size-8;
     }
+    // 可选辅助标题
+    .card-sub-title {
+      margin-top: $size-8;
+      font-size: 1.17rem;
+      color: $color-text-subheading;
+    }
   }
   // 右上角带个缺角的卡片
   &.card-type-tri {

@@ -1,0 +1,14 @@
+// 通用列表类
+ul.list {
+  // 列表项
+  li {
+    margin-top: $size-8;
+    &:last-of-type {
+      margin-bottom: 13.17rem;
+    }
+  }
+  // 统计类列表
+  &.list-type-stat {
+    padding: $size-16;
+  }
+}
