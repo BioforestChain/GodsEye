@@ -1,0 +1,49 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <a class="title-right">
+      <mat-icon>search</mat-icon>
+    </a>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>实时运行详情</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="common bg2">
+  <div class="tabs-nav">
+    <div class="tabs-nav-header tabs-nav-header-fixed">
+      <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{count.running}})</a>
+      <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">已关闭({{count.closed}})</a>
+      <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">连接中({{count.connecting}})</a>
+    </div>
+    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
+      <mat-tab>
+        <ul class="common-list">
+          <li class="card card-type-stat" *ngFor="let x of [1,2,3,4]">
+            <p class="card-title">节点名称</p>
+            <p class="card-sub-title">ip: 192.168.30.21</p>
+            <div class="connection-height">
+              <p>节点连接数：{{20}}</p>
+              <p class="height">节点高度：{{1220}}</p>
+            </div>
+            <div class="inner-card card card-type-stat">
+              <div class="summary summary-centered">
+                <p>25%</p>
+                <span>内存(2G/8G)</span>
+              </div>
+              <div class="seperator"></div>
+              <div class="summary summary-centered">
+                <p>50.22%</p>
+                <span>硬盘(124G/248G)</span>
+              </div>
+              <div class="seperator"></div>
+              <div class="summary summary-centered">
+                <p>25%</p>
+                <span>CPU使用率</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</ion-content>

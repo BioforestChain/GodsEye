@@ -1,15 +1,15 @@
 // tab导航
 // 由header和content构成，一般用mat-tab-group做content
-// 建议使用nav标签做顶层，div做header，a做导航项
+// 使用a做导航项
 // 例如
 /**
 ```
-<nav class="tabs-nav">
+<div class="tabs-nav">
   <div class="tabs-nav-header>
     <a>nav1</a>
     <a class="active">nav2</a>
   </div>
-</nav>
+</div>
 ```
 */
 .tabs-nav {

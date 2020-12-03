@@ -58,6 +58,7 @@ import { NodeSchedule } from './node-schedule/node-schedule'
 import { NodeScheduleAdd } from './node-schedule-add/node-schedule-add'
 import { NodeScheduleLog } from './node-schedule-log/node-schedule-log'
 import { NodeStatReward } from './node-stat-reward/node-stat-reward'
+import { NodeStatRealtimeStatus } from './node-stat-realtime-status/node-stat-realtime-status'
 
 const routes: Routes = [
   {
@@ -89,6 +90,7 @@ const routes: Routes = [
       { path: 'schedule-add', component: NodeScheduleAdd },
       { path: 'schedule-log', component: NodeScheduleLog },
       { path: 'stat-reward', component: NodeStatReward },
+      { path: 'stat-realtime-status', component: NodeStatRealtimeStatus },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -127,6 +129,7 @@ const routes: Routes = [
     NodeScheduleAdd,
     NodeScheduleLog,
     NodeStatReward,
+    NodeStatRealtimeStatus,
     ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent
