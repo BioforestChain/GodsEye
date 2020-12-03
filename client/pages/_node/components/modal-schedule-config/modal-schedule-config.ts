@@ -1,4 +1,4 @@
-import { Component, Input, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { Component, Input } from '@angular/core'
 import { LoadingController, ModalController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Api } from '@app/app.api'
@@ -10,17 +10,30 @@ import { enterLeaveAnimation } from '@helpers/animations'
   selector: 'modal-schedule-config',
   templateUrl: 'modal-schedule-config.html',
 })
-export class ModalScheduleConfig implements OnInit, OnDestroy {
+export class ModalScheduleConfig {
   @Input() config
-
+  @Input() name
+  @Input() key?
+  @Input() node?
+  @Input() mode: 'edit' | 'view' = 'edit'
   constructor(
-    private modal: ModalController,
     private api: Api,
     private snackBar: SnackBar,
     private nodeService: NodeService,
     private appService: AppService,
-    private zone: NgZone,
+    private modal: ModalController,
     private loadingController: LoadingController
   ) {
+    this.saveConfig = this.saveConfig.bind(this)
+  }
+  saveConfig(config) {
+    this.modal.dismiss(config)
+  }
+  back() {
+    this.modal.dismiss()
+  }
+
+  getIfStatus(key: string) {
+    return this.key === key || (this.mode === 'view' && this.config[key])
   }
 }

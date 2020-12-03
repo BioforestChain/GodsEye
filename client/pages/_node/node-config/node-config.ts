@@ -3,7 +3,7 @@ import { LoadingController, ModalController, NavController, ViewWillEnter, ViewW
 import { NodeService } from '@pages/_node/node.service'
 import { ActivatedRoute, Router } from '@angular/router'
 import { Confirm } from '@helpers/confirm'
-import { ModalSyncConfig } from './modal-sync-config/modal-sync-config'
+import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { AppService } from '@app/app.service'

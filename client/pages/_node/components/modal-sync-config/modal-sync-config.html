@@ -1,15 +1,16 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar >
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>同步配置</ion-title>
+    <ion-title>{{ onlySelectId ? '选择节点' : '同步配置' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="common-list selection-list" *ngIf="step === 1">
-    <content-tip text="可将当前配置信息应用到其他节点" subject="node-sync-config" type="warn"></content-tip>
+    <content-tip *ngIf="!onlySelectId" text="可将当前配置信息应用到其他节点" subject="node-sync-config" type="warn"></content-tip>
+    <div *ngIf="onlySelectId" class="split-block"></div>
     <mat-selection-list #selectionList>
-      <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
+      <mat-list-option *ngFor="let item of nodeList" [value]="item" [selected]="getDefaultSelect(item)">
         <div class="left">
           <p>{{item.hostname + ':' + item.port}}</p>
           <p>{{item.name}}</p>

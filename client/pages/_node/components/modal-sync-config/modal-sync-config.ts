@@ -1,9 +1,9 @@
-import { Component, Input, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core'
+import { AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { LoadingController, ModalController } from '@ionic/angular'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Subscription } from 'rxjs'
-import { NodeService } from '@pages/_node/node.service'
+import { NodeDetail, NodeService } from '@pages/_node/node.service'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService, ChainInfo } from '@app/app.service'
@@ -15,9 +15,13 @@ import { transformConfigFromClient } from '@pages/_node/node-config.helper'
   templateUrl: 'modal-sync-config.html',
   animations:[enterLeaveAnimation]
 })
-export class ModalSyncConfig implements OnInit, OnDestroy {
+export class ModalSyncConfig implements OnInit, OnDestroy, AfterViewInit {
   @Input() config
   @Input() host
+  // 只进行选择节点，其他都不做，这是时候不传配置过来
+  @Input() onlySelectId = false
+  // 默认被选中的id
+  @Input() defaultSelectIds = []
   @ViewChild('selectionList') selectionList
 
   constructor(
@@ -27,12 +31,13 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     private nodeService: NodeService,
     private appService: AppService,
     private zone: NgZone,
+    private changeDetector: ChangeDetectorRef,
     private loadingController: LoadingController
   ) {
   }
   nodeList
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
-  selectedList: string[]
+  selectedList: NodeDetail[]
   nodeListSub: Subscription
   backEventSub: Subscription
   chainInfo: ChainInfo = this.appService.getChainInfo()
@@ -54,10 +59,17 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
       })
     })
   }
+  ngAfterViewInit() {
+    this.changeDetector.detectChanges()
+  }
   ngOnDestroy() {
     if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
+  getDefaultSelect(node) {
+    return !!this.defaultSelectIds.find(item => item === node._id)
+  }
+
   get selectAll() {
     try {
       if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !== 0) {
@@ -76,16 +88,24 @@ export class ModalSyncConfig implements OnInit, OnDestroy {
     }
   }
   @asyncLoadingGenerator()
-  async confirmSelect() {
-    const config = transformConfigFromClient(this.config)
+  async doSubmit() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const res = await this.api.setSystemConfig({ hostnames: this.selectedList, gensisBlockSignature: this.chainInfo.gensisBlockSignature, config })
+    const config = transformConfigFromClient(this.config)
+    const res = await this.api.setSystemConfig({ hostnames: this.selectedList.map(item => item.hostname), gensisBlockSignature: this.chainInfo.gensisBlockSignature, config })
     if (res.code === 0) {
       this.result = res.data
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
     this.step = 2
+  }
+  confirmSelect() {
+    if (this.onlySelectId) {
+      this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+      this.modal.dismiss(this.selectedList.map(item => item._id))
+    } else {
+      this.doSubmit()
+    }
   }
   showFail() {
     if (this.result.failCount > 0) this.step = 3

@@ -6,7 +6,7 @@ import { FormControl, FormGroup, FormGroupDirective, Validators, FormBuilder } f
   templateUrl: 'other-config.html',
 })
 export class OtherConfig implements OnInit {
-  @ViewChild(FormGroupDirective) formDirective
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.chainPort = config.chainPort
@@ -15,8 +15,10 @@ export class OtherConfig implements OnInit {
   initForm() {
     this.form.patchValue(this.config)
     this.form.markAsPristine()
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
+  @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     // serviceMarket: new FormControl(true),
     coreForProcess: this.fb.group({

@@ -9,6 +9,7 @@ import { ModalApiRequestInterface } from '../modal-api-request-interface/modal-a
   templateUrl: 'flow-control-config.html',
 })
 export class FlowControlConfig {
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
@@ -17,6 +18,7 @@ export class FlowControlConfig {
   initForm() {
     this.form.setValue(this.config.flowControlConfig)
     this.form.markAsPristine()
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
   @ViewChild(FormGroupDirective) formDirective
@@ -62,6 +64,7 @@ export class FlowControlConfig {
     this.save({ flowControlConfig })
   }
   async openModal() {
+    if (this.mode === 'view') return
     if (!this.enableRequestLimit) return
     const control = (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface']
     const prevValue = control.value

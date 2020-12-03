@@ -5,23 +5,26 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="common bg2">
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <ul class="schedule-content">
-    <li>
-      <div class="schedule-content-header"><span class="left">任务名称五六七八九十一二三五五六七八九十</span> <span class="right">未开始</span></div>
-      <div class="schedule-content-item">执行高度： 123</div>
-      <div class="schedule-content-item">任务类型： 111</div>
+  <ul class="schedule-content" *ngIf="scheduledTaskList">
+    <li *ngFor="let item of scheduledTaskList">
+      <div class="schedule-content-header"><span class="left">{{ item.name }}</span> <span class="right">{{ getStatusName(item.status) }}</span></div>
+      <div class="schedule-content-item">执行高度： {{ item.height }}</div>
+      <div class="schedule-content-item">任务类型： {{ item.type === 0 ? '设置节点配置' : '未知' }}</div>
       <div class="schedule-content-operate">
-        <div class="btn delete" mat-ripple>删除任务</div>
-        <div class="btn play" mat-ripple>启动任务</div>
-        <div class="btn log" routerLink="/node/schedule-log" routerDirection="forward" mat-ripple>查看日志</div>
+        <div class="btn delete" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>删除任务</div>
+        <div class="btn delete" *ngIf="item.status === 0" mat-ripple>编辑任务</div>
+        <!--任务自动启动-->
+        <!--<div class="btn play" (click)="startSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>启动任务</div>-->
+        <div class="btn play" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 1" mat-ripple>终止任务</div>
+        <div class="btn log" *ngIf="item.status === 1 || item.status === 2" routerLink="/node/schedule-log" routerDirection="forward" mat-ripple>查看日志</div>
       </div>
     </li>
   </ul>
-  <div class="empty" *ngIf="1">计划任务列表为空</div>
+  <div class="empty" *ngIf="scheduledTaskList && scheduledTaskList.length === 0">计划任务列表为空</div>
   <div slot="fixed" class="common-add" routerLink="/node/schedule-add" routerDirection="forward"></div>
 </ion-content>
 

@@ -21,6 +21,7 @@ export function asyncLoadingGenerator(msg?: string) {
       msg = FanyiPipe.transform(msg)
       const loading = loadingCtrl.create({
         message: msg,
+        leaveAnimation
       })
       const res = sourceFn.apply(this, args)
       ;(await loading).present()

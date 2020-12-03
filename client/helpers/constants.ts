@@ -178,6 +178,15 @@ export enum TASK_TYPE {
   SET_NODE_CONFIG,
 }
 
+export enum TASK_STATUS {
+  /**未执行 */
+  NOT_EXECUTED,
+  /**执行中 */
+  IN_EXECUTION,
+  /**结束 */
+  FINISH,
+}
+
 export const PAGE_SIZE = 20
 
 export const BackEventName = 'ionBackButton'

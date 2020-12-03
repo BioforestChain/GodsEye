@@ -6,6 +6,7 @@ import { FormControl, FormGroup, FormGroupDirective } from '@angular/forms'
   templateUrl: 'network-config.html',
 })
 export class NetworkConfig implements OnInit, OnDestroy {
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
@@ -13,6 +14,7 @@ export class NetworkConfig implements OnInit, OnDestroy {
   initForm() {
     this.form.setValue({ grpcEnable: this.config.networkConfig.grpcEnable })
     this.form.markAsPristine()
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
   @ViewChild(FormGroupDirective) formDirective

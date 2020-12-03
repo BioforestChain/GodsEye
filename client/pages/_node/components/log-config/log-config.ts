@@ -6,6 +6,7 @@ import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular
   templateUrl: 'log-config.html',
 })
 export class LogConfig implements OnInit, OnDestroy {
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
@@ -13,6 +14,7 @@ export class LogConfig implements OnInit, OnDestroy {
   initForm() {
     this.form.setValue(this.config.logConfig)
     this.form.markAsPristine()
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
   loggerLevelOptions = [

@@ -7,12 +7,14 @@ import { Subscription } from 'rxjs'
   templateUrl: 'transaction-config.html',
 })
 export class TransactionConfig implements OnInit, OnDestroy {
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
   }
   initForm() {
     this.form.patchValue(this.config.transactionConfig)
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
   @ViewChild(FormGroupDirective) formDirective
