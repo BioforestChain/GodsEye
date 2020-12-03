@@ -1,20 +1,8 @@
 node-stat-alert {
   ion-content.common {
-    .common-list {
-      padding: $size-16;
+    ul.list.list-type-stat {
       padding-top: 0;
       font-size: $size-12;
-      li.card.card-type-stat {
-        margin-top: $size-8;
-        &:last-of-type {
-          margin-bottom: 13.17rem;
-        }
-        .card-sub-title {
-          margin-top: $size-8;
-          font-size: 1.17rem;
-          color: $color-text-subheading;
-        }
-      }
     }
   }
 }
