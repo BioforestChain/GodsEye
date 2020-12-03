@@ -27,9 +27,8 @@ import { NodeComponents } from './node.components'
 
 import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeUpdateHelper } from './node-update-helper'
-import ConfigComponents from './components'
 import { NodeListComponent } from './node-list/node-list.component'
-import { NodeConfigComponent } from './node-config/node-config.component'
+import { NodeConfigComponent } from './components/node-config.component'
 
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
@@ -133,7 +132,6 @@ const routes: Routes = [
     NodeStatReward,
     NodeStatRealtimeStatus,
     NodeStatAlert,
-    ...ConfigComponents,
     ...NodeConfigComponent,
     ...NodeListComponent
   ],

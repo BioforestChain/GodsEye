@@ -6,6 +6,7 @@ import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular
   templateUrl: 'disk-monitor-config.html',
 })
 export class DiskMonitorConfig {
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
@@ -13,6 +14,7 @@ export class DiskMonitorConfig {
   initForm() {
     this.form.patchValue(this.config.diskMonitorConfig)
     this.form.markAsPristine()
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
   @ViewChild(FormGroupDirective) formDirective

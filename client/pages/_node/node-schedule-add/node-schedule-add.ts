@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core'
-import './node-schedule-add.scss'
+import { Component, NgZone, ViewChild } from '@angular/core'
+import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { ViewWillEnter, LoadingController, ViewWillLeave, NavController, ModalController } from '@ionic/angular'
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
@@ -8,15 +8,10 @@ import { AppService, ChainInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
-import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
-import { StartConfig } from '@pages/_node/node-config/start-config/start-config'
-import { TransactionConfig } from '@pages/_node/node-config/transaction-config/transaction-config'
-import { FlowControlConfig } from '@pages/_node/node-config/flow-control-config/flow-control-config'
-import { NetworkConfig } from '@pages/_node/node-config/network-config/network-config'
-import { LogConfig } from '@pages/_node/node-config/log-config/log-config'
-import { DiskMonitorConfig } from '@pages/_node/node-config/disk-monitor-config/disk-monitor-config'
-import { OtherConfig } from '@pages/_node/node-config/other-config/other-config'
-import { ModalApiRequestInterface } from '@pages/_node/node-config/modal-api-request-interface/modal-api-request-interface'
+import { ModalScheduleConfig } from '../components/modal-schedule-config/modal-schedule-config'
+import './node-schedule-add.scss'
+import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
+import { ModalSyncConfig } from '@pages/_node/components/modal-sync-config/modal-sync-config'
 
 @Component({
   selector: 'node-schedule-add',
@@ -24,13 +19,13 @@ import { ModalApiRequestInterface } from '@pages/_node/node-config/modal-api-req
 })
 export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   configComponent = [
-    { key: 'StartConfig', component: StartConfig, name: '启动配置' },
-    { key: 'TransactionConfig', component: TransactionConfig, name: '事件配置' },
-    { key: 'FlowControlConfig', component: FlowControlConfig, name: '访问配置' },
-    { key: 'NetworkConfig', component: NetworkConfig, name: '网络配置' },
-    { key: 'LogConfig', component: LogConfig, name: '日志配置' },
-    { key: 'DiskMonitorConfig', component: DiskMonitorConfig, name: '磁盘配置' },
-    { key: 'OtherConfig', component: OtherConfig, name: '其他配置' },
+    { key: 'startConfig', name: '启动配置' },
+    { key: 'transactionConfig', name: '事件配置' },
+    { key: 'flowControlConfig', name: '访问配置' },
+    { key: 'networkConfig', name: '网络配置' },
+    { key: 'logConfig', name: '日志配置' },
+    { key: 'diskMonitorConfig', name: '磁盘配置' },
+    { key: 'otherConfig', name: '其他配置' },
   ]
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -41,7 +36,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     type: new FormControl(0, [Validators.required]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
-  config = { StartConfig: {} }
+  config = {}
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -51,44 +46,109 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     private modal: ModalController,
     private appService: AppService,
     private nodeService: NodeService,
+    private zone: NgZone,
     private loadingController: LoadingController
   ) {
-    this.saveConfig = this.saveConfig.bind(this)
   }
   get canSubmit() {
-    return this.form.status === 'VALID'
+    return this.form.status === 'VALID' && this.form.controls['nodeIds'].value.length > 0 && this.hasConfig
   }
-  ionViewWillEnter() {
+  get hasConfig() {
+    return Object.keys(this.config).length > 0
+  }
+  defaultConfig = NODE_MANAGE_DEFAULT_CONFIG
+  async ionViewWillEnter() {
+    const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
+    if (res.code === 0) {
+      this.defaultConfig = res.data.config
+    } else {
+      console.error(`r_${res.code}`)
+    }
   }
 
   ionViewWillLeave() {
+    if (this.configModal) this.configModal.dismiss()
+    if (this.readConfigModal) this.readConfigModal.dismiss()
+    if (this.nodeModal) this.nodeModal.dismiss()
   }
   configModal
+  readConfigModal
+  nodeModal
   async showConfigModal(index: number) {
     const item = this.configComponent[index]
     this.configModal = await this.modal.create({
-      component: item.component,
+      component: ModalScheduleConfig,
       componentProps: {
-        config: this.config,
-        save: this.saveConfig,
-        isModal: true,
+        // 没有就给默认配置
+        config: this.config[item.key] ? this.config : this.defaultConfig,
+        name: item.name,
+        key: item.key
       },
       mode: 'ios',
     })
     await this.configModal.present()
     const { data } = await this.configModal.onWillDismiss()
-  }
-  saveConfig(config) {
-    debugger
+    if (data) Object.assign(this.config, data)
   }
   deleteConfig(index: number) {
-
+    const item = this.configComponent[index]
+    delete this.config[this.getConfigKey(item.key)]
+  }
+  getConfigKey(key) {
+    if (key === 'otherConfig') {
+      return 'coreForProcess'
+    }
+    return key
+  }
+  async openReadConfigModal() {
+    if (!this.hasConfig) {
+      this.snackBar.info('未设置任何配置')
+      return
+    }
+    this.readConfigModal = await this.modal.create({
+      component: ModalScheduleConfig,
+      componentProps: {
+        // 没有就给默认配置
+        config: this.config,
+        name: '查看配置',
+        mode: 'view'
+      },
+      mode: 'ios',
+    })
+    await this.readConfigModal.present()
+  }
+  async openNodeModal() {
+    this.nodeModal = await this.modal.create({
+      component: ModalSyncConfig,
+      componentProps: {
+        // 没有就给默认配置
+        onlySelectId: true,
+        defaultSelectIds: this.form.controls['nodeIds'].value
+      },
+      mode: 'ios',
+    })
+    await this.nodeModal.present()
+    const { data } = await this.nodeModal.onWillDismiss()
+    if (data) this.form.controls['nodeIds'].setValue(data)
   }
   @asyncLoadingGenerator()
   async submit() {
     if (!this.canSubmit) return
     const value = this.form.value
     console.log(value)
+    const params = Object.assign(
+      {},
+      { ...value },
+      { time: new Date(value.time).getTime() },
+      { data: this.config },
+      { gensisBlockSignature: this.chainInfo.gensisBlockSignature },
+    )
+    const res = await this.api.addScheduledTask(params)
+    if (res.code === 0) {
+      this.snackBar.success('新建任务成功')
+      this.nav.back()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
   }
-  openNodeModal() {}
 }

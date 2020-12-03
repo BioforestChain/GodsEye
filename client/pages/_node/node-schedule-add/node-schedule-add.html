@@ -32,11 +32,16 @@
         执行高度必须大于0
       </mat-error>
     </div>
-    <div class="item-select">
-      <div class="label">执行时间</div>
-      <div class="item">
-        <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" display-timezone="utc" placeholder="请选择"></ion-datetime>
+    <div class="item-select-require">
+      <div class="select-content">
+        <div class="label">执行时间</div>
+        <div class="item">
+          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" display-timezone="utc" placeholder="请选择"></ion-datetime>
+        </div>
       </div>
+      <mat-error *ngIf="form.controls['height'].hasError('required')">
+        请选择执行时间
+      </mat-error>
     </div>
     <div class="item-popup" (click)="openNodeModal()">
       <div class="popup-content">
@@ -47,25 +52,17 @@
         未选择任何节点
       </mat-error>
     </div>
-    <!--<div class="item-select">
-      <div class="label">任务类型</div>
-      <div class="item">
-        <ion-select placeholder="请选择任务类型" interface="action-sheet" formControlName="type">
-          <ion-select-option [value]="0">设置节点配置</ion-select-option>
-        </ion-select>
-      </div>
-    </div>-->
-    <div class="item-popup custom" (click)="openNodeModal()">
-      <div class="popup-content">
+    <div class="item-popup custom">
+      <div class="popup-content" (click)="openReadConfigModal()">
         <div class="label">任务类型</div>
         <div class="item">查看<span class="i-icon icon_more"></span></div>
       </div>
-      <mat-error>
+      <mat-error *ngIf="!hasConfig">
         未选择任何任务类型
       </mat-error>
       <div class="custom-content">
         <ul>
-          <li *ngFor="let item of configComponent, let i = index" [class.active]="config[item.key]">
+          <li *ngFor="let item of configComponent, let i = index" [class.active]="config[getConfigKey(item.key)]">
             <div (click)="showConfigModal(i)" matRipple class="config-btn">{{ item.name }}</div>
             <span (click)="deleteConfig(i)" class="i-icon icon_error_16_hui"></span>
           </li>

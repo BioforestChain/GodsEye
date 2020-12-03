@@ -9,7 +9,7 @@ import { ModalReqCheckWhiteList } from '../modal-req-check-white-list/modal-req-
   templateUrl: 'start-config.html',
 })
 export class StartConfig implements OnDestroy {
-  @Input() isModal = false
+  @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
@@ -17,6 +17,7 @@ export class StartConfig implements OnDestroy {
   initForm() {
     this.form.setValue(this.config.startConfig)
     this.form.markAsPristine()
+    if (this.mode === 'view') this.form.disable()
   }
   @Input() save
   @Input() version
@@ -53,6 +54,7 @@ export class StartConfig implements OnDestroy {
     this.save({ startConfig })
   }
   async openPeersModal() {
+    if (this.mode === 'view') return
     this.peersModal = await this._modal.create({
       component: ModalReqCheckWhiteList,
       componentProps: {

@@ -3,6 +3,13 @@ form.config-form {
   font-size: 1.16667rem;
   color: #15161a;
   padding-bottom: 10rem;
+  &.disabled {
+    .btn {
+      display: none;
+    }
+    padding-bottom: 0;
+    border-bottom: $size-8 solid $color-bg;
+  }
   [class^=item-] {
     display: flex;
     align-items: center;
@@ -104,6 +111,16 @@ form.config-form {
     //  transform: rotate(-90deg);
     //  margin-top: .7rem;
     //}
+  }
+  .item-select-require {
+    display: block;
+    height: unset;
+    .select-content {
+      padding: .83333rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
   }
   .item-popup {
     display: block;
@@ -255,7 +272,7 @@ form.config-form {
   .btn {
     animation: appear-7 .8s forwards;
     height: 10rem;
-    background-color: #fff;
+    background-color: rgba(255, 255, 255, 0.8);
     width: 100%;
     position: fixed;
     bottom: 0;

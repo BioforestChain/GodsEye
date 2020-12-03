@@ -26,7 +26,7 @@ export class NodeSchedule implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
-
+  scheduledTaskList
   ionViewWillEnter() {
     this.reload()
   }
@@ -37,9 +37,34 @@ export class NodeSchedule implements ViewWillEnter, ViewWillLeave {
   async reload(event?) {
     try {
       const res = await this.api.getScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-      console.log(res)
+      if (res.code === 0) {
+        this.scheduledTaskList = res.data
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+        this.nav.back()
+      }
     } finally {
       if (event) event.target.complete()
+    }
+  }
+
+  getStatusName(status: number) {
+    switch (status) {
+      case 0: return '未执行';
+      case 1: return '执行中';
+      case 2: return '结束';
+      default: return '未知'
+    }
+  }
+  @asyncLoadingGenerator()
+  async deleteOrStopSchedule(id: string) {
+    // 后台判断删除或终止
+    const res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: id })
+    if (res.code === 0) {
+      this.snackBar.success(`删除成功`)
+      this.reload()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
     }
   }
 }

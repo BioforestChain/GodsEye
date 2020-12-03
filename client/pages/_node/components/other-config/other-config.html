@@ -1,4 +1,4 @@
-<form class="config-form" #formDirective [formGroup]="form" autocomplete="off">
+<form class="config-form" [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
   <!-- <div class="title2">
     服务市场配置<span
       class="i-icon icon_alert"

@@ -8,6 +8,7 @@ import { NetworkConfig } from './network-config/network-config'
 import { ModalSyncConfig } from './modal-sync-config/modal-sync-config'
 import { ModalReqCheckWhiteList } from './modal-req-check-white-list/modal-req-check-white-list'
 import { ModalApiRequestInterface } from './modal-api-request-interface/modal-api-request-interface'
+import { ModalScheduleConfig } from './modal-schedule-config/modal-schedule-config'
 
 export const NodeConfigComponent = [
   StartConfig,
@@ -19,5 +20,6 @@ export const NodeConfigComponent = [
   NetworkConfig,
   ModalSyncConfig,
   ModalReqCheckWhiteList,
-  ModalApiRequestInterface
+  ModalApiRequestInterface,
+  ModalScheduleConfig
 ]
