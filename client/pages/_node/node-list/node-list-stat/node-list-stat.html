@@ -32,19 +32,19 @@
       <a routerLink="/node/stat-realtime-status" routerDirection="forward">实时运行详情<span class="i-icon icon_more"></span></a>
     </div>
     <div class="stat-alert-items">
-      <div class="alert-memory">
+      <div class="alert-memory" routerLink="/node/stat-alert/memory" routerDirection="forward">
         <p>{{alert.memory}}</p>
         <span>内存预警</span>
       </div>
-      <div class="alert-disk">
+      <div class="alert-disk" routerLink="/node/stat-alert/disk" routerDirection="forward">
         <p>{{alert.disk}}</p>
         <span>硬盘预警</span>
       </div>
-      <div class="alert-cpu">
+      <div class="alert-cpu" routerLink="/node/stat-alert/cpu" routerDirection="forward">
         <p>{{alert.cpu}}</p>
         <span>CPU预警</span>
       </div>
-      <div class="alert-missed-block">
+      <div class="alert-missed-block" routerLink="/node/stat-alert/missed-block" routerDirection="forward">
         <p>{{alert.missedBlock}}</p>
         <span>区块落后预警</span>
       </div>
