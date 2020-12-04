@@ -11,7 +11,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { ModalScheduleConfig } from '../components/modal-schedule-config/modal-schedule-config'
 import './node-schedule-add.scss'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
-import { ModalSyncConfig } from '@pages/_node/components/modal-sync-config/modal-sync-config'
+import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
 
 @Component({
   selector: 'node-schedule-add',
@@ -37,6 +37,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   config = {}
+  id: string
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -63,6 +64,18 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       this.defaultConfig = res.data.config
     } else {
       console.error(`r_${res.code}`)
+    }
+    this.id = this.route.snapshot.paramMap.get('id')
+    if (this.id !== 'null') {
+      // const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
+      // if (res.code === 0) {
+      //
+      // } else {
+      //   this.snackBar.error(`r_${res.code}`)
+      //   this.nav.back()
+      // }
+    } else {
+      this.id = null
     }
   }
 

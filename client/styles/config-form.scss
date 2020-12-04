@@ -134,6 +134,24 @@ form.config-form {
         margin-left: 1rem;
       }
     }
+    .popup-content-view {
+      position: relative;
+      background-color: #f9f9f9;
+      padding: $size-8;
+      padding-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      &:before {
+        @extend .little-triangle;
+        top: -.8rem;
+        bottom: unset;
+        left: 2rem;
+        right: unset;
+      }
+      li {
+        margin-bottom: $size-8;
+      }
+    }
   }
   .item-upload {
     display: block;
