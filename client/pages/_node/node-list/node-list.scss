@@ -680,6 +680,7 @@ node-list {
         margin-top: $size-12;
         & > div {
           margin-left: $size-8;
+          outline: none;
           width: 6.67rem;
           height: 4.67rem;
           display: flex;

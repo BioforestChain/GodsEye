@@ -222,5 +222,11 @@
   &.icon_del {
     @include a(icon_del, 44, 44)
   }
+  &.icon_nav_search_black {
+    @include a(icon_nav_search_black, 18, 18)
+  }
+  &.icon_nav_search_white {
+    @include a(icon_nav_search_white, 18, 18)
+  }
 
 }

@@ -57,6 +57,7 @@ import { NodeScheduleLog } from './node-schedule-log/node-schedule-log'
 import { NodeStatReward } from './node-stat-reward/node-stat-reward'
 import { NodeStatRealtimeStatus } from './node-stat-realtime-status/node-stat-realtime-status'
 import { NodeStatAlert } from './node-stat-alert/node-stat-alert'
+import { NodeStatService } from './node-stat.service'
 
 const routes: Routes = [
   {
@@ -157,7 +158,7 @@ const routes: Routes = [
     ClipboardModule,
     RouterModule.forChild(routes),
   ],
-  providers: [NodeService, NodeUpdateHelper, Clipboard],
+  providers: [NodeService, NodeStatService, NodeUpdateHelper, Clipboard],
 })
 export class NodeRoutingModule {
   constructor() {}
