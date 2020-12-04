@@ -22,18 +22,18 @@
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             <div class="connection-height">
-              <p>节点连接数：{{20}}</p>
+              <p>节点连接数：--</p>
               <p class="height">节点高度：{{x.height}}</p>
             </div>
             <div class="inner-card card card-type-stat">
               <div class="summary summary-centered">
                 <p>{{calculatePercentage(x.systemStatus.memStatus.freeMem,x.systemStatus.memStatus.totalmem)}}%</p>
-                <span>内存({{x.systemStatus.memStatus.freeMem}}/{{x.systemStatus.memStatus.totalmem}})</span>
+                <span>内存({{x.systemStatus.memStatus.freeMem | bytes}}/{{x.systemStatus.memStatus.totalmem| bytes}})</span>
               </div>
               <div class="seperator"></div>
               <div class="summary summary-centered">
                 <p>{{calculatePercentage(x.systemStatus.diskSpace.free,x.systemStatus.diskSpace.size)}}%</p>
-                <span>硬盘({{x.systemStatus.diskSpace.free}}/{{x.systemStatus.diskSpace.size}})</span>
+                <span>硬盘({{x.systemStatus.diskSpace.free| bytes}}/{{x.systemStatus.diskSpace.size| bytes}})</span>
               </div>
               <div class="seperator"></div>
               <div class="summary summary-centered">

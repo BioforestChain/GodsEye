@@ -57,6 +57,12 @@ export class NodeStatService {
     this._updateFromServer()
     this.nodeService.nodeListObservable.subscribe(async (list) => {
       const realtimeNodeList: RealtimeNode[] = list.map((x) => ({ ...x }))
+
+      // 先更新一遍，有初始值
+      this.__realtimeNodeListOpen.next(realtimeNodeList.filter((x) => x.systemStatus !== undefined))
+      this.__realtimeNodeListConnecting.next(realtimeNodeList.filter((x) => x.status === NODE_LIST_TYPE.ALL))
+      this.__realtimeNodeListClosed.next(realtimeNodeList.filter((x) => x.status === NODE_LIST_TYPE.CLOSED))
+
       for (const x of realtimeNodeList) {
         try {
           const ret = await this._fetchSystemStatus(x)
@@ -67,7 +73,7 @@ export class NodeStatService {
           console.log(`failed to fetch system status for ${x.name} (${x.hostname}:${x.port}) : ${e}`)
         }
       }
-
+      // 获取完之后，再更新一遍
       this.__realtimeNodeListOpen.next(realtimeNodeList.filter((x) => x.systemStatus !== undefined))
       this.__realtimeNodeListConnecting.next(realtimeNodeList.filter((x) => x.status === NODE_LIST_TYPE.ALL))
       this.__realtimeNodeListClosed.next(realtimeNodeList.filter((x) => x.status === NODE_LIST_TYPE.CLOSED))
