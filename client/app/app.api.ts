@@ -8,6 +8,14 @@ interface ApiResponse<T> {
   code: number
   data?: T
 }
+interface ProxiedResponse<T> {
+  arg: any
+  data: T
+  hostname: string
+  port: number
+  message: string
+  success: boolean
+}
 
 export interface ApiNodeListItem {
   _id: string
@@ -54,6 +62,32 @@ export interface ApiAuthorizationRecord {
 }
 export type GetAuthorizationRecordsResponse = ApiResponse<ApiAuthorizationRecord[]>
 
+export interface ApiSystemStatus {
+  systemStatus?: {
+      cpusStatus: import("os").CpuInfo[];
+      memStatus: {
+          freeMem: number;
+          totalmem: number;
+      };
+      bandwithStatus: {
+          total: number;
+          usage: number;
+      };
+      diskSpace: {
+          free: number;
+          size: number;
+      };
+      machineStatus: number;
+      deletegateInfo: {
+          reward: string;
+          voteCount: number;
+          forgerBlocks: number;
+      };
+      miningMachineVersionName: string;
+      cpuUsage: number;
+  };
+}
+export type GetSystemStatusResponse = ApiResponse<ProxiedResponse<ApiSystemStatus>>
 
 var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
@@ -397,5 +431,10 @@ export class Api {
   }
   getScheduledTask(params: { gensisBlockSignature: string, groupId?:string, limit?: number, offset?: number }) {
     return this.ajax.get('/task/list', params)
+  }
+  // 节点统计相关 --------------------------
+  // 获取节点系统状态
+  getSystemStatus(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?) : Promise<GetSystemStatusResponse> {
+    return this.proxyNode({ apiPath: 'post/api/system/systemStatus', ...params }, config)
   }
 }

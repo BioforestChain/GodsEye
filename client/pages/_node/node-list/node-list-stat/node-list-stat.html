@@ -3,10 +3,10 @@
   <div class="stat-stat">
     <div class="circle"></div>
     <div class="circle2"></div>
-    <p class="reward-total">{{rewardsTotal.total | amountEuler}}</p>
+    <p class="reward-total">{{(rewardsTotal| async).total | amountEuler}}</p>
     <p class="reward-total-tip">累计收益</p>
     <p class="reward-reward-total" routerLink="/node/stat-reward" routerDirection="forward">
-      昨日收益: <span>{{rewardsTotal.yesterday | amountEuler}} ></span>
+      昨日收益: <span>{{(rewardsTotal| async).yesterday | amountEuler}} ></span>
     </p>
   </div>
   <div class="tabs-nav">
@@ -35,19 +35,19 @@
     </div>
     <div class="stat-alert-items">
       <div class="alert-memory" routerLink="/node/stat-alert/memory" routerDirection="forward">
-        <p>{{alert.memory}}</p>
+        <p>{{(alert | async).memory}}</p>
         <span>内存预警</span>
       </div>
       <div class="alert-disk" routerLink="/node/stat-alert/disk" routerDirection="forward">
-        <p>{{alert.disk}}</p>
+        <p>{{(alert | async).disk}}</p>
         <span>硬盘预警</span>
       </div>
       <div class="alert-cpu" routerLink="/node/stat-alert/cpu" routerDirection="forward">
-        <p>{{alert.cpu}}</p>
+        <p>{{(alert | async).cpu}}</p>
         <span>CPU预警</span>
       </div>
       <div class="alert-missed-block" routerLink="/node/stat-alert/missed-block" routerDirection="forward">
-        <p>{{alert.missedBlock}}</p>
+        <p>{{(alert | async).missedBlock}}</p>
         <span>区块落后预警</span>
       </div>
     </div>
