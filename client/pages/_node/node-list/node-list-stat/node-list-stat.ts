@@ -10,6 +10,7 @@ import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService } from '@pages/_node/node-stat.service'
+import { of, Observable } from 'rxjs'
 
 @Component({
   selector: 'node-list-stat',
@@ -19,17 +20,9 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   // 当前查看的是第几个tab，从0开始
   viewIndex = 0
 
-  rewardsTotal = {
-    total: 0,
-    yesterday: 0,
-  }
+  rewardsTotal = this.nodeStatService.getRewardsTotal()
 
-  alert = {
-    disk: 5,
-    cpu: 83,
-    missedBlock: 5,
-    memory: 90,
-  }
+  alert = this.nodeStatService.getAlertCount()
   count = {
     running: 0,
     closed: 0,
@@ -77,10 +70,10 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
       this.updateLineGraph(this.charts[2], this.getDates(180), x.slice(x.length - 180))
     })
     this.subs.push(s1)
-    const s2 = this.nodeStatService.ALERT_COUNT.subscribe((x) => (this.alert = x))
-    this.subs.push(s2)
-    const s3 = this.nodeStatService.REWARDS_TOTAL.subscribe((x) => (this.rewardsTotal = x))
-    this.subs.push(s3)
+    // const s2 = this.nodeStatService.ALERT_COUNT.subscribe((x) => (this.alert = x))
+    // this.subs.push(s2)
+    // const s3 = this.nodeStatService.REWARDS_TOTAL.subscribe((x) => (this.rewardsTotal = x))
+    // this.subs.push(s3)
   }
   ngOnDestroy() {
     while (this.subs.length > 0) {

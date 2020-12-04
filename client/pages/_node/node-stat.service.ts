@@ -3,11 +3,13 @@
  */
 
 import { Injectable } from '@angular/core'
-import { Api } from '@app/app.api'
+import { Api, ApiNodeListItem, ApiSystemStatus } from '@app/app.api'
+import { AppService } from '@app/app.service'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import { ReplaySubject, Observable, from, interval, of } from 'rxjs'
-import { map, catchError, delay, repeat } from 'rxjs/operators'
-import { NodeService } from './node.service'
+import { cryptoSha256 } from '@helpers/utils'
+import { ReplaySubject, BehaviorSubject, Observable, from, interval, of } from 'rxjs'
+import { map, catchError, delay, repeat, take, tap, filter } from 'rxjs/operators'
+import { NodeService, NodeDetail } from './node.service'
 
 interface StatNode {
   running: number
@@ -25,14 +27,18 @@ interface StatRewardsTotal {
   total: number
   yesterday: number
 }
+interface RealtimeNode extends NodeDetail, ApiSystemStatus {}
 @Injectable()
 export class NodeStatService {
   private _rewards = new ReplaySubject<number[]>(1)
-  private _alertCount = new ReplaySubject<StatAlert>(1)
-  private _rewardsTotal = new ReplaySubject<StatRewardsTotal>(1)
+  private _alertCount = new BehaviorSubject<StatAlert>({ disk: 0, cpu: 0, missedBlock: 0, memory: 0 })
+  private _rewardsTotal = new BehaviorSubject<StatRewardsTotal>({ yesterday: 0, total: 0 })
 
-  // 节点收益统计
-  REWARDS_TOTAL = this._rewardsTotal.asObservable()
+  private __realtimeNodeListOpen = new ReplaySubject<RealtimeNode[]>(1)
+  private __realtimeNodeListConnecting = new ReplaySubject<RealtimeNode[]>(1)
+  private __realtimeNodeListClosed = new ReplaySubject<RealtimeNode[]>(1)
+
+  private _chainInfo = this.appService.getChainInfo()
 
   // 统计节点数
   NODE_COUNT: Observable<StatNode> = this.nodeService.nodeListObservable.pipe(
@@ -47,11 +53,25 @@ export class NodeStatService {
   // 收益数据,通常图表展示用
   REWARDS = this._rewards.asObservable()
 
-  // 预警数据计数
-  ALERT_COUNT = this._alertCount.asObservable()
-
-  constructor(private nodeService: NodeService, private api: Api) {
+  constructor(private nodeService: NodeService, private api: Api, private appService: AppService) {
     this._updateFromServer()
+    this.nodeService.nodeListObservable.subscribe(async (list) => {
+      const realtimeNodeList: RealtimeNode[] = list.map((x) => ({ ...x }))
+      for (const x of realtimeNodeList) {
+        try {
+          const ret = await this._fetchSystemStatus(x)
+          if (ret.data && ret.data.data) {
+            x.systemStatus = ret.data.data.systemStatus
+          }
+        } catch (e) {
+          console.log(`failed to fetch system status for ${x.name} (${x.hostname}:${x.port}) : ${e}`)
+        }
+      }
+
+      this.__realtimeNodeListOpen.next(realtimeNodeList.filter((x) => x.systemStatus !== undefined))
+      this.__realtimeNodeListConnecting.next(realtimeNodeList.filter((x) => x.status === NODE_LIST_TYPE.ALL))
+      this.__realtimeNodeListClosed.next(realtimeNodeList.filter((x) => x.status === NODE_LIST_TYPE.CLOSED))
+    })
   }
   private async _updateFromServer() {
     const rewards = await this._fetchRewards()
@@ -64,6 +84,48 @@ export class NodeStatService {
     this._rewardsTotal.next(rewardsTotal)
 
     setTimeout((_) => this._updateFromServer(), 10 * 1000)
+  }
+  // 节点收益统计
+  getRewardsTotal() {
+    return this._rewardsTotal.asObservable()
+  }
+  // 预警数据计数
+  getAlertCount() {
+    return this._alertCount.asObservable()
+  }
+  getRealtimeNodeList(status: NODE_LIST_TYPE): Observable<RealtimeNode[]> {
+    switch (status) {
+      case NODE_LIST_TYPE.OPEN:
+        return this.__realtimeNodeListOpen.asObservable()
+      case NODE_LIST_TYPE.ALL:
+        return this.__realtimeNodeListConnecting.asObservable()
+      case NODE_LIST_TYPE.CLOSED:
+        return this.__realtimeNodeListClosed.asObservable()
+      default:
+        return of([])
+    }
+  }
+  getStatNodeCount() {
+    return this.nodeService.nodeListObservable.pipe(
+      map((list) => {
+        const running = list.filter((x) => x.status === NODE_LIST_TYPE.OPEN).length
+        const closed = list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED).length
+        // 我也不知道为啥连接中是ALL，从nodelist抄的
+        const connecting = list.filter((x) => x.status === NODE_LIST_TYPE.ALL).length
+        return { running, closed, connecting, all: list.length }
+      })
+    )
+  }
+  private async _fetchSystemStatus(node: NodeDetail) {
+    return await this.api.getSystemStatus({
+      hostname: node.hostname,
+      gensisBlockSignature: this._chainInfo.gensisBlockSignature,
+      port: node.port,
+      data: {
+        verifyType: '001',
+        verifyKey: node.password,
+      },
+    })
   }
 
   private _fetchRewards(): Promise<number[]> {
