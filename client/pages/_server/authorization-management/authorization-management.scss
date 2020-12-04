@@ -21,7 +21,7 @@ authorization-management {
       }
       .authorization-detail {
         padding: $size-8;
-        background: #F5F8FF;
+        background: #f9f9f9;
       }
       .authorization-detail-content {
         display: flex;
@@ -44,23 +44,7 @@ authorization-management {
           p {
             position: relative;
             &:before {
-              content: '';
-              position: absolute;
-              margin: auto;
-              left: 0;
-              right: 0;
-              bottom: 0;
-              top: 2.5rem;
-              width: 0;
-              height: 0;
-              border-style: solid;
-              border-color: #F5F8FF;
-              border-top-width: 0;
-              border-bottom-width: .8rem;
-              border-left-width: .75rem;
-              border-right-width: .75rem;
-              border-right-color: transparent;
-              border-left-color: transparent;
+              @extend .little-triangle;
             }
           }
         }

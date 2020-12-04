@@ -51,8 +51,8 @@
       <div class="label">初始连接节点</div>
       <div class="item">{{ form.controls['peers'].value.length }}<span class="i-icon icon_more"></span></div>
     </div>
-    <ul>
-      <li *ngFor="let item of form.controls['peers'].value">{{ item }}</li>
+    <ul class="popup-content-view" *ngIf="mode === 'view'">
+      <li *ngFor="let item of form.controls['peers'].value">节点ip: {{ item }}</li>
     </ul>
     <mat-hint *ngIf="form.controls['peers'].value.length === 0">初始连接节点为空在一键同步时将忽略此配置</mat-hint>
   </div>

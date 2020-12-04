@@ -1,7 +1,6 @@
 import { Component, Input, ViewChild } from '@angular/core'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import { ModalController } from '@ionic/angular'
-import { Subscription } from 'rxjs'
 import { ModalApiRequestInterface } from '../modal-api-request-interface/modal-api-request-interface'
 
 @Component({
@@ -46,7 +45,6 @@ export class FlowControlConfig {
   ) {}
   host
   config
-  configSub: Subscription
   peersModal
   get enableRequestLimit() {
     return this.form.get('requestLimit.enable').value
@@ -62,6 +60,13 @@ export class FlowControlConfig {
     if (!this.canSubmit) return
     const flowControlConfig = this.form.value
     this.save({ flowControlConfig })
+  }
+  getApiRequestInterfaceView() {
+    const value = (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface'].value
+    return Object.keys(value).map(key => ({
+      apiName: key,
+      count: value[key],
+    }))
   }
   async openModal() {
     if (this.mode === 'view') return

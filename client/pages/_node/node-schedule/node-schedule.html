@@ -15,9 +15,8 @@
       <div class="schedule-content-item">执行高度： {{ item.height }}</div>
       <div class="schedule-content-item">任务类型： {{ item.type === 0 ? '设置节点配置' : '未知' }}</div>
       <div class="schedule-content-operate">
-        <div class="btn delete" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>删除任务</div>
+        <!--<div class="btn delete" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>删除任务</div>-->
         <div class="btn delete" *ngIf="item.status === 0" mat-ripple>编辑任务</div>
-        <!--任务自动启动-->
         <!--<div class="btn play" (click)="startSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>启动任务</div>-->
         <div class="btn play" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 1" mat-ripple>终止任务</div>
         <div class="btn log" *ngIf="item.status === 1 || item.status === 2" routerLink="/node/schedule-log" routerDirection="forward" mat-ripple>查看日志</div>
@@ -25,6 +24,6 @@
     </li>
   </ul>
   <div class="empty" *ngIf="scheduledTaskList && scheduledTaskList.length === 0">计划任务列表为空</div>
-  <div slot="fixed" class="common-add" routerLink="/node/schedule-add" routerDirection="forward"></div>
+  <div slot="fixed" class="common-add" routerLink="/node/schedule-add/null" routerDirection="forward"></div>
 </ion-content>
 
