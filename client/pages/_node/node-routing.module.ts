@@ -25,7 +25,7 @@ import { ComponentsModule } from '@components/components.module'
 import { NodeUpdateHelper } from './node-update-helper'
 import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeListComponent } from './node-list/node-list.component'
-import { NodeComponents } from './components/node.component'
+import { NodeComponents } from './components/node.components'
 
 import { NodeComponent } from './node.component'
 import { NodeList } from './node-list/node-list'
@@ -86,7 +86,7 @@ const routes: Routes = [
       { path: 'identity-all', component: NodeIdentityAll },
       { path: 'identity-associate/:from', component: NodeIdentityAssociate },
       { path: 'schedule', component: NodeSchedule },
-      { path: 'schedule-add/:id', component: NodeScheduleAdd },
+      { path: 'schedule-add/:mode/:groupId', component: NodeScheduleAdd },
       { path: 'schedule-log', component: NodeScheduleLog },
       { path: 'stat-reward', component: NodeStatReward },
       { path: 'stat-realtime-status', component: NodeStatRealtimeStatus },

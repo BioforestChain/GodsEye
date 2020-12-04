@@ -37,7 +37,8 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   config = {}
-  id: string
+  groupId: string = null
+  mode /*: 'add' | 'view' | 'edit'*/
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -65,17 +66,23 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     } else {
       console.error(`r_${res.code}`)
     }
-    this.id = this.route.snapshot.paramMap.get('id')
-    if (this.id !== 'null') {
-      // const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
-      // if (res.code === 0) {
-      //
-      // } else {
-      //   this.snackBar.error(`r_${res.code}`)
-      //   this.nav.back()
-      // }
+    this.mode = this.route.snapshot.paramMap.get('mode')
+    if (this.mode === 'add') {
+
     } else {
-      this.id = null
+      this.groupId = this.route.snapshot.paramMap.get('groupId')
+      const res = await this.api.getScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+      if (res.code === 0) {
+        const schedule = res.data.find(item => item.groupId === this.hasConfig)
+        if (!schedule) {
+          this.snackBar.error(`任务不存在`)
+          this.nav.back()
+        }
+        // this.form.patchValue(schedule)
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+        this.nav.back()
+      }
     }
   }
 
