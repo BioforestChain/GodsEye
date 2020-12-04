@@ -10,7 +10,7 @@ import { ViewWillEnter } from '@ionic/angular'
     <ion-router-outlet></ion-router-outlet>
   `,
 })
-export class NodeComponents implements ViewWillEnter {
+export class NodeComponent implements ViewWillEnter {
 
   constructor(private nodeService: NodeService) {
   }

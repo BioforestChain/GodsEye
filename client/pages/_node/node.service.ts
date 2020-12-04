@@ -11,8 +11,6 @@ import { SnackBar } from '@helpers/snackbar'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import XLSX from 'xlsx'
-import { asyncLoadingGenerator } from '@helpers/decorators'
-import cloneDeep from 'lodash.clonedeep'
 
 const s2ab = function(s) {
   let buf = new ArrayBuffer(s.length)
