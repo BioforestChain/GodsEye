@@ -10,7 +10,7 @@ import { ModalReqCheckWhiteList } from './modal-req-check-white-list/modal-req-c
 import { ModalApiRequestInterface } from './modal-api-request-interface/modal-api-request-interface'
 import { ModalScheduleConfig } from './modal-schedule-config/modal-schedule-config'
 
-export const NodeConfigComponent = [
+export const NodeComponents = [
   StartConfig,
   OtherConfig,
   LogConfig,

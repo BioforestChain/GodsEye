@@ -22,14 +22,12 @@ import { PipesModule } from '@pipes/pipes.module'
 import { DirectiveModule } from '@directives/directive.module'
 import { ComponentsModule } from '@components/components.module'
 
-import { NodeComponents } from './node.components'
-
-
-import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeUpdateHelper } from './node-update-helper'
+import { NodeDaQueryTransactionDetail } from './node-da-query-transaction/node-da-query-transaction-detail/node-da-query-transaction-detail'
 import { NodeListComponent } from './node-list/node-list.component'
-import { NodeConfigComponent } from './components/node-config.component'
+import { NodeComponents } from './components/node.component'
 
+import { NodeComponent } from './node.component'
 import { NodeList } from './node-list/node-list'
 import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
@@ -63,7 +61,7 @@ import { NodeStatAlert } from './node-stat-alert/node-stat-alert'
 const routes: Routes = [
   {
     path: '',
-    component: NodeComponents,
+    component: NodeComponent,
     children: [
       { path: 'list', component: NodeList },
       { path: 'add/:type', component: NodeAdd },
@@ -99,11 +97,11 @@ const routes: Routes = [
 
 @NgModule({
   entryComponents: [
-    ...NodeConfigComponent,
+    ...NodeComponents,
     ...NodeListComponent
   ],
   declarations: [
-    NodeComponents,
+    NodeComponent,
     NodeList,
     NodeAdd,
     NodeShutdown,
@@ -132,7 +130,7 @@ const routes: Routes = [
     NodeStatReward,
     NodeStatRealtimeStatus,
     NodeStatAlert,
-    ...NodeConfigComponent,
+    ...NodeComponents,
     ...NodeListComponent
   ],
   imports: [
