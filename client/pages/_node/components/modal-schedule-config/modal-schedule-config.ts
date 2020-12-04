@@ -36,4 +36,6 @@ export class ModalScheduleConfig {
   getIfStatus(key: string) {
     return this.key === key || (this.mode === 'view' && this.config[key])
   }
+  ngOnDestroy(){}
+  ngOnInit(){}
 }

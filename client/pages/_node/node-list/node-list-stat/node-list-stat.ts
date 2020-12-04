@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
@@ -8,16 +8,21 @@ import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
+import { NODE_LIST_TYPE } from '@helpers/constants'
+import { NodeStatService } from '@pages/_node/node-stat.service'
 
 @Component({
   selector: 'node-list-stat',
   templateUrl: 'node-list-stat.html',
 })
-export class NodeListStat implements AfterViewInit {
-  rewardTotal = 0
-  rewardYesterdayTotal = 0
+export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   // 当前查看的是第几个tab，从0开始
   viewIndex = 0
+
+  rewardsTotal = {
+    total: 0,
+    yesterday: 0,
+  }
 
   alert = {
     disk: 5,
@@ -25,23 +30,13 @@ export class NodeListStat implements AfterViewInit {
     missedBlock: 5,
     memory: 90,
   }
-  lineRenderingContexts: {
-    categories: string[]
-    data: any[]
-  }[] = [
-    {
-      categories: this.getDates(7),
-      data: new Array(7).fill(0).map((x) => Math.round(Math.random() * 100)),
-    },
-    {
-      categories: this.getDates(42),
-      data: new Array(42).fill(0).map((x) => Math.round(Math.random() * 100)),
-    },
-    {
-      categories: this.getDates(180),
-      data: new Array(180).fill(0).map((x) => Math.round(Math.random() * 100)),
-    },
-  ]
+  count = {
+    running: 0,
+    closed: 0,
+    connecting: 0,
+    all: 0,
+  }
+  rewards: number[] = []
 
   // 图表命名从0~3依次表示tab的0~2，加底下的饼图3
 
@@ -53,18 +48,47 @@ export class NodeListStat implements AfterViewInit {
   // 用于存储echarts实例和缓存用
   charts = [null, null, null, null]
   graphNodes = []
+  subs = []
   constructor(
     private api: Api,
     private snackBar: SnackBar,
     private appService: AppService,
     private nav: NavController,
     private confirm: Confirm,
-    private nodeService: NodeService,
+    private nodeStatService: NodeStatService,
     private loadingController: LoadingController
   ) {}
   ngAfterViewInit() {
     // 保证this.graph* 有值
     this.graphNodes = [this.graph0, this.graph1, this.graph2, this.graph3]
+  }
+  ngOnInit() {
+    const s = this.nodeStatService.NODE_COUNT.subscribe((x) => {
+      this.count = x
+      this.updatePieGraph(this.charts[3])
+    })
+    this.subs.push(s)
+    const s1 = this.nodeStatService.REWARDS.subscribe((x) => {
+      console.log(`updating line graph`)
+      this.rewards = x
+      // 1周、6周、6个月
+      this.updateLineGraph(this.charts[0], this.getDates(7), x.slice(x.length - 7))
+      this.updateLineGraph(this.charts[1], this.getDates(42), x.slice(x.length - 42))
+      this.updateLineGraph(this.charts[2], this.getDates(180), x.slice(x.length - 180))
+    })
+    this.subs.push(s1)
+    const s2 = this.nodeStatService.ALERT_COUNT.subscribe((x) => (this.alert = x))
+    this.subs.push(s2)
+    const s3 = this.nodeStatService.REWARDS_TOTAL.subscribe((x) => (this.rewardsTotal = x))
+    this.subs.push(s3)
+  }
+  ngOnDestroy() {
+    while (this.subs.length > 0) {
+      const d = this.subs.pop()
+      if (d != null) {
+        d.unsubscribe()
+      }
+    }
   }
   @asyncLoadingGenerator()
   async reload() {
@@ -72,24 +96,52 @@ export class NodeListStat implements AfterViewInit {
   }
   changeViewIndexTo(i: number) {
     this.viewIndex = i
+    this.updateCurrentLineGraph()
+  }
+  // 渲染当前viewIndex页的图表
+  private updateCurrentLineGraph() {
+    const i = this.viewIndex
+    let len = 0
+    // 根据viewIndex找要往前推算的天数
+    switch (i) {
+      case 0:
+        len = 7
+        break
+      case 1:
+        len = 42
+        break
+      case 2:
+        len = 180
+        break
+    }
+
     if (!this.charts[i]) {
-      const { categories, data } = this.lineRenderingContexts[i]
+      const categories = this.getDates(len)
+      const data = this.rewards.slice(this.rewards.length - len)
+      // 延迟渲染，看起来不那么卡
       setTimeout((_) => {
-        this.charts[i] = this.renderLineGraph(this.graphNodes[i], categories, data)
+        this.charts[i] = this.createLineGraph(this.graphNodes[i])
+        this.updateLineGraph(this.charts[i], categories, data)
       }, 100)
     }
   }
-  private renderLineGraph(el: ElementRef, categories, data) {
+  private createLineGraph(el: ElementRef) {
     const { clientWidth, clientHeight } = el.nativeElement
     const c = echarts.init(el.nativeElement, undefined, { width: clientWidth, height: clientHeight })
+
+    return c
+  }
+  private updateLineGraph(chart, categories, data) {
+    if (!chart) {
+      return
+    }
     const axisLine = {
       lineStyle: {
         color: '#8F939A',
         fontSize: '1rem',
       },
     }
-
-    c.setOption({
+    chart.setOption({
       xAxis: {
         type: 'category',
         data: categories,
@@ -102,7 +154,7 @@ export class NodeListStat implements AfterViewInit {
           color: '#8F939A',
           fontSize: 11,
           fontWeight: 'bold',
-          fontFamily: 'Microsoft YaHei'
+          fontFamily: 'Microsoft YaHei',
         },
         axisLine,
         splitLine: {
@@ -145,7 +197,7 @@ export class NodeListStat implements AfterViewInit {
         },
       ],
     })
-    return c
+    chart.hideLoading()
   }
   private getDates(count) {
     const dates = []
@@ -157,7 +209,7 @@ export class NodeListStat implements AfterViewInit {
     return dates
   }
 
-  private renderPieGraph(el: ElementRef, data) {
+  private createPieGraph(el: ElementRef) {
     const { clientWidth, clientHeight } = el.nativeElement
     const c = echarts.init(el.nativeElement, undefined, { width: clientWidth, height: clientHeight })
 
@@ -167,43 +219,50 @@ export class NodeListStat implements AfterViewInit {
           type: 'pie',
           radius: ['50%', '70%'],
           startAngle: 270,
-          data,
         },
       ],
     })
     return c
   }
+
+  private updatePieGraph(chart) {
+    if (!chart) {
+      return
+    }
+    const seriesDataStyle = {
+      label: { show: false },
+      labelLine: {
+        show: false,
+      },
+      emphasis: {
+        label: { show: false },
+        labelLine: { show: false },
+      },
+    }
+    const data = [
+      { name: '正在运行', value: this.count.running, itemStyle: { color: '#364AFE' } },
+      { name: '连接中', value: this.count.connecting, itemStyle: { color: '#FF9135' } },
+      { name: '已关闭', value: this.count.closed, itemStyle: { color: '#CED3DB' } },
+    ].map((x) => ({ ...x, ...seriesDataStyle }))
+    chart.setOption({
+      series: [{ data }],
+    })
+    chart.hideLoading()
+  }
+
   destroyCharts() {
     this.charts.forEach((x) => {
       if (x) {
         x.dispose()
       }
     })
-    this.charts=this.charts.map(x=>null)
+    this.charts = this.charts.map((x) => null)
   }
   renderGraph() {
-    let i = 0
-    if (!this.charts[i]) {
-      const { categories, data } = this.lineRenderingContexts[i]
-      this.charts[i] = this.renderLineGraph(this.graphNodes[i], categories, data)
-    }
+    this.updateCurrentLineGraph()
     if (!this.charts[3]) {
-      const seriesDataStyle = {
-        label: { show: false },
-        labelLine: {
-          show: false,
-        },
-        emphasis: {
-          label: { show: false },
-          labelLine: { show: false },
-        },
-      }
-      const data = [
-        { name: '正在运行', value: 5, itemStyle: { color: '#364AFE' }, ...seriesDataStyle },
-        { name: '连接中', value: 2, itemStyle: { color: '#FF9135' }, ...seriesDataStyle },
-        { name: '已关闭', value: 3, itemStyle: { color: '#CED3DB' }, ...seriesDataStyle },
-      ]
-      this.charts[3] = this.renderPieGraph(this.graphNodes[3], data)
+      this.charts[3] = this.createPieGraph(this.graphNodes[3])
+      this.updatePieGraph(this.charts[3])
     }
   }
 }

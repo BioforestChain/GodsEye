@@ -3,9 +3,11 @@
   <div class="stat-stat">
     <div class="circle"></div>
     <div class="circle2"></div>
-    <p class="reward-total">{{rewardTotal | amountEuler}}</p>
+    <p class="reward-total">{{rewardsTotal.total | amountEuler}}</p>
     <p class="reward-total-tip">累计收益</p>
-    <p class="reward-reward-total" routerLink="/node/stat-reward" routerDirection="forward">昨日收益: <span>{{rewardYesterdayTotal | amountEuler}} ></span></p>
+    <p class="reward-reward-total" routerLink="/node/stat-reward" routerDirection="forward">
+      昨日收益: <span>{{rewardsTotal.yesterday | amountEuler}} ></span>
+    </p>
   </div>
   <div class="tabs-nav">
     <div class="tabs-nav-header">
@@ -19,10 +21,10 @@
         <div class="stat-graph" #graph0>图表区0</div>
       </mat-tab>
       <mat-tab>
-        <div class="stat-graph"  #graph1>图表区1</div>
+        <div class="stat-graph" #graph1>图表区1</div>
       </mat-tab>
       <mat-tab>
-        <div class="stat-graph"  #graph2>图表区2</div>
+        <div class="stat-graph" #graph2>图表区2</div>
       </mat-tab>
     </mat-tab-group>
   </div>
@@ -56,25 +58,24 @@
       <div class="graph-wrapper">
         <div class="stat-graph" #graph3>图表区3</div>
         <div class="node-count">
-          <span>10</span>
+          <span>{{count.all}}</span>
           <p>节点总数</p>
         </div>
-      </div>      
+      </div>
       <div class="legends">
         <div>
           <div class="legend-color running"></div>
-          <p>正在运行：{{5}}</p>
+          <p>正在运行：{{count.running}}</p>
         </div>
         <div>
           <div class="legend-color connecting"></div>
-          <p>连接中：{{3}}</p>
+          <p>连接中：{{count.connecting}}</p>
         </div>
         <div>
           <div class="legend-color closed"></div>
-          <p>已关闭：{{2}}</p>
+          <p>已关闭：{{count.closed}}</p>
         </div>
       </div>
     </div>
-    
   </div>
 </div>
