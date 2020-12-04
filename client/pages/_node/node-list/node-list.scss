@@ -279,6 +279,9 @@ node-list {
     }
   }*/
   .tabs-nav.node-list-content {
+    .tabs-nav-header-fixed {
+      top: 5rem;
+    }
     .tabs-nav-body {
       li {
         margin: 0 auto;
