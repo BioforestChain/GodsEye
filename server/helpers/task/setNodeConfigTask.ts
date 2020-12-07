@@ -4,15 +4,18 @@ import { TASK_TYPE, CHAIN_API_PATH, SYSTEMVERIFYTYPE, TASK_STATUS } from '../../
 import { NodeManageApi } from '../remote/nodeManageApi'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 import { NodeDB } from '../../db/nodeDB'
+import { BFChainGodEyes } from '../../typings/types'
+import { ScheduledTaskRecordDB } from '../../db/scheduledTaskRecordDB'
 
 export class SetNodeConfigTask extends Task<'SET_NODE_CONFIG'> {
     constructor(
-        public task: BFChainGodEyesMongoModel.ScheduledTaskMongoModel<'SET_NODE_CONFIG'>,
+        public task: BFChainGodEyes.ScheduledTask<'SET_NODE_CONFIG'>,
         protected __nodeManageApi: NodeManageApi,
         protected __gensisBlockInfoDB: GensisBlockInfoDB,
-        protected __nodeDB: NodeDB
+        protected __nodeDB: NodeDB,
+        protected __scheduledTaskRecordDB: ScheduledTaskRecordDB
     ) {
-        super(task, __nodeManageApi, __gensisBlockInfoDB, __nodeDB)
+        super(task, __nodeManageApi, __gensisBlockInfoDB, __nodeDB, __scheduledTaskRecordDB)
     }
 
     /**

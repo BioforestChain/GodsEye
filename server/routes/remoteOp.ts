@@ -1,4 +1,15 @@
-import { CHAIN_API_PATH, SYSTEMVERIFYTYPE, HTTP_STATUS_CODE, RESPONSE_CODE, ADD_NODE_STATUS, NODE_LIST_TYPE, ROLE, TASK_STATUS, TASK_TYPE } from '../common'
+import {
+    CHAIN_API_PATH,
+    SYSTEMVERIFYTYPE,
+    HTTP_STATUS_CODE,
+    RESPONSE_CODE,
+    ADD_NODE_STATUS,
+    NODE_LIST_TYPE,
+    ROLE,
+    TASK_STATUS,
+    TASK_TYPE,
+    TASK_GROUP_STATUS,
+} from '../common'
 import { wrapResult } from '../helpers/wrapResult'
 import { Injectable } from '@bfchain/util'
 import { LogOpHelper } from '../helpers/logOpHelper'
@@ -19,6 +30,8 @@ import { KoaContext, BFChainGodEyes } from '../typings/types'
 import { SetNodeConfigTask } from '../helpers/task/setNodeConfigTask'
 import { taskEventEmitter } from '../helpers/task/taskEvent'
 import { TaskManager } from '../helpers/task/taskManager'
+import { UserDB } from '../db/userDB'
+import { ScheduledTaskRecordDB } from '../db/scheduledTaskRecordDB'
 
 @Injectable()
 export class RemoteOp {
@@ -31,41 +44,10 @@ export class RemoteOp {
         private __checkRule: CheckRule,
         private __operationalHelper: OperationalHelper,
         private __scheduledTaskDB: ScheduledTaskDB,
-        private __taskManager: TaskManager
+        protected __scheduledTaskRecordDB: ScheduledTaskRecordDB,
+        private __taskManager: TaskManager,
+        private __userDB: UserDB
     ) {}
-
-    // /**
-    //  * 新增节点信息
-    //  */
-    // @SetApiTag('ADD_NODE')
-    // async addNodeInfo(ctx: KoaContext<'ADD_NODE'>) {
-    //     let { name, host, password, gensisBlockSignature } = ctx.request.body
-    //     const { uid } = ctx.userInfo!
-    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-    //     const { hostname, port } = baseUtil.parseHost(host)
-    //     //链存在否
-    //     const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
-    //     if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-    //     //节点名重复了吗
-    //     if (name) {
-    //         const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-    //         if (nameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-    //     }
-    //     //hostname是否已有记录
-    //     const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-    //     if (hostnameInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-    //     const nodeInsertInfo = new this.__nodeDB.model({ creator: uid, name, hostname, password, gensisBlockSignature, port })
-    //     const insertResult = await nodeInsertInfo.save()
-    //     // const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
-    //     // const addresses: string[] = Object.keys(accounts)
-    //     // const results = await this.__operationalHelper.setAndBindIdentity(hostname, port, password, uid, gensisBlockSignature, secrets, addresses)
-    //     // const respData = baseUtil.calcResult(results, '绑定身份')
-    //     // this.__logOpHelper.logOp(ctx, '绑定身份', respData)
-    //     // let resultStatus = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
-    //     // if (respData.successCount > 0) resultStatus = ADD_NODE_STATUS.ADD_NODE_AND_BIND_ACCOUNT_SUCCESS
-    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { /*  status: resultStatus, */ _id: insertResult._id })
-    // }
-
     /**
      * 批量新增节点信息
      */
@@ -119,33 +101,6 @@ export class RemoteOp {
                 result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
                 return result
             }
-            // try {
-            //     const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
-            //     const addresses: string[] = Object.keys(accounts)
-            //     const bindAccountResult = await this.__operationalHelper.setAndBindIdentity(
-            //         hostname,
-            //         port,
-            //         password,
-            //         uid,
-            //         gensisBlockSignature,
-            //         secrets,
-            //         addresses
-            //     )
-            //     if (!bindAccountResult) {
-            //         result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
-            //         return result
-            //     }
-            //     logOpResults.push(...bindAccountResult)
-            //     const respData = baseUtil.calcResult(bindAccountResult, '绑定身份')
-            //     if (respData.successCount === 0) {
-            //         result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
-            //         return result
-            //     }
-            // } catch (e) {
-            //     result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
-            //     result.type = ADD_NODE_STATUS.ADD_NODE_SUCCESS_BIND_ACCOUNT_FAIL
-            //     return result
-            // }
             return result
         }
         const alreadySetNodeSet = new Set()
@@ -174,37 +129,6 @@ export class RemoteOp {
         // this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
     }
-
-    /**
-     * 添加身份
-     */
-    // @SetApiTag('ADD_IDENTITY')
-    // async addIdentity(ctx: KoaContext) {
-    //     let { hostname, accounts, gensisBlockSignature } = ctx.request.body
-    //     const { uid, role } = ctx.userInfo!
-    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-    //     const nodeInfo = await this.__nodeDB.getOneData(
-    //         { hostname, gensisBlockSignature },
-    //         {},
-    //         { _id: 0, gensisBlockSignature: 1, password: 1, port: 1, creator: 1 }
-    //     )
-    //     if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-    //     if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-    //     const secrets: { key: string; secondKey?: string }[] = Object.values(accounts)
-    //     const addresses: string[] = Object.keys(accounts)
-    //     const results = await this.__operationalHelper.setAndBindIdentity(
-    //         hostname,
-    //         nodeInfo.port,
-    //         nodeInfo.password,
-    //         uid,
-    //         gensisBlockSignature,
-    //         secrets,
-    //         addresses
-    //     )
-    //     const respData = baseUtil.calcResult(results, '绑定身份')
-    //     this.__logOpHelper.logOp(ctx, '绑定身份', respData)
-    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
-    // }
 
     /**
      * 批量添加身份
@@ -317,7 +241,8 @@ export class RemoteOp {
             respData.failInfo.push(...result.failInfo)
             respData.successInfo.push(...result.successInfo)
         }
-        this.__logOpHelper.logOp(ctx, '绑定身份', respData)
+        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+        this.__logOpHelper.logOp(ctx, '绑定身份', targetEmails, respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -365,6 +290,8 @@ export class RemoteOp {
         }
         const results = await Promise.all(promiseArr)
         const respData = baseUtil.calcResult(results, '关闭节点')
+        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+        this.__logOpHelper.logOp(ctx, '关闭节点', targetEmails, respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -467,6 +394,8 @@ export class RemoteOp {
         }
         const results = await Promise.all(promiseArr)
         const respData = baseUtil.calcResult(results, '修改密码')
+        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+        this.__logOpHelper.logOp(ctx, '修改密码', targetEmails, respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -527,7 +456,7 @@ export class RemoteOp {
     }
 
     /**
-     * 批量刪除節點
+     * 批量删除节点
      */
     @SetApiTag('DEL_NODE_BATCH')
     async delNodeBatch(ctx: KoaContext<'DEL_NODE_BATCH'>) {
@@ -539,6 +468,14 @@ export class RemoteOp {
             if (role !== ROLE.SUPER_ADMIN && node.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `hostname: ${node.hostname}`)
         }
         await this.__operationalHelper.deleteNodeBatch(nodeIds, gensisBlockSignature)
+        const respData: BFChainGodEyes.ApiRetData = {
+            successCount: nodeIds.length,
+            failCount: 0,
+            successInfo: nodeIds,
+            failInfo: [],
+        }
+        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+        this.__logOpHelper.logOp(ctx, '删除节点', targetEmails, respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -658,7 +595,8 @@ export class RemoteOp {
         }
         const results = await Promise.all(promiseArr)
         const respData = baseUtil.calcResult(results, '修改配置')
-        this.__logOpHelper.logOp(ctx, '修改配置', respData, `config:${format(config)}`)
+        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+        this.__logOpHelper.logOp(ctx, '修改配置', targetEmails, respData, `config:${format(config)}`)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -666,22 +604,18 @@ export class RemoteOp {
     async addTask(ctx: KoaContext<'ADD_SCHEDULED_TASK'>) {
         const { name, data, time, height, nodeIds, gensisBlockSignature, type } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeList = await this.__nodeDB.model.find({ _id: { $in: nodeIds } }, { _id: 1 }).lean()
+        const nodeList = await this.__nodeDB.model.find({ _id: { $in: nodeIds } }, { _id: 1, name: 1, hostname: 1 }).lean()
         const groupId = baseUtil.uuidv1()
+        await this.__taskManager.creatTaskTemple({ name, execOn: { time: new Date(time), height }, args: data, type, groupId, gensisBlockSignature })
         for (const node of nodeList) {
-            const { _id } = node
-            await this.__taskManager.creatTask({
-                name,
-                args: data,
-                nodeId: _id,
-                gensisBlockSignature,
-                execOn: {
-                    height,
-                    time: new Date(time),
+            await this.__taskManager.creatTask(
+                {
+                    nodeHostname: node.hostname,
+                    nodeName: node.name,
+                    nodeId: node._id,
                 },
-                type,
-                groupId,
-            })
+                groupId
+            )
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, groupId)
     }
@@ -690,7 +624,7 @@ export class RemoteOp {
     async setTask(ctx: KoaContext<'EDIT_SCHEDULED_TASK'>) {
         const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const tasks = await this.__scheduledTaskDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { nodeId: 1 }).lean()
+        const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { nodeId: 1 }).lean()
         const alreadyExistTasks: string[] = []
         for (const task of tasks) {
             alreadyExistTasks.push(task.nodeId)
@@ -718,14 +652,58 @@ export class RemoteOp {
     }
 
     @SetApiTag('GET_SCHEDULED_TASK_LIST')
-    async getTaskList(ctx: KoaContext<'GET_SCHEDULED_TASK_LIST'>) {
-        let { gensisBlockSignature, groupId, limit, offset } = ctx.request.query
+    async getTaskGroupList(ctx: KoaContext<'GET_SCHEDULED_TASK_LIST'>) {
+        let { gensisBlockSignature, limit, offset } = ctx.request.query
+        const results: {
+            type: TASK_TYPE
+            execOn: {
+                height: number
+                time: Date
+            }
+            name: string
+            finishCount: number
+            totalCount: number
+            groupId: string
+            status: TASK_GROUP_STATUS
+        }[] = []
         limit = (Number.isInteger(limit as any) ? limit : 20) as number
         offset = (Number.isInteger(offset as any) ? offset : 0) as number
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const query: { groupId?: string } = {}
-        if (groupId) query['groupId'] = groupId
-        const results = await this.__scheduledTaskDB.model.find(query).limit(limit).skip(offset).lean()
+        const taskTempleInfos = await this.__scheduledTaskDB.model.find({}).limit(limit).skip(offset).lean()
+        for (const taskTemple of taskTempleInfos) {
+            const { type, execOn, name, groupId } = taskTemple
+            const { finishCount, totalCount, status } = await this.__scheduledTaskRecordDB.getGroupStatusByGroupId(groupId)
+            results.push({
+                type,
+                execOn,
+                name,
+                groupId,
+                finishCount,
+                totalCount,
+                status,
+            })
+        }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
+    }
+
+    @SetApiTag('GET_SCHEDULED_TASK_TEMPLE')
+    async getTaskTemple(ctx: KoaContext<'GET_SCHEDULED_TASK_TEMPLE'>) {
+        let { gensisBlockSignature, groupId } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const taskTemple = await this.__scheduledTaskDB.model.findOne({ groupId }, { _id: 0 }).lean()
+        if (!taskTemple) throw new CustomError(RESPONSE_CODE.TASK_TEMPLE_NOT_EXIST)
+        const nodes = await this.__scheduledTaskRecordDB.getNodeIdsByGroupId(groupId)
+        const { status } = await this.__scheduledTaskRecordDB.getGroupStatusByGroupId(groupId)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, Object.assign(taskTemple, { nodes, status }))
+    }
+
+    @SetApiTag('GET_SCHEDULED_TASK_RECORD')
+    async getTaskGroupRecord(ctx: KoaContext<'GET_SCHEDULED_TASK_RECORD'>) {
+        let { gensisBlockSignature, limit, offset, groupId } = ctx.request.query
+        limit = (Number.isInteger(limit as any) ? limit : 20) as number
+        offset = (Number.isInteger(offset as any) ? offset : 0) as number
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const taskRecords = await this.__scheduledTaskRecordDB.model.find({ groupId }, { _id: 0, createdAt: 0 }).limit(limit).skip(offset).lean()
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, taskRecords)
     }
 }

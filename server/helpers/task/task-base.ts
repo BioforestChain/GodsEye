@@ -8,13 +8,15 @@ import { taskEventEmitter } from './taskEvent'
 import * as schedule from 'node-schedule'
 import { logger } from '../../logger'
 import { NodeDB } from '../../db/nodeDB'
+import { ScheduledTaskRecordDB } from '../../db/scheduledTaskRecordDB'
 
 export abstract class Task<T extends BFChainGodEyes.TaskTypeKey = any> {
     constructor(
-        public task: BFChainGodEyesMongoModel.ScheduledTaskMongoModel<T>,
+        public task: BFChainGodEyes.ScheduledTask<T>,
         protected __nodeManageApi: NodeManageApi,
         protected __gensisBlockInfoDB: GensisBlockInfoDB,
-        protected __nodeDB: NodeDB
+        protected __nodeDB: NodeDB,
+        protected __scheduledTaskRecordDB: ScheduledTaskRecordDB
     ) {}
 
     protected _timer: schedule.Job | undefined
@@ -31,7 +33,19 @@ export abstract class Task<T extends BFChainGodEyes.TaskTypeKey = any> {
     }
 
     async save() {
-        await this.task.save()
+        const newInfo = {
+            groupId: this.groupId,
+            result: this.result,
+            nodeId: this.nodeId,
+            nodeName: this.task.nodeName,
+            nodeHostname: this.task.nodeHostname,
+            status: this.status,
+        }
+        const info = await this.__scheduledTaskRecordDB.model.findOneAndUpdate({ groupId: this.groupId, nodeId: this.nodeId }, newInfo, {
+            upsert: true,
+            new: true,
+        })
+        this.id = info._id
     }
 
     set status(value: TASK_STATUS) {
@@ -59,6 +73,10 @@ export abstract class Task<T extends BFChainGodEyes.TaskTypeKey = any> {
 
     set name(value: string) {
         this.task.name = value
+    }
+
+    set id(value: string) {
+        this.task._id = value
     }
 
     get id() {
@@ -163,7 +181,7 @@ export abstract class Task<T extends BFChainGodEyes.TaskTypeKey = any> {
             this.status = TASK_STATUS.FINISH
             this.result = {
                 success: false,
-                message: e.message || e,
+                message: e.message || e.code || e,
             }
             await this.save()
         }
@@ -179,14 +197,3 @@ export abstract class Task<T extends BFChainGodEyes.TaskTypeKey = any> {
         await this._childExec()
     }
 }
-
-// @Injectable()
-// export abstract class TaskManager {
-//     constructor(private __scheduledTaskDB: ScheduledTaskDB) {}
-
-//     abstract getAllUndoneTaskFromDb(): Task[]
-
-//     async getTasksByGroupId(groupId: string) {
-//         return await this.__scheduledTaskDB.model.find({ groupId }).lean()
-//     }
-// }

@@ -127,9 +127,28 @@ export declare namespace BFChainGodEyes {
             /**超时时间 */
             timeout: number
         }
-        /**是否开启飞书消息 */
-        isOpenLarkEmit: boolean
+        /**日志等级 */
         logLevel: 'debug' | 'info' | 'error'
+        /**通知设置 */
+        notice: {
+            /**是否开启飞书通知 */
+            larkEnable: boolean
+            /**是否开启邮件通知 */
+            emailEnable: boolean
+            /**节点监控设置 */
+            nodeMonitor: {
+                /**节点cpu占用大于此百分比时将发送通知,取值范围0~100的整数,0为不监控该值 */
+                cpu: number
+                /**节点内存占用大于此百分比时将发送通知,取值范围0~100的整数,0为不监控该值 */
+                memory: number
+                /**节点硬盘占用大于此百分比时将发送通知,取值范围0~100的整数,0为不监控该值 */
+                disk: number
+                /**区块落后数大于此值时将发送通知,取值范围0~正无穷的整数,0为不监控该值*/
+                behindHeight: number
+                /**通知周期,下一次发通知至少需要等待的时间,取值范围1~72,范围小时*/
+                noticeCycle: number
+            }
+        }
     }
 
     type MongoConfigModel = {
@@ -181,6 +200,7 @@ export declare namespace BFChainGodEyes {
 
     /**节点信息 */
     type NodeInfo = {
+        _id: string
         /**节点名称 */
         name?: string
         /**矿机添加人的uid */
@@ -276,14 +296,37 @@ export declare namespace BFChainGodEyes {
         }
     }
 
-    /**计划任务 */
-    type ScheduledTask<T extends TaskTypeKey = any> = {
+    /**计划任务的执行结果 */
+    type ScheduledTaskRecord = {
+        _id: string
+        /**任务名可以重复,用这个字段来标识本组任务 */
+        groupId: string
+        result: {
+            success: boolean
+            message: string
+        } | null
+        /**节点id */
+        nodeId: string
+        /**展示用 */
+        nodeName?: string
+        /**展示用,最后执行的时候可能不在此hostname上 */
+        nodeHostname: string
+        /**任务状态 */
+        status: import('../common').TASK_STATUS
+    }
+
+    /**计划任务模板  */
+    type ScheduledTaskTemple<T extends TaskTypeKey = any> = {
         /**任务名 */
         name: string
         /**任务名可以重复,用这个字段来标识本组任务 */
         groupId: string
-        /**节点id */
-        nodeId: string
+        // /**节点id */
+        // nodeId: string
+        // /**展示用 */
+        // nodeName?: string
+        // /**展示用,最后执行的时候可能不在此hostname上 */
+        // nodeHostname: string
         /**链签名 */
         gensisBlockSignature: string
         // /**任务类型 */
@@ -292,16 +335,18 @@ export declare namespace BFChainGodEyes {
         alternateField?: any
         // /**任务参数 */
         // args: GetChild<ScheduledTaskArg, T>
-        /**任务状态 */
-        status: import('../common').TASK_STATUS
+        // /**任务状态 */
+        // status: import('../common').TASK_STATUS
         /**任务执行条件,区块高度和时间 */
         execOn: {
             time: Date
             height: number
         }
         /**任务执行结果 */
-        result?: any
+        // result?: any
     } & GetChild<TaskExFields, T>
+
+    type ScheduledTask<T extends TaskTypeKey = any> = ScheduledTaskTemple<T> & ScheduledTaskRecord
 
     // type ScheduledTask<T extends TaskTypeKey = any> = MixinType<SubScheduledTask<T>, GetChild<TaskExFields, T>>
 

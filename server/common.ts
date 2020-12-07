@@ -5,6 +5,21 @@ export enum BCF_ERROR_CODE {
     SYSTEMKEY_INCORRECT = '31001',
 }
 
+/**问题节点的问题类型,你有甚么问题? */
+export enum PROMBLE_TYPE {
+    CPU = 'cpu',
+    DISK = 'disk',
+    MEMORY = 'memory',
+    BEHIND_HEIGHT = 'behindHeight',
+}
+
+/**任务组状态 */
+export enum TASK_GROUP_STATUS {
+    RUNNING,
+    STOP,
+    COMPLETE,
+}
+
 export enum HTTP_STATUS_CODE {
     OK = 200,
     BAD_REQUEST = 400,
@@ -195,6 +210,10 @@ export enum RESPONSE_CODE {
     // HAVE_TASK_FINISHED = 10158,
     /**节点已存在此任务 */
     NODE_ALREADY_HAVE_THIS_TASK = 10158,
+    /**任务模板不存在 */
+    TASK_TEMPLE_NOT_EXIST = 10159,
+    /**已有任务完成 */
+    HAVE_TASK_DONE = 10160,
 }
 
 export enum HTTP_METHODS {
@@ -368,6 +387,14 @@ export const API_OPTION = {
     STOP_SCHEDULED_TASK: { method: HTTP_METHODS.DELETE, path: '/task', auth: 4 },
     /**获取计划任务列表 */
     GET_SCHEDULED_TASK_LIST: { method: HTTP_METHODS.GET, path: '/task/list', auth: 4 },
+    /**获取计划任务记录 */
+    GET_SCHEDULED_TASK_RECORD: { method: HTTP_METHODS.GET, path: '/task/record', auth: 4 },
+    /**获取任务模板 */
+    GET_SCHEDULED_TASK_TEMPLE: { method: HTTP_METHODS.GET, path: '/task/temple', auth: 4 },
+    /**获取问题节点信息(数量) */
+    GET_PROBLEMTIC_NODE_INFO: { method: HTTP_METHODS.GET, path: '/problemticNode/info', auth: 4 },
+    /**获取问题节点详情 */
+    GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -380,6 +407,7 @@ export enum CHAIN_API_PATH {
     GET_SYSTEM_CONFIG = 'post/api/system/getSystemConfigInfoDetail',
     SAFETY_CLOSE = 'post/api/system/safetyClose',
     GET_LAST_BLOCK = 'get/api/basic/getLastBlock',
+    GET_SYSTEM_STATUS = 'post/api/system/systemStatus',
     // GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
     // RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
     // VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',
