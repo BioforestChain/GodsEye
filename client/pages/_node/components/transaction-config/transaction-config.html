@@ -44,7 +44,7 @@
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
     <div class="label">是否使用配置手续费</div>
     <div class="item" formGroupName="autoVote">
-      <ion-toggle [disabled]="!enableAutoVote" [attr.disabled]="!enableAutoVote" formControlName="useConfigFee"></ion-toggle>
+      <ion-toggle [disabled]="!enableAutoVote" formControlName="useConfigFee"></ion-toggle>
     </div>
   </div>
   <div class="item-input" [class.disabled]="!useConfigFee">

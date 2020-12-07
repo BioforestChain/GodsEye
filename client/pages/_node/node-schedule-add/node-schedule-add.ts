@@ -61,6 +61,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       case('view'): return '查看任务'
     }
   }
+  dateTimeMin = new Date()
   get canSubmit() {
     return this.form.status === 'VALID' && this.form.controls['nodeIds'].value.length > 0 && this.hasConfig
   }
