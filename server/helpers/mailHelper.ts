@@ -64,6 +64,21 @@ export class MailHelper {
     }
 
     /**
+     * 发送通知邮件
+     * @param to
+     * @param text
+     */
+    async sendNoticeMail(to: string, text: string) {
+        if (configHelper.baseConfig.notice.emailEnable === false) return
+        try {
+            const subject = '上帝之眼通知服务'
+            return await this.sendTextMail(to, subject, text)
+        } catch (e) {
+            logger.error(e)
+        }
+    }
+
+    /**
      * 发送新增用户时的邮件
      * @param to
      * @param password

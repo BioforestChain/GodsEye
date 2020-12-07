@@ -141,6 +141,7 @@ form.config-form {
       padding-bottom: 0;
       display: flex;
       flex-direction: column;
+      margin-bottom: $size-8;
       &:before {
         @extend .little-triangle;
         top: -.8rem;

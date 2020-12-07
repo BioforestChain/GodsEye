@@ -9,13 +9,4 @@ export class ScheduledTaskDB extends Database<BFChainGodEyesMongoModel.Scheduled
     constructor(private _mongoClient: MongoClient) {
         super(_mongoClient.mongoDb.modScheduledTask, 'ScheduledTaskDB')
     }
-
-    /**
-     * 该组任务是否已有执行结束的
-     * @param groupId
-     */
-    async haveTaskFinishedInGroup(groupId: string) {
-        const info = await this.model.findOne({ groupId, status: { $in: [TASK_STATUS.FINISH, TASK_STATUS.IN_EXECUTION] } })
-        return !!info
-    }
 }

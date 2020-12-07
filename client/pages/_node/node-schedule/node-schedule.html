@@ -14,12 +14,11 @@
       <div class="schedule-content-header"><span class="left">{{ item.name }}</span> <span class="right">{{ getStatusName(item.status) }}</span></div>
       <div class="schedule-content-item">执行高度： {{ item.height }}</div>
       <div class="schedule-content-item">任务类型： {{ item.type === 0 ? '设置节点配置' : '未知' }}</div>
-      <div class="schedule-content-operate">
-        <!--<div class="btn delete" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>删除任务</div>-->
+      <div class="schedule-content-operate" (click)="$event.stopPropagation()">
+        <div class="btn delete" (click)="deleteOrStopSchedule('删除任务', item.groupId)" *ngIf="item.status === 0" mat-ripple>删除任务</div>
         <div class="btn delete" *ngIf="item.status === 0" [routerLink]="'/node/schedule-add/edit/' + item.groupId" routerDirection="forward" mat-ripple>编辑任务</div>
-        <!--<div class="btn play" (click)="startSchedule(item._id)" *ngIf="item.status === 0" mat-ripple>启动任务</div>-->
-        <div class="btn play" (click)="deleteOrStopSchedule(item._id)" *ngIf="item.status === 1" mat-ripple>终止任务</div>
-        <div class="btn log" *ngIf="item.status === 1 || item.status === 2" routerLink="/node/schedule-log" routerDirection="forward" mat-ripple>查看日志</div>
+        <div class="btn play" (click)="deleteOrStopSchedule('终止任务', item.groupId)" *ngIf="item.status === 1" mat-ripple>终止任务</div>
+        <div class="btn play" *ngIf="item.status === 1 || item.status === 2" [routerLink]="'/node/schedule-log/' + item.groupId" routerDirection="forward" mat-ripple>查看日志</div>
       </div>
     </li>
   </ul>

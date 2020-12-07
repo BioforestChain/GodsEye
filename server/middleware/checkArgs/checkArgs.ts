@@ -183,6 +183,12 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             return args
         },
+        GET_SCHEDULED_TASK_RECORD: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            if (args.limit) args.limit = Number(args.limit)
+            if (args.offset) args.offset = Number(args.offset)
+            return args
+        },
     }
 
     private _specialErrorHandleApi: {

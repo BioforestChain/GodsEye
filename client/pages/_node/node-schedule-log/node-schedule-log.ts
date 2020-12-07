@@ -4,7 +4,7 @@ import { ViewWillEnter, LoadingController, ViewWillLeave, NavController } from '
 import { Api } from '@app/app.api'
 import { ActivatedRoute } from '@angular/router'
 import { SnackBar } from '@helpers/snackbar'
-import { AppService } from '@app/app.service'
+import { AppService, ChainInfo } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService } from '@pages/_node/node.service'
@@ -26,10 +26,35 @@ export class NodeScheduleLog implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {}
   animationDuration = AnimationDuration
-  type: 1 | 2 | 3 = 1
+  selectedIndex: 0 | 1 | 2 = 0
+  chainInfo: ChainInfo = this.appService.getChainInfo()
+  groupId
+  taskRecordList = []
+  runningTaskRecordList = []
+  successTaskRecordList = []
+  failTaskRecordList = []
   ionViewWillEnter() {
+    this.groupId = this.route.snapshot.paramMap.get('groupId')
+    this.reload()
   }
 
   ionViewWillLeave() {
+  }
+  @asyncLoadingGenerator()
+  async reload(event?) {
+    try {
+      const res = await this.api.getScheduledTaskRecord({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
+      if (res.code === 0) {
+        this.taskRecordList = res.data
+        this.runningTaskRecordList = this.taskRecordList.filter(item => item.status === 0)
+        this.successTaskRecordList = this.taskRecordList.filter(item => item.result.success)
+        this.failTaskRecordList = this.taskRecordList.filter(item => !item.result.success)
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+        this.nav.back()
+      }
+    } finally {
+      if (event) event.target.complete()
+    }
   }
 }

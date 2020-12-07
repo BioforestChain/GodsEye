@@ -1,13 +1,13 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>{{ '新建任务' | fanyi}}</ion-title>
+    <ion-title>{{ title | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="split-block"></div>
-  <form class="config-form" #formDirective [formGroup]="form" autocomplete="off">
+  <form class="config-form" [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
     <div class="item-input">
       <div class="label">任务名称</div>
       <div class="item">
@@ -48,6 +48,9 @@
         <div class="label">执行节点</div>
         <div class="item">{{ form.controls['nodeIds'].value.length || '请选择' }}<span class="i-icon icon_more"></span></div>
       </div>
+      <ul class="popup-content-view" *ngIf="mode === 'view'">
+        <li *ngFor="let item of nodes">{{ item.nodeName }}: {{ item.nodeHostname }}</li>
+      </ul>
       <mat-error *ngIf="form.controls['nodeIds'].value.length === 0">
         未选择任何节点
       </mat-error>
@@ -60,7 +63,7 @@
       <mat-error *ngIf="!hasConfig">
         未选择任何任务类型
       </mat-error>
-      <div class="custom-content">
+      <div class="custom-content" *ngIf="mode !== 'view'">
         <ul>
           <li *ngFor="let item of configComponent, let i = index" [class.active]="config[getConfigKey(item.key)]">
             <div (click)="showConfigModal(i)" matRipple class="config-btn">{{ item.name }}</div>
@@ -73,5 +76,11 @@
       <button class="normal" mat-button (click)="submit()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
     </div>
   </form>
+  <div class="fixed-footer" *ngIf="mode === 'view'">
+    <div class="stroke-btn" (click)="deleteOrStopSchedule('删除任务', groupId)" *ngIf="status === 0" mat-ripple>删除任务</div>
+    <div class="stroke-btn" (click)="deleteOrStopSchedule('终止任务', groupId)" *ngIf="status === 1" mat-ripple>终止任务</div>
+    <div class="stroke-btn" *ngIf="status === 0" [routerLink]="'/node/schedule-add/edit/' + groupId" routerDirection="forward" mat-ripple>编辑任务</div>
+    <div class="stroke-btn light" *ngIf="status === 1 || status === 2" [routerLink]="'/node/schedule-log/' + groupId" routerDirection="forward" mat-ripple>查看日志</div>
+  </div>
 </ion-content>
 

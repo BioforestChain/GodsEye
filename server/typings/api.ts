@@ -728,9 +728,45 @@ export interface Apis {
             body: {}
             query: {
                 gensisBlockSignature: string
-                groupId?: string
                 limit?: number
                 offset?: number
+            }
+        }
+    }
+    GET_SCHEDULED_TASK_RECORD: {
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+                groupId: string
+                limit?: number
+                offset?: number
+            }
+        }
+    }
+    GET_PROBLEMTIC_NODE_INFO: {
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+            }
+        }
+    }
+    GET_PROBLEMTIC_NODE_DETAILS: {
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+                type: import('../common').PROMBLE_TYPE
+            }
+        }
+    }
+    GET_SCHEDULED_TASK_TEMPLE: {
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+                groupId: string
             }
         }
     }

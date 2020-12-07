@@ -1,5 +1,5 @@
 import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
-import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE, TASK_TYPE } from '../../common'
+import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE, TASK_TYPE, PROMBLE_TYPE } from '../../common'
 import { RuleCheckOption } from './ruleCheckOption'
 import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
@@ -505,6 +505,12 @@ export class CheckRule {
     }
 
     @bindThis
+    async problemticNodeType(arg: any, ctx: KoaContext) {
+        if (arg !== PROMBLE_TYPE.BEHIND_HEIGHT && arg !== PROMBLE_TYPE.CPU && arg !== PROMBLE_TYPE.DISK && arg !== PROMBLE_TYPE.MEMORY)
+            throw 'should be a PROMBLE_TYPE'
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let nodeId in arg) {
@@ -584,6 +590,7 @@ export class CheckModel {
             integerGte2,
             identities,
             taskType,
+            problemticNodeType,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -916,9 +923,25 @@ export class CheckModel {
             },
             GET_SCHEDULED_TASK_LIST: {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
-                groupId: crco([stringOfLengthGT0], undefined, true),
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
+            },
+            GET_SCHEDULED_TASK_RECORD: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
+                groupId: crco([stringOfLengthGT0]),
+            },
+            GET_PROBLEMTIC_NODE_INFO: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            GET_PROBLEMTIC_NODE_DETAILS: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                type: crco([problemticNodeType]),
+            },
+            GET_SCHEDULED_TASK_TEMPLE: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                groupId: crco([stringOfLengthGT0]),
             },
         }
         return ruleConfigs
