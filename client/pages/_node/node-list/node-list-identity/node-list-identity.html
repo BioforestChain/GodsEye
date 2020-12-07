@@ -16,9 +16,9 @@
         </li>
       </ul>
       <ng-template #fixedViewDis>
-        <div class="tabs-nav-footer" *ngIf="disassociateList && disassociateList.length > 0">
+        <div class="fixed-footer" *ngIf="disassociateList && disassociateList.length > 0">
           <span mat-ripple class="i-icon icon_del" (click)="deleteIdentity()"></span>
-          <div class="associate-btn" routerLink="../identity-associate/identity" routerDirection="forward" mat-ripple>关联节点</div>
+          <div class="stroke-btn light" routerLink="../identity-associate/identity" routerDirection="forward" mat-ripple>关联节点</div>
         </div>
       </ng-template>
 
@@ -34,10 +34,10 @@
         </li>
       </ul>
       <ng-template #fixedView>
-        <div class="tabs-nav-footer" *ngIf="associateList.length > 0">
+        <div class="fixed-footer" *ngIf="associateList.length > 0">
   <!--        <span mat-ripple class="i-icon icon_del" (click)="deleteIdentity('unbindList')"></span>-->
-          <div class="disassociate-btn" mat-ripple (click)="disassociateIdentity()">解除关联</div>
-          <div class="bind-btn" mat-ripple (click)="bindIdentity()">绑定节点</div>
+          <div class="stroke-btn" mat-ripple (click)="disassociateIdentity()">解除关联</div>
+          <div class="stroke-btn light" mat-ripple (click)="bindIdentity()">绑定节点</div>
         </div>
       </ng-template>
       <div class="empty empty-person" *ngIf="associateList.length === 0">已关联的身份列表为空</div>

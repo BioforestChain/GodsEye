@@ -33,12 +33,14 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     height: new FormControl('', [Validators.required, Validators.min(1)]),
     time: new FormControl('', [Validators.required]),
     nodeIds: new FormControl([]),
-    type: new FormControl(0, [Validators.required]),
+    // type: new FormControl(0, [Validators.required]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   config = {}
   groupId: string = null
   mode /*: 'add' | 'view' | 'edit'*/
+  nodes = []
+  status
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -51,6 +53,13 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     private zone: NgZone,
     private loadingController: LoadingController
   ) {
+  }
+  get title() {
+    switch(this.mode) {
+      case('add'): return '新建任务'
+      case('edit'): return '编辑任务'
+      case('view'): return '查看任务'
+    }
   }
   get canSubmit() {
     return this.form.status === 'VALID' && this.form.controls['nodeIds'].value.length > 0 && this.hasConfig
@@ -71,14 +80,20 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
 
     } else {
       this.groupId = this.route.snapshot.paramMap.get('groupId')
-      const res = await this.api.getScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+      const res = await this.api.getScheduledTaskTemple({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
       if (res.code === 0) {
-        const schedule = res.data.find(item => item.groupId === this.hasConfig)
-        if (!schedule) {
-          this.snackBar.error(`任务不存在`)
-          this.nav.back()
+        this.form.setValue({
+          name: res.data.name,
+          height: res.data.execOn.height,
+          time: res.data.execOn.time,
+          nodeIds: res.data.nodes.map(item =>item.nodeId),
+        })
+        this.config = res.data.args
+        if (this.mode === 'view') {
+          this.nodes = res.data.nodes
+          this.status = res.data.status
+          this.form.disable()
         }
-        // this.form.patchValue(schedule)
       } else {
         this.snackBar.error(`r_${res.code}`)
         this.nav.back()
@@ -138,6 +153,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     await this.readConfigModal.present()
   }
   async openNodeModal() {
+    if (this.mode === 'view') return
     this.nodeModal = await this.modal.create({
       component: ModalSyncConfig,
       componentProps: {
@@ -155,7 +171,6 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (!this.canSubmit) return
     const value = this.form.value
-    console.log(value)
     const params = Object.assign(
       {},
       { ...value },
@@ -163,9 +178,46 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       { data: this.config },
       { gensisBlockSignature: this.chainInfo.gensisBlockSignature },
     )
-    const res = await this.api.addScheduledTask(params)
+    if (this.mode === 'add') {
+      params.type = 0
+      const res = await this.api.addScheduledTask(params)
+      if (res.code === 0) {
+        this.snackBar.success('新建任务成功')
+        this.nav.back()
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
+    }
+    if (this.mode === 'edit') {
+      params.groupId = this.groupId
+      const res = await this.api.editScheduledTask(params)
+      if (res.code === 0) {
+        this.snackBar.success('新建任务成功')
+        this.nav.back()
+      } else {
+        this.snackBar.error(`r_${res.code}`)
+      }
+    }
+  }
+
+  deleteOrStopSchedule(content, groupId) {
+    const sub = this.confirm.open({
+      type: 'regular',
+      content: `确定要${content}？`,
+      btn1: 'cancel',
+      btn2: 'confirm',
+      // highlight
+    }).afterClosed().subscribe(async res => {
+      sub.unsubscribe()
+      if (res) this.doDeleteOrStopSchedule(groupId)
+    })
+  }
+  @asyncLoadingGenerator()
+  async doDeleteOrStopSchedule(groupId: string) {
+    // 后台判断删除或终止
+    const res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId })
     if (res.code === 0) {
-      this.snackBar.success('新建任务成功')
+      this.snackBar.success(`操作成功`)
       this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
