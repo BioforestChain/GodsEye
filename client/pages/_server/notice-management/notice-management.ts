@@ -1,0 +1,53 @@
+import { Component, ViewChild } from '@angular/core'
+import { Api, ApiAuthorizationRecord } from '@app/app.api'
+import { asyncLoadingGenerator } from '@helpers/decorators'
+import { SnackBar } from '@helpers/snackbar'
+import { LoadingController, NavController, ViewWillEnter } from '@ionic/angular'
+
+import { AppService } from '@app/app.service'
+import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import './notice-management.scss'
+
+@Component({
+  selector: 'notice-management',
+  templateUrl: 'notice-management.html',
+})
+export class NoticeManagement implements ViewWillEnter {
+  authorizationRecords: ApiAuthorizationRecord[] = []
+  constructor(private nav: NavController, private snackBar: SnackBar, private api: Api, public appService: AppService, private loadingController: LoadingController) {}
+  @ViewChild(FormGroupDirective) formDirective
+  form = new FormGroup({
+    cpu: new FormControl('', [Validators.required, Validators.min(1), Validators.max(100)]),
+    disk: new FormControl('', [Validators.required, Validators.min(1), Validators.max(100)]),
+    memory: new FormControl('', [Validators.required, Validators.min(1), Validators.max(100)]),
+    behindHeight: new FormControl('', [Validators.required, Validators.min(1)]),
+    emailEnable: new FormControl(true, [Validators.required]),
+    noticeCycle: new FormControl(12, [Validators.required, Validators.min(1), Validators.max(72)]),
+  })
+  @asyncLoadingGenerator()
+  async ionViewWillEnter() {
+    const res = await this.api.getNoticeConfig()
+    if (res.code === 0) {
+      this.form.setValue(res.data)
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+  get canSubmit() {
+    return this.form.status === 'VALID'
+  }
+  @asyncLoadingGenerator()
+  async submit() {
+    if (!this.canSubmit) {
+      return
+    }
+    const value = this.form.value
+    const res = await this.api.setNoticeConfig(value)
+    if (res.code === 0) {
+      this.snackBar.success('设置成功')
+      this.nav.back()
+    } else {
+      this.snackBar.error(`r_${res.code}`)
+    }
+  }
+}

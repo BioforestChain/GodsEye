@@ -460,6 +460,13 @@ export class Api {
   getScheduledTaskRecord(params: { gensisBlockSignature: string, groupId: string, limit?: number, offset?: number }) {
     return this.ajax.get('/task/record', params)
   }
+  // 通知管理
+  getNoticeConfig() {
+    return this.ajax.get('/notice/config')
+  }
+  setNoticeConfig(params: { emailEnable: boolean, cpu: number, memory: number, disk: number, behindHeight: number, noticeCycle: number }) {
+    return this.ajax.put('/notice/config', params)
+  }
   // 节点统计相关 --------------------------
   // 获取节点系统状态
   getSystemStatus(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?: Config) : Promise<GetSystemStatusResponse> {

@@ -4,6 +4,7 @@ import { Routes, RouterModule } from '@angular/router'
 
 import { PipesModule } from '@pipes/pipes.module'
 import { ComponentsModule } from '@components/components.module'
+import { DirectiveModule } from '@directives/directive.module'
 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
@@ -42,7 +43,7 @@ import { ChainAdd } from './chain-add/chain-add'
 import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
 import { ChainList } from './chain-list/chain-list'
 import { ChainListLeft } from './chain-list/chain-list-left/chain-list-left'
-import { DirectiveModule } from '@directives/directive.module'
+import { NoticeManagement } from './notice-management/notice-management'
 
 
 const routes: Routes = [
@@ -70,6 +71,8 @@ const routes: Routes = [
       { path: 'chain-list', component: ChainList },
       { path: 'chain-add', component: ChainAdd },
       { path: 'chain-admin-manage/:gensisBlockSignature', component: ChainAdminManage },
+      // notice
+      { path: 'notice-management', component: NoticeManagement },
 
       { path: '**', redirectTo: 'list' },
     ],
@@ -95,7 +98,9 @@ const routes: Routes = [
     LoginAccount, LoginForget, LoginVerify, LoginReset,
     // chain components
     ChainList, ChainAdd, ChainAdminManage,
-    ChainListLeft
+    ChainListLeft,
+    // notice
+    NoticeManagement
   ],
   imports: [
     IonicModule,
