@@ -10,7 +10,7 @@ import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService } from '@pages/_node/node-stat.service'
-import { of, Observable } from 'rxjs'
+import { defaultIfEmpty,tap } from 'rxjs/operators'
 
 @Component({
   selector: 'node-list-stat',
@@ -20,9 +20,9 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   // 当前查看的是第几个tab，从0开始
   viewIndex = 0
 
-  rewardsTotal = this.nodeStatService.getRewardsTotal()
+  rewardsTotal$ = this.nodeStatService.getRewardsTotal()
 
-  alert = this.nodeStatService.getAlertCount()
+  alert$ = this.nodeStatService.getAlertCount()
   count = {
     running: 0,
     closed: 0,
@@ -56,12 +56,18 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
     this.graphNodes = [this.graph0, this.graph1, this.graph2, this.graph3]
   }
   ngOnInit() {
-    const s = this.nodeStatService.NODE_COUNT.subscribe((x) => {
+    const s = this.nodeStatService.getStatNodeCount().subscribe((x) => {
+      if (!x) {
+        return
+      }
       this.count = x
       this.updatePieGraph(this.charts[3])
     })
     this.subs.push(s)
-    const s1 = this.nodeStatService.REWARDS.subscribe((x) => {
+    const s1 = this.nodeStatService.getRewards().subscribe((x) => {
+      if (!x) {
+        return
+      }
       console.log(`updating line graph`)
       this.rewards = x
       // 1周、6周、6个月

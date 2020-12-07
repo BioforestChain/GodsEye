@@ -89,6 +89,28 @@ export interface ApiSystemStatus {
 }
 export type GetSystemStatusResponse = ApiResponse<ProxiedResponse<ApiSystemStatus>>
 
+
+export interface ApiNodeStatAlertCount {
+  cpu: number, 
+  disk: number, 
+  memory: number, 
+  behindHeight: number 
+}
+export type GetNodeStatAlertCountResponse = ApiResponse<ApiNodeStatAlertCount>
+
+export type ApiNodeStatAlertDetailType = 'cpu' | 'memory' | 'disk' | 'behindHeight'
+
+export type GetNodeStatAlertDetailResponse = ApiResponse<{name?:string,hostname:string}[]>
+
+// 错误情况下不弹窗的callback
+export const silentCallback = (res, statusCode) => {
+  if (res.code === 0) {
+    return Promise.resolve(res)
+  } else {
+    return Promise.reject(res)
+  }
+}
+
 var Connection = Connection || {NONE:'none'}
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 @Injectable()
@@ -440,7 +462,15 @@ export class Api {
   }
   // 节点统计相关 --------------------------
   // 获取节点系统状态
-  getSystemStatus(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?) : Promise<GetSystemStatusResponse> {
+  getSystemStatus(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?: Config) : Promise<GetSystemStatusResponse> {
     return this.proxyNode({ apiPath: 'post/api/system/systemStatus', ...params }, config)
+  }
+  // 获取节点预警统计数量（CPU/内存/磁盘...)
+  getNodeStatAlertCount(params: { gensisBlockSignature: string }, config?: Config) : Promise<GetNodeStatAlertCountResponse>{
+    return this.ajax.get('/problemticNode/info', params, null, config)
+  }
+  // 获取节点预警详情
+  getNodeStatAlertDetail(params: { gensisBlockSignature: string, type: ApiNodeStatAlertDetailType }) : Promise<GetNodeStatAlertDetailResponse> {
+    return this.ajax.get('/problemticNode/details', params)
   }
 }
