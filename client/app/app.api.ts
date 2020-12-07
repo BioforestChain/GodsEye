@@ -429,8 +429,14 @@ export class Api {
   stopScheduledTask(params: { gensisBlockSignature: string, groupId: string }) {
     return this.ajax.delete('/task', params)
   }
-  getScheduledTask(params: { gensisBlockSignature: string, groupId?:string, limit?: number, offset?: number }) {
+  getScheduledTask(params: { gensisBlockSignature: string, limit?: number, offset?: number }) {
     return this.ajax.get('/task/list', params)
+  }
+  getScheduledTaskTemple(params: { gensisBlockSignature: string, groupId: string }) {
+    return this.ajax.get('/task/temple', params)
+  }
+  getScheduledTaskRecord(params: { gensisBlockSignature: string, groupId: string, limit?: number, offset?: number }) {
+    return this.ajax.get('/task/record', params)
   }
   // 节点统计相关 --------------------------
   // 获取节点系统状态

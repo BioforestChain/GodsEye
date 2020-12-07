@@ -1,2 +1,33 @@
 node-schedule-log {
+  ul.tabs-nav-body {
+    margin-bottom: 8.67rem;
+    li {
+      border-radius: 2px;
+      margin: 0 auto;
+      margin-top: $size-8;
+      width: 28.58rem;
+      background-color: #fff;
+      align-items: center;
+      padding: 1.33rem;
+      color: $color-text-subheading;
+      font-size: 1.16667rem;
+      .name {
+        font-weight: $semi-bold;
+        color: $color-dark;
+      }
+      .ip {
+        margin-bottom: $size-4;
+        margin-top: $size-4;
+      }
+      .time {
+
+      }
+      .fail {
+        color: $color-danger;
+      }
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
 }

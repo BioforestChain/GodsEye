@@ -56,12 +56,24 @@ export class NodeSchedule implements ViewWillEnter, ViewWillLeave {
       default: return '未知'
     }
   }
+  deleteOrStopSchedule(content, groupId) {
+    const sub = this.confirm.open({
+      type: 'regular',
+      content: `确定要${content}？`,
+      btn1: 'cancel',
+      btn2: 'confirm',
+      // highlight
+    }).afterClosed().subscribe(async res => {
+      sub.unsubscribe()
+      if (res) this.doDeleteOrStopSchedule(groupId)
+    })
+  }
   @asyncLoadingGenerator()
-  async deleteOrStopSchedule(id: string) {
+  async doDeleteOrStopSchedule(groupId: string) {
     // 后台判断删除或终止
-    const res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: id })
+    const res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId })
     if (res.code === 0) {
-      this.snackBar.success(`删除成功`)
+      this.snackBar.success(`操作成功`)
       this.reload()
     } else {
       this.snackBar.error(`r_${res.code}`)

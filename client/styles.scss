@@ -736,3 +736,44 @@ p.dot-prefix {
     }
   }
 }
+
+.fixed-footer {
+  animation: appear-7 .8s forwards;
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  height: 7.67rem;
+  width: 100%;
+  background-color: rgba(255, 255, 255, .9);
+  padding: $size-8 3rem;
+  display: flex;
+  font-size: $size-16;
+  color: $color-main;
+  > * {
+    outline: none;
+    margin-left: $size-8;
+    &:first-child {
+      margin-left: 0;
+    }
+  }
+  span {
+    background-color: #fff;
+  }
+  .stroke-btn {
+    height: 3.66667rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(54, 74, 254, 0.5);
+    border-radius: 2px;
+    padding: 0 1.42rem;
+    &.light {
+      background-color: $color-main;
+      color: #fff;
+    }
+  }
+
+  > :last-child {
+    flex: 1
+  }
+}

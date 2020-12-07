@@ -87,7 +87,7 @@ const routes: Routes = [
       { path: 'identity-associate/:from', component: NodeIdentityAssociate },
       { path: 'schedule', component: NodeSchedule },
       { path: 'schedule-add/:mode/:groupId', component: NodeScheduleAdd },
-      { path: 'schedule-log', component: NodeScheduleLog },
+      { path: 'schedule-log/:groupId', component: NodeScheduleLog },
       { path: 'stat-reward', component: NodeStatReward },
       { path: 'stat-realtime-status', component: NodeStatRealtimeStatus },
       { path: 'stat-alert/:type', component: NodeStatAlert },
