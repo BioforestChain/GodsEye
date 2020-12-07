@@ -9,7 +9,8 @@
       <ul class="list list-type-stat">
           <li class="card card-type-stat" *ngFor="let x of nodeList">
               <p class="card-title">{{x.name}}</p>
-              <p class="card-sub-title">{{x.host}}</p>
+              <p class="card-sub-title">{{x.hostname}}</p>
           </li>
       </ul>
+      <div *ngIf="nodeList.length===0" class="empty">{{alertType}}预警节点列表为空</div>
   </ion-content>
