@@ -3,6 +3,8 @@ import { Injectable, bindThis } from '@bfchain/util'
 import { BaseUtil } from '../helpers/utils/baseUtil'
 import * as path from 'path'
 import * as fs from 'fs'
+import { LogOpHelper } from '../helpers/logOpHelper'
+import { BFChainGodEyes } from '../typings/types'
 import { logger } from '../logger'
 import { baseUtil } from '../helpers/utils'
 import { NodeDB } from '../db/nodeDB'
@@ -27,10 +29,12 @@ import { NodeIdentityDB } from '../db/NodeIdentityDB'
 import { AuthorizeRecordDB } from '../db/authorizeRecordDB'
 import { KoaContext } from '../typings/types'
 import { AuthorizingNode } from '../helpers/authorizingNode'
+import { NodeMonitor } from '../helpers/nodeMonitor/nodeMonitor'
 
 @Injectable()
 export class LocalOp {
     constructor(
+        private __logOpHelper: LogOpHelper,
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __nodeIdentityDB: NodeIdentityDB,
         private __userDB: UserDB,
@@ -45,7 +49,8 @@ export class LocalOp {
         private __chainDataAnalysisResultDB: ChainDataAnalysisResultDB,
         private __operationalHelper: OperationalHelper,
         private __authorizingNode: AuthorizingNode,
-        private __nodeDB: NodeDB
+        private __nodeDB: NodeDB,
+        private __nodeMonitor: NodeMonitor
     ) {}
 
     /**
@@ -194,11 +199,12 @@ export class LocalOp {
         const { role } = ctx.userInfo!
         const emails = Object.keys(bindData)
         // const chainss: string[][] = Object.values(bindData)
-        const users = await this.__userDB.model.find({ email: { $in: emails } }, { _id: 0, email: 1, role: 1 })
+        const users = await this.__userDB.model.find({ email: { $in: emails } }, { _id: 0, email: 1, role: 1, bindingGensisBlockSignatures: 1 })
         if (role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
         for (const user of users) {
             if (user.role !== ROLE.ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin`)
         }
+        const userInfos: any[] = []
         //删除不存在的gensisBlockSignature
         const existChains = await this.__gensisBlockInfoDB.model.find({}, { _id: 0, 'gensisBlock.signature': 1 }).lean()
         const gensisBlockSignatures = []
@@ -210,8 +216,20 @@ export class LocalOp {
             for (let chain of chains) {
                 if (!gensisBlockSignatures.includes(chain)) chains.delete(chain)
             }
-            await this.__userDB.model.updateOne({ email }, { $set: { bindingGensisBlockSignatures: [...chains] } })
+            const newUserInfo = await this.__userDB.model
+                .findOneAndUpdate({ email }, { $set: { bindingGensisBlockSignatures: [...chains] } }, { new: true })
+                .lean()
+            if (newUserInfo) userInfos.push(newUserInfo)
         }
+        //打该死的日志
+        this.__operationalHelper
+            .generateChainTagsByBindingGensisBlockSignatures(userInfos)
+            .then(() => {
+                this.__logOpHelper.changeManager(userInfos)
+            })
+            .catch((e) => {
+                logger.error(e)
+            })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -796,5 +814,21 @@ export class LocalOp {
             .sort({ updatedAt: -1 })
             .lean()
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, records)
+    }
+
+    @SetApiTag('GET_PROBLEMTIC_NODE_INFO')
+    async getProblemticNodeInfo(ctx: KoaContext<'GET_PROBLEMTIC_NODE_INFO'>) {
+        let { gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const results = await this.__nodeMonitor.getProblemticNodeCountByGensisBlockSignature(gensisBlockSignature)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
+    }
+
+    @SetApiTag('GET_PROBLEMTIC_NODE_DETAILS')
+    async getProblemticNodeDetails(ctx: KoaContext<'GET_PROBLEMTIC_NODE_DETAILS'>) {
+        let { gensisBlockSignature, type } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        const results = await this.__nodeMonitor.getProblemticNodesByGensisBlockSignatureAndType(gensisBlockSignature, type)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
     }
 }

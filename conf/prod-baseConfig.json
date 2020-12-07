@@ -51,6 +51,23 @@
   },
   "//logLevel": "日志等级:debug info error",
   "logLevel": "info",
-  "//isOpenLarkEmit": "是否开启飞书消息",
-  "isOpenLarkEmit": true
+  "notice": {
+    "//larkEnable": "是否开启飞书通知",
+    "larkEnable": false,
+    "//emailEnable": "是否开启邮件通知",
+    "emailEnable": false,
+    "//nodeMonitor": "节点监控设置",
+    "nodeMonitor": {
+      "//cpu": "节点cpu占用大于此百分比时将发送通知,取值范围0~100的整数,0为不监控该值",
+      "cpu": 90,
+      "//memory": "节点内存占用大于此百分比时将发送通知,取值范围0~100的整数,0为不监控该值",
+      "memory": 90,
+      "//disk": "节点硬盘占用大于此百分比时将发送通知,取值范围0~100的整数,0为不监控该值",
+      "disk": 90,
+      "//behindHeight": "区块落后数大于此值时将发送通知,取值范围0~正无穷的整数,0为不监控该值",
+      "behindHeight": 10,
+      "//noticeCycle": "通知周期,下一次发通知至少需要等待的时间,取值范围1~72,范围小时",
+      "noticeCycle": 24
+    }
+  }
 }

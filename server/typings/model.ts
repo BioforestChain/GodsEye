@@ -14,6 +14,7 @@ export declare type MongoModel = import('mongoose').Connection & {
     modNodeManageConfig: import('mongoose').Model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>
     modChainDataAnalysisResult: import('mongoose').Model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>
     modScheduledTask: import('mongoose').Model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>
+    modScheduledTaskRecord: import('mongoose').Model<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>
     modAuthorizationKey: import('mongoose').Model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>
     modAuthorizeRecord: import('mongoose').Model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>
 }
@@ -50,9 +51,13 @@ export declare namespace BFChainGodEyesMongoModel {
     type CachePersistenceInsertModel = { key: string; data: object }
     type CachePersistenceMongoModel = CachePersistenceInsertModel & MongooseDocument
 
-    //计划任务
-    type ScheduledTaskInsertModel<T> = BFChainGodEyes.ScheduledTask<T>
-    type ScheduledTaskMongoModel<T extends BFChainGodEyes.TaskTypeKey = any> = ScheduledTaskInsertModel<T> & MongooseDocument
+    //计划任务模板
+    type ScheduledTaskInsertModel = BFChainGodEyes.ScheduledTaskTemple
+    type ScheduledTaskMongoModel = ScheduledTaskInsertModel & MongooseDocument
+
+    //计划任务记录
+    type ScheduledTaskRecordInsertModel = BFChainGodEyes.ScheduledTaskRecord
+    type ScheduledTaskRecordMongoModel = ScheduledTaskRecordInsertModel & MongooseDocument
 
     //区块
     interface BlocksInsertModel extends BFChainCore.BlockJSON {

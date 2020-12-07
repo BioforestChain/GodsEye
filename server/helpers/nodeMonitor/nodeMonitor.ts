@@ -1,0 +1,228 @@
+import { configHelper } from '../config/configHelper'
+import { Injectable } from '@bfchain/util'
+import { NodeDB } from '../../db/nodeDB'
+import { NodeManageApi } from '../remote/nodeManageApi'
+import { UserDB } from '../../db/userDB'
+import { BFChainGodEyes } from '../../typings/types'
+import { logger } from '../../logger'
+import { ROLE, PROMBLE_TYPE } from '../../common'
+import { LogOpHelper } from '../logOpHelper'
+
+type NodeShowInfo = { name?: string; hostname: string }
+type ProblematicNodeCollection = { cpu: Set<NodeShowInfo>; disk: Set<NodeShowInfo>; memory: Set<NodeShowInfo>; behindHeight: Set<NodeShowInfo> }
+
+@Injectable({ singleton: true })
+export class NodeMonitor {
+    constructor(private __nodeDB: NodeDB, private __nodeManageApi: NodeManageApi, private __userDB: UserDB, private __logOpHelper: LogOpHelper) {
+        //todo 整一个专门检查配置的地方
+        const config = configHelper.baseConfig
+        if (!configHelper.baseConfig.notice) {
+            configHelper.baseConfig.notice = {
+                larkEnable: false,
+                emailEnable: false,
+                nodeMonitor: {
+                    cpu: 0,
+                    disk: 0,
+                    memory: 0,
+                    behindHeight: 0,
+                    noticeCycle: 12,
+                },
+            }
+        }
+        configHelper.setBaseConfig(config, true)
+    }
+
+    private __checkInterval: number = 5 * 60 * 1000
+    /**冷却的节点id和冷却结束时间,冷却期间只是不发邮件,飞书推送照旧 */
+    private __cdMap: Map<string, number> = new Map()
+    /**节点列表 */
+    private __nodeList: BFChainGodEyes.NodeInfo[] = []
+    /**问题节点map */
+    private __problematicNodeMap: Map<string, ProblematicNodeCollection> = new Map()
+    /**节点高度信息 */
+    private __nodeHeightMap: Map<string, { height: number; name?: string; hostname: string; gensisBlockSignature: string }> = new Map()
+    /**最高节点高度 */
+    private __maxHeight: number = 0
+    /**初始化问题节点map */
+    private __initProblematicNodeMap() {
+        this.__problematicNodeMap = new Map()
+    }
+
+    /**
+     * 获取问题节点
+     * @param gensisBlockSignature
+     */
+    getProblemticNodesByGensisBlockSignatureAndType(gensisBlockSignature: string, type: PROMBLE_TYPE) {
+        const problematicNodeCollection = this.__problematicNodeMap.get(gensisBlockSignature)
+        if (!problematicNodeCollection) return []
+        return [...problematicNodeCollection[type]]
+    }
+
+    /**
+     * 获取问题节点数量
+     * @param gensisBlockSignature
+     */
+    getProblemticNodeCountByGensisBlockSignature(gensisBlockSignature: string) {
+        const result = {
+            cpu: 0,
+            disk: 0,
+            memory: 0,
+            behindHeight: 0,
+        }
+        const problematicNodeCollection = this.__problematicNodeMap.get(gensisBlockSignature)
+        if (problematicNodeCollection) {
+            for (let type in problematicNodeCollection) {
+                result[type as PROMBLE_TYPE] += problematicNodeCollection[type as PROMBLE_TYPE].size
+            }
+        }
+        return result
+    }
+
+    /**
+     * 添加问题节点
+     * @param gensisBlockSignature
+     * @param problemType
+     * @param NodeShowInfo
+     */
+    private __addProblemticNode(gensisBlockSignature: string, problemType: PROMBLE_TYPE, NodeShowInfo: NodeShowInfo) {
+        let problematicNodeCollection = this.__problematicNodeMap.get(gensisBlockSignature)
+        if (!problematicNodeCollection) problematicNodeCollection = { cpu: new Set(), disk: new Set(), memory: new Set(), behindHeight: new Set() }
+        problematicNodeCollection[problemType].add(NodeShowInfo)
+        this.__problematicNodeMap.set(gensisBlockSignature, problematicNodeCollection)
+    }
+
+    private __noticeConfig = configHelper.baseConfig.notice
+
+    start() {
+        const { cpu, disk, memory, behindHeight } = this.__noticeConfig.nodeMonitor
+        const { larkEnable, emailEnable } = this.__noticeConfig
+        //以下两种情况甚至不需要开启定时器
+        if (cpu === 0 && disk === 0 && memory === 0 && behindHeight === 0) return
+        if (!larkEnable && !emailEnable) return
+        this.__check()
+    }
+
+    private async __getNodeList() {
+        this.__nodeList = await this.__nodeDB.model.find({}).lean()
+    }
+
+    /**
+     * 发送通知消息
+     * @param gensisBlockSignature
+     * @param text
+     */
+    private async __sendNotice(gensisBlockSignature: string, nodeId: string, text: string) {
+        const emails = []
+        const now = Date.now()
+        if (this.__cdMap.get(nodeId) && this.__cdMap.get(nodeId)! < now) {
+            //如果冷却时间没到 emails空数组,就不会发邮件
+        } else {
+            //冷却时间已到,或该节点未进入冷却,直接删了就行
+            const users = await this.__userDB.model
+                .find({ $or: [{ bindingGensisBlockSignatures: gensisBlockSignature }, { role: ROLE.SUPER_ADMIN }] }, { _id: 0, email: 1, name: 1 })
+                .lean()
+            for (const user of users) {
+                emails.push(user.email)
+            }
+            this.__cdMap.set(nodeId, now + this.__noticeConfig.nodeMonitor.noticeCycle * 60 * 60 * 1000)
+        }
+        this.__logOpHelper.commonNotice(text, emails)
+    }
+
+    /**
+     * 检查硬件使用率
+     */
+    private async __checkSystemUsage() {
+        const { cpu, disk, memory } = this.__noticeConfig.nodeMonitor
+        if (cpu === 0 && disk === 0 && memory === 0) return
+        for (const node of this.__nodeList) {
+            const { hostname, port, password, gensisBlockSignature, name, _id } = node
+            this.__nodeManageApi
+                .getSystemUsage(hostname, port, password, gensisBlockSignature)
+                .then(async (result) => {
+                    let msg = ``
+                    if (cpu && result.cpuUsage > cpu) {
+                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.CPU, { hostname, name })
+                        msg += `节点${hostname} cpu 使用率大于${cpu}%,`
+                    }
+                    if (disk && result.diskUsage > disk) {
+                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.DISK, { hostname, name })
+                        msg += `节点${hostname} 硬盘 使用率大于${cpu}%,`
+                    }
+                    if (memory && result.memUsage > memory) {
+                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.MEMORY, { hostname, name })
+                        msg += `节点${hostname} 内存 使用率大于${cpu}%,`
+                    }
+                    if (msg) {
+                        msg += '望知悉!'
+                        this.__sendNotice(gensisBlockSignature, _id, msg)
+                    }
+                })
+                .catch((e) => {
+                    logger.error(e)
+                })
+        }
+    }
+
+    /**
+     * 获取并记录节点高度
+     * @param hostname
+     * @param port
+     * @param password
+     * @param gensisBlockSignature
+     * @param nodeId
+     * @param name
+     */
+    private async __getNodeHeightPro(hostname: string, port: number, password: string, gensisBlockSignature: string, nodeId: string, name?: string) {
+        let result
+        try {
+            result = await this.__nodeManageApi.getHeight(hostname, port, password, gensisBlockSignature)
+            //变更最高高度
+            if (result > this.__maxHeight) this.__maxHeight = result
+        } catch (e) {
+            logger.error(e)
+        } finally {
+            if (result) this.__nodeHeightMap.set(nodeId, { height: result, name, hostname, gensisBlockSignature })
+        }
+    }
+
+    /**
+     * 检查高度落后
+     */
+    private async __checkHeight() {
+        const { behindHeight } = this.__noticeConfig.nodeMonitor
+        if (behindHeight === 0) return
+        this.__nodeHeightMap.clear()
+        this.__maxHeight = 0
+        const promiseArr = []
+        for (const node of this.__nodeList) {
+            const { hostname, port, password, gensisBlockSignature, name, _id } = node
+            promiseArr.push(this.__getNodeHeightPro.bind(this)(hostname, port, password, gensisBlockSignature, _id, name))
+        }
+        await Promise.all(promiseArr)
+        this.__nodeHeightMap.forEach((value, key) => {
+            if (value.height <= this.__maxHeight - this.__noticeConfig.nodeMonitor.behindHeight) {
+                const { gensisBlockSignature, name, hostname } = value
+                this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.BEHIND_HEIGHT, { name, hostname })
+                const msg = `节点${hostname},落后高度超过警戒值.`
+                this.__sendNotice(gensisBlockSignature, key, msg)
+            }
+        })
+    }
+
+    private async __check() {
+        try {
+            //重新获取node列表
+            await this.__getNodeList()
+            this.__initProblematicNodeMap()
+            //检查开始
+            this.__checkSystemUsage()
+            //这个检查需要等待所有节点的响应,所以等待
+            await this.__checkHeight()
+            setTimeout(this.__check, this.__checkInterval)
+        } catch (e) {
+            //定时任务暂定不再启动
+            logger.error(e)
+        }
+    }
+}

@@ -16,10 +16,18 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
     }
 
     static encryptPassword(password: string): string {
-        return crypto
-            .createHash('sha256')
-            .update(password)
-            .digest('hex')
+        return crypto.createHash('sha256').update(password).digest('hex')
+    }
+
+    async getEmailsByGensisBlockSignature(gensisBlockSignature: string) {
+        const emails = []
+        const users = await this.model.find({ bindingGensisBlockSignatures: gensisBlockSignature }, { _id: 0, email: 1 }).lean()
+        if (users && users.length) {
+            for (const user of users) {
+                emails.push(user.email)
+            }
+        }
+        return emails
     }
 
     /**把配置中的用户插入到数据库*/
@@ -56,10 +64,7 @@ export class UserDB extends Database<BFChainGodEyesMongoModel.UserInfoMongoModel
             logger.debug(`user:${[...arguments]}`)
             throw new Error(`checkUser email or password is not string`)
         }
-        const user = await this.model
-            .findOne({ email })
-            .select({ _id: 0 })
-            .lean()
+        const user = await this.model.findOne({ email }).select({ _id: 0 }).lean()
         if (!user) {
             throw new Error(`can't find user. email:${email}`)
         }

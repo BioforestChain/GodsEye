@@ -75,6 +75,36 @@ export class NodeManageApi {
     }
 
     /**
+     * 获取节点硬件使用率的百分比
+     * @param hostname
+     * @param port
+     * @param password
+     * @param gensisBlockSignature
+     */
+    async getSystemUsage(hostname: string, port: number, password: string, gensisBlockSignature: string) {
+        const nodeStatus = await this.request(
+            hostname,
+            port,
+            { verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER, verifyKey: password },
+            CHAIN_API_PATH.GET_SYSTEM_STATUS,
+            gensisBlockSignature
+        )
+        if (!nodeStatus.success) throw new Error('get node systemStatus error')
+        const { memStatus, diskSpace, cpuUsage } = nodeStatus.data.systemStatus
+        const result: { memUsage: number; diskUsage: number; cpuUsage: number } = { memUsage: 0, diskUsage: 0, cpuUsage: 0 }
+        if (memStatus) {
+            result.memUsage = Math.floor((1 - memStatus.freeMem / memStatus.totalmem) * 100)
+        }
+        if (diskSpace) {
+            result.diskUsage = Math.floor((1 - diskSpace.free / diskSpace.size) * 100)
+        }
+        if (cpuUsage) {
+            result.cpuUsage = Math.floor(cpuUsage * 100)
+        }
+        return result
+    }
+
+    /**
      * 绑定身份
      * @param hostname
      * @param port

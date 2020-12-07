@@ -272,20 +272,48 @@ function initDataBase(mongoDb: MongoModel) {
             name: { type: String, required: true },
             /**任务名可以重复,用这个字段来标识本组任务 */
             groupId: { type: String, required: true },
+            // /**节点名称 展示用 */
+            // nodeName: { type: String },
+            // /**节点hostname 展示用,最后执行的时候可能不在此hostname上 */
+            // nodeHostname: { type: String, required: true },
             /**任务类型 */
             type: { type: Number, required: true },
             /**备用字段,不同类型的任务有不同的用处 */
             alternateField: { type: Schema.Types.Mixed },
             /**任务参数 */
             args: { type: Schema.Types.Mixed, required: true },
-            /**节点id */
-            nodeId: { type: String, required: true },
+            // /**节点id */
+            // nodeId: { type: String, required: true },
             /**链签名 */
             gensisBlockSignature: { type: String, required: true },
-            /**任务状态 */
-            status: { type: Number, required: true },
+            // /**任务状态 */
+            // status: { type: Number, required: true },
             /**任务执行条件 */
             execOn: new Schema({ time: { type: Date, required: true }, height: { type: Number, required: true } }, { _id: false }),
+            // /**任务执行结果 */
+            // result: { type: Schema.Types.Mixed },
+        },
+        {
+            versionKey: false,
+            timestamps: true,
+        }
+    )
+    scheduledTaskSchema.index({ groupId: 1 }, { unique: true })
+    mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
+
+    /**计划任务记录表 */
+    const scheduledTaskRecordSchema = new Schema<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>(
+        {
+            /**任务名可以重复,用这个字段来标识本组任务 */
+            groupId: { type: String, required: true },
+            /**节点名称 展示用 */
+            nodeName: { type: String },
+            /**节点hostname 展示用,最后执行的时候可能不在此hostname上 */
+            nodeHostname: { type: String, required: true },
+            /**节点id */
+            nodeId: { type: String, required: true },
+            /**任务状态 */
+            status: { type: Number, required: true },
             /**任务执行结果 */
             result: { type: Schema.Types.Mixed },
         },
@@ -294,8 +322,8 @@ function initDataBase(mongoDb: MongoModel) {
             timestamps: true,
         }
     )
-    scheduledTaskSchema.index({ groupId: 1, nodeId: 1 }, { unique: true })
-    mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
+    scheduledTaskRecordSchema.index({ groupId: 1, nodeId: 1 }, { unique: true })
+    mongoDb.modScheduledTaskRecord = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>('scheduled_task_record', scheduledTaskRecordSchema)
 
     /**授权用的密码表 */
     const authorizationKeySchema = new Schema<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>(

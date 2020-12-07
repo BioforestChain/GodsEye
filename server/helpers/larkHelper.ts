@@ -32,7 +32,7 @@ export class LarkHelper extends EventEmitterPro<BFChainGodEyes.LarkHelperEvent> 
     expire = 0
     constructor() {
         super()
-        if (configHelper.baseConfig.isOpenLarkEmit === true) {
+        if (configHelper.baseConfig.notice.larkEnable === true) {
             // if (false) {
             this.on('sendMsg', async (msg) => {
                 await this.sendMsg(msg)
