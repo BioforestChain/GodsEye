@@ -2,16 +2,13 @@ node-stat-realtime-status {
   ion-content.common {
     .tabs-nav {
       .tabs-nav-content {
-        ul.list.list-type-stat{
+        ul.list.list-type-stat {
           font-size: $size-12;
           margin-top: 5rem;
           li.card.card-type-stat {
-            .connection-height {
+            .height {
               margin-top: $size-24;
               display: flex;
-              p.height {
-                margin-left: 6rem;
-              }
             }
             .inner-card.card.card-type-stat {
               margin-top: $size-12;

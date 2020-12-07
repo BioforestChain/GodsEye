@@ -16,22 +16,24 @@ import { filter, map } from 'rxjs/operators'
 })
 export class NodeStatRealtimeStatus implements ViewWillEnter {
   viewIndex = 0
-  listRunning = this.nodeStatService.getRealtimeNodeList(NODE_LIST_TYPE.OPEN)
+  listRunning = this.nodeStatService.getRealtimeNodeList(NODE_LIST_TYPE.OPEN).pipe(map((x) => x.filter((x) => x.systemStatus !== undefined)))
   listConnecting = this.nodeStatService.getRealtimeNodeList(NODE_LIST_TYPE.ALL)
   listClosed = this.nodeStatService.getRealtimeNodeList(NODE_LIST_TYPE.CLOSED)
-  constructor(private nodeStatService: NodeStatService) {}
+  constructor(private nodeStatService: NodeStatService, private loadingController: LoadingController) {}
   changeViewIndexTo(i: number) {
     this.viewIndex = i
   }
-  get count() {
-    return {
-      running: this.listRunning.pipe(map((x) => x.length)),
-      closed: this.listClosed.pipe(map((x) => x.length)),
-      connecting: this.listConnecting.pipe(map((x) => x.length)),
-    }
+  count = {
+    running: this.listRunning.pipe(map((x) => x.length)),
+    closed: this.listClosed.pipe(map((x) => x.length)),
+    connecting: this.listConnecting.pipe(map((x) => x.length)),
   }
   calculatePercentage(a, b) {
     return ((a / b) * 100).toFixed(2)
   }
-  ionViewWillEnter() {}
+
+  @asyncLoadingGenerator()
+  async ionViewWillEnter() {
+    this.nodeStatService.update()
+  }
 }

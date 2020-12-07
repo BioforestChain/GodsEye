@@ -21,9 +21,8 @@
           <li class="card card-type-stat" *ngFor="let x of listRunning | async">
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-            <div class="connection-height">
-              <p>节点连接数：--</p>
-              <p class="height">节点高度：{{x.height}}</p>
+            <div class="height">
+              <p>节点高度：{{x.height}}</p>
             </div>
             <div class="inner-card card card-type-stat">
               <div class="summary summary-centered">
@@ -49,9 +48,8 @@
           <li class="card card-type-stat" *ngFor="let x of listClosed | async">
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-            <div class="connection-height">
-              <p>节点连接数：--</p>
-              <p class="height">节点高度：--</p>
+            <div class="height">
+              <p>节点高度：--</p>
             </div>
           </li>
         </ul>
@@ -61,9 +59,8 @@
           <li class="card card-type-stat" *ngFor="let x of listConnecting | async">
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-            <div class="connection-height">
-              <p>节点连接数：--</p>
-              <p class="height">节点高度：--</p>
+            <div class="height">
+              <p>节点高度：--</p>
             </div>
           </li>
         </ul>
