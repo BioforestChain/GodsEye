@@ -70,8 +70,8 @@
             "noticeCycle": 12
         }
     },
-    "//dataAnalysisMongoDB":"通过直连进行数据分析的pc节点程序的mongoDB配置",
-    "dataAnalysisMongoDB":{
+    "//dataAnalysisMongoDB": "通过直连进行数据分析的pc节点程序的mongoDB配置",
+    "dataAnalysisMongoDB": {
         "port": 19010,
         "user": "bnqkl",
         "pwd": "bfchain2019"
