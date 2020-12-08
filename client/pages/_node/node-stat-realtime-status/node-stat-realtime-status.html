@@ -8,17 +8,17 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common bg2">
+<ion-content class="common bg2" [attr.data]="node$ | async">
   <div class="tabs-nav">
     <div class="tabs-nav-header tabs-nav-header-fixed">
-      <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{count.running | async}})</a>
-      <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">已关闭({{count.closed | async}})</a>
-      <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">连接中({{count.connecting | async}})</a>
+      <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{listRunning.length }})</a>
+      <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">已关闭({{listClosed.length }})</a>
+      <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">连接中({{listConnecting.length }})</a>
     </div>
     <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
       <mat-tab>
         <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of listRunning | async">
+          <li class="card card-type-stat" *ngFor="let x of listRunning ">
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             <div class="height">
@@ -45,7 +45,7 @@
       </mat-tab>
       <mat-tab>
         <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of listClosed | async">
+          <li class="card card-type-stat" *ngFor="let x of listClosed ">
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             <div class="height">
@@ -56,7 +56,7 @@
       </mat-tab>
       <mat-tab>
         <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of listConnecting | async">
+          <li class="card card-type-stat" *ngFor="let x of listConnecting ">
             <p class="card-title">{{x.name}}</p>
             <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             <div class="height">

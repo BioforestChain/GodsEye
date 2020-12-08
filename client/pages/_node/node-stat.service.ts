@@ -7,7 +7,7 @@ import { Api, ApiNodeListItem, ApiSystemStatus, silentCallback } from '@app/app.
 import { AppService } from '@app/app.service'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { cryptoSha256 } from '@helpers/utils'
-import { ReplaySubject, BehaviorSubject, Observable, from, interval, of, timer } from 'rxjs'
+import { ReplaySubject, BehaviorSubject, Observable, from, interval, of, timer, iif } from 'rxjs'
 import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
 import { NodeService, NodeDetail } from './node.service'
 
@@ -28,26 +28,22 @@ interface StatRewardsTotal {
   yesterday: number
 }
 interface RealtimeNode extends NodeDetail, ApiSystemStatus {}
+
+// 更新间隔
+const UPDATE_INTERVAL = 10 * 1000
 @Injectable()
 export class NodeStatService {
-  private _realtimeNodeListSubject = new ReplaySubject<RealtimeNode[]>(1)
   private _realtimeNodeList: RealtimeNode[] = []
+  private _realtimeNodeSubject = new ReplaySubject<RealtimeNode>(1)
 
-  // 控制节点访问systemStatus api的速率,防止重复访问接口 <_id,ongoing>
-  private _nodeRateControlMap = new Map<string, boolean>()
+  // 控制节点访问systemStatus api的速率,防止重复访问接口 <_id,timestamp>
+  private _nodeRateControlMap = new Map<string, number>()
 
   private _chainInfo = this.appService.getChainInfo()
 
   constructor(private nodeService: NodeService, private api: Api, private appService: AppService) {
-    setInterval((_) => {
-      this._updateFromServer()
-    }, 10 * 1000)
-    this.nodeService.nodeListObservable.pipe(debounce((x) => interval(2000))).subscribe(async (list) => {
+    this.nodeService.nodeListObservable.subscribe(async (list) => {
       this._updateRealtimeNodeList(list)
-      // 获取system status前先更新一遍，以免observable没值产出
-      this._realtimeNodeListSubject.next(this._realtimeNodeList)
-      await this._updateSystemStatus()
-      this._realtimeNodeListSubject.next(this._realtimeNodeList)
     })
   }
   update() {
@@ -58,44 +54,17 @@ export class NodeStatService {
       const index = this._realtimeNodeList.findIndex((x) => x._id === newNode._id)
       if (index < 0) {
         this._realtimeNodeList.push(newNode)
+        this._realtimeNodeSubject.next(newNode)
       } else {
         // 这样 systemStatus不会被覆盖掉，会保留
         this._realtimeNodeList[index] = { ...this._realtimeNodeList[index], ...newNode }
+        this._realtimeNodeSubject.next(this._realtimeNodeList[index])
       }
     }
-  }
-  private _updateSystemStatus() {
-    for (const x of this._realtimeNodeList) {
-      if (this._nodeRateControlMap.get(x._id)) {
-        continue
-      }
-      if (x.status !== NODE_LIST_TYPE.OPEN) {
-        continue
-      }
-
-      this._nodeRateControlMap.set(x._id, true)
-      this._fetchSystemStatus(x)
-        .then((ret) => {
-          if (ret.data && ret.data.data) {
-            x.systemStatus = ret.data.data.systemStatus
-          }
-        })
-        .catch((e) => {
-          x.status = NODE_LIST_TYPE.CLOSED
-          console.log(`failed to fetch system status for ${x.name} (${x.hostname}:${x.port}) `, e)
-        })
-        .finally(() => {
-          this._nodeRateControlMap.delete(x._id)
-        })
-    }
-  }
-  private async _updateFromServer() {
-    this._updateSystemStatus()
-    this._realtimeNodeListSubject.next(this._realtimeNodeList)
   }
   // 节点收益统计
   getRewardsTotal() {
-    return timer(0, 10 * 1000).pipe(
+    return timer(0, UPDATE_INTERVAL).pipe(
       map((x) => from(this._fetchRewardsTotal())),
       mergeMap((x) => x)
     )
@@ -106,13 +75,24 @@ export class NodeStatService {
   }
   // 预警数据计数
   getAlertCount() {
-    return timer(0, 10 * 1000).pipe(
+    return timer(0, UPDATE_INTERVAL).pipe(
       map((x) => from(this._fetchAlertCount())),
       mergeMap((x) => x)
     )
   }
-  getRealtimeNodeList(status: NODE_LIST_TYPE) {
-    return this._realtimeNodeListSubject.pipe(map((x) => x.filter((n) => n.status === status)))
+  getRealtimeNode() : Observable<RealtimeNode> {
+    const o = this._realtimeNodeSubject.asObservable().pipe(
+      map((node) => {
+        const timed = timer(0, UPDATE_INTERVAL).pipe(
+          map((x) => from(this._updateRealtimeNode(node))),
+          mergeMap((x) => x)
+        )
+        // 只更新在线的节点
+        return iif(() => node.status === NODE_LIST_TYPE.OPEN, timed, of(node))
+      }),
+      mergeMap((x) => x)
+    )
+    return o
   }
   // 统计节点数
   getStatNodeCount(): Observable<StatNode> {
@@ -126,8 +106,13 @@ export class NodeStatService {
       })
     )
   }
-  private async _fetchSystemStatus(node: NodeDetail) {
-    return await this.api.getSystemStatus(
+  private async _updateRealtimeNode(node: RealtimeNode) {
+    const lastTime = this._nodeRateControlMap.get(node._id)
+    if (Date.now() - lastTime < UPDATE_INTERVAL) {
+      return node
+    }
+
+    const res = await this.api.getSystemStatus(
       {
         hostname: node.hostname,
         gensisBlockSignature: this._chainInfo.gensisBlockSignature,
@@ -141,6 +126,11 @@ export class NodeStatService {
         callback: silentCallback,
       }
     )
+    this._nodeRateControlMap.set(node._id, Date.now())
+    if (res.data && res.data.data) {
+      node.systemStatus = res.data.data.systemStatus
+      return { ...node, systemStatus: res.data.data.systemStatus } as RealtimeNode
+    }
   }
 
   private _fetchRewards(): Promise<number[]> {
