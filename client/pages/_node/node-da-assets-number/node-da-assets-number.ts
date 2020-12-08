@@ -13,6 +13,7 @@ import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
 import { infiniteScroll } from '@helpers/utils'
 import { Clipboard } from '@angular/cdk/clipboard'
+import { ActivatedRoute } from '@angular/router'
 
 @Component({
   selector: 'node-da-assets-number',
@@ -43,6 +44,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   viewType: 1 | 2 = 2
   maxHeight
   sub: Subscription
+  isLocalDB: boolean
 
   constructor(
     private api: Api,
@@ -51,6 +53,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private confirm: Confirm,
     private appService: AppService,
+    private route: ActivatedRoute,
     private clipboard: Clipboard,
     private loadingController: LoadingController
   ) {}
@@ -67,7 +70,8 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature })
+    this.isLocalDB = this.route.snapshot.paramMap.get('type') === 'localDB'
+    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -120,7 +124,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const params = { gensisBlockSignature: this.gensisBlockSignature, ...value, ...this.pages }
+    const params = { gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daAssets(params)

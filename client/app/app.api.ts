@@ -332,10 +332,10 @@ export class Api {
     return this.ajax.delete('/version', params)
   }
   // 数据分析 -----------------------
-  daGetChainHeight(params: { gensisBlockSignature: string }) {
+  daGetChainHeight(params: { gensisBlockSignature: string; localDB: boolean }) {
     return this.ajax.get('/chain/data/analyze/chainHeight', params)
   }
-  daGetSourceTransaction(params: { gensisBlockSignature: string; signature: string }) {
+  daGetSourceTransaction(params: { gensisBlockSignature: string; signature: string; localDB: boolean }) {
     return this.ajax.get('/chain/data/analyze/sourceTransaction', params)
   }
   daGet(params: { gensisBlockSignature: string }) {
@@ -348,19 +348,19 @@ export class Api {
     return this.ajax.put('/chain/data/status', params)
   }
   // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
-  daAssets(params: { gensisBlockSignature: string; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
+  daAssets(params: { gensisBlockSignature: string; localDB: boolean; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/assets', params)
   }
-  daAwardDetail(params: { gensisBlockSignature: string; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
+  daAwardDetail(params: { gensisBlockSignature: string; localDB: boolean; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/awardDetail', params)
   }
-  daDropBlock(params: { gensisBlockSignature: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
+  daDropBlock(params: { gensisBlockSignature: string; localDB: boolean; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/dropBlock', params)
   }
-  daQueryTransaction(params: { gensisBlockSignature: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
+  daQueryTransaction(params: { gensisBlockSignature: string; localDB: boolean; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/queryTransaction', params)
   }
-  daAward(params: { gensisBlockSignature: string; startRound?: number; endRound?: number; offset?: number; limit?: number }) {
+  daAward(params: { gensisBlockSignature: string; localDB: boolean; startRound?: number; endRound?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/award', params)
   }
   // 数据分析导出

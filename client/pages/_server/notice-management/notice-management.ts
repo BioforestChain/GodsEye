@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core'
+import { Component, NgZone, ViewChild } from '@angular/core'
 import { Api, ApiAuthorizationRecord } from '@app/app.api'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { SnackBar } from '@helpers/snackbar'
@@ -13,8 +13,13 @@ import './notice-management.scss'
   templateUrl: 'notice-management.html',
 })
 export class NoticeManagement implements ViewWillEnter {
-  authorizationRecords: ApiAuthorizationRecord[] = []
-  constructor(private nav: NavController, private snackBar: SnackBar, private api: Api, public appService: AppService, private loadingController: LoadingController) {}
+  constructor(
+    private nav: NavController,
+    private snackBar: SnackBar,
+    private api: Api,
+    public appService: AppService,
+    private loadingController: LoadingController
+  ) {}
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     cpu: new FormControl('', [Validators.required, Validators.min(1), Validators.max(100)]),

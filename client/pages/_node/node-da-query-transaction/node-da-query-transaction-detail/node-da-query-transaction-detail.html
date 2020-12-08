@@ -62,7 +62,7 @@
       <div class="label">资产类型</div>
       <div class="item">{{ data.transaction.asset.transferAsset.assetType }}</div>
     </div>
-    <div class="item-split"></div>
+    <div class="item-split" *ngIf="data.transaction.asset.transferAsset"></div>
   </form>
 </ion-content>
 <!--<form #formDirective [formGroup]="form">-->

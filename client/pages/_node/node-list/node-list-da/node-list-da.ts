@@ -4,16 +4,20 @@ import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { LoadingController } from '@ionic/angular'
+import { AnimationDuration } from '@helpers/constants'
 
 @Component({
   selector: 'node-list-da',
   templateUrl: 'node-list-da.html',
 })
 export class NodeListDa {
-  daStatus: 1 | 2 | 3 | 4 | 5 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
-  daHeight: null | number = null
-  daDetail
+  animationDuration = AnimationDuration
   chainInfo = this.appService.getChainInfo()
+  listActive: 0 | 1 = 0
+  localHeight: null | number
+  remoteHeight: null | number = null
+  remoteHeightResStatus: 1 | 2 | 3 | 4 | 5 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
+  remoteHeightResDetail
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -22,45 +26,57 @@ export class NodeListDa {
   ) {}
   @asyncLoadingGenerator()
   async reload() {
-    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-    if (heightRes.code === 0) {
-      if (heightRes.data) {
-        this.daHeight = heightRes.data
+    // 本地数据库
+    const localHeightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, localDB: true })
+    if (localHeightRes.code === 0) {
+      if (localHeightRes.data) {
+        this.localHeight = localHeightRes.data
       } else {
-        this.daHeight = null
+        this.localHeight = null
       }
     } else {
-      this.snackBar.error(`r_${heightRes.code}`)
+      this.snackBar.error(`r_${localHeightRes.code}`)
+    }
+    // 远程数据库
+    const remoteHeightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, localDB: false })
+    if (remoteHeightRes.code === 0) {
+      if (remoteHeightRes.data) {
+        this.remoteHeight = remoteHeightRes.data
+      } else {
+        this.remoteHeight = null
+      }
+    } else {
+      this.snackBar.error(`r_${remoteHeightRes.code}`)
     }
 
-    const res = await this.api.daGet({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
-    if (res.code === 0) {
-      if (res.data) {
-        this.daDetail = res.data
-        if (this.daHeight) {
-          this.daStatus = 4
+    const remoteDetailRes = await this.api.daGet({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    if (remoteDetailRes.code === 0) {
+      if (remoteDetailRes.data) {
+        this.remoteHeightResDetail = remoteDetailRes.data
+        if (this.remoteHeight) {
+          this.remoteHeightResStatus = 4
         } else {
-          this.daStatus = 1
+          this.remoteHeightResStatus = 1
         }
       } else {
-        this.daDetail = null
-        if (this.daHeight) {
-          this.daStatus = 3
+        this.remoteHeightResDetail = null
+        if (this.remoteHeight) {
+          this.remoteHeightResStatus = 3
         } else {
-          this.daStatus = 5
+          this.remoteHeightResStatus = 5
         }
       }
     } else {
-      this.snackBar.error(`r_${res.code}`)
+      this.snackBar.error(`r_${remoteDetailRes.code}`)
     }
-    console.log(`da status =  ${this.daStatus}`)
+    console.log(`da status =  ${this.remoteHeightResStatus}`)
   }
   @asyncLoadingGenerator()
   async daImport() {
     const res = await this.api.daImport({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
       this.startPollingDaStatus()
-      this.daStatus = 2
+      this.remoteHeightResStatus = 2
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -68,13 +84,13 @@ export class NodeListDa {
   startPollingDaStatus() {
     // todo: 开始轮询数据库导入状态
     setTimeout(async () => {
-      this.daStatus = 3
+      this.remoteHeightResStatus = 3
       // 查一下是否可更新
       const res = await this.api.daGet({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
       if (res.data) {
-        this.daDetail = res.data
-        this.daStatus = 4
+        this.remoteHeightResDetail = res.data
+        this.remoteHeightResStatus = 4
       }
-    }, 5000)
+    }, 8000)
   }
 }

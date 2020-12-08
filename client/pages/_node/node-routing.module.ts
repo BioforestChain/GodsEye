@@ -76,11 +76,11 @@ const routes: Routes = [
       { path: 'node-config/:id', component: NodeConfig },
       { path: 'node-config-disk/:id', component: NodeConfigDisk },
       { path: 'node-version-detail/:mode/:version/:os', component: NodeVersionDetail },
-      { path: 'da-query-reward', component: NodeDaQueryReward },
-      { path: 'da-assets-number', component: NodeDaAssetsNumber },
-      { path: 'da-miss-block', component: NodeDaMissBlock },
-      { path: 'da-query-transaction', component: NodeDaQueryTransaction },
-      { path: 'da-reward-detail', component: NodeDaRewardDetail },
+      { path: 'da-query-reward/:type', component: NodeDaQueryReward },
+      { path: 'da-assets-number/:type', component: NodeDaAssetsNumber },
+      { path: 'da-miss-block/:type', component: NodeDaMissBlock },
+      { path: 'da-query-transaction/:type', component: NodeDaQueryTransaction },
+      { path: 'da-reward-detail/:type', component: NodeDaRewardDetail },
       { path: 'update', component: NodeUpdate },
       { path: 'identity/:id', component: NodeIdentity },
       { path: 'identity-all', component: NodeIdentityAll },
@@ -99,7 +99,8 @@ const routes: Routes = [
 @NgModule({
   entryComponents: [
     ...NodeComponents,
-    ...NodeListComponent
+    ...NodeListComponent,
+    NodeDaQueryTransactionDetail
   ],
   declarations: [
     NodeComponent,
