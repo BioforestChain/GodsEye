@@ -66,17 +66,17 @@ export class ServerAccountAdd implements ViewWillEnter {
           title: '新增成功',
           showClose: true,
           content: '您现在可以进行对链的关联',
-        })
-        d.afterClosed().subscribe((x) => {
+        }).afterClosed().subscribe((x) => {
+          d.unsubscribe()
           if (x) {
             this.nav.navigateForward(['server', 'account-chain-bind', value.email, 'add'])
           } else {
-            this.nav.navigateBack(['server', 'account-manage'])
+            this.nav.back()
           }
         })
       } else {
         this.snackBar.success('新增成功')
-        this.nav.navigateBack(['server', 'account-manage'])
+        this.nav.back()
       }
     } else {
       let msg = `r_${res.code}`

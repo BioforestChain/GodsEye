@@ -145,7 +145,11 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
     if (this.result.failInfos.length === 0) return
     this.step = 4
   }
-  back() {
+  back(navBack?) {
+    if (navBack) {
+      this.nav.back()
+      return
+    }
     if (this.step === 4) {
       this.step = 3
     } else {
