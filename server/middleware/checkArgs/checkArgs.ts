@@ -99,6 +99,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
+            args.localDB = args.localDB === 'true' ? true : false
             return args
         },
         ANALYZE_AWARD_DETAIL: async (ctx: KoaContext) => {
@@ -107,6 +108,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
+            args.localDB = args.localDB === 'true' ? true : false
             return args
         },
         ANALYZE_DROP_BLOCK: async (ctx: KoaContext) => {
@@ -115,6 +117,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
+            args.localDB = args.localDB === 'true' ? true : false
             return args
         },
         ANALYZE_QUERY_TRANSACTION: async (ctx: KoaContext) => {
@@ -123,6 +126,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             args.startHeight = Number(args.startHeight)
             args.endHeight = Number(args.endHeight)
+            args.localDB = args.localDB === 'true' ? true : false
             return args
         },
         ANALYZE_AWARD: async (ctx: KoaContext) => {
@@ -131,6 +135,17 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             args.startRound = Number(args.startRound)
             args.endRound = Number(args.endRound)
+            args.localDB = args.localDB === 'true' ? true : false
+            return args
+        },
+        ANALYZE_GET_CHAIN_HEIGHT: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.localDB = args.localDB === 'true' ? true : false
+            return args
+        },
+        ANALYZE_SOURCE_TRANSACTION: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            args.localDB = args.localDB === 'true' ? true : false
             return args
         },
         UPLOAD_PACKAGE: async (ctx: KoaContext) => {

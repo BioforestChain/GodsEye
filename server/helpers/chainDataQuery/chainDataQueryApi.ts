@@ -28,6 +28,19 @@ export class ChainDataQueryApi {
 
     private _promiseOutMap: Map<string, PromiseOut<AnalyzeChainDataPagingReturnData> | undefined> = new Map()
 
+    private async __getDBConnect(gensisBlockSignature: string, localDB: boolean) {
+        let dbName = ''
+        if (localDB) {
+            const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
+            const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
+            const netType = bfchainCore.config.initials === 'b' ? 'mainnet' : 'testnet'
+            dbName = `${bfchainCore.config.chainName}_${netType}_${bfchainCore.config.blockPerRound}b_${bfchainCore.config.forgeInterval}s`
+        } else {
+            dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        }
+        return await this.__chainMongoClient.connectChainDB(dbName, localDB)
+    }
+
     /**
      * 分页查询
      * @param args
@@ -85,12 +98,17 @@ export class ChainDataQueryApi {
     }
 
     //最终权益
-    async analyzeAssets(gensisBlockSignature: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAssetsReturnData[]> {
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+    async analyzeAssets(
+        localDB: boolean,
+        gensisBlockSignature: string,
+        address: string,
+        startHeight: number,
+        endHeight: number
+    ): Promise<AnalyzeAssetsReturnData[]> {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const results = []
@@ -170,12 +188,17 @@ export class ChainDataQueryApi {
     }
 
     //奖励明细
-    async analyzeAwardDetail(gensisBlockSignature: string, address: string, startHeight: number, endHeight: number): Promise<AnalyzeAwardDetailReturnData[]> {
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+    async analyzeAwardDetail(
+        localDB: boolean,
+        gensisBlockSignature: string,
+        address: string,
+        startHeight: number,
+        endHeight: number
+    ): Promise<AnalyzeAwardDetailReturnData[]> {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         let promiseTmpArr = []
@@ -204,12 +227,11 @@ export class ChainDataQueryApi {
     }
 
     //掉块信息
-    async analyzeDropBlock(gensisBlockSignature: string, startHeight: number, endHeight: number): Promise<AnalyzeDropBlockReturnData[]> {
+    async analyzeDropBlock(localDB: boolean, gensisBlockSignature: string, startHeight: number, endHeight: number): Promise<AnalyzeDropBlockReturnData[]> {
         if (startHeight <= 1) throw new Error('startHeight need gt 1')
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const blocks = await connect
@@ -239,6 +261,7 @@ export class ChainDataQueryApi {
 
     //事件相关
     async analyzeQueryTransaction(
+        localDB: boolean,
         gensisBlockSignature: string,
         startHeight: number,
         endHeight: number,
@@ -247,8 +270,7 @@ export class ChainDataQueryApi {
         recipientId?: string,
         type?: string
     ): Promise<AnalyzeQueryTransactionReturnData[]> {
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const results = await this.__chainDataQueryUtil.queryTransactionBaseInfo(
@@ -266,10 +288,9 @@ export class ChainDataQueryApi {
     }
 
     //查询奖励
-    async analyzeAward(gensisBlockSignature: string, startRound: number, endRound: number): Promise<AnalyzeAwardReturnData[]> {
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+    async analyzeAward(localDB: boolean, gensisBlockSignature: string, startRound: number, endRound: number): Promise<AnalyzeAwardReturnData[]> {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const startHeight = bfchainCore.blockHelper.calcRoundStartHeight(startRound)
         let endHeight = bfchainCore.blockHelper.calcRoundEndHeight(endRound)
@@ -284,20 +305,18 @@ export class ChainDataQueryApi {
         return results
     }
 
-    async getChainHeight(gensisBlockSignature: string) {
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+    async getChainHeight(localDB: boolean, gensisBlockSignature: string) {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         const lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         await connect.close()
         if (!lastBlock) return null
         return lastBlock.height
     }
 
-    async queryTransactionBySignature(gensisBlockSignature: string, signature: string) {
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+    async queryTransactionBySignature(localDB: boolean, gensisBlockSignature: string, signature: string) {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
-        const connect = await this.__chainMongoClient.connectChainDB(dbName)
+        const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         const trs = await connect.collection('trs').findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
         await connect.close()
         return trs

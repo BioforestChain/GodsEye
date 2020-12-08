@@ -462,6 +462,7 @@ export interface Apis {
                 endHeight: number
                 offset: number
                 limit: number
+                localDB: boolean
             }
         }
     }
@@ -476,6 +477,7 @@ export interface Apis {
                 endHeight: number
                 offset: number
                 limit: number
+                localDB: boolean
             }
         }
     }
@@ -489,6 +491,7 @@ export interface Apis {
                 endHeight: number
                 offset: number
                 limit: number
+                localDB: boolean
             }
         }
     }
@@ -506,6 +509,7 @@ export interface Apis {
                 type?: string
                 offset: number
                 limit: number
+                localDB: boolean
             }
         }
     }
@@ -519,6 +523,7 @@ export interface Apis {
                 endRound: number
                 offset: number
                 limit: number
+                localDB: boolean
             }
         }
     }
@@ -528,6 +533,7 @@ export interface Apis {
             body: {}
             query: {
                 gensisBlockSignature: string
+                localDB: boolean
             }
         }
     }
@@ -538,6 +544,7 @@ export interface Apis {
             query: {
                 gensisBlockSignature: string
                 signature: string
+                localDB: boolean
             }
         }
     }
@@ -768,6 +775,25 @@ export interface Apis {
                 gensisBlockSignature: string
                 groupId: string
             }
+        }
+    }
+    SET_NOTICE_CONFIG: {
+        request: {
+            body: {
+                emailEnable: boolean
+                cpu: number
+                memory: number
+                disk: number
+                behindHeight: number
+                noticeCycle: number
+            }
+            query: {}
+        }
+    }
+    GET_NOTICE_CONFIG: {
+        request: {
+            body: {}
+            query: {}
         }
     }
     null: {}

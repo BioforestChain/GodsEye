@@ -395,6 +395,10 @@ export const API_OPTION = {
     GET_PROBLEMTIC_NODE_INFO: { method: HTTP_METHODS.GET, path: '/problemticNode/info', auth: 4 },
     /**获取问题节点详情 */
     GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: 4 },
+    /**设置提醒配置 */
+    SET_NOTICE_CONFIG: { method: HTTP_METHODS.PUT, path: '/notice/config', auth: 4 },
+    /**获取提醒配置 */
+    GET_NOTICE_CONFIG: { method: HTTP_METHODS.GET, path: '/notice/config', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {

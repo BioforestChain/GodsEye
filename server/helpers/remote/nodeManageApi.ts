@@ -18,7 +18,7 @@ export class NodeManageApi {
         try {
             const socket = await this.__wsManager.getSocket(hostname, port)
             const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port)
-            logger.debug(`request node ${api}`, result)
+            if (!result.success) logger.debug(`request node ${api}`, result)//不成功才打日志
             return result
         } catch (e) {
             throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e.message || e)

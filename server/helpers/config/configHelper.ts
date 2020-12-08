@@ -43,6 +43,12 @@ class ConfigHelper {
         return `mongodb://${mongo.user.user}:${mongo.user.pwd}@127.0.0.1:${appConfig.ports.mongo}`
     }
 
+    get localChainMongoDbRootPath() {
+        const appConfig = this.baseConfig
+        const mongo = appConfig.dataAnalysisMongoDB
+        return `mongodb://${mongo.user}:${mongo.pwd}@127.0.0.1:${mongo.port}`
+    }
+
     get mongoDbPath() {
         return `${this.mongoDbRootPath}/${this.mongoDatabaseName}`
     }
