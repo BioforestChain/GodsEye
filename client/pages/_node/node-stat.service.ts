@@ -28,40 +28,26 @@ interface StatRewardsTotal {
   yesterday: number
 }
 interface RealtimeNode extends NodeDetail, ApiSystemStatus {}
+interface State {
+  // 只记录节点的系统状态信息，其他信息直接信任node-service
+  systemStatus?: ApiSystemStatus
+  //  控制节点访问systemStatus api的速率,防止重复访问接口
+  lastApiInvokeTimestamp: number
+}
 
 // 更新间隔
 const UPDATE_INTERVAL = 10 * 1000
 @Injectable()
 export class NodeStatService {
-  private _realtimeNodeList: RealtimeNode[] = []
-  private _realtimeNodeSubject = new ReplaySubject<RealtimeNode>(1)
-
-  // 控制节点访问systemStatus api的速率,防止重复访问接口 <_id,timestamp>
-  private _nodeRateControlMap = new Map<string, number>()
+  private _stateMap = new Map<string, State>()
 
   private _chainInfo = this.appService.getChainInfo()
 
-  constructor(private nodeService: NodeService, private api: Api, private appService: AppService) {
-    this.nodeService.nodeListObservable.subscribe(async (list) => {
-      this._updateRealtimeNodeList(list)
-    })
-  }
+  constructor(private nodeService: NodeService, private api: Api, private appService: AppService) {}
   update() {
     this.nodeService.updateNodeList()
   }
-  private _updateRealtimeNodeList(list: NodeDetail[]) {
-    for (const newNode of list) {
-      const index = this._realtimeNodeList.findIndex((x) => x._id === newNode._id)
-      if (index < 0) {
-        this._realtimeNodeList.push(newNode)
-        this._realtimeNodeSubject.next(newNode)
-      } else {
-        // 这样 systemStatus不会被覆盖掉，会保留
-        this._realtimeNodeList[index] = { ...this._realtimeNodeList[index], ...newNode }
-        this._realtimeNodeSubject.next(this._realtimeNodeList[index])
-      }
-    }
-  }
+
   // 节点收益统计
   getRewardsTotal() {
     return timer(0, UPDATE_INTERVAL).pipe(
@@ -80,19 +66,36 @@ export class NodeStatService {
       mergeMap((x) => x)
     )
   }
-  getRealtimeNode() : Observable<RealtimeNode> {
-    const o = this._realtimeNodeSubject.asObservable().pipe(
+  getRealtimeNode(): Observable<RealtimeNode> {
+    const o1 = this.nodeService.nodeListObservable.pipe(
+      mergeMap((x) => x),
+      tap((x) => {
+        // 初始化状态
+        const initialState: State = {
+          lastApiInvokeTimestamp: 0,
+          systemStatus: undefined,
+        }
+        this._stateMap.set(x._id, initialState)
+      }),
       map((node) => {
         const timed = timer(0, UPDATE_INTERVAL).pipe(
-          map((x) => from(this._updateRealtimeNode(node))),
-          mergeMap((x) => x)
+          map((x) => from(this._fetchSystemStatus(node))),
+          mergeMap((x) => x),
+          map((x) => {
+            const state = this._stateMap.get(x._id)
+            if (state.systemStatus) {
+              return { ...x, ...state.systemStatus } as RealtimeNode
+            } else {
+              return x as RealtimeNode
+            }
+          })
         )
         // 只更新在线的节点
-        return iif(() => node.status === NODE_LIST_TYPE.OPEN, timed, of(node))
+        return iif(() => node.status === NODE_LIST_TYPE.OPEN, timed, of(node as RealtimeNode))
       }),
       mergeMap((x) => x)
     )
-    return o
+    return o1
   }
   // 统计节点数
   getStatNodeCount(): Observable<StatNode> {
@@ -106,9 +109,9 @@ export class NodeStatService {
       })
     )
   }
-  private async _updateRealtimeNode(node: RealtimeNode) {
-    const lastTime = this._nodeRateControlMap.get(node._id)
-    if (Date.now() - lastTime < UPDATE_INTERVAL) {
+  private async _fetchSystemStatus(node: NodeDetail) {
+    const state = this._stateMap.get(node._id)
+    if (Date.now() - state.lastApiInvokeTimestamp < UPDATE_INTERVAL) {
       return node
     }
 
@@ -126,11 +129,12 @@ export class NodeStatService {
         callback: silentCallback,
       }
     )
-    this._nodeRateControlMap.set(node._id, Date.now())
+    state.lastApiInvokeTimestamp = Date.now()
     if (res.data && res.data.data) {
-      node.systemStatus = res.data.data.systemStatus
-      return { ...node, systemStatus: res.data.data.systemStatus } as RealtimeNode
+      // node.systemStatus = res.data.data.systemStatus
+      state.systemStatus = res.data.data
     }
+    return node
   }
 
   private _fetchRewards(): Promise<number[]> {
