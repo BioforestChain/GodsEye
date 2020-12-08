@@ -10,15 +10,23 @@ import { SnackBar } from '@helpers/snackbar'
   templateUrl: 'node-da-query-transaction-detail.html',
 })
 export class NodeDaQueryTransactionDetail implements OnInit {
+  @Input() signature
+  @Input() isLocalDB
+  constructor(
+    private api: Api,
+    private modal: ModalController,
+    private appService: AppService,
+    private snackBar: SnackBar,
+    private loadingController: LoadingController
+  ) {}
   @asyncLoadingGenerator()
   async ngOnInit() {
-    const { gensisBlockSignature, signature } = this
-    const res = await this.api.daGetSourceTransaction({ gensisBlockSignature: gensisBlockSignature, signature })
+    const res = await this.api.daGetSourceTransaction({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, signature: this.signature })
     if (res.code === 0) {
       this.data = res.data
     } else {
       this.snackBar.error(`r_${res.code}`)
-      this.back()
+      this.modal.dismiss()
     }
   }
   writeToClipboard(content, tip) {
@@ -27,13 +35,7 @@ export class NodeDaQueryTransactionDetail implements OnInit {
   }
   data
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
-  constructor(
-    private api: Api,
-    private modal: ModalController,
-    private appService: AppService,
-    private snackBar: SnackBar,
-    private loadingController: LoadingController) {}
-  @Input() signature
+
   back() {
     this.modal.dismiss(null)
   }

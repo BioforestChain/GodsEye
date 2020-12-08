@@ -13,6 +13,7 @@ import { PAGE_SIZE } from '@helpers/constants'
 import { debounceTime } from 'rxjs/operators'
 import { infiniteScroll } from '@helpers/utils'
 import { Clipboard } from '@angular/cdk/clipboard'
+import { ActivatedRoute } from '@angular/router'
 
 @Component({
   selector: 'node-da-reward-detail',
@@ -33,6 +34,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   viewType: 1 | 2 = 2
   maxHeight
   sub: Subscription
+  isLocalDB: boolean
 
   constructor(
     private api: Api,
@@ -40,6 +42,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     private nav: NavController,
     private nodeService: NodeService,
     private confirm: Confirm,
+    private route: ActivatedRoute,
     private appService: AppService,
     private clipboard: Clipboard,
     private loadingController: LoadingController
@@ -57,7 +60,8 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature })
+    this.isLocalDB = this.route.snapshot.paramMap.get('type') === 'localDB'
+    const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB })
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -111,7 +115,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
     const value = this.form.value
-    const params = { gensisBlockSignature: this.gensisBlockSignature, ...value, ...this.pages }
+    const params = { gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, ...value, ...this.pages }
     if (!params.startRound) params.startRound = 1
     const maxRound = Math.ceil(this.maxHeight / 57)
     if (!params.endRound || params.endRound > maxRound) params.endRound = maxRound

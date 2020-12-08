@@ -3,13 +3,13 @@ import { LoadingController, ModalController, NavController, ViewWillEnter, ViewW
 import { NodeService } from '@pages/_node/node.service'
 import { ActivatedRoute, Router } from '@angular/router'
 import { Confirm } from '@helpers/confirm'
-import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
 import { transformConfigFromClient, transformConfigFromServer } from '../node-config.helper'
+import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
 import './node-config.scss'
 
 @Component({

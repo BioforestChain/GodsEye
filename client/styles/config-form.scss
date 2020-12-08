@@ -64,6 +64,19 @@ form.config-form {
       font-size: $size-16;
     }
   }
+  .item-display2 {
+    height: unset;
+    padding: 1.333rem;
+    align-items: baseline;
+    .label {
+      min-width: 6rem;
+    }
+    .item {
+      font-weight: $semi-bold;
+      font-size: $size-16;
+      word-break: break-all;
+    }
+  }
   .item-toggle {
   }
   .item-textarea {
