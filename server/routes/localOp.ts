@@ -477,11 +477,11 @@ export class LocalOp {
                 logger.info(`import finish,delete file finish`)
             })
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
-            cacheData.delete(dbName)
+            cacheData.delete(gensisBlockSignature)
             await this.__chainDataAnalysisResultDB.model.deleteMany({})
         } catch (e) {
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
-            cacheData.delete(dbName)
+            cacheData.delete(gensisBlockSignature)
             throw e
         }
     }
@@ -501,7 +501,7 @@ export class LocalOp {
                 status = IMPORT_STATUS.IN_THE_IMPORT
             } else {
                 const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-                const height = await this.__chainDataQueryApi.getChainHeight(dbName)
+                const height = await this.__chainDataQueryApi.getChainHeight(false, dbName)
                 const dataZipPath = path.join(configHelper.chainDataPath, `${dbName}.zip`)
                 const fileExist = fs.existsSync(dataZipPath)
                 if (height && fileExist) status = IMPORT_STATUS.IMPORTED_AND_CAN_UPDATE
@@ -514,10 +514,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_ASSETS')
     async analyzeAssets(ctx: KoaContext<'ANALYZE_ASSETS'>) {
-        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit } = ctx.request.query
+        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [gensisBlockSignature, address, startHeight, endHeight],
+            [localDB, gensisBlockSignature, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_ASSETS,
             offset,
             limit
@@ -527,10 +527,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_AWARD_DETAIL')
     async analyzeAwardDetail(ctx: KoaContext<'ANALYZE_AWARD_DETAIL'>) {
-        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit } = ctx.request.query
+        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [gensisBlockSignature, address, startHeight, endHeight],
+            [localDB, gensisBlockSignature, address, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD_DETAIL,
             offset,
             limit
@@ -540,10 +540,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_DROP_BLOCK')
     async analyzeDropBlock(ctx: KoaContext<'ANALYZE_DROP_BLOCK'>) {
-        const { gensisBlockSignature, startHeight, endHeight, offset, limit } = ctx.request.query
+        const { gensisBlockSignature, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [gensisBlockSignature, startHeight, endHeight],
+            [localDB, gensisBlockSignature, startHeight, endHeight],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_DROP_BLOCK,
             offset,
             limit
@@ -553,10 +553,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_QUERY_TRANSACTION')
     async analyzeQueryTransaction(ctx: KoaContext<'ANALYZE_QUERY_TRANSACTION'>) {
-        const { gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type, offset, limit } = ctx.request.query
+        const { gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type, offset, limit, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type],
+            [localDB, gensisBlockSignature, startHeight, endHeight, signature, senderId, recipientId, type],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_QUERY_TRANSACTION,
             offset,
             limit
@@ -566,10 +566,10 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_AWARD')
     async analyzeAward(ctx: KoaContext<'ANALYZE_AWARD'>) {
-        const { gensisBlockSignature, startRound, endRound, offset, limit } = ctx.request.query
+        const { gensisBlockSignature, startRound, endRound, offset, limit, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
-            [gensisBlockSignature, startRound, endRound],
+            [localDB, gensisBlockSignature, startRound, endRound],
             ANALYZE_CHAIN_DATA_FUNCTION_NAME.ANALYZE_AWARD,
             offset,
             limit
@@ -579,17 +579,17 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_GET_CHAIN_HEIGHT')
     async getChainHeight(ctx: KoaContext<'ANALYZE_GET_CHAIN_HEIGHT'>) {
-        const { gensisBlockSignature } = ctx.request.query
+        const { gensisBlockSignature, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryApi.getChainHeight(gensisBlockSignature)
+        const result = await this.__chainDataQueryApi.getChainHeight(localDB, gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
     @SetApiTag('ANALYZE_SOURCE_TRANSACTION')
     async queryTransactionBySignature(ctx: KoaContext<'ANALYZE_SOURCE_TRANSACTION'>) {
-        const { gensisBlockSignature, signature } = ctx.request.query
+        const { gensisBlockSignature, signature, localDB } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__chainDataQueryApi.queryTransactionBySignature(gensisBlockSignature, signature)
+        const result = await this.__chainDataQueryApi.queryTransactionBySignature(localDB, gensisBlockSignature, signature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -601,9 +601,6 @@ export class LocalOp {
         const gensisBlockSignature = id.split('_')[0]
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, chainDataAnalysisResultInfo)
-        // ctx.type = 'application/json'
-        // ctx.set('Content-Disposition', `attachment;filename=${id}.json`)
-        // ctx.body = JSON.stringify(chainDataAnalysisResultInfo, null, 4)
     }
 
     @SetApiTag('SET_NODE_PROPS')
@@ -639,21 +636,6 @@ export class LocalOp {
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
-
-    // @SetApiTag('SET_NODE_HOSTNAME')
-    // async setNodeIp(ctx: KoaContext<'SET_NODE_HOSTNAME'>) {
-    //     const { hostname, id } = ctx.request.body
-    //     const { role, uid } = ctx.userInfo!
-    //     const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
-    //     if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-    //     const { gensisBlockSignature } = nodeInfo
-    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-    //     if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-    //     const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-    //     if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-    //     await this.__nodeDB.model.updateOne({ _id: id }, { $set: { hostname } })
-    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-    // }
 
     @SetApiTag('DOWNLOAD_APK')
     async downloadApk(ctx: KoaContext<'DOWNLOAD_APK'>) {
@@ -830,5 +812,39 @@ export class LocalOp {
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const results = await this.__nodeMonitor.getProblemticNodesByGensisBlockSignatureAndType(gensisBlockSignature, type)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
+    }
+
+    @SetApiTag('SET_NOTICE_CONFIG')
+    async setNoticeConfig(ctx: KoaContext<'SET_NOTICE_CONFIG'>) {
+        const { emailEnable, cpu, memory, disk, behindHeight, noticeCycle } = ctx.request.body
+        let config = configHelper.baseConfig
+        if (!config.notice) config.notice = { larkEnable: true } as any
+        const newNoticeConfig = {
+            emailEnable,
+            nodeMonitor: {
+                cpu,
+                memory,
+                disk,
+                behindHeight,
+                noticeCycle,
+            },
+        }
+        baseUtil.mergeO2ToO1(config.notice, newNoticeConfig)
+        configHelper.setBaseConfig(config, true)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    @SetApiTag('GET_NOTICE_CONFIG')
+    async getNoticeConfig(ctx: KoaContext<'GET_NOTICE_CONFIG'>) {
+        const noticeConfig = configHelper.baseConfig.notice
+        const result = {
+            emailEnable: noticeConfig.emailEnable,
+            cpu: noticeConfig.nodeMonitor.cpu,
+            memory: noticeConfig.nodeMonitor.memory,
+            disk: noticeConfig.nodeMonitor.disk,
+            behindHeight: noticeConfig.nodeMonitor.behindHeight,
+            noticeCycle: noticeConfig.nodeMonitor.noticeCycle,
+        }
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 }

@@ -511,6 +511,27 @@ export class CheckRule {
     }
 
     @bindThis
+    async integer0to100(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (arg < 0 || arg > 100) result = false
+        if (!result) throw 'should be a integer between 0 to 100'
+    }
+
+    @bindThis
+    async integer1to72(arg: any, ctx: KoaContext) {
+        let result = true
+        if (Number.isInteger(arg) === false) result = false
+        if (arg < 1 || arg > 72) result = false
+        if (!result) throw 'should be a integer between 1 to 72'
+    }
+
+    @bindThis
+    async timeGTNow(arg: any, ctx: KoaContext) {
+        if (new Date(arg) <= new Date()) throw 'should be later than now'
+    }
+
+    @bindThis
     async nodeChangePassword(arg: any, ctx: KoaContext) {
         await this.object(arg, ctx)
         for (let nodeId in arg) {
@@ -546,6 +567,8 @@ export class CheckModel {
     @cacheGetter
     get model() {
         const {
+            timeGTNow,
+            integer1to72,
             integer,
             isDate,
             associateDatas,
@@ -591,6 +614,7 @@ export class CheckModel {
             identities,
             taskType,
             problemticNodeType,
+            integer0to100,
         } = this._checkRule
 
         const crco = this.__createRuleCheckOption
@@ -804,6 +828,7 @@ export class CheckModel {
                 address: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte1]),
                 endHeight: crco([integerGte1]),
+                localDB: crco([isBoolean]),
             },
             ANALYZE_AWARD_DETAIL: {
                 limit: crco([integerGte0], undefined, true),
@@ -812,6 +837,7 @@ export class CheckModel {
                 address: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte1]),
                 endHeight: crco([integerGte1]),
+                localDB: crco([isBoolean]),
             },
             ANALYZE_DROP_BLOCK: {
                 limit: crco([integerGte0], undefined, true),
@@ -819,6 +845,7 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte2]),
                 endHeight: crco([integerGte2]),
+                localDB: crco([isBoolean]),
             },
             ANALYZE_QUERY_TRANSACTION: {
                 limit: crco([integerGte0], undefined, true),
@@ -826,6 +853,7 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 startHeight: crco([integerGte1]),
                 endHeight: crco([integerGte1]),
+                localDB: crco([isBoolean]),
                 // signature: crco([stringOfLengthGT0], undefined, true),
                 // senderId: crco([stringOfLengthGT0], undefined, true),
                 // recipientId: crco([stringOfLengthGT0], undefined, true),
@@ -837,13 +865,16 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 startRound: crco([integerGte1]),
                 endRound: crco([integerGte1]),
+                localDB: crco([isBoolean]),
             },
             ANALYZE_GET_CHAIN_HEIGHT: {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
+                localDB: crco([isBoolean]),
             },
             ANALYZE_SOURCE_TRANSACTION: {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 signature: crco([stringOfLengthGT0]),
+                localDB: crco([isBoolean]),
             },
             GET_IMPORT_CHAIN_DATA_STATUS: {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
@@ -911,7 +942,7 @@ export class CheckModel {
             EDIT_SCHEDULED_TASK: {
                 name: crco([stringOfLengthGT0]),
                 data: crco([object]),
-                time: crco([integerGte0]),
+                time: crco([timeGTNow]),
                 height: crco([integer]),
                 nodeIds: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
@@ -943,6 +974,15 @@ export class CheckModel {
                 gensisBlockSignature: crco([stringOfLengthGT0]),
                 groupId: crco([stringOfLengthGT0]),
             },
+            SET_NOTICE_CONFIG: {
+                emailEnable: crco([isBoolean]),
+                cpu: crco([integer0to100]),
+                memory: crco([integer0to100]),
+                disk: crco([integer0to100]),
+                behindHeight: crco([integerGte1]),
+                noticeCycle: crco([integer1to72]),
+            },
+            GET_NOTICE_CONFIG: {},
         }
         return ruleConfigs
     }

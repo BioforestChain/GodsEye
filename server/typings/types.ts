@@ -149,6 +149,12 @@ export declare namespace BFChainGodEyes {
                 noticeCycle: number
             }
         }
+        /**通过直连进行数据分析的pc节点程序的mongoDB配置 */
+        dataAnalysisMongoDB: {
+            port: number
+            user: string
+            pwd: string
+        }
     }
 
     type MongoConfigModel = {

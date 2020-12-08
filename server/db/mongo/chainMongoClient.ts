@@ -12,8 +12,8 @@ export class ChainMongoClient {
      * 连接到链数据库
      * @param databaseName
      */
-    async connectChainDB(databaseName: string) {
-        const mongoDbUrl = `${configHelper.mongoDbRootPath}/${databaseName}`
+    async connectChainDB(databaseName: string, localDB: boolean) {
+        const mongoDbUrl = `${localDB ? configHelper.localChainMongoDbRootPath : configHelper.mongoDbRootPath}/${databaseName}`
         try {
             return await createConnection(mongoDbUrl, {
                 poolSize: 50,
