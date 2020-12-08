@@ -144,19 +144,24 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     }
     if (index !== undefined) {
       content.initForm()
-      this.tabSelectedIndex = index
+      if (index !== -1) {
+        this.tabSelectedIndex = index
+      }
     }
     return true
   }
   syncConfigModal
   async openSyncConfigModal() {
-    this.syncConfigModal = await this.modal.create({
-      component: ModalSyncConfig,
-      componentProps: {
-        config: this.config,
-        host: this.node?.hostname
-      },
-    })
-    await this.syncConfigModal.present()
+    const res = await this.changeTab(-1)
+    if (res) {
+      this.syncConfigModal = await this.modal.create({
+        component: ModalSyncConfig,
+        componentProps: {
+          config: this.config,
+          host: this.node?.hostname
+        },
+      })
+      await this.syncConfigModal.present()
+    }
   }
 }

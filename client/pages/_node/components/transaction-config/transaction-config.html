@@ -6,6 +6,7 @@
       <ion-input clearInput formControlName="numerator" placeholder="请输入最低手续费（最低0.00653595）"></ion-input>
       <div class="unit">本</div>
     </div>
+    <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('required') ">请输入接收事件的每字节手续费，最小为 0.00653595</mat-error>
     <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('min') ">输入不符合要求，最小为 0.00653595</mat-error>
   </div>
   <div class="item-input">
@@ -14,7 +15,7 @@
       <ion-input clearInput appInputInteger inputmode="numeric" formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
-    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">请填写区块事件阀值</mat-error>
+    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">请输入区块事件阀值</mat-error>
     <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">输入不符合要求，最小为1</mat-error>
   </div>
   <div class="item-split"></div>
@@ -30,7 +31,7 @@
       <ion-input clearInput appInputInteger [disabled]="!enableReceiveVote" inputmode="numeric" formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
-    <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('required')">请填写每轮可处理的最大投票交易数</mat-error>
+    <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('required')">请输入每轮可处理的最大投票交易数</mat-error>
     <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('min')">输入不符合要求，最小为1</mat-error>
   </div>
   <div class="item-split"></div>
@@ -72,7 +73,7 @@
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('required')">请输入选出的推荐人数量上限</mat-error>
-    <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('min')">输入不符合要求</mat-error>
+    <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('min')">输入不符合要求，最小1</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">投票区块轮次范围</div>
@@ -81,7 +82,7 @@
       <div class="unit">轮</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('required')">请输入投票区块轮次范围</mat-error>
-    <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">输入不符合要求</mat-error>
+    <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">输入不符合要求，最小1</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">最小可被推荐的在线率</div>
@@ -89,7 +90,7 @@
       <ion-input clearInput appInputInteger [disabled]="!enablePriorRecommendedNumber" inputmode="numeric" formControlName="minBeSelectProductivity" placeholder="请输入数值（1-100）"></ion-input>
       <div class="unit">%</div>
     </div>
-    <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('required')">请填写最小可被推荐的在线率</mat-error>
+    <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('required')">请输入最小可被推荐的在线率</mat-error>
     <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('min') || form.get('autoVote.minBeSelectProductivity').hasError('max')">输入不符合要求</mat-error>
   </div>
   <div class="title2">以下配置的总和为100%</div>
@@ -106,7 +107,7 @@
       ></ion-input>
       <div class="unit">%</div>
     </div>
-    <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('required')">请填写以在线率优先占比</mat-error>
+    <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('required')">请输入以在线率优先占比</mat-error>
     <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('min') || form.get('autoVote.productivityPercent').hasError('max')">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
@@ -122,7 +123,7 @@
       ></ion-input>
       <div class="unit">%</div>
     </div>
-    <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('required')">请填写以打块数优先占比</mat-error>
+    <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('required')">请输入以打块数优先占比</mat-error>
     <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('min') || form.get('autoVote.forgedBlocksPercent').hasError('max')">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
@@ -138,7 +139,7 @@
       ></ion-input>
       <div class="unit">%</div>
     </div>
-    <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('required')">请填写以处理事件数优先占比</mat-error>
+    <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('required')">请输入以处理事件数优先占比</mat-error>
     <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('min') || form.get('autoVote.applyTxPercent').hasError('max')">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
@@ -154,7 +155,7 @@
       ></ion-input>
       <div class="unit">%</div>
     </div>
-    <mat-error *ngIf="form.get('autoVote.votePercent').hasError('required')">请填写以得票数优先占比</mat-error>
+    <mat-error *ngIf="form.get('autoVote.votePercent').hasError('required')">请输入以得票数优先占比</mat-error>
     <mat-error *ngIf="form.get('autoVote.votePercent').hasError('min') || form.get('autoVote.votePercent').hasError('max')">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
@@ -170,7 +171,7 @@
       ></ion-input>
       <div class="unit">%</div>
     </div>
-    <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('required')">请填写以新受托人优先占比</mat-error>
+    <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('required')">请输入以新受托人优先占比</mat-error>
     <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('min') || form.get('autoVote.newDelegatePercent').hasError('max')">输入不符合要求</mat-error>
   </div>
   <div class="btn">

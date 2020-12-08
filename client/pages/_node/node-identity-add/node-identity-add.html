@@ -4,7 +4,8 @@
     <a class="title-right" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</a>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title *ngIf="step === 1 || step === 2">{{ '新增身份' | fanyi}}</ion-title>
-    <ion-title *ngIf="step === 3 || step === 4">{{ '新增完成' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 3">{{ '新增完成' | fanyi}}</ion-title>
+    <ion-title *ngIf="step === 4">{{ '新增失败' | fanyi}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -67,7 +68,7 @@
       <li>新增成功<p>{{ result.successInfos.length }}</p></li>
       <li (click)="showFail()">新增失败<p>{{ result.failInfos.length }}<span *ngIf="result.failInfos.length > 0" class="i-icon icon_more"></span></p></li>
     </ul>
-    <button mat-button class="normal" routerLink="../../node" routerDirection="back">完成</button>
+    <button mat-button class="normal" (click)="back(true)">完成</button>
   </div>
   <div class="result-list-page" [class.hidden]="step !== 4" [@stepTrigger]="step">
     <ul>
@@ -76,6 +77,6 @@
         <span>{{ (item.code ? ('r_' + item.code) : '未知错误') | fanyi }}</span>
       </li>
     </ul>
-    <button mat-button class="normal" routerLink="../../node" routerDirection="back">返回节点管理</button>
+    <button mat-button class="normal" (click)="back(true)">返回</button>
   </div>
 </ion-content>
