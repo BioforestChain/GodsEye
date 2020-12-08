@@ -1,70 +1,101 @@
-<ion-header class="common">
-  <ion-toolbar>
-    <a class="title-right">
-      <span class="i-icon icon_nav_search_black"></span>
-    </a>
-    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <ion-title>实时运行详情</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ng-template #default>
+  <ion-header class="common">
+    <ion-toolbar>
+      <a class="title-right" (click)="isSearching=true">
+        <span class="i-icon icon_nav_search_black"></span>
+      </a>
+      <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+      <ion-title>实时运行详情</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-<ion-content class="common bg2" [attr.data]="node$ | async">
-  <div class="tabs-nav">
-    <div class="tabs-nav-header tabs-nav-header-fixed">
-      <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{listRunning.length }})</a>
-      <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">已关闭({{listClosed.length }})</a>
-      <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">连接中({{listConnecting.length }})</a>
+  <!-- 这个node$只是纯粹为了view卸载时自动取消订阅用 -->
+  <ion-content class="common bg2" [attr.data]="node$ | async">
+    <div class="tabs-nav">
+      <div class="tabs-nav-header tabs-nav-header-fixed">
+        <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{listRunning.length }})</a>
+        <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">已关闭({{listClosed.length }})</a>
+        <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">连接中({{listConnecting.length }})</a>
+      </div>
+      <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
+        <mat-tab>
+          <ul class="list list-type-stat">
+            <li class="card card-type-stat" *ngFor="let x of listRunning ">
+              <p class="card-title">{{x.name}}</p>
+              <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
+              <div class="height">
+                <p>节点高度：{{x.height}}</p>
+              </div>
+              <div class="inner-card card card-type-stat">
+                <div class="summary summary-centered">
+                  <p>{{calculatePercentage(x.systemStatus.memStatus.freeMem,x.systemStatus.memStatus.totalmem)}}%</p>
+                  <span>内存({{x.systemStatus.memStatus.freeMem | bytes}}/{{x.systemStatus.memStatus.totalmem| bytes}})</span>
+                </div>
+                <div class="seperator"></div>
+                <div class="summary summary-centered">
+                  <p>{{calculatePercentage(x.systemStatus.diskSpace.free,x.systemStatus.diskSpace.size)}}%</p>
+                  <span>硬盘({{x.systemStatus.diskSpace.free| bytes}}/{{x.systemStatus.diskSpace.size| bytes}})</span>
+                </div>
+                <div class="seperator"></div>
+                <div class="summary summary-centered">
+                  <p>{{x.systemStatus.cpuUsage}}%</p>
+                  <span>CPU使用率</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </mat-tab>
+        <mat-tab>
+          <ul class="list list-type-stat">
+            <li class="card card-type-stat" *ngFor="let x of listClosed ">
+              <p class="card-title">{{x.name}}</p>
+              <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
+              <div class="height">
+                <p>节点高度：--</p>
+              </div>
+            </li>
+          </ul>
+        </mat-tab>
+        <mat-tab>
+          <ul class="list list-type-stat">
+            <li class="card card-type-stat" *ngFor="let x of listConnecting ">
+              <p class="card-title">{{x.name}}</p>
+              <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
+              <div class="height">
+                <p>节点高度：--</p>
+              </div>
+            </li>
+          </ul>
+        </mat-tab>
+      </mat-tab-group>
     </div>
-    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
-      <mat-tab>
-        <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of listRunning ">
-            <p class="card-title">{{x.name}}</p>
-            <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-            <div class="height">
-              <p>节点高度：{{x.height}}</p>
-            </div>
-            <div class="inner-card card card-type-stat">
-              <div class="summary summary-centered">
-                <p>{{calculatePercentage(x.systemStatus.memStatus.freeMem,x.systemStatus.memStatus.totalmem)}}%</p>
-                <span>内存({{x.systemStatus.memStatus.freeMem | bytes}}/{{x.systemStatus.memStatus.totalmem| bytes}})</span>
-              </div>
-              <div class="seperator"></div>
-              <div class="summary summary-centered">
-                <p>{{calculatePercentage(x.systemStatus.diskSpace.free,x.systemStatus.diskSpace.size)}}%</p>
-                <span>硬盘({{x.systemStatus.diskSpace.free| bytes}}/{{x.systemStatus.diskSpace.size| bytes}})</span>
-              </div>
-              <div class="seperator"></div>
-              <div class="summary summary-centered">
-                <p>{{x.systemStatus.cpuUsage}}%</p>
-                <span>CPU使用率</span>
-              </div>
-            </div>
-          </li>
-        </ul>
-      </mat-tab>
-      <mat-tab>
-        <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of listClosed ">
-            <p class="card-title">{{x.name}}</p>
-            <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-            <div class="height">
-              <p>节点高度：--</p>
-            </div>
-          </li>
-        </ul>
-      </mat-tab>
-      <mat-tab>
-        <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of listConnecting ">
-            <p class="card-title">{{x.name}}</p>
-            <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-            <div class="height">
-              <p>节点高度：--</p>
-            </div>
-          </li>
-        </ul>
-      </mat-tab>
-    </mat-tab-group>
-  </div>
-</ion-content>
+  </ion-content>
+</ng-template>
+
+<ng-template #search>
+  <ion-header class="common">
+    <ion-toolbar>
+      <ion-searchbar [value]="searchQuery" [animated]="true" showCancelButton="always" cancelButtonText="搜索" (ionCancel)="submitSearch()" (ionChange)="handleSearchValueChange($event)" ></ion-searchbar>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="common bg2">
+    <div class="title title-type-highlight">
+      历史搜索
+    </div>  
+    <div class="search-history">
+      <mat-chip-list>
+        <mat-chip (click)="submitSearch(x)" [removable]="true" (removed)="removeSearchHistoryItem(x)" *ngFor="let x of searchHistories">
+          {{x}}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+        
+      </mat-chip-list>
+      <!-- <div>
+        <a>a</a>
+        <a>b</a>
+      </div> -->
+    </div>
+  </ion-content>
+</ng-template>
+
+<ng-container *ngTemplateOutlet="activeTemplateOutlet"></ng-container>

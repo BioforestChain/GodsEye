@@ -17,6 +17,7 @@ import { MatListModule } from '@angular/material/list'
 import { ClipboardModule, Clipboard } from '@angular/cdk/clipboard'
 import { MatTableModule } from '@angular/material/table'
 import { MatRippleModule } from '@angular/material/core'
+import { MatChipsModule } from '@angular/material/chips'
 
 import { PipesModule } from '@pipes/pipes.module'
 import { DirectiveModule } from '@directives/directive.module'
@@ -156,6 +157,7 @@ const routes: Routes = [
     MatProgressBarModule,
     MatRippleModule,
     MatTableModule,
+    MatChipsModule,
     ClipboardModule,
     RouterModule.forChild(routes),
   ],

@@ -63,39 +63,38 @@ export class NodeStatService {
   getAlertCount() {
     return timer(0, UPDATE_INTERVAL).pipe(
       map((x) => from(this._fetchAlertCount())),
-      mergeMap((x) => x)
+      mergeMap((x) => x),
+      map((x) => x || { cpu: 0, memory: 0, disk: 0, missedBlock: 0 })
     )
   }
   getRealtimeNode(): Observable<RealtimeNode> {
-    const o1 = this.nodeService.nodeListObservable.pipe(
-      mergeMap((x) => x),
+    let output = this.nodeService.nodeListObservable.pipe(mergeMap((x) => x))
+    output = output.pipe(
       tap((x) => {
         // 初始化状态
         const initialState: State = {
           lastApiInvokeTimestamp: 0,
           systemStatus: undefined,
         }
-        this._stateMap.set(x._id, initialState)
+        if (!this._stateMap.has(x._id)) {
+          this._stateMap.set(x._id, initialState)
+        }
       }),
       map((node) => {
-        const timed = timer(0, UPDATE_INTERVAL).pipe(
-          map((x) => from(this._fetchSystemStatus(node))),
+        // 获取systemStatus需要执行时间，所以把检测时间缩短，否则可能需要等2x的UPDATE_INTERVAL才能得到更新
+        const timed: Observable<RealtimeNode> = timer(0, UPDATE_INTERVAL / 2).pipe(
+          map((_) => from(this._fetchSystemStatus(node))),
           mergeMap((x) => x),
-          map((x) => {
-            const state = this._stateMap.get(x._id)
-            if (state.systemStatus) {
-              return { ...x, ...state.systemStatus } as RealtimeNode
-            } else {
-              return x as RealtimeNode
-            }
-          })
+          // statusMap 有为每个节点初始化，所以不需要空判断
+          // 返回的节点如果有systemStatus则加上，没有就不加
+          map((_) => Object.assign({}, node, this._stateMap.get(node._id).systemStatus))
         )
         // 只更新在线的节点
         return iif(() => node.status === NODE_LIST_TYPE.OPEN, timed, of(node as RealtimeNode))
       }),
       mergeMap((x) => x)
     )
-    return o1
+    return output
   }
   // 统计节点数
   getStatNodeCount(): Observable<StatNode> {
@@ -111,8 +110,13 @@ export class NodeStatService {
   }
   private async _fetchSystemStatus(node: NodeDetail) {
     const state = this._stateMap.get(node._id)
-    if (Date.now() - state.lastApiInvokeTimestamp < UPDATE_INTERVAL) {
-      return node
+    const now = Date.now()
+
+    const elapsedTime = now - state.lastApiInvokeTimestamp
+
+    if (elapsedTime < UPDATE_INTERVAL) {
+      // console.log(`${node.name} time -> ${elapsedTime}`)
+      return
     }
 
     const res = await this.api.getSystemStatus(
@@ -129,12 +133,11 @@ export class NodeStatService {
         callback: silentCallback,
       }
     )
-    state.lastApiInvokeTimestamp = Date.now()
+    state.lastApiInvokeTimestamp = now
     if (res.data && res.data.data) {
       // node.systemStatus = res.data.data.systemStatus
       state.systemStatus = res.data.data
     }
-    return node
   }
 
   private _fetchRewards(): Promise<number[]> {
@@ -156,8 +159,6 @@ export class NodeStatService {
     )
     if (s.code === 0) {
       return { ...s.data, missedBlock: s.data.behindHeight }
-    } else {
-      return { cpu: 0, memory: 0, disk: 0, missedBlock: 0 }
     }
   }
   private _fetchRewardsTotal(): Promise<StatRewardsTotal> {
