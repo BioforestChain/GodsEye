@@ -23,13 +23,13 @@
     <div class="item-input">
       <div class="label">执行高度差</div>
       <div class="item">
-        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入执行高度差1～无穷大"></ion-input>
+         <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入执行高度差0～无穷大"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '执行高度差' } }}
       </mat-error>
       <mat-error *ngIf="form.controls['height'].hasError('min')">
-        执行高度差必须大于0
+        执行高度差必须大于等于0
       </mat-error>
     </div>
     <div class="item-select-require">

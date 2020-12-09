@@ -28,7 +28,9 @@ export class DiskMonitorConfig {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-
+  get formValue() {
+    return { diskMonitorConfig: this.form.value }
+  }
   constructor() {}
   ngOnInit() {}
   ngOnDestroy() {}
@@ -38,8 +40,6 @@ export class DiskMonitorConfig {
   }
   submit() {
     if (!this.canSubmit) return
-    const diskMonitorConfig = this.form.value
-    this.save({ diskMonitorConfig })
+    this.save(this.formValue)
   }
-
 }

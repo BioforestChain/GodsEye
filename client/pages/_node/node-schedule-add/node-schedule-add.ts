@@ -70,9 +70,14 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   }
   defaultConfig = NODE_MANAGE_DEFAULT_CONFIG
   async ionViewWillEnter() {
+    const userUICache = this.appService.getUserUICache()?.config
     const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
     if (res.code === 0) {
-      this.defaultConfig = res.data.config
+      if (userUICache && userUICache.version >= res.data.version) {
+        this.defaultConfig = userUICache
+      } else {
+        this.defaultConfig = res.data.config
+      }
     } else {
       console.error(`r_${res.code}`)
     }

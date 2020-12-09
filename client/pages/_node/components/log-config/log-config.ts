@@ -40,12 +40,13 @@ export class LogConfig implements OnInit, OnDestroy {
   get enableLogAutoClear() {
     return this.form.get('fileLogDateExpire').value
   }
-
+  get formValue() {
+    return { logConfig: this.form.value }
+  }
   ngOnInit() {}
   ngOnDestroy() {}
   submit() {
     if (!this.canSubmit) return
-    const logConfig = this.form.value
-    this.save({ logConfig })
+    this.save(this.formValue)
   }
 }

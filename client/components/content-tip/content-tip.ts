@@ -12,7 +12,7 @@ export class ContentTip implements OnInit {
   @Input() subject? = ''
   @Input() type: 'info' | 'warn' = 'info'
   show = false
-  cache = this.appService.getUserUICache()
+  // cache = this.appService.getUserUICache()
   constructor(private appService: AppService){}
   ngOnInit() {
     // if (!this.cache[this.subject]) {

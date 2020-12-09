@@ -33,7 +33,9 @@ export class TransactionConfig implements OnInit, OnDestroy {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-
+  get formValue() {
+    return { transactionConfig: this.form.value }
+  }
   lastValidConfigValue = 0
   form = new FormGroup({
     minFeePerByte: this.fb.group({
@@ -115,7 +117,6 @@ export class TransactionConfig implements OnInit, OnDestroy {
 
   submit() {
     if (!this.canSubmit) return
-    const transactionConfig = this.form.value
-    this.save({ transactionConfig })
+    this.save(this.formValue)
   }
 }
