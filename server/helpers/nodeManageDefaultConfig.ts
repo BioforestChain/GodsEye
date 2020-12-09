@@ -1,3 +1,5 @@
+export const NODE_CONFIG_VERSION = 1
+
 export const NODE_MANAGE_DEFAULT_CONFIG = {
     startConfig: {
         useCheckPoint: true,

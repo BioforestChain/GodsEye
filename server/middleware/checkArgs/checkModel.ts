@@ -983,6 +983,11 @@ export class CheckModel {
                 noticeCycle: crco([integer1to72]),
             },
             GET_NOTICE_CONFIG: {},
+            GET_NODE_INFO: {
+                name: crco([stringOfLengthGT0], undefined, true),
+                hostname: crco([stringOfLengthGT0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
         }
         return ruleConfigs
     }

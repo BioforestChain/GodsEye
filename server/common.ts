@@ -214,6 +214,8 @@ export enum RESPONSE_CODE {
     TASK_TEMPLE_NOT_EXIST = 10159,
     /**已有任务完成 */
     HAVE_TASK_DONE = 10160,
+    /**条件为空 */
+    CONDITION_IS_EMPTY = 10161,
 }
 
 export enum HTTP_METHODS {
@@ -399,6 +401,8 @@ export const API_OPTION = {
     SET_NOTICE_CONFIG: { method: HTTP_METHODS.PUT, path: '/notice/config', auth: 4 },
     /**获取提醒配置 */
     GET_NOTICE_CONFIG: { method: HTTP_METHODS.GET, path: '/notice/config', auth: 4 },
+    /**获取节点详情 */
+    GET_NODE_INFO: { method: HTTP_METHODS.GET, path: '/node', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -557,7 +561,7 @@ export const APK_PATH = path.join(appRootPath, 'apk')
  */
 export const CONFIG_PATH = {
     /**基础配置路径 */
-    baseConfigPath: path.join(confRootPath, `${process.env.NODE_ENV}-baseConfig.json`),
+    baseConfigPath: path.join(confRootPath, `baseConfig.json`),
 }
 
 export const MONGODB_ROOT_PATH = path.join(appRootPath, 'mongoComponents')
