@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, ChangeDetectorRef, ViewChild } from '@angular/core'
 import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
@@ -15,7 +15,7 @@ import { filter, map, tap } from 'rxjs/operators'
   selector: 'node-stat-realtime-status',
   templateUrl: 'node-stat-realtime-status.html',
 })
-export class NodeStatRealtimeStatus implements ViewWillEnter {
+export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
   viewIndex = 0
 
   @ViewChild('default') defaultView
@@ -61,6 +61,9 @@ export class NodeStatRealtimeStatus implements ViewWillEnter {
       this.searchHistories.splice(idx, 1)
     }
   }
+  ngAfterViewInit() {
+    this.changeDetector.detectChanges()
+  }
 
   get listRunning() {
     return this.list.filter((x) => x.status === NODE_LIST_TYPE.OPEN && x.systemStatus !== undefined)
@@ -72,7 +75,7 @@ export class NodeStatRealtimeStatus implements ViewWillEnter {
     return this.list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED)
   }
 
-  constructor(private nodeStatService: NodeStatService, private api: Api, private appService: AppService, private loadingController: LoadingController) {}
+  constructor(private nodeStatService: NodeStatService, private api: Api, private appService: AppService, private changeDetector: ChangeDetectorRef, private loadingController: LoadingController) {}
   changeViewIndexTo(i: number) {
     this.viewIndex = i
   }

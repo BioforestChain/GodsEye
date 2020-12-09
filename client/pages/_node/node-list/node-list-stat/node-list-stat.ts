@@ -10,7 +10,8 @@ import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService } from '@pages/_node/node-stat.service'
-import { defaultIfEmpty,tap } from 'rxjs/operators'
+import { defaultIfEmpty, tap } from 'rxjs/operators'
+import dayjs from 'dayjs'
 
 @Component({
   selector: 'node-list-stat',
@@ -64,16 +65,21 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
       this.updatePieGraph(this.charts[3])
     })
     this.subs.push(s)
-    const s1 = this.nodeStatService.getRewards().subscribe((x) => {
+
+    const s1 = this.nodeStatService.getRewards(dayjs().subtract(6, 'month').toDate().getTime()).subscribe((x) => {
       if (!x) {
         return
       }
       console.log(`updating line graph`)
       this.rewards = x
       // 1周、6周、6个月
-      this.updateLineGraph(this.charts[0], this.getDates(7), x.slice(x.length - 7))
-      this.updateLineGraph(this.charts[1], this.getDates(42), x.slice(x.length - 42))
-      this.updateLineGraph(this.charts[2], this.getDates(180), x.slice(x.length - 180))
+      const oneWeek = x.length < 7 ? x.length : 7
+      const sixWeek = x.length < 42 ? x.length : 42
+      const sixMonth = x.length < 180 ? x.length : 180
+
+      this.updateLineGraph(this.charts[0], this.getDates(oneWeek), x.slice(oneWeek))
+      this.updateLineGraph(this.charts[1], this.getDates(sixWeek), x.slice(sixWeek))
+      this.updateLineGraph(this.charts[2], this.getDates(sixMonth), x.slice(sixMonth))
     })
     this.subs.push(s1)
     // const s2 = this.nodeStatService.ALERT_COUNT.subscribe((x) => (this.alert = x))
@@ -101,6 +107,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   private updateCurrentLineGraph() {
     const i = this.viewIndex
     let len = 0
+    const totalLen = this.rewards.length
     // 根据viewIndex找要往前推算的天数
     switch (i) {
       case 0:
@@ -115,8 +122,10 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
     }
 
     if (!this.charts[i]) {
+      len = totalLen < len ? totalLen : len
       const categories = this.getDates(len)
       const data = this.rewards.slice(this.rewards.length - len)
+
       // 延迟渲染，看起来不那么卡
       setTimeout((_) => {
         this.charts[i] = this.createLineGraph(this.graphNodes[i])

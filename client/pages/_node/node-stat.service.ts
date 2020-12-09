@@ -56,8 +56,8 @@ export class NodeStatService {
     )
   }
   // 收益数据,通常图表展示用
-  getRewards() {
-    return from(this._fetchRewards())
+  getRewards(startTimestamp: number) {
+    return from(this._fetchRewards(startTimestamp))
   }
   // 预警数据计数
   getAlertCount() {
@@ -140,13 +140,20 @@ export class NodeStatService {
     }
   }
 
-  private _fetchRewards(): Promise<number[]> {
-    const data = new Array(180).fill(0).map((x) => Math.round(Math.random() * 100))
+  private async _fetchRewards(timestamp: number): Promise<number[]> {
+    const data = new Array(60).fill(0).map((x) => Math.round(Math.random() * 100))
     return new Promise((resolve, reject) => {
       setTimeout((_) => {
         resolve(data)
       }, 3000)
     })
+
+    const res = await this.api.getNodeStatRewardSummary({
+      gensisBlockSignature: this._chainInfo.gensisBlockSignature,
+      timestamp,
+    })
+    res.data.sort((a, b) => a.profitTime - b.profitTime)
+    return res.data.map((x) => x.profit)
   }
   private async _fetchAlertCount(): Promise<StatAlert> {
     const s = await this.api.getNodeStatAlertCount(
