@@ -27,13 +27,15 @@ export class NetworkConfig implements OnInit, OnDestroy {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
+  get formValue() {
+    return { networkConfig: this.form.value }
+  }
   ngOnInit() {
   }
   ngOnDestroy() {
   }
   submit() {
     if (!this.canSubmit) return
-    const networkConfig = this.form.value
-    this.save({ networkConfig })
+    this.save(this.formValue)
   }
 }

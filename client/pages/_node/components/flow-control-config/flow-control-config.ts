@@ -52,14 +52,16 @@ export class FlowControlConfig {
   get enableRequestFlowLimit() {
     return this.form.get('flowRequestLimit.enable').value
   }
+  get formValue() {
+    return { flowControlConfig: this.form.value }
+  }
   ngOnInit() {}
   ngOnDestroy() {
     if (this.peersModal) this.peersModal.dismiss()
   }
   submit() {
     if (!this.canSubmit) return
-    const flowControlConfig = this.form.value
-    this.save({ flowControlConfig })
+    this.save(this.formValue)
   }
   getApiRequestInterfaceView() {
     const value = (this.form.controls['requestLimit'] as FormGroup).controls['apiRequestInterface'].value

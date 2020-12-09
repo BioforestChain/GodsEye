@@ -53,9 +53,11 @@ export class OtherConfig implements OnInit {
   }
   ngOnInit() {}
   ngOnDestroy() {}
+  get formValue() {
+    return this.form.value
+  }
   submit() {
     if (!this.canSubmit) return
-    const config = this.form.value
-    this.save(config)
+    this.save(this.formValue)
   }
 }

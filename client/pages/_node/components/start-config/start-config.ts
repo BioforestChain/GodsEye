@@ -43,6 +43,10 @@ export class StartConfig implements OnDestroy {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
+  get formValue() {
+    return { startConfig: this.form.value }
+  }
+
 
   ngOnDestroy() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
@@ -50,8 +54,7 @@ export class StartConfig implements OnDestroy {
   }
   submit() {
     if (!this.canSubmit) return
-    const startConfig = this.form.value
-    this.save({ startConfig })
+    this.save(this.formValue)
   }
   async openPeersModal() {
     if (this.mode === 'view') return

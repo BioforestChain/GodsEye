@@ -80,12 +80,24 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
         this.nav.back()
       }
     } else {
+      const userUICache = this.appService.getUserUICache()?.config
       const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
       if (res.code === 0) {
-        this.config = res.data.config
+        // 判断本地版本和远程默认版本谁是新的，如果远程是新的就保存到本地
+        if (userUICache && userUICache.version >= res.data.version) {
+          this.config = userUICache
+        } else {
+          res.data.config.version = res.data.version
+          this.appService.setUserUICache({ config: res.data.config })
+          this.config = res.data.config
+        }
       } else {
         this.snackBar.error(`r_${res.code}`)
-        this.nav.back()
+        if (userUICache) {
+          this.config = userUICache
+        } else {
+          this.nav.back()
+        }
       }
     }
     // 处理拿到的配置
@@ -107,10 +119,12 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
         errorMessage = res.data.failInfo[0].message || '设置失败'
       }
     } else {
-      const res = await this.api.setCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default', config })
-      if (res.code !== 0) {
-        errorMessage = `r_${res.code}`
-      }
+      // 保存到本地，不调接口了
+      this.appService.setUserUICache(Object.assign(this.config, config))
+      // const res = await this.api.setCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default', config })
+      // if (res.code !== 0) {
+      //   errorMessage = `r_${res.code}`
+      // }
     }
     if (errorMessage) {
       this.snackBar.error(errorMessage)
@@ -152,12 +166,17 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   }
   syncConfigModal
   async openSyncConfigModal() {
+    // 重新取一遍数据 = =，因为不是界面上的数据不要发给矿机
+    const config = {}
+    this.configForms.forEach(item => {
+      Object.assign(config, item.formValue)
+    })
     const res = await this.changeTab(-1)
     if (res) {
       this.syncConfigModal = await this.modal.create({
         component: ModalSyncConfig,
         componentProps: {
-          config: this.config,
+          config,
           host: this.node?.hostname
         },
       })
