@@ -19,7 +19,7 @@ import { RESPONSE_CODE, ROLE, VERSION_USE, IMPORT_STATUS, ANALYZE_CHAIN_DATA_FUN
 import { CacheHelper } from '../helpers/cacheHelper'
 import { NodeManageConfigDB } from '../db/nodeManageConfigDB'
 import { CustomError, BadRequestError } from '../helpers/moduleError/customError'
-import { NODE_MANAGE_DEFAULT_CONFIG } from '../helpers/nodeManageDefaultConfig'
+import { NODE_MANAGE_DEFAULT_CONFIG, NODE_CONFIG_VERSION } from '../helpers/nodeManageDefaultConfig'
 import { configHelper } from '../helpers/config/configHelper'
 import { MongoTools } from '../helpers/mongoTools'
 import { ChainDataQueryApi } from '../helpers/chainDataQuery/chainDataQueryApi'
@@ -170,7 +170,20 @@ export class LocalOp {
     async getChainCustomConfig(ctx: KoaContext<'GET_CHAIN_CUSTOM_CONFIG'>) {
         const { gensisBlockSignature, name } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__nodeManageConfigDB.model.findOne({ gensisBlockSignature, name }, { _id: 0, gensisBlockSignature: 1, name: 1, config: 1 })
+        let result = await this.__nodeManageConfigDB.model
+            .findOne({ gensisBlockSignature, name }, { _id: 0, gensisBlockSignature: 1, name: 1, config: 1, version: 1 })
+            .lean()
+        if (!result || !result.version || result.version < NODE_CONFIG_VERSION) {
+            //更新数据
+            const newDoc = {
+                gensisBlockSignature,
+                name,
+                config: NODE_MANAGE_DEFAULT_CONFIG,
+                version: NODE_CONFIG_VERSION,
+            }
+            await this.__nodeManageConfigDB.model.updateOne({ gensisBlockSignature, name }, newDoc, { upsert: true })
+            result = newDoc as any
+        }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
@@ -620,14 +633,14 @@ export class LocalOp {
         if (name) {
             const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { _id: 1 })
             //如果不是自己的名字则报错
-            if (nameInfo && nameInfo._id !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+            if (nameInfo && nameInfo._id.toString() !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
             changeData['name'] = name
         }
         if (host) {
             const { hostname, port } = baseUtil.parseHost(host || '')
             const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 1 })
             //如果不是自己的hostname则报错
-            if (hostnameInfo && hostnameInfo._id !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+            if (hostnameInfo && hostnameInfo._id.toString() !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
             changeData['hostname'] = hostname
             changeData['port'] = port
         }

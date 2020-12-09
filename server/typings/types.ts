@@ -378,6 +378,7 @@ export declare namespace BFChainGodEyes {
         gensisBlockSignature: string
         name: string
         config: object
+        version: number
     }
 }
 

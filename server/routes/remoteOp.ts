@@ -125,8 +125,6 @@ export class RemoteOp {
             if (result._id) obj._id = result._id
             resData[result.type].push(obj)
         }
-        // const respData = baseUtil.calcResult(logOpResults, '绑定身份')
-        // this.__logOpHelper.logOp(ctx, '绑定身份', respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
     }
 
@@ -188,9 +186,6 @@ export class RemoteOp {
     async getIdentitieList(ctx: KoaContext<'GET_IDENTITY_LIST'>) {
         const { gensisBlockSignature, nodeIds } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        // const nodeInfo = await this.__nodeDB.model.findOne({ _id:nodeId, gensisBlockSignature }, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
-        // if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        // const identities = await this.__nodeIdentityDB.model.find({ hostname, gensisBlockSignature }, { _id: 0, address: 1, createdAt: 1, updatedAt: 1 })
         const query: { gensisBlockSignature: string; nodeIds?: any } = { gensisBlockSignature }
         if (nodeIds && nodeIds.length) query['nodeIds'] = { $in: nodeIds }
         const identities = await this.__nodeIdentityDB.model.find(query, {
@@ -477,6 +472,22 @@ export class RemoteOp {
         const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
         this.__logOpHelper.logOp(ctx, '删除节点', targetEmails, respData)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+    }
+
+    @SetApiTag('GET_NODE_INFO')
+    async getNodeInfo(ctx: KoaContext<'GET_NODE_INFO'>) {
+        const { name, hostname, gensisBlockSignature } = ctx.request.query
+        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+        if (!name && !hostname) throw new BadRequestError(ctx, RESPONSE_CODE.CONDITION_IS_EMPTY)
+        const query: {
+            name?: any
+            hostname?: string
+            gensisBlockSignature: string
+        } = { gensisBlockSignature }
+        if (name) query['name'] = { $regex: new RegExp(`${name}`) }
+        else query['hostname'] = hostname
+        const result = await this.__nodeDB.model.findOne(query, { password: 0 }).lean()
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
     /**

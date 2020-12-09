@@ -12,7 +12,7 @@ export class WsManager {
     constructor() {}
 
     /**连接池大小限制 */
-    private __poolSizeLimit = 100
+    private __poolSizeLimit = 2000
 
     /**
      * 初始化 socket 连接

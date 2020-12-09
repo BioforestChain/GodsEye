@@ -796,5 +796,15 @@ export interface Apis {
             query: {}
         }
     }
+    GET_NODE_INFO: {
+        request: {
+            body: {}
+            query: {
+                name?: string
+                hostname?: string
+                gensisBlockSignature: string
+            }
+        }
+    }
     null: {}
 }

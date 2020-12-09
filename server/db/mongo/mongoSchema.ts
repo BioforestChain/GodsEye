@@ -85,6 +85,8 @@ function initDataBase(mongoDb: MongoModel) {
             gensisBlockSignature: { type: String, required: true },
             /**配置 */
             config: { type: Object, required: true },
+            /**版本 */
+            version: { type: Number },
         },
         {
             versionKey: false,
@@ -302,7 +304,7 @@ function initDataBase(mongoDb: MongoModel) {
     mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
 
     /**计划任务记录表 */
-    const scheduledTaskRecordSchema = new Schema<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>(
+    const scheduledTaskRecordSchema = new Schema<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>(
         {
             /**任务名可以重复,用这个字段来标识本组任务 */
             groupId: { type: String, required: true },
@@ -338,7 +340,7 @@ function initDataBase(mongoDb: MongoModel) {
     authorizationKeySchema.set('capped', { size: 1, max: 1 })
     mongoDb.modAuthorizationKey = mongoDb.model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>('authorization_key', authorizationKeySchema)
 
-    /**授权用的密码表 */
+    /**授权记录表 */
     const authorizeRecordSchema = new Schema<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>(
         {
             username: { required: true, type: String },
