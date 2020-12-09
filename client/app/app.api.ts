@@ -102,6 +102,17 @@ export type ApiNodeStatAlertDetailType = 'cpu' | 'memory' | 'disk' | 'behindHeig
 
 export type GetNodeStatAlertDetailResponse = ApiResponse<{name?:string,hostname:string}[]>
 
+export type GetNodeStatRewardSummaryResponse = ApiResponse<{profitTime:number,profit:number}[]>
+
+interface ApiNodeStatRewardListItem {
+  name: string
+  hostname: string
+  port: number
+  profit: number
+}
+
+export type GetNodeStatRewardListResponse = ApiResponse<ApiNodeStatRewardListItem[]>
+
 // 错误情况下不弹窗的callback
 export const silentCallback = (res, statusCode) => {
   if (res.code === 0) {
@@ -479,5 +490,27 @@ export class Api {
   // 获取节点预警详情
   getNodeStatAlertDetail(params: { gensisBlockSignature: string, type: ApiNodeStatAlertDetailType }) : Promise<GetNodeStatAlertDetailResponse> {
     return this.ajax.get('/problemticNode/details', params)
+  }
+  /**
+   * 获取节点收益折线
+   * @param timestamp 时间戳，从这个时间点开始的收益
+   * @param keyword 搜索条件，可选
+   */
+  getNodeStatRewardSummary(params: { gensisBlockSignature: string; timestamp: number; keyword?: string }): Promise<GetNodeStatRewardSummaryResponse> {
+    return this.ajax.get('/profits/list', params)
+  }
+  /**
+   * 获取节点收益详情列表
+   * @param timestamp 时间戳，从这个时间点开始的收益
+   * @param keyword 搜索条件
+   */
+  getNodeStatRewardList(params: {
+    gensisBlockSignature: string
+    timestamp: number
+    keyword: string
+    offset?: number
+    limit?: number
+  }): Promise<GetNodeStatRewardListResponse> {
+    return this.ajax.get('/profits/node', params)
   }
 }
