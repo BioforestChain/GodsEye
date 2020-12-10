@@ -12,7 +12,7 @@ import { coreHelper } from '../coreFactory'
 export class NodeProfitTaskManager {
     constructor(
         private __nodeManageApi: NodeManageApi,
-        protected __gensisBlockInfoDB: GensisBlockInfoDB,
+        private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __nodeDB: NodeDB,
         private __nodeProfitDB: NodeProfitDB,
         private __nodeTotalProfitDB: NodeTotalProfitDB
