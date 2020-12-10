@@ -785,7 +785,6 @@ export class RemoteOp {
                 }
             }
         }
-
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, newResults)
     }
     
