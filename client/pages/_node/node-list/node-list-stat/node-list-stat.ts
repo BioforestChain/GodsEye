@@ -247,10 +247,10 @@ export class NodeListStat implements OnInit, OnDestroy {
 
   destroyCharts() {
     if (this.chartPie) {
-      this.chartPie.destroy()
+      this.chartPie.dispose()
     }
     if (this.chartLine) {
-      this.chartLine.destroy()
+      this.chartLine.dispose()
     }
   }
   renderGraph() {
