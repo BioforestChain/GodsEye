@@ -86,7 +86,6 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
     this.searchQuery = query
     this.list = []
     this.isSearching = false
-    this.nodeStatService.update()
   }
 
   calculatePercentage(a, b) {

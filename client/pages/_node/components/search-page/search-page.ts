@@ -29,7 +29,7 @@ export class SearchPage {
     }
     const idx = this.searchHistories.findIndex((x) => x === this.searchQuery)
     if (idx < 0) {
-      this.searchHistories.splice(0, 0, this.searchQuery)
+      this.searchHistories.splice(0, 0, this.searchQuery).slice(0, 20)
     } else {
       const v = this.searchHistories[0]
       this.searchHistories[0] = this.searchQuery
