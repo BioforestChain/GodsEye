@@ -186,8 +186,8 @@ export class RemoteOp {
     async getIdentitieList(ctx: KoaContext<'GET_IDENTITY_LIST'>) {
         const { gensisBlockSignature, nodeIds } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const query: { gensisBlockSignature: string; nodeIds?: any } = { gensisBlockSignature }
-        if (nodeIds && nodeIds.length) query['nodeIds'] = { $in: nodeIds }
+        const query: { gensisBlockSignature: string; nodeId?: any } = { gensisBlockSignature }
+        if (nodeIds && nodeIds.length) query['nodeId'] = { $in: nodeIds }
         const identities = await this.__nodeIdentityDB.model.find(query, {
             _id: 1,
             nodeId: 1,
@@ -635,7 +635,7 @@ export class RemoteOp {
     async setTask(ctx: KoaContext<'EDIT_SCHEDULED_TASK'>) {
         const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { nodeId: 1 }).lean()
+        const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { _id: 0, nodeId: 1 }).lean()
         const alreadyExistTasks: string[] = []
         for (const task of tasks) {
             alreadyExistTasks.push(task.nodeId)
@@ -680,7 +680,7 @@ export class RemoteOp {
         limit = (Number.isInteger(limit as any) ? limit : 20) as number
         offset = (Number.isInteger(offset as any) ? offset : 0) as number
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const taskTempleInfos = await this.__scheduledTaskDB.model.find({}).limit(limit).skip(offset).lean()
+        const taskTempleInfos = await this.__scheduledTaskDB.model.find({}).sort({ createdAt: -1 }).limit(limit).skip(offset).lean()
         for (const taskTemple of taskTempleInfos) {
             const { type, execOn, name, groupId } = taskTemple
             const { finishCount, totalCount, status } = await this.__scheduledTaskRecordDB.getGroupStatusByGroupId(groupId)
