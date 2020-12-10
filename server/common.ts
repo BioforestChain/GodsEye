@@ -403,6 +403,12 @@ export const API_OPTION = {
     GET_NOTICE_CONFIG: { method: HTTP_METHODS.GET, path: '/notice/config', auth: 4 },
     /**获取节点详情 */
     GET_NODE_INFO: { method: HTTP_METHODS.GET, path: '/node', auth: 4 },
+    /**获取非节点总收益情况列表 */
+    GET_PROFITS_LIST: { method: HTTP_METHODS.GET, path: '/profits/list', auth: 4 },
+    /**获取节点收益情况列表 */
+    GET_NODE_PROFITS_LIST: { method: HTTP_METHODS.GET, path: '/profits/node', auth: 4 },
+     /**获取总收益 */
+    GET_TOTAL_PROFITS: { method: HTTP_METHODS.GET, path: '/profits/total', auth: 4 },
 }
 
 export enum CHAIN_API_PATH {
@@ -416,6 +422,7 @@ export enum CHAIN_API_PATH {
     SAFETY_CLOSE = 'post/api/system/safetyClose',
     GET_LAST_BLOCK = 'get/api/basic/getLastBlock',
     GET_SYSTEM_STATUS = 'post/api/system/systemStatus',
+    GET_FORGING_REWARDS_BY_TIMESTAMP = 'post/api/basic/getForgingRewardsByTimestamp',
     // GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
     // RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
     // VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',

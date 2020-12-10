@@ -380,6 +380,24 @@ export declare namespace BFChainGodEyes {
         config: object
         version: number
     }
+
+    /** 根据日期节点收益情况 */
+    type NodeProfitInfo = {
+        /**节点id */
+        hostname: string
+        /**收益 */
+        profit: string
+        /**收益时间 */
+        profitTime: Date
+        gensisBlockSignature: string
+    }
+    /** 链收益情况 */
+    type NodeTotalProfitInfo = {
+        /**收益 */
+        profit: string
+        /** 链 */
+        gensisBlockSignature: string
+    }
 }
 
 // type KoaContext = import('koa').ParameterizedContext & { apiTag: BFChainGodEyes.API_TAGS } & { userInfo?: BFChainGodEyes.UserInfo }

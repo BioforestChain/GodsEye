@@ -17,6 +17,8 @@ export declare type MongoModel = import('mongoose').Connection & {
     modScheduledTaskRecord: import('mongoose').Model<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>
     modAuthorizationKey: import('mongoose').Model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>
     modAuthorizeRecord: import('mongoose').Model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>
+    modNodeProfit: import('mongoose').Model<BFChainGodEyesMongoModel.NodeProfitMongoModel>
+    modNodeTotalProfit: import('mongoose').Model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>
 }
 
 export declare namespace BFChainGodEyesMongoModel {
@@ -83,4 +85,12 @@ export declare namespace BFChainGodEyesMongoModel {
         gensisBlock: BlocksMongoModel
         creator: string
     } & MongooseDocument
+
+    //收益情况
+    type NodeProfitInsertModel = BFChainGodEyes.NodeProfitInfo
+    type NodeProfitMongoModel = NodeProfitInsertModel & MongooseDocument
+
+    //总收益情况
+    type NodeTotalProfitInsertModel = BFChainGodEyes.NodeTotalProfitInfo
+    type NodeTotalProfitMongoModel = NodeTotalProfitInsertModel & MongooseDocument
 }
