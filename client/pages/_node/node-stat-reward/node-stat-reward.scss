@@ -1,8 +1,4 @@
 node-stat-reward {
-
-  
-
-  // todo: 设计稿header content共用背景不会写
   ion-toolbar {
     --background: #364afe;
     color: #fff;
@@ -11,6 +7,9 @@ node-stat-reward {
     }
     .toolbar-background {
       --background: #364afe;
+    }
+    .bg-circle1 {
+      top: 0;
     }
   }
   search-page {
@@ -22,46 +21,18 @@ node-stat-reward {
       }
     }
   }
-  .circle {
-    position: absolute;
-    width: 12.75rem;
-    height: 12.75rem;
-    left: 19.83rem;
-    border-radius: 50%;
-    opacity: 0.5;
-    background-image: linear-gradient(43deg, rgba(255, 255, 255, 0.01) 3%, #ffffff 99%);
-  }
   .bg {
-    overflow: hidden;
-    align-self: center;
-    height: 11.67rem;
+    height: 11rem;
     width: 100%;
-    display: flex;
-    flex-direction: column;
     background: $color-main;
     position: absolute;
-    padding: 2.33rem;
-    z-index: 1;
-    .circle {
-      bottom: 2.58rem;
-    }
-    .circle2 {
-      position: absolute;
-      left: 27.5rem;
-      top: 7.83rem;
-      width: 5.83rem;
-      height: 5.83rem;
-      border-radius: 50%;
-      opacity: 0.5;
-      background-image: linear-gradient(96deg, rgba(255, 255, 255, 0.01) 0%, #ffffff 100%);
-    }
   }
   ion-content {
     .content {
       position: relative;
       z-index: 2;
       .tabs-nav-content {
-        margin: 2.33rem $size-16;
+        margin: $size-12 $size-16;
         margin-bottom: 0;
         ul.list.list-type-stat {
           padding: 0;
@@ -78,7 +49,7 @@ node-stat-reward {
         .card.card-type-stat {
           font-size: 1.17rem;
           p.dot-prefix {
-            margin-top: $size-24;
+            margin-top: $size-20;
           }
         }
       }

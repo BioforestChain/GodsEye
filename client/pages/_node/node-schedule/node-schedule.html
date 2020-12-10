@@ -13,7 +13,7 @@
     <li *ngFor="let item of scheduledTaskList" [routerLink]="'/node/schedule-add/view/' + item.groupId" routerDirection="forward">
       <div class="schedule-content-header"><span class="left">{{ item.name }}</span> <span class="right">{{ getStatusName(item) }}</span></div>
       <div class="schedule-content-item">执行高度差：{{ item.execOn.height }}</div>
-      <div class="schedule-content-item">任务类型：{{ item.type === 0 ? '设置节点配置' : '未知' }}</div>
+      <div class="schedule-content-item">执行时间：{{ item.execOn.time | dateFormat: 'YYYY-MM-DD hh:mm' }}</div>
       <div class="schedule-content-operate" (click)="$event.stopPropagation()">
         <div class="btn delete" (click)="deleteOrStopSchedule('删除任务', item.groupId)" *ngIf="item.status === 0" mat-ripple>删除任务</div>
         <div class="btn play" *ngIf="item.status === 0" [routerLink]="'/node/schedule-add/edit/' + item.groupId" routerDirection="forward" mat-ripple>编辑任务</div>
