@@ -191,7 +191,9 @@ export class TaskManager {
         await this.__scheduledTaskDB.model.updateOne({ groupId }, { $set: { name: changeData.name, args: changeData.args, execOn: changeData.execOn } })
         if (changeData.insertNodeIds.length) {
             //增加任务
-            const taksInfo = this.__scheduledTaskRecordDB.model.findOne({ groupId, nodeId: { $in: changeData.insertNodeIds } }, { groupId: 1, _id: 0 }).lean()
+            const taksInfo = await this.__scheduledTaskRecordDB.model
+                .findOne({ groupId, nodeId: { $in: changeData.insertNodeIds } }, { groupId: 1, _id: 0 })
+                .lean()
             if (taksInfo) throw new CustomError(RESPONSE_CODE.NODE_ALREADY_HAVE_THIS_TASK)
             const nodeList = await this.__nodeDB.model.find({ _id: { $in: changeData.insertNodeIds } }, { _id: 1, hostname: 1, name: 1 }).lean()
             for (const node of nodeList) {
