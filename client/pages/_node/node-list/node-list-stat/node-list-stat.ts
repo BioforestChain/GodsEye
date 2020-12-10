@@ -23,11 +23,7 @@ interface StatRewardsTotal {
   selector: 'node-list-stat',
   templateUrl: 'node-list-stat.html',
 })
-export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
-  animationDuration = AnimationDuration
-  // 当前查看的是第几个tab，从0开始
-  viewIndex = 0
-
+export class NodeListStat implements OnInit, OnDestroy {
   rewardsTotal: StatRewardsTotal
 
   alert$ = this.nodeStatService.getAlertCount()
@@ -40,16 +36,13 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   rewards: number[] = []
   chainInfo = this.appService.getChainInfo()
 
-  // 图表命名从0~3依次表示tab的0~2，加底下的饼图3
-
-  @ViewChild('graph0') graph0
-  @ViewChild('graph1') graph1
-  @ViewChild('graph2') graph2
-  @ViewChild('graph3') graph3
+  @ViewChild('graphLine') graphLine
+  @ViewChild('graphPie') graphPie
 
   // 用于存储echarts实例和缓存用
-  charts = [null, null, null, null]
-  graphNodes = []
+  chartLine
+  chartPie
+
   subs = []
   constructor(
     private api: Api,
@@ -60,10 +53,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
     private nodeStatService: NodeStatService,
     private loadingController: LoadingController
   ) {}
-  ngAfterViewInit() {
-    // 保证this.graph* 有值
-    this.graphNodes = [this.graph0, this.graph1, this.graph2, this.graph3]
-  }
+
   // 节点收益统计
   getRewardsTotal(): Observable<StatRewardsTotal> {
     const fetchRewardsTotal = this.api.getNodeStatRewardTotal({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
@@ -82,6 +72,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   }
   // 收益数据,通常图表展示用
   getRewardsSummary(timestamp: number): Observable<number[]> {
+    // return of(new Array(180).fill(0).map((x) => Math.round(Math.random() * 100)))
     const fetchRewards = this.api.getNodeStatRewardSummary({
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       timestamp,
@@ -104,7 +95,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
         return
       }
       this.count = x
-      this.updatePieGraph(this.charts[3])
+      this.updatePieGraph(this.chartPie)
     })
     this.subs.push(s)
   }
@@ -123,41 +114,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
 
     this.renderGraph()
   }
-  changeViewIndexTo(i: number) {
-    this.viewIndex = i
-    this.updateCurrentLineGraph()
-  }
-  // 渲染当前viewIndex页的图表
-  private updateCurrentLineGraph() {
-    const i = this.viewIndex
-    let len = 0
-    const totalLen = this.rewards.length
 
-    // 根据viewIndex找要往前推算的天数
-    switch (i) {
-      case 0:
-        len = 7
-        break
-      case 1:
-        len = 42
-        break
-      case 2:
-        len = getTimeAgo(6, 'month') //6个月前到现在的天数
-        break
-    }
-
-    if (!this.charts[i]) {
-      len = totalLen < len ? totalLen : len
-      const categories = this.getDates(len)
-      const data = this.rewards.slice(this.rewards.length - len)
-
-      // 延迟渲染，看起来不那么卡
-      setTimeout((_) => {
-        this.charts[i] = this.createLineGraph(this.graphNodes[i])
-        this.updateLineGraph(this.charts[i], categories, data)
-      }, 100)
-    }
-  }
   private createLineGraph(el: ElementRef) {
     const { clientWidth, clientHeight } = el.nativeElement
     const c = echarts.init(el.nativeElement, undefined, { width: clientWidth, height: clientHeight })
@@ -175,6 +132,11 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
       },
     }
     chart.setOption({
+      dataZoom: [
+        {
+          type: 'inside',
+        },
+      ],
       xAxis: {
         type: 'category',
         data: categories,
@@ -284,18 +246,30 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   }
 
   destroyCharts() {
-    this.charts.forEach((x) => {
-      if (x) {
-        x.dispose()
-      }
-    })
-    this.charts = this.charts.map((x) => null)
+    if (this.chartPie) {
+      this.chartPie.destroy()
+    }
+    if (this.chartLine) {
+      this.chartLine.destroy()
+    }
   }
   renderGraph() {
-    this.updateCurrentLineGraph()
-    if (!this.charts[3]) {
-      this.charts[3] = this.createPieGraph(this.graphNodes[3])
-      this.updatePieGraph(this.charts[3])
+    let len = getTimeAgo(6, 'month') //6个月前到现在的天数
+    const totalLen = this.rewards.length
+
+    if (!this.chartLine) {
+      len = totalLen < len ? totalLen : len
+      const categories = this.getDates(len)
+      const data = this.rewards.slice(this.rewards.length - len)
+      this.chartLine = this.createLineGraph(this.graphLine)
+      this.chartLine.showLoading()
+      this.updateLineGraph(this.chartLine, categories, data)
+    }
+
+    if (!this.chartPie) {
+      this.chartPie = this.createPieGraph(this.graphPie)
+      this.chartPie.showLoading()
+      this.updatePieGraph(this.chartPie)
     }
   }
 }

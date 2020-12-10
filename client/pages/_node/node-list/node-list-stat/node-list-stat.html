@@ -9,25 +9,7 @@
       昨日收益: <span>{{rewards.yesterday | amountEuler}} ></span>
     </p>
   </div>
-  <div class="tabs-nav">
-    <div class="tabs-nav-header">
-      <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">近一周</a>
-      <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">近6周</a>
-      <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">近6月</a>
-    </div>
-
-    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex" [animationDuration]="animationDuration">
-      <mat-tab>
-        <div class="stat-graph" #graph0>图表区0</div>
-      </mat-tab>
-      <mat-tab>
-        <div class="stat-graph" #graph1>图表区1</div>
-      </mat-tab>
-      <mat-tab>
-        <div class="stat-graph" #graph2>图表区2</div>
-      </mat-tab>
-    </mat-tab-group>
-  </div>
+  <div class="stat-line-graph" #graphLine>折线图区</div>
   <div class="stat-alert">
     <div class="title title-type-stat">
       节点运行预警
@@ -56,7 +38,7 @@
     <div class="title title-type-stat">节点运行状态统计</div>
     <div class="graph">
       <div class="graph-wrapper">
-        <div class="stat-graph" #graph3>图表区3</div>
+        <div class="stat-pie-graph" #graphPie>饼图区</div>
         <div class="node-count">
           <span>{{count.all}}</span>
           <p>节点总数</p>
