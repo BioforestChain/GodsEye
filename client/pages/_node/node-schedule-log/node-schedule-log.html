@@ -31,7 +31,7 @@
           <li *ngFor="let item of successTaskRecordList">
             <p class="name">{{ item.nodeName }}</p>
             <p class="ip">ip: {{ item.nodeHostname }}</p>
-            <p class="time">执行时间: {{ item.updatedAt | dateFormat: 'YYYY-MM-DD hh:mm:ss' }}</p>
+            <p class="time">执行时间: {{ item.updatedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</p>
           </li>
         </ul>
         <div class="empty" *ngIf="successTaskRecordList.length === 0">执行成功的节点列表为空</div>

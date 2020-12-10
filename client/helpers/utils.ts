@@ -229,3 +229,9 @@ export function getDaysFromMonthsAgo(months: number) {
 export function getTimeAgo(v: number, unit: 'month'|'day') {
   return dayjs().subtract(v, 'month').toDate().getTime()
 }
+/**
+ * 将 `dateStr` 字符串转换为`Date`对象
+ */
+export function parseDate(dateStr: string) {
+  return dayjs(dateStr).toDate()
+}

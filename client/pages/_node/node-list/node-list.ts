@@ -8,8 +8,8 @@ import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeService, NodeDetail } from '@pages/_node/node.service'
 import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
-import moment from 'moment'
 import './node-list.scss'
+import { parseDate } from '@helpers/utils'
 
 @Component({
   selector: 'node-list',
@@ -91,8 +91,8 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     this.reload()
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
-        const da = moment(a.createdAt).toDate().getTime()
-        const db = moment(b.createdAt).toDate().getTime()
+        const da = parseDate(a.createdAt).getTime()
+        const db = parseDate(b.createdAt).getTime()
         if (da === db) {
           return 0
         } else {

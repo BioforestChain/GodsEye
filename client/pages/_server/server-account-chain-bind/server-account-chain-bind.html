@@ -11,7 +11,7 @@
       <mat-checkbox [(ngModel)]="item.checked" [ngClass]="[ item.checked ? 'active' : '', 'common']"></mat-checkbox>
       <div (click)="item.checked=!item.checked">
         <p>Magic: {{ item.magic }}</p>
-        <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
+        <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | date:'yyyy-MM-dd' }}</p>
         <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'c' ? 'c_testNetwork' : 'c_mainNetwork') | fanyi }}</p>
       </div>
     </li>
