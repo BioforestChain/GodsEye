@@ -46,7 +46,7 @@ export class NodeProfitTaskManager {
             for (const nodeInfo of nodeInfos) {
                 //提取前两天记录
                 let cutDayCount = 1
-                while (cutDayCount <= 30) {
+                while (cutDayCount <= 2) {
                     let profit = ''
                     const thisDate = await this.getCutDate(cutDayCount) //获取前几天
                     //判断是否有收益记录
