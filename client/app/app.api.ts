@@ -508,7 +508,7 @@ export class Api {
   getNodeStatRewardList(params: {
     gensisBlockSignature: string
     timestamp: number
-    keyword: string
+    keyword?: string
     offset?: number
     limit?: number
   }): Promise<GetNodeStatRewardListResponse> {

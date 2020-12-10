@@ -5,6 +5,7 @@
       [animated]="true"
       search-icon
       showCancelButton="always"
+      (keydown.enter)="submitSearch()"
       [cancelButtonText]="searchQuery?'搜索':'取消'"
       (ionCancel)="submitSearch()"
       (ionChange)="handleSearchValueChange($event)"
