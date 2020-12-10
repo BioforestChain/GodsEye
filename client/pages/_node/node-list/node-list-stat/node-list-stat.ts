@@ -9,8 +9,8 @@ import { Confirm } from '@helpers/confirm'
 import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
 import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
-import { NodeStatService } from '@pages/_node/node-stat.service'
-import { Observable, from, of, timer, iif } from 'rxjs'
+import { NodeStatService, StatNode } from '@pages/_node/node-stat.service'
+import { Observable, from, of, timer, iif, interval } from 'rxjs'
 import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
 import { getTimeAgo } from '@helpers/utils'
 
@@ -23,16 +23,12 @@ interface StatRewardsTotal {
   selector: 'node-list-stat',
   templateUrl: 'node-list-stat.html',
 })
-export class NodeListStat implements OnInit, OnDestroy {
+export class NodeListStat {
   rewardsTotal: StatRewardsTotal
 
   alert$ = this.nodeStatService.getAlertCount()
-  count = {
-    running: 0,
-    closed: 0,
-    connecting: 0,
-    all: 0,
-  }
+  count$: Observable<StatNode>
+
   rewards: number[] = []
   chainInfo = this.appService.getChainInfo()
 
@@ -88,24 +84,6 @@ export class NodeListStat implements OnInit, OnDestroy {
       }),
       catchError((err) => of([]))
     )
-  }
-  ngOnInit() {
-    const s = this.nodeStatService.getStatNodeCount().subscribe((x) => {
-      if (!x) {
-        return
-      }
-      this.count = x
-      this.updatePieGraph(this.chartPie)
-    })
-    this.subs.push(s)
-  }
-  ngOnDestroy() {
-    while (this.subs.length > 0) {
-      const d = this.subs.pop()
-      if (d != null) {
-        d.unsubscribe()
-      }
-    }
   }
   @asyncLoadingGenerator()
   async reload() {
@@ -220,7 +198,7 @@ export class NodeListStat implements OnInit, OnDestroy {
     return c
   }
 
-  private updatePieGraph(chart) {
+  private updatePieGraph(chart, stat: StatNode) {
     if (!chart) {
       return
     }
@@ -235,9 +213,9 @@ export class NodeListStat implements OnInit, OnDestroy {
       },
     }
     const data = [
-      { name: '正在运行', value: this.count.running, itemStyle: { color: '#364AFE' } },
-      { name: '连接中', value: this.count.connecting, itemStyle: { color: '#FF9135' } },
-      { name: '已关闭', value: this.count.closed, itemStyle: { color: '#CED3DB' } },
+      { name: '正在运行', value: stat.running, itemStyle: { color: '#364AFE' } },
+      { name: '连接中', value: stat.connecting, itemStyle: { color: '#FF9135' } },
+      { name: '已关闭', value: stat.closed, itemStyle: { color: '#CED3DB' } },
     ].map((x) => ({ ...x, ...seriesDataStyle }))
     chart.setOption({
       series: [{ data }],
@@ -252,6 +230,8 @@ export class NodeListStat implements OnInit, OnDestroy {
     if (this.chartLine) {
       this.chartLine.dispose()
     }
+    this.chartPie = null
+    this.chartLine = null
   }
   renderGraph() {
     let len = getTimeAgo(6, 'month') //6个月前到现在的天数
@@ -268,8 +248,11 @@ export class NodeListStat implements OnInit, OnDestroy {
 
     if (!this.chartPie) {
       this.chartPie = this.createPieGraph(this.graphPie)
-      this.chartPie.showLoading()
-      this.updatePieGraph(this.chartPie)
+      this.count$ = this.nodeStatService.getStatNodeCount().pipe(
+        tap((x) => {
+          this.updatePieGraph(this.chartPie, x)
+        })
+      )
     }
   }
 }
