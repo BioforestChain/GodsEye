@@ -359,6 +359,39 @@ function initDataBase(mongoDb: MongoModel) {
     authorizeRecordSchema.index({ sequenceCode: 1 })
     mongoDb.modAuthorizeRecord = mongoDb.model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>('authorize_record', authorizeRecordSchema)
 
+    // 节点收益情况
+    const nodeProfitSchema = new Schema<BFChainGodEyesMongoModel.NodeProfitMongoModel>(
+        {
+            /**节点ID */
+            hostname: { type: String, required: true },
+            /**收益数量 */
+            profit: { type: String, required: true },
+            /**收益时间 */
+            profitTime: { type: Date, required: true },
+            /**链签名 */
+            gensisBlockSignature: { type: String, required: true },
+           
+        },
+        {
+            versionKey: false,
+        }
+    )
+    mongoDb.modNodeProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeProfitMongoModel>('node_profit', nodeProfitSchema)
+    // 链总收益情况
+    const nodeTotalProfitSchema = new Schema<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>(
+        {
+            /**收益数量 */
+            profit: { type: String, required: true },
+            /**链签名 */
+            gensisBlockSignature: { type: String, required: true },
+        
+        },
+        {
+            versionKey: false,
+        }
+    )
+    mongoDb.modNodeTotalProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>('node_total_profit', nodeTotalProfitSchema)
+
     return mongoDb
 }
 export { initDataBase }

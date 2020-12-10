@@ -988,6 +988,21 @@ export class CheckModel {
                 hostname: crco([stringOfLengthGT0], undefined, true),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
+            GET_TOTAL_PROFITS: {
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            GET_PROFITS_LIST: {
+                keyword: crco([stringOfLengthGT0], undefined, true),
+                timestamp: crco([integerGte0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            GET_NODE_PROFITS_LIST: {
+                keyword: crco([stringOfLengthGT0], undefined, true),
+                timestamp: crco([integerGte0], undefined, true),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+                limit: crco([integerGte0], undefined, true),
+                offset: crco([integerGte0], undefined, true),
+            },
         }
         return ruleConfigs
     }

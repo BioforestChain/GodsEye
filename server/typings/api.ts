@@ -751,6 +751,14 @@ export interface Apis {
             }
         }
     }
+    GET_TOTAL_PROFITS: {
+        request: {
+            body: {}
+            query: {
+                gensisBlockSignature: string
+            }
+        }
+    }
     GET_PROBLEMTIC_NODE_INFO: {
         request: {
             body: {}
@@ -803,6 +811,28 @@ export interface Apis {
                 name?: string
                 hostname?: string
                 gensisBlockSignature: string
+            }
+        }
+    }
+    GET_PROFITS_LIST: {
+        request: {
+            body: {}
+            query: {
+                keyword: string
+                timestamp: string
+                gensisBlockSignature: string
+            }
+        }
+    }
+    GET_NODE_PROFITS_LIST: {
+        request: {
+            body: {}
+            query: {
+                keyword: string
+                timestamp: string
+                gensisBlockSignature: string
+                limit?: number
+                offset?: number
             }
         }
     }

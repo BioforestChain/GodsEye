@@ -204,6 +204,16 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
             if (args.offset) args.offset = Number(args.offset)
             return args
         },
+        GET_PROFITS_LIST: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            if (args.timestamp) args.timestamp = Number(args.timestamp)
+            return args
+        },
+        GET_NODE_PROFITS_LIST: async (ctx: KoaContext) => {
+            const args = ctx.request.query || {}
+            if (args.timestamp) args.timestamp = Number(args.timestamp)
+            return args
+        },
     }
 
     private _specialErrorHandleApi: {

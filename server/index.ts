@@ -13,6 +13,7 @@ import * as path from 'path'
 // import * as cluster from 'cluster'
 // import * as enforceHttps from 'koa-sslify'
 import { TaskManager } from './helpers/task/taskManager'
+import { NodeProfitTaskManager } from './helpers/nodeProfit/nodeProfitTaskManager'
 import { helper } from './helpers/moduleMap'
 import { Router } from './router'
 import { Injectable, Resolve } from '@bfchain/util'
@@ -45,7 +46,8 @@ export class BFChainGodEyes {
         private __checkUserStatus: CheckUserStatus,
         private __getUserFromToken: GetUserFromToken,
         private __baseUtil: BaseUtil,
-        private __taskManager: TaskManager
+        private __taskManager: TaskManager,
+        private __nodeProfitTaskManager: NodeProfitTaskManager,
     ) {
         const app = new Koa()
 
@@ -85,6 +87,9 @@ export class BFChainGodEyes {
         const { httpsPort, httpPort } = configHelper.baseConfig.ports
         this.__taskManager.init().catch((e) => {
             logger.error(`init taskManager error:`, e)
+        })
+        this.__nodeProfitTaskManager.init().catch((e) => {
+            logger.error(`init nodeProfitTaskManager error:`, e)
         })
         //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
