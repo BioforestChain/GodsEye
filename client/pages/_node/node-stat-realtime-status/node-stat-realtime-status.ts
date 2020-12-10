@@ -54,15 +54,8 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
   )
 
   list = []
-  searchQuery = ''
-  searchHistories = []
   isSearching = false
-  removeSearchHistoryItem(item: string) {
-    const idx = this.searchHistories.findIndex((x) => x === item)
-    if (idx >= 0) {
-      this.searchHistories.splice(idx, 1)
-    }
-  }
+  searchQuery
   ngAfterViewInit() {
     this.changeDetector.detectChanges()
   }
@@ -77,28 +70,20 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
     return this.list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED)
   }
 
-  constructor(private nodeStatService: NodeStatService, private api: Api, private appService: AppService, private changeDetector: ChangeDetectorRef, private loadingController: LoadingController) {}
+  constructor(
+    private nodeStatService: NodeStatService,
+    private api: Api,
+    private appService: AppService,
+    private changeDetector: ChangeDetectorRef,
+    private loadingController: LoadingController
+  ) {}
   changeViewIndexTo(i: number) {
     this.viewIndex = i
   }
-  handleSearchValueChange(e) {
-    this.searchQuery = e.detail.value
-  }
+
   @asyncLoadingGenerator()
   async submitSearch(query?: string) {
-    this.searchQuery = query || this.searchQuery.trim()
-    if (!this.searchQuery || this.searchQuery.length === 0) {
-      this.isSearching = false
-      return
-    }
-    const idx = this.searchHistories.findIndex((x) => x === this.searchQuery)
-    if (idx < 0) {
-      this.searchHistories.splice(0, 0, this.searchQuery)
-    } else {
-      const v = this.searchHistories[0]
-      this.searchHistories[0] = this.searchQuery
-      this.searchHistories[idx] = v
-    }
+    this.searchQuery = query
     this.list = []
     this.isSearching = false
     this.nodeStatService.update()

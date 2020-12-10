@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core'
 
 import './search-page.scss'
+let globalHistories = []
 
 @Component({
   selector: 'search-page',
@@ -8,7 +9,7 @@ import './search-page.scss'
 })
 export class SearchPage {
   searchQuery = ''
-  searchHistories = []
+  searchHistories = globalHistories
   @Output() search = new EventEmitter<string>()
   @Output() cancel = new EventEmitter()
   removeSearchHistoryItem(item: string) {
