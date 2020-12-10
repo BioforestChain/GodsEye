@@ -8,7 +8,7 @@ import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService } from '@pages/_node/node-stat.service'
 import { defaultIfEmpty, tap } from 'rxjs/operators'
 import dayjs from 'dayjs'
@@ -18,6 +18,7 @@ import dayjs from 'dayjs'
   templateUrl: 'node-list-stat.html',
 })
 export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
+  animationDuration = AnimationDuration
   // 当前查看的是第几个tab，从0开始
   viewIndex = 0
 

@@ -7,7 +7,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Api } from '@app/app.api'
 import { AppService } from '@app/app.service'
 import { SnackBar } from '@helpers/snackbar'
-import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
+import { AnimationDuration, NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
 import { transformConfigFromClient, transformConfigFromServer } from '../node-config.helper'
 import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
 import './node-config.scss'
@@ -17,6 +17,7 @@ import './node-config.scss'
   templateUrl: 'node-config.html',
 })
 export class NodeConfig implements ViewWillEnter, ViewWillLeave {
+  animationDuration = AnimationDuration
   constructor(
     private nodeService: NodeService,
     private modal: ModalController,

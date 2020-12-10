@@ -10,6 +10,15 @@ node-stat-reward {
       --background: #364afe;
     }
   }
+  .circle {
+    position: absolute;
+    width: 12.75rem;
+    height: 12.75rem;
+    left: 19.83rem;
+    border-radius: 50%;
+    opacity: 0.5;
+    background-image: linear-gradient(43deg, rgba(255, 255, 255, 0.01) 3%, #ffffff 99%);
+  }
   .bg {
     overflow: hidden;
     align-self: center;
@@ -22,14 +31,7 @@ node-stat-reward {
     padding: 2.33rem;
     z-index: 1;
     .circle {
-      position: absolute;
       bottom: 2.58rem;
-      left: 19.83rem;
-      width: 12.75rem;
-      height: 12.75rem;
-      border-radius: 50%;
-      opacity: 0.5;
-      background-image: linear-gradient(43deg, rgba(255, 255, 255, 0.01) 3%, #ffffff 99%);
     }
     .circle2 {
       position: absolute;

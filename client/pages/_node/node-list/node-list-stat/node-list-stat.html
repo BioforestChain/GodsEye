@@ -16,7 +16,7 @@
       <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">近6月</a>
     </div>
 
-    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
+    <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex" [animationDuration]="animationDuration">
       <mat-tab>
         <div class="stat-graph" #graph0>图表区0</div>
       </mat-tab>

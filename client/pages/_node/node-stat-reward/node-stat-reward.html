@@ -1,5 +1,6 @@
 <ion-header class="common">
   <ion-toolbar>
+    <div class="circle"></div>
     <a class="title-right">
       <span class="i-icon icon_nav_search_white"></span>
     </a>
@@ -20,7 +21,7 @@
         <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">{{titleList[1]}}</a>
         <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">{{titleList[2]}}</a>
       </div>
-      <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
+      <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex" [animationDuration]="animationDuration">
         <mat-tab>
           <div class="summary summary-centered">
             <p>{{rewardTotalList[0] | amountEuler}}</p>
