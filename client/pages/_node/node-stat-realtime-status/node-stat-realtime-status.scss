@@ -41,24 +41,5 @@ node-stat-realtime-status {
         }
       }
     } // .tabs-nav
-
-    .search-history {
-      display: flex;
-      flex-direction: column;
-      padding: $size-16;
-      & > div {
-        display: flex;
-        flex-wrap: wrap;
-        a {
-          font-size: $size-20;
-          color: $color-text-subheading;
-          border: 1px solid #60626610;
-          padding: 0 2rem;
-          margin-left: 1.33rem;
-          border-radius: 4px;
-          background-color: #60626610;
-        }
-      }
-    }
   }
 }

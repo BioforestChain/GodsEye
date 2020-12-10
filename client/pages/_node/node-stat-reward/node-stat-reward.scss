@@ -1,4 +1,7 @@
 node-stat-reward {
+
+  
+
   // todo: 设计稿header content共用背景不会写
   ion-toolbar {
     --background: #364afe;
@@ -8,6 +11,15 @@ node-stat-reward {
     }
     .toolbar-background {
       --background: #364afe;
+    }
+  }
+  search-page {
+    ion-toolbar {
+      --background: unset;
+      color: unset;
+      .toolbar-background {
+        --background: unset;
+      }
     }
   }
   .circle {

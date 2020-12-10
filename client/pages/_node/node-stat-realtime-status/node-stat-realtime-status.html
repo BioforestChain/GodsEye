@@ -74,24 +74,7 @@
 </ng-template>
 
 <ng-template #search>
-  <ion-header class="common">
-    <ion-toolbar>
-      <ion-searchbar [value]="searchQuery" [animated]="true" showCancelButton="always" cancelButtonText="搜索" (ionCancel)="submitSearch()" (ionChange)="handleSearchValueChange($event)" ></ion-searchbar>
-    </ion-toolbar>
-  </ion-header>
-  <ion-content class="common bg2">
-    <div class="title title-type-highlight">
-      历史搜索
-    </div>  
-    <div class="search-history">
-      <mat-chip-list>
-        <mat-chip (click)="submitSearch(x)" [removable]="true" (removed)="removeSearchHistoryItem(x)" *ngFor="let x of searchHistories">
-          {{x}}
-          <mat-icon matChipRemove>cancel</mat-icon>
-        </mat-chip>
-      </mat-chip-list>
-    </div>
-  </ion-content>
+  <search-page (search)="submitSearch($event)" (cancel)="isSearching=false"></search-page>
 </ng-template>
 
 <ng-container *ngTemplateOutlet="activeTemplateOutlet"></ng-container>
