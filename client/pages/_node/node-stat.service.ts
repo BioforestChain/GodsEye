@@ -40,24 +40,12 @@ export class NodeStatService {
     this.nodeService.updateNodeList()
   }
   // 收益详情数据，带节点信息
-  getRewardsList(timestamp: number, keyword: string): Observable<ApiNodeStatRewardListItem[]> {
-    return of(
-      new Array(5).fill(0).map((x) => {
-        const rnd = () => {
-          return Math.round(Math.random() * 10)
-        }
-        return {
-          name: `节点${rnd()}`,
-          hostname: `${rnd()}.${rnd()}.${rnd()}.${rnd()}`,
-          profit: rnd() * 1000000,
-        } as ApiNodeStatRewardListItem
-      })
-    )
+  getRewardsList(timestamp: number, keyword?: string): Observable<ApiNodeStatRewardListItem[]> {
     return from(
       this.api.getNodeStatRewardList({
         gensisBlockSignature: this._chainInfo.gensisBlockSignature,
         timestamp,
-        keyword,
+        keyword
       })
     ).pipe(
       map((x) => x.data),

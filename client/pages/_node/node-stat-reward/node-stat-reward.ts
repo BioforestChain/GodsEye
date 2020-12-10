@@ -29,9 +29,9 @@ export class NodeStatReward {
   }
   constructor(private nodeStatService: NodeStatService) {}
   nodeRewardList = [
-    this.nodeStatService.getRewardsList(getTimeAgo(1, 'day'), ''),
-    this.nodeStatService.getRewardsList(getTimeAgo(1, 'month'), ''),
-    this.nodeStatService.getRewardsList(getTimeAgo(6, 'month'), ''),
+    this.nodeStatService.getRewardsList(getTimeAgo(1, 'day')),
+    this.nodeStatService.getRewardsList(getTimeAgo(1, 'month')),
+    this.nodeStatService.getRewardsList(getTimeAgo(6, 'month')),
   ]
   titleList = ['昨日', '近一月', '近6月']
   rewardTotalList = this.nodeRewardList.map((x) => x.pipe(map((x) => x.map((x) => x.profit).reduce((acc, cur) => acc + cur))))

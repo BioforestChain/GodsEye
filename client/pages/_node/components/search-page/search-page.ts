@@ -21,8 +21,8 @@ export class SearchPage {
   handleSearchValueChange(e) {
     this.searchQuery = e.detail.value
   }
-  submitSearch() {
-    this.searchQuery = this.searchQuery.trim()
+  submitSearch(query?: string) {
+    this.searchQuery = query || this.searchQuery.trim()
     if (!this.searchQuery || this.searchQuery.length === 0) {
       this.cancel.emit()
       return
