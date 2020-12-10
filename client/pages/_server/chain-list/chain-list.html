@@ -25,7 +25,7 @@
             <div class="detail" (click)="goDetail(item)">
               <p class="magic">{{ item.chainName }} - {{ item.magic }}</p>
               <p>{{ 'networkType' | fanyi }}: {{ (item.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi }}</p>
-              <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | dateFormat }}</p>
+              <p>{{ 'c_createdAt' | fanyi }}: {{ item.createdAt | date:'yyyy-MM-dd' }}</p>
               <a class="chain-list-detail"><span class="i-icon icon_more"></span></a>
             </div>
             <div class="manager" (click)="gotoAdminManagement(item.gensisBlockSignature)">

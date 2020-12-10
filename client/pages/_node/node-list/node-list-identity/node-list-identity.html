@@ -11,7 +11,7 @@
         <li *ngFor="let item of disassociateList">
           <div>
             <p class="address">{{ item.address }}</p>
-<!--            <p class="ip">添加时间: {{ item.createdAt | dateFormat }}</p>-->
+<!--            <p class="ip">添加时间: {{ item.createdAt | date:'yyyy-MM-dd' }}</p>-->
           </div>
         </li>
       </ul>

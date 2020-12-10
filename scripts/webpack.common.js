@@ -4,7 +4,7 @@ const AngularCompilerPlugin = require('@ngtools/webpack').AngularCompilerPlugin;
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const DefinePlugin = require('webpack/lib/DefinePlugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const moment = require('moment');
+const dayjs = require('dayjs');
 
 const baseDir = helpers.baseDir;
 
@@ -106,7 +106,7 @@ module.exports = function({ env }) {
         'ENV': JSON.stringify(env),
         'PORT': JSON.stringify(helpers.port),
         'HOST': JSON.stringify(helpers.host),
-        'BUILD_VERSION': moment().format('YYMMDD'),
+        'BUILD_VERSION': dayjs().format('YYMMDD'),
         'TEST_DATA': JSON.stringify(env === 'development' ? { email: 'bngj@bnqkl.net', password: 'Qq1234' } : {})
       }),
       new HtmlWebpackPlugins({
