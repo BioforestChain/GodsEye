@@ -493,16 +493,14 @@ export class Api {
   }
   /**
    * 获取节点收益折线
-   * @param timestamp 时间戳，从这个时间点开始的收益
-   * @param keyword 搜索条件，可选
+   * @param params
    */
   getNodeStatRewardSummary(params: { gensisBlockSignature: string; timestamp: number; keyword?: string }): Promise<GetNodeStatRewardSummaryResponse> {
     return this.ajax.get('/profits/list', params)
   }
   /**
    * 获取节点收益详情列表
-   * @param timestamp 时间戳，从这个时间点开始的收益
-   * @param keyword 搜索条件
+   * @param params
    */
   getNodeStatRewardList(params: {
     gensisBlockSignature: string

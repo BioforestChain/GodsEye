@@ -1,18 +1,14 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core'
-import { asyncLoadingGenerator } from '@helpers/decorators'
-import { Api } from '@app/app.api'
-import { SnackBar } from '@helpers/snackbar'
-import { AppService } from '@app/app.service'
-import { LoadingController, NavController } from '@ionic/angular'
-import { NodeService } from '@pages/_node/node.service'
-import { Confirm } from '@helpers/confirm'
-import { DatePipe, formatDate } from '@angular/common'
+import { Component } from '@angular/core'
+
 import './node-stat-reward.scss'
+import { AnimationDuration } from '@helpers/constants'
 @Component({
   selector: 'node-stat-reward',
   templateUrl: 'node-stat-reward.html',
 })
 export class NodeStatReward {
+  animationDuration = AnimationDuration
+
   viewIndex = 0
   nodeRewardList = [
     [{ host: '192.168.10.158', reward: '2135489', name: '节点1' }],

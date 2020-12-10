@@ -15,7 +15,7 @@
     <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 5" (click)="changeTab(5)">磁盘配置</div>
     <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 6" (click)="changeTab(6)">其他配置</div>
   </div>
-  <mat-tab-group class="config-tab" [selectedIndex]="tabSelectedIndex" animationDuration="200ms">
+  <mat-tab-group class="config-tab" [selectedIndex]="tabSelectedIndex" [animationDuration]="animationDuration">
     <mat-tab label="启动配置">
       <start-config #start [initConfig]="config" [save]="saveConfig" [version]="node?.version"></start-config>
     </mat-tab>

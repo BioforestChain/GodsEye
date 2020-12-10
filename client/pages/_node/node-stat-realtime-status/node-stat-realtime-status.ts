@@ -5,7 +5,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { LoadingController, NavController, ViewWillEnter } from '@ionic/angular'
 import { NodeStatService } from '@pages/_node/node-stat.service'
-import { NODE_LIST_TYPE } from '@helpers/constants'
+import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { DatePipe, formatDate } from '@angular/common'
 import './node-stat-realtime-status.scss'
@@ -16,6 +16,8 @@ import { filter, map, tap } from 'rxjs/operators'
   templateUrl: 'node-stat-realtime-status.html',
 })
 export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
+  animationDuration = AnimationDuration
+
   viewIndex = 0
 
   @ViewChild('default') defaultView
