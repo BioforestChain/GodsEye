@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core'
-import { Api, ApiNodeListItem, ApiSystemStatus, silentCallback } from '@app/app.api'
+import { Api, ApiNodeStatRewardListItem, ApiSystemStatus, silentCallback } from '@app/app.api'
 import { AppService } from '@app/app.service'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import { Observable, from, of, timer, iif } from 'rxjs'
-import { map, tap, mergeMap } from 'rxjs/operators'
+import {  Observable, from, of, timer, iif } from 'rxjs'
+import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
 import { NodeService, NodeDetail } from './node.service'
 
 interface StatNode {
@@ -18,10 +18,7 @@ interface StatAlert {
   memory: number
   missedBlock: number
 }
-interface StatRewardsTotal {
-  total: number
-  yesterday: number
-}
+
 interface RealtimeNode extends NodeDetail, ApiSystemStatus {}
 interface State {
   // 只记录节点的系统状态信息，其他信息直接信任node-service
@@ -42,24 +39,41 @@ export class NodeStatService {
   update() {
     this.nodeService.updateNodeList()
   }
-
-  // 节点收益统计
-  getRewardsTotal() {
-    return timer(0, UPDATE_INTERVAL).pipe(
-      map((x) => from(this._fetchRewardsTotal())),
-      mergeMap((x) => x)
+  // 收益详情数据，带节点信息
+  getRewardsList(timestamp: number, keyword: string): Observable<ApiNodeStatRewardListItem[]> {
+    return from(
+      this.api.getNodeStatRewardList({
+        gensisBlockSignature: this._chainInfo.gensisBlockSignature,
+        timestamp,
+        keyword,
+      })
+    ).pipe(
+      map((x) => x.data),
+      catchError((err) => of([]))
     )
   }
-  // 收益数据,通常图表展示用
-  getRewards(startTimestamp: number) {
-    return from(this._fetchRewards(startTimestamp))
-  }
   // 预警数据计数
-  getAlertCount() {
+  getAlertCount(): Observable<StatAlert> {
+    const defaultValue = { cpu: 0, memory: 0, disk: 0, missedBlock: 0 }
+    const fetchAlertCount = this.api.getNodeStatAlertCount(
+      {
+        gensisBlockSignature: this._chainInfo.gensisBlockSignature,
+      },
+      {
+        callback: silentCallback,
+      }
+    )
     return timer(0, UPDATE_INTERVAL).pipe(
-      map((x) => from(this._fetchAlertCount())),
+      map((x) => from(fetchAlertCount)),
       mergeMap((x) => x),
-      map((x) => x || { cpu: 0, memory: 0, disk: 0, missedBlock: 0 })
+      map((s) => {
+        if (s.code !== 0) {
+          return { ...s.data, missedBlock: s.data.behindHeight }
+        } else {
+          throw new Error(s.message)
+        }
+      }),
+      catchError((err) => of(defaultValue))
     )
   }
   getRealtimeNode(): Observable<RealtimeNode> {
@@ -133,44 +147,5 @@ export class NodeStatService {
       // node.systemStatus = res.data.data.systemStatus
       state.systemStatus = res.data.data
     }
-  }
-
-  private async _fetchRewards(timestamp: number): Promise<number[]> {
-    const data = new Array(60).fill(0).map((x) => Math.round(Math.random() * 100))
-    return new Promise((resolve, reject) => {
-      setTimeout((_) => {
-        resolve(data)
-      }, 3000)
-    })
-
-    const res = await this.api.getNodeStatRewardSummary({
-      gensisBlockSignature: this._chainInfo.gensisBlockSignature,
-      timestamp,
-    })
-    res.data.sort((a, b) => a.profitTime - b.profitTime)
-    return res.data.map((x) => x.profit)
-  }
-  private async _fetchAlertCount(): Promise<StatAlert> {
-    const s = await this.api.getNodeStatAlertCount(
-      {
-        gensisBlockSignature: this._chainInfo.gensisBlockSignature,
-      },
-      {
-        callback: silentCallback,
-      }
-    )
-    if (s.code === 0) {
-      return { ...s.data, missedBlock: s.data.behindHeight }
-    }
-  }
-  private _fetchRewardsTotal(): Promise<StatRewardsTotal> {
-    return new Promise((resolve, reject) => {
-      setTimeout((_) => {
-        resolve({
-          total: 23462837132,
-          yesterday: 1923,
-        })
-      }, 3000)
-    })
   }
 }

@@ -10,8 +10,14 @@ import echarts from 'echarts'
 import { DatePipe, formatDate } from '@angular/common'
 import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService } from '@pages/_node/node-stat.service'
-import { defaultIfEmpty, tap } from 'rxjs/operators'
-import dayjs from 'dayjs'
+import { Observable, from, of, timer, iif } from 'rxjs'
+import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
+import { getTimeAgo } from '@helpers/utils'
+
+interface StatRewardsTotal {
+  total: number
+  yesterday: number
+}
 
 @Component({
   selector: 'node-list-stat',
@@ -22,7 +28,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   // 当前查看的是第几个tab，从0开始
   viewIndex = 0
 
-  rewardsTotal$ = this.nodeStatService.getRewardsTotal()
+  rewardsTotal: StatRewardsTotal
 
   alert$ = this.nodeStatService.getAlertCount()
   count = {
@@ -32,6 +38,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
     all: 0,
   }
   rewards: number[] = []
+  chainInfo = this.appService.getChainInfo()
 
   // 图表命名从0~3依次表示tab的0~2，加底下的饼图3
 
@@ -57,6 +64,40 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
     // 保证this.graph* 有值
     this.graphNodes = [this.graph0, this.graph1, this.graph2, this.graph3]
   }
+  // 节点收益统计
+  getRewardsTotal(): Observable<StatRewardsTotal> {
+    const fetchRewardsTotal = this.api.getNodeStatRewardTotal({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+
+    return from(fetchRewardsTotal).pipe(
+      map((res) => {
+        if (res.code !== 0) {
+          throw new Error(res.message)
+        }
+        const total = res.data.map((x) => x.profit).reduce((acc, cur) => acc + cur)
+        const yesterday = res.data[res.data.length - 1].profit
+        return { total, yesterday }
+      }),
+      catchError((err) => of({ yesterday: 0, total: 0 }))
+    )
+  }
+  // 收益数据,通常图表展示用
+  getRewardsSummary(timestamp: number): Observable<number[]> {
+    const fetchRewards = this.api.getNodeStatRewardSummary({
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      timestamp,
+    })
+
+    return from(fetchRewards).pipe(
+      map((res) => {
+        if (res.code !== 0) {
+          throw new Error(res.message)
+        }
+        res.data.sort((a, b) => a.profitTime - b.profitTime)
+        return res.data.map((x) => x.profit)
+      }),
+      catchError((err) => of([]))
+    )
+  }
   ngOnInit() {
     const s = this.nodeStatService.getStatNodeCount().subscribe((x) => {
       if (!x) {
@@ -66,27 +107,6 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
       this.updatePieGraph(this.charts[3])
     })
     this.subs.push(s)
-
-    const s1 = this.nodeStatService.getRewards(dayjs().subtract(6, 'month').toDate().getTime()).subscribe((x) => {
-      if (!x) {
-        return
-      }
-      console.log(`updating line graph`)
-      this.rewards = x
-      // 1周、6周、6个月
-      const oneWeek = x.length < 7 ? x.length : 7
-      const sixWeek = x.length < 42 ? x.length : 42
-      const sixMonth = x.length < 180 ? x.length : 180
-
-      this.updateLineGraph(this.charts[0], this.getDates(oneWeek), x.slice(oneWeek))
-      this.updateLineGraph(this.charts[1], this.getDates(sixWeek), x.slice(sixWeek))
-      this.updateLineGraph(this.charts[2], this.getDates(sixMonth), x.slice(sixMonth))
-    })
-    this.subs.push(s1)
-    // const s2 = this.nodeStatService.ALERT_COUNT.subscribe((x) => (this.alert = x))
-    // this.subs.push(s2)
-    // const s3 = this.nodeStatService.REWARDS_TOTAL.subscribe((x) => (this.rewardsTotal = x))
-    // this.subs.push(s3)
   }
   ngOnDestroy() {
     while (this.subs.length > 0) {
@@ -98,6 +118,9 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
   }
   @asyncLoadingGenerator()
   async reload() {
+    this.rewards = await this.getRewardsSummary(getTimeAgo(6, 'month')).toPromise()
+    this.rewardsTotal = await this.getRewardsTotal().toPromise()
+
     this.renderGraph()
   }
   changeViewIndexTo(i: number) {
@@ -109,6 +132,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
     const i = this.viewIndex
     let len = 0
     const totalLen = this.rewards.length
+
     // 根据viewIndex找要往前推算的天数
     switch (i) {
       case 0:
@@ -118,7 +142,7 @@ export class NodeListStat implements AfterViewInit, OnInit, OnDestroy {
         len = 42
         break
       case 2:
-        len = 180
+        len = getTimeAgo(6, 'month') //6个月前到现在的天数
         break
     }
 

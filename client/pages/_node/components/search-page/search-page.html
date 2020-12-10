@@ -1,0 +1,23 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-searchbar
+      [value]="searchQuery"
+      [animated]="true"
+      showCancelButton="always"
+      [cancelButtonText]="searchQuery?'搜索':'取消'"
+      (ionCancel)="submitSearch()"
+      (ionChange)="handleSearchValueChange($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="common bg2">
+  <div class="title title-type-highlight">历史搜索</div>
+  <div class="search-history">
+    <mat-chip-list>
+      <mat-chip (click)="submitSearch(x)" [removable]="true" (removed)="removeSearchHistoryItem(x)" *ngFor="let x of searchHistories">
+        {{x}}
+        <mat-icon matChipRemove>cancel</mat-icon>
+      </mat-chip>
+    </mat-chip-list>
+  </div>
+</ion-content>

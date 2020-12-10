@@ -55,8 +55,8 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
 
   list = []
   searchQuery = ''
-  isSearching = false
   searchHistories = []
+  isSearching = false
   removeSearchHistoryItem(item: string) {
     const idx = this.searchHistories.findIndex((x) => x === item)
     if (idx >= 0) {
