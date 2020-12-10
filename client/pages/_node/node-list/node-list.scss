@@ -611,19 +611,12 @@ node-list {
       }
     } // .stat-stat
 
-    .tabs-nav {
+    .stat-line-graph {
       margin-top: $size-12;
-      &-header {
-
-      }
-      &-content {
-        .stat-graph {
-          height: 23rem;
-          width: 28.58rem;
-          background: #fff;
-        }
-      }
-    } // .tabs-nav
+      height: 23rem;
+      width: 28.58rem;
+      background: #fff;
+    }
 
     .stat-alert {
       margin-top: 2.33rem;
@@ -691,7 +684,7 @@ node-list {
           width: 50%;
           height: 15rem;
           position: relative;
-          .stat-graph {
+          .stat-pie-graph {
             position: absolute;
             height: 100%;
             width: 100%;
