@@ -68,7 +68,6 @@ export class NodeListStat {
   }
   // 收益数据,通常图表展示用
   getRewardsSummary(timestamp: number): Observable<number[]> {
-    // return of(new Array(180).fill(0).map((x) => Math.round(Math.random() * 100)))
     const fetchRewards = this.api.getNodeStatRewardSummary({
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       timestamp,
@@ -87,9 +86,13 @@ export class NodeListStat {
   }
   @asyncLoadingGenerator()
   async reload() {
+    this.rewards = new Array(180).fill(0).map((x) => Math.round(Math.random() * 100))
+    this.rewardsTotal = { yesterday: 2378, total: 23764238491 }
+    this.renderGraph()
+    return 
+
     this.rewards = await this.getRewardsSummary(getTimeAgo(6, 'month')).toPromise()
     this.rewardsTotal = await this.getRewardsTotal().toPromise()
-
     this.renderGraph()
   }
 

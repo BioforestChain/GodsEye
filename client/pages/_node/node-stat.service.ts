@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 import { Api, ApiNodeStatRewardListItem, ApiSystemStatus, silentCallback } from '@app/app.api'
 import { AppService } from '@app/app.service'
 import { NODE_LIST_TYPE } from '@helpers/constants'
-import {  Observable, from, of, timer, iif } from 'rxjs'
+import { Observable, from, of, timer, iif } from 'rxjs'
 import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
 import { NodeService, NodeDetail } from './node.service'
 
@@ -41,6 +41,18 @@ export class NodeStatService {
   }
   // 收益详情数据，带节点信息
   getRewardsList(timestamp: number, keyword: string): Observable<ApiNodeStatRewardListItem[]> {
+    return of(
+      new Array(5).fill(0).map((x) => {
+        const rnd = () => {
+          return Math.round(Math.random() * 10)
+        }
+        return {
+          name: `节点${rnd()}`,
+          hostname: `${rnd()}.${rnd()}.${rnd()}.${rnd()}`,
+          profit: rnd() * 1000000,
+        } as ApiNodeStatRewardListItem
+      })
+    )
     return from(
       this.api.getNodeStatRewardList({
         gensisBlockSignature: this._chainInfo.gensisBlockSignature,
