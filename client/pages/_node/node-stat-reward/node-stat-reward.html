@@ -22,45 +22,17 @@
           <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">{{titleList[2]}}</a>
         </div>
         <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex">
-          <mat-tab>
+          <mat-tab *ngFor="let idx of [0,1,2]">
             <div class="summary summary-centered">
-              <p>{{rewardTotalList[0] | amountEuler}}</p>
-              <span>{{titleList[0]}}总收益</span>
+              <p>{{(rewardTotalList[idx] | async ) | amountEuler}}</p>
+              <span>{{titleList[idx]}}总收益</span>
             </div>
             <div class="title title-type-stat">节点收益统计</div>
             <ul class="list list-type-stat">
-              <li class="card card-type-stat" *ngFor="let x of nodeRewardList[0] | async">
+              <li class="card card-type-stat" *ngFor="let x of nodeRewardList[idx] | async">
                 <div class="card-title">{{x.name}}</div>
                 <p class="card-sub-title">ip:{{x.hostname}}</p>
-                <p class="dot-prefix dot-prefix-orange">收益：{{x.profit}}</p>
-              </li>
-            </ul>
-          </mat-tab>
-          <mat-tab>
-            <div class="summary summary-centered">
-              <p>{{rewardTotalList[1] | amountEuler}}</p>
-              <span>{{titleList[1]}}总收益</span>
-            </div>
-            <div class="title title-type-stat">节点收益统计</div>
-            <ul class="list list-type-stat">
-              <li class="card card-type-stat" *ngFor="let x of nodeRewardList[1] | async">
-                <div class="card-title">{{x.name}}</div>
-                <p class="card-sub-title">ip:{{x.hostname}}</p>
-                <p class="dot-prefix dot-prefix-orange">收益：{{x.profit}}</p>
-              </li>
-            </ul>
-          </mat-tab>
-          <mat-tab>
-            <div class="summary summary-centered">
-              <p>{{rewardTotalList[2] | amountEuler}}</p>
-              <span>{{titleList[2]}}总收益</span>
-            </div>
-            <div class="title title-type-stat">节点收益统计</div>
-            <ul class="list list-type-stat">
-              <li class="card card-type-stat" *ngFor="let x of nodeRewardList[2] | async">
-                <div class="card-title">{{x.name}}</div>
-                <p class="card-sub-title">ip:{{x.hostname}}</p>
-                <p class="dot-prefix dot-prefix-orange">收益：{{x.profit}}</p>
+                <p class="dot-prefix dot-prefix-orange">收益：{{x.profit | amountEuler}}</p>
               </li>
             </ul>
           </mat-tab>

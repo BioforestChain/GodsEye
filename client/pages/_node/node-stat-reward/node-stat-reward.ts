@@ -11,6 +11,8 @@ import { Confirm } from '@helpers/confirm'
 import { DatePipe, formatDate } from '@angular/common'
 import './node-stat-reward.scss'
 import { getTimeAgo } from '@helpers/utils'
+import { of } from 'rxjs'
+import { map } from 'rxjs/operators'
 @Component({
   selector: 'node-stat-reward',
   templateUrl: 'node-stat-reward.html',
@@ -27,12 +29,12 @@ export class NodeStatReward {
   }
   constructor(private nodeStatService: NodeStatService) {}
   nodeRewardList = [
-    this.nodeStatService.getRewardsList(getTimeAgo(1,'day'), ''),
-    this.nodeStatService.getRewardsList(getTimeAgo(1,'month'), ''),
-    this.nodeStatService.getRewardsList(getTimeAgo(6,'month'), ''),
+    this.nodeStatService.getRewardsList(getTimeAgo(1, 'day'), ''),
+    this.nodeStatService.getRewardsList(getTimeAgo(1, 'month'), ''),
+    this.nodeStatService.getRewardsList(getTimeAgo(6, 'month'), ''),
   ]
   titleList = ['昨日', '近一月', '近6月']
-  rewardTotalList = [165416, 193168, 6184738349]
+  rewardTotalList = this.nodeRewardList.map((x) => x.pipe(map((x) => x.map((x) => x.profit).reduce((acc, cur) => acc + cur))))
 
   changeViewIndexTo(i: number) {
     this.viewIndex = i
@@ -41,17 +43,17 @@ export class NodeStatReward {
     switch (this.viewIndex) {
       case 0:
         {
-          this.nodeRewardList[this.viewIndex] = this.nodeStatService.getRewardsList(getTimeAgo(1,'day'), query)
+          this.nodeRewardList[this.viewIndex] = this.nodeStatService.getRewardsList(getTimeAgo(1, 'day'), query)
         }
         break
       case 1:
         {
-          this.nodeRewardList[this.viewIndex] = this.nodeStatService.getRewardsList(getTimeAgo(1,'month'), query)
+          this.nodeRewardList[this.viewIndex] = this.nodeStatService.getRewardsList(getTimeAgo(1, 'month'), query)
         }
         break
       case 2:
         {
-          this.nodeRewardList[this.viewIndex] = this.nodeStatService.getRewardsList(getTimeAgo(6,'month'), query)
+          this.nodeRewardList[this.viewIndex] = this.nodeStatService.getRewardsList(getTimeAgo(6, 'month'), query)
         }
         break
     }
