@@ -19,9 +19,8 @@ export class NodeProfitTaskManager {
     ) {}
     async init() {
         await this.start()
-        //定时访问收益数据schedule.scheduleJob({hour:15, minute:30}, () => {
+        //定时访问收益数据
         schedule.scheduleJob({ hour: 0, minute: 0 }, () => {
-            console.log('scheduleJob', this.getCutDate(0))
             this.start()
         })
     }
@@ -57,7 +56,6 @@ export class NodeProfitTaskManager {
                         })
                         .lean()
                     //前两天是否分别有记录
-                    //console.log(nodeInfo.hostname, profitsNum, thisDate, cutDayCount)
                     if (!profitsNum) {
                         const result = await this.getForgingReward(cutDayCount, nodeInfo)
                         //当有记录添加总收益，无记录和超过1天情况下收益为0
@@ -70,7 +68,6 @@ export class NodeProfitTaskManager {
                             profitTotal += Number(profit)
                             await this.addProfits(nodeInfo.hostname, profit, thisDate, nodeInfo.gensisBlockSignature)
                         }
-                        console.log(result,profit,profitTotal)
                     } else {
                         break
                     }
