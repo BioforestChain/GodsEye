@@ -36,7 +36,7 @@
       <div class="select-content">
         <div class="label">执行时间</div>
         <div class="item">
-          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" [min]="dateTimeMin | dateFormat" max="2030-12-31" display-timezone="utc" placeholder="请选择"></ion-datetime>
+          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" [min]="dateTimeMin | date" max="2030-12-31" display-timezone="utc" placeholder="请选择"></ion-datetime>
         </div>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
