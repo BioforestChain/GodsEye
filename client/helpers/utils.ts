@@ -5,6 +5,10 @@ import { decodeBinaryToHex } from '@bfchain/util'
 import { base58 } from '@bfchain/core-util-base58'
 import { BBuffer } from '@bfchain/util'
 import { Injectable } from '@angular/core'
+import dayjs from 'dayjs'
+import duration from 'dayjs/plugin/duration'
+
+dayjs.extend(duration)
 
 export function guid() {
   function S4() {
@@ -212,4 +216,16 @@ export function getFileJson(file: File) {
       }
     }
   })
+}
+/**
+ * 获取`months`个月到现在的天数
+ */
+export function getDaysFromMonthsAgo(months: number) {
+  return dayjs.duration(dayjs().diff(dayjs().subtract(months, 'month'))).asDays()
+}
+/**
+ * 获取`v`个`unit`到现在的timestamp
+ */
+export function getTimeAgo(v: number, unit: 'month'|'day') {
+  return dayjs().subtract(v, 'month').toDate().getTime()
 }

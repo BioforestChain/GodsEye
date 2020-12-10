@@ -7,6 +7,7 @@ import { Router } from '@angular/router'
 interface ApiResponse<T> {
   code: number
   data?: T
+  message?: string
 }
 interface ProxiedResponse<T> {
   arg: any
@@ -104,7 +105,9 @@ export type GetNodeStatAlertDetailResponse = ApiResponse<{name?:string,hostname:
 
 export type GetNodeStatRewardSummaryResponse = ApiResponse<{profitTime:number,profit:number}[]>
 
-interface ApiNodeStatRewardListItem {
+export type GetNodeStatRewardTotalResponse = ApiResponse<{profit:number}[]>
+
+export interface ApiNodeStatRewardListItem {
   name: string
   hostname: string
   port: number
@@ -510,5 +513,11 @@ export class Api {
     limit?: number
   }): Promise<GetNodeStatRewardListResponse> {
     return this.ajax.get('/profits/node', params)
+  }
+  /**
+   * 获取节点总收益
+   */
+  getNodeStatRewardTotal(params: {gensisBlockSignature: string}) : Promise<GetNodeStatRewardTotalResponse> {
+    return this.ajax.get('/profits/total', params)
   }
 }

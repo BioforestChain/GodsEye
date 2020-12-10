@@ -1,11 +1,11 @@
 <div class="stat">
   <div class="title title-type-stat">节点收益统计</div>
-  <div class="stat-stat" *ngIf="rewardsTotal$ | async as rewards">
+  <div class="stat-stat" *ngIf="rewardsTotal as rewards" routerLink="/node/stat-reward" routerDirection="forward">
     <div class="circle"></div>
     <div class="circle2"></div>
     <p class="reward-total">{{rewards.total | amountEuler}}</p>
     <p class="reward-total-tip">累计收益</p>
-    <p class="reward-reward-total" routerLink="/node/stat-reward" routerDirection="forward">
+    <p class="reward-reward-total">
       昨日收益: <span>{{rewards.yesterday | amountEuler}} ></span>
     </p>
   </div>
