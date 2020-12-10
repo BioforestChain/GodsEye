@@ -1,6 +1,7 @@
 <ng-template #default>
   <ion-header class="common">
     <ion-toolbar>
+      <div class="bg-circle1 title"></div>
       <a class="title-right" (click)="isSearching=true">
         <span class="i-icon icon_nav_search_white"></span>
       </a>
@@ -11,8 +12,7 @@
 
   <ion-content class="common bg2">
     <div class="bg">
-      <div class="circle"></div>
-      <div class="circle2"></div>
+      <div class="bg-circle1"></div>
     </div>
     <div class="content">
       <div class="tabs-nav tabs-nav-reversed">
@@ -31,7 +31,7 @@
             <ul class="list list-type-stat">
               <li class="card card-type-stat" *ngFor="let x of nodeRewardList[idx] | async">
                 <div class="card-title">{{x.name}}</div>
-                <p class="card-sub-title">ip:{{x.hostname}}</p>
+                <p class="card-sub-title">ip: {{x.hostname}}</p>
                 <p class="dot-prefix dot-prefix-orange">收益：{{x.profit | amountEuler}}</p>
               </li>
             </ul>

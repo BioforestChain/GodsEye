@@ -3,7 +3,7 @@
   position: relative;
   background: #fff;
   overflow: hidden;
-
+  border-radius: 2px;
   // 统计类卡片
   &.card-type-stat {
     padding: $size-16;
@@ -15,7 +15,7 @@
     }
     // 可选辅助标题
     .card-sub-title {
-      margin-top: $size-8;
+      margin-top: $size-4;
       font-size: 1.17rem;
       color: $color-text-subheading;
     }
