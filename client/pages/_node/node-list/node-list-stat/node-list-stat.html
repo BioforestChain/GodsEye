@@ -5,9 +5,7 @@
     <div class="circle2"></div>
     <p class="reward-total">{{rewards.total | amountEuler}}</p>
     <p class="reward-total-tip">累计收益</p>
-    <p class="reward-reward-total">
-      昨日收益: <span>{{rewards.yesterday | amountEuler}} ></span>
-    </p>
+    <p class="reward-reward-total">昨日收益: <span>{{rewards.yesterday | amountEuler}} ></span></p>
   </div>
   <div class="stat-line-graph" #graphLine>折线图区</div>
   <div class="stat-alert">
@@ -36,26 +34,26 @@
   </div>
   <div class="stat-running-status">
     <div class="title title-type-stat">节点运行状态统计</div>
-    <div class="graph">
+    <div class="graph" >
       <div class="graph-wrapper">
         <div class="stat-pie-graph" #graphPie>饼图区</div>
-        <div class="node-count">
-          <span>{{count.all}}</span>
+        <div class="node-count" *ngIf="count$ | async as c">
+          <span>{{c.all}}</span>
           <p>节点总数</p>
         </div>
       </div>
-      <div class="legends">
+      <div class="legends" *ngIf="count$ | async as c">
         <div>
           <div class="legend-color running"></div>
-          <p>正在运行：{{count.running}}</p>
+          <p>正在运行：{{c.running}}</p>
         </div>
         <div>
           <div class="legend-color connecting"></div>
-          <p>连接中：{{count.connecting}}</p>
+          <p>连接中：{{c.connecting}}</p>
         </div>
         <div>
           <div class="legend-color closed"></div>
-          <p>已关闭：{{count.closed}}</p>
+          <p>已关闭：{{c.closed}}</p>
         </div>
       </div>
     </div>

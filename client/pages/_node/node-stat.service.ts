@@ -6,7 +6,7 @@ import {  Observable, from, of, timer, iif } from 'rxjs'
 import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
 import { NodeService, NodeDetail } from './node.service'
 
-interface StatNode {
+export interface StatNode {
   running: number
   closed: number
   connecting: number
