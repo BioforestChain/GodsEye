@@ -58,7 +58,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     switch(this.mode) {
       case('add'): return '新建任务'
       case('edit'): return '编辑任务'
-      case('view'): return '查看任务'
+      case('view'): return '任务详情'
     }
   }
   dateTimeMin = new Date()
@@ -198,7 +198,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       params.groupId = this.groupId
       const res = await this.api.editScheduledTask(params)
       if (res.code === 0) {
-        this.snackBar.success('新建任务成功')
+        this.snackBar.success('保存成功')
         this.nav.back()
       } else {
         this.snackBar.error(`r_${res.code}`)

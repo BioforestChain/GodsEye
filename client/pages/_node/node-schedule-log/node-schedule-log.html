@@ -41,6 +41,7 @@
           <li *ngFor="let item of failTaskRecordList">
             <p class="name">{{ item.nodeName }}</p>
             <p class="ip">ip: {{ item.nodeHostname }}</p>
+            <p class="time">执行时间: {{ item.updatedAt | date: 'yyyy-MM-dd HH:mm:ss' }}</p>
             <p class="fail">失败原因: {{ item.result.message }}</p>
           </li>
         </ul>
