@@ -126,7 +126,7 @@ export class ServerAdd implements ViewWillEnter {
     }
   }
   handleClose() {
-    this.nav.navigateBack(['server'])
+    this.nav.back()
   }
   @asyncLoadingGenerator()
   async handleSubmit() {

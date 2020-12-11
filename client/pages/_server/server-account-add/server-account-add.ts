@@ -48,7 +48,7 @@ export class ServerAccountAdd implements ViewWillEnter {
       this.form.controls['role'].setValue(USER_ROLE.Developer)
     } else {
       this.snackBar.error('a_noPermission')
-      this.nav.navigateBack(['server', 'account-manage'])
+      this.nav.back()
     }
   }
   @asyncLoadingGenerator()

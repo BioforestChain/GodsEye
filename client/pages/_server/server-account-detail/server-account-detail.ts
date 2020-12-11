@@ -124,7 +124,7 @@ export class ServerAccountDetail implements ViewWillEnter {
               const res = await this.api.delUser({ email: this.email })
               if (res.code === 0) {
                 this.snackBar.success(`a_deleteUserSuccess`)
-                this.nav.navigateBack(['server', 'account-manage'])
+                this.nav.back()
               } else {
                 this.snackBar.error(`r_${res.code}`)
               }
@@ -134,7 +134,7 @@ export class ServerAccountDetail implements ViewWillEnter {
           const res = await this.api.delUser({ email: this.email })
           if (res.code === 0) {
             this.snackBar.success(`a_deleteUserSuccess`)
-            this.nav.navigateBack(['server', 'account-manage'])
+            this.nav.back()
           } else {
             this.snackBar.error(`r_${res.code}`)
           }

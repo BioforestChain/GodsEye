@@ -142,6 +142,6 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     await this.bindIdentityResultModal.present()
   }
   back() {
-    this.nav.navigateBack(['node', 'list'])
+    this.nav.back()
   }
 }
