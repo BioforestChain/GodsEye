@@ -82,6 +82,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       this.isBatch = true
     } else {
       this.step = 2
+      this.selectedList = [this.id]
     }
   }
   get viewResultListPage(){
@@ -97,12 +98,12 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      if (this.id) {
-        const node = nodeList.find(x => x._id === this.id)
-        if (node) {
-          this.selectedList = [node.hostname]
-        }
-      }
+      // if (this.id) {
+      //   const node = nodeList.find(x => x._id === this.id)
+      //   if (node) {
+      //     this.selectedList = [node.hostname]
+      //   }
+      // }
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
   }
