@@ -64,7 +64,7 @@ export class ServerAccountChainBind implements ViewWillEnter {
   }
   back() {
     if (this.from === 'add') {
-      this.nav.navigateBack('/server/account-manage')
+      this.nav.navigateBack(['server', 'account-manage'])
     } else {
       this.nav.back()
     }

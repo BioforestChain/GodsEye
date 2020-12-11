@@ -18,8 +18,8 @@ export class IBackButton {
 
   handleClick() {
     if (this.preventDefault) return
-    this.nav.setDirection(this.direction)
 
+    this.nav.setDirection(this.direction)
     if (this.href) {
       this.nav.navigateBack(this.href)
     } else {
