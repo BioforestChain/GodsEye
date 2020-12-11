@@ -101,17 +101,17 @@ export type GetNodeStatAlertCountResponse = ApiResponse<ApiNodeStatAlertCount>
 
 export type ApiNodeStatAlertDetailType = 'cpu' | 'memory' | 'disk' | 'behindHeight'
 
-export type GetNodeStatAlertDetailResponse = ApiResponse<{name?:string,hostname:string}[]>
+export type GetNodeStatAlertDetailResponse = ApiResponse<{name?: string, hostname: string}[]>
 
-export type GetNodeStatRewardSummaryResponse = ApiResponse<{profitTime:number,profit:number}[]>
+export type GetNodeStatRewardSummaryResponse = ApiResponse<{profitTime: number,profit: string}[]>
 
-export type GetNodeStatRewardTotalResponse = ApiResponse<{profit:number}[]>
+export type GetNodeStatRewardTotalResponse = ApiResponse<{profit: string}>
 
 export interface ApiNodeStatRewardListItem {
   name: string
   hostname: string
   port: number
-  profit: number
+  profit: string
 }
 
 export type GetNodeStatRewardListResponse = ApiResponse<ApiNodeStatRewardListItem[]>

@@ -32,7 +32,7 @@
               <li class="card card-type-stat" *ngFor="let x of nodeRewardList[idx] | async">
                 <div class="card-title">{{x.name}}</div>
                 <p class="card-sub-title">ip: {{x.hostname}}</p>
-                <p class="dot-prefix dot-prefix-orange">收益：{{x.profit | amountEuler}}</p>
+                <p class="dot-prefix dot-prefix-orange">收益：{{x.reward | amountEuler}}</p>
               </li>
             </ul>
           </mat-tab>

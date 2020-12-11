@@ -7,29 +7,26 @@ import { LoadingController, NavController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import echarts from 'echarts'
-import { DatePipe, formatDate } from '@angular/common'
+import { DatePipe, formatDate, NumberFormatStyle } from '@angular/common'
 import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService, StatNode } from '@pages/_node/node-stat.service'
 import { Observable, from, of, timer, iif, interval } from 'rxjs'
 import { map, catchError, delay, repeat, take, tap, filter, mergeMap, debounce } from 'rxjs/operators'
 import { getTimeAgo } from '@helpers/utils'
-
-interface StatRewardsTotal {
-  total: number
-  yesterday: number
-}
+import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
 
 @Component({
   selector: 'node-list-stat',
   templateUrl: 'node-list-stat.html',
 })
 export class NodeListStat {
-  rewardsTotal: StatRewardsTotal
+  rewardsTotal
+  rewardsYesterday
 
   alert$ = this.nodeStatService.getAlertCount()
   count$: Observable<StatNode>
 
-  rewards: number[] = []
+  rewards = []
   chainInfo = this.appService.getChainInfo()
 
   @ViewChild('graphLine') graphLine
@@ -50,8 +47,11 @@ export class NodeListStat {
     private loadingController: LoadingController
   ) {}
 
+  getRewardsYesterday() {
+    return this.nodeStatService.getRewardsList(getTimeAgo(1, 'day')).pipe(map((x) => x.map((x) => x.reward).reduce((acc, cur) => acc + cur)))
+  }
   // 节点收益统计
-  getRewardsTotal(): Observable<StatRewardsTotal> {
+  getRewardsTotal() {
     const fetchRewardsTotal = this.api.getNodeStatRewardTotal({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
 
     return from(fetchRewardsTotal).pipe(
@@ -59,15 +59,13 @@ export class NodeListStat {
         if (res.code !== 0) {
           throw new Error(res.message)
         }
-        const total = res.data.map((x) => x.profit).reduce((acc, cur) => acc + cur)
-        const yesterday = res.data[res.data.length - 1].profit
-        return { total, yesterday }
+        return BigInt(res.data.profit)
       }),
-      catchError((err) => of({ yesterday: 0, total: 0 }))
+      catchError((err) => of(BigInt(0)))
     )
   }
   // 收益数据,通常图表展示用
-  getRewardsSummary(timestamp: number): Observable<number[]> {
+  getRewardsSummary(timestamp: number) {
     const fetchRewards = this.api.getNodeStatRewardSummary({
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       timestamp,
@@ -79,7 +77,9 @@ export class NodeListStat {
           throw new Error(res.message)
         }
         res.data.sort((a, b) => a.profitTime - b.profitTime)
-        return res.data.map((x) => x.profit)
+        return res.data.map((x) => {
+          return [x.profitTime, parseFloat(AmountEulerPipe.transform(x.profit))]
+        })
       }),
       catchError((err) => of([]))
     )
@@ -88,6 +88,7 @@ export class NodeListStat {
   async reload() {
     this.rewards = await this.getRewardsSummary(getTimeAgo(6, 'month')).toPromise()
     this.rewardsTotal = await this.getRewardsTotal().toPromise()
+    this.rewardsYesterday = await this.getRewardsYesterday().toPromise()
     this.renderGraph()
   }
 
@@ -113,9 +114,15 @@ export class NodeListStat {
           type: 'inside',
         },
       ],
+      tooltip: {
+        trigger: 'axis',
+        showContent: false,
+      },
       xAxis: {
-        type: 'category',
-        data: categories,
+        type: 'time',
+        axisLabel: {
+          formatter: (value) => formatDate(value, 'MM.dd', 'en-US'),
+        },
         axisLine,
       },
       yAxis: {
@@ -175,7 +182,8 @@ export class NodeListStat {
     const d = Date.now()
     for (let i = 0; i < count; i++) {
       const day = 24 * 3600 * 1000 * (count - i)
-      dates.push(formatDate(d - day, 'M.dd', 'en-US'))
+      // dates.push(formatDate(d - day, 'M.dd', 'en-US'))
+      dates.push(new Date(d - day))
     }
     return dates
   }
