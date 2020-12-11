@@ -423,7 +423,7 @@ export class Api {
     return this.ajax.post('/node/identity/getSecret/batch', params)
   }
   // 根据用户获取密钥(获取 encryptedSecret)
-  getEncryptedSecrets(): Promise<{ address: string, encryptedSecret: string, encryptedSecondSecret?: string }[]> {
+  getEncryptedSecrets(): Promise<ApiResponse<{ address: string, encryptedSecret: string, encryptedSecondSecret?: string }[]>> {
     return this.ajax.get('/node/identity/getEncryptedSecrets/batch')
   }
   // 根据用户设置密钥(设置 encryptedSecret)，可以用，用不上

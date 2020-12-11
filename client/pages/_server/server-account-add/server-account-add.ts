@@ -69,7 +69,7 @@ export class ServerAccountAdd implements ViewWillEnter {
         }).afterClosed().subscribe((x) => {
           d.unsubscribe()
           if (x) {
-            this.nav.navigateForward(['server', 'account-chain-bind', value.email, 'add'])
+            this.nav.navigateForward(['server', 'account-chain-bind', value.email, 'add'], { replaceUrl: true})
           } else {
             this.nav.back()
           }

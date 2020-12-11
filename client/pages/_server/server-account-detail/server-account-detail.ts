@@ -94,11 +94,17 @@ export class ServerAccountDetail implements ViewWillEnter {
       this.isMe = localUid === remoteUid
     } else {
       this.snackBar.error(`r_${res.code}`)
-      this.nav.navigateBack(['server', 'account-manage'])
+      // 开发者登录直接就到这个界面了，如果直接后退就到登录了。
+      if(!this.appService.userIsDeveloper){
+        this.nav.back()
+      }
     }
   }
   handleBindMagic() {
     this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email, 'detail'])
+  }
+  gotoModifyPassword() {
+    this.nav.navigateForward(['server','login-reset','null'], { replaceUrl: true })
   }
   deleteUser() {
     const sub = this.confirm.open({
