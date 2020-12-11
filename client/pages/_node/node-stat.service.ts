@@ -20,6 +20,9 @@ interface StatAlert {
 }
 
 interface RealtimeNode extends NodeDetail, ApiSystemStatus {}
+interface NodeStatRewardListItem extends ApiNodeStatRewardListItem {
+  reward: bigint
+}
 interface State {
   // 只记录节点的系统状态信息，其他信息直接信任node-service
   systemStatus?: ApiSystemStatus
@@ -40,15 +43,15 @@ export class NodeStatService {
     this.nodeService.updateNodeList()
   }
   // 收益详情数据，带节点信息
-  getRewardsList(timestamp: number, keyword?: string): Observable<ApiNodeStatRewardListItem[]> {
+  getRewardsList(timestamp: number, keyword?: string): Observable<NodeStatRewardListItem[]> {
     return from(
       this.api.getNodeStatRewardList({
         gensisBlockSignature: this._chainInfo.gensisBlockSignature,
         timestamp,
-        keyword
+        keyword,
       })
     ).pipe(
-      map((x) => x.data),
+      map((x) => x.data.map((x) => ({ ...x, reward: BigInt(x.profit) }))),
       catchError((err) => of([]))
     )
   }

@@ -1,10 +1,10 @@
 <div class="stat">
   <div class="title title-type-stat">节点收益统计</div>
-  <div class="stat-stat" *ngIf="rewardsTotal as rewards" routerLink="/node/stat-reward" routerDirection="forward">
+  <div class="stat-stat" routerLink="/node/stat-reward" routerDirection="forward">
     <div class="bg-circle2"></div>
-    <p class="reward-total">{{rewards.total | amountEuler}}</p>
+    <p class="reward-total">{{ rewardsTotal | amountEuler }}</p>
     <p class="reward-total-tip">累计收益</p>
-    <p class="reward-reward-total">昨日收益: <span>{{rewards.yesterday | amountEuler}} ></span></p>
+    <p class="reward-reward-total">昨日收益: <span>{{ rewardsYesterday | amountEuler }} ></span></p>
   </div>
   <div class="stat-line-graph" #graphLine>折线图区</div>
   <div class="stat-alert">
