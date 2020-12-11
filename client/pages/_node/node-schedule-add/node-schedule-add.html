@@ -36,7 +36,7 @@
       <div class="select-content">
         <div class="label">执行时间</div>
         <div class="item">
-          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" [min]="dateTimeMin | date" max="2030-12-31" display-timezone="utc" placeholder="请选择"></ion-datetime>
+          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" [min]="dateTimeMin | date: 'yyyy-MM-dd'" max="2030-12-31" display-timezone="utc" placeholder="请选择"></ion-datetime>
         </div>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
@@ -76,11 +76,11 @@
       <button class="normal" mat-button (click)="submit()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>
     </div>
   </form>
-  <div class="fixed-footer" *ngIf="mode === 'view'">
-    <div class="stroke-btn" (click)="deleteOrStopSchedule('删除任务', groupId)" *ngIf="status === 0" mat-ripple>删除任务</div>
-    <div class="stroke-btn light" (click)="deleteOrStopSchedule('终止任务', groupId)" *ngIf="status === 1" mat-ripple>终止任务</div>
-    <div class="stroke-btn light" *ngIf="status === 0" [routerLink]="'/node/schedule-add/edit/' + groupId" routerDirection="forward" mat-ripple>编辑任务</div>
-    <div class="stroke-btn" *ngIf="status === 1 || status === 2" [routerLink]="'/node/schedule-log/' + groupId" routerDirection="forward" mat-ripple>查看日志</div>
+  <div class="fixed-footer" *ngIf="mode === 'view' && taskDetail">
+    <div class="stroke-btn" (click)="deleteOrStopSchedule('删除任务', groupId)" *ngIf="taskDetail.finishCount === 0" mat-ripple>删除任务</div>
+    <div class="stroke-btn light" (click)="deleteOrStopSchedule('终止任务', groupId)" *ngIf="taskDetail.finishCount < taskDetail.totalCOunt" mat-ripple>终止任务</div>
+    <div class="stroke-btn light" *ngIf="taskDetail.finishCount === 0" [routerLink]="'/node/schedule-add/edit/' + groupId" routerDirection="forward" mat-ripple>编辑任务</div>
+    <div class="stroke-btn" *ngIf="taskDetail.finishCount > 0" [routerLink]="'/node/schedule-log/' + groupId" routerDirection="forward" mat-ripple>查看日志</div>
   </div>
 </ion-content>
 

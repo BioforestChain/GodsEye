@@ -50,9 +50,9 @@ export class NodeSchedule implements ViewWillEnter, ViewWillLeave {
 
   getStatusName(task) {
     switch (task.status) {
-      case 0: return '未执行';
-      case 1: return `执行中${task.finishCount}/${task.totalCount}`;
-      case 2: return '结束';
+      case 0: return `进行中 ${task.finishCount}/${task.totalCount}`;
+      case 1: return `已终止 ${task.finishCount}/${task.totalCount}`;
+      case 2: return '已完成';
       default: return '未知'
     }
   }
