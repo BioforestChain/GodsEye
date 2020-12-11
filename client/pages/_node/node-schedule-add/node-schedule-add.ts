@@ -40,7 +40,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   groupId: string = null
   mode /*: 'add' | 'view' | 'edit'*/
   nodes = []
-  status
+  taskDetail
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -97,7 +97,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         this.config = res.data.args
         if (this.mode === 'view') {
           this.nodes = res.data.nodes
-          this.status = res.data.status
+          this.taskDetail = res.data
           this.form.disable()
         }
       } else {
