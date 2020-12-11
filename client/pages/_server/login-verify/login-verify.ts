@@ -87,7 +87,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   async doSendCode() {
     const res = await this.api.verificationCode({ email: this.email, code: this.code })
     if (res.code === 0) {
-      this.nav.navigateForward(['server', 'login-reset', this.email])
+      this.nav.navigateForward(['server', 'login-reset', this.email], { replaceUrl: true })
     } else {
       this.snackBar.error(`r_${res.code}`)
     }

@@ -91,8 +91,8 @@ export class LoginReset {
       const accounts = {}
       if (this.needsReencryptIdentities) {
         // 重新加密上帝之眼的所有身份
-        const encryptedSecrets = await this.api.getEncryptedSecrets()
-        for (const item of encryptedSecrets) {
+        const res = await this.api.getEncryptedSecrets()
+        for (const item of res.data) {
           const secret = await mapp2pProtocolHelper.decrypt(oldPassword, item.encryptedSecret)
           const bind = item.address[0]
           const address = await getAddressFromSecret(secret, bind)
@@ -110,8 +110,8 @@ export class LoginReset {
       const res = await this.api.changePassword({ oldPassword: await cryptoSha256(oldPassword), newPassword: await cryptoSha256(newPassword), accounts })
       if (res.code === 0) {
         this.snackBar.success('l_passwordModifySuccess')
-        this.nav.navigateBack(['server', 'login-account'])
-      } else if (res.code === 10103) {
+        this.nav.navigateBack(['server', 'login-account'], { replaceUrl: true})
+      } else if (res.code===10103) {
         this.snackBar.error('a_oldPasswordError')
       } else {
         this.snackBar.error(`r_${res.code}`)
@@ -121,7 +121,7 @@ export class LoginReset {
       const res = await this.api.resetPassword({ email: this.email, newPassword })
       if (res.code === 0) {
         this.snackBar.success('l_passwordResetSuccess')
-        this.nav.navigateBack(['server', 'login-account'])
+        this.nav.navigateBack(['server', 'login-account'], { replaceUrl: true})
       } else {
         this.snackBar.error(`r_${res.code}`)
       }
