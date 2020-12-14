@@ -393,8 +393,10 @@ export class RemoteOp {
         }
         const results = await Promise.all(promiseArr)
         const respData = baseUtil.calcResult(results, '修改密码')
-        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
-        this.__logOpHelper.logOp(ctx, '修改密码', targetEmails, respData)
+        if (!onlyLocal) {
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+            this.__logOpHelper.logOp(ctx, '修改密码', targetEmails, respData)
+        }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
@@ -639,22 +641,14 @@ export class RemoteOp {
     async setTask(ctx: KoaContext<'EDIT_SCHEDULED_TASK'>) {
         const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId, nodeId: { $in: nodeIds } }, { _id: 0, nodeId: 1 }).lean()
+        const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId }, { _id: 0, nodeId: 1 }).lean()
         const alreadyExistTasks: string[] = []
         for (const task of tasks) {
             alreadyExistTasks.push(task.nodeId)
         }
-        const insertNodeIds = nodeIds.filter((x: string) => {
-            return !alreadyExistTasks.includes(x)
-        })
-        const removeNodeIds = alreadyExistTasks.filter((x) => {
-            return !nodeIds.includes(x)
-        })
-        await this.__taskManager.setTaskByGroupId(
-            groupId,
-            { name, args: data, insertNodeIds, removeNodeIds, execOn: { height, time: new Date(time) } },
-            gensisBlockSignature
-        )
+        const insertNodeIds = nodeIds.filter((x: string) => !alreadyExistTasks.includes(x))
+        const removeNodeIds = alreadyExistTasks.filter((x) => !nodeIds.includes(x))
+        await this.__taskManager.setTaskByGroupId(groupId, { name, args: data, insertNodeIds, removeNodeIds, execOn: { height, time: new Date(time) } })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
@@ -708,8 +702,8 @@ export class RemoteOp {
         const taskTemple = await this.__scheduledTaskDB.model.findOne({ groupId }, { _id: 0 }).lean()
         if (!taskTemple) throw new CustomError(RESPONSE_CODE.TASK_TEMPLE_NOT_EXIST)
         const nodes = await this.__scheduledTaskRecordDB.getNodeIdsByGroupId(groupId)
-        const { status } = await this.__scheduledTaskRecordDB.getGroupStatusByGroupId(groupId)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, Object.assign(taskTemple, { nodes, status }))
+        const { finishCount, totalCount, status } = await this.__scheduledTaskRecordDB.getGroupStatusByGroupId(groupId)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, Object.assign(taskTemple, { nodes, status, finishCount, totalCount }))
     }
 
     @SetApiTag('GET_SCHEDULED_TASK_RECORD')
@@ -787,7 +781,7 @@ export class RemoteOp {
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, newResults)
     }
-    
+
     /**
      * 获取节点总收益情况
      * @param keyword 搜索条件ip或名称
@@ -814,7 +808,7 @@ export class RemoteOp {
                 const times = new Date(timestamp)
                 queryProfit['profitTime'] = { $gte: times }
             }
-            for(const i in nodesList){
+            for (const i in nodesList) {
                 let totalProfit = 0
                 queryProfit['hostname'] = nodesList[i].hostname
                 const results = await this.__nodeProfitDB.model.find(queryProfit, { _id: 0, profitTime: 1, profit: 1 }).lean()
@@ -823,7 +817,7 @@ export class RemoteOp {
                         totalProfit += Number(result.profit)
                     }
                 }
-                nodesList[i].profit =  totalProfit.toString()
+                nodesList[i].profit = totalProfit.toString()
             }
         }
 

@@ -169,8 +169,7 @@ export class TaskManager {
             insertNodeIds: string[]
             removeNodeIds: string[]
             execOn: { time: Date; height: number }
-        },
-        gensisBlockSignature: string
+        }
     ) {
         const taskGroup = this.taskMap.get(groupId)
         if (!taskGroup || !taskGroup.size) return

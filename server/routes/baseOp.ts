@@ -139,18 +139,15 @@ export class BaseOp {
     @SetApiTag('RESET_USER_PASSWORD')
     async resetUserPassword(ctx: KoaContext<'RESET_USER_PASSWORD'>) {
         const { email, newPassword } = ctx.request.body
-        const { role, password, status, uid } = ctx.userInfo!
+        const user = ctx.userInfo || (await this.__userDB.model.findOne({ email }, { _id: 0, role: 1, password: 1, status: 1, uid: 1 }).lean())
+        if (!user) throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+        const { role, password, status, uid } = user
         const codeInfo = await this.__verificationDB.getByEmail(email)
         //未获取验证码或验证码未激活
         if (!codeInfo || codeInfo.status !== VERIFICATION_CODE_STATUS.ACTICATED) {
             logger.debug(`resetUserPassword error:VERIFICATION_CODE ${codeInfo && codeInfo.status}`)
             throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
         }
-        // let user = await this.__userDB.getOneData({ email })
-        // if (!user) {
-        //     logger.debug(`resetUserPassword error:user ${email}`)
-        //     throw new CustomError(RESPONSE_CODE.RESET_PASSWORD_FAIL)
-        // }
         if (password !== newPassword) {
             const updateData: { password: string; status?: USER_STATUS } = { password: newPassword }
             if (status === USER_STATUS.UNACTICATED) updateData.status = USER_STATUS.NORMAL
