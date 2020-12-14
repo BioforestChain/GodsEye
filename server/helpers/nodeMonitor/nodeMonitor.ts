@@ -114,10 +114,10 @@ export class NodeMonitor {
     private async __sendNotice(gensisBlockSignature: string, nodeId: string, text: string) {
         const emails = []
         const now = Date.now()
-        if (this.__cdMap.get(nodeId) && this.__cdMap.get(nodeId)! < now) {
-            //如果冷却时间没到 emails空数组,就不会发邮件
-        } else {
-            //冷却时间已到,或该节点未进入冷却,直接删了就行
+        //该死的_id是object,需要转为string
+        nodeId = nodeId.toString()
+        if (!this.__cdMap.get(nodeId) || this.__cdMap.get(nodeId)! <= now) {
+            //没有冷却,或者冷却时间已到,则填充目标邮箱
             const users = await this.__userDB.model
                 .find({ $or: [{ bindingGensisBlockSignatures: gensisBlockSignature }, { role: ROLE.SUPER_ADMIN }] }, { _id: 0, email: 1, name: 1 })
                 .lean()
@@ -140,20 +140,25 @@ export class NodeMonitor {
             this.__nodeManageApi
                 .getSystemUsage(hostname, port, password, gensisBlockSignature)
                 .then(async (result) => {
-                    let msg = ``
+                    let msg = `节点 hostname:${hostname} `
+                    if (name) msg += `name:${name}`
+                    let isMail = false
                     if (cpu && result.cpuUsage > cpu) {
+                        isMail = true
                         this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.CPU, { hostname, name })
-                        msg += `节点${hostname} cpu 使用率大于${cpu}%,`
+                        msg += `cpu使用率大于${cpu}%,`
                     }
                     if (disk && result.diskUsage > disk) {
+                        isMail = true
                         this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.DISK, { hostname, name })
-                        msg += `节点${hostname} 硬盘 使用率大于${disk}%,`
+                        msg += `硬盘使用率大于${disk}%,`
                     }
                     if (memory && result.memUsage > memory) {
+                        isMail = true
                         this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.MEMORY, { hostname, name })
-                        msg += `节点${hostname} 内存 使用率大于${memory}%,`
+                        msg += `内存使用率大于${memory}%,`
                     }
-                    if (msg) {
+                    if (isMail) {
                         msg += '望知悉!'
                         this.__sendNotice(gensisBlockSignature, _id, msg)
                     }
@@ -204,7 +209,7 @@ export class NodeMonitor {
             if (value.height <= this.__maxHeight - this.__noticeConfig.nodeMonitor.behindHeight) {
                 const { gensisBlockSignature, name, hostname } = value
                 this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.BEHIND_HEIGHT, { name, hostname })
-                const msg = `节点${hostname},落后高度超过警戒值.`
+                const msg = `节点hostname:${hostname} ${name ? `name:${name} ` : ' '},落后高度超过警戒值.`
                 this.__sendNotice(gensisBlockSignature, key, msg)
             }
         })
@@ -219,7 +224,7 @@ export class NodeMonitor {
             this.__checkSystemUsage()
             //这个检查需要等待所有节点的响应,所以等待
             await this.__checkHeight()
-            setTimeout(this.__check, this.__checkInterval)
+            setTimeout(this.__check.bind(this), this.__checkInterval)
         } catch (e) {
             //定时任务暂定不再启动
             logger.error(e)
