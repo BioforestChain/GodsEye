@@ -47,9 +47,6 @@ export class NodeListStat {
     private loadingController: LoadingController
   ) {}
 
-  getRewardsYesterday() {
-    return this.nodeStatService.getRewardsList(getTimeAgo(1, 'day')).pipe(map((x) => x.map((x) => x.reward).reduce((acc, cur) => acc + cur)))
-  }
   // 节点收益统计
   getRewardsTotal() {
     const fetchRewardsTotal = this.api.getNodeStatRewardTotal({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
@@ -76,9 +73,8 @@ export class NodeListStat {
           throw new Error(res.message)
         }
         res.data.sort((a, b) => a.profitTime - b.profitTime)
-        return res.data/*.map((x) => {
-          return [x.profitTime, parseFloat(AmountEulerPipe.transform(x.profit))]
-        })*/
+        this.rewardsYesterday = res.data[res.data.length-1].profit
+        return res.data
       }),
       catchError((err) => of([]))
     )
@@ -87,7 +83,6 @@ export class NodeListStat {
   async reload() {
     this.rewards = await this.getRewardsSummary(getTimeAgo(6, 'month')).toPromise()
     this.rewardsTotal = await this.getRewardsTotal().toPromise()
-    this.rewardsYesterday = await this.getRewardsYesterday().toPromise()
     this.renderGraph()
   }
 
