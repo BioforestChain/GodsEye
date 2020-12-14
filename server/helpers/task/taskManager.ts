@@ -173,6 +173,11 @@ export class TaskManager {
     ) {
         const taskGroup = this.taskMap.get(groupId)
         if (!taskGroup || !taskGroup.size) return
+        //时间是否改动,如果改动需大于当前时间
+        const oldTaskTemple = (await this.__scheduledTaskDB.model.findOne({ groupId }, { execOn: 1, _id: 0 }).lean()) as any
+        if (!oldTaskTemple) throw new CustomError(RESPONSE_CODE.TASK_TEMPLE_NOT_EXIST)
+        if (changeData.execOn.time !== oldTaskTemple.execOn.time && changeData.execOn.time < new Date())
+            throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'time should be later than now')
         if (await this.__scheduledTaskRecordDB.haveTaskFinishedInGroup(groupId)) throw new CustomError(RESPONSE_CODE.HAVE_TASK_DONE)
         for (const task of taskGroup.values()) {
             //在移除名单里的没必要启动了
