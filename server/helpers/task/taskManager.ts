@@ -169,8 +169,7 @@ export class TaskManager {
             insertNodeIds: string[]
             removeNodeIds: string[]
             execOn: { time: Date; height: number }
-        },
-        gensisBlockSignature: string
+        }
     ) {
         const taskGroup = this.taskMap.get(groupId)
         if (!taskGroup || !taskGroup.size) return
@@ -209,7 +208,7 @@ export class TaskManager {
         }
         if (changeData.removeNodeIds.length) {
             //删除任务
-            await this.__scheduledTaskRecordDB.model.remove({ groupId, nodeId: { $in: changeData.removeNodeIds } }).lean()
+            await this.__scheduledTaskRecordDB.model.deleteMany({ groupId, nodeId: { $in: changeData.removeNodeIds } }).lean()
         }
     }
 

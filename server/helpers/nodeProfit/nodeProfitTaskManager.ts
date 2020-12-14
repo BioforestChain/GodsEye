@@ -75,7 +75,7 @@ export class NodeProfitTaskManager {
                 }
                 //删除超过6个月收益记录
                 const deleteDate = await this.getCutMonth(6)
-                await this.__nodeProfitDB.model.remove({ profitTime: { $lt: deleteDate } })
+                await this.__nodeProfitDB.model.deleteMany({ profitTime: { $lt: deleteDate } })
 
                 //结算总收益
                 const hasTotalProfits = await this.__nodeTotalProfitDB.model.findOne({ gensisBlockSignature: nodeInfo.gensisBlockSignature }).lean()

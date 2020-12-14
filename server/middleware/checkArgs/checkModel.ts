@@ -933,7 +933,7 @@ export class CheckModel {
             ADD_SCHEDULED_TASK: {
                 name: crco([stringOfLengthGT0]),
                 data: crco([object]),
-                time: crco([integerGte0]),
+                time: crco([timeGTNow]),
                 height: crco([integer]),
                 nodeIds: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
@@ -942,7 +942,7 @@ export class CheckModel {
             EDIT_SCHEDULED_TASK: {
                 name: crco([stringOfLengthGT0]),
                 data: crco([object]),
-                time: crco([timeGTNow]),
+                time: crco([integerGte0]),
                 height: crco([integer]),
                 nodeIds: crco([notEmptyStringArray]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),

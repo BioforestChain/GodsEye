@@ -1,4 +1,4 @@
-import { CheckModel } from './CheckModel'
+import { CheckModel } from './checkModel'
 import { Injectable } from '@bfchain/util'
 import { CustomError } from '../../helpers/moduleError/customError'
 import { HTTP_STATUS_CODE, RESPONSE_CODE } from '../../common'

@@ -32,6 +32,7 @@ import { CheckUserStatus } from './middleware/checkUserStatus'
 import { GetUserFromToken } from './middleware/getUserFromToken'
 import { BaseUtil } from './helpers/utils'
 import { ProcessStartCheck } from './helpers/processStartCheck'
+import { NodeMonitor } from './helpers/nodeMonitor/nodeMonitor'
 
 @Injectable()
 export class BFChainGodEyes {
@@ -48,6 +49,7 @@ export class BFChainGodEyes {
         private __baseUtil: BaseUtil,
         private __taskManager: TaskManager,
         private __nodeProfitTaskManager: NodeProfitTaskManager,
+        private __nodeMonitor: NodeMonitor
     ) {
         const app = new Koa()
 
@@ -85,12 +87,16 @@ export class BFChainGodEyes {
         app.use(koaRouter.routes())
         app.use(koaRouter.allowedMethods())
         const { httpsPort, httpPort } = configHelper.baseConfig.ports
+        //启动计划任务
         this.__taskManager.init().catch((e) => {
             logger.error(`init taskManager error:`, e)
         })
+        //启动节点权益计算
         this.__nodeProfitTaskManager.init().catch((e) => {
             logger.error(`init nodeProfitTaskManager error:`, e)
         })
+        //启动节点监控
+        this.__nodeMonitor.start()
         //把配置中的用户插入到数据库
         this.__userDB.saveFromConfig().then(() => {
             //根据配置启动服务器
