@@ -724,9 +724,8 @@ export class RemoteOp {
     async getTotalProfits(ctx: KoaContext<'GET_TOTAL_PROFITS'>) {
         let { gensisBlockSignature } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const queryProfit: any = { gensisBlockSignature }
         //判断是否有搜索条件获取节点列表
-        const query: any = { gensisBlockSignature }
+        const query = { gensisBlockSignature }
         const results = await this.__nodeTotalProfitDB.model.findOne(query, { _id: 0, profit: 1 }).lean()
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
     }
@@ -740,14 +739,14 @@ export class RemoteOp {
     async getProfitsList(ctx: KoaContext<'GET_PROFITS_LIST'>) {
         let { gensisBlockSignature, keyword, timestamp } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const queryProfit: any = { gensisBlockSignature }
+        const queryProfit: { gensisBlockSignature: string; hostname?: { $in?: string[] | undefined }; profitTime?: { $gte: Date } } = { gensisBlockSignature }
         //判断是否有搜索条件获取节点列表
-        const query: any = { gensisBlockSignature }
+        const query: { gensisBlockSignature: string; $or?: object[] } = { gensisBlockSignature }
         if (keyword) {
             const keywordReg = new RegExp(keyword, 'i')
             query['$or'] = [{ name: { $regex: keywordReg } }, { hostname: { $regex: keywordReg } }]
             const nodesList = await this.__nodeDB.model.find(query, { _id: 0, hostname: 1 }).lean()
-            let nodeArr = []
+            let nodeArr: string[] = []
             if (nodesList) {
                 for (const node of nodesList) {
                     nodeArr.push(node['hostname'])
@@ -756,11 +755,11 @@ export class RemoteOp {
             queryProfit['hostname'] = { $in: nodeArr }
         }
         if (timestamp) {
-            const times = new Date(timestamp)
+            const times: Date = new Date(timestamp)
             queryProfit['profitTime'] = { $gte: times }
         }
         const results = await this.__nodeProfitDB.model.find(queryProfit, { _id: 0, profitTime: 1, profit: 1 }).sort({ profitTime: 1 }).lean()
-        let newResults: any = []
+        let newResults: { profit: string; profitTime: Date }[] = []
         let profitTimeString: string = ''
         //同一天收益相加合并
         if (results) {
@@ -768,7 +767,7 @@ export class RemoteOp {
                 const profitTime: string = result.profitTime.toString()
                 if (newResults.length > 0) {
                     if (profitTimeString === profitTime) {
-                        newResults[newResults.length - 1].profit = Number(newResults[newResults.length - 1].profit) + Number(result.profit)
+                        newResults[newResults.length - 1].profit = (Number(newResults[newResults.length - 1].profit) + Number(result.profit)).toString()
                     } else {
                         profitTimeString = profitTime
                         newResults.push(result)
@@ -781,7 +780,7 @@ export class RemoteOp {
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, newResults)
     }
-
+    
     /**
      * 获取节点总收益情况
      * @param keyword 搜索条件ip或名称
@@ -795,17 +794,17 @@ export class RemoteOp {
         offset = (Number.isInteger(offset as any) ? offset : 0) as number
 
         //判断是否有搜索条件获取节点列表
-        const query: any = { gensisBlockSignature }
+        const query: { gensisBlockSignature: string; $or?: object[] } = { gensisBlockSignature }
         if (keyword) {
             const keywordReg = new RegExp(keyword, 'i')
             query['$or'] = [{ name: { $regex: keywordReg } }, { hostname: { $regex: keywordReg } }]
         }
-        let nodesList: any = await this.__nodeDB.model.find(query, { _id: 0, name: 1, hostname: 1, port: 1 }).limit(limit).skip(offset).lean()
+        let nodesList: { hostname: string; profit: string }[] = await this.__nodeDB.model.find(query, { _id: 0, name: 1, hostname: 1, port: 1 }).limit(limit).skip(offset).lean()
 
         if (nodesList) {
-            const queryProfit: any = { gensisBlockSignature }
+            const queryProfit: { gensisBlockSignature: string; hostname?: string | undefined; profitTime?: { $gte: Date } } = { gensisBlockSignature }
             if (timestamp) {
-                const times = new Date(timestamp)
+                const times: Date = new Date(timestamp)
                 queryProfit['profitTime'] = { $gte: times }
             }
             for (const i in nodesList) {

@@ -12,7 +12,7 @@ import { coreHelper } from '../coreFactory'
 export class NodeProfitTaskManager {
     constructor(
         private __nodeManageApi: NodeManageApi,
-        private __gensisBlockInfoDB: GensisBlockInfoDB,
+        protected __gensisBlockInfoDB: GensisBlockInfoDB,
         private __nodeDB: NodeDB,
         private __nodeProfitDB: NodeProfitDB,
         private __nodeTotalProfitDB: NodeTotalProfitDB
@@ -113,7 +113,7 @@ export class NodeProfitTaskManager {
      * @param cutDayCount  需要减少天数
      * @param nodeInfo  节点信息
      */
-    async getForgingReward(cutDayCount: number, nodeInfo: any) {
+    async getForgingReward(cutDayCount: number, nodeInfo: { hostname: string; port: number; password: string; gensisBlockSignature: string }) {
         const thisTimeStamp = await this.getCutDateStamp(cutDayCount) //获取前几天时间戳
         const genesisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(nodeInfo.gensisBlockSignature)
         const bfchainCore = coreHelper.getBfchainCore(genesisBlock as any)
@@ -178,7 +178,7 @@ export class NodeProfitTaskManager {
      * 计算总和
      * @param arr 收益数组
      */
-    async getTotal(arr: any) {
+    async getTotal(arr: string[]) {
         let total = 0
         for (var i in arr) {
             total += Number(arr[i])
