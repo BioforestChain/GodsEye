@@ -6,7 +6,8 @@
     <p class="reward-total-tip">累计收益</p>
     <p class="reward-reward-total">昨日收益: <span>{{ rewardsYesterday | amountEuler }} ></span></p>
   </div>
-  <div class="stat-line-graph" #graphLine>折线图区</div>
+  <div class="stat-line-graph" [class.hidden]="this.rewards && this.rewards.length === 0" #graphLine></div>
+  <div class="empty empty-small" *ngIf="this.rewards && this.rewards.length === 0">未查询到收益记录</div>
   <div class="stat-alert">
     <div class="title title-type-stat">
       节点运行预警
@@ -19,7 +20,7 @@
       </div>
       <div class="alert-disk" routerLink="/node/stat-alert/disk" routerDirection="forward">
         <p>{{alert.disk}}</p>
-        <span>硬盘预警</span>
+        <span>磁盘预警</span>
       </div>
       <div class="alert-cpu" routerLink="/node/stat-alert/cpu" routerDirection="forward">
         <p>{{alert.cpu}}</p>
