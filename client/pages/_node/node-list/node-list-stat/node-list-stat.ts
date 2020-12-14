@@ -26,7 +26,7 @@ export class NodeListStat {
   alert$ = this.nodeStatService.getAlertCount()
   count$: Observable<StatNode>
 
-  rewards = []
+  rewards
   chainInfo = this.appService.getChainInfo()
 
   @ViewChild('graphLine') graphLine
@@ -70,16 +70,15 @@ export class NodeListStat {
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
       timestamp,
     })
-
     return from(fetchRewards).pipe(
       map((res) => {
         if (res.code !== 0) {
           throw new Error(res.message)
         }
         res.data.sort((a, b) => a.profitTime - b.profitTime)
-        return res.data.map((x) => {
+        return res.data/*.map((x) => {
           return [x.profitTime, parseFloat(AmountEulerPipe.transform(x.profit))]
-        })
+        })*/
       }),
       catchError((err) => of([]))
     )
@@ -93,15 +92,18 @@ export class NodeListStat {
   }
 
   private createLineGraph(el: ElementRef) {
-    const { clientWidth, clientHeight } = el.nativeElement
-    const c = echarts.init(el.nativeElement, undefined, { width: clientWidth, height: clientHeight })
+    // const { clientWidth, clientHeight } = el.nativeElement
+    const c = echarts.init(el.nativeElement)
 
     return c
   }
-  private updateLineGraph(chart, categories, data) {
+  private updateLineGraph(chart) {
+    console.log(this.rewards)
     if (!chart) {
       return
     }
+    const xAxisData = this.rewards.map(item => formatDate(item.profitTime, 'MM.dd', 'en-US'))
+    const data = this.rewards.map(item => parseFloat(AmountEulerPipe.transform(item.profit)))
     const axisLine = {
       lineStyle: {
         color: '#8F939A',
@@ -111,6 +113,8 @@ export class NodeListStat {
     chart.setOption({
       grid: {
         left: '15%',
+        top: '15%',
+        bottom: '15%'
       },
       dataZoom: [
         {
@@ -119,17 +123,25 @@ export class NodeListStat {
       ],
       tooltip: {
         trigger: 'axis',
-        formatter: function(obj,cc,dd) {
-          const item = obj[0].data
-          return `${formatDate(item[0], 'MM.dd', 'en-US')}<br/>收益：${item[1]}`
-        }
+        extraCssText: 'background: #364AFE; opacity: .8',
+        // formatter: function(obj,cc,dd) {
+        //   const item = obj[0].data
+        //   return `时间：${formatDate(item[0], 'MM.dd', 'en-US')}<br/>收益：${item[1]}`
+        // }
+        formatter: '收益：{c}',
       },
       xAxis: {
-        type: 'time',
-        axisLabel: {
-          formatter: (value) => formatDate(value, 'MM.dd', 'en-US'),
-        },
+        // minInterval: 24 * 3600 * 1000,
+        type: 'category',
+        // axisLabel: {
+        //   formatter: (value) => formatDate(value, 'MM.dd', 'en-US'),
+        // },
+        data: xAxisData,
+        // data: ['11.11','11.12','11.13','11.14','11.15','11.16','11.17','11.18','11.19',],
         axisLine,
+        splitLine: {
+          show: false
+        }
       },
       yAxis: {
         type: 'value',
@@ -138,7 +150,6 @@ export class NodeListStat {
           color: '#8F939A',
           fontSize: 11,
           fontWeight: 'bold',
-          fontFamily: 'Microsoft YaHei',
         },
         axisLine,
         splitLine: {
@@ -149,6 +160,7 @@ export class NodeListStat {
       },
       series: [
         {
+          // data: ['1231','1212','3333','1111','3333','5555','11','1212', '566'],
           data,
           type: 'line',
           symbol: 'circle',
@@ -162,41 +174,41 @@ export class NodeListStat {
             shadowOffsetX: 3,
             shadowOffsetY: 3,
           },
-          emphasis: {
-            itemStyle: {
-              color: '#fff',
-              borderColor: '#364AFE',
-              borderWidth: 2,
-            },
-            // label: {
-            //   show: true,
-            //   fontSize: 14,
-            //   position: [-50, -28],
-            //   backgroundColor: '#364AFE',
-            //   color: '#fff',
-            //   padding: [4, 18],
-            //   borderRadius: [12, 12, 0, 12],
-            // },
-          },
+          // emphasis: {
+          //   itemStyle: {
+          //     color: '#fff',
+          //     borderColor: '#364AFE',
+          //     borderWidth: 2,
+          //   },
+          //   label: {
+          //     show: true,
+          //     fontSize: 14,
+          //     position: [-50, -28],
+          //     backgroundColor: '#364AFE',
+          //     color: '#fff',
+          //     padding: [4, 18],
+          //     borderRadius: [12, 12, 0, 12],
+          //   },
+          // },
         },
       ],
     })
     chart.hideLoading()
   }
-  private getDates(count) {
-    const dates = []
-    const d = Date.now()
-    for (let i = 0; i < count; i++) {
-      const day = 24 * 3600 * 1000 * (count - i)
-      // dates.push(formatDate(d - day, 'M.dd', 'en-US'))
-      dates.push(new Date(d - day))
-    }
-    return dates
-  }
+  // private getDates(count) {
+  //   const dates = []
+  //   const d = Date.now()
+  //   for (let i = 0; i < count; i++) {
+  //     const day = 24 * 3600 * 1000 * (count - i)
+  //     // dates.push(formatDate(d - day, 'M.dd', 'en-US'))
+  //     dates.push(new Date(d - day))
+  //   }
+  //   return dates
+  // }
 
   private createPieGraph(el: ElementRef) {
-    const { clientWidth, clientHeight } = el.nativeElement
-    const c = echarts.init(el.nativeElement, undefined, { width: clientWidth, height: clientHeight })
+    // const { clientWidth, clientHeight } = el.nativeElement
+    const c = echarts.init(el.nativeElement)
 
     c.setOption({
       series: [
@@ -251,12 +263,11 @@ export class NodeListStat {
 
     if (!this.chartLine) {
       len = totalLen < len ? totalLen : len
-      const categories = this.getDates(len)
-      const data = this.rewards.slice(this.rewards.length - len)
-      debugger
+      // const categories = this.getDates(len)
+      // const data = this.rewards.slice(this.rewards.length - len)
       this.chartLine = this.createLineGraph(this.graphLine)
       this.chartLine.showLoading()
-      this.updateLineGraph(this.chartLine, categories, data)
+      this.updateLineGraph(this.chartLine)
     }
 
     if (!this.chartPie) {

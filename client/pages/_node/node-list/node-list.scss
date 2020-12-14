@@ -598,6 +598,13 @@ node-list {
       width: 28.58rem;
       background: #fff;
     }
+    .empty-small {
+      margin-top: $size-12;
+      width: 28.58rem;
+      background-color: #fff;
+      padding-bottom: 1.3rem;
+      background-position: center .6rem;
+    }
 
     .stat-alert {
       margin-top: 2.33rem;
@@ -729,5 +736,5 @@ node-list {
       margin-bottom: 7.67rem;
     }
   }
- 
+
 }
