@@ -28,12 +28,13 @@
               <span>{{titleList[idx]}}总收益</span>
             </div>
             <div class="title title-type-stat">节点收益统计</div>
-            <ul class="list list-type-stat">
-              <li class="card card-type-stat" *ngFor="let x of nodeRewardList[idx] | async">
+            <ul class="list list-type-stat" *ngIf="(nodeRewardList[idx] | async) as rewords">
+              <li class="card card-type-stat" *ngFor="let x of rewords">
                 <div class="card-title">{{x.name}}</div>
-                <p class="card-sub-title">ip: {{x.hostname}}</p>
+                <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
                 <p class="dot-prefix dot-prefix-orange">收益：{{x.reward | amountEuler}}</p>
               </li>
+              <div class="empty" *ngIf="rewords && rewords.length===0">您查询的节点不存在</div>
             </ul>
           </mat-tab>
         </mat-tab-group>

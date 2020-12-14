@@ -34,7 +34,17 @@ export class NodeStatReward {
     this.nodeStatService.getRewardsList(getTimeAgo(6, 'month')),
   ]
   titleList = ['昨日', '近一月', '近6月']
-  rewardTotalList = this.nodeRewardList.map((x) => x.pipe(map((x) => x.map((x) => x.reward).reduce((acc, cur) => acc + cur))))
+  rewardTotalList = this.calculateRewardTotalList()
+  calculateRewardTotalList() {
+    return this.nodeRewardList.map((x) =>
+      x.pipe(
+        map((x) => {
+          const rewards = x.map((x) => x.reward)
+          return rewards.length > 0 ? rewards.reduce((acc, cur) => acc + cur) : 0
+        })
+      )
+    )
+  }
 
   changeViewIndexTo(i: number) {
     this.viewIndex = i
@@ -57,6 +67,7 @@ export class NodeStatReward {
         }
         break
     }
+    this.rewardTotalList = this.calculateRewardTotalList()
     this.isSearching = false
   }
 }
