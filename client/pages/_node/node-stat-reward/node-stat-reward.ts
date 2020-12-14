@@ -1,17 +1,9 @@
 import './node-stat-reward.scss'
 import { AnimationDuration } from '@helpers/constants'
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core'
-import { asyncLoadingGenerator } from '@helpers/decorators'
-import { Api } from '@app/app.api'
-import { SnackBar } from '@helpers/snackbar'
-import { AppService } from '@app/app.service'
-import { LoadingController, NavController } from '@ionic/angular'
+import { Component, ViewChild } from '@angular/core'
 import { NodeStatService } from '@pages/_node/node-stat.service'
-import { Confirm } from '@helpers/confirm'
-import { DatePipe, formatDate } from '@angular/common'
 import './node-stat-reward.scss'
 import { getTimeAgo } from '@helpers/utils'
-import { of } from 'rxjs'
 import { map } from 'rxjs/operators'
 @Component({
   selector: 'node-stat-reward',

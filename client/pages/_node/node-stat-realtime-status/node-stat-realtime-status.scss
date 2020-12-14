@@ -16,6 +16,10 @@ node-stat-realtime-status {
             .height {
               margin-top: $size-20;
               display: flex;
+              justify-content: space-between;
+              > p {
+                width: 50%;
+              }
             }
             .inner-card.card.card-type-stat {
               margin-top: $size-12;
