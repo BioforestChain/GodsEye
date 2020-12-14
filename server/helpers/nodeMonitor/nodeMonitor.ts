@@ -147,11 +147,11 @@ export class NodeMonitor {
                     }
                     if (disk && result.diskUsage > disk) {
                         this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.DISK, { hostname, name })
-                        msg += `节点${hostname} 硬盘 使用率大于${cpu}%,`
+                        msg += `节点${hostname} 硬盘 使用率大于${disk}%,`
                     }
                     if (memory && result.memUsage > memory) {
                         this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.MEMORY, { hostname, name })
-                        msg += `节点${hostname} 内存 使用率大于${cpu}%,`
+                        msg += `节点${hostname} 内存 使用率大于${memory}%,`
                     }
                     if (msg) {
                         msg += '望知悉!'

@@ -208,7 +208,7 @@ export class TaskManager {
         }
         if (changeData.removeNodeIds.length) {
             //删除任务
-            await this.__scheduledTaskRecordDB.model.remove({ groupId, nodeId: { $in: changeData.removeNodeIds } }).lean()
+            await this.__scheduledTaskRecordDB.model.deleteMany({ groupId, nodeId: { $in: changeData.removeNodeIds } }).lean()
         }
     }
 

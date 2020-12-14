@@ -179,7 +179,7 @@ export class RemoteOp {
     async delIdentityBatch(ctx: KoaContext<'DELETE_IDENTITY_BATCH'>) {
         const { ids, gensisBlockSignature } = ctx.request.body
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        await this.__nodeIdentityDB.model.remove({ _id: { $in: ids }, gensisBlockSignature })
+        await this.__nodeIdentityDB.model.deleteMany({ _id: { $in: ids }, gensisBlockSignature })
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
