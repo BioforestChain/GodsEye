@@ -227,7 +227,6 @@ export function getDaysFromMonthsAgo(months: number) {
  * 获取`v`个`unit`到现在的timestamp
  */
 export function getTimeAgo(v: number, unit: 'month'|'day') {
-  debugger
   return dayjs().subtract(v, 'month').toDate().getTime()
 }
 /**
