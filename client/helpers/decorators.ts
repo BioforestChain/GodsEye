@@ -4,7 +4,7 @@ import { FanyiPipe } from '@pipes/fanyi/fanyi'
 const leaveAnimation = (el) => {
   const wrapper = createAnimation().addElement(el)
     .beforeStyles({ opacity: 1 }).afterStyles({ opacity: 0 })
-    .fromTo('opacity', 1, 0).duration(650).easing('ease')
+    .fromTo('opacity', 1, 0).duration(700).easing('ease')
   const backdrop = createAnimation().addElement(el.firstElementChild)
     .fromTo('opacity', .3, 0).duration(450)
   return createAnimation().addAnimation(wrapper).addAnimation(backdrop)

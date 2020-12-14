@@ -227,7 +227,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       this.snackBar.success('上传成功')
       await this.nodeService.updateVersionList(true)
-      setTimeout(() => this.nav.back())
+      this.nav.back()
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
