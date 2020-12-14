@@ -149,10 +149,7 @@ export class ChainAdminManage implements ViewWillEnter {
     }
     if (r.code === 0) {
       this.snackBar.success('绑定成功')
-      setTimeout(() => {
-        this.otherList = []
-        this.nav.back()
-      }, 400)
+      this.nav.back()
     } else {
       this.snackBar.error(`r_${r.code}`)
     }

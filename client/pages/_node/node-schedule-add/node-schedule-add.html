@@ -23,10 +23,10 @@
     <div class="item-input">
       <div class="label">执行高度差</div>
       <div class="item">
-         <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入执行高度差0～无穷大"></ion-input>
+         <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入执行高度差(0～无穷大)"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: '执行高度差' } }}
+        {{ 'require#key#' | fanyi: { key: '执行高度差(0～无穷大)' } }}
       </mat-error>
       <mat-error *ngIf="form.controls['height'].hasError('min')">
         执行高度差必须大于等于0
@@ -36,7 +36,7 @@
       <div class="select-content">
         <div class="label">执行时间</div>
         <div class="item">
-          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" [min]="dateTimeMin | date: 'yyyy-MM-ddTHH:mm'" max="2030-12-31" display-timezone="utc" placeholder="请选择"></ion-datetime>
+          <ion-datetime formControlName="time" displayFormat="YYYY年MM月DD日 HH:mm" [min]="dateTimeMin | date: 'yyyy-MM-ddTHH:mm'" max="2030-12-31" placeholder="请选择"></ion-datetime>
         </div>
       </div>
       <mat-error *ngIf="form.controls['time'].hasError('required')">

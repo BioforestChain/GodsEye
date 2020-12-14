@@ -30,7 +30,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
-    height: new FormControl('', [Validators.required, Validators.min(1)]),
+    height: new FormControl('', [Validators.required, Validators.min(0)]),
     time: new FormControl('', [Validators.required]),
     nodeIds: new FormControl([]),
     // type: new FormControl(0, [Validators.required]),
