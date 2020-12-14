@@ -10,6 +10,15 @@ import { AppService } from '@app/app.service'
 import { pySegSort } from '@helpers/utils'
 import { USER_ROLE } from '@helpers/constants'
 
+interface AdminData {
+  email: string
+  role: number
+  name: string
+  checked: boolean
+  bindingGensisBlockSignatures: string[]
+  // 用户是否有对其进行更改
+  modified: boolean
+}
 @Component({
   selector: 'chain-admin-manage',
   templateUrl: 'chain-admin-manage.html',
@@ -23,7 +32,7 @@ export class ChainAdminManage implements ViewWillEnter {
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  public otherList: { letter: string; data: { email: string; role: number; name: string; checked: boolean; bindingGensisBlockSignatures: string[] }[] }[] = []
+  public otherList: { letter: string; data: AdminData[] }[] = []
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   selectMode
   gensisBlockSignature
@@ -83,13 +92,23 @@ export class ChainAdminManage implements ViewWillEnter {
   }
   selectAll() {
     this.otherList.forEach(v => {
-      v.data.forEach(x => (x.checked = true))
+      v.data.forEach(x => {
+        x.checked = true
+        x.modified = !x.modified
+      })
     })
   }
   deSelectAll() {
     this.otherList.forEach(v => {
-      v.data.forEach(x => (x.checked = false))
+      v.data.forEach(x => {
+        x.checked = false
+        x.modified = !x.modified
+      })
     })
+  }
+  handleCheckChange(item: AdminData, checked: boolean) {
+    item.checked = checked
+    item.modified = !item.modified
   }
   handleCheckAllChange(checked: boolean) {
     if (checked) {
@@ -103,7 +122,8 @@ export class ChainAdminManage implements ViewWillEnter {
     const bindData: { [email: string]: string[] } = {}
     this.otherList.forEach(v => {
       // const e = v.data.filter(x => x.checked)
-      v.data.forEach(n => {
+      // 有改动的才发
+      v.data.filter(x=>x.modified).forEach(n => {
         // const sigs = [...n.bindingGensisBlockSignatures]
         // if(!sigs.includes(this.gensisBlockSignature)){
         //   sigs.push(this.gensisBlockSignature)
@@ -121,7 +141,12 @@ export class ChainAdminManage implements ViewWillEnter {
         }
       })
     })
-    const r = await this.api.batchBindChain({ bindData })
+    
+    let r = { code: 0 }
+    if (Object.keys(bindData).length > 0) {
+      // 用户有进行更改
+      r = await this.api.batchBindChain({ bindData })
+    }
     if (r.code === 0) {
       this.snackBar.success('绑定成功')
       setTimeout(() => {
