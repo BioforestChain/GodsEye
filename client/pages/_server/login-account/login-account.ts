@@ -70,4 +70,7 @@ export class LoginAccount {
     }
     // this.nav.navigateForward(['../'])
   }
+  back() {
+    this.nav.navigateBack(['server','list'])
+  }
 }
