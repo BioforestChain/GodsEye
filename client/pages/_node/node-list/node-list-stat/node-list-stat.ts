@@ -109,6 +109,9 @@ export class NodeListStat {
       },
     }
     chart.setOption({
+      grid: {
+        left: '15%',
+      },
       dataZoom: [
         {
           type: 'inside',
@@ -116,7 +119,10 @@ export class NodeListStat {
       ],
       tooltip: {
         trigger: 'axis',
-        showContent: false,
+        formatter: function(obj,cc,dd) {
+          const item = obj[0].data
+          return `${formatDate(item[0], 'MM.dd', 'en-US')}<br/>收益：${item[1]}`
+        }
       },
       xAxis: {
         type: 'time',
@@ -162,15 +168,15 @@ export class NodeListStat {
               borderColor: '#364AFE',
               borderWidth: 2,
             },
-            label: {
-              show: true,
-              fontSize: 14,
-              position: [-50, -28],
-              backgroundColor: '#364AFE',
-              color: '#fff',
-              padding: [4, 18],
-              borderRadius: [12, 12, 0, 12],
-            },
+            // label: {
+            //   show: true,
+            //   fontSize: 14,
+            //   position: [-50, -28],
+            //   backgroundColor: '#364AFE',
+            //   color: '#fff',
+            //   padding: [4, 18],
+            //   borderRadius: [12, 12, 0, 12],
+            // },
           },
         },
       ],
@@ -247,6 +253,7 @@ export class NodeListStat {
       len = totalLen < len ? totalLen : len
       const categories = this.getDates(len)
       const data = this.rewards.slice(this.rewards.length - len)
+      debugger
       this.chartLine = this.createLineGraph(this.graphLine)
       this.chartLine.showLoading()
       this.updateLineGraph(this.chartLine, categories, data)
