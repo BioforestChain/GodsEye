@@ -1,17 +1,9 @@
 <div class="stat">
   <div class="title title-type-stat">节点收益统计</div>
   <div class="stat-stat" routerLink="/node/stat-reward" routerDirection="forward">
-<!--    <p class="reward-total">{{ rewardsTotal | amountEuler }}</p>-->
-<!--    <p class="reward-total-tip">累计收益</p>-->
-<!--    <p class="reward-reward-total">昨日收益: <span>{{ rewardsYesterday | amountEuler }} ></span></p>-->
-    <div>
-      <p class="reward-total">{{ rewardsTotal | amountEuler }}</p>
-      <p class="reward-total-tip">累计收益 ></p>
-    </div>
-    <div>
-      <p class="reward-total">{{ rewardsTotal | amountEuler }}</p>
-      <p class="reward-total-tip">昨日收益 ></p>
-    </div>
+    <p class="reward-total">{{ rewardsTotal | amountEuler }}</p>
+    <p class="reward-total-tip">累计收益</p>
+    <p class="reward-reward-total">昨日收益: <span>{{ rewardsYesterday | amountEuler }} ></span></p>
   </div>
   <div class="stat-line-graph" [class.hidden]="this.rewards && this.rewards.length === 0" #graphLine></div>
   <div class="empty empty-small" *ngIf="this.rewards && this.rewards.length === 0">未查询到收益记录</div>
