@@ -121,7 +121,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       }
     } else {
       // 保存到本地，不调接口了
-      this.appService.setUserUICache(Object.assign(this.config, config))
+      this.appService.setUserUICache({ config: Object.assign(this.config, config) })
       // const res = await this.api.setCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default', config })
       // if (res.code !== 0) {
       //   errorMessage = `r_${res.code}`
