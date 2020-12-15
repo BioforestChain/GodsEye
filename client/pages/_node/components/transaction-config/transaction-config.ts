@@ -14,6 +14,7 @@ export class TransactionConfig implements OnInit, OnDestroy {
   }
   initForm() {
     this.form.patchValue(this.config.transactionConfig)
+    this.form.markAsPristine()
     if (this.mode === 'view') this.form.disable()
   }
   @Input() save
