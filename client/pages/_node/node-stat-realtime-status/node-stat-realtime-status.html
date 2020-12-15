@@ -21,14 +21,16 @@
       <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex" [animationDuration]="animationDuration">
         <mat-tab>
           <realtime-node [list]="listRunning"></realtime-node>
+          <div class="empty" *ngIf="listRunning.length === 0">未查询任何节点</div>
         </mat-tab>
         <mat-tab>
           <ul class="list list-type-stat">
-            <li class="card card-type-stat" *ngFor="let x of listClosed ">
+            <li class="card card-type-stat" *ngFor="let x of listClosed">
               <p class="card-title">{{x.name}}</p>
               <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             </li>
           </ul>
+          <div class="empty" *ngIf="listClosed.length === 0">未查询任何节点</div>
         </mat-tab>
         <mat-tab>
           <ul class="list list-type-stat">
@@ -37,6 +39,7 @@
               <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             </li>
           </ul>
+          <div class="empty" *ngIf="listConnecting.length === 0">未查询任何节点</div>
         </mat-tab>
       </mat-tab-group>
     </div>

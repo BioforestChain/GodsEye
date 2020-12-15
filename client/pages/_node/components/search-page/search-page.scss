@@ -28,5 +28,11 @@ search-page {
         background-color: #60626610;
       }
     }
+    mat-chip {
+    }
+    .search-history-word {
+      @extend .ellipsis-text;
+      max-width: 10rem;
+    }
   }
 }

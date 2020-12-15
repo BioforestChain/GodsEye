@@ -34,7 +34,7 @@
                 <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
                 <p class="dot-prefix dot-prefix-orange">收益：{{x.reward | amountEuler}}</p>
               </li>
-              <div class="empty" *ngIf="rewords && rewords.length===0">您查询的节点不存在</div>
+              <div class="empty" *ngIf="rewords && rewords.length===0">未查询到任何节点</div>
             </ul>
           </mat-tab>
         </mat-tab-group>

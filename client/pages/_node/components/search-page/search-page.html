@@ -17,7 +17,7 @@
   <div class="search-history">
     <mat-chip-list>
       <mat-chip (click)="submitSearch(x)" [removable]="true" (removed)="removeSearchHistoryItem(x)" *ngFor="let x of searchHistories">
-        {{x}}
+        <div class="search-history-word">{{x}}</div>
         <mat-icon matChipRemove>cancel</mat-icon>
       </mat-chip>
     </mat-chip-list>

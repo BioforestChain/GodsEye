@@ -3,7 +3,7 @@
     <p class="card-title">{{x.name}}</p>
     <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
     <div class="height">
-      <p>节点连接数：{{ '0' }}</p>
+      <p>节点连接数：{{ x.peersCount || '未知' }}</p>
       <p>节点高度：{{x.height}}</p>
     </div>
     <div class="inner-card card card-type-stat">

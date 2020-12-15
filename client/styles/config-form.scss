@@ -17,6 +17,13 @@ form.config-form {
     height: 4.17rem;
     border-bottom: 1px solid #f5f8ff;
     padding: 0 $size-16;
+    .label {
+      display: flex;
+      align-items: center;
+      span {
+        margin-left: $size-4;
+      }
+    }
     mat-error, mat-hint {
       margin-bottom: 1rem;
       display: block;
