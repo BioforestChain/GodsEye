@@ -28,69 +28,45 @@ export class NodeProfitTaskManager {
      * 开始定时任务
      */
     async start() {
-        const nodeInfos = await this.__nodeDB.model
-            .find(
-                {},
-                {
-                    _id: 0,
-                    hostname: 1,
-                    port: 1,
-                    password: 1,
-                    gensisBlockSignature: 1,
-                }
-            )
-            .lean()
-        if (nodeInfos) {
-            let profitTotal = 0
-            for (const nodeInfo of nodeInfos) {
-                //提取前两天记录
-                let cutDayCount = 1
-                while (cutDayCount <= 2) {
-                    let profit = ''
-                    const thisDate = await this.getCutDate(cutDayCount) //获取前几天
-                    //判断是否有收益记录
-                    let profitsNum = await this.__nodeProfitDB.model
-                        .findOne({
-                            hostname: nodeInfo.hostname,
-                            profitTime: thisDate,
-                        })
-                        .lean()
-                    //前两天是否分别有记录
-                    if (!profitsNum) {
-                        const result = await this.getForgingReward(cutDayCount, nodeInfo)
-                        //当有记录添加总收益，无记录和超过1天情况下收益为0
-                        if (result && result.success && result.data) {
-                            profit = await this.getTotal(result.data)
-                        } else if (cutDayCount >= 2) {
-                            profit = '0'
-                        }
-                        if (profit !== '') {
-                            profitTotal += Number(profit)
-                            await this.addProfits(nodeInfo.hostname, profit, thisDate, nodeInfo.gensisBlockSignature)
-                        }
-                    } else {
-                        break
+        const nodeInfos = await this.__nodeDB.model.find({}, { _id: 0, hostname: 1, port: 1, password: 1, gensisBlockSignature: 1 }).lean()
+        for (const nodeInfo of nodeInfos) {
+            let profitTotal = BigInt(0)
+            const { hostname, gensisBlockSignature } = nodeInfo
+            //提取前两天记录
+            let cutDayCount = 1
+            while (cutDayCount <= 2) {
+                let profit = ''
+                const thisDate = await this.getCutDate(cutDayCount) //获取前几天
+                //判断是否有收益记录
+                let profitsNum = await this.__nodeProfitDB.model.findOne({ hostname, gensisBlockSignature, profitTime: thisDate }).lean()
+                //前两天是否分别有记录
+                if (!profitsNum) {
+                    const result = await this.getForgingReward(cutDayCount, nodeInfo)
+                    //当有记录添加总收益，无记录和超过1天情况下收益为0
+                    if (result && result.success && result.data) {
+                        profit = await this.getTotal(result.data)
+                    } else if (cutDayCount >= 2) {
+                        profit = '0'
                     }
-                    cutDayCount++
-                }
-                //删除超过6个月收益记录
-                const deleteDate = await this.getCutMonth(6)
-                await this.__nodeProfitDB.model.deleteMany({ profitTime: { $lt: deleteDate } })
-
-                //结算总收益
-                const hasTotalProfits = await this.__nodeTotalProfitDB.model.findOne({ gensisBlockSignature: nodeInfo.gensisBlockSignature }).lean()
-                if (hasTotalProfits) {
-                    await this.__nodeTotalProfitDB.model.updateOne(
-                        { gensisBlockSignature: nodeInfo.gensisBlockSignature },
-                        { $set: { profit: profitTotal.toString() } }
-                    )
+                    if (profit !== '') {
+                        profitTotal += BigInt(profit)
+                        await this.addProfits(hostname, profit, thisDate, gensisBlockSignature)
+                    }
                 } else {
-                    const nodeTotalProfitInsertInfo = new this.__nodeTotalProfitDB.model({
-                        gensisBlockSignature: nodeInfo.gensisBlockSignature,
-                        profit: profitTotal.toString(),
-                    })
-                    await nodeTotalProfitInsertInfo.save()
+                    break
                 }
+                cutDayCount++
+            }
+            //删除超过6个月收益记录
+            const deleteDate = await this.getCutMonth(6)
+            await this.__nodeProfitDB.model.deleteMany({ profitTime: { $lt: deleteDate } })
+
+            //结算总收益
+            const totalProfitsInfo = await this.__nodeTotalProfitDB.model.findOne({ gensisBlockSignature }, { _id: 0 }).lean()
+            if (profitTotal.toString() !== '0' || !totalProfitsInfo) {
+                //如果收益有变化,或者不存在收益数据
+                if (totalProfitsInfo) profitTotal = BigInt(totalProfitsInfo.profit) + BigInt(profitTotal)
+                await this.__nodeTotalProfitDB.model.updateOne({ gensisBlockSignature }, { $set: { profit: profitTotal.toString() } }, { upsert: true })
             }
         }
     }
@@ -179,9 +155,9 @@ export class NodeProfitTaskManager {
      * @param arr 收益数组
      */
     async getTotal(arr: string[]) {
-        let total = 0
+        let total = BigInt(0)
         for (var i in arr) {
-            total += Number(arr[i])
+            total += BigInt(arr[i])
         }
         return total.toString()
     }

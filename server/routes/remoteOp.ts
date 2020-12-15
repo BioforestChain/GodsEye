@@ -731,7 +731,7 @@ export class RemoteOp {
     }
 
     /**
-     * 获取非节点总收益情况
+     * 获取所有节点总收益情况
      * @param keyword 搜索条件ip或名称
      * @param timestamp 时间戳
      */
@@ -767,7 +767,7 @@ export class RemoteOp {
                 const profitTime: string = result.profitTime.toString()
                 if (newResults.length > 0) {
                     if (profitTimeString === profitTime) {
-                        newResults[newResults.length - 1].profit = (Number(newResults[newResults.length - 1].profit) + Number(result.profit)).toString()
+                        newResults[newResults.length - 1].profit = (BigInt(newResults[newResults.length - 1].profit) + BigInt(result.profit)).toString()
                     } else {
                         profitTimeString = profitTime
                         newResults.push(result)
@@ -780,9 +780,9 @@ export class RemoteOp {
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, newResults)
     }
-    
+
     /**
-     * 获取节点总收益情况
+     * 获取单节点总收益情况
      * @param keyword 搜索条件ip或名称
      * @param timestamp 时间戳
      */
@@ -799,7 +799,11 @@ export class RemoteOp {
             const keywordReg = new RegExp(keyword, 'i')
             query['$or'] = [{ name: { $regex: keywordReg } }, { hostname: { $regex: keywordReg } }]
         }
-        let nodesList: { hostname: string; profit: string }[] = await this.__nodeDB.model.find(query, { _id: 0, name: 1, hostname: 1, port: 1 }).limit(limit).skip(offset).lean()
+        let nodesList: { hostname: string; profit: string }[] = await this.__nodeDB.model
+            .find(query, { _id: 0, name: 1, hostname: 1, port: 1 })
+            .limit(limit)
+            .skip(offset)
+            .lean()
 
         if (nodesList) {
             const queryProfit: { gensisBlockSignature: string; hostname?: string | undefined; profitTime?: { $gte: Date } } = { gensisBlockSignature }
@@ -808,12 +812,12 @@ export class RemoteOp {
                 queryProfit['profitTime'] = { $gte: times }
             }
             for (const i in nodesList) {
-                let totalProfit = 0
+                let totalProfit = BigInt(0)
                 queryProfit['hostname'] = nodesList[i].hostname
                 const results = await this.__nodeProfitDB.model.find(queryProfit, { _id: 0, profitTime: 1, profit: 1 }).lean()
                 if (results) {
                     for (const result of results) {
-                        totalProfit += Number(result.profit)
+                        totalProfit += BigInt(result.profit)
                     }
                 }
                 nodesList[i].profit = totalProfit.toString()
