@@ -19,7 +19,7 @@
           <mat-label></mat-label>
           <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围"/>
           <mat-error *ngIf="form.controls['startHeight'].hasError('min') || form.controls['startHeight'].hasError('pattern')">
-            最低范围必须为>2的整数
+            最低范围必须为>1的整数
           </mat-error>
         </mat-form-field>
         <div class="line"></div>

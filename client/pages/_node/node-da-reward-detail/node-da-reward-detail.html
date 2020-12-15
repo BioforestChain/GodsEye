@@ -17,24 +17,18 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ '轮次范围' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="startRound" placeholder="请输入最低范围" />
-          <mat-error *ngIf="form.controls['startRound'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
-          </mat-error>
-          <mat-error *ngIf="form.controls['startRound'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
+          <input type="number" appInputInteger inputmode="numeric" matInput formControlName="startRound" placeholder="请输入最低范围" />
+          <mat-error *ngIf="form.controls['startRound'].hasError('min') || form.controls['startRound'].hasError('pattern')">
+            {{ 'invalid#key#' | fanyi: { key: '最低范围' } }}
           </mat-error>
         </mat-form-field>
         <div class="line"></div>
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ '轮次范围' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="endRound" placeholder="请输入最高范围" />
-          <mat-error *ngIf="form.controls['endRound'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
-          </mat-error>
-          <mat-error *ngIf="form.controls['endRound'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
+          <input type="number" appInputInteger inputmode="numeric" matInput formControlName="endRound" placeholder="请输入最高范围" />
+          <mat-error *ngIf="form.controls['endRound'].hasError('min') || form.controls['endRound'].hasError('pattern')">
+            {{ 'invalid#key#' | fanyi: { key: '最高范围' } }}
           </mat-error>
         </mat-form-field>
       </div>

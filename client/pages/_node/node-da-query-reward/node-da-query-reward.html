@@ -31,11 +31,8 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围" />
-          <mat-error *ngIf="form.controls['startHeight'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
-          </mat-error>
-          <mat-error *ngIf="form.controls['startHeight'].hasError('pattern')">
+          <input type="number" appInputInteger inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围" />
+          <mat-error *ngIf="form.controls['startHeight'].hasError('min') || form.controls['startHeight'].hasError('pattern')">
             {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
           </mat-error>
         </mat-form-field>
@@ -43,11 +40,8 @@
         <mat-form-field floatLabel="always">
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="number" inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
-          <mat-error *ngIf="form.controls['endHeight'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
-          </mat-error>
-          <mat-error *ngIf="form.controls['endHeight'].hasError('pattern')">
+          <input type="number" appInputInteger inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
+          <mat-error *ngIf="form.controls['endHeight'].hasError('min') || form.controls['endHeight'].hasError('pattern')">
             {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
           </mat-error>
         </mat-form-field>
