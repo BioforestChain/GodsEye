@@ -12,10 +12,9 @@ export class FlowControlConfig {
   @Input() set initConfig(config) {
     this.config = config
     this.initForm()
-    this.form.setValue(config.flowControlConfig)
   }
   initForm() {
-    this.form.setValue(this.config.flowControlConfig)
+    this.form.patchValue(this.config.flowControlConfig)
     this.form.markAsPristine()
     if (this.mode === 'view') this.form.disable()
   }
@@ -27,7 +26,7 @@ export class FlowControlConfig {
       count: new FormControl(120, [Validators.required,Validators.min(1)]),
       time: new FormControl(60000, [Validators.required,Validators.min(1),Validators.max(120)]),
       apiRequestInterface: new FormControl({
-        value: {},
+        // value: {},
       }),
     }),
     flowRequestLimit: this.fb.group({

@@ -560,34 +560,27 @@ node-list {
     padding: 0 $size-16;
     
     .stat-stat {
-      overflow: hidden;
-      outline: none;
-      align-self: center;
-      height: 13.67rem;
       width: 100%;
       display: flex;
-      flex-direction: column;
       background: $color-main;
-      box-shadow: 0 6px 12px 0 rgba(139, 140, 145, 0.2);
-      border-radius: 8px;
-      position: relative;
-      padding: 2.33rem;
-      p {
+      box-shadow: 0 12px 12px -10px rgba(54, 74, 254, 0.5);
+      border-radius: 2px;
+      padding: 1.33rem 0;
+      > div {
+        width: 50%;
+        text-align: center;
         color: #fff;
-        outline: none;
-        &.reward-total {
-          font-size: 2.5rem;
+        &:first-child {
+          border-right: 1px solid #fff;
+        }
+        .reward-total {
+          font-size: 1.166667rem;
           font-weight: $semi-bold;
         }
-        &.reward-total-tip {
+        .reward-total-tip {
           margin-top: $size-4;
-          flex: 1;
-          opacity: .8;
-        }
-        &.reward-reward-total {
-          span {
-            font-weight: $semi-bold;
-          }
+          font-size: 1rem;
+          opacity: .6;
         }
       }
     } // .stat-stat
@@ -601,9 +594,10 @@ node-list {
     .empty-small {
       margin-top: $size-12;
       width: 28.58rem;
+      height: 23rem;
       background-color: #fff;
-      padding-bottom: 1.3rem;
-      background-position: center .6rem;
+      padding-bottom: 5.33rem;
+      background-position: center 5.33rem;
     }
 
     .stat-alert {

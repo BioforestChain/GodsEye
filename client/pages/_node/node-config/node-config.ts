@@ -51,10 +51,15 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     const id = this.route.snapshot.paramMap.get('id')
     if (id !== 'null') {
       this.nodeListSub = this.nodeService.nodeListObservable.subscribe(list=>{
+        let init = false
+        if (!this.node) {
+          init = true
+        }
         const node = list.find(x => x._id === id)
         if (node) {
           this.node = node
-          if (!this.config) {
+          if (init) {
+            console.log(`init ${this.node.hostname} config`)
             this.initNodeConfig()
           }
         }
