@@ -46,9 +46,9 @@ export class NodeScheduleLog implements ViewWillEnter, ViewWillLeave {
       const res = await this.api.getScheduledTaskRecord({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
       if (res.code === 0) {
         this.taskRecordList = res.data
-        this.runningTaskRecordList = this.taskRecordList.filter(item => item.status === 0)
-        this.successTaskRecordList = this.taskRecordList.filter(item => item.result.success)
-        this.failTaskRecordList = this.taskRecordList.filter(item => !item.result.success)
+        this.runningTaskRecordList = this.taskRecordList.filter(item => item.status === 0 || !item.result)
+        this.successTaskRecordList = this.taskRecordList.filter(item => item.result && item.result.success)
+        this.failTaskRecordList = this.taskRecordList.filter(item => item.result && !item.result.success)
       } else {
         this.snackBar.error(`r_${res.code}`)
         this.nav.back()
