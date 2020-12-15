@@ -17,7 +17,7 @@
       <div class="schedule-content-operate" (click)="$event.stopPropagation()">
         <div class="btn delete" (click)="deleteOrStopSchedule('删除任务', item.groupId)" *ngIf="item.finishCount === 0" mat-ripple>删除任务</div>
         <div class="btn play" *ngIf="item.finishCount === 0" [routerLink]="'/node/schedule-add/edit/' + item.groupId" routerDirection="forward" mat-ripple>编辑任务</div>
-        <div class="btn play" (click)="deleteOrStopSchedule('终止任务', item.groupId)" *ngIf="item.finishCount > 0 && item.finishCount < item.totalCount" mat-ripple>终止任务</div>
+        <div class="btn play" (click)="deleteOrStopSchedule('终止任务', item.groupId)" *ngIf="item.status === 0 && item.finishCount > 0 && item.finishCount < item.totalCount" mat-ripple>终止任务</div>
         <div class="btn" *ngIf="item.finishCount > 0" [routerLink]="'/node/schedule-log/' + item.groupId" routerDirection="forward" mat-ripple>查看日志</div>
       </div>
     </li>
