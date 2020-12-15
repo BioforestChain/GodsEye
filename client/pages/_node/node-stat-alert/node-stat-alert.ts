@@ -57,9 +57,7 @@ export class NodeStatAlert implements ViewWillEnter {
       }
     })
   }
-  calculatePercentage(a, b) {
-    return ((a / b) * 100).toFixed(2)
-  }
+
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this._alertType = this.route.snapshot.paramMap.get('type') as ApiNodeStatAlertDetailType

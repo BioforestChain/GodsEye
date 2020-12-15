@@ -85,9 +85,6 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
     this.isSearching = false
   }
 
-  calculatePercentage(a, b) {
-    return ((a / b) * 100).toFixed(2)
-  }
   async updateSystemStatus() {
     const res = await this.api.getRealtimeNodeInfo(
       {
