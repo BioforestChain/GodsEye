@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { Api } from '@app/app.api'
+import { Api, ApiNodeStatAlertDetailType } from '@app/app.api'
 import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { LoadingController, NavController, ViewWillEnter } from '@ionic/angular'
@@ -9,7 +9,8 @@ import { Confirm } from '@helpers/confirm'
 import { DatePipe, formatDate } from '@angular/common'
 import './node-stat-alert.scss'
 import { ActivatedRoute } from '@angular/router'
-type AlertTypes = 'memory' | 'disk' | 'cpu' | 'missed-block'
+import { tap, map } from 'rxjs/operators'
+import { NodeStatService } from '../node-stat.service'
 @Component({
   selector: 'node-stat-alert',
   templateUrl: 'node-stat-alert.html',
@@ -19,7 +20,9 @@ export class NodeStatAlert implements ViewWillEnter {
     private route: ActivatedRoute,
     private api: Api,
     private appService: AppService,
+    private nodeService: NodeService,
     private snackBar: SnackBar,
+    private nodeStatService: NodeStatService,
     private loadingController: LoadingController
   ) {}
   viewIndex = 0
@@ -27,32 +30,39 @@ export class NodeStatAlert implements ViewWillEnter {
   changeViewIndexTo(i: number) {
     this.viewIndex = i
   }
-  _alertType: AlertTypes = 'memory'
+  _alertType: ApiNodeStatAlertDetailType = 'memory'
   _alertTypeList = {
     memory: '内存',
     disk: '磁盘',
     cpu: 'CPU',
-    'missed-block': '掉块',
+    behindHeight: '区块落后',
   }
-  nodeList = []
+
+  list = []
   get alertType() {
     return this._alertTypeList[this._alertType]
   }
+  async updateSystemStatus() {
+    const res = await this.api.getRealtimeNodeInfo({
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+    })
+    this.list = res.data.result[this._alertType]
+    this.list.forEach((x) => {
+      if (!Array.isArray(res.data.nodeStatus)) {
+        return
+      }
+      const systemStatus = res.data.nodeStatus.find((v) => v.nodeId === x._id)
+      if (systemStatus) {
+        x.systemStatus = systemStatus.systemStatus
+      }
+    })
+  }
+  calculatePercentage(a, b) {
+    return ((a / b) * 100).toFixed(2)
+  }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
-    this._alertType = this.route.snapshot.paramMap.get('type') as AlertTypes
-    let apiType: string = this._alertType
-    if (apiType === 'missed-block') {
-      apiType = 'behindHeight'
-    }
-    const res = await this.api.getNodeStatAlertDetail({
-      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-      type: apiType as any,
-    })
-    if (res.code === 0) {
-      this.nodeList = res.data
-    } else {
-      this.snackBar.error(`r_${res.code}`)
-    }
+    this._alertType = this.route.snapshot.paramMap.get('type') as ApiNodeStatAlertDetailType
+    await this.updateSystemStatus()
   }
 }

@@ -14,19 +14,19 @@
     </div>
     <div class="stat-alert-items" *ngIf="alert$ | async as alert">
       <div class="alert-memory" routerLink="/node/stat-alert/memory" routerDirection="forward">
-        <p>{{alert.memory}}</p>
+        <p>{{alert.memory.length}}</p>
         <span>内存预警</span>
       </div>
       <div class="alert-disk" routerLink="/node/stat-alert/disk" routerDirection="forward">
-        <p>{{alert.disk}}</p>
+        <p>{{alert.disk.length}}</p>
         <span>磁盘预警</span>
       </div>
       <div class="alert-cpu" routerLink="/node/stat-alert/cpu" routerDirection="forward">
-        <p>{{alert.cpu}}</p>
+        <p>{{alert.cpu.length}}</p>
         <span>CPU预警</span>
       </div>
-      <div class="alert-missed-block" routerLink="/node/stat-alert/missed-block" routerDirection="forward">
-        <p>{{alert.missedBlock}}</p>
+      <div class="alert-behind-height" routerLink="/node/stat-alert/behindHeight" routerDirection="forward">
+        <p>{{alert.behindHeight.length}}</p>
         <span>区块落后预警</span>
       </div>
     </div>

@@ -1,0 +1,36 @@
+realtime-node {
+  ul.list.list-type-stat {
+    font-size: $size-12;
+    li.card.card-type-stat {
+      .height {
+        margin-top: $size-20;
+        display: flex;
+        justify-content: space-between;
+        > p {
+          width: 50%;
+        }
+      }
+      .inner-card.card.card-type-stat {
+        margin-top: $size-12;
+        background: $color-bg;
+        display: flex;
+        padding: $size-16 0;
+        .summary {
+          text-align: center;
+          width: calc(33% - 2px);
+          p {
+            font-size: 1.5rem;
+          }
+          span {
+            margin-top: $size-4;
+            font-size: 0.83rem;
+          }
+        }
+        .seperator {
+          width: 1px;
+          background: #fff;
+        }
+      }
+    }
+  }
+}

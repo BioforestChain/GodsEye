@@ -1,16 +1,11 @@
 <ion-header class="common">
-    <ion-toolbar>
-      <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-      <ion-title>{{alertType}}预警</ion-title>
-    </ion-toolbar>
-  </ion-header>
-  
-  <ion-content class="common bg2">
-      <ul class="list list-type-stat">
-          <li class="card card-type-stat" *ngFor="let x of nodeList">
-              <p class="card-title">{{x.name}}</p>
-              <p class="card-sub-title">{{x.hostname}}</p>
-          </li>
-      </ul>
-      <div *ngIf="nodeList.length===0" class="empty">{{alertType}}预警节点列表为空</div>
-  </ion-content>
+  <ion-toolbar>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{alertType}}预警</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="common bg2">
+  <realtime-node [list]="list"></realtime-node>
+  <div *ngIf="list.length===0" class="empty">{{alertType}}预警节点列表为空</div>
+</ion-content>

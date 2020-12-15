@@ -644,7 +644,7 @@ node-list {
           &.alert-disk {
             border-left: 2px solid #67C23A;
           }
-          &.alert-missed-block {
+          &.alert-behind-height {
             border-left: 2px solid $color-main;
           }
           &:first-of-type {
