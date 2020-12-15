@@ -91,21 +91,58 @@ export interface ApiSystemStatus {
 export type GetSystemStatusResponse = ApiResponse<ProxiedResponse<ApiSystemStatus>>
 
 
-export interface ApiNodeStatAlertCount {
-  cpu: number, 
-  disk: number, 
-  memory: number, 
-  behindHeight: number 
+type ApiNodeStatAlertItem = {name?: string, hostname: string}
+export interface ApiNodeStatAlerts {
+  cpu: ApiNodeStatAlertItem[], 
+  disk: ApiNodeStatAlertItem[], 
+  memory: ApiNodeStatAlertItem[], 
+  behindHeight: ApiNodeStatAlertItem[] 
 }
-export type GetNodeStatAlertCountResponse = ApiResponse<ApiNodeStatAlertCount>
 
 export type ApiNodeStatAlertDetailType = 'cpu' | 'memory' | 'disk' | 'behindHeight'
 
-export type GetNodeStatAlertDetailResponse = ApiResponse<{name?: string, hostname: string}[]>
+export type GetNodeStatAlertsResponse = ApiResponse<ApiNodeStatAlerts>
 
 export type GetNodeStatRewardSummaryResponse = ApiResponse<{profitTime: number,profit: string}[]>
 
 export type GetNodeStatRewardTotalResponse = ApiResponse<{profit: string}>
+
+type ApiRealtimeNodeInfoResultEntry = { _id: string, name?: string, hostname: string }
+export interface ApiRealtimeNodeInfo {
+  result: {
+    cpu: ApiRealtimeNodeInfoResultEntry[], 
+    disk: ApiRealtimeNodeInfoResultEntry[], 
+    memory: ApiRealtimeNodeInfoResultEntry[], 
+    behindHeight: ApiRealtimeNodeInfoResultEntry[] 
+  }
+  nodeStatus: {
+    nodeId: string,
+    systemStatus: {
+      cpusStatus: import("os").CpuInfo[];
+      memStatus: {
+          freeMem: number;
+          totalmem: number;
+      };
+      bandwithStatus: {
+          total: number;
+          usage: number;
+      };
+      diskSpace: {
+          free: number;
+          size: number;
+      };
+      machineStatus: number;
+      deletegateInfo: {
+          reward: string;
+          voteCount: number;
+          forgerBlocks: number;
+      };
+      miningMachineVersionName: string;
+      cpuUsage: number;
+    }
+  }[]
+}
+export type GetRealtimeNodeInfoResponse = ApiResponse<ApiRealtimeNodeInfo>
 
 export interface ApiNodeStatRewardListItem {
   name: string
@@ -487,12 +524,11 @@ export class Api {
     return this.proxyNode({ apiPath: 'post/api/system/systemStatus', ...params }, config)
   }
   // 获取节点预警统计数量（CPU/内存/磁盘...)
-  getNodeStatAlertCount(params: { gensisBlockSignature: string }, config?: Config) : Promise<GetNodeStatAlertCountResponse>{
+  getNodeStatAlerts(params: { gensisBlockSignature: string }, config?: Config) : Promise<GetNodeStatAlertsResponse>{
     return this.ajax.get('/problemticNode/info', params, null, config)
   }
-  // 获取节点预警详情
-  getNodeStatAlertDetail(params: { gensisBlockSignature: string, type: ApiNodeStatAlertDetailType }) : Promise<GetNodeStatAlertDetailResponse> {
-    return this.ajax.get('/problemticNode/details', params)
+  getRealtimeNodeInfo(params: { gensisBlockSignature: string }, config?: Config): Promise<GetRealtimeNodeInfoResponse> {
+    return this.ajax.get('/problemticNode/info', params, null, config)
   }
   /**
    * 获取节点收益折线

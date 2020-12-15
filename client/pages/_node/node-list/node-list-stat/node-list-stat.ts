@@ -23,7 +23,11 @@ export class NodeListStat {
   rewardsTotal
   rewardsYesterday
 
-  alert$ = this.nodeStatService.getAlertCount()
+  alert$ = this.nodeStatService.getRealtimeNodes().pipe(
+    map(x=>{
+      return x.result
+    })
+  )
   count$: Observable<StatNode>
 
   rewards

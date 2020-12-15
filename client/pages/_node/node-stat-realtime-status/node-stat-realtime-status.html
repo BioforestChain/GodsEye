@@ -10,7 +10,7 @@
   </ion-header>
 
   <!-- 这个node$只是纯粹为了view卸载时自动取消订阅用 -->
-  <ion-content class="common bg2" [attr.data]="node$ | async">
+  <ion-content class="common bg2" [attr.data]="nodeList$ | async">
     <div class="tabs-nav">
       <div class="tabs-nav-header tabs-nav-header-fixed">
         <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{listRunning.length }})</a>
@@ -20,31 +20,7 @@
       <div class="tabs-nav-header-support"></div>
       <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex" [animationDuration]="animationDuration">
         <mat-tab>
-          <ul class="list list-type-stat">
-            <li class="card card-type-stat" *ngFor="let x of listRunning ">
-              <p class="card-title">{{x.name}}</p>
-              <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
-              <div class="height">
-                <p>节点连接数：{{ '0' }}</p><p>节点高度：{{x.height}}</p>
-              </div>
-              <div class="inner-card card card-type-stat">
-                <div class="summary summary-centered">
-                  <p>{{calculatePercentage(x.systemStatus.memStatus.freeMem,x.systemStatus.memStatus.totalmem)}}%</p>
-                  <span>内存({{x.systemStatus.memStatus.freeMem | bytes}}/{{x.systemStatus.memStatus.totalmem| bytes}})</span>
-                </div>
-                <div class="seperator"></div>
-                <div class="summary summary-centered">
-                  <p>{{calculatePercentage(x.systemStatus.diskSpace.free,x.systemStatus.diskSpace.size)}}%</p>
-                  <span>磁盘({{x.systemStatus.diskSpace.free| bytes}}/{{x.systemStatus.diskSpace.size| bytes}})</span>
-                </div>
-                <div class="seperator"></div>
-                <div class="summary summary-centered">
-                  <p>{{x.systemStatus.cpuUsage}}%</p>
-                  <span>CPU使用率</span>
-                </div>
-              </div>
-            </li>
-          </ul>
+          <realtime-node [list]="listRunning"></realtime-node>
         </mat-tab>
         <mat-tab>
           <ul class="list list-type-stat">
