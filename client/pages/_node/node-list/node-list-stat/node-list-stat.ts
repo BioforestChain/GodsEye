@@ -93,7 +93,6 @@ export class NodeListStat {
     return c
   }
   private updateLineGraph(chart) {
-    console.log(this.rewards)
     if (!chart) {
       return
     }

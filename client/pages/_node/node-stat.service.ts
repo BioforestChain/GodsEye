@@ -58,19 +58,23 @@ export class NodeStatService {
   // 预警数据计数
   getAlertCount(): Observable<StatAlert> {
     const defaultValue = { cpu: 0, memory: 0, disk: 0, missedBlock: 0 }
-    const fetchAlertCount = this.api.getNodeStatAlertCount(
-      {
-        gensisBlockSignature: this._chainInfo.gensisBlockSignature,
-      },
-      {
-        callback: silentCallback,
-      }
-    )
+
     return timer(0, UPDATE_INTERVAL).pipe(
-      map((x) => from(fetchAlertCount)),
+      map((x) =>
+        from(
+          this.api.getNodeStatAlertCount(
+            {
+              gensisBlockSignature: this._chainInfo.gensisBlockSignature,
+            },
+            {
+              callback: silentCallback,
+            }
+          )
+        )
+      ),
       mergeMap((x) => x),
       map((s) => {
-        if (s.code !== 0) {
+        if (s.code === 0) {
           return { ...s.data, missedBlock: s.data.behindHeight }
         } else {
           throw new Error(s.message)
