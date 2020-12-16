@@ -29,6 +29,12 @@ export class NoticeManagement implements ViewWillEnter {
     emailEnable: new FormControl(true, [Validators.required]),
     noticeCycle: new FormControl(12, [Validators.required, Validators.min(1), Validators.max(72)]),
   })
+  changeEmailEnable() {
+    const control = this.form.get('noticeCycle')
+    if (control.hasError('required') || control.hasError('min') || control.hasError('max')) {
+      control.setValue('1')
+    }
+  }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
     const res = await this.api.getNoticeConfig()
