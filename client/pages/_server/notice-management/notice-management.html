@@ -45,13 +45,13 @@
     <div class="item-toggle">
       <div class="label">邮箱通知</div>
       <div class="item">
-        <ion-toggle formControlName="emailEnable"></ion-toggle>
+        <ion-toggle (ionChange)="changeEmailEnable()" formControlName="emailEnable"></ion-toggle>
       </div>
     </div>
-    <div class="item-input" [class.disabled]="form.get('emailEnable').value">
+    <div class="item-input" [class.disabled]="!form.get('emailEnable').value">
       <div class="label">发送邮件周期</div>
       <div class="item">
-        <ion-input clearInput appInputInteger [disabled]="form.get('emailEnable').value" inputmode="numeric" formControlName="noticeCycle" placeholder="请输入周期（1-72H）"></ion-input>
+        <ion-input clearInput appInputInteger [disabled]="!form.get('emailEnable').value" inputmode="numeric" formControlName="noticeCycle" placeholder="请输入周期（1-72H）"></ion-input>
         <div class="unit">H</div>
       </div>
       <mat-error *ngIf="form.get('noticeCycle').hasError('required')">请输入发送邮件周期（1-72H）</mat-error>
