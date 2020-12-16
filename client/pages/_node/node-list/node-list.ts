@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewChildren } from '@angular/core'
+import { AfterViewInit, Component, NgZone, OnDestroy, OnInit, ViewChild, ViewChildren } from '@angular/core'
 import { ViewWillEnter, ViewWillLeave, NavController, LoadingController } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
@@ -67,6 +67,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   nodeListSub: Subscription
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
+  backEventSub: Subscription
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -74,6 +75,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     private nav: NavController,
     private nodeService: NodeService,
     private confirm: Confirm,
+    private zone: NgZone,
     private loadingController: LoadingController
   ) {}
   ngAfterViewInit() {
@@ -89,6 +91,13 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   }
   async ionViewWillEnter() {
     this.reload()
+    this.backEventSub = this.appService.backEvent.subscribe(event => {
+      event.detail.register(10, next => {
+        this.zone.run(() => {
+          this.back({from:'backButton'})
+        })
+      })
+    })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
         const da = parseDate(a.createdAt).getTime()
@@ -122,6 +131,36 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       this.nodeListMy = nodeList.filter(item => item.creator === this.userInfo.uid)
       this.nodeListUpdate = nodeList.filter(item => item.hasUpdate)
     })
+  }
+  back(options: {from: 'ui' | 'backButton' } ) {
+    const fromBackButton = options.from === 'backButton' 
+    if( fromBackButton ) {
+      this.backEventSub.unsubscribe()
+    }
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        title: '返回链列表',
+        content: '是否返回到链列表界面',
+        btn1: 'cancel',
+        btn2: 'confirm',
+      })
+      .afterClosed()
+      .subscribe(async res => {
+        sub.unsubscribe()
+        if (res) {
+          this.nav.navigateBack(['server','chain-list'], { replaceUrl: true })
+        } else {
+          if( fromBackButton ) {
+            // todo: 重新订阅，换个优雅的写法
+            this.backEventSub = this.appService.backEvent.subscribe(event => {
+              this.zone.run(() => {
+                this.back({from:'backButton'})
+              })
+            })
+          }
+        }
+      })
   }
   async reload(event?) {
     this.currentPage = 'none'
