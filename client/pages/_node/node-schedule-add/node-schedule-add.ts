@@ -191,7 +191,11 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         this.snackBar.success('新建任务成功')
         this.nav.back()
       } else {
-        this.snackBar.error(`r_${res.code}`)
+        if( res.code===10001 && res.message && res.message.indexOf('time should') > 0 ) {
+          this.snackBar.error(`时间已过期，请重新选择时间`)  
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
       }
     }
     if (this.mode === 'edit') {

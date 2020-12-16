@@ -73,7 +73,7 @@ export class NodeStatService {
         const closed = list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED).length
         // 我也不知道为啥连接中是ALL，从nodelist抄的
         const connecting = list.filter((x) => x.status === NODE_LIST_TYPE.ALL).length
-        return { running, closed, connecting, all: list.length }
+        return { running, closed, connecting, all: list.filter((x) => x.status !== NODE_LIST_TYPE.NOT_MATCH).length }
       })
     )
   }

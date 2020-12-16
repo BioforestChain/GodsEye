@@ -10,36 +10,36 @@
     <div class="item-input">
       <div class="label">CPU占用率达x%</div>
       <div class="item">
-        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="cpu" placeholder="请输入CPU占用率达x（1-100）"></ion-input>
+        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="cpu" placeholder="请输入CPU占用率（1-100）"></ion-input>
         <div class="unit">%</div>
       </div>
-      <mat-error *ngIf="form.get('cpu').hasError('required')">请输入CPU占用率达（1-100）</mat-error>
+      <mat-error *ngIf="form.get('cpu').hasError('required')">请输入CPU占用率（1-100）</mat-error>
       <mat-error *ngIf="form.get('cpu').hasError('min') || form.get('cpu').hasError('max')">输入不符合要求（范围1-100）</mat-error>
     </div>
     <div class="item-input">
       <div class="label">磁盘占用率达x%</div>
       <div class="item">
-        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="disk" placeholder="请输入磁盘占用率达x（1-100）"></ion-input>
+        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="disk" placeholder="请输入磁盘占用率（1-100）"></ion-input>
         <div class="unit">%</div>
       </div>
-      <mat-error *ngIf="form.get('disk').hasError('required')">请输入（1-100）</mat-error>
+      <mat-error *ngIf="form.get('disk').hasError('required')">请输入磁盘占用率（1-100）</mat-error>
       <mat-error *ngIf="form.get('disk').hasError('min') || form.get('disk').hasError('max')">输入不符合要求（范围1-100）</mat-error>
     </div>
     <div class="item-input">
       <div class="label">内存占用率达x%</div>
       <div class="item">
-        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="memory" placeholder="内存占用率达x（1-100）"></ion-input>
+        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="memory" placeholder="请输入内存占用率（1-100）"></ion-input>
         <div class="unit">%</div>
       </div>
-      <mat-error *ngIf="form.get('memory').hasError('required')">请输入（1-100）</mat-error>
+      <mat-error *ngIf="form.get('memory').hasError('required')">请输入内存占用率（1-100）</mat-error>
       <mat-error *ngIf="form.get('memory').hasError('min') || form.get('memory').hasError('max')">输入不符合要求（范围1-100）</mat-error>
     </div>
     <div class="item-input">
       <div class="label">区块落后数达x</div>
       <div class="item">
-        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="behindHeight" placeholder="区块落后数达x（1-无穷大）"></ion-input>
+        <ion-input clearInput appInputInteger inputmode="numeric" formControlName="behindHeight" placeholder="请输入区块落后数（1-无穷大）"></ion-input>
       </div>
-      <mat-error *ngIf="form.get('behindHeight').hasError('required')">请输入（1-无穷大）</mat-error>
+      <mat-error *ngIf="form.get('behindHeight').hasError('required')">请输入区块落后数（1-无穷大）</mat-error>
       <mat-error *ngIf="form.get('behindHeight').hasError('min')">输入不符合要求（1-无穷大）</mat-error>
     </div>
     <div class="item-toggle">
@@ -54,7 +54,7 @@
         <ion-input clearInput appInputInteger [disabled]="form.get('emailEnable').value" inputmode="numeric" formControlName="noticeCycle" placeholder="请输入周期（1-72H）"></ion-input>
         <div class="unit">H</div>
       </div>
-      <mat-error *ngIf="form.get('noticeCycle').hasError('required')">请输入（1-72H）</mat-error>
+      <mat-error *ngIf="form.get('noticeCycle').hasError('required')">请输入发送邮件周期（1-72H）</mat-error>
       <mat-error *ngIf="form.get('noticeCycle').hasError('min') || form.get('noticeCycle').hasError('max')">输入不符合要求（1-72H）</mat-error>
     </div>
     <div class="btn">
