@@ -9,7 +9,7 @@ import { Confirm } from '@helpers/confirm'
 import { DatePipe, formatDate } from '@angular/common'
 import './node-stat-alert.scss'
 import { ActivatedRoute } from '@angular/router'
-import { tap, map } from 'rxjs/operators'
+import { tap, map, take } from 'rxjs/operators'
 import { NodeStatService } from '../node-stat.service'
 @Component({
   selector: 'node-stat-alert',
@@ -62,5 +62,13 @@ export class NodeStatAlert implements ViewWillEnter {
   async ionViewWillEnter() {
     this._alertType = this.route.snapshot.paramMap.get('type') as ApiNodeStatAlertDetailType
     await this.updateSystemStatus()
+    const list = await this.nodeService.nodeListObservable.pipe(take(1)).toPromise()
+    this.list.forEach(x=>{
+      const detail = list.find(v=>v._id===x._id)
+      if(detail){
+        x.height = detail.height
+        x.port = detail.port
+      }
+    })
   }
 }

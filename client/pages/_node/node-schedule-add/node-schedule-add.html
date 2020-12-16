@@ -26,7 +26,7 @@
          <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入执行高度差(0～无穷大)"></ion-input>
       </div>
       <mat-error *ngIf="form.controls['height'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: '执行高度差(0～无穷大)' } }}
+        {{ 'require#key#' | fanyi: { key: '执行高度差' } }}
       </mat-error>
       <mat-error *ngIf="form.controls['height'].hasError('min')">
         执行高度差必须大于等于0
