@@ -236,7 +236,7 @@ export class NodeListStat {
     }
     const data = [
       { name: '正在运行', value: stat.running, itemStyle: { color: '#364AFE' } },
-      { name: '连接中', value: stat.connecting, itemStyle: { color: '#FF9135' } },
+      { name: '连接中', value: stat.other, itemStyle: { color: '#FF9135' } },
       { name: '已关闭', value: stat.closed, itemStyle: { color: '#CED3DB' } },
     ].map((x) => ({ ...x, ...seriesDataStyle }))
     chart.setOption({

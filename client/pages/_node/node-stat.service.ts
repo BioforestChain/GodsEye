@@ -9,7 +9,7 @@ import { NodeService, NodeDetail } from './node.service'
 export interface StatNode {
   running: number
   closed: number
-  connecting: number
+  other: number
   all: number
 }
 
@@ -71,9 +71,8 @@ export class NodeStatService {
       map((list) => {
         const running = list.filter((x) => x.status === NODE_LIST_TYPE.OPEN).length
         const closed = list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED).length
-        // 我也不知道为啥连接中是ALL，从nodelist抄的
-        const connecting = list.filter((x) => x.status === NODE_LIST_TYPE.ALL).length
-        return { running, closed, connecting, all: list.filter((x) => x.status !== NODE_LIST_TYPE.NOT_MATCH).length }
+        const other = list.filter((x) => x.status !== NODE_LIST_TYPE.ALL && x.status !== NODE_LIST_TYPE.CLOSED).length
+        return { running, closed, other, all: list.length }
       })
     )
   }
