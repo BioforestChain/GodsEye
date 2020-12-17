@@ -1,0 +1,535 @@
+From 5944205a1ca08dbaf79f75e06c1f16f509d59af6 Mon Sep 17 00:00:00 2001
+From: "Ryan(luoyuanqing)" <luoyuanqing@ifmchain.local>
+Date: Thu, 17 Dec 2020 16:22:08 +0800
+Subject: [PATCH] =?UTF-8?q?=E2=AC=86=EF=B8=8F=20webpack->5.=20all=20client?=
+ =?UTF-8?q?=20deps=20updated?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../node-list-stat/node-list-stat.ts          |   6 +-
+ package.json                                  |  79 +++++-----
+ scripts/webpack.common.js                     | 135 +++++++++---------
+ scripts/webpack.dev.js                        |  62 ++++----
+ scripts/webpack.prod.js                       |  12 +-
+ 5 files changed, 149 insertions(+), 145 deletions(-)
+
+diff --git a/client/pages/_node/node-list/node-list-stat/node-list-stat.ts b/client/pages/_node/node-list/node-list-stat/node-list-stat.ts
+index 80d225b..2fb7a20 100644
+--- a/client/pages/_node/node-list/node-list-stat/node-list-stat.ts
++++ b/client/pages/_node/node-list/node-list-stat/node-list-stat.ts
+@@ -6,7 +6,7 @@ import { AppService } from '@app/app.service'
+ import { LoadingController, NavController } from '@ionic/angular'
+ import { NodeService } from '@pages/_node/node.service'
+ import { Confirm } from '@helpers/confirm'
+-import echarts from 'echarts'
++import { init as echartsInit } from 'echarts'
+ import { DatePipe, formatDate, NumberFormatStyle } from '@angular/common'
+ import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
+ import { NodeStatService, StatNode } from '@pages/_node/node-stat.service'
+@@ -92,7 +92,7 @@ export class NodeListStat {
+ 
+   private createLineGraph(el: ElementRef) {
+     // const { clientWidth, clientHeight } = el.nativeElement
+-    const c = echarts.init(el.nativeElement)
++    const c = echartsInit(el.nativeElement)
+ 
+     return c
+   }
+@@ -206,7 +206,7 @@ export class NodeListStat {
+ 
+   private createPieGraph(el: ElementRef) {
+     // const { clientWidth, clientHeight } = el.nativeElement
+-    const c = echarts.init(el.nativeElement)
++    const c = echartsInit(el.nativeElement)
+ 
+     c.setOption({
+       series: [
+diff --git a/package.json b/package.json
+index 50b7193..771285f 100644
+--- a/package.json
++++ b/package.json
+@@ -20,26 +20,27 @@
+   "bin": "./build/index.js",
+   "author": "BFChain Team",
+   "dependencies": {
+-    "@angular/animations": "^11.0.0",
+-    "@angular/cdk": "^11.0.0",
+-    "@angular/common": "^11.0.0",
+-    "@angular/core": "^11.0.0",
+-    "@angular/forms": "^11.0.0",
+-    "@angular/material": "^11.0.0",
+-    "@angular/platform-browser": "^11.0.0",
+-    "@angular/platform-browser-dynamic": "^11.0.0",
+-    "@angular/router": "^11.0.0",
+-    "@bfchain/coretools": "^1.9.3",
++    "@angular/animations": "^11.0.4",
++    "@angular/cdk": "^11.0.2",
++    "@angular/common": "^11.0.4",
++    "@angular/core": "^11.0.4",
++    "@angular/forms": "^11.0.4",
++    "@angular/material": "^11.0.2",
++    "@angular/platform-browser": "^11.0.4",
++    "@angular/platform-browser-dynamic": "^11.0.4",
++    "@angular/router": "^11.0.4",
++    "@bfchain/coretools": "^1.8.3",
+     "@bfchain/peer-license": "^2.0.1",
+-    "@ionic/angular": "^5.4.1",
++    "@ionic/angular": "^5.5.1",
+     "@koa/cors": "^3.1.0",
+     "@ngx-translate/core": "^13.0.0",
+     "@ngx-translate/http-loader": "^6.0.0",
+     "bignumber.js": "^9.0.0",
++    "buffer": "^6.0.3",
+     "colors": "^1.4.0",
+     "dayjs": "^1.9.7",
+-    "dexie": "^3.0.2",
+-    "echarts": "^4.9.0",
++    "dexie": "^3.0.3",
++    "echarts": "^5.0.0",
+     "hammerjs": "^2.0.8",
+     "inquirer": "^7.1.0",
+     "jsonwebtoken": "^8.5.1",
+@@ -57,21 +58,22 @@
+     "node-schedule": "^1.3.2",
+     "nodemailer": "^6.4.10",
+     "request": "^2.88.2",
++    "rxjs": "^6.6.3",
+     "socket.io": "^2.3.0",
+     "socket.io-client": "^2.3.0",
+     "unzipper": "^0.10.11",
+     "uuid": "^8.2.0",
+-    "xlsx": "^0.16.8",
++    "xlsx": "^0.16.9",
+     "zone.js": "^0.11.3"
+   },
+   "devDependencies": {
+-    "@angular-devkit/build-optimizer": "^0.1100.0",
+-    "@angular-devkit/build-webpack": "^0.1100.0",
+-    "@angular/compiler": "^11.0.0",
+-    "@angular/compiler-cli": "^11.0.0",
++    "@angular-devkit/build-optimizer": "^0.1100.4",
++    "@angular-devkit/build-webpack": "^0.1100.4",
++    "@angular/compiler": "^11.0.4",
++    "@angular/compiler-cli": "^11.0.4",
+     "@bfchain/devkit": "^0.7.26",
+     "@bfchain/license-typings": "^2.1.1",
+-    "@ngtools/webpack": "^11.0.0",
++    "@ngtools/webpack": "^11.0.4",
+     "@types/fs-extra": "^8.1.0",
+     "@types/jsonwebtoken": "^8.3.8",
+     "@types/koa": "^2.11.2",
+@@ -93,32 +95,33 @@
+     "@types/supertest": "^2.0.8",
+     "@types/unzipper": "^0.10.3",
+     "@types/uuid": "^7.0.2",
+-    "autoprefixer": "^9.8.6",
++    "autoprefixer": "^10.1.0",
+     "concurrently": "^5.1.0",
+-    "copy-webpack-plugin": "^5.1.1",
++    "copy-webpack-plugin": "^7.0.0",
+     "copyfiles": "^2.3.0",
+-    "css-loader": "^3.4.2",
+-    "file-loader": "^6.0.0",
+-    "html-webpack-plugin": "^3.2.0",
+-    "mini-css-extract-plugin": "^0.9.0",
+-    "node-sass": "^4.14.1",
++    "css-loader": "^5.0.1",
++    "file-loader": "^6.2.0",
++    "html-webpack-plugin": "^4.5.0",
++    "mini-css-extract-plugin": "^1.3.3",
+     "nodemon": "^2.0.6",
+     "pkg": "^4.4.9",
+-    "postcss-loader": "^4.0.4",
+-    "prettier": "^2.1.2",
++    "postcss": "^8.2.1",
++    "postcss-loader": "^4.1.0",
++    "prettier": "^2.2.1",
+     "raw-loader": "^4.0.2",
+     "rimraf": "^3.0.2",
+-    "sass-loader": "^8.0.2",
+-    "sass-resources-loader": "^2.0.1",
+-    "style-loader": "^1.1.3",
++    "sass": "^1.30.0",
++    "sass-loader": "^10.1.0",
++    "sass-resources-loader": "^2.1.1",
++    "style-loader": "^2.0.0",
+     "supertest": "^4.0.2",
+-    "terser-webpack-plugin": "^2.3.5",
+-    "ts-loader": "^6.2.1",
+-    "typescript": "^3.9.7",
+-    "webpack": "^4.43.0",
+-    "webpack-cli": "^3.3.12",
+-    "webpack-dev-server": "^3.11.0",
+-    "webpack-merge": "^4.2.2"
++    "terser-webpack-plugin": "^5.0.3",
++    "ts-loader": "^8.0.12",
++    "typescript": "^4.1.3",
++    "webpack": "^5.10.3",
++    "webpack-cli": "^4.2.0",
++    "webpack-dev-server": "4.0.0-beta.0",
++    "webpack-merge": "^5.7.0"
+   },
+   "pkg": {
+     "scripts": [
+diff --git a/scripts/webpack.common.js b/scripts/webpack.common.js
+index c3d22ca..05878e7 100644
+--- a/scripts/webpack.common.js
++++ b/scripts/webpack.common.js
+@@ -1,29 +1,28 @@
+-const helpers = require('./helpers');
+-const HtmlWebpackPlugins = require('html-webpack-plugin');
+-const AngularCompilerPlugin = require('@ngtools/webpack').AngularCompilerPlugin;
+-const CopyWebpackPlugin = require('copy-webpack-plugin');
+-const DefinePlugin = require('webpack/lib/DefinePlugin');
+-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+-const dayjs = require('dayjs');
++const helpers = require('./helpers')
++const HtmlWebpackPlugins = require('html-webpack-plugin')
++const AngularCompilerPlugin = require('@ngtools/webpack').AngularCompilerPlugin
++const CopyWebpackPlugin = require('copy-webpack-plugin')
++const DefinePlugin = require('webpack').DefinePlugin
++const MiniCssExtractPlugin = require('mini-css-extract-plugin')
++const dayjs = require('dayjs')
+ 
+-const baseDir = helpers.baseDir;
++const baseDir = helpers.baseDir
+ 
+-
+-module.exports = function({ env }) {
+-  const isProd = env === 'production';
++module.exports = function ({ env }) {
++  const isProd = env === 'production'
+   console.log('====================== isProd:', isProd)
+   return {
+     entry: {
+       polyfills: `${baseDir}/client/polyfills.ts`,
+-      main: `${baseDir}/client/main.ts`
++      main: `${baseDir}/client/main.ts`,
+     },
+     output: {
+       path: `${baseDir}/www`,
+       filename: '[name].bundle.js',
+-      chunkFilename: "[id].chunk.js",
+-      library: "ac_[name]",
+-      libraryTarget: "var",
+-      sourceMapFilename: "[file].map"
++      chunkFilename: '[id].chunk.js',
++      library: 'ac_[name]',
++      libraryTarget: 'var',
++      sourceMapFilename: '[file].map',
+     },
+ 
+     resolve: {
+@@ -32,6 +31,9 @@ module.exports = function({ env }) {
+       modules: [`${baseDir}/server`, `${baseDir}/node_modules`],
+       alias: {
+         '@assets': `${baseDir}/client/assets`,
++      },
++      fallback: {
++        'buffer': require.resolve('buffer/')
+       }
+     },
+     module: {
+@@ -45,77 +47,88 @@ module.exports = function({ env }) {
+         {
+           test: /\.css$/,
+           use: [
+-            ...isProd ? [{
+-              loader: MiniCssExtractPlugin.loader
+-            }] : [{
+-              loader: 'style-loader',
+-              options: { insert: function insertAtBodyTop(element) {
+-                  const app = document.querySelector('app')
+-                  document.body.insertBefore(element, app)
+-                } }
+-            }],
++            ...(isProd
++              ? [
++                  {
++                    loader: MiniCssExtractPlugin.loader,
++                  },
++                ]
++              : [
++                  {
++                    loader: 'style-loader',
++                    options: {
++                      insert: function insertAtBodyTop(element) {
++                        const app = document.querySelector('app')
++                        document.body.insertBefore(element, app)
++                      },
++                    },
++                  },
++                ]),
+             {
+               loader: 'css-loader',
+-              options: { sourceMap: false }
++              options: { sourceMap: false },
+             },
+           ],
+         },
+         {
+           test: /\.(scss|sass)$/,
+           use: [
+-            ...isProd ? [{
+-              loader: MiniCssExtractPlugin.loader
+-            }] : [{
+-              loader: 'style-loader',
+-              // options: { insert: function insertAtBodyTop(element) {
+-              //     const app = document.querySelector('app')
+-              //     document.body.insertBefore(element, app)
+-              //   } }
+-            }],
++            ...(isProd
++              ? [
++                  {
++                    loader: MiniCssExtractPlugin.loader,
++                  },
++                ]
++              : [
++                  {
++                    loader: 'style-loader',
++                    // options: { insert: function insertAtBodyTop(element) {
++                    //     const app = document.querySelector('app')
++                    //     document.body.insertBefore(element, app)
++                    //   } }
++                  },
++                ]),
+             {
+               loader: 'css-loader',
+-              options: { sourceMap: false }
++              options: { sourceMap: false, url: false, modules: false, esModule: false },
+             },
+             'postcss-loader',
+             {
+               loader: 'sass-loader',
+               options: {
+                 sourceMap: false,
+-              }
++              },
+             },
+             {
+               loader: 'sass-resources-loader',
+               options: {
+                 sourceMap: true,
+-                resources: [
+-                  `${baseDir}/client/styles/variables.scss`,
+-                  `${baseDir}/client/styles/mixins.scss`,
+-                ]
+-              }
+-            }
++                resources: [`${baseDir}/client/styles/variables.scss`, `${baseDir}/client/styles/mixins.scss`],
++              },
++            },
+           ],
+         },
+         {
+           test: /\.(jpg|png|gif|pdf|eot|woff2?|svg|ttf|otf)$/,
+-          use: 'file-loader'
+-        }
++          use: 'file-loader',
++        },
+       ],
+     },
+     plugins: [
+       new DefinePlugin({
+-        'ENV': JSON.stringify(env),
+-        'PORT': JSON.stringify(helpers.port),
+-        'HOST': JSON.stringify(helpers.host),
+-        'BUILD_VERSION': dayjs().format('YYMMDD'),
+-        'TEST_DATA': JSON.stringify(env === 'development' ? { email: 'bngj@bnqkl.net', password: 'Qq1234' } : {})
++        ENV: JSON.stringify(env),
++        PORT: JSON.stringify(helpers.port),
++        HOST: JSON.stringify(helpers.host),
++        BUILD_VERSION: dayjs().format('YYMMDD'),
++        TEST_DATA: JSON.stringify( isProd ? {} : { email: 'bngj@bnqkl.net', password: 'Qq1234' } ),
+       }),
+       new HtmlWebpackPlugins({
+         template: `${baseDir}/client/index.html`,
+-        filename: "index.html",
++        filename: 'index.html',
+         inject: 'body',
+         xhtml: true,
+         minify: true,
+-        base: isProd ? './' : '/'
++        base: isProd ? './' : '/',
+       }),
+       new AngularCompilerPlugin({
+         tsConfigPath: `${baseDir}/client/tsconfig.json`,
+@@ -125,23 +138,13 @@ module.exports = function({ env }) {
+         sourceMap: !isProd,
+         compilerOptions: {
+           fullTemplateTypeCheck: isProd,
+-          enableIvy: isProd
++          enableIvy: isProd,
+         },
+       }),
+       // 用 file-loader 代替，同时 file-loader 可以解决路径问题，但是国际化文件还是拷贝一下
+-      new CopyWebpackPlugin([
+-        { from: `${baseDir}/client/assets`, to: `${baseDir}/www/assets` },
+-      ])
++      new CopyWebpackPlugin({
++        patterns: [{ from: `${baseDir}/client/assets`, to: `${baseDir}/www/assets` }],
++      }),
+     ],
+-    node: {
+-      global: true,
+-      crypto: 'empty',
+-      process: false,
+-      module: false,
+-      clearImmediate: false,
+-      setImmediate: false,
+-      fs: 'empty',
+-      path: true
+-    }
+   }
+ }
+diff --git a/scripts/webpack.dev.js b/scripts/webpack.dev.js
+index e18083c..e0a3786 100644
+--- a/scripts/webpack.dev.js
++++ b/scripts/webpack.dev.js
+@@ -1,21 +1,17 @@
+ const webpack = require('webpack')
+-const webpackMerge = require('webpack-merge');
+-const commonConfig = require('./webpack.common.js');
+-const helpers = require('./helpers');
+-const baseDir = helpers.baseDir;
++const { merge } = require('webpack-merge')
++const commonConfig = require('./webpack.common.js')
++const helpers = require('./helpers')
++const baseDir = helpers.baseDir
+ 
+-const ENV = 'development';
++const ENV = 'development'
+ 
+-module.exports = webpackMerge(commonConfig({ env: ENV }), {
++module.exports = merge(commonConfig({ env: ENV }), {
+   mode: ENV,
+-  devtool: "cheap-module-eval-source-map",
++  devtool: 'eval-cheap-module-source-map',
+   entry: {
+     polyfills: `${baseDir}/client/polyfills.ts`,
+-    main: [
+-      `webpack-dev-server/client?http://${helpers.host}:${helpers.port}`,
+-      `webpack/hot/only-dev-server`,
+-      `${baseDir}/client/main.ts`
+-    ]
++    main: [`${baseDir}/client/main.ts`],
+   },
+   output: {
+     publicPath: `http://${helpers.host}:${helpers.port}/`,
+@@ -27,9 +23,9 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
+         test: /(?:\.ngfactory\.js|\.ngstyle\.js|\.ts)$/,
+         use: [
+           // '@angular-devkit/build-optimizer/webpack-loader',
+-          '@ngtools/webpack'
++          '@ngtools/webpack',
+         ],
+-        exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
++        exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`],
+       },
+       // {
+       //   test: /\.js$/,
+@@ -38,33 +34,33 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
+       //   ],
+       //   exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
+       // },
+-    ]
++    ],
+   },
+-  plugins: [
+-    new webpack.HotModuleReplacementPlugin(),
+-    new webpack.NoEmitOnErrorsPlugin(),
+-    new webpack.LoaderOptionsPlugin()
+-  ],
++  plugins: [new webpack.HotModuleReplacementPlugin(), new webpack.NoEmitOnErrorsPlugin(), new webpack.LoaderOptionsPlugin()],
++  // stats: 'verbose',
++  // infrastructureLogging: {
++  //   level:'verbose'
++  // },
+   devServer: {
+     port: helpers.port,
+     host: helpers.host,
+     hot: true,
+-    noInfo: true,
+-    inline: true,
+     overlay: true,
+-    lazy: false,
+     headers: { 'Access-Control-Allow-Origin': '*' },
+     compress: true,
+-    publicPath: 'http://localhost:7000/',
+     historyApiFallback: {
+       verbose: true,
+-      disableDotRule: true
++      disableDotRule: true,
+     },
+-    watchOptions: {
+-      aggregateTimeout: 300,
+-      poll: 500,
+-      ignore: /node_modules/
+-    },
+-    contentBase: `${baseDir}/www`,
+-  }
+-});
++    static: [
++      {
++        directory: `${baseDir}/www`,
++        watch: {
++          aggregateTimeout: 300,
++          poll: 500,
++          ignore: /node_modules/,
++        },
++      },
++    ],
++  },
++})
+diff --git a/scripts/webpack.prod.js b/scripts/webpack.prod.js
+index 9a289f6..1b02be4 100644
+--- a/scripts/webpack.prod.js
++++ b/scripts/webpack.prod.js
+@@ -1,18 +1,19 @@
+ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+ const TerserPlugin = require('terser-webpack-plugin');
+-const webpackMerge = require('webpack-merge');
++const { merge } = require('webpack-merge');
+ const commonConfig = require('./webpack.common.js');
+ const helpers = require('./helpers');
+ const baseDir = helpers.baseDir;
+ const ENV = 'production';
+ const fs = require('fs')
+ 
+-module.exports = webpackMerge(commonConfig({ env: ENV }), {
++module.exports = merge(commonConfig({ env: ENV }), {
+   mode: ENV,
+   output: {
+     path: `${baseDir}/www`,
+     filename: '[name].[chunkhash].bundle.js',
+-    chunkFilename: '[name].[chunkhash].chunk.js'
++    chunkFilename: '[name].[chunkhash].chunk.js',
++    publicPath: './'
+   },
+   module: {
+     rules: [
+@@ -29,7 +30,7 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
+   plugins: [
+     // { filename: '[name]-[hash].css', chunkFilename: '[name]-[chunkhash].css' }
+     new MiniCssExtractPlugin({
+-      filename: '[name].[hash].css',
++      filename: '[name].[chunkhash].css',
+       chunkFilename: '[name].[chunkhash].css'
+     }),
+     // function custom() {
+@@ -45,7 +46,8 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
+       new TerserPlugin({
+         terserOptions: {
+           ecma: 6,
+-          warning: true,
++          // 选项不支持了。 所以注释了
++          // warning: true,
+           compress: {
+             pure_getters: true,
+             passes: 2
+-- 
+2.25.1
+
