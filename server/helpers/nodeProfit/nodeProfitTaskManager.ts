@@ -20,7 +20,10 @@ export class NodeProfitTaskManager {
     async init() {
         await this.start()
         //定时访问收益数据
-        schedule.scheduleJob({ hour: 0, minute: 0 }, () => {
+        schedule.scheduleJob({ hour: 1, minute: 0 }, () => {
+            this.start()
+        })
+        this.__nodeManageApi.on('nodeConnected', () => {
             this.start()
         })
     }
@@ -94,7 +97,7 @@ export class NodeProfitTaskManager {
         const genesisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(nodeInfo.gensisBlockSignature)
         const bfchainCore = coreHelper.getBfchainCore(genesisBlock as any)
         const startTime = bfchainCore.time.getTimestamp(thisTimeStamp.startTime)
-        const endTime = bfchainCore.time.getTimestamp(thisTimeStamp.endTime)
+        const endTime = bfchainCore.time.getTimestamp(thisTimeStamp.endTime) - bfchainCore.config.forgeInterval + 1
         //获取节点接口收益数据
         try {
             let res = await this.__nodeManageApi.request(
@@ -124,7 +127,7 @@ export class NodeProfitTaskManager {
         let y = now.getFullYear()
         let m = now.getMonth() + 1
         let d = now.getDate()
-        let newDate = new Date(y + '-' + m + '-' + d)
+        let newDate = new Date(y + '-' + m + '-' + d + ' 00:00:00')
         return newDate
     }
     /**
@@ -137,7 +140,7 @@ export class NodeProfitTaskManager {
         let y = now.getFullYear()
         let m = now.getMonth() + 1
         let d = now.getDate()
-        let newDate = new Date(y + '-' + m + '-' + d)
+        let newDate = new Date(y + '-' + m + '-' + d + ' 00:00:00')
         return newDate
     }
     /**

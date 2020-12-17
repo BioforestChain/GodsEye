@@ -184,6 +184,18 @@ export class BaseOp {
     @SetApiTag('ADD_USER')
     async addUser(ctx: KoaContext<'ADD_USER'>) {
         const { email, name, role } = ctx.request.body
+        const myRole = ctx.userInfo!.role
+        try {
+            if (myRole === ROLE.SUPER_ADMIN) {
+                if (role !== ROLE.ADMIN && role !== ROLE.USER) throw 'should be admin or user'
+            } else if (myRole === ROLE.ADMIN) {
+                if (role !== ROLE.USER) throw 'should be user'
+            } else {
+                throw `your role wrong`
+            }
+        } catch (e) {
+            throw new BadRequestError(ctx, RESPONSE_CODE.SET_ROLE_WRONG, e)
+        }
         const password = this.__randomStringHelper.generateRandomPassword(8)
         const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
             password,

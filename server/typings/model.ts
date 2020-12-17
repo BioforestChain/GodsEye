@@ -62,9 +62,14 @@ export declare namespace BFChainGodEyesMongoModel {
     type ScheduledTaskRecordMongoModel = ScheduledTaskRecordInsertModel & MongooseDocument
 
     //区块
-    interface BlocksInsertModel extends BFChainCore.BlockJSON {
+    interface BlockTransactionInfoInsertModel extends Omit<BFChainCore.BlockTransactionInfoJSON, 'transactionInBlocks'> {
         toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON
     }
+    interface BlocksInsertModel extends BFChainCore.BlockJSON {
+        dateCreated: number
+        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON
+    }
+    // type BlocksInsertModel<BlockRemarkModel> = BFChainCore.BlockJSON<BlockRemarkModel>;
     type BlocksMongoModel = BlocksInsertModel & MongooseDocument
 
     //授权文件

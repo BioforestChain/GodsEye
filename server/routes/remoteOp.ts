@@ -59,7 +59,6 @@ export class RemoteOp {
     async addNodeInfoBatch(ctx: KoaContext<'ADD_NODE_BATCH'>) {
         const { uid } = ctx.userInfo!
         let { gensisBlockSignature, nodes } = ctx.request.body
-        // const logOpResults: BFChainGodEyes.ApiReturnType[] = []
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         //链存在否
         const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
@@ -73,18 +72,17 @@ export class RemoteOp {
                 host: node ? node.host : '',
             }
             try {
-                await this.__checkRule.object(node, ctx)
-                // await this.__checkRule.identities(accounts, ctx)
-                await this.__checkRule.host(host, ctx).catch((e) => {
+                await this.__checkRule.object(node)
+                await this.__checkRule.host(host).catch((e) => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
                 })
                 if (name) {
                     //名称可选
-                    await this.__checkRule.stringOfLength2_16(name, ctx).catch((e) => {
+                    await this.__checkRule.stringOfLength2_16(name).catch((e) => {
                         throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_NAME)
                     })
                 }
-                await this.__checkRule.nodePassword(password, ctx).catch((e) => {
+                await this.__checkRule.nodePassword(password).catch((e) => {
                     throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
                 })
                 //节点名重复了吗

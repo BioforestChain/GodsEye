@@ -50,7 +50,7 @@ export class LogOpHelper {
     changeManager(userInfos: { email: string; name: string; magics: string[] }[]) {
         let msg = ``
         for (const userInfo of userInfos) {
-            const subMsg = `${userInfo.name} 绑定的链变更为:${userInfo.magics.join(',')}`
+            const subMsg = `${userInfo.name} 绑定的链变更为:[ ${userInfo.magics.join(',')} ]`
             this.__mailHelper.sendNoticeMail(userInfo.email, subMsg)
             msg += subMsg + '\n'
         }
