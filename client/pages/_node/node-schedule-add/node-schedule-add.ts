@@ -217,12 +217,18 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     }
     if (this.mode === 'edit') {
       params.groupId = this.groupId
-      const res = await this.api.editScheduledTask(params)
-      if (res.code === 0) {
-        this.snackBar.success('保存成功')
-        this.nav.back()
-      } else {
-        this.snackBar.error(`r_${res.code}`)
+      try {
+        const res = await this.api.editScheduledTask(params)
+        if (res.code === 0) {
+          this.snackBar.success('保存成功')
+          this.nav.back()
+        }
+      } catch (res) {
+        if (res.code === 10162) {
+          this.snackBar.error(`时间已过期，请重新选择时间`)
+        } else {
+          this.snackBar.error(`r_${res.code}`)
+        }
       }
     }
   }
