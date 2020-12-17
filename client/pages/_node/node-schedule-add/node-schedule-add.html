@@ -21,7 +21,7 @@
       </mat-error>
     </div>
     <div class="item-input">
-      <div class="label">执行高度差 <span class="i-icon icon_alert" appHint [hintTitle]="'节点启动配置'" [hintContent]="'那么在执行时间达到时，（N*当前轮次<节点的高度<=N*当前轮次+高度差Y ）的节点可执行任务。否则就将在下一轮执行。'"></span></div>
+      <div class="label">执行高度差 <span class="i-icon icon_alert" appHint [hintTitle]="'节点启动配置'" [hintContent]="'假设链每轮N块，设置执行高度差为Y。那么在执行时间达到时，（N*当前轮次<节点的高度<=N*当前轮次+高度差Y ）的节点可执行任务。否则就将在下一轮执行。'"></span></div>
       <div class="item">
          <ion-input clearInput appInputInteger inputmode="numeric" formControlName="height" placeholder="请输入执行高度差(0～无穷大)"></ion-input>
       </div>
