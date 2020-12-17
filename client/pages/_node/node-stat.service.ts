@@ -71,7 +71,7 @@ export class NodeStatService {
       map((list) => {
         const running = list.filter((x) => x.status === NODE_LIST_TYPE.OPEN).length
         const closed = list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED).length
-        const other = list.filter((x) => x.status !== NODE_LIST_TYPE.ALL && x.status !== NODE_LIST_TYPE.CLOSED).length
+        const other = list.filter((x) => x.status !== NODE_LIST_TYPE.OPEN && x.status !== NODE_LIST_TYPE.CLOSED).length
         return { running, closed, other, all: list.length }
       })
     )
