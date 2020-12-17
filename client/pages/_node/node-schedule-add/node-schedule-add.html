@@ -7,7 +7,7 @@
 
 <ion-content>
   <div class="split-block"></div>
-  <form class="config-form" [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
+  <form class="config-form" [class.hidden]="loading" [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
     <div class="item-input">
       <div class="label">任务名称</div>
       <div class="item">
