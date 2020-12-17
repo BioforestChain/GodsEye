@@ -721,7 +721,7 @@ node-list {
               &.running {
                 background: $color-main;
               }     
-              &.connecting {
+              &.other {
                 background: #FF9135;
               }   
               &.closed {
