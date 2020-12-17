@@ -64,6 +64,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     }
   }
   dateTimeMin = new Date()
+  loading = false
   get canSubmit() {
     return this.form.status === 'VALID' && this.form.controls['nodeIds'].value.length > 0 && this.hasConfig
   }
@@ -89,6 +90,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
 
     } else {
       this.groupId = this.route.snapshot.paramMap.get('groupId')
+      this.loading = true
       const res = await this.api.getScheduledTaskTemple({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
       if (res.code === 0) {
         this.form.setValue({
@@ -103,6 +105,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
           this.taskDetail = res.data
           this.form.disable()
         }
+        this.loading = false
       } else {
         this.snackBar.error(`r_${res.code}`)
         this.nav.back()
