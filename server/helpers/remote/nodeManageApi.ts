@@ -3,10 +3,14 @@ import { logger } from '../../logger'
 import { WsManager } from './wsManager'
 import { CHAIN_API_PATH, RESPONSE_CODE, SYSTEMVERIFYTYPE, BCF_ERROR_CODE } from '../../common'
 import { CustomError } from '../moduleError/customError'
+import { EventEmitterPro } from '@bfchain/util'
+import { BFChainGodEyes } from '../../typings/types'
 
 @Injectable('NodeManageApi')
-export class NodeManageApi {
-    constructor(private __wsManager: WsManager) {}
+export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedEvent> {
+    constructor(private __wsManager: WsManager) {
+        super()
+    }
 
     /**
      * 向节点发请求
@@ -18,7 +22,7 @@ export class NodeManageApi {
         try {
             const socket = await this.__wsManager.getSocket(hostname, port)
             const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port)
-            if (!result.success) logger.debug(`request node ${api}`, result)//不成功才打日志
+            if (!result.success) logger.debug(`request node ${api}`, result) //不成功才打日志
             return result
         } catch (e) {
             throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e.message || e)
@@ -36,6 +40,7 @@ export class NodeManageApi {
      */
     async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, gensisBlockSignature: string) {
         await this.isChainMatch(hostname, port, data, gensisBlockSignature)
+        this.emit('nodeConnected', hostname, gensisBlockSignature)
         return this._request(hostname, port, data, api)
     }
 
@@ -101,7 +106,7 @@ export class NodeManageApi {
         if (cpuUsage) {
             result.cpuUsage = Math.floor(cpuUsage * 100)
         }
-        return result
+        return { result, originData: nodeStatus.data }
     }
 
     /**

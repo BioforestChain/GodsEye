@@ -180,27 +180,37 @@ function initDataBase(mongoDb: MongoModel) {
     nodeIdentitySchema.index({ address: 1, gensisBlockSignature: 1, creator: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
     mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
 
+    const blockTransactionInfoMongoSchema = new Schema<BFChainGodEyesMongoModel.BlockTransactionInfoInsertModel>({
+        startTindex: { type: Number, required: true }, // 区块打包的交易的起始索引
+        numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
+        payloadHash: { type: String, required: true }, // 区块处理交易 hash
+        payloadLength: { type: Number, required: true }, // 区块处理的交易 hash 长度
+        totalAmount: { type: String, required: true, default: '0' }, // 区块内流通的资产数量
+        totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
+        statisticInfo: { type: Object, required: true, default: {} }, // 区块内所有交易的统计信息
+    })
+
     // 区块信息
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel>(
         {
             version: { type: Number, required: true }, // 区块版本号
-            height: { type: Number, required: true }, // 区块高度
+            height: { type: Number, required: true, unique: true, index: true }, // 区块高度
             blockSize: { type: Number, required: true }, // 区块大小，包含交易
-            signature: { type: String, required: true }, // 区块签名
-            generatorPublicKey: { type: String, required: true }, // 区块锻造者公钥
-            numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
-            payloadHash: { type: String, required: true }, // 区块处理交易 hash
-            payloadLength: { type: Number, required: true }, // 区块处理的交易 hash 长度
-            previousBlockSignature: { type: String, required: false, default: '' }, // 上一个区块的 signature
             timestamp: { type: Number, required: true }, // 区块锻造的时间戳
-            totalAmount: { type: String, required: true, default: '0' }, // 区块内流通的资产数量
-            totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
+            blockId: { type: String, required: true, index: true }, // 区块 id
+            signature: { type: String, required: true }, // 区块签名
+            signSignature: { type: String, required: false }, // 区块安全签名
+            generatorPublicKey: { type: String, required: true, index: true }, // 区块锻造者公钥
+            generatorSecondPublicKey: { type: String }, // 区块锻造者安全公钥
+            generatorEquity: { type: String, required: true }, // 区块锻造者获得的权益
+            previousBlockId: { type: String, required: false, default: '' }, // 上一个区块的 id
             reward: { type: String, required: true, default: '0' }, // 区块的锻造奖励
             magic: { type: String, required: true }, // 区块所属的网络标识符
-            asset: { type: Object, required: true },
+            blockParticipation: { type: String, required: true }, // 区块参与度
             remark: { type: Object, required: false }, // 区块的备注信息
-            statisticInfo: { type: Object, required: true, default: {} },
-            roundOfflineGeneratersHashMap: { type: Object, required: true, default: {} },
+            asset: { type: Object, require: true },
+            transactionInfo: { type: blockTransactionInfoMongoSchema, required: true },
+            roundOfflineGeneratersHashMap: { type: Object, required: true, default: {} }, // 掉线信息
             dateCreated: { type: Number, required: true, default: 0 }, // 文档的保存时间 // 文档的保存时间
         },
         {
@@ -370,7 +380,6 @@ function initDataBase(mongoDb: MongoModel) {
             profitTime: { type: Date, required: true },
             /**链签名 */
             gensisBlockSignature: { type: String, required: true },
-           
         },
         {
             versionKey: false,
@@ -384,7 +393,6 @@ function initDataBase(mongoDb: MongoModel) {
             profit: { type: String, required: true },
             /**链签名 */
             gensisBlockSignature: { type: String, required: true },
-        
         },
         {
             versionKey: false,

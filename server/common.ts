@@ -216,6 +216,8 @@ export enum RESPONSE_CODE {
     HAVE_TASK_DONE = 10160,
     /**条件为空 */
     CONDITION_IS_EMPTY = 10161,
+    /**小于当前时间 */
+    LESS_THAN_CURRENT_TIME = 10162,
 }
 
 export enum HTTP_METHODS {
@@ -395,8 +397,8 @@ export const API_OPTION = {
     GET_SCHEDULED_TASK_TEMPLE: { method: HTTP_METHODS.GET, path: '/task/temple', auth: 4 },
     /**获取问题节点信息(数量) */
     GET_PROBLEMTIC_NODE_INFO: { method: HTTP_METHODS.GET, path: '/problemticNode/info', auth: 4 },
-    /**获取问题节点详情 */
-    GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: 4 },
+    // /**获取问题节点详情 */
+    // GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: 4 },
     /**设置提醒配置 */
     SET_NOTICE_CONFIG: { method: HTTP_METHODS.PUT, path: '/notice/config', auth: 4 },
     /**获取提醒配置 */
@@ -407,7 +409,7 @@ export const API_OPTION = {
     GET_PROFITS_LIST: { method: HTTP_METHODS.GET, path: '/profits/list', auth: 4 },
     /**获取节点收益情况列表 */
     GET_NODE_PROFITS_LIST: { method: HTTP_METHODS.GET, path: '/profits/node', auth: 4 },
-     /**获取总收益 */
+    /**获取总收益 */
     GET_TOTAL_PROFITS: { method: HTTP_METHODS.GET, path: '/profits/total', auth: 4 },
 }
 

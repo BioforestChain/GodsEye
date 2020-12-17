@@ -487,13 +487,14 @@ export class ChainDataQueryUtil {
             .collection('blocks')
             .find(
                 { height: { $lte: endHeight, $gte: startHeight } },
-                { projection: { _id: 0, totalFee: 1, reward: 1, generatorPublicKey: 1, height: 1, generatorEquity: 1 } }
+                { projection: { _id: 0, 'transactionInfo.statisticInfo.totalFee': 1, reward: 1, generatorPublicKey: 1, height: 1, generatorEquity: 1 } }
             )
             .toArray()
         // console.timeEnd('time:1')
         // console.time('time:2')
         for (let block of blocks) {
             block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey)
+            block.totalFee = block.transactionInfo.statisticInfo.totalFee
             // block.generator = await bfchainCore.accountBaseHelper.getAddressFromPublicKeyString(block.generatorPublicKey, 'b' as any) //测试用
             blockCache.set(block.height, block)
         }

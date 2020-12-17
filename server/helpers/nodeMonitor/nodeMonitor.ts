@@ -8,7 +8,7 @@ import { logger } from '../../logger'
 import { ROLE, PROMBLE_TYPE } from '../../common'
 import { LogOpHelper } from '../logOpHelper'
 
-type NodeShowInfo = { name?: string; hostname: string }
+type NodeShowInfo = { _id: string; name?: string; hostname: string }
 type ProblematicNodeCollection = { cpu: Set<NodeShowInfo>; disk: Set<NodeShowInfo>; memory: Set<NodeShowInfo>; behindHeight: Set<NodeShowInfo> }
 
 @Injectable({ singleton: true })
@@ -43,6 +43,12 @@ export class NodeMonitor {
     private __nodeHeightMap: Map<string, { height: number; name?: string; hostname: string; gensisBlockSignature: string }> = new Map()
     /**最高节点高度 */
     private __maxHeight: number = 0
+    /**节点状态信息 */
+    private __nodeStatusInfo: Map<string, any> = new Map()
+    /**初始化问题节点map */
+    private __initNodeStatusInfoMap() {
+        this.__nodeStatusInfo = new Map()
+    }
     /**初始化问题节点map */
     private __initProblematicNodeMap() {
         this.__problematicNodeMap = new Map()
@@ -52,10 +58,16 @@ export class NodeMonitor {
      * 获取问题节点
      * @param gensisBlockSignature
      */
-    getProblemticNodesByGensisBlockSignatureAndType(gensisBlockSignature: string, type: PROMBLE_TYPE) {
+    getProblemticNodesAndStatusByGensisBlockSignature(gensisBlockSignature: string) {
         const problematicNodeCollection = this.__problematicNodeMap.get(gensisBlockSignature)
-        if (!problematicNodeCollection) return []
-        return [...problematicNodeCollection[type]]
+        const data = problematicNodeCollection || { cpu: new Set(), disk: new Set(), memory: new Set(), behindHeight: new Set() }
+        const result = {
+            cpu: [...data.cpu],
+            disk: [...data.disk],
+            memory: [...data.memory],
+            behindHeight: [...data.behindHeight],
+        }
+        return { result, nodeStatus: this.__nodeStatusInfo.get(gensisBlockSignature) || new Map() }
     }
 
     /**
@@ -139,23 +151,27 @@ export class NodeMonitor {
             const { hostname, port, password, gensisBlockSignature, name, _id } = node
             this.__nodeManageApi
                 .getSystemUsage(hostname, port, password, gensisBlockSignature)
-                .then(async (result) => {
+                .then(async ({ result, originData }) => {
+                    let nodeStatusArr = this.__nodeStatusInfo.get(gensisBlockSignature)
+                    if (!nodeStatusArr) nodeStatusArr = []
+                    nodeStatusArr.push(Object.assign(originData, { nodeId: _id }))
+                    this.__nodeStatusInfo.set(gensisBlockSignature, nodeStatusArr)
                     let msg = `节点 hostname:${hostname} `
                     if (name) msg += `name:${name}`
                     let isMail = false
                     if (cpu && result.cpuUsage > cpu) {
                         isMail = true
-                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.CPU, { hostname, name })
+                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.CPU, { hostname, _id, name })
                         msg += `cpu使用率大于${cpu}%,`
                     }
                     if (disk && result.diskUsage > disk) {
                         isMail = true
-                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.DISK, { hostname, name })
-                        msg += `硬盘使用率大于${disk}%,`
+                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.DISK, { hostname, _id, name })
+                        msg += `磁盘使用率大于${disk}%,`
                     }
                     if (memory && result.memUsage > memory) {
                         isMail = true
-                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.MEMORY, { hostname, name })
+                        this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.MEMORY, { hostname, _id, name })
                         msg += `内存使用率大于${memory}%,`
                     }
                     if (isMail) {
@@ -208,7 +224,7 @@ export class NodeMonitor {
         this.__nodeHeightMap.forEach((value, key) => {
             if (value.height <= this.__maxHeight - this.__noticeConfig.nodeMonitor.behindHeight) {
                 const { gensisBlockSignature, name, hostname } = value
-                this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.BEHIND_HEIGHT, { name, hostname })
+                this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.BEHIND_HEIGHT, { name, _id: key, hostname })
                 const msg = `节点hostname:${hostname} ${name ? `name:${name} ` : ' '},落后高度超过警戒值.`
                 this.__sendNotice(gensisBlockSignature, key, msg)
             }
@@ -220,6 +236,7 @@ export class NodeMonitor {
             //重新获取node列表
             await this.__getNodeList()
             this.__initProblematicNodeMap()
+            this.__initNodeStatusInfoMap()
             //检查开始
             this.__checkSystemUsage()
             //这个检查需要等待所有节点的响应,所以等待

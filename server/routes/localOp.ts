@@ -88,8 +88,17 @@ export class LocalOp {
         }
 
         const uid = ctx.userInfo!.uid
-        const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
-        await doc.save()
+        // const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
+        // await doc.save()
+        const now = new Date()
+        //这种新增方式不会检查schema,防止pc端改变结构后这里插入失败
+        await this.__gensisBlockInfoDB.model.collection.insertOne({
+            gensisBlock: genesisBlockJson,
+            license: licenseJson,
+            creator: uid,
+            createdAt: now,
+            updatedAt: now,
+        })
         const configExistInfo = await this.__nodeManageConfigDB.model
             .findOne(
                 {
@@ -815,17 +824,17 @@ export class LocalOp {
     async getProblemticNodeInfo(ctx: KoaContext<'GET_PROBLEMTIC_NODE_INFO'>) {
         let { gensisBlockSignature } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const results = await this.__nodeMonitor.getProblemticNodeCountByGensisBlockSignature(gensisBlockSignature)
+        const results = await this.__nodeMonitor.getProblemticNodesAndStatusByGensisBlockSignature(gensisBlockSignature)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
     }
 
-    @SetApiTag('GET_PROBLEMTIC_NODE_DETAILS')
-    async getProblemticNodeDetails(ctx: KoaContext<'GET_PROBLEMTIC_NODE_DETAILS'>) {
-        let { gensisBlockSignature, type } = ctx.request.query
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const results = await this.__nodeMonitor.getProblemticNodesByGensisBlockSignatureAndType(gensisBlockSignature, type)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
-    }
+    // @SetApiTag('GET_PROBLEMTIC_NODE_DETAILS')
+    // async getProblemticNodeDetails(ctx: KoaContext<'GET_PROBLEMTIC_NODE_DETAILS'>) {
+    //     let { gensisBlockSignature, type } = ctx.request.query
+    //     if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+    //     const results = await this.__nodeMonitor.getProblemticNodesByGensisBlockSignature(gensisBlockSignature, type)
+    //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
+    // }
 
     @SetApiTag('SET_NOTICE_CONFIG')
     async setNoticeConfig(ctx: KoaContext<'SET_NOTICE_CONFIG'>) {

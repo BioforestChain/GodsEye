@@ -5,6 +5,8 @@ export declare namespace BFChainGodEyes {
 
     type taskManagerEvent = { addTask: [ScheduledTask]; removeTask: [string, string] }
 
+    type nodeConnectedEvent = { nodeConnected: [string, string] }
+
     type RESPONSE_CODE = import('../common').RESPONSE_CODE
 
     type ResponseData = any
