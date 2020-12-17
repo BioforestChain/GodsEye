@@ -153,6 +153,49 @@ export interface ApiNodeStatRewardListItem {
 
 export type GetNodeStatRewardListResponse = ApiResponse<ApiNodeStatRewardListItem[]>
 
+export interface ApiChainInfo {
+  gensisBlock: {
+    asset: {
+      genesisAsset: {
+        chainName: string
+        assetType: string
+        magic: string
+        bnid: 'b' | 'c'
+        beginEpochTime: number
+        genesisLocationName: string
+        genesisAmount: string
+        minTransactionFeePerByte: any[]
+        maxTransactionSize: number
+        maxBlockSize: number
+        maxTPSPerBlock: number
+        consessusBeforeSyncBlockDiff: number
+        maxDelegateTxsPerRound: number
+        maxGrabTimesOfGiftAsset: number
+        issueAssetMinChainAsset: string
+        registerChainMinChainAsset: string
+        maxApplyAndConfirmedBlockHeightDiff: number
+        blockPerRound: number
+        delegates: number
+        whetherToAllowDelegateContinusElections: false
+        forgeInterval: number
+        rewardPercent: any[]
+        ports: any[]
+        rewardPerBlock: any[]
+        accountParticipationWeightRatio: any[]
+        blockParticipationWeightRatio: any[]
+        averageComputingPower: number
+        tpowOfWorkExemptionBlocks: number
+        transactionPowOfWorkConfig: any[]
+        newDelegates: any[]
+        maxBalance: string
+        maxTxCount: number
+        nextRoundDelegates: any[]
+      }
+    }
+  }
+}
+export type GetChainInfoResponse = ApiResponse<ApiChainInfo>
+
 // 错误情况下不弹窗的callback
 export const silentCallback = (res, statusCode) => {
   if (res.code === 0) {
@@ -555,5 +598,11 @@ export class Api {
    */
   getNodeStatRewardTotal(params: {gensisBlockSignature: string}) : Promise<GetNodeStatRewardTotalResponse> {
     return this.ajax.get('/profits/total', params)
+  }
+  /**
+   * 获取链信息
+   */
+  getChainInfo (params: {gensisBlockSignature: string}) : Promise<GetChainInfoResponse> {
+    return this.ajax.get('/chain',params)
   }
 }
