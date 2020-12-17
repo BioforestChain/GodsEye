@@ -128,6 +128,16 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
+    @SetApiTag('GET_CHAIN')
+    async getChainInfo(ctx: KoaContext<'GET_CHAIN'>) {
+        const { gensisBlockSignature } = ctx.request.query
+        const info = await this.__gensisBlockInfoDB.model.findOne(
+            { 'gensisBlock.signature': gensisBlockSignature },
+            { _id: 0, 'gensisBlock.asset.genesisAsset': 1 }
+        )
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, info)
+    }
+
     /**
      * 查看链列表
      * @param ctx

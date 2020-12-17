@@ -66,7 +66,9 @@ export interface Apis {
     GET_CHAIN: {
         request: {
             body: {}
-            query: {}
+            query: {
+                gensisBlockSignature: string
+            }
         }
     }
     /**删除链 */

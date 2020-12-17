@@ -30,7 +30,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         await next()
     }
 
-    private async _check(ruleConfig: BFChainGodEyes.RuleOption, args: { [key: string]: any }, parentKey: string = '', ctx: KoaContext) {
+    private async _check(ruleConfig: BFChainGodEyes.RuleOption, args: { [key: string]: any }, parentKey: string = '') {
         for (const key in ruleConfig) {
             const subRuleConfig = ruleConfig[key]
             const argValue = args[key]
@@ -50,7 +50,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
                     try {
                         for (; i < checkFunctionArray.length; i++) {
                             const checkFunction = checkFunctionArray[i]
-                            await checkFunction(argValue, ctx)
+                            await checkFunction(argValue)
                         }
                     } catch (e) {
                         //string类型的错误是检查参数的流程错误
@@ -63,7 +63,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
                 }
             } else {
                 //如果还有低层,递归之
-                await this._check(subRuleConfig as BFChainGodEyes.RuleOption, argValue, newParentKey + key, ctx)
+                await this._check(subRuleConfig as BFChainGodEyes.RuleOption, argValue, newParentKey + key)
             }
         }
     }
@@ -73,7 +73,7 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         if (!ruleConfig) return
         try {
             logger.debug(args)
-            await this._check(ruleConfig, args, '', ctx)
+            await this._check(ruleConfig, args, '')
         } catch (e) {
             if (this._specialErrorHandleApi[model]) {
                 await this._specialErrorHandleApi[model]!(ctx, e)
