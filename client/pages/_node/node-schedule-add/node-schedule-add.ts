@@ -27,10 +27,12 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     { key: 'diskMonitorConfig', name: '磁盘配置' },
     { key: 'otherConfig', name: '其他配置' },
   ]
+  minHeight = -56
+  maxHeight = 56
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
-    height: new FormControl('', [Validators.required, Validators.min(-56), Validators.max(57)]),
+    height: new FormControl('', [Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)]),
     time: new FormControl('', [Validators.required]),
     nodeIds: new FormControl([]),
     // type: new FormControl(0, [Validators.required]),
@@ -70,6 +72,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   }
   defaultConfig = NODE_MANAGE_DEFAULT_CONFIG
   async ionViewWillEnter() {
+    this.updateHeightRange()
     const userUICache = this.appService.getUserUICache()?.config
     const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
     if (res.code === 0) {
@@ -111,6 +114,18 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     if (this.configModal) this.configModal.dismiss()
     if (this.readConfigModal) this.readConfigModal.dismiss()
     if (this.nodeModal) this.nodeModal.dismiss()
+  }
+  @asyncLoadingGenerator()
+  async updateHeightRange() {
+    const res = await this.api.getChainInfo({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    if (res.code === 0) {
+      if (res.data) {
+        const { blockPerRound } = res.data.gensisBlock.asset.genesisAsset
+        this.minHeight= -1 * blockPerRound + 1
+        this.maxHeight = blockPerRound - 1
+        this.form.controls['height'].setValidators([Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)])
+      }
+    }
   }
   configModal
   readConfigModal
