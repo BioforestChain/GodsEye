@@ -30,7 +30,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
-    height: new FormControl('', [Validators.required, Validators.min(0)]),
+    height: new FormControl('', [Validators.required, Validators.min(-56), Validators.max(57)]),
     time: new FormControl('', [Validators.required]),
     nodeIds: new FormControl([]),
     // type: new FormControl(0, [Validators.required]),
@@ -186,13 +186,15 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     )
     if (this.mode === 'add') {
       params.type = 0
-      const res = await this.api.addScheduledTask(params)
-      if (res.code === 0) {
-        this.snackBar.success('新建任务成功')
-        this.nav.back()
-      } else {
-        if( res.code===10001 && res.message && res.message.indexOf('time should') > 0 ) {
-          this.snackBar.error(`时间已过期，请重新选择时间`)  
+      try {
+        const res = await this.api.addScheduledTask(params)
+        if (res.code === 0) {
+          this.snackBar.success('新建任务成功')
+          this.nav.back()
+        }
+      } catch (res) {
+        if (res.code === 10162) {
+          this.snackBar.error(`时间已过期，请重新选择时间`)
         } else {
           this.snackBar.error(`r_${res.code}`)
         }
