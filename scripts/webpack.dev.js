@@ -1,21 +1,17 @@
 const webpack = require('webpack')
-const webpackMerge = require('webpack-merge');
-const commonConfig = require('./webpack.common.js');
-const helpers = require('./helpers');
-const baseDir = helpers.baseDir;
+const { merge } = require('webpack-merge')
+const commonConfig = require('./webpack.common.js')
+const helpers = require('./helpers')
+const baseDir = helpers.baseDir
 
-const ENV = 'development';
+const ENV = 'development'
 
-module.exports = webpackMerge(commonConfig({ env: ENV }), {
+module.exports = merge(commonConfig({ env: ENV }), {
   mode: ENV,
-  devtool: "cheap-module-eval-source-map",
+  devtool: 'eval-cheap-module-source-map',
   entry: {
     polyfills: `${baseDir}/client/polyfills.ts`,
-    main: [
-      `webpack-dev-server/client?http://${helpers.host}:${helpers.port}`,
-      `webpack/hot/only-dev-server`,
-      `${baseDir}/client/main.ts`
-    ]
+    main: [`${baseDir}/client/main.ts`],
   },
   output: {
     publicPath: `http://${helpers.host}:${helpers.port}/`,
@@ -27,9 +23,9 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
         test: /(?:\.ngfactory\.js|\.ngstyle\.js|\.ts)$/,
         use: [
           // '@angular-devkit/build-optimizer/webpack-loader',
-          '@ngtools/webpack'
+          '@ngtools/webpack',
         ],
-        exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
+        exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`],
       },
       // {
       //   test: /\.js$/,
@@ -38,33 +34,33 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
       //   ],
       //   exclude: [`${baseDir}/dist`, `${baseDir}/build`, `${baseDir}/node_modules`]
       // },
-    ]
+    ],
   },
-  plugins: [
-    new webpack.HotModuleReplacementPlugin(),
-    new webpack.NoEmitOnErrorsPlugin(),
-    new webpack.LoaderOptionsPlugin()
-  ],
+  plugins: [new webpack.HotModuleReplacementPlugin(), new webpack.NoEmitOnErrorsPlugin(), new webpack.LoaderOptionsPlugin()],
+  // stats: 'verbose',
+  // infrastructureLogging: {
+  //   level:'verbose'
+  // },
   devServer: {
     port: helpers.port,
     host: helpers.host,
     hot: true,
-    noInfo: true,
-    inline: true,
     overlay: true,
-    lazy: false,
     headers: { 'Access-Control-Allow-Origin': '*' },
     compress: true,
-    publicPath: 'http://localhost:7000/',
     historyApiFallback: {
       verbose: true,
-      disableDotRule: true
+      disableDotRule: true,
     },
-    watchOptions: {
-      aggregateTimeout: 300,
-      poll: 500,
-      ignore: /node_modules/
-    },
-    contentBase: `${baseDir}/www`,
-  }
-});
+    static: [
+      {
+        directory: `${baseDir}/www`,
+        watch: {
+          aggregateTimeout: 300,
+          poll: 500,
+          ignore: /node_modules/,
+        },
+      },
+    ],
+  },
+})
