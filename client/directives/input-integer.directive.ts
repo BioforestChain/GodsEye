@@ -4,15 +4,35 @@ import { Directive, HostListener, Input } from '@angular/core'
   selector: '[appInputInteger]',
 })
 export class InputIntegerDirective {
-  constructor() {
-  }
+  constructor() {}
 
+  @Input() allowNegtiveNumber = false
   @HostListener('ionChange', ['$event'])
   onChange(event) {
-    if (event.detail.value === '') {
+    const v = event.detail.value
+    if (v === '') {
       return
     }
-    if (typeof event.target.value === 'string') event.target.value = parseInt(event.detail.value.replace(/[^\d]/g, ''))
-    if (typeof event.target.value === 'number') event.target.value = parseInt(event.detail.value.replace(/[^\d]/g, ''))
+    if (v[0] === '-' && this.allowNegtiveNumber) {
+      // 允许负数
+      return
+    }
+    const isNegtive = v[0] === '-'
+    let transformedValue = 0
+    if (typeof event.target.value === 'string') {
+      transformedValue = parseInt(v.replace(/[^\d]/g, ''))
+    }
+    if (typeof event.target.value === 'number') {
+      transformedValue = parseInt(v.replace(/[^\d]/g, ''))
+    }
+    if (Number.isNaN(transformedValue)) {
+      // 避免显示NaN
+      event.target.value = ''
+      return
+    }
+    if (isNegtive && this.allowNegtiveNumber) {
+      transformedValue = transformedValue * -1
+    }
+    event.target.value = transformedValue
   }
 }
