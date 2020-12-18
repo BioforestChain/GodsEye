@@ -40,7 +40,7 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      */
     async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, gensisBlockSignature: string) {
         await this.isChainMatch(hostname, port, data, gensisBlockSignature)
-        this.emit('nodeConnected', hostname, gensisBlockSignature)
+        this.emit('nodeRequest', hostname, gensisBlockSignature)
         return this._request(hostname, port, data, api)
     }
 
