@@ -194,13 +194,13 @@ function initDataBase(mongoDb: MongoModel) {
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel>(
         {
             version: { type: Number, required: true }, // 区块版本号
-            height: { type: Number, required: true, unique: true, index: true }, // 区块高度
+            height: { type: Number, required: true }, // 区块高度
             blockSize: { type: Number, required: true }, // 区块大小，包含交易
             timestamp: { type: Number, required: true }, // 区块锻造的时间戳
-            blockId: { type: String, required: true, index: true }, // 区块 id
+            blockId: { type: String, required: true }, // 区块 id
             signature: { type: String, required: true }, // 区块签名
             signSignature: { type: String, required: false }, // 区块安全签名
-            generatorPublicKey: { type: String, required: true, index: true }, // 区块锻造者公钥
+            generatorPublicKey: { type: String, required: true }, // 区块锻造者公钥
             generatorSecondPublicKey: { type: String }, // 区块锻造者安全公钥
             generatorEquity: { type: String, required: true }, // 区块锻造者获得的权益
             previousBlockId: { type: String, required: false, default: '' }, // 上一个区块的 id
