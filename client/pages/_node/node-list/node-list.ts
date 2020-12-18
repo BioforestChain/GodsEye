@@ -85,6 +85,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     // 离开页面要释放资源
     this.nodeListStat.destroyCharts()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
+    if (this.backEventSub) this.backEventSub.unsubscribe()
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()

@@ -24,7 +24,7 @@ export class NodeListStat {
   rewardsYesterday
 
   alert$ = this.nodeStatService.getRealtimeNodes().pipe(
-    map(x=>{
+    map((x) => {
       return x.result
     })
   )
@@ -77,13 +77,12 @@ export class NodeListStat {
           throw new Error(res.message)
         }
         res.data.sort((a, b) => a.profitTime - b.profitTime)
-        this.rewardsYesterday = res.data[res.data.length-1].profit
+        this.rewardsYesterday = res.data[res.data.length - 1].profit
         return res.data
       }),
       catchError((err) => of([]))
     )
   }
-  @asyncLoadingGenerator()
   async reload() {
     this.rewards = await this.getRewardsSummary(getTimeAgo(6, 'month')).toPromise()
     this.rewardsTotal = await this.getRewardsTotal().toPromise()
@@ -100,8 +99,8 @@ export class NodeListStat {
     if (!chart) {
       return
     }
-    const xAxisData = this.rewards.map(item => formatDate(item.profitTime, 'MM.dd', 'en-US'))
-    const data = this.rewards.map(item => parseFloat(AmountEulerPipe.transform(item.profit)))
+    const xAxisData = this.rewards.map((item) => formatDate(item.profitTime, 'MM.dd', 'en-US'))
+    const data = this.rewards.map((item) => parseFloat(AmountEulerPipe.transform(item.profit)))
     const axisLine = {
       lineStyle: {
         color: '#8F939A',
@@ -112,7 +111,7 @@ export class NodeListStat {
       grid: {
         left: '15%',
         top: '15%',
-        bottom: '15%'
+        bottom: '15%',
       },
       dataZoom: [
         {
@@ -138,8 +137,8 @@ export class NodeListStat {
         // data: ['11.11','11.12','11.13','11.14','11.15','11.16','11.17','11.18','11.19',],
         axisLine,
         splitLine: {
-          show: false
-        }
+          show: false,
+        },
       },
       yAxis: {
         type: 'value',
