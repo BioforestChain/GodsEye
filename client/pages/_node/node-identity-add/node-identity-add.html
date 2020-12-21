@@ -15,13 +15,13 @@
       <div class="label-title"><span>身份({{ i + 1}})</span><span class="i-icon icon_error_16_hui" *ngIf="groups.length > 1" (click)="removeGroup(group.key)"></span></div>
       <div class="label-content" [formGroupName]="group.key">
         <mat-form-field floatLabel="always">
-          <div class="label">{{ '身份秘钥' | fanyi }}</div>
+          <div class="label">{{ '身份密钥' | fanyi }}</div>
           <mat-label></mat-label>
-          <input type="text" matInput maxlength="40" formControlName="secret" placeholder="请输入身份秘钥" />
-          <div *ngIf="form.get(group.key + '.secret').value" matSuffix aria-label="Clear" (click)="form.get(group.key + 'secret').setValue('')">
+          <input type="text" matInput maxlength="40" formControlName="secret" placeholder="请输入身份密钥" />
+          <div *ngIf="form.get(group.key + '.secret').value" matSuffix aria-label="Clear" (click)="form.get(group.key + '.secret').setValue('')">
             <span class="i-icon icon_error_16_hui"></span>
           </div>
-          <mat-error *ngIf="form.get(group.key + '.secret').hasError('required')">请输入身份秘钥</mat-error>
+          <mat-error *ngIf="form.get(group.key + '.secret').hasError('required')">请输入身份密钥</mat-error>
         </mat-form-field>
 
         <mat-form-field floatLabel="always">
@@ -34,8 +34,8 @@
         </mat-form-field>
       </div>
     </div>
-    <div matRipple class="common-add-btn" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加身份</div>
-    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'submit' | fanyi }}</button>
+    <div matRipple class="common-add-btn" [class.hidden]="canAddGroup" (click)="addGroup()"><span class="i-icon icon_add_circle_blue"></span>添加身份</div>
+    <button (click)="submit()" class="normal" mat-button [disabled]="!canSubmit">{{ 'submit' | fanyi }}</button>
   </form>
 
   <div class="batch-input" [class.hidden]="step !== 2" [@enterLeave]=" step === 2 ? 'enter' : 'leave'">
