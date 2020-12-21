@@ -60,6 +60,9 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
   }
+  get canAddGroup() {
+    return this.groups.length >= 20
+  }
   addGroup() {
     const current = guid()
     this.groups.push({ key: current })
