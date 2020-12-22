@@ -385,6 +385,7 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
         }
     )
+    nodeProfitSchema.index({ hostname: 1, gensisBlockSignature: 1, profitTime: 1 }, { unique: true })
     mongoDb.modNodeProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeProfitMongoModel>('node_profit', nodeProfitSchema)
     // 链总收益情况
     const nodeTotalProfitSchema = new Schema<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>(
@@ -398,6 +399,7 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
         }
     )
+    nodeTotalProfitSchema.index({ gensisBlockSignature: 1 }, { unique: true })
     mongoDb.modNodeTotalProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>('node_total_profit', nodeTotalProfitSchema)
 
     return mongoDb
