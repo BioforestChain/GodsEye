@@ -37,6 +37,9 @@ export class NoticeManagement implements ViewWillEnter {
   }
   @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    Object.keys(this.form.controls).forEach(key=>{
+      this.form.controls[key].setErrors(null)
+    })
     const res = await this.api.getNoticeConfig()
     if (res.code === 0) {
       this.form.setValue(res.data)

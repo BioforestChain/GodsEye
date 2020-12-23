@@ -31,9 +31,9 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   maxHeight = 56
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    name: new FormControl(''),
-    height: new FormControl(''),
-    time: new FormControl(''),
+    name: new FormControl('',[Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
+    height: new FormControl('',[Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)]),
+    time: new FormControl('',[Validators.required]),
     nodeIds: new FormControl([]),
     // type: new FormControl(0, [Validators.required]),
   })
@@ -74,7 +74,6 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     return this._taskTypeTouched && !this.hasConfig && this.mode!=='view' 
   }
   dateTimeMin = new Date()
-  loading = false
   get canSubmit() {
     return this.form.status === 'VALID' && this.form.controls['nodeIds'].value.length > 0 && this.hasConfig
   }
@@ -83,6 +82,10 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   }
   defaultConfig = NODE_MANAGE_DEFAULT_CONFIG
   async ionViewWillEnter() {
+    this.mode = this.route.snapshot.paramMap.get('mode')
+    Object.keys(this.form.controls).forEach(key=>{
+      this.form.controls[key].setErrors(null)
+    })
     this.updateHeightRange()
     const userUICache = this.appService.getUserUICache()?.config
     const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
@@ -95,16 +98,10 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     } else {
       console.error(`r_${res.code}`)
     }
-    this.mode = this.route.snapshot.paramMap.get('mode')
-    if (this.mode === 'add' || this.mode === 'edit') {
-      this.form.controls['name'].setValidators([Validators.required, Validators.maxLength(20), Validators.minLength(2)])
-      this.form.controls['height'].setValidators([Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)])
-      this.form.controls['time'].setValidators([Validators.required])
-    }
+
     if (this.mode === 'add') {
     } else {
       this.groupId = this.route.snapshot.paramMap.get('groupId')
-      this.loading = true
       const res = await this.api.getScheduledTaskTemple({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
       if (res.code === 0) {
         this.form.setValue({
@@ -119,7 +116,6 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
           this.taskDetail = res.data
           this.form.disable()
         }
-        this.loading = false
       } else {
         this.snackBar.error(`r_${res.code}`)
         this.nav.back()
