@@ -37,9 +37,9 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (!f) {
       return
     }
-    Object.keys(this.form.controls).forEach(key => {
-      this.form.get(key).updateValueAndValidity()
-    })
+    // Object.keys(this.form.controls).forEach(key => {
+    //   this.form.get(key).updateValueAndValidity()
+    // })
     this.file = f
   }
   handleImageFileChange(files) {
@@ -225,7 +225,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     })
     const res = await this.api.addVersion(fd)
     if (res.code === 0) {
-      this.snackBar.success('上传成功')
+      this.snackBar.success('发布成功')
       await this.nodeService.updateVersionList(true)
       this.nav.back()
     } else {

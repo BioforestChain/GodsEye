@@ -15,7 +15,7 @@
       <div class="tabs-nav-header tabs-nav-header-fixed">
         <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{listRunning.length }})</a>
         <a [class.active]="viewIndex===1" (click)="changeViewIndexTo(1)">已关闭({{listClosed.length }})</a>
-        <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">连接中({{listConnecting.length }})</a>
+        <a [class.active]="viewIndex===2" (click)="changeViewIndexTo(2)">其他({{listOther.length }})</a>
       </div>
       <div class="tabs-nav-header-support"></div>
       <mat-tab-group class="tabs-nav-content" [selectedIndex]="viewIndex" [animationDuration]="animationDuration">
@@ -34,12 +34,12 @@
         </mat-tab>
         <mat-tab>
           <ul class="list list-type-stat">
-            <li class="card card-type-stat" *ngFor="let x of listConnecting ">
+            <li class="card card-type-stat" *ngFor="let x of listOther ">
               <p class="card-title">{{x.name}}</p>
               <p class="card-sub-title">ip: {{x.hostname}}:{{x.port}}</p>
             </li>
           </ul>
-          <div class="empty" *ngIf="listConnecting.length === 0">未查询任何节点</div>
+          <div class="empty" *ngIf="listOther.length === 0">未查询任何节点</div>
         </mat-tab>
       </mat-tab-group>
     </div>

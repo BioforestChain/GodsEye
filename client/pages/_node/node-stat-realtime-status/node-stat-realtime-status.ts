@@ -59,8 +59,8 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
   get listRunning() {
     return this.list.filter((x) => x.status === NODE_LIST_TYPE.OPEN && x.systemStatus !== undefined)
   }
-  get listConnecting() {
-    return this.list.filter((x) => x.status === NODE_LIST_TYPE.ALL)
+  get listOther() {
+    return this.list.filter((x) => x.status !== NODE_LIST_TYPE.OPEN && x.status !== NODE_LIST_TYPE.CLOSED)
   }
   get listClosed() {
     return this.list.filter((x) => x.status === NODE_LIST_TYPE.CLOSED)
