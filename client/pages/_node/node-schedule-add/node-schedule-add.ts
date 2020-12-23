@@ -31,16 +31,16 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   maxHeight = 56
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    name: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
-    height: new FormControl('', [Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)]),
-    time: new FormControl('', [Validators.required]),
+    name: new FormControl(''),
+    height: new FormControl(''),
+    time: new FormControl(''),
     nodeIds: new FormControl([]),
     // type: new FormControl(0, [Validators.required]),
   })
   chainInfo: ChainInfo = this.appService.getChainInfo()
   config = {}
   groupId: string = null
-  mode /*: 'add' | 'view' | 'edit'*/
+  mode /*: 'add' | 'view' | 'edit'*/ = 'view'
   nodes = []
   taskDetail
   constructor(
@@ -54,14 +54,24 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     private nodeService: NodeService,
     private zone: NgZone,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   get title() {
-    switch(this.mode) {
-      case('add'): return '新建任务'
-      case('edit'): return '编辑任务'
-      case('view'): return '任务详情'
+    switch (this.mode) {
+      case 'add':
+        return '新建任务'
+      case 'edit':
+        return '编辑任务'
+      case 'view':
+        return '任务详情'
     }
+  }
+  _execNodeTouched = false
+  get execNodeHasError() {
+    return this._execNodeTouched && this.form.controls['nodeIds'].value.length === 0 && this.mode !== 'view'
+  }
+  _taskTypeTouched = false
+  get taskTypeHasError(){
+    return this._taskTypeTouched && !this.hasConfig && this.mode!=='view' 
   }
   dateTimeMin = new Date()
   loading = false
@@ -86,8 +96,12 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       console.error(`r_${res.code}`)
     }
     this.mode = this.route.snapshot.paramMap.get('mode')
+    if (this.mode === 'add' || this.mode === 'edit') {
+      this.form.controls['name'].setValidators([Validators.required, Validators.maxLength(20), Validators.minLength(2)])
+      this.form.controls['height'].setValidators([Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)])
+      this.form.controls['time'].setValidators([Validators.required])
+    }
     if (this.mode === 'add') {
-
     } else {
       this.groupId = this.route.snapshot.paramMap.get('groupId')
       this.loading = true
@@ -97,7 +111,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
           name: res.data.name,
           height: res.data.execOn.height,
           time: res.data.execOn.time,
-          nodeIds: res.data.nodes.map(item =>item.nodeId),
+          nodeIds: res.data.nodes.map((item) => item.nodeId),
         })
         this.config = res.data.args
         if (this.mode === 'view') {
@@ -124,7 +138,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     if (res.code === 0) {
       if (res.data) {
         const { blockPerRound } = res.data.gensisBlock.asset.genesisAsset
-        this.minHeight= -1 * blockPerRound + 1
+        this.minHeight = -1 * blockPerRound + 1
         this.maxHeight = blockPerRound - 1
         this.form.controls['height'].setValidators([Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)])
       }
@@ -141,12 +155,13 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         // 没有就给默认配置
         config: this.config[item.key] ? this.config : this.defaultConfig,
         name: item.name,
-        key: item.key
+        key: item.key,
       },
       mode: 'ios',
     })
     await this.configModal.present()
     const { data } = await this.configModal.onWillDismiss()
+    this._taskTypeTouched = true
     if (data) Object.assign(this.config, data)
   }
   deleteConfig(index: number) {
@@ -170,7 +185,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         // 没有就给默认配置
         config: this.config,
         name: '查看配置',
-        mode: 'view'
+        mode: 'view',
       },
       mode: 'ios',
     })
@@ -183,12 +198,13 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       componentProps: {
         // 没有就给默认配置
         onlySelectId: true,
-        defaultSelectIds: this.form.controls['nodeIds'].value
+        defaultSelectIds: this.form.controls['nodeIds'].value,
       },
       mode: 'ios',
     })
     await this.nodeModal.present()
     const { data } = await this.nodeModal.onWillDismiss()
+    this._execNodeTouched = true
     if (data) this.form.controls['nodeIds'].setValue(data)
   }
   @asyncLoadingGenerator()
@@ -200,7 +216,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       { ...value },
       { time: new Date(value.time).getTime() },
       { data: this.config },
-      { gensisBlockSignature: this.chainInfo.gensisBlockSignature },
+      { gensisBlockSignature: this.chainInfo.gensisBlockSignature }
     )
     if (this.mode === 'add') {
       params.type = 0
@@ -209,6 +225,8 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         if (res.code === 0) {
           this.snackBar.success('新建任务成功')
           this.nav.back()
+        } else {
+          throw res
         }
       } catch (res) {
         if (res.code === 10162) {
@@ -225,6 +243,8 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         if (res.code === 0) {
           this.snackBar.success('保存成功')
           this.nav.back()
+        } else {
+          throw res
         }
       } catch (res) {
         if (res.code === 10162) {
@@ -237,16 +257,19 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   }
 
   deleteOrStopSchedule(content, groupId) {
-    const sub = this.confirm.open({
-      type: 'regular',
-      content: `确定要${content}？`,
-      btn1: 'cancel',
-      btn2: 'confirm',
-      // highlight
-    }).afterClosed().subscribe(async res => {
-      sub.unsubscribe()
-      if (res) this.doDeleteOrStopSchedule(groupId)
-    })
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        content: `确定要${content}？`,
+        btn1: 'cancel',
+        btn2: 'confirm',
+        // highlight
+      })
+      .afterClosed()
+      .subscribe(async (res) => {
+        sub.unsubscribe()
+        if (res) this.doDeleteOrStopSchedule(groupId)
+      })
   }
   @asyncLoadingGenerator()
   async doDeleteOrStopSchedule(groupId: string) {

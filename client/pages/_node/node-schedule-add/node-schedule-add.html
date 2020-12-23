@@ -5,9 +5,9 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content >
   <div class="split-block"></div>
-  <form class="config-form" [class.hidden]="loading" [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
+  <form class="config-form"  [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
     <div class="item-input">
       <div class="label">任务名称</div>
       <div class="item">
@@ -51,7 +51,7 @@
       <ul class="popup-content-view" *ngIf="mode === 'view'">
         <li *ngFor="let item of nodes">{{ item.nodeName }}: {{ item.nodeHostname }}</li>
       </ul>
-      <mat-error *ngIf="form.controls['nodeIds'].value.length === 0">
+      <mat-error *ngIf="execNodeHasError">
         未选择任何节点
       </mat-error>
     </div>
@@ -60,7 +60,7 @@
         <div class="label">任务类型</div>
         <div class="item">查看<span class="i-icon icon_more"></span></div>
       </div>
-      <mat-error *ngIf="!hasConfig">
+      <mat-error *ngIf="taskTypeHasError">
         请选择任务类型
       </mat-error>
       <div class="custom-content" *ngIf="mode !== 'view'">
