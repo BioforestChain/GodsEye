@@ -54,7 +54,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
         break
       }
       const reader = new FileReader()
-      reader.onload = e => {
+      reader.onload = (e) => {
         this.uploadImages.push({ index: this.uploadImages.length, name: f.name, dataUrl: e.target.result as string, file: f })
       }
       reader.readAsDataURL(f)
@@ -83,7 +83,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (!v) {
       return this._osTypes
     } else {
-      return this._osTypes.filter(x => x.type === v)
+      return this._osTypes.filter((x) => x.type === v)
     }
   }
   versionTypes = [
@@ -91,9 +91,9 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     { label: '稳定版', value: 1 },
   ]
   getAppTypeName(os) {
-    const osType = this._osTypes.find(x => x.value === os)
+    const osType = this._osTypes.find((x) => x.value === os)
     if (osType) {
-      const appType = this.appTypes.find(x => x.value === osType.type)
+      const appType = this.appTypes.find((x) => x.value === osType.type)
       if (appType) {
         return appType.label
       }
@@ -101,7 +101,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     return '--'
   }
   getOSName(osValue) {
-    const v = this._osTypes.find(x => x.value === osValue)
+    const v = this._osTypes.find((x) => x.value === osValue)
     if (v) {
       return v.label
     }
@@ -109,7 +109,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   }
   getVersionName(v) {
     if (!v) return
-    return this.versionTypes.find(item => item.value === v).label
+    return this.versionTypes.find((item) => item.value === v).label
   }
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
@@ -131,13 +131,19 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     return this.api.getVersionImageUrl(this.version, this.os, this.gensisBlockSignature, name)
   }
   removeImage(index: number) {
-    const idx = this.uploadImages.findIndex(x => x.index === index)
+    const idx = this.uploadImages.findIndex((x) => x.index === index)
     if (idx >= 0) {
       this.uploadImages.splice(idx, 1)
       this.imageInput.nativeElement.value = ''
     }
   }
   get canSubmit() {
+    if (this.form.controls['version'].pristine) {
+      return false
+    }
+    if (this.form.controls['height'].pristine) {
+      return false
+    }
     if (this.form.status !== 'VALID' || !this.file) {
       return false
     }
@@ -149,7 +155,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (m === 'view' || m === 'add') {
       this.usingMode = m
       if (m === 'add') {
-        Object.keys(this.form.controls).forEach(key => {
+        Object.keys(this.form.controls).forEach((key) => {
           this.form.get(key).setErrors(null)
         })
       }
@@ -168,8 +174,8 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       await this.reloadVersionDetail()
       return
     }
-    this.appTypeSub = this.form.controls['packageType'].valueChanges.subscribe(x => {
-      const v = this._osTypes.filter(k => k.type === x)
+    this.appTypeSub = this.form.controls['packageType'].valueChanges.subscribe((x) => {
+      const v = this._osTypes.filter((k) => k.type === x)
       this.form.controls['os'].setValue(v[0].value)
     })
   }
@@ -214,7 +220,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       return false
     }
     const fd = new FormData()
-    Object.keys(this.form.value).forEach(k => {
+    Object.keys(this.form.value).forEach((k) => {
       fd.append(k, this.form.value[k])
     })
     fd.append('gensisBlockSignature', this.gensisBlockSignature)
