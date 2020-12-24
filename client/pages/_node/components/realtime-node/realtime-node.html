@@ -8,13 +8,13 @@
     </div>
     <div class="inner-card card card-type-stat">
       <div class="summary summary-centered">
-        <p>{{calculatePercentage(x.systemStatus.memStatus.freeMem,x.systemStatus.memStatus.totalmem)}}%</p>
-        <span>内存({{x.systemStatus.memStatus.freeMem | bytes}}/{{x.systemStatus.memStatus.totalmem| bytes}})</span>
+        <p>{{ getMemoryPercentage(x) }}%</p>
+        <span>内存({{ getMemoryUsed(x) | bytes }}/{{x.systemStatus.memStatus.totalmem | bytes}})</span>
       </div>
       <div class="seperator"></div>
       <div class="summary summary-centered">
-        <p>{{calculatePercentage(x.systemStatus.diskSpace.free,x.systemStatus.diskSpace.size)}}%</p>
-        <span>磁盘({{x.systemStatus.diskSpace.free| bytes}}/{{x.systemStatus.diskSpace.size| bytes}})</span>
+        <p>{{ getDiskPercentage(x) }}%</p>
+        <span>磁盘({{ getDiskUsed(x) | bytes }}/{{x.systemStatus.diskSpace.size | bytes}})</span>
       </div>
       <div class="seperator"></div>
       <div class="summary summary-centered">

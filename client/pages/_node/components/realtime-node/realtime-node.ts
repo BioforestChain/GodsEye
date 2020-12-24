@@ -9,7 +9,21 @@ export class RealtimeNode {
   @Input('list') list = []
   constructor() {}
   ngOnInit() {}
-  calculatePercentage(a, b) {
-    return ((a / b) * 100).toFixed(2)
+  calculatePercentage(free, total) {
+    return (((total - free) / total) * 100).toFixed(2)
+  }
+  getMemoryUsed(x) {
+    return x.systemStatus.memStatus.totalmem - x.systemStatus.memStatus.freeMem
+  }
+  getMemoryPercentage(x) {
+    const { freeMem, totalmem } = x.systemStatus.memStatus
+    return this.calculatePercentage(freeMem, totalmem)
+  }
+  getDiskUsed(x) {
+    return x.systemStatus.diskSpace.size - x.systemStatus.diskSpace.free
+  }
+  getDiskPercentage(x) {
+    const { free, size } = x.systemStatus.diskSpace
+    return this.calculatePercentage(free, size)
   }
 }
