@@ -31,9 +31,9 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   maxHeight = 56
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
-    name: new FormControl('',[Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
-    height: new FormControl('',[Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)]),
-    time: new FormControl('',[Validators.required]),
+    name: new FormControl('', [Validators.required, Validators.maxLength(20), Validators.minLength(2)]),
+    height: new FormControl('', [Validators.required, Validators.min(this.minHeight), Validators.max(this.maxHeight)]),
+    time: new FormControl('', [Validators.required]),
     nodeIds: new FormControl([]),
     // type: new FormControl(0, [Validators.required]),
   })
@@ -70,11 +70,19 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     return this._execNodeTouched && this.form.controls['nodeIds'].value.length === 0 && this.mode !== 'view'
   }
   _taskTypeTouched = false
-  get taskTypeHasError(){
-    return this._taskTypeTouched && !this.hasConfig && this.mode!=='view' 
+  get taskTypeHasError() {
+    return this._taskTypeTouched && !this.hasConfig && this.mode !== 'view'
   }
   dateTimeMin = new Date()
   get canSubmit() {
+    if (this.mode === 'add') {
+      if (this.form.controls['name'].pristine) {
+        return false
+      }
+      if (this.form.controls['height'].pristine) {
+        return false
+      }
+    }
     return this.form.status === 'VALID' && this.form.controls['nodeIds'].value.length > 0 && this.hasConfig
   }
   get hasConfig() {
@@ -83,7 +91,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   defaultConfig = NODE_MANAGE_DEFAULT_CONFIG
   async ionViewWillEnter() {
     this.mode = this.route.snapshot.paramMap.get('mode')
-    Object.keys(this.form.controls).forEach(key=>{
+    Object.keys(this.form.controls).forEach((key) => {
       this.form.controls[key].setErrors(null)
     })
     this.updateHeightRange()
