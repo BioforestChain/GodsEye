@@ -26,4 +26,7 @@ export class RealtimeNode {
     const { free, size } = x.systemStatus.diskSpace
     return this.calculatePercentage(free, size)
   }
+  getCpuUsage(x) {
+    return (x.systemStatus.cpuUsage * 100).toFixed(2)
+  }
 }

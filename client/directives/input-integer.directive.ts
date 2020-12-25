@@ -13,7 +13,7 @@ export class InputIntegerDirective {
     if (v === '') {
       return
     }
-    if (v[0] === '-' && this.allowNegtiveNumber) {
+    if (v[0] === '-' && this.allowNegtiveNumber && v.length === 1) {
       // 允许负数
       return
     }
