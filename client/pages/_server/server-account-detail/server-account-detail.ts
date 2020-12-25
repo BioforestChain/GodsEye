@@ -104,7 +104,7 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email, 'detail'])
   }
   gotoModifyPassword() {
-    this.nav.navigateForward(['server','login-reset','null'], { replaceUrl: true })
+    this.nav.navigateForward(['server','login-reset','null'])
   }
   deleteUser() {
     const sub = this.confirm.open({
