@@ -6,7 +6,7 @@ import { NodeListModalIdentityDelete } from './node-list-modal-identity-delete/n
 import { NodeListModalIdentityDisassociate } from './node-list-modal-identity-disassociate/node-list-modal-identity-disassociate'
 
 export const NodeListComponent = [
-  NodeListStat,
+  // NodeListStat,
   NodeListIdentity,
   NodeListModalIdentityDelete,
   NodeListModalIdentityDisassociate,
