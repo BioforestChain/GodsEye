@@ -180,15 +180,15 @@ function initDataBase(mongoDb: MongoModel) {
     nodeIdentitySchema.index({ address: 1, gensisBlockSignature: 1, creator: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
     mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
 
-    const blockTransactionInfoMongoSchema = new Schema<BFChainGodEyesMongoModel.BlockTransactionInfoInsertModel>({
-        startTindex: { type: Number, required: true }, // 区块打包的交易的起始索引
-        numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
-        payloadHash: { type: String, required: true }, // 区块处理交易 hash
-        payloadLength: { type: Number, required: true }, // 区块处理的交易 hash 长度
-        totalAmount: { type: String, required: true, default: '0' }, // 区块内流通的资产数量
-        totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
-        statisticInfo: { type: Object, required: true, default: {} }, // 区块内所有交易的统计信息
-    })
+    // const blockTransactionInfoMongoSchema = new Schema<BFChainGodEyesMongoModel.BlockTransactionInfoInsertModel>({
+    //     startTindex: { type: Number, required: true }, // 区块打包的交易的起始索引
+    //     numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
+    //     payloadHash: { type: String, required: true }, // 区块处理交易 hash
+    //     payloadLength: { type: Number, required: true }, // 区块处理的交易 hash 长度
+    //     totalAmount: { type: String, required: true, default: '0' }, // 区块内流通的资产数量
+    //     totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
+    //     statisticInfo: { type: Object, required: true, default: {} }, // 区块内所有交易的统计信息
+    // })
 
     // 区块信息
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel>(
@@ -209,7 +209,8 @@ function initDataBase(mongoDb: MongoModel) {
             blockParticipation: { type: String, required: true }, // 区块参与度
             remark: { type: Object, required: false }, // 区块的备注信息
             asset: { type: Object, require: true },
-            transactionInfo: { type: blockTransactionInfoMongoSchema, required: true },
+            // transactionInfo: { type: blockTransactionInfoMongoSchema, required: true },
+            transactionInfo: { type: Schema.Types.Mixed, required: true },
             roundOfflineGeneratersHashMap: { type: Object, required: true, default: {} }, // 掉线信息
             dateCreated: { type: Number, required: true, default: 0 }, // 文档的保存时间 // 文档的保存时间
         },

@@ -639,7 +639,7 @@ export class LocalOp {
     async setNodeProps(ctx: KoaContext<'SET_NODE_PROPS'>) {
         const { name, id, host } = ctx.request.body
         const { role, uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1, creator: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const { gensisBlockSignature } = nodeInfo
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
