@@ -32,7 +32,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }*/
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   nodeListSub: Subscription
-  identityListAll = {}
+  identityListAll = []
   nodeListWithIdentity
   bindIdentityResultModal
   constructor(
@@ -58,7 +58,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     if (this.nodeList && this.nodeList.length > 0) {
       if (!this.nodeList.every(node => !!this.identityListAll[node._id])) {
         // 先获取私钥
-        const res = await this.api.getIdentitySecret({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
+        const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
         // console.log(this.identityListAll)
         if (res.code === 0) {
           this.identityListAll = res.data
@@ -72,7 +72,8 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     console.log(this.nodeList)
     this.nodeListWithIdentity = []
     this.nodeList.forEach(node => {
-      const identityList = this.identityListAll[node._id] || []
+      const identityList = this.identityListAll.filter(item => item.nodeId === node._id)
+
       const addressList = (node.addressList || []).map(item => item.address)
       if (identityList.length === 0) return
       const identityListNoBind = identityList.filter(item => !addressList.includes(item.address))
@@ -92,7 +93,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   }
   get selectAll() {
     try {
-      if (this.selectionList.selectedOptions.selected.length === this.nodeList.length && this.nodeList.length !== 0) {
+      if (this.selectionList.selectedOptions.selected.length === this.nodeListWithIdentity.length && this.nodeListWithIdentity.length !== 0) {
         return 'checked'
       }
     } catch (e) {
@@ -101,7 +102,7 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     return 'unchecked'
   }
   setSelectAll() {
-    if (this.selectionList.selectedOptions.selected.length === this.nodeList.length) {
+    if (this.selectionList.selectedOptions.selected.length === this.nodeListWithIdentity.length) {
       this.selectionList.deselectAll()
     } else {
       this.selectionList.selectAll()
