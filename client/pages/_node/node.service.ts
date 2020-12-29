@@ -287,6 +287,7 @@ export class NodeService {
     if (!node.version) return false
     const currentVersionNumber = getVersionNumber(node.version)
     const latestVersionNumber = Math.max(...versionList.filter(x => x.os === currentOS).map(x => x.versionNumber))
-    return latestVersionNumber > currentVersionNumber
+    const latestVersion = versionList.find(x => x.versionNumber === latestVersionNumber)
+    return latestVersionNumber > currentVersionNumber && node.height >= latestVersion.height
   }
 }
