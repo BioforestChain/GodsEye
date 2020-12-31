@@ -85,20 +85,20 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     // 离开页面要释放资源
     // this.nodeListStat.destroyCharts()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-    if (this.backEventSub) this.backEventSub.unsubscribe()
+    // if (this.backEventSub) this.backEventSub.unsubscribe()
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
   }
   async ionViewWillEnter() {
     this.reload()
-    this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10, next => {
-        this.zone.run(() => {
-          this.back({from:'backButton'})
-        })
-      })
-    })
+    // this.backEventSub = this.appService.backEvent.subscribe(event => {
+    //   event.detail.register(10, next => {
+    //     this.zone.run(() => {
+    //       this.back({from:'backButton'})
+    //     })
+    //   })
+    // })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
         const da = parseDate(a.createdAt).getTime()
@@ -133,11 +133,11 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       this.nodeListUpdate = nodeList.filter(item => item.hasUpdate)
     })
   }
-  back(options: {from: 'ui' | 'backButton' } ) {
-    const fromBackButton = options.from === 'backButton' 
-    if( fromBackButton ) {
-      this.backEventSub.unsubscribe()
-    }
+  back(options: { from: 'ui' | 'backButton' } ) {
+    // const fromBackButton = options.from === 'backButton'
+    // if( fromBackButton ) {
+    //   this.backEventSub.unsubscribe()
+    // }
     const sub = this.confirm
       .open({
         type: 'regular',
@@ -152,14 +152,14 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         if (res) {
           this.nav.navigateBack(['server','chain-list'], { replaceUrl: true })
         } else {
-          if( fromBackButton ) {
-            // todo: 重新订阅，换个优雅的写法
-            this.backEventSub = this.appService.backEvent.subscribe(event => {
-              this.zone.run(() => {
-                this.back({from:'backButton'})
-              })
-            })
-          }
+          // if( fromBackButton ) {
+          //   // todo: 重新订阅，换个优雅的写法
+          //   this.backEventSub = this.appService.backEvent.subscribe(event => {
+          //     this.zone.run(() => {
+          //       this.back({from:'backButton'})
+          //     })
+          //   })
+          // }
         }
       })
   }
