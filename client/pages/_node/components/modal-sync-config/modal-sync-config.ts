@@ -90,7 +90,7 @@ export class ModalSyncConfig implements OnInit, OnDestroy, AfterViewInit {
   @asyncLoadingGenerator()
   async doSubmit() {
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
-    const config = transformConfigFromClient(this.config)
+    const config = transformConfigFromClient(this.config, true)
     const res = await this.api.setSystemConfig({ hostnames: this.selectedList.map(item => item.hostname), gensisBlockSignature: this.chainInfo.gensisBlockSignature, config })
     if (res.code === 0) {
       this.result = res.data
