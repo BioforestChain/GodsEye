@@ -2,6 +2,7 @@ import socket from 'socket.io-client'
 import { Injectable } from '@angular/core'
 import { AppService } from '@app/app.service'
 import { NodeDetail } from './node.service'
+import { env } from '@helpers/constants'
 
 const CODES = {
   P00: '初始',
@@ -140,7 +141,8 @@ export class NodeUpdateHelper {
   // will return {channel, updating}
   async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
     log(node, 'connecting')
-    const channel = socket(`ws://${node.hostname}:19007/`, {
+    const port = env === 'development' ? '19007' : '9007'
+    const channel = socket(`ws://${node.hostname}:${port}/`, {
       reconnection: false,
     })
     return new Promise((resolve, reject) => {

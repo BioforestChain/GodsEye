@@ -204,7 +204,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
 
 
   onContentScroll() {
-    if (this.tabGroup.selectedIndex !== 1) {
+    if (this.currentPage !== 'node') {
       this.showStickMenu = false
       this.fixListHeader = false
       return
