@@ -139,9 +139,9 @@ export class NodeUpdateHelper {
     })
   }
   // will return {channel, updating}
-  async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
+  async checkStatus(node, updateServicePort: number): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
     log(node, 'connecting')
-    const port = env === 'development' ? '19007' : '9007'
+    const port = env === 'development' ? updateServicePort : '9007'
     const channel = socket(`ws://${node.hostname}:${port}/`, {
       reconnection: false,
     })

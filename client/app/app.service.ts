@@ -36,6 +36,9 @@ export interface AppConfig {
   }
 }
 
+export interface PortConfig {
+  [_id:string]: number
+}
 @Injectable()
 export class AppService {
   // 上帝之眼服务器信息
@@ -46,6 +49,8 @@ export class AppService {
   private chainInfo: ChainInfo | null = null
   // 应用配置
   private appConfig: AppConfig | null = null
+
+  private portConfig: PortConfig = {}
 
   public backEvent = fromEvent<BackButtonEvent>(document, BackEventName, { capture: true })
 
@@ -115,6 +120,9 @@ export class AppService {
   }
   removeUserInfo() {
     this.userInfo = null
+  }
+  getPortConfig() {
+    return this.portConfig
   }
   get userIsDeveloper() {
     return this.userInfo && this.userInfo.role === USER_ROLE.Developer

@@ -290,4 +290,27 @@ export class NodeService {
     const latestVersion = versionList.find(x => x.versionNumber === latestVersionNumber)
     return latestVersionNumber > currentVersionNumber && node.height >= latestVersion.height
   }
+  async setUpdatePortForNode(_id: string) {
+    const node = this.nodeList.find(x=>x._id===_id)
+    if(!node) {
+      return
+    }
+    const updatePorts = this.appService.getPortConfig()
+    try {
+      const cfg = await this.api.getSystemConfigInfoDetail({
+        hostname: node.hostname,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+        port: node.port,
+        data: {
+          verifyType: '001',
+          verifyKey: node.password,
+        },
+      })
+      const port = cfg.data.data.chainPort.update_service_port
+      updatePorts[node._id] = port
+      console.log(`setting update port for ${node.hostname} = ${port}`)
+    } catch (e) {
+      console.warn(`can't fetch update service port for ${node.hostname}`, e)
+    }
+  }
 }
