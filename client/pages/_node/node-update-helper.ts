@@ -128,7 +128,7 @@ export class NodeUpdateHelper {
           console.log(data)
           // 更新失败
           node.upgradeStatus = 'fail'
-          node.failedReason = '获取更新进度失败'
+          node.failedReason = CODES[data.progressCode]
           isFinished = true
         }
         if (isFinished) {
