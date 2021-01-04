@@ -45,6 +45,7 @@ const CODES = {
 type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
 export interface NodeUpdateInfo extends NodeDetail{
   upgradeStatus: UpgradeStatus
+  failedReason?: string
   progress: number
   channel?: SocketIOClient.Socket
 }
@@ -78,6 +79,7 @@ export class NodeUpdateHelper {
       return
     }
     if (!node.channel) {
+      node.failedReason = '连接节点升级服务失败'
       node.upgradeStatus = 'fail'
       return
     }
@@ -165,6 +167,7 @@ export class NodeUpdateHelper {
           resolve(data.data)
         } else {
           logError(node, `C${data.error.code}`, `check for update fail`)
+          node.failedReason = '检查更新失败'
           resolve(null)
         }
       })
@@ -188,6 +191,7 @@ export class NodeUpdateHelper {
         console.log(data)
         if (data.success === false) {
           logError(node, `C${data.error.code}`, `update fail`)
+          node.failedReason = 'upgrade失败'
           node.upgradeStatus = 'fail'
         }
         resolve(data)

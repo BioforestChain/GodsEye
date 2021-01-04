@@ -35,11 +35,14 @@ node-update {
         }
       }
       .right {
-        width: 5.7rem;
+        width: 7.7rem;
         padding-left: 1rem;
-        text-align: right;
+        text-align: left;
         font-size: 1.17rem;
         color: $color-gray;
+        node-delay .delay {
+          float: right;
+        }
         &.status {
           &-success,
           &-download,

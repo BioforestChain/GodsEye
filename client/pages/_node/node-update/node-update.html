@@ -19,7 +19,7 @@
             <div class="version" *ngIf="!['download','update'].includes(item.upgradeStatus)">当前版本：{{ item.version || '---' }}</div>
           </div>
           <div *ngIf="item.upgradeStatus!=='unstarted'" [ngClass]="['right','status-'+item.upgradeStatus]">
-            {{statusObject[item.upgradeStatus]}}
+            {{ getUpgradeStatus(item)}}
           </div>
           <node-delay *ngIf="item.upgradeStatus==='unstarted'" class="right" [delay]="item.delay"></node-delay>
         </div>

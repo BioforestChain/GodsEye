@@ -58,6 +58,13 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   isUpdating(node: NodeInfo) {
     return ['download', 'update'].includes(node.upgradeStatus)
   }
+  getUpgradeStatus(item: NodeInfo){
+    let statusMsg  = this.statusObject[item.upgradeStatus]
+    if(item.upgradeStatus==='fail'){
+      statusMsg+=` > ${item.failedReason}`
+    }
+    return statusMsg
+  }
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
       if (this.statusChecked) {
