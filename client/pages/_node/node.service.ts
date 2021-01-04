@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { ReplaySubject } from 'rxjs'
 import { AppService } from '@app/app.service'
-import { Api, ApiNodeListItem } from '@app/app.api'
+import { Api, ApiNodeListItem, silentCallback } from '@app/app.api'
 import { NODE_LIST_TYPE, NODE_LIST_TYPE_API } from '@helpers/constants'
 import { DB } from '@helpers/db'
 import { AmountEulerPipe } from '@pipes/amount-euler/amount-euler'
@@ -305,7 +305,7 @@ export class NodeService {
           verifyType: '001',
           verifyKey: node.password,
         },
-      })
+      }, { callback: silentCallback })
       const port = cfg.data.data.chainPort.update_service_port
       updatePorts[node._id] = port
       console.log(`setting update port for ${node.hostname} = ${port}`)
