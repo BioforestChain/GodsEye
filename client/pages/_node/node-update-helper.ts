@@ -166,7 +166,7 @@ export class NodeUpdateHelper {
           resolve(data.data)
         } else {
           logError(node, `C${data.error.code}`, `check for update fail`)
-          node.failedReason = '检查更新失败'
+          node.failedReason = CODES[`C${data.error.code}`]
           resolve(null)
         }
       })
@@ -190,7 +190,7 @@ export class NodeUpdateHelper {
         console.log(data)
         if (data.success === false) {
           logError(node, `C${data.error.code}`, `update fail`)
-          node.failedReason = 'upgrade失败'
+          node.failedReason = CODES[`C${data.error.code}`]
           node.upgradeStatus = 'fail'
         }
         resolve(data)
