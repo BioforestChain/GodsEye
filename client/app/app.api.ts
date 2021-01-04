@@ -400,8 +400,8 @@ export class Api {
   }
   // 配置相关 -------------------------------------
   // 获取上帝之眼保存的配置
-  getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }) {
-    return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params })
+  getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }, config?: Config) {
+    return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params }, config)
   }
   setSystemConfig(params: { hostnames: string[]; gensisBlockSignature: string; port?: number; config: {[s: string]: any} }) {
     return this.ajax.put('/node/config', params)

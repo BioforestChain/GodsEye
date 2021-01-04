@@ -2,7 +2,6 @@ import socket from 'socket.io-client'
 import { Injectable } from '@angular/core'
 import { AppService } from '@app/app.service'
 import { NodeDetail } from './node.service'
-import { env } from '@helpers/constants'
 
 const CODES = {
   P00: '初始',
@@ -129,6 +128,7 @@ export class NodeUpdateHelper {
           console.log(data)
           // 更新失败
           node.upgradeStatus = 'fail'
+          node.failedReason = '获取更新进度失败'
           isFinished = true
         }
         if (isFinished) {
@@ -143,8 +143,7 @@ export class NodeUpdateHelper {
   // will return {channel, updating}
   async checkStatus(node, updateServicePort: number): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
     log(node, 'connecting')
-    const port = env === 'development' ? updateServicePort : '9007'
-    const channel = socket(`ws://${node.hostname}:${port}/`, {
+    const channel = socket(`ws://${node.hostname}:${updateServicePort}/`, {
       reconnection: false,
     })
     return new Promise((resolve, reject) => {

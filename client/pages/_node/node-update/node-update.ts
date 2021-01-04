@@ -84,6 +84,11 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
           await this.nodeService.setUpdatePortForNode(x._id)
         }
         const updateServicePort = updatePorts[x._id]
+        if (!updateServicePort) {
+          x.upgradeStatus = 'fail'
+          x.failedReason = '获取节点升级服务失败'
+          return
+        }
         const ret = await this.nodeUpdateHelper.checkStatus(x, updateServicePort)
         x.channel = ret.channel
         if (ret.updating) {

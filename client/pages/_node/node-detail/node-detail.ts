@@ -107,12 +107,12 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     }
     const updateServicePort = this.appService.getPortConfig()[this.node._id]
     if( !updateServicePort ) {
-      this.snackBar.error('更新失败')
+      this.snackBar.error('获取节点升级服务失败')
       return
     }
     const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node, updateServicePort)
     if (!channel) {
-      this.snackBar.error('更新失败')
+      this.snackBar.error('连接节点升级服务失败')
       return
     }
     const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
