@@ -40,7 +40,7 @@ node-update {
         text-align: left;
         font-size: 1.17rem;
         color: $color-gray;
-        node-delay .delay {
+        span.delay {
           float: right;
         }
         &.status {
