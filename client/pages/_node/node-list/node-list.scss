@@ -12,6 +12,7 @@ node-list {
       position: relative;
       &:after {
         @extend .triangle2;
+        top: 3.6rem;
       }
       &:before {
         @extend .triangle3;
