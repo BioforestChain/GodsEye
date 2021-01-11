@@ -55,10 +55,10 @@ import { NodeIdentityAssociate } from './node-identity-associate/node-identity-a
 import { NodeSchedule } from './node-schedule/node-schedule'
 import { NodeScheduleAdd } from './node-schedule-add/node-schedule-add'
 import { NodeScheduleLog } from './node-schedule-log/node-schedule-log'
-// import { NodeStatReward } from './node-stat-reward/node-stat-reward'
-// import { NodeStatRealtimeStatus } from './node-stat-realtime-status/node-stat-realtime-status'
-// import { NodeStatAlert } from './node-stat-alert/node-stat-alert'
-// import { NodeStatService } from './node-stat.service'
+import { NodeStatReward } from './node-stat-reward/node-stat-reward'
+import { NodeStatRealtimeStatus } from './node-stat-realtime-status/node-stat-realtime-status'
+import { NodeStatAlert } from './node-stat-alert/node-stat-alert'
+import { NodeStatService } from './node-stat.service'
 
 const routes: Routes = [
   {
@@ -89,9 +89,9 @@ const routes: Routes = [
       { path: 'schedule', component: NodeSchedule },
       { path: 'schedule-add/:mode/:groupId', component: NodeScheduleAdd },
       { path: 'schedule-log/:groupId', component: NodeScheduleLog },
-      // { path: 'stat-reward', component: NodeStatReward },
-      // { path: 'stat-realtime-status', component: NodeStatRealtimeStatus },
-      // { path: 'stat-alert/:type', component: NodeStatAlert },
+      { path: 'stat-reward', component: NodeStatReward },
+      { path: 'stat-realtime-status', component: NodeStatRealtimeStatus },
+      { path: 'stat-alert/:type', component: NodeStatAlert },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -130,9 +130,9 @@ const routes: Routes = [
     NodeSchedule,
     NodeScheduleAdd,
     NodeScheduleLog,
-    // NodeStatReward,
-    // NodeStatRealtimeStatus,
-    // NodeStatAlert,
+    NodeStatReward,
+    NodeStatRealtimeStatus,
+    NodeStatAlert,
     ...NodeComponents,
     ...NodeListComponent
   ],
@@ -161,7 +161,7 @@ const routes: Routes = [
     ClipboardModule,
     RouterModule.forChild(routes),
   ],
-  providers: [NodeService, /*NodeStatService,*/ NodeUpdateHelper, Clipboard],
+  providers: [NodeService, NodeStatService, NodeUpdateHelper, Clipboard],
 })
 export class NodeRoutingModule {
   constructor() {}
