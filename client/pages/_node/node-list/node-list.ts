@@ -26,7 +26,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   @ViewChildren('listBody') listBody
   @ViewChild('tabGroup') tabGroup
   // 子页面
-  @ViewChild('nodeListStat') nodeListStat
+  // @ViewChild('nodeListStat') nodeListStat
   @ViewChild('nodeListIdentity') nodeListIdentity
   @ViewChild('nodeListVersion') nodeListVersion
   @ViewChild('nodeListDa') nodeListDa
@@ -83,22 +83,22 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   }
   ionViewWillLeave() {
     // 离开页面要释放资源
-    this.nodeListStat.destroyCharts()
+    // this.nodeListStat.destroyCharts()
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
-    if (this.backEventSub) this.backEventSub.unsubscribe()
+    // if (this.backEventSub) this.backEventSub.unsubscribe()
   }
   ngOnDestroy() {
     if (this.scrollSub) this.scrollSub.unsubscribe()
   }
   async ionViewWillEnter() {
     this.reload()
-    this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10, next => {
-        this.zone.run(() => {
-          this.back({from:'backButton'})
-        })
-      })
-    })
+    // this.backEventSub = this.appService.backEvent.subscribe(event => {
+    //   event.detail.register(10, next => {
+    //     this.zone.run(() => {
+    //       this.back({from:'backButton'})
+    //     })
+    //   })
+    // })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
       const nodeList = _nodeList.sort((a, b) => {
         const da = parseDate(a.createdAt).getTime()
@@ -133,11 +133,11 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       this.nodeListUpdate = nodeList.filter(item => item.hasUpdate)
     })
   }
-  back(options: {from: 'ui' | 'backButton' } ) {
-    const fromBackButton = options.from === 'backButton' 
-    if( fromBackButton ) {
-      this.backEventSub.unsubscribe()
-    }
+  back(options: { from: 'ui' | 'backButton' } ) {
+    // const fromBackButton = options.from === 'backButton'
+    // if( fromBackButton ) {
+    //   this.backEventSub.unsubscribe()
+    // }
     const sub = this.confirm
       .open({
         type: 'regular',
@@ -152,14 +152,14 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         if (res) {
           this.nav.navigateBack(['server','chain-list'], { replaceUrl: true })
         } else {
-          if( fromBackButton ) {
-            // todo: 重新订阅，换个优雅的写法
-            this.backEventSub = this.appService.backEvent.subscribe(event => {
-              this.zone.run(() => {
-                this.back({from:'backButton'})
-              })
-            })
-          }
+          // if( fromBackButton ) {
+          //   // todo: 重新订阅，换个优雅的写法
+          //   this.backEventSub = this.appService.backEvent.subscribe(event => {
+          //     this.zone.run(() => {
+          //       this.back({from:'backButton'})
+          //     })
+          //   })
+          // }
         }
       })
   }
@@ -167,13 +167,13 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     this.currentPage = 'none'
     try {
       switch (this.tabGroup.selectedIndex) {
-        // 运行情况
-        case 0: {
-          await this.nodeListStat.reload()
-          break;
-        }
+        // // 运行情况
+        // case 0: {
+        //   await this.nodeListStat.reload()
+        //   break;
+        // }
         // 节点管理
-        case 1: {
+        case 0: {
           this.currentPage = 'node'
           // 下拉刷新触发，其他时候均为主动触发
           if (event) {
@@ -185,17 +185,17 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
           break
         }
         // 身份管理
-        case 2: {
+        case 1: {
           this.currentPage = 'identity'
           await this.nodeListIdentity.reload(); break;
         }
         // 版本管理
-        case 3: {
+        case 2: {
           this.currentPage = 'version'
           await this.nodeListVersion.reload(); break;
         }
         // 数据分析
-        case 4: await this.nodeListDa.reload(); break;
+        case 3: await this.nodeListDa.reload(); break;
       }
     } finally {
       if (event) event.target.complete()
@@ -204,7 +204,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
 
 
   onContentScroll() {
-    if (this.tabGroup.selectedIndex !== 1) {
+    if (this.currentPage !== 'node') {
       this.showStickMenu = false
       this.fixListHeader = false
       return

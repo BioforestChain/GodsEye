@@ -44,6 +44,7 @@ const CODES = {
 type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
 export interface NodeUpdateInfo extends NodeDetail{
   upgradeStatus: UpgradeStatus
+  failedReason?: string
   progress: number
   channel?: SocketIOClient.Socket
 }
@@ -77,6 +78,7 @@ export class NodeUpdateHelper {
       return
     }
     if (!node.channel) {
+      node.failedReason = '连接节点升级服务失败'
       node.upgradeStatus = 'fail'
       return
     }
@@ -126,6 +128,7 @@ export class NodeUpdateHelper {
           console.log(data)
           // 更新失败
           node.upgradeStatus = 'fail'
+          node.failedReason = CODES[data.progressCode]
           isFinished = true
         }
         if (isFinished) {
@@ -138,9 +141,9 @@ export class NodeUpdateHelper {
     })
   }
   // will return {channel, updating}
-  async checkStatus(node): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
+  async checkStatus(node, updateServicePort: number): Promise<{ channel: SocketIOClient.Socket; updating: boolean }> {
     log(node, 'connecting')
-    const channel = socket(`ws://${node.hostname}:19007/`, {
+    const channel = socket(`ws://${node.hostname}:${updateServicePort}/`, {
       reconnection: false,
     })
     return new Promise((resolve, reject) => {
@@ -163,6 +166,7 @@ export class NodeUpdateHelper {
           resolve(data.data)
         } else {
           logError(node, `C${data.error.code}`, `check for update fail`)
+          node.failedReason = CODES[`C${data.error.code}`]
           resolve(null)
         }
       })
@@ -186,6 +190,7 @@ export class NodeUpdateHelper {
         console.log(data)
         if (data.success === false) {
           logError(node, `C${data.error.code}`, `update fail`)
+          node.failedReason = CODES[`C${data.error.code}`]
           node.upgradeStatus = 'fail'
         }
         resolve(data)

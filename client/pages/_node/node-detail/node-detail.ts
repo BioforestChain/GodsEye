@@ -34,6 +34,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
 
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
+  updatePorts = this.appService.getPortConfig()
   id: string
   node: LocalNodeInfo
   nodeListSub
@@ -101,9 +102,17 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
   }
   @asyncLoadingGenerator()
   async upgradeNode() {
-    const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node)
+    if(!this.updatePorts[this.node._id]){
+      await this.nodeService.setUpdatePortForNode(this.node._id)
+    }
+    const updateServicePort = this.appService.getPortConfig()[this.node._id]
+    if( !updateServicePort ) {
+      this.snackBar.error('获取节点升级服务失败')
+      return
+    }
+    const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node, updateServicePort)
     if (!channel) {
-      this.snackBar.error('更新失败')
+      this.snackBar.error('连接节点升级服务失败')
       return
     }
     const info = await this.nodeUpdateHelper.checkForUpdate(channel, this.node)
