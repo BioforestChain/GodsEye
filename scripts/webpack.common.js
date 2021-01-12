@@ -7,6 +7,8 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const dayjs = require('dayjs')
 
 const baseDir = helpers.baseDir
+const BUILD_VERSION = dayjs().format('YYMMDD')
+console.log(`build version is ${BUILD_VERSION}`)
 
 module.exports = function ({ env }) {
   const isProd = env === 'production'
@@ -119,12 +121,12 @@ module.exports = function ({ env }) {
         ENV: JSON.stringify(env),
         PORT: JSON.stringify(helpers.port),
         HOST: JSON.stringify(helpers.host),
-        BUILD_VERSION: dayjs().format('YYMMDD'),
         TEST_DATA: JSON.stringify( isProd ? {} : { email: 'bngj@bnqkl.net', password: 'Qq1234' } ),
       }),
       new HtmlWebpackPlugins({
         template: `${baseDir}/client/index.html`,
         filename: 'index.html',
+        title: `上帝之眼v${BUILD_VERSION}`,
         inject: 'body',
         xhtml: true,
         minify: true,
