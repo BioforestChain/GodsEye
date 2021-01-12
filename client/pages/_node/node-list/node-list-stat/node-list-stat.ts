@@ -6,7 +6,7 @@ import { AppService } from '@app/app.service'
 import { LoadingController, NavController } from '@ionic/angular'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
-import echarts from 'echarts'
+import { init as echartsInit } from 'echarts'
 import { DatePipe, formatDate, NumberFormatStyle } from '@angular/common'
 import { AnimationDuration, NODE_LIST_TYPE } from '@helpers/constants'
 import { NodeStatService, StatNode } from '@pages/_node/node-stat.service'
@@ -91,7 +91,7 @@ export class NodeListStat {
 
   private createLineGraph(el: ElementRef) {
     // const { clientWidth, clientHeight } = el.nativeElement
-    const c = echarts.init(el.nativeElement)
+    const c = echartsInit(el.nativeElement)
 
     return c
   }
@@ -205,7 +205,7 @@ export class NodeListStat {
 
   private createPieGraph(el: ElementRef) {
     // const { clientWidth, clientHeight } = el.nativeElement
-    const c = echarts.init(el.nativeElement)
+    const c = echartsInit(el.nativeElement)
 
     c.setOption({
       series: [

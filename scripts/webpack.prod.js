@@ -1,18 +1,19 @@
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
-const webpackMerge = require('webpack-merge');
+const { merge } = require('webpack-merge');
 const commonConfig = require('./webpack.common.js');
 const helpers = require('./helpers');
 const baseDir = helpers.baseDir;
 const ENV = 'production';
 const fs = require('fs')
 
-module.exports = webpackMerge(commonConfig({ env: ENV }), {
+module.exports = merge(commonConfig({ env: ENV }), {
   mode: ENV,
   output: {
     path: `${baseDir}/www`,
     filename: '[name].[chunkhash].bundle.js',
-    chunkFilename: '[name].[chunkhash].chunk.js'
+    chunkFilename: '[name].[chunkhash].chunk.js',
+    publicPath: './'
   },
   module: {
     rules: [
@@ -29,7 +30,7 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
   plugins: [
     // { filename: '[name]-[hash].css', chunkFilename: '[name]-[chunkhash].css' }
     new MiniCssExtractPlugin({
-      filename: '[name].[hash].css',
+      filename: '[name].[chunkhash].css',
       chunkFilename: '[name].[chunkhash].css'
     }),
     // function custom() {
@@ -45,7 +46,8 @@ module.exports = webpackMerge(commonConfig({ env: ENV }), {
       new TerserPlugin({
         terserOptions: {
           ecma: 6,
-          warning: true,
+          // 选项不支持了。 所以注释了
+          // warning: true,
           compress: {
             pure_getters: true,
             passes: 2
