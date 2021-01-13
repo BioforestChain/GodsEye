@@ -49,7 +49,7 @@
         <div class="item">{{ form.controls['nodeIds'].value.length || '请选择' }}<span class="i-icon icon_more"></span></div>
       </div>
       <ul class="popup-content-view" *ngIf="mode === 'view'">
-        <li *ngFor="let item of nodes">{{ item.nodeName }}: {{ item.nodeHostname }}</li>
+        <li *ngFor="let item of nodes">{{ item.nodeName }}{{ item.nodeName && item.nodeName.length > 0 ? ':' : '' }} {{ item.nodeHostname }}</li>
       </ul>
       <mat-error *ngIf="execNodeHasError">
         未选择任何节点

@@ -70,6 +70,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
+    window.closeHint()
   }
   @asyncLoadingGenerator()
   async initNodeConfig() {

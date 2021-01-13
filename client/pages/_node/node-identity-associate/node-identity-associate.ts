@@ -179,6 +179,12 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     }
   }
   async submit() {
+    await this.confirm.open({
+      type:'regular',
+      btn2:'确定',
+      content:'批量关联身份时，会按顺序逐个分配，所以有存在有节点少分配1个的情况'
+    }).afterClosed().toPromise()
+    
     this.selectedIdentityList = this.selectionIdentityList.selectedOptions.selected.map(item => item.value)
     this.selectedNodeList = this.selectionNodeList.selectedOptions.selected.map(item => item.value)
     if (this.selectedIdentityList < this.selectedNodeList) {

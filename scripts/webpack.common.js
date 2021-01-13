@@ -1,5 +1,5 @@
 const helpers = require('./helpers')
-const HtmlWebpackPlugins = require('html-webpack-plugin')
+const HtmlWebpackPlugin = require('html-webpack-plugin')
 const AngularCompilerPlugin = require('@ngtools/webpack').AngularCompilerPlugin
 const CopyWebpackPlugin = require('copy-webpack-plugin')
 const DefinePlugin = require('webpack').DefinePlugin
@@ -7,8 +7,6 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const dayjs = require('dayjs')
 
 const baseDir = helpers.baseDir
-const BUILD_VERSION = dayjs().format('YYMMDD')
-console.log(`build version is ${BUILD_VERSION}`)
 
 module.exports = function ({ env }) {
   const isProd = env === 'production'
@@ -123,10 +121,13 @@ module.exports = function ({ env }) {
         HOST: JSON.stringify(helpers.host),
         TEST_DATA: JSON.stringify( isProd ? {} : { email: 'bngj@bnqkl.net', password: 'Qq1234' } ),
       }),
-      new HtmlWebpackPlugins({
+      new HtmlWebpackPlugin({
         template: `${baseDir}/client/index.html`,
+        templateParameters: {
+          cordovaScript: !isProd ? '' : `<script src="cordova.js"></script>`
+        },
         filename: 'index.html',
-        title: `上帝之眼v${BUILD_VERSION}`,
+        title: `上帝之眼v${dayjs().format('YYMMDD')}`,
         inject: 'body',
         xhtml: true,
         minify: true,

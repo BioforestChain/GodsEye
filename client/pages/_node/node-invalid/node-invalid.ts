@@ -93,6 +93,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   }
   back() {
     if (this.step === 2 || this.step === 3) {
+      this.form.patchValue( { nodePassword: '' } )
       this.step = 1
     } else if (this.step === 1) {
       this.nav.back()

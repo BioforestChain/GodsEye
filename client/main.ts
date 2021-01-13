@@ -5,6 +5,10 @@ import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
 import { enableDebugTools } from '@angular/platform-browser'
 import { AppModule } from '@app/app.module'
 
+window.closeHint = function() {
+  window.dispatchEvent(new CustomEvent('onclosehintrequest'))
+}
+
 function main() {
   let modulePromise: any = null
   // @ts-ignore

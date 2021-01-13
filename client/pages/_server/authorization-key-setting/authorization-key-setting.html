@@ -1,16 +1,26 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <a class="title-right" [class.disabled]="this.form.status !== 'VALID'" (click)="save()">保存</a>
+    <a class="title-right" *ngIf="isEditing && form.status==='VALID'" (click)="save()">保存</a>
+    <a class="title-right" *ngIf="isEditing && form.status!=='VALID'" (click)="isEditing=false">取消</a>
+    <a class="title-right" *ngIf="!isEditing" (click)="isEditing=true">重置密钥</a>
     <ion-title>授权密钥</ion-title>
   </ion-toolbar>
 </ion-header>
 <ion-content class="common bg2">
-  <form class="common" #formDirective [formGroup]="form" autocomplete="off">
+  <form class="common" #formDirective [formGroup]="form" autocomplete="off" *ngIf="isEditing">
     <div class="item-textarea">
       <div class="label">授权密钥</div>
       <div class="item">
         <ion-textarea formControlName="secret" rows="6" placeholder="请输入授权密钥。由于密钥为关键信息，保存后密钥将隐藏不展示。"></ion-textarea>
+      </div>
+    </div>
+  </form>
+  <form class="common" #formDirective [formGroup]="form" autocomplete="off" *ngIf="!isEditing">
+    <div class="item-textarea">
+      <div class="label">授权公钥</div>
+      <div class="item">
+        <ion-textarea readonly rows="6" [placeholder]="publicKey"></ion-textarea>
       </div>
     </div>
   </form>

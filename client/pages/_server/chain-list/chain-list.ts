@@ -107,7 +107,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
   }
   async getAuthorizeKey() {
     const res = await this.api.getAuthorizeKey()
-    this.hasAuthorizationKey = res.data
+    this.hasAuthorizationKey = res.data && res.data.length > 0
   }
   goDetail(item) {
     // console.log(magic)
