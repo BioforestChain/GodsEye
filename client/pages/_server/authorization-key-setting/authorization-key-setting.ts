@@ -15,11 +15,13 @@ import './authorization-key-setting.scss'
   selector: 'authorization-key-setting',
   templateUrl: 'authorization-key-setting.html',
 })
-export class AuthorizationKeySetting {
+export class AuthorizationKeySetting implements ViewWillEnter {
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     secret: new FormControl('', [Validators.required]),
   })
+  publicKey: string
+  isEditing = false
   constructor(
     private api: Api,
     private loadingController: LoadingController,
@@ -28,10 +30,22 @@ export class AuthorizationKeySetting {
     private appService: AppService,
     private db: DB
   ) {}
+  async ionViewWillEnter() {
+    const res = await this.api.getAuthorizeKey()
+    this.publicKey = res.data
+    if (res.code !== 0) {
+      this.snackBar.error(`r_${res.code}`)
+      this.nav.back()
+    }
+    if (!this.publicKey) {
+      // 没有公钥的话， 就直接进入编辑模式
+      this.isEditing = true
+    }
+  }
   @asyncLoadingGenerator()
   async save() {
     if (this.form.status !== 'VALID') {
-      this.snackBar.error('密匙不能为空。')
+      this.snackBar.error('密钥不能为空。')
       return
     }
     const userInfo = this.appService.getUserInfo()

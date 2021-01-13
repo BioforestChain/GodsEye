@@ -522,8 +522,11 @@ export class Api {
   setAuthorizeKey(params: { key: string, address: string }) {
     return this.ajax.put('/authorize/key', params)
   }
-  // 获取授权用密钥
-  getAuthorizeKey() {
+  /**
+   * 获取授权用密钥
+   * @returns 返回公钥 
+   */
+  getAuthorizeKey() : Promise<ApiResponse<string>>{
     return this.ajax.get('/authorize/key')
   }
   // 给序列码授权
