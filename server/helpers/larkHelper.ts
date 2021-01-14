@@ -7,8 +7,8 @@ import { BFChainGodEyes } from '../typings/types'
 
 const { ACCESSTOKEN_URL, SENDMSG_URL, APPSECRET } = LARK_CONFIG
 // const GROUPID = process.env.NODE_ENV === 'dev' ? LARK_CONFIG.DEV_GROUPID : LARK_CONFIG.PROD_GROUPID
-const GROUPID = LARK_CONFIG.DEV_GROUPID
-// const GROUPID = LARK_CONFIG.PROD_GROUPID
+const GROUPID = LARK_CONFIG.TEST_GROUPID
+// const GROUPID = LARK_CONFIG.MAIN_GROUPID
 // /**获取飞书机器人的access_token */
 // const ACCESSTOKEN_URL = 'https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal/'
 // /**通过机器人发送信息 */

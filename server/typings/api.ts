@@ -1,7 +1,3 @@
-// type ApiType = {
-//     [apiTag in BFChainGodEyes.API_TAGS]: object
-// }
-
 export interface Apis {
     /**登录 */
     LOGIN: {
@@ -56,7 +52,6 @@ export interface Apis {
         request: {
             body: {}
             query: {
-                // 'gensisBlock.signature'?: object
                 offset?: number
                 limit?: number
             }
@@ -104,6 +99,7 @@ export interface Apis {
     /**获取验证码 */
     GET_VERIFICATION_CODE: {
         request: {
+            body: {}
             query: {
                 email: string
             }
@@ -122,7 +118,10 @@ export interface Apis {
     /**重置用户密码 */
     RESET_USER_PASSWORD: {
         request: {
-            body: { email: string; newPassword: string }
+            body: {
+                email: string
+                newPassword: string
+            }
             query: {}
         }
     }
@@ -228,12 +227,13 @@ export interface Apis {
             query: {}
         }
     }
-    /**添加身份 */
-    // ADD_IDENTITY:}
     /**获取身份列表 */
     GET_IDENTITY_LIST: {
         request: {
-            body: { gensisBlockSignature: string; nodeIds?: string[] }
+            body: {
+                gensisBlockSignature: string
+                nodeIds?: string[]
+            }
             query: {}
         }
     }
@@ -255,7 +255,10 @@ export interface Apis {
     /**批量绑定身份 */
     BIND_IDENTITY_BATCH: {
         request: {
-            body: { nodeIds: string[]; gensisBlockSignature: string }
+            body: {
+                nodeIds: string[]
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
@@ -289,7 +292,10 @@ export interface Apis {
     /**批量删除身份 */
     DELETE_IDENTITY_BATCH: {
         request: {
-            body: { ids: string[]; gensisBlockSignature: string }
+            body: {
+                ids: string[]
+                gensisBlockSignature: string
+            }
             query: {}
         }
     }
@@ -348,8 +354,6 @@ export interface Apis {
             query: {}
         }
     }
-    // /**解绑链 */
-    // UNBIND_CHAIN:}
     /**上传安装包 */
     UPLOAD_PACKAGE: {
         request: {
@@ -602,7 +606,10 @@ export interface Apis {
     /**下载前端apk */
     DOWNLOAD_APK: {
         request: {
-            query: { filename: string }
+            body: {}
+            query: {
+                filename: string
+            }
         }
     }
     /**批量配置节点 */
@@ -641,7 +648,14 @@ export interface Apis {
     ASSOCIATE_IDENTITY_AND_NODE: {
         request: {
             body: {
-                datas: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } }
+                datas: {
+                    [nodeId: string]: {
+                        [address: string]: {
+                            key: string
+                            secondKey?: string
+                        }
+                    }
+                }
                 gensisBlockSignature: string
             }
             query: {}
@@ -838,5 +852,6 @@ export interface Apis {
             }
         }
     }
+    /**空 */
     null: {}
 }
