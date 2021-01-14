@@ -295,8 +295,6 @@ export const API_OPTION = {
     GET_NODE_LIST: { method: HTTP_METHODS.GET, path: '/node/list', auth: 4 },
     /**批量刪除节点 */
     DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: '/node/batch', auth: 4 },
-    /**添加身份 */
-    // ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 4 },
     /**获取身份列表 */
     GET_IDENTITY_LIST: { method: HTTP_METHODS.POST, path: '/node/identity/getList', auth: 4 },
     /**批量添加身份 */
@@ -317,8 +315,6 @@ export const API_OPTION = {
     CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: '/node/changePassword/batch', auth: 4 },
     /**绑定链 */
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/bindChain/batch', auth: 4 },
-    // /**解绑链 */
-    // UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
     /**上传安装包 */
     UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: '/package', auth: 4 },
     /**删除版本 */
@@ -371,8 +367,6 @@ export const API_OPTION = {
     SET_IDENTITY_ENCRYPTED_SECRET_BATCH: { method: HTTP_METHODS.PUT, path: '/node/identity/setEncryptedSecrets/batch', auth: 4 },
     /**关联节点和身份 */
     ASSOCIATE_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/associate', auth: 4 },
-    // /**设置节点hostname */
-    // SET_NODE_HOSTNAME: { method: HTTP_METHODS.PUT, path: '/node/hostname', auth: 4 },
     /**解除关联 */
     DISSOCIATED_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: '/node/identity/dissociated', auth: 4 },
     /**设置授权用密钥 */
@@ -397,8 +391,6 @@ export const API_OPTION = {
     GET_SCHEDULED_TASK_TEMPLE: { method: HTTP_METHODS.GET, path: '/task/temple', auth: 4 },
     /**获取问题节点信息(数量) */
     GET_PROBLEMTIC_NODE_INFO: { method: HTTP_METHODS.GET, path: '/problemticNode/info', auth: 4 },
-    // /**获取问题节点详情 */
-    // GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: 4 },
     /**设置提醒配置 */
     SET_NOTICE_CONFIG: { method: HTTP_METHODS.PUT, path: '/notice/config', auth: 4 },
     /**获取提醒配置 */
@@ -412,6 +404,14 @@ export const API_OPTION = {
     /**获取总收益 */
     GET_TOTAL_PROFITS: { method: HTTP_METHODS.GET, path: '/profits/total', auth: 4 },
 }
+// /**获取问题节点详情 */
+// GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: 4 },
+// /**设置节点hostname */
+// SET_NODE_HOSTNAME: { method: HTTP_METHODS.PUT, path: '/node/hostname', auth: 4 },
+// /**解绑链 */
+// UNBIND_CHAIN: { method: HTTP_METHODS.PUT, path: '/user/unbindChain/batch', auth: 4 },
+/**添加身份 */
+// ADD_IDENTITY: { method: HTTP_METHODS.POST, path: '/node/identity', auth: 4 },
 
 export enum CHAIN_API_PATH {
     /**批量绑定受托人 */
@@ -530,9 +530,9 @@ export const LARK_CONFIG = {
     /**获取群id */
     GETGROUPLIST_URL: 'https://open.feishu.cn/open-apis/chat/v4/list',
     /**上线敢死队的id */
-    PROD_GROUPID: 'oc_ab703a5f429381a37b2df50ff757c5d0',
+    MAIN_GROUPID: 'oc_ab703a5f429381a37b2df50ff757c5d0',
     /**上帝之眼群id */
-    DEV_GROUPID: 'oc_cc5081aba52b1d2923615ab9f1fc27e0',
+    TEST_GROUPID: 'oc_cc5081aba52b1d2923615ab9f1fc27e0',
     /**机器人的appid */
     APPSECRET: {
         app_id: 'cli_9e0a23b479a8d00e',
@@ -541,7 +541,7 @@ export const LARK_CONFIG = {
 }
 
 /**项目版本 */
-export const VERSION = '1.1.0'
+export const VERSION = '1.1.1'
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000

@@ -15,7 +15,8 @@
     "start:client": "npm run webpack-dev-server -- --config scripts/webpack.dev.js --progress --profile --watch --color",
     "build:client": "rimraf www && npm run webpack -- --config scripts/webpack.prod.js --progress --profile --color",
     "webpack-dev-server": "node --max_old_space_size=8192 node_modules/webpack-dev-server/bin/webpack-dev-server.js",
-    "webpack": "node --max_old_space_size=8192 node_modules/webpack/bin/webpack.js"
+    "webpack": "node --max_old_space_size=8192 node_modules/webpack/bin/webpack.js",
+    "doc": "node ./scripts/docMaker.js"
   },
   "bin": "./build/index.js",
   "author": "BFChain Team",
@@ -29,7 +30,7 @@
     "@angular/platform-browser": "^11.0.7",
     "@angular/platform-browser-dynamic": "^11.0.7",
     "@angular/router": "^11.0.7",
-    "@bfchain/coretools": "^1.8.3",
+    "@bfchain/coretools": "^1.7.20",
     "@bfchain/peer-license": "^2.0.1",
     "@ionic/angular": "^5.5.2",
     "@koa/cors": "^3.1.0",

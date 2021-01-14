@@ -22,6 +22,6 @@ export class AuthorizingNode {
         if (!passwordInfo) throw new CustomError(RESPONSE_CODE.SUPER_ADMIN_NOT_EXIST)
         const licenseSecret = cryptoUtil.aes256Decrypt(keyInfo.key, passwordInfo.password)
         const resultBuffer = await bfchainPeerLicense.createLicenseByCode(sequenceCode, licenseSecret)
-        return resultBuffer.toString()
+        return resultBuffer
     }
 }

@@ -4,7 +4,7 @@ import { BaseUtil } from '../helpers/utils/baseUtil'
 import * as path from 'path'
 import * as fs from 'fs'
 import { LogOpHelper } from '../helpers/logOpHelper'
-import { BFChainGodEyes } from '../typings/types'
+import { cryptoUtil } from '../helpers/utils/cryptoUtil'
 import { logger } from '../logger'
 import { baseUtil } from '../helpers/utils'
 import { NodeDB } from '../db/nodeDB'
@@ -304,7 +304,7 @@ export class LocalOp {
             if (use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
             const versionNumber = this.__baseUtil.getVersionNumber(version)
-            const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber }, { _id: false, versionNumber: 1 })
+            const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber, gensisBlockSignature }, { _id: false, versionNumber: 1 })
             if (isExistVersion) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_ALREADY_EXIST, `version:${version} use:${use} os:${os} already exist`)
             const packageFiles = ctx.request.files!['packageFiles'] as any
             const pictures = ctx.request.files!['pictures'] as any
@@ -639,7 +639,7 @@ export class LocalOp {
     async setNodeProps(ctx: KoaContext<'SET_NODE_PROPS'>) {
         const { name, id, host } = ctx.request.body
         const { role, uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1 })
+        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1, creator: 1 })
         if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
         const { gensisBlockSignature } = nodeInfo
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -785,8 +785,9 @@ export class LocalOp {
     @SetApiTag('GET_AUTHORIZATION_KEY')
     async getAuthorizationKey(ctx: KoaContext<'GET_AUTHORIZATION_KEY'>) {
         const doc = await this.__authorizationKeyDB.model.findOne({})
+        const result = doc ? (await cryptoUtil.createSecretKeypair(doc.key)).publicKey.toString('hex') : undefined
         // if (!doc) throw new CustomError(RESPONSE_CODE.AUTHORIZATION_KEY_NOT_SET)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, !!doc)
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
     @SetApiTag('AUTHORIZE')
@@ -805,6 +806,9 @@ export class LocalOp {
             const data = await this.__authorizingNode.authorize(sequenceCode)
             await this.__authorizeRecordDB.model.updateOne({ sequenceCode }, updateData, { upsert: true })
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data)
+            // ctx.type = 'application/json'
+            // ctx.set('Content-Disposition', `attachment;filename=peerLicense.data1`)
+            // ctx.body = data
         } catch (e) {
             updateData.status = AUTHORIZE_STATUS.fail
             updateData.message = format(e)

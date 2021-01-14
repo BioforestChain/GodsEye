@@ -55,7 +55,6 @@ export class NodeProfitTaskManager {
                         if (result && result.success && result.data) {
                             profit = await this.getTotal(result.data)
                         } else if (cutDayCount >= 2) {
-                            console.log(hostname, cutDayCount, thisDate, result)
                             profit = '0'
                         }
                         if (profit !== '') {
