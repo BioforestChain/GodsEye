@@ -1,16 +1,14 @@
 import { Directive, HostListener, Input } from '@angular/core'
 import { MatDialogRef } from '@angular/material/dialog'
-import { NavigationStart, Router } from '@angular/router'
 import { ConfirmDialog } from '@components/confirm-dialog/confirm-dialog'
 import { Confirm } from '@helpers/confirm'
-import { NavController } from '@ionic/angular'
 import { fromEvent } from 'rxjs'
 
 @Directive({
   selector: '[appHint]',
 })
 export class HintDirective {
-  constructor(private confirm: Confirm, private nav: NavController) {
+  constructor(private confirm: Confirm) {
     this.eventSub = fromEvent<CustomEvent<undefined>>(window,'onclosehintrequest').subscribe(e=>{
       this.eventSub.unsubscribe()
       if(this.dialogRef){
