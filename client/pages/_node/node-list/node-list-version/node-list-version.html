@@ -1,4 +1,4 @@
-<ul class="version-list">
+<ul class="version-list" [appLoading]="loading" [backDrop]="versionList && versionList.length>0">
   <li *ngFor="let item of versionList; let i = index">
     <ion-slides
       [options]="{ slidesPerView: 'auto', allowSlideNext: true, allowSlidePrev: true }"

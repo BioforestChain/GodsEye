@@ -4,7 +4,7 @@
     <ion-title>链管理</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <ul class="common-list selection-list">
     <div class="split-block"></div>
     <li class="item" *ngFor="let item of chainList">

@@ -16,6 +16,7 @@ export class NodeListModalIdentityDelete {
   @Input() identityList = []
   selectedList
   chainInfo = this.appService.getChainInfo()
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -59,10 +60,12 @@ export class NodeListModalIdentityDelete {
       if (res) this.toDelete()
     })
   }
-  @asyncLoadingGenerator()
+  
   async toDelete() {
+    this.loading = true
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.batchDeleteNodeIdentity({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, ids: this.selectedList.map(item => item._id) })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`删除成功`)
       this.back(true)

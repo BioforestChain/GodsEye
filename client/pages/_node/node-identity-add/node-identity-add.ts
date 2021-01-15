@@ -44,6 +44,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
   @ViewChild('nodeInput') nodeInput
   file: null | File
   errorMessage: null | string
+  loading = false
   get canSubmitBatch() {
     if (this.errorMessage) return false
     if (!this.file) return false
@@ -76,7 +77,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
     this.groups.splice(this.groups.findIndex((item) => item.key === key), 1)
     this.form.removeControl(key)
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (this.form.status === 'INVALID') return
     const accounts = []
@@ -98,6 +99,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
   async submitBatch() {
     if (!this.file) return
     try {
+      this.loading = true
       const json: any = await getFileJson(this.file)
       if (!Array.isArray(json)) return (this.errorMessage = '文件格式不对，未读取到任何身份')
       console.log(json)
@@ -119,10 +121,13 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
     } catch (e) {
       console.error(e)
       this.errorMessage = '文件解析失败'
+    } finally {
+      this.loading = false
     }
   }
-  @asyncLoadingGenerator()
+  
   async batchAddIdentity(accounts) {
+    this.loading = true
     const identityDatas = {}
     const { password } = await this.db.users.getUser(this.userInfo.uid)
     for (const account of accounts) {
@@ -137,6 +142,7 @@ export class NodeIdentityAdd implements ViewWillEnter, ViewWillLeave {
       identityDatas,
     }
     const res = await this.api.batchAddNodeIdentity(params)
+    this.loading = false
     if (res.code === 0) {
       this.result = res.data
       this.step = 3

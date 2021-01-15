@@ -9,7 +9,7 @@
     <ion-title>账户的最终权益值</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field floatLabel="always">
       <div class="label">{{ 'address' | fanyi }}</div>

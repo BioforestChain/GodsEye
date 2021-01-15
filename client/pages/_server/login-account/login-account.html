@@ -4,7 +4,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="bg1">
+<ion-content class="bg1" [appLoading]="loading" [useInContent]="true">
   <div class="title title-type-highlight">{{ 'loginAccount' | fanyi }}</div>
   <form class="common" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field [floatLabel]="'always'">

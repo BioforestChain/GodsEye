@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common bg2">
+<ion-content class="common bg2" [appLoading]="loading" [useInContent]="true">
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
@@ -22,7 +22,7 @@
       </div>
     </li>
   </ul>
-  <div class="empty" *ngIf="scheduledTaskList && scheduledTaskList.length === 0">计划任务列表为空</div>
+  <div class="empty" *ngIf="scheduledTaskList.length === 0">计划任务列表为空</div>
   <div slot="fixed" class="common-add" routerLink="/node/schedule-add/add/null" routerDirection="forward"></div>
 </ion-content>
 

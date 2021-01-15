@@ -43,6 +43,7 @@ export class LoginReset {
   public isShowPasswordOld = false
   public email
   private userInfo: UserInfo
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -83,9 +84,9 @@ export class LoginReset {
     return false
   }
 
-  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
+    this.loading = true
     if (this.email === 'null') { // 修改密码
       const { oldPassword, newPassword } = this.form.value
       const accounts = {}
@@ -108,6 +109,7 @@ export class LoginReset {
         }
       }
       const res = await this.api.changePassword({ oldPassword: await cryptoSha256(oldPassword), newPassword: await cryptoSha256(newPassword), accounts })
+      this.loading = false
       if (res.code === 0) {
         this.snackBar.success('l_passwordModifySuccess')
         this.nav.navigateBack(['server', 'login-account'], { replaceUrl: true})
@@ -119,6 +121,7 @@ export class LoginReset {
     } else { // 重置密码
       const newPassword = await cryptoSha256(this.form.value.newPassword)
       const res = await this.api.resetPassword({ email: this.email, newPassword })
+      this.loading = false
       if (res.code === 0) {
         this.snackBar.success('l_passwordResetSuccess')
         this.nav.navigateBack(['server', 'login-account'], { replaceUrl: true})

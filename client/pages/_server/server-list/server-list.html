@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common">
+<ion-content class="common" [appLoading]="loading" [useInContent]="true">
   <div slot="fixed" class="common-add" (click)="handleAddServer()"></div>
   <ion-refresher slot="fixed" (ionRefresh)="reloadServers($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>

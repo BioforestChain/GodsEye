@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content >
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="split-block"></div>
   <form class="config-form"  [class.disabled]="mode === 'view'" #formDirective [formGroup]="form" autocomplete="off">
     <div class="item-input">

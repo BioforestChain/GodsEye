@@ -61,6 +61,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   @ViewChild('nodeInput') nodeInput
   node: null | File
   errorMessage: null | string
+  loading = false
   get canSubmitBatch() {
     if (this.errorMessage) return false
     if (!this.node) return false
@@ -135,17 +136,18 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     this.snackBar.success('成功添加' + count + '个')
   }
 
-  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
+    this.loading = true
     const hosts = Object.keys(this.form.value).map(x => this.form.value[x])
     this.appendPeers(hosts)
     this.switchToListPage()
+    this.loading = false
   }
 
-  @asyncLoadingGenerator()
   async submitBatch() {
     if (!this.node) return
+    this.loading = true
     try {
       const json: any = await new Promise((resolve, reject) => {
         const reader = new FileReader()
@@ -177,6 +179,9 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     } catch (e) {
       console.error(e)
       this.errorMessage = '文件解析失败'
+    }
+    finally {
+      this.loading = false
     }
   }
   addHost() {

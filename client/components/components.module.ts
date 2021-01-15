@@ -23,6 +23,7 @@ import { ContentTip } from './content-tip/content-tip'
 import { NodeDelay } from './node-delay/node-delay'
 import { StatItem } from './stat-item/stat-item'
 import { ResultPage } from './result-page/result-page'
+import { TitleRightButton } from './title-right-button/title-right-button'
 
 const components = [
   ConfirmDialog,
@@ -32,7 +33,8 @@ const components = [
   ContentTip,
   NodeDelay,
   StatItem,
-  ResultPage
+  ResultPage,
+  TitleRightButton
 ]
 @NgModule({
   declarations: [...components],

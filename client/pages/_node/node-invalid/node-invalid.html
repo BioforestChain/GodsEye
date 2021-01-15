@@ -4,7 +4,7 @@
     <ion-title>校验密码</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list" [class.hidden]="step !== 1" [@stepTrigger]="step">
     <div class="split-block"></div>
     <div *ngIf="nodeList && nodeList.length > 0">

@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list">
    <content-tip text="仅能删除当前账号添加的身份" type="warn"></content-tip>
     <mat-selection-list #selectionList>

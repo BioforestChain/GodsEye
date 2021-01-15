@@ -12,7 +12,7 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <ul class="chain-list">
+  <ul class="chain-list" [appLoading]="loading" [backDrop]="list && list.length > 0">
     <li *ngFor="let item of list; let i = index">
       <ion-slides
         [options]="{ slidesPerView: 'auto', allowSlideNext: appService.userIsSuperAdmin, allowSlidePrev: appService.userIsSuperAdmin }"

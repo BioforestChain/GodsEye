@@ -9,7 +9,7 @@
     <ion-title>奖励明细</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form" autocomplete="off">
     <div class="range">
       <div class="label">轮次范围<span>(不输入范围则默认全部)</span></div>

@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <form *ngIf="data" class="config-form">
     <div class="item-split"></div>
     <div class="item-display2" (click)="writeToClipboard(data.signature, '已复制事件签名')">

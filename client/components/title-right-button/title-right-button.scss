@@ -1,0 +1,8 @@
+title-right-button {
+  a.title-right {
+    // 禁用样式的 a标签
+    &.disabled {
+      color: $color-text-invalid;
+    }
+  }
+}

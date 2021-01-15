@@ -4,7 +4,7 @@
     <ion-title>链管理员管理</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common">
+<ion-content class="common" [appLoading]="loading" [useInContent]="true">
   <ion-refresher slot="fixed" (ionRefresh)="getChainList($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>

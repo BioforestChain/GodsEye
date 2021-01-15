@@ -20,6 +20,7 @@ export class NoticeManagement implements ViewWillEnter {
     public appService: AppService,
     private loadingController: LoadingController
   ) {}
+  loading = false
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     cpu: new FormControl('', [Validators.required, Validators.min(1), Validators.max(100)]),
@@ -35,12 +36,13 @@ export class NoticeManagement implements ViewWillEnter {
       control.setValue('1')
     }
   }
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    this.loading = true
     Object.keys(this.form.controls).forEach(key=>{
       this.form.controls[key].setErrors(null)
     })
     const res = await this.api.getNoticeConfig()
+    this.loading = false
     if (res.code === 0) {
       this.form.setValue(res.data)
     } else {
@@ -50,13 +52,14 @@ export class NoticeManagement implements ViewWillEnter {
   get canSubmit() {
     return this.form.status === 'VALID'
   }
-  @asyncLoadingGenerator()
   async submit() {
     if (!this.canSubmit) {
       return
     }
+    this.loading = true
     const value = this.form.value
     const res = await this.api.setNoticeConfig(value)
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.back()

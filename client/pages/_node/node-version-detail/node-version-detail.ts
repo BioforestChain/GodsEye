@@ -127,6 +127,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   @ViewChild('imageInput') imageInput
   uploadImages: { index: number; name: string; dataUrl: string; file: File }[] = []
   currentImageViewIndex: number | null = null
+  loading = false
   getVersionImage(name) {
     return this.api.getVersionImageUrl(this.version, this.os, this.gensisBlockSignature, name)
   }
@@ -179,14 +180,16 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       this.form.controls['os'].setValue(v[0].value)
     })
   }
-  @asyncLoadingGenerator()
+  
   async reloadVersionDetail() {
+    this.loading = true
     const res = await this.api.getVersionInfo({
       version: this.version,
       os: this.os,
       use: 1,
       gensisBlockSignature: this.gensisBlockSignature,
     })
+    this.loading = false
     if (res.code === 0) {
       this.versionInfo = res.data
     } else {
@@ -214,11 +217,12 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     }
     this.currentImageViewIndex = null
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (this.form.status !== 'VALID') {
       return false
     }
+    this.loading = true
     const fd = new FormData()
     Object.keys(this.form.value).forEach((k) => {
       fd.append(k, this.form.value[k])
@@ -230,6 +234,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       fd.append('pictures', file)
     })
     const res = await this.api.addVersion(fd)
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('发布成功')
       await this.nodeService.updateVersionList(true)

@@ -9,7 +9,7 @@
     <ion-title>掉块信息</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form" autocomplete="off">
     <div class="range">
       <div class="label">高度范围<span>(不输入范围则默认全部，最低高度 > 1)</span></div>

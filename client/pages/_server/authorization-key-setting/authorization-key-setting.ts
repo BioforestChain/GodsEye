@@ -22,6 +22,7 @@ export class AuthorizationKeySetting implements ViewWillEnter {
   })
   publicKey: string
   isEditing = false
+  loading = false
   constructor(
     private api: Api,
     private loadingController: LoadingController,
@@ -31,7 +32,9 @@ export class AuthorizationKeySetting implements ViewWillEnter {
     private db: DB
   ) {}
   async ionViewWillEnter() {
+    this.loading = true
     const res = await this.api.getAuthorizeKey()
+    this.loading = false
     this.publicKey = res.data
     if (res.code !== 0) {
       this.snackBar.error(`r_${res.code}`)
@@ -42,12 +45,12 @@ export class AuthorizationKeySetting implements ViewWillEnter {
       this.isEditing = true
     }
   }
-  @asyncLoadingGenerator()
   async save() {
     if (this.form.status !== 'VALID') {
       this.snackBar.error('密钥不能为空。')
       return
     }
+    this.loading = true
     const userInfo = this.appService.getUserInfo()
     const { password } = await this.db.users.getUser(userInfo.uid)
 
@@ -55,6 +58,7 @@ export class AuthorizationKeySetting implements ViewWillEnter {
     const address = await getAddressFromSecret(secret, 'b')
     const key = await mapp2pProtocolHelper.encrypt(await cryptoSha256(password), secret)
     const res = await this.api.setAuthorizeKey({ key, address })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.back()
