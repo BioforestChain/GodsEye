@@ -6,7 +6,7 @@
     </ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common no-bg-img" (click)="resetRemoving()">
+<ion-content class="common no-bg-img" (click)="resetRemoving()" [appLoading]="loading" [useInContent]="true">
 <div class="title title-type-highlight">清理路径</div>
 <form class="common" #formDirective [formGroup]="form" autocomplete="off">
   <div class="disk add" (click)="addDiskPath()">

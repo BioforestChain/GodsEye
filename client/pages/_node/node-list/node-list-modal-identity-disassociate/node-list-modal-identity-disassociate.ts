@@ -16,6 +16,7 @@ export class NodeListModalIdentityDisassociate {
   @Input() identityList = []
   selectedList
   chainInfo = this.appService.getChainInfo()
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -59,10 +60,12 @@ export class NodeListModalIdentityDisassociate {
       if (res) this.toDisassociate()
     })
   }
-  @asyncLoadingGenerator()
+  
   async toDisassociate() {
+    this.loading = true
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.dissociatedIdentity({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, ids: this.selectedList.map(item => item._id) })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`解除关联成功`)
       this.back(true)

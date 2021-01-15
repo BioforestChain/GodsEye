@@ -9,7 +9,7 @@
     <ion-title>事件详情</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <form class="common da-form" [class.hidden]="step === 2" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field floatLabel="always">
       <div class="label">{{ '发送者地址' | fanyi }}</div>

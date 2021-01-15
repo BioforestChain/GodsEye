@@ -38,6 +38,7 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   viewMode: 'bounded' | 'unbounded' = 'bounded'
+  loading = false
   get selectedIndex() {
     if (this.viewMode === 'unbounded') {
       return 1
@@ -66,9 +67,11 @@ export class NodeIdentity implements ViewWillEnter, ViewWillLeave {
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
   }
-  @asyncLoadingGenerator()
+  
   async getNodeIdentityList() {
+    this.loading = true
     const res = await this.api.getNodeIdentityList({ nodeIds: [this.node._id], gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    this.loading =false
     if (res.code === 0) {
       this.identityList = res.data || []
     } else {

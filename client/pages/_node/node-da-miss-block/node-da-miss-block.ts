@@ -34,6 +34,7 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
   maxHeight
   sub: Subscription
   isLocalDB: boolean
+  loading = false
 
   constructor(
     private api: Api,
@@ -56,10 +57,12 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
     if (!startHeight || !endHeight) return false
     return startHeight > endHeight
   }
-  @asyncLoadingGenerator()
+  
   async ionViewWillEnter() {
+    this.loading = true
     this.isLocalDB = this.route.snapshot.paramMap.get('type') === 'localDB'
     const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB })
+    this.loading = false
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -72,9 +75,11 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
     if (this.sub) this.sub.unsubscribe()
   }
   exportId
-  @asyncLoadingGenerator()
+  
   async exportExcel() {
+    this.loading = true
     await this.nodeService.exportExcel(this.exportId, this.dataSource, '掉块信息.xlsx')
+    this.loading = false
   }
   transposition(result) {
     // 在这里处理数据，处理成网页上直接展示的；index为表名，aa为字段名
@@ -92,14 +97,16 @@ export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
       })
     })
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
+    this.loading = true
     const value = this.form.value
     const params = { gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 2
     if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daDropBlock(params)
+    this.loading = false
     if (res.code === 0) {
       this.pages.count = res.data.count
       this.transposition(res.data.results)

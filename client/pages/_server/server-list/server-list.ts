@@ -83,6 +83,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
 
   servers: ServerInfo[] = []
   alreadySortedOnlineCount = 0
+  loading = false
 
   getStatIconSuffix(serverInfo: ServerInfo) {
     if (serverInfo.status === 'on') {
@@ -144,6 +145,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     this.servers = [...onServers, ...offServers]
   }
   async reloadServers(event?) {
+    this.loading = true
     if (event) {
       event.target.complete()
     }
@@ -160,13 +162,15 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
     } catch (e) {
       console.error(e)
       this.snackBar.open('loadServerFail', 'close')
+    } finally {
+      this.loading = false
     }
   }
 
   async handleAddServer() {
     this.nav.navigateForward(['server', 'add', 'add'])
   }
-  @asyncLoadingGenerator()
+  
   async deleteServer(name: string) {
     this.confirm
       .open({
@@ -179,6 +183,7 @@ export class ServerList implements ViewWillEnter, ViewWillLeave {
       .afterClosed()
       .subscribe(async x => {
         if (x) {
+          this.loading = true
           await this.db.servers.deleteServer(name)
           await this.reloadServers()
         }

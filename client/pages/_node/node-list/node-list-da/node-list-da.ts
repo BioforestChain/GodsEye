@@ -18,16 +18,18 @@ export class NodeListDa {
   remoteHeight: null | number = null
   remoteHeightResStatus: 1 | 2 | 3 | 4 | 5 // 1未导入 2导入中 3导入完成 4可更新 5无可用数据库
   remoteHeightResDetail
+  loading = false
   constructor(
     private api: Api,
     private snackBar: SnackBar,
     private appService: AppService,
     private loadingController: LoadingController
   ) {}
-  @asyncLoadingGenerator()
   async reload() {
+    this.loading = true
     // 本地数据库
     const localHeightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, localDB: true })
+    this.loading = false
     if (localHeightRes.code === 0) {
       if (localHeightRes.data) {
         this.localHeight = localHeightRes.data
@@ -37,8 +39,10 @@ export class NodeListDa {
     } else {
       this.snackBar.error(`r_${localHeightRes.code}`)
     }
+    this.loading = true
     // 远程数据库
     const remoteHeightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, localDB: false })
+    this.loading = false
     if (remoteHeightRes.code === 0) {
       if (remoteHeightRes.data) {
         this.remoteHeight = remoteHeightRes.data
@@ -49,7 +53,9 @@ export class NodeListDa {
       this.snackBar.error(`r_${remoteHeightRes.code}`)
     }
 
+    this.loading = true
     const remoteDetailRes = await this.api.daGet({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    this.loading = false
     if (remoteDetailRes.code === 0) {
       if (remoteDetailRes.data) {
         this.remoteHeightResDetail = remoteDetailRes.data
@@ -71,9 +77,11 @@ export class NodeListDa {
     }
     console.log(`da status =  ${this.remoteHeightResStatus}`)
   }
-  @asyncLoadingGenerator()
+  
   async daImport() {
+    this.loading = true
     const res = await this.api.daImport({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    this.loading = false
     if (res.code === 0) {
       this.startPollingDaStatus()
       this.remoteHeightResStatus = 2

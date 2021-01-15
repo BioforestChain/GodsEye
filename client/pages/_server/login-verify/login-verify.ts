@@ -23,6 +23,7 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
   public waitingReSend = 60
   public timer
   private lastVCodeSentTime
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -83,18 +84,22 @@ export class LoginVerify implements AfterViewInit, OnDestroy {
       }
     }, 1000)
   }
-  @asyncLoadingGenerator()
+
   async doSendCode() {
+    this.loading = true
     const res = await this.api.verificationCode({ email: this.email, code: this.code })
+    this.loading = false
     if (res.code === 0) {
       this.nav.navigateForward(['server', 'login-reset', this.email], { replaceUrl: true })
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
   }
-  @asyncLoadingGenerator()
+  
   async doGetCode() {
+    this.loading = true
     const res = await this.api.getVerificationCode({ email: this.email })
+    this.loading = false
     if (res.code === 0) {
       this.startTimer()
     } else {

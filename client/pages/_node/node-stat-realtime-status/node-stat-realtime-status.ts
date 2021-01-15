@@ -16,7 +16,7 @@ import { NodeService } from '../node.service'
   selector: 'node-stat-realtime-status',
   templateUrl: 'node-stat-realtime-status.html',
 })
-export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
+export class NodeStatRealtimeStatus implements AfterViewInit {
   animationDuration = AnimationDuration
 
   viewIndex = 0
@@ -52,6 +52,7 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
   list = []
   isSearching = false
   searchQuery
+  loading = false
   ngAfterViewInit() {
     this.changeDetector.detectChanges()
   }
@@ -78,11 +79,13 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
     this.viewIndex = i
   }
 
-  @asyncLoadingGenerator()
+  
   async submitSearch(query?: string) {
+    this.loading = true
     this.searchQuery = query
     this.list = []
     this.isSearching = false
+    this.loading = false
   }
 
   async updateSystemStatus() {
@@ -102,7 +105,4 @@ export class NodeStatRealtimeStatus implements ViewWillEnter, AfterViewInit {
       }
     })
   }
-
-  @asyncLoadingGenerator()
-  async ionViewWillEnter() {}
 }

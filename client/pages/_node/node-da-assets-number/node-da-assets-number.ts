@@ -45,6 +45,7 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   maxHeight
   sub: Subscription
   isLocalDB: boolean
+  loading = false
 
   constructor(
     private api: Api,
@@ -68,10 +69,12 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     if (!startHeight || !endHeight) return false
     return startHeight > endHeight
   }
-  @asyncLoadingGenerator()
+  
   async ionViewWillEnter() {
+    this.loading = true
     this.isLocalDB = this.route.snapshot.paramMap.get('type') === 'localDB'
     const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB })
+    this.loading = false
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -84,9 +87,11 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     if (this.sub) this.sub.unsubscribe()
   }
   exportId
-  @asyncLoadingGenerator()
+  
   async exportExcel() {
+    this.loading = true
     await this.nodeService.exportExcel(this.exportId, this.dataSource, '账户的最终权益值.xlsx')
+    this.loading = false
   }
   writeToClipboard(field, text) {
     if (!['address'].includes(field)) {
@@ -120,14 +125,16 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     // -   isAcceptVote: 是否接收投票 0 为不接收 1 为接收投票
     // -   addressType: 1.普通地址  2.创世受托人  3.普通受托人
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
+    this.loading = true
     const value = this.form.value
     const params = { gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, ...value, ...this.pages }
     if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daAssets(params)
+    this.loading = false
     if (res.code === 0) {
       this.pages.count = res.data.count
       this.transposition(res.data.results)

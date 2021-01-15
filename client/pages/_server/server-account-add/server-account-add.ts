@@ -27,6 +27,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     role: new FormControl(USER_ROLE.ChainAdmin, [Validators.required]),
   })
   newAccountRole
+  loading = false
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -51,13 +52,13 @@ export class ServerAccountAdd implements ViewWillEnter {
       this.nav.back()
     }
   }
-  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
-
+    this.loading = true
     const value = this.form.value
     this.newAccountRole = value.role
     const res = await this.api.addUser(value)
+    this.loading = false
     if (res.code === 0) {
       if (this.canAssociateChain) {
         const d = this.confirm.open({

@@ -1,4 +1,4 @@
-<ion-content class="common">
+<ion-content class="common" [appLoading]="loading" [useInContent]="true">
   <div class="close-bar">
     <button *ngIf="usingMode === 'add'" mat-icon-button (click)="handleClose()">
       <span class="i-icon icon_error_16_hui"></span>

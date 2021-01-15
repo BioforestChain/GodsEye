@@ -34,13 +34,14 @@ export class LoginAccount {
     password: new FormControl(testData.password || '', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
-  @asyncLoadingGenerator()
+  loading = false
   async submit() {
     if (this.form.status === 'INVALID') return
+    this.loading = true
     const { email } = this.form.value
     const password = await cryptoSha256(this.form.value.password)
     const res = await this.api.login({ email, password })
-
+    this.loading = false
     if (res.code === 0) {
       this.appService.setUserInfo(Object.assign({}, { email }, res.data))
       if (res.data.status === 1) {

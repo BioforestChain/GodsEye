@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common no-bg-img">
+<ion-content class="common no-bg-img" [appLoading]="loading" [useInContent]="true">
   <div class="tabs-nav node-list-content">
     <div class="tabs-nav-header tabs-nav-header-fixed" slot="fixed">
       <a [class.active]="viewMode==='bounded'" (click)="viewMode='bounded'">已绑定({{boundedIdentityList ? boundedIdentityList.length : 0}})</a>

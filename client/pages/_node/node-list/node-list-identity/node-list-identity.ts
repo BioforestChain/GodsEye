@@ -33,6 +33,7 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   bindIdentityResultModal
   deleteIdentityModal
   disassociateIdentityModal
+  loading = false
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -54,13 +55,14 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     if (this.deleteIdentityModal) this.deleteIdentityModal.dismiss()
     if (this.disassociateIdentityModal) this.disassociateIdentityModal.dismiss()
   }
-  @asyncLoadingGenerator()
   async reload() {
+    this.loading = true
     console.log(111)
     const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     this.disassociateList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
     this.associateList = res.data.filter(item => item.nodeId && item.creator === this.userInfo.uid)
     this.getBindAndUnbindList()
+    this.loading = false
   }
   getBindAndUnbindList() {
     this.bindList = []
@@ -106,10 +108,12 @@ export class NodeListIdentity implements OnInit, OnDestroy {
     })
   }
   result
-  @asyncLoadingGenerator()
+  
   async toBindIdentity() {
+    this.loading = true
     const nodeIds = this.nodeListWithIdentity.map(item => item._id)
     const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds })
+    this.loading = false
     if (res.code === 0) {
       this.result = res.data
       this.result.successNodeList = {}

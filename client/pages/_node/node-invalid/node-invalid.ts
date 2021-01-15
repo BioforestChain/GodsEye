@@ -47,6 +47,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   errorMessage = null
   file: null | File = null
   chainInfo: ChainInfo = this.appService.getChainInfo()
+  loading = false
   get viewResultListPage(){
     return this.step === 5
   }
@@ -103,9 +104,9 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       this.nav.back()
     }
   }
-  @asyncLoadingGenerator()
   async submitSingle() {
     if (this.form.status === 'INVALID') return
+    this.loading = true
     const { nodePassword } = this.form.value
     const systemKey = await cryptoSha256(nodePassword)
     const res = await this.api.verifySystemKey({
@@ -114,6 +115,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       this.chainInfo.gensisBlockSignature,
       data: { systemKey }
     })
+    this.loading = false
     if (res.code === 0) {
       if (res.data.success) {
         this.snackBar.success('校验成功')
@@ -129,7 +131,6 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     }
   }
 
-  @asyncLoadingGenerator()
   async submit(submitForm = false) {
     // 如果提交的是表单
     const promiseArr = [], nodeArr = []
@@ -138,6 +139,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (submitForm) {
       // 直接循环一下nodelist生成请求，密码都一样
       if (this.form.status === 'INVALID') return
+      this.loading = true
       const { nodePassword } = this.form.value
       const systemKey = await cryptoSha256(nodePassword)
       this.nodeList.forEach(node => {
@@ -149,10 +151,12 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         }))
         nodeArr.push({ host: node.hostname, _id: node._id, password: nodePassword })
       })
+      this.loading = false
     } else {
       if (!this.file) return
       // 读取json内容
       try {
+        this.loading = true
         const json: any = await new Promise((resolve, reject) => {
           const reader = new FileReader()
           reader.readAsText(this.file)
@@ -191,6 +195,8 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       } catch (e) {
         console.error(e)
         this.errorMessage = '文件解析失败'
+      } finally {
+        this.loading = false
       }
     }
     const resArr = await Promise.all(promiseArr)

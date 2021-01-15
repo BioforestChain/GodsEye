@@ -1,11 +1,11 @@
 <ion-header  class="common">
   <ion-toolbar >
-    <a class="title-right" (click)="openSyncConfigModal()">{{ '一键同步' | fanyi }}</a>
+    <title-right-button [disabled]="loading" (click)="openSyncConfigModal()">{{ '一键同步' | fanyi }}</title-right-button>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>节点配置</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="custom-tab-header">
     <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 0" (click)="changeTab(0)">启动配置</div>
     <div class="custom-tab-header-item" [class.active]="tabSelectedIndex === 1" (click)="changeTab(1)">事件配置</div>

@@ -32,59 +32,12 @@ export class ServerAdd implements ViewWillEnter {
     return `(${c}/40)`
   }
   usingMode: Mode = 'add'
+  loading = false
   ionViewWillEnter() {
     // 获取页面使用模式
     const m: any = this.route.snapshot.paramMap.get('mode')
     this.usingMode = m
   }
-  // validateName = async (control: AbstractControl): Promise<ValidationErrors | null> => {
-  //   return new Promise((resolve, reject) => {
-  //     const v = control.value
-  //     if (!v) {
-  //       resolve({ required: true })
-  //     }
-  //     if (v.length < 4 || v.length > 12) {
-  //       resolve({ length: true })
-  //     }
-  //
-  //     this.db.servers.getServers().then(list => {
-  //       if (list.some(x => x.name === v)) {
-  //         resolve({ exists: true })
-  //       } else {
-  //         resolve(null)
-  //       }
-  //     })
-  //   })
-  // }
-  // validateIp = async (control: AbstractControl): Promise<ValidationErrors | null> => {
-  //   return new Promise((resolve, reject) => {
-  //     const v = control.value
-  //     if (!v) {
-  //       resolve({ required: true })
-  //     }
-  //     const parts: string[] = v.split(':')
-  //     if (parts.length < 2) {
-  //       resolve({ invalid: true }) //missing port
-  //     }
-  //     const port = Number.parseInt(parts[1])
-  //
-  //     if (Number.isNaN(port) || port <= 0 || port > 65535) {
-  //       resolve({ invalid: true })
-  //     }
-  //
-  //     if (!ipReg.test(parts[0])) {
-  //       resolve({ invalid: true })
-  //     }
-  //     this.db.servers.getServers().then(list => {
-  //       const predicate = x => x.ip === parts[0] && x.port === port
-  //       if (list.some(predicate)) {
-  //         resolve({ exists: true })
-  //       } else {
-  //         resolve(null)
-  //       }
-  //     })
-  //   })
-  // }
   addServerForm = new FormGroup({
     serverName: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(4)]),
     serverHost: new FormControl('', [Validators.required]),
@@ -128,8 +81,9 @@ export class ServerAdd implements ViewWillEnter {
   handleClose() {
     this.nav.back()
   }
-  @asyncLoadingGenerator()
+  
   async handleSubmit() {
+    this.loading = true
     try {
       const s = await this.validateAndGetServer()
       if (s) {
@@ -146,6 +100,7 @@ export class ServerAdd implements ViewWillEnter {
       this.snackBar.open(msg, 'close')
       console.log(e)
     } finally {
+      this.loading = false
     }
   }
 }

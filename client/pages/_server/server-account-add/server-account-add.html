@@ -3,7 +3,7 @@
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common">
+<ion-content class="common" [appLoading]="loading">
   <div class="title title-type-highlight">新增账号</div>
   <form class="common" #formDirective [formGroup]="form" autocomplete="off">
     <mat-form-field floatLabel="always" [hintLabel]="'addAccountNameHint' | fanyi">

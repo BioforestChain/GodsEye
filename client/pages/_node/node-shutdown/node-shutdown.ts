@@ -38,6 +38,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   nodeListSub: Subscription
   backEventSub: Subscription
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -49,7 +50,6 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {
   }
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.detail.register(10, next => {
@@ -114,8 +114,8 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
         }
       })
   }
-  @asyncLoadingGenerator()
   async shutdown() {
+    this.loading = true
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const data = {}
     for (const item of this.selectedList) {
@@ -123,6 +123,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
       data[item] = await cryptoSha256(password)
     }
     const res = await this.api.batchNodeClose({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, data })
+    this.loading = false
     if (res.code === 0) {
       this.result = res.data
       this.step = 2

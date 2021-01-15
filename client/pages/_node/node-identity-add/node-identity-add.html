@@ -1,7 +1,7 @@
 <ion-header  class="common">
   <ion-toolbar >
-    <a class="title-right" *ngIf="step === 1" (click)="step = 2">{{ '导入文件' | fanyi }}</a>
-    <a class="title-right" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</a>
+    <title-right-button [disabled]="loading" *ngIf="step === 1" (click)="step = 2">{{ '导入文件' | fanyi }}</title-right-button>
+    <title-right-button [disabled]="loading" *ngIf="step === 2" (click)="step = 1">{{ '手动输入' | fanyi }}</title-right-button>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title *ngIf="step === 1 || step === 2">{{ '新增身份' | fanyi}}</ion-title>
     <ion-title *ngIf="step === 3">{{ '新增完成' | fanyi}}</ion-title>
@@ -9,7 +9,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common bg2">
+<ion-content class="common bg2" [appLoading]="loading" [useInContent]="true">
   <form class="common batch-form" [formGroup]="form" #formDirective autocomplete="off" [class.hidden]="step !== 1" [@enterLeave]=" step === 1 ? 'enter' : 'leave'">
     <div class="batch-content" *ngFor="let group of groups; let i = index">
       <div class="label-title"><span>身份({{ i + 1}})</span><span class="i-icon icon_error_16_hui" *ngIf="groups.length > 1" (click)="removeGroup(group.key)"></span></div>

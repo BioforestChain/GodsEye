@@ -36,8 +36,9 @@ export class ChainAdminManage implements ViewWillEnter {
   @ViewChild('checkAllRef') checkAllRef: MatCheckbox
   selectMode
   gensisBlockSignature
-  @asyncLoadingGenerator()
+  loading = false
   async getChainList(event?) {
+    this.loading = true
     if (event) {
       event.target.complete()
     }
@@ -61,6 +62,7 @@ export class ChainAdminManage implements ViewWillEnter {
         this.otherList = pySegSort(chain.manager)
       }
     }
+    this.loading = false
   }
   ionViewWillEnter() {
     this.selectMode = this.appService.userIsSuperAdmin
@@ -117,8 +119,9 @@ export class ChainAdminManage implements ViewWillEnter {
       this.deSelectAll()
     }
   }
-  @asyncLoadingGenerator()
+  
   async handleBindAdmins() {
+    this.loading = true
     const bindData: { [email: string]: string[] } = {}
     this.otherList.forEach(v => {
       // const e = v.data.filter(x => x.checked)
@@ -147,6 +150,7 @@ export class ChainAdminManage implements ViewWillEnter {
       // 用户有进行更改
       r = await this.api.batchBindChain({ bindData })
     }
+    this.loading = false
     if (r.code === 0) {
       this.snackBar.success('绑定成功')
       this.nav.back()

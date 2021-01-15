@@ -19,9 +19,11 @@ export class NodeDaQueryTransactionDetail implements OnInit {
     private snackBar: SnackBar,
     private loadingController: LoadingController
   ) {}
-  @asyncLoadingGenerator()
+  loading = false
   async ngOnInit() {
+    this.loading = true
     const res = await this.api.daGetSourceTransaction({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, signature: this.signature })
+    this.loading = false
     if (res.code === 0) {
       this.data = res.data
     } else {

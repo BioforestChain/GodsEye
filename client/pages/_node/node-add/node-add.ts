@@ -47,6 +47,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   errorMessage: null | string
   chainInfo: ChainInfo = this.appService.getChainInfo()
   backEventSub: Subscription
+  loading = false
   get canSubmitBatch() {
     if (this.errorMessage) return false
     if (!this.node) return false
@@ -89,7 +90,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     this.groups.splice(this.groups.findIndex((item) => item.key === key), 1)
     this.form.removeControl(key)
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (this.form.status === 'INVALID') return
     const nodes = []
@@ -110,6 +111,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
   }
   async submitBatch() {
     if (!this.node) return
+    this.loading = true
     try {
       const json: any = await getFileJson(this.node)
       console.log(json)
@@ -134,10 +136,12 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
     } catch (e) {
       console.error(e)
       this.errorMessage = '文件解析失败'
+    } finally {
+      this.loading = false
     }
   }
-  @asyncLoadingGenerator()
   async batchAddNode(nodes) {
+    this.loading = true
     const cryptoNodes = []
     for (const item of nodes) {
       cryptoNodes.push({
@@ -152,6 +156,7 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       nodes: cryptoNodes,
     }
     const res = await this.api.batchAddNode(params)
+    this.loading = false
     if (res.code === 0) {
       // 处理返回结果
       this.result.successInfo = res.data[ADD_NODE_STATUS.ADD_NODE_SUCCESS] || []

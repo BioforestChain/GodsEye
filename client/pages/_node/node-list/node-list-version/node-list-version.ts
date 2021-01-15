@@ -33,14 +33,16 @@ export class NodeListVersion {
     private nodeService: NodeService,
     private loadingController: LoadingController
   ) {}
-  @asyncLoadingGenerator()
+  loading = false
   async reload() {
+    this.loading = true
     this.versionList = await this.nodeService.updateVersionList(true);
+    this.loading = false
   }
   goVersionDetail(v) {
     this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
   }
-  @asyncLoadingGenerator()
+  
   async deleteVersion(v) {
     this.confirm
       .open({
@@ -53,10 +55,12 @@ export class NodeListVersion {
       .afterClosed()
       .subscribe(async x => {
         if (x) {
+          this.loading = true
           const res = await this.api.deleteVersion({ id: v.id })
+          this.loading = false
           if (res.code === 0) {
             this.snackBar.success(`删除成功`)
-            this.versionList = await this.nodeService.updateVersionList(true)
+            this.reload()
           } else {
             this.snackBar.error(`r_${res.code}`)
           }

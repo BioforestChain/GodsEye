@@ -16,6 +16,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 export class ServerShutdown {
   constructor(private api: Api, private snackBar: SnackBar, private nav: NavController, private loadingController: LoadingController) {}
   isShowPassword = false
+  loading = false
   form = new FormGroup({
     password: new FormControl('', [Validators.required, Validators.pattern(passwordReg)]),
   })
@@ -25,10 +26,12 @@ export class ServerShutdown {
   reset(field: string) {
     this.form.controls[field].reset('')
   }
-  @asyncLoadingGenerator()
+  
   async handleShutdownServer() {
+    this.loading = true
     const password = await cryptoSha256(this.form.value.password)
     const res = await this.api.shutdown({ password })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`操作成功`)
       this.nav.navigateRoot(['server'])

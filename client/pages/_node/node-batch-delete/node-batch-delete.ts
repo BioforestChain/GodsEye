@@ -20,6 +20,7 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   nodeListSub: Subscription
   userInfo = this.appService.getUserInfo()
   userIsSuperAdmin = this.appService.userIsSuperAdmin
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -31,7 +32,6 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
   ) {
   }
   chainInfo = this.appService.getChainInfo()
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       if (this.userIsSuperAdmin) {
@@ -62,9 +62,11 @@ export class NodeBatchDelete implements ViewWillEnter, ViewWillLeave {
     }
   }
 
-  @asyncLoadingGenerator()
+  
   private async doDeleteNodes(nodeIds){
+    this.loading = true
     const res = await this.api.batchDeleteNode({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`删除成功`)
       this.nodeService.updateNodeList()

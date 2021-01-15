@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common no-bg-img">
+<ion-content class="common no-bg-img" [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list">
     <content-tip *ngIf="!userIsSuperAdmin" text="仅能删除当前账号添加的节点" subject="node-batch-delete" type="warn"></content-tip>
     <div class="split-block" *ngIf="userIsSuperAdmin"></div>

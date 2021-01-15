@@ -19,6 +19,7 @@ export class ChainAdd {
   genesisBlock: null | File
   license: null | File
   errorMessage: string | null
+  loading = false
   get disabled() {
     if (this.errorMessage) return true
     if (!this.genesisBlock) return true
@@ -49,14 +50,14 @@ export class ChainAdd {
     this.errorMessage = null
     this.checkSize()
   }
-  @asyncLoadingGenerator()
   async submit() {
     if (!(this.genesisBlock && this.license)) return
-
+    this.loading = true
     const fd = new FormData()
     fd.append('genesisBlock', this.genesisBlock)
     fd.append('license', this.license)
     const res = await this.api.addChain(fd)
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`新增成功`)
       this.nav.navigateBack(['server', 'chain-list'])

@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common bg2">
+<ion-content class="common bg2" [appLoading]="loading" [useInContent]="true">
   <realtime-node [list]="list"></realtime-node>
   <div *ngIf="list.length===0" class="empty">{{alertType}}预警节点列表为空</div>
 </ion-content>

@@ -16,18 +16,18 @@ export class LoginForget implements AfterViewInit, OnDestroy {
   @ViewChild('emailInput') emailInput
   resetSliderVerify = false
   sub
+  loading = false
   constructor(private api: Api, private nav: NavController, private snackBar: SnackBar, private loadingController: LoadingController) {}
   ngAfterViewInit() {
     this.sub = this.sliderVerify.verify.asObservable().subscribe(async res => {
       this.resetSliderVerify = false
       if (res) {
         const email = this.form.value.email
-        const loading = this.loadingController.create()
-        ;(await loading).present()
+        this.loading = true
         const res = await this.api.getVerificationCode({ email }).finally(() => {
           this.resetSliderVerify = true
         })
-        ;(await loading).dismiss()
+        this.loading = false
         if (res.code === 0) {
           this.nav.navigateForward(['server', 'login-verify', email],{ replaceUrl: true })
         } else {
