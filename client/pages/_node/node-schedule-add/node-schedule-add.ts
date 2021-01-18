@@ -12,6 +12,7 @@ import { ModalScheduleConfig } from '../components/modal-schedule-config/modal-s
 import './node-schedule-add.scss'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
 import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
+import { transformConfigFromClient, transformConfigFromServer } from '@pages/_node/node-config.helper'
 
 @Component({
   selector: 'node-schedule-add',
@@ -118,7 +119,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
           time: res.data.execOn.time,
           nodeIds: res.data.nodes.map((item) => item.nodeId),
         })
-        this.config = res.data.args
+        this.config = transformConfigFromServer(res.data.args)
         if (this.mode === 'view') {
           this.nodes = res.data.nodes
           this.taskDetail = res.data
@@ -219,7 +220,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
       {},
       { ...value },
       { time: new Date(value.time).getTime() },
-      { data: this.config },
+      { data: transformConfigFromClient(this.config) },
       { gensisBlockSignature: this.chainInfo.gensisBlockSignature }
     )
     if (this.mode === 'add') {
