@@ -39,6 +39,7 @@ export class NodeStatAlert implements ViewWillEnter {
   }
 
   list = []
+  loading = false
   get alertType() {
     return this._alertTypeList[this._alertType]
   }
@@ -58,8 +59,9 @@ export class NodeStatAlert implements ViewWillEnter {
     })
   }
 
-  @asyncLoadingGenerator()
+  
   async ionViewWillEnter() {
+    this.loading = true
     this._alertType = this.route.snapshot.paramMap.get('type') as ApiNodeStatAlertDetailType
     await this.updateSystemStatus()
     const list = await this.nodeService.nodeListObservable.pipe(take(1)).toPromise()
@@ -70,5 +72,6 @@ export class NodeStatAlert implements ViewWillEnter {
         x.port = detail.port
       }
     })
+    this.loading = false
   }
 }

@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list">
     <div class="split-block"></div>
     <mat-selection-list #selectionList>

@@ -10,7 +10,7 @@
   </ion-header>
 
   <!-- 这个node$只是纯粹为了view卸载时自动取消订阅用 -->
-  <ion-content class="common bg2" [attr.data]="nodeList$ | async">
+  <ion-content class="common bg2" [attr.data]="nodeList$ | async" [appLoading]="loading" [useInContent]="true">
     <div class="tabs-nav">
       <div class="tabs-nav-header tabs-nav-header-fixed">
         <a [class.active]="viewIndex===0" (click)="changeViewIndexTo(0)">正常({{listRunning.length }})</a>

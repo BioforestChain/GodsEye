@@ -67,6 +67,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   backEventSub: Subscription
   userInfo = this.appService.getUserInfo()
   chainInfo = this.appService.getChainInfo()
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -88,7 +89,6 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   get viewResultListPage(){
     return this.step===4
   }
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.detail.register(10, next => {
@@ -130,15 +130,16 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     }
   }
 
-  @asyncLoadingGenerator()
   async confirmSelect() {
+    this.loading = true
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     this.step = 2
+    this.loading = false
   }
 
-  @asyncLoadingGenerator()
   async submit() {
     if (this.form.status === 'INVALID') return
+    this.loading = true
     const value = this.form.value
     const params = {}
     const passwordErrorList = []
@@ -181,6 +182,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         accounts,
       }
     }
+    this.loading = false
     if (Object.keys(params).length === 0) {
       if (this.id) {
         this.snackBar.error('旧密码错误')
@@ -189,7 +191,9 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
       return
     }
+    this.loading = true
     const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    this.loading = false
     if (res.code === 0) {
       res.data.failCount += passwordErrorList.length
       res.data.failInfo.push(...passwordErrorList)

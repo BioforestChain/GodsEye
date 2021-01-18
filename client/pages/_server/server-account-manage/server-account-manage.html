@@ -1,11 +1,11 @@
 <ion-header class="common">
   <ion-toolbar>
-    <a class="title-right" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</a>
+    <title-right-button [disabled]="loading" (click)="toggleBatchDelete()">{{(selectMode?'cancel':'a_batchDelete')|fanyi}}</title-right-button>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
     <ion-title>{{ 'accountManagement' | fanyi }}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <ion-refresher slot="fixed" (ionRefresh)="initList($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>

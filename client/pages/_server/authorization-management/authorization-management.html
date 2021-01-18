@@ -1,11 +1,11 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <a class="title-right" *ngIf="appService.userIsSuperAdmin" (click)="gotoKeySettings()">密钥设置</a>
+    <title-right-button [disabled]="loading" *ngIf="appService.userIsSuperAdmin" (click)="gotoKeySettings()">密钥设置</title-right-button>
     <ion-title>授权管理</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common bg2">
+<ion-content class="common bg2" [appLoading]="loading" [useInContent]="true">
   <ion-refresher slot="fixed" (ionRefresh)="reloadAuthorizationRecords($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>

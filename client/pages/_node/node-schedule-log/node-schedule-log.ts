@@ -33,6 +33,7 @@ export class NodeScheduleLog implements ViewWillEnter, ViewWillLeave {
   runningTaskRecordList = []
   successTaskRecordList = []
   failTaskRecordList = []
+  loading = false
   ionViewWillEnter() {
     this.groupId = this.route.snapshot.paramMap.get('groupId')
     this.reload()
@@ -40,8 +41,8 @@ export class NodeScheduleLog implements ViewWillEnter, ViewWillLeave {
 
   ionViewWillLeave() {
   }
-  @asyncLoadingGenerator()
   async reload(event?) {
+    this.loading = true
     try {
       const res = await this.api.getScheduledTaskRecord({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
       if (res.code === 0) {
@@ -54,6 +55,7 @@ export class NodeScheduleLog implements ViewWillEnter, ViewWillLeave {
         this.nav.back()
       }
     } finally {
+      this.loading = false
       if (event) event.target.complete()
     }
   }

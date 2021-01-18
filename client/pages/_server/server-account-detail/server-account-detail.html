@@ -1,13 +1,13 @@
 <ion-header  class="common">
   <ion-toolbar >
-    <a class="title-right" (click)="gotoModifyPassword()" *ngIf="isMe">{{ 'modifyPassword' | fanyi }}</a>
-    <a class="title-right" *ngIf="!isMe" (click)="deleteUser()">{{ 'delete' | fanyi }}</a>
+    <title-right-button [disabled]="loading" (click)="gotoModifyPassword()" *ngIf="isMe">{{ 'modifyPassword' | fanyi }}</title-right-button>
+    <title-right-button [disabled]="loading" *ngIf="!isMe" (click)="deleteUser()">{{ 'delete' | fanyi }}</title-right-button>
     <ion-buttons slot="start"><i-backbutton [useWhiteIcon]="true"></i-backbutton></ion-buttons>
     <ion-title>{{'accountDetail' | fanyi}}</ion-title>
   </ion-toolbar>
   <ion-nav></ion-nav>
 </ion-header>
-<ion-content class="common no-bg-img">
+<ion-content class="common no-bg-img" [appLoading]="loading" [useInContent]="true">
   <div class="content">
     <div class="detail" *ngIf="userInfo">
 <!--      <span *ngIf="appService.userIsSuperAdmin" class="role" [class]="'role-' + getRole(userInfo.role)">{{ getRole(userInfo.role)|fanyi }}</span>-->

@@ -1,11 +1,11 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar >
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
-    <ion-title>关联节点</ion-title>
+    <ion-title>关联身份</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list" [class.hidden]="step !== 1" [@stepTrigger]="stepForAnimate">
     <content-tip text="仅能关联自己添加的身份到节点上" type="warn"></content-tip>
     <mat-selection-list #selectionIdentityList>

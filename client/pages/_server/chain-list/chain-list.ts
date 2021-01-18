@@ -40,6 +40,7 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
     private nav: NavController
   ) {}
   backEventSub: Subscription
+  loading = false
   ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.detail.register(10, next => {
@@ -72,13 +73,14 @@ export class ChainList implements ViewWillEnter, ViewWillLeave, OnDestroy {
   gotoAdminManagement(gensisBlockSignature) {
     this.nav.navigateForward(['server', 'chain-admin-manage', gensisBlockSignature])
   }
-  @asyncLoadingGenerator()
   async reload(event?) {
+    this.loading = true
     try {
       await this.getChainList()
       await this.reloadServerInfo()
       await this.getAuthorizeKey()
     } finally {
+      this.loading = false
       if (event) {
         event.target.complete()
       }

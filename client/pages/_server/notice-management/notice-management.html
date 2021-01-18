@@ -4,7 +4,7 @@
     <ion-title>通知管理</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="split-block"></div>
   <form class="config-form" #formDirective [formGroup]="form" autocomplete="off">
     <div class="item-input">

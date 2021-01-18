@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list" *ngIf="step === 1">
     <content-tip text="仅能关闭已校验密码的节点" subject="node-shutdown" type="warn"></content-tip>
     <mat-selection-list #selectionList>

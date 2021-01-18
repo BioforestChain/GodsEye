@@ -35,6 +35,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
   maxHeight
   sub: Subscription
   isLocalDB: boolean
+  loading = false
 
   constructor(
     private api: Api,
@@ -58,10 +59,12 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     if (!startRound || !endRound) return false
     return startRound > endRound
   }
-  @asyncLoadingGenerator()
+  
   async ionViewWillEnter() {
+    this.loading = true
     this.isLocalDB = this.route.snapshot.paramMap.get('type') === 'localDB'
     const heightRes = await this.api.daGetChainHeight({ gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB })
+    this.loading = false
     if (!heightRes.data) this.nav.back()
     this.maxHeight = heightRes.data
     this.sub = fromEvent(this.tableContainer.nativeElement, 'scroll')
@@ -74,9 +77,11 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     if (this.sub) this.sub.unsubscribe()
   }
   exportId
-  @asyncLoadingGenerator()
+  
   async exportExcel() {
+    this.loading = true
     await this.nodeService.exportExcel(this.exportId, this.dataSource, '奖励明细.xlsx')
+    this.loading = false
   }
   writeToClipboard(field, text) {
     if (!['address'].includes(field)) {
@@ -111,15 +116,17 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
       })
     })
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (this.form.status === 'INVALID' || this.RangeError) return
+    this.loading = true
     const value = this.form.value
     const params = { gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, ...value, ...this.pages }
     if (!params.startRound) params.startRound = 1
     const maxRound = Math.ceil(this.maxHeight / 57)
     if (!params.endRound || params.endRound > maxRound) params.endRound = maxRound
     const res = await this.api.daAward(params)
+    this.loading = false
     if (res.code === 0) {
       this.pages.count = res.data.count
       this.transposition(res.data.results)

@@ -23,6 +23,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   nodeListSub
   node: NodeDetail
   chainInfo = this.appService.getChainInfo()
+  loading = false
   @ViewChild('scroller') scroller
   @ViewChild(FormGroupDirective) formDirective
   constructor(
@@ -67,8 +68,9 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
       if (s !== item) item.removing = false
     })
   }
-  @asyncLoadingGenerator()
+  
   async handleSubmit() {
+    this.loading = true
     const clearPath = Object.keys(this.form.value).map(k => this.form.value[k])
     const res = await this.api.setSystemConfig({
       hostnames: [this.node.hostname],
@@ -80,6 +82,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
         },
       },
     })
+    this.loading = false
     if (res.code === 0) {
       if (res.data.successCount === 1) {
         this.snackBar.success('设置成功')
@@ -106,8 +109,9 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
   resetRemoving = () => {
     this.diskPaths.forEach(s => s.removing = false)
   }
-  @asyncLoadingGenerator()
+  
   async reloadConfig(node) {
+    this.loading = true
     const res = await this.api.getSystemConfigInfoDetail({
       hostname: node.hostname,
       port: node.port,
@@ -127,6 +131,7 @@ export class NodeConfigDisk implements ViewWillEnter, ViewWillLeave {
     for (const p of clearPath) {
       this.addDiskPath(p)
     }
+    this.loading = false
   }
   ionViewWillLeave() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()

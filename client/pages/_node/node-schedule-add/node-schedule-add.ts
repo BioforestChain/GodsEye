@@ -44,6 +44,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   mode /*: 'add' | 'view' | 'edit'*/ = 'view'
   nodes = []
   taskDetail
+  loading = false
   constructor(
     private api: Api,
     private route: ActivatedRoute,
@@ -91,6 +92,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   }
   defaultConfig = NODE_MANAGE_DEFAULT_CONFIG
   async ionViewWillEnter() {
+    this.loading = true
     this.mode = this.route.snapshot.paramMap.get('mode')
     Object.keys(this.form.controls).forEach((key) => {
       this.form.controls[key].setErrors(null)
@@ -98,6 +100,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     this.updateHeightRange()
     const userUICache = this.appService.getUserUICache()?.config
     const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
+    this.loading = false
     if (res.code === 0) {
       if (userUICache && userUICache.version >= res.data.version) {
         this.defaultConfig = userUICache
@@ -112,6 +115,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     } else {
       this.groupId = this.route.snapshot.paramMap.get('groupId')
       const res = await this.api.getScheduledTaskTemple({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId: this.groupId })
+      this.loading = false
       if (res.code === 0) {
         this.form.setValue({
           name: res.data.name,
@@ -137,7 +141,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     if (this.readConfigModal) this.readConfigModal.dismiss()
     if (this.nodeModal) this.nodeModal.dismiss()
   }
-  @asyncLoadingGenerator()
+  
   async updateHeightRange() {
     const res = await this.api.getChainInfo({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     if (res.code === 0) {
@@ -212,9 +216,10 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
     this._execNodeTouched = true
     if (data) this.form.controls['nodeIds'].setValue(data)
   }
-  @asyncLoadingGenerator()
+  
   async submit() {
     if (!this.canSubmit) return
+    this.loading = true
     const value = this.form.value
     const params = Object.assign(
       {},
@@ -239,6 +244,8 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         } else {
           this.snackBar.error(`r_${res.code}`)
         }
+      } finally {
+        this.loading = false
       }
     }
     if (this.mode === 'edit') {
@@ -257,6 +264,8 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         } else {
           this.snackBar.error(`r_${res.code}`)
         }
+      } finally {
+        this.loading = false
       }
     }
   }
@@ -276,10 +285,12 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
         if (res) this.doDeleteOrStopSchedule(groupId)
       })
   }
-  @asyncLoadingGenerator()
+  
   async doDeleteOrStopSchedule(groupId: string) {
+    this.loading = true
     // 后台判断删除或终止
     const res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`操作成功`)
       this.nav.back()

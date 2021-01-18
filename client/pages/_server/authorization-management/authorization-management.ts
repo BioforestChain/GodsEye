@@ -13,6 +13,7 @@ import { AppService } from '@app/app.service'
 })
 export class AuthorizationManagement implements ViewWillEnter {
   authorizationRecords: ApiAuthorizationRecord[] = []
+  loading = false
   constructor(private nav: NavController, private snackBar: SnackBar, private api: Api, public appService: AppService, private loadingController: LoadingController) {}
   isAuthorizationRecordSuccess(r: ApiAuthorizationRecord) {
     return r.status === AuthorizationStatus.Success
@@ -22,9 +23,10 @@ export class AuthorizationManagement implements ViewWillEnter {
     this.reloadAuthorizationRecords()  
   }
 
-  @asyncLoadingGenerator()
   async reloadAuthorizationRecords(event?) {
+    this.loading = true
     const res = await this.api.getAuthorizationRecords()
+    this.loading = false
     if (res.code !== 0) {
       this.snackBar.error(`r_${res.code}`)
       return

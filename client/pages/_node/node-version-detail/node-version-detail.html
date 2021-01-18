@@ -4,7 +4,7 @@
     <ion-title>{{title}}</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="common no-bg-img">
+<ion-content class="common no-bg-img" [appLoading]="loading" [useInContent]="true">
   <div class="view-detail" *ngIf="usingMode==='view'">
     <div class="version-info">
       <span>版本号：{{versionInfo.version}}</span>

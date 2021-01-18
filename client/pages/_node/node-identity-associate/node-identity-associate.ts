@@ -68,7 +68,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {
   }
-  @asyncLoadingGenerator()
+  loading = false
   async ionViewWillEnter() {
     this.backEventSub = this.appService.backEvent.subscribe(event => {
       event.detail.register(10, next => {
@@ -83,8 +83,10 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.hasAuth === true)
     })
+    this.loading = true
     const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     this.identityList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
+    this.loading = false
   }
   ionViewWillLeave() {
     if (this.backEventSub) this.backEventSub.unsubscribe()
@@ -139,8 +141,8 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       this.submit()
     }
   }
-  @asyncLoadingGenerator()
   async doAssociate() {
+    this.loading = true
     const { password } = await this.db.users.getUser(this.userInfo.uid)
     const params = {
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
@@ -171,6 +173,7 @@ export class NodeIdentityAssociate implements ViewWillEnter, ViewWillLeave {
       }
     }
     const res = await this.api.associateIdentity(params)
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('关联成功')
       this.nav.back()

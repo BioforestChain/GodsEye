@@ -33,8 +33,9 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   nodeListSub: Subscription
   identityListAll = []
-  nodeListWithIdentity
+  nodeListWithIdentity = []
   bindIdentityResultModal
+  loading = false
   constructor(
     private api: Api,
     private nav: NavController,
@@ -46,19 +47,19 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {
   }
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
       this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
       this.getNodeListWithIdentity()
     })
   }
-  @asyncLoadingGenerator()
   async getNodeListWithIdentity() {
     if (this.nodeList && this.nodeList.length > 0) {
       if (!this.nodeList.every(node => !!this.identityListAll[node._id])) {
+        this.loading = true
         // 先获取私钥
         const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.gensisBlockSignature, nodeIds: this.nodeList.map(item => item._id) })
+        this.loading = false
         // console.log(this.identityListAll)
         if (res.code === 0) {
           this.identityListAll = res.data
@@ -108,10 +109,11 @@ export class NodeIdentityAll implements ViewWillEnter, ViewWillLeave {
       this.selectionList.selectAll()
     }
   }
-  @asyncLoadingGenerator()
   async confirmSelect() {
+    this.loading = true
     this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
     const res = await this.api.batchBindNodeIdentity({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, nodeIds: this.selectedList.map(item => item._id) })
+    this.loading = false
     if (res.code === 0) {
       this.result = res.data
       this.result.successNodeList = {}

@@ -18,6 +18,7 @@ export class ServerAccountDetail implements ViewWillEnter {
   userInfo
   email
   isMe = false
+  loading = false
   constructor(
     private api: Api,
     private snackBar: SnackBar,
@@ -86,7 +87,9 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.reloadUserDetail()
   }
   async reloadUserDetail() {
+    this.loading = true
     const res = await this.api.getUser({ email: this.email })
+    this.loading = false
     if (res.code === 0) {
       this.userInfo = res.data
       const remoteUid = this.userInfo.uid
@@ -107,6 +110,9 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.nav.navigateForward(['server','login-reset','null'])
   }
   deleteUser() {
+    if(!this.userInfo){
+      return
+    }
     const sub = this.confirm.open({
       type: 'regular',
       content: 'a_confirmUserDelete',
@@ -127,7 +133,9 @@ export class ServerAccountDetail implements ViewWillEnter {
           }).afterClosed().subscribe(async status => {
             sub2.unsubscribe()
             if (status) {
+              this.loading = true
               const res = await this.api.delUser({ email: this.email })
+              this.loading = false
               if (res.code === 0) {
                 this.snackBar.success(`a_deleteUserSuccess`)
                 this.nav.back()
@@ -137,7 +145,9 @@ export class ServerAccountDetail implements ViewWillEnter {
             }
           })
         } else {
+          this.loading = true
           const res = await this.api.delUser({ email: this.email })
+          this.loading = false
           if (res.code === 0) {
             this.snackBar.success(`a_deleteUserSuccess`)
             this.nav.back()

@@ -45,6 +45,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   node
   tabSelectedIndex: number = 0
   nodeListSub
+  loading = false
 
   async ionViewWillEnter() {
     this.configForms = [this._start, this._transaction, this._flow, this._network, this._log, this._disk, this._other]
@@ -72,10 +73,11 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
     window.closeHint()
   }
-  @asyncLoadingGenerator()
   async initNodeConfig() {
+    this.loading = true
     if (this.node) {
       const res = await this.api.getSystemConfigInfoDetail({ hostname: this.node.hostname, gensisBlockSignature: this.chainInfo.gensisBlockSignature, data: { verifyType: '001', verifyKey: '' } })
+      this.loading = false
       if (res.code === 0 && res.data.success) {
         this.config = res.data.data
       } else {
@@ -89,6 +91,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     } else {
       const userUICache = this.appService.getUserUICache()?.config
       const res = await this.api.getCustomConfig({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, name: 'default' })
+      this.loading = false
       if (res.code === 0) {
         // 判断本地版本和远程默认版本谁是新的，如果远程是新的就保存到本地
         if (userUICache && userUICache.version >= res.data.version) {
@@ -114,8 +117,8 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     const res = await this.changeTab()
     if (res) this.nav.back()
   }
-  @asyncLoadingGenerator()
   async saveConfig(configEmu) {
+    this.loading = true
     const config = transformConfigFromClient(configEmu)
     let errorMessage
     if (this.node) {
@@ -133,6 +136,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       //   errorMessage = `r_${res.code}`
       // }
     }
+    this.loading = false
     if (errorMessage) {
       this.snackBar.error(errorMessage)
     } else {

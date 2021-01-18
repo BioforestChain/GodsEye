@@ -1,11 +1,11 @@
 <ion-header mode="ios" class="common">
   <ion-toolbar >
-    <a class="title-right" [class.hidden]="step === 2" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '删除' | fanyi }}</a>
+    <title-right-button [disabled]="loading" [class.hidden]="step === 2" (click)="selectMode = !selectMode">{{ selectMode ? '取消' : '删除' | fanyi }}</title-right-button>
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton></ion-buttons>
     <ion-title>初始连接节点</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content (click)="resetRemoving()">
+<ion-content (click)="resetRemoving()" [appLoading]="loading" [useInContent]="true">
   <div class="list common-list selection-list" *ngIf="step === 1">
     <div class="split-block"></div>
     <ul>

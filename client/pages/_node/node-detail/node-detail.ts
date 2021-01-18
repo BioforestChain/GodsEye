@@ -12,6 +12,7 @@ import { NodeUpdateHelper, NodeUpdateInfo } from '../node-update-helper'
 import { cryptoSha256, hostReg } from '@helpers/utils'
 import { MatDialog } from '@angular/material/dialog'
 import { FormGroup, FormControl, Validators } from '@angular/forms'
+import { AnimationFrameScheduler } from 'rxjs/internal/scheduler/AnimationFrameScheduler'
 interface LocalNodeInfo extends NodeUpdateInfo {}
 @Component({
   selector: 'node-detail',
@@ -43,14 +44,16 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     host: new FormControl('', [Validators.required, Validators.pattern(hostReg)]),
   })
   dialogRef
-  @asyncLoadingGenerator()
+  loading = false
   async setNodeProps() {
     if (this.form.status !== 'VALID') {
       return
     }
+    this.loading = true
     const params: { name?: string, host?: string } = {}
     const { name, host } = this.form.value
     if (name === this.node.name && host === `${this.node.hostname}:${this.node.port}`) {
+      this.loading = false
       this.snackBar.success('修改成功')
       this.closeDialog()
       return
@@ -62,6 +65,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       params.host = host
     }
     const res = await this.api.setNodeProps({ id: this.node._id, ...params })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('修改成功')
       await this.nodeService.updateNodeList()
@@ -100,18 +104,21 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       this.form.setValue({ name: this.node.name || '', host: `${this.node.hostname}:${this.node.port}` })
     })
   }
-  @asyncLoadingGenerator()
+
   async upgradeNode() {
+    this.loading = true
     if(!this.updatePorts[this.node._id]){
       await this.nodeService.setUpdatePortForNode(this.node._id)
     }
     const updateServicePort = this.appService.getPortConfig()[this.node._id]
     if( !updateServicePort ) {
+      this.loading = false
       this.snackBar.error('获取节点升级服务失败')
       return
     }
     const { channel, updating } = await this.nodeUpdateHelper.checkStatus(this.node, updateServicePort)
     if (!channel) {
+      this.loading = false
       this.snackBar.error('连接节点升级服务失败')
       return
     }
@@ -121,6 +128,7 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       this.node.channel = channel
     }
     await this.nodeUpdateHelper.update(this.node)
+    this.loading = false
     this.snackBar.success('已提交更新请求')
   }
 
@@ -151,12 +159,14 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     this.closeDialog()
   }
 
-  @asyncLoadingGenerator()
+  
   async deleteNode() {
+    this.loading = true
     const res = await this.api.batchDeleteNode({
       nodeIds: [this.node._id],
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('删除成功')
       this.nodeService.updateNodeList()
@@ -181,13 +191,15 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
       })
   }
 
-  @asyncLoadingGenerator()
+  
   async doShutdownNode() {
+    this.loading = true
     const { password } = await this.nodeService.getDbNodeById(this.id)
     const res = await this.api.batchNodeClose({
       data: { [this.node.hostname]: await cryptoSha256(password) },
       gensisBlockSignature: this.chainInfo.gensisBlockSignature,
     })
+    this.loading = false
     if (res.code === 0) {
       if (res.data.successCount === 1) {
         this.snackBar.success('关闭成功')

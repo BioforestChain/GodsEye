@@ -37,6 +37,9 @@ Loading使用的样式
   &-no-backdrop {
     background: transparent;
   }
+  &--fixed {
+    position: fixed;
+  }
   .circle {
     width: 42px;
     height: 42px;

@@ -6,7 +6,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="common bg2" *ngIf="node">
+<ion-content class="common bg2" *ngIf="node" [appLoading]="loading" [useInContent]="true">
   <ng-template #dialogModifyNodeProps let-data>
     <div class="node-modify">
       <form class="common" #formDirective [formGroup]="form" autocomplete="off">

@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list">
     <div class="split-block"></div>
     <mat-selection-list #selectionList>
@@ -18,12 +18,12 @@
         <node-delay class="right" [delay]="item.delay"></node-delay>
       </mat-list-option>
     </mat-selection-list>
-    <div class="common-list-bottom" *ngIf="nodeListWithIdentity && nodeListWithIdentity.length > 0">
+    <div class="common-list-bottom" *ngIf="nodeListWithIdentity.length > 0">
       <div class="common-list-all" *ngIf="nodeListWithIdentity" (click)="setSelectAll()"><mat-pseudo-checkbox [state]="selectAll"></mat-pseudo-checkbox>全选（{{selectionList.selectedOptions.selected.length}}/{{ nodeListWithIdentity.length }}）</div>
       <button mat-button class="normal" [disabled]="selectionList.selectedOptions.selected.length === 0" (click)="confirmSelect()">{{ '重新绑定' | fanyi }}</button>
     </div>
   </div>
-  <div class="empty" *ngIf="nodeListWithIdentity && nodeListWithIdentity.length === 0 ">可以绑定的节点列表为空</div>
+  <div class="empty" *ngIf="nodeListWithIdentity.length === 0 ">可以绑定的节点列表为空</div>
 <!--  <div class="result-list-page" *ngIf="step === 3">-->
 <!--    <ul>-->
 <!--      <li *ngFor="let item of result.failInfo">-->

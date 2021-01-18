@@ -26,11 +26,13 @@ export class ServerAccountChainBind implements ViewWillEnter {
   selectedMagic
   // 页面从哪跳来的，来自详情或者添加管理员页面里的‘去绑定’ 按钮
   from: 'detail' | 'add' = 'detail'
+  loading = false
   handleSelectionChange(e) {
     const x = this.chainList.find(x => x.gensisBlockSignature === e.option.value)
     x.checked = e.option.selected
   }
   async ionViewWillEnter() {
+    this.loading = true
     this.email = this.route.snapshot.paramMap.get('email')
     const from = this.route.snapshot.paramMap.get('from')
     if (from === 'detail' || from === 'add') {
@@ -38,8 +40,8 @@ export class ServerAccountChainBind implements ViewWillEnter {
     }
     await this.reloadUserDetail()
     await this.reloadChainList()
+    this.loading = false
   }
-  @asyncLoadingGenerator()
   async reloadChainList() {
     const res = await this.api.getChainList({ limit: 50, offset: 0 })
     //const filter = this.appService.userIsSuperAdmin ? x => !x.manager : x => x
@@ -52,7 +54,6 @@ export class ServerAccountChainBind implements ViewWillEnter {
     })
     this.chainList = chainList
   }
-  @asyncLoadingGenerator()
   async reloadUserDetail() {
     const res = await this.api.getUser({ email: this.email })
     if (res.code === 0) {
@@ -88,13 +89,14 @@ export class ServerAccountChainBind implements ViewWillEnter {
       this.deSelectAll()
     }
   }
-  @asyncLoadingGenerator()
   async handleBind() {
+    this.loading = true
     const gensisBlockSignatures = this.chainList.filter(x => x.checked).map(x => x.gensisBlockSignature)
     const { email } = this
     const bindData = {}
     bindData[email] = gensisBlockSignatures
     const res = await this.api.batchBindChain({ bindData })
+    this.loading = false
     if (res.code === 0) {
       this.back()
       this.snackBar.success('操作成功')

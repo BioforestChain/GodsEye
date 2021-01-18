@@ -31,6 +31,7 @@ export class ServerAccountManage implements ViewWillEnter {
     data: { email: string; role: number; name: string; checked: boolean; magic: string; gensisBlockSignature: string }[]
   }[] = []
   selectMode = false
+  loading = false
   showRoleLabel(item) {
     // 超管和管理员才能看到账号标签
     return this.appService.userIsSuperAdmin || this.appService.userIsChainAdmin
@@ -38,14 +39,18 @@ export class ServerAccountManage implements ViewWillEnter {
   showMagic(item) {
     return item.role !== USER_ROLE.Developer
   }
-  @asyncLoadingGenerator()
   async initList(event?) {
+    if(this.loading){
+      return
+    }
+    this.loading = true
     if (event) {
       event.target.complete()
     }
     const res = await this.api.getUserList()
     this.me = res.data.me
     this.otherList = pySegSort(res.data.otherList)
+    this.loading = false
   }
   ionViewWillEnter() {
     this.initList()
@@ -115,20 +120,25 @@ export class ServerAccountManage implements ViewWillEnter {
     }
   }
   toggleBatchDelete() {
+    if(this.loading){
+      return
+    }
     this.selectMode = !this.selectMode
     if (!this.selectMode) {
       this.deSelectAll()
       this.checkAllRef.checked = false
     }
   }
-  @asyncLoadingGenerator()
+  
   async doDeleteUser() {
+    this.loading = true
     const emails = []
     this.otherList.forEach(v => {
       const e = v.data.filter(x => x.checked).map(x => x.email)
       emails.push(...e)
     })
     const res = await this.api.batchDeleteUser({ emails })
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('删除成功')
       this.selectMode = false

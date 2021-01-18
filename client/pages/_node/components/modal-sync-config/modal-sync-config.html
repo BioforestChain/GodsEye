@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list" *ngIf="step === 1">
     <content-tip *ngIf="!onlySelectId" text="可将当前配置信息应用到其他节点" subject="node-sync-config" type="warn"></content-tip>
     <div *ngIf="onlySelectId" class="split-block"></div>

@@ -25,6 +25,7 @@ export class MailServerManage implements ViewWillEnter {
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   userIsChainAdmin = this.appService.userIsChainAdmin
   serverInfo: ServerInfo = this.appService.getServerInfo()
+  loading = false
   get canSubmit() {
     return this.form.status === 'VALID'
   }
@@ -36,13 +37,14 @@ export class MailServerManage implements ViewWillEnter {
     password: new FormControl('', [Validators.required]),
     secure: new FormControl(false),
   })
-  @asyncLoadingGenerator()
   async ionViewWillEnter() {
+    this.loading = true
     Object.keys(this.form.controls).forEach(key => {
       this.form.get(key).setErrors(null)
     })
 
     const res = await this.api.getMailServer()
+    this.loading = false
     if (res.code === 0) {
       this.form.setValue(res.data)
     } else {
@@ -50,13 +52,14 @@ export class MailServerManage implements ViewWillEnter {
       this.nav.back()
     }
   }
-  @asyncLoadingGenerator()
   async submit() {
     if (!this.canSubmit) {
       return
     }
+    this.loading = true
     const value = this.form.value
     const res = await this.api.setMailServer(value)
+    this.loading = false
     if (res.code === 0) {
       this.snackBar.success('设置成功')
       this.nav.back()

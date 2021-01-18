@@ -5,7 +5,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content *ngIf="delegateDetail">
+<ion-content *ngIf="delegateDetail" [appLoading]="loading" [useInContent]="true">
   <div class="detail">
     <div class="delegate-name">{{ node.hostname + ':' + node.port }}</div>
     <div class="bft-address">{{ delegateDetail.username || '未命名' }}</div>

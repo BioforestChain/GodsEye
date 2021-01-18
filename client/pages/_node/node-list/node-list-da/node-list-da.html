@@ -7,7 +7,7 @@
     <mat-tab>
       <div *ngIf="localHeight !== null">
         <div class="title title-type-highlight">数据查询</div>
-        <ul class="da-query">
+        <ul class="da-query" [appLoading]="loading">
           <li routerLink="../da-query-reward/localDB" routerDirection="forward">
             <div class="da-query-name">查询奖励</div>
             <div class="da-query-btn">查询<span class="i-icon icon_more"></span></div>
@@ -33,7 +33,7 @@
       <div *ngIf="localHeight === null" class="empty">未找到可用数据库，请将上帝之眼服务器部署于节点上</div>
     </mat-tab>
     <mat-tab>
-      <div class="da" *ngIf="remoteHeightResStatus && remoteHeightResStatus !== 5">
+      <div class="da" *ngIf="remoteHeightResStatus && remoteHeightResStatus !== 5" [appLoading]="loading">
         <div class="title title-type-highlight">数据库</div>
         <div class="da-item">
           <div class="da-status status-1" (click)="daImport()" *ngIf="remoteHeightResStatus === 1">导入</div>
