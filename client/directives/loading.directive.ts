@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, Input } from '@angular/core'
+import { Directive, ElementRef, HostBinding, HostListener, Input } from '@angular/core'
 
 @Directive({ selector: '[appLoading]' })
 export class LoadingDirective {
@@ -25,17 +25,18 @@ export class LoadingDirective {
             <circle class="path" cx="50" cy="50" r="20" fill="none"></circle>
         </svg>
       `
-      el.classList.add('loading-parent--relative')
+      this.applyParentRelative = true
       el.append(this.insertedDom)
     } else {
       if (this.insertedDom) {
         const el = this.el.nativeElement as HTMLElement
         el.removeChild(this.insertedDom)
-        el.classList.remove('loading-parent--relative')
+        this.applyParentRelative = false
       }
     }
   }
   insertedDom: HTMLDivElement
+  @HostBinding('class.loading-parent--relative') applyParentRelative = false
   @HostListener('wheel', ['$event'])
   onWheel(e: WheelEvent) {
     if (this.loading && this.useInContent) {

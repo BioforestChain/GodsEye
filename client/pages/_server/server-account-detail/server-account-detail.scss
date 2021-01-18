@@ -13,6 +13,9 @@ server-account-detail {
   }
   .title-right {
     color: #fff !important;
+    &.disabled {
+      color: #ffffff7a;
+    }
   }
   ion-content {
     --background: #F5F8FF;
