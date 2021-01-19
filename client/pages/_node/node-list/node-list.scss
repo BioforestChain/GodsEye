@@ -18,11 +18,7 @@ node-list {
         padding-bottom: $size-8;
         margin-bottom: 1.75rem;
         position: relative;
-        &:after {
-          @extend .triangle2;
-          bottom: 0;
-          top: unset;
-        }
+
         .mat-tab-list {
           transform: none !important;
         }
@@ -58,7 +54,12 @@ node-list {
         }
       }
       > .mat-tab-body-wrapper {
+        position: relative;
         overflow: unset;
+        &:after {
+          @extend .triangle2;
+          top: -3.7rem;
+        }
         &:before {
           @extend .triangle3;
           top: -1.75rem;
