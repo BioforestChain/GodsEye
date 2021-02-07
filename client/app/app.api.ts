@@ -417,7 +417,7 @@ export class Api {
     return this.ajax.get('/version/list', params)
   }
   addVersion(params: FormData) {
-    return this.ajax.post('/package', params)
+    return this.ajax.post('/package', params, {}, { timeout: 5 * 60 * 1000 })
   }
   getVersionInfo(params: { os: string; version: string; gensisBlockSignature: string; use: number }) {
     return this.ajax.get('/version', params)
