@@ -442,11 +442,13 @@ export class Api {
     return this.ajax.put('/chain/data/status', params)
   }
   // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
-  daAssets(params: { gensisBlockSignature: string; localDB: boolean; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
-    return this.ajax.get('/chain/data/analyze/assets', params)
+  daAssets(params: { gensisBlockSignature: string; localDB: boolean; address: string; endHeight?: number; offset?: number; limit?: number }) {
+    // 只是界面不让输入，但API要求有startHeight
+    return this.ajax.get('/chain/data/analyze/assets', {...params, startHeight: 1 })
   }
-  daAwardDetail(params: { gensisBlockSignature: string; localDB: boolean; address: string; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
-    return this.ajax.get('/chain/data/analyze/awardDetail', params)
+  daAwardDetail(params: { gensisBlockSignature: string; localDB: boolean; address: string; endHeight?: number; offset?: number; limit?: number }) {
+    // 只是界面不让输入，但API要求有startHeight
+    return this.ajax.get('/chain/data/analyze/awardDetail',  {...params, startHeight: 1 })
   }
   daDropBlock(params: { gensisBlockSignature: string; localDB: boolean; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/dropBlock', params)

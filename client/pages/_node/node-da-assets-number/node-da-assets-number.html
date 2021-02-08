@@ -1,5 +1,5 @@
-<ion-header  class="common">
-  <ion-toolbar >
+<ion-header class="common">
+  <ion-toolbar>
     <a *ngIf="step === 2 && data.length>0" class="title-right">
       <span class="i-icon icon_nav_export_file" (click)="exportExcel()"></span>
       <span *ngIf="viewType === 1" class="i-icon icon_nav_switch" (click)="viewType = 2"></span>
@@ -18,43 +18,20 @@
       <div *ngIf="form.value.address" matSuffix aria-label="Clear" (click)="form.controls['address'].setValue('')">
         <span class="i-icon icon_error_16_hui"></span>
       </div>
-      <mat-error *ngIf="form.controls['address'].hasError('required')">
-        {{ 'require#key#' | fanyi: { key: '地址' } }}
-      </mat-error>
-      <mat-error *ngIf="form.controls['address'].hasError('pattern')">
-        {{ 'invalid#key#' | fanyi: { key: '地址' } }}
-      </mat-error>
+      <mat-error *ngIf="form.controls['address'].hasError('required')"> {{ 'require#key#' | fanyi: { key: '地址' } }} </mat-error>
+      <mat-error *ngIf="form.controls['address'].hasError('pattern')"> {{ 'invalid#key#' | fanyi: { key: '地址' } }} </mat-error>
     </mat-form-field>
-    <div class="range">
-      <div class="label">高度范围<span>(不输入范围则默认全部)</span></div>
-      <div class="item">
-        <mat-form-field floatLabel="always">
-          <div class="label hidden">{{ 'height' | fanyi }}</div>
-          <mat-label></mat-label>
-          <input type="number" appInputInteger inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围" />
-          <mat-error *ngIf="form.controls['startHeight'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
-          </mat-error>
-          <mat-error *ngIf="form.controls['startHeight'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: '起始高度' } }}
-          </mat-error>
-        </mat-form-field>
-        <div class="line"></div>
-        <mat-form-field floatLabel="always">
-          <div class="label hidden">{{ 'height' | fanyi }}</div>
-          <mat-label></mat-label>
-          <input type="number" appInputInteger inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
-          <mat-error *ngIf="form.controls['endHeight'].hasError('min')">
-            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
-          </mat-error>
-          <mat-error *ngIf="form.controls['endHeight'].hasError('pattern')">
-            {{ 'invalid#key#' | fanyi: { key: '结束高度' } }}
-          </mat-error>
-        </mat-form-field>
-      </div>
-      <mat-error *ngIf="RangeError">最低高度不能大于最高高度</mat-error>
+    <div class="label">高度<span>(不输入范围则默认全部)</span></div>
+    <div class="item">
+      <mat-form-field floatLabel="always">
+        <div class="label hidden">{{ 'height' | fanyi }}</div>
+        <mat-label></mat-label>
+        <input type="number" appInputInteger inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
+        <mat-error *ngIf="form.controls['endHeight'].hasError('min')"> {{ 'invalid#key#' | fanyi: { key: '结束高度' } }} </mat-error>
+        <mat-error *ngIf="form.controls['endHeight'].hasError('pattern')"> {{ 'invalid#key#' | fanyi: { key: '结束高度' } }} </mat-error>
+      </mat-form-field>
     </div>
-    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID' || RangeError">{{ 'confirm' | fanyi }}</button>
+    <button (click)="submit()" class="normal" mat-button [disabled]="form.status === 'INVALID'">{{ 'confirm' | fanyi }}</button>
   </form>
   <div [class.hidden]="step !== 2" #tableContainer class="da-result">
     <table *ngIf="viewType===1&&data.length>0" mat-table [dataSource]="dataSource" class="table-1">

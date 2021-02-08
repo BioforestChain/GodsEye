@@ -34,6 +34,7 @@ server-account-manage {
           flex: 1;
           padding: 0 $size-8;
           p {
+            overflow: hidden;
             font-size: 1.5rem;
             font-weight: $semi-bold;
             color: $color-dark;

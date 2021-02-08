@@ -49,6 +49,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   nodeListSub
   statusObject = {
     unstarted: '未开始',
+    connect:'连接中',
     download: '下载中',
     update: '更新中',
     success: '更新成功',
@@ -56,7 +57,7 @@ export class NodeUpdate implements ViewWillEnter, ViewWillLeave {
   }
   statusChecked = false
   isUpdating(node: NodeInfo) {
-    return ['download', 'update'].includes(node.upgradeStatus)
+    return ['connect', 'download', 'update'].includes(node.upgradeStatus)
   }
   getUpgradeStatus(item: NodeInfo){
     let statusMsg  = this.statusObject[item.upgradeStatus]
