@@ -1,7 +1,38 @@
 import { Injectable } from '@bfchain/util'
-import { Connection } from 'mongoose'
+import { Connection, FilterQuery } from 'mongoose'
+import { FindOneOptions } from 'mongodb'
 import { BFChainCore, TRANSACTION_TYPES_BASE } from '@bfchain/core'
 import { AnalyzeAssetsReturnData, ACCOUNT_STATUS, ADDRESS_TYPE, AnalyzeQueryTransactionReturnData } from './types'
+
+export class TrsHelper {
+    constructor(public connect: Connection) {}
+
+    async findOne(filter: FilterQuery<any>, options?: FindOneOptions | undefined) {
+        let result = null
+        const tables = await this.connect.db.collections()
+        for (const table of tables) {
+            const tableName = table.collectionName
+            if (tableName.startsWith('trs_')) {
+                result = await this.connect.collection(tableName).findOne(filter, options)
+                if (result) break
+            }
+        }
+        return result
+    }
+
+    async find(filter: FilterQuery<any>, options?: FindOneOptions | undefined) {
+        let results: any[] = []
+        const tables = await this.connect.db.collections()
+        for (const table of tables) {
+            const tableName = table.collectionName
+            if (tableName.startsWith('trs_')) {
+                const result = await this.connect.collection(tableName).find(filter, options).toArray()
+                results = [...results, ...result]
+            }
+        }
+        return results
+    }
+}
 
 @Injectable()
 export class ChainDataQueryUtil {
@@ -108,23 +139,21 @@ export class ChainDataQueryUtil {
         myForgeAward?: bigint
     ) {
         let realAmount = BigInt(0)
+        const trsHelper = new TrsHelper(connect)
         // 作为接收账户的交易
-        const indocs = await connect
-            .collection('trs')
-            .find(
-                {
-                    'transaction.recipientId': address,
-                    height: { $lte: height },
+        const indocs = await trsHelper.find(
+            {
+                'transaction.recipientId': address,
+                height: { $lte: height },
+            },
+            {
+                projection: {
+                    _id: 0,
+                    'transaction.type': 1,
+                    'transaction.asset': 1,
                 },
-                {
-                    projection: {
-                        _id: 0,
-                        'transaction.type': 1,
-                        'transaction.asset': 1,
-                    },
-                }
-            )
-            .toArray()
+            }
+        )
         if (!indocs) {
             throw new Error(`Failed to get accounts from database`)
         }
@@ -141,23 +170,20 @@ export class ChainDataQueryUtil {
             }
         }
         // 作为发起账户的交易
-        const outdocs = await connect
-            .collection('trs')
-            .find(
-                {
-                    'transaction.senderId': address,
-                    height: { $lte: height },
+        const outdocs = await trsHelper.find(
+            {
+                'transaction.senderId': address,
+                height: { $lte: height },
+            },
+            {
+                projection: {
+                    _id: 0,
+                    'transaction.type': 1,
+                    'transaction.fee': 1,
+                    'transaction.asset': 1,
                 },
-                {
-                    projection: {
-                        _id: 0,
-                        'transaction.type': 1,
-                        'transaction.fee': 1,
-                        'transaction.asset': 1,
-                    },
-                }
-            )
-            .toArray()
+            }
+        )
         if (!outdocs) {
             throw new Error(`Failed to get accounts from database`)
         }
@@ -186,23 +212,20 @@ export class ChainDataQueryUtil {
         }
 
         // 获取账户的资产赠送交易
-        const giftdocs = await connect
-            .collection('trs')
-            .find(
-                {
-                    'transaction.type': bfchainCore.transactionHelper.GIFT_ASSET,
-                    'transaction.senderId': address,
-                    height: { $lte: height },
+        const giftdocs = await trsHelper.find(
+            {
+                'transaction.type': bfchainCore.transactionHelper.GIFT_ASSET,
+                'transaction.senderId': address,
+                height: { $lte: height },
+            },
+            {
+                projection: {
+                    _id: 0,
+                    'transaction.asset': 1,
+                    'transaction.signature': 1,
                 },
-                {
-                    projection: {
-                        _id: 0,
-                        'transaction.asset': 1,
-                        'transaction.signature': 1,
-                    },
-                }
-            )
-            .toArray()
+            }
+        )
         if (!giftdocs) {
             throw new Error(`Failed to get accounts from database`)
         }
@@ -215,22 +238,19 @@ export class ChainDataQueryUtil {
             const signature = transaction.signature
 
             // 获取该笔交易的所有获取资产赠送的交易
-            const grabdocs = await connect
-                .collection('trs')
-                .find(
-                    {
-                        'transaction.storageValue': signature,
+            const grabdocs = await trsHelper.find(
+                {
+                    'transaction.storageValue': signature,
+                },
+                {
+                    projection: {
+                        _id: 0,
+                        'transaction.asset': 1,
+                        'transaction.senderId': 1,
+                        'transaction.effectiveBlockHeight': 1,
                     },
-                    {
-                        projection: {
-                            _id: 0,
-                            'transaction.asset': 1,
-                            'transaction.senderId': 1,
-                            'transaction.effectiveBlockHeight': 1,
-                        },
-                    }
-                )
-                .toArray()
+                }
+            )
             if (!grabdocs) {
                 throw new Error(`Failed to get accounts from database`)
             }
@@ -242,7 +262,7 @@ export class ChainDataQueryUtil {
             }
             const remainAsset = BigInt(amount) - spendAssets
 
-            const existTrs = await connect.collection('trs').findOne({
+            const existTrs = await trsHelper.findOne({
                 'transaction.senderId': address,
                 height: {
                     $gt: transaction.effectiveBlockHeight,
@@ -460,10 +480,11 @@ export class ChainDataQueryUtil {
      * @param endHeight
      */
     async _calcTotalFeeByAddressAndHeightRange(connect: Connection, address: string, startHeight: number, endHeight: number) {
-        const trsArray = await connect
-            .collection('trs')
-            .find({ 'transaction.senderId': address, height: { $gte: startHeight, $lte: endHeight } }, { projection: { _id: 0, 'transaction.fee': 1 } })
-            .toArray()
+        const trsHelper = new TrsHelper(connect)
+        const trsArray = await trsHelper.find(
+            { 'transaction.senderId': address, height: { $gte: startHeight, $lte: endHeight } },
+            { projection: { _id: 0, 'transaction.fee': 1 } }
+        )
         let totalFee = BigInt(0)
         for (let trs of trsArray) {
             totalFee += BigInt(trs.transaction.fee)
@@ -520,10 +541,10 @@ export class ChainDataQueryUtil {
         }
         if (address) query['transaction.senderId'] = address
         // console.time('time:3')
-        const trsArray = await connect
-            .collection('trs')
-            .find(query, { projection: { _id: 0, 'transaction.senderId': 1, height: 1, 'transaction.recipientId': 1, 'transaction.asset.vote.equity': 1 } })
-            .toArray()
+        const trsHelper = new TrsHelper(connect)
+        const trsArray = await trsHelper.find(query, {
+            projection: { _id: 0, 'transaction.senderId': 1, height: 1, 'transaction.recipientId': 1, 'transaction.asset.vote.equity': 1 },
+        })
         // console.timeEnd('time:3')
         // console.time('time:5')
         // const trsArray = queryTrsArrya.filter(trs => trs.transaction.asset.vote.equity !== '0')
@@ -662,7 +683,22 @@ export class ChainDataQueryUtil {
                 { 'transaction.range': recipientId },
                 { 'transaction.asset.trustAsset.trustees': recipientId },
             ]
-        const cursor = await connect.collection('trs').find(query, {
+        // const cursor = await connect.collection('trs').find(query, {
+        //     projection: {
+        //         _id: 0,
+        //         'transaction.signature': 1,
+        //         'transaction.senderId': 1,
+        //         'transaction.recipientId': 1,
+        //         height: 1,
+        //         'transaction.type': 1,
+        //         transactionAssetChanges: 1,
+        //         'transaction.asset': 1,
+        //     },
+        // })
+        // .toArray()
+
+        const trsHelper = new TrsHelper(connect)
+        const trsArray = await trsHelper.find(query, {
             projection: {
                 _id: 0,
                 'transaction.signature': 1,
@@ -674,10 +710,10 @@ export class ChainDataQueryUtil {
                 'transaction.asset': 1,
             },
         })
-        // .toArray()
         const results = []
-        while (await cursor.hasNext()) {
-            const trs = await cursor.next()
+        for (const trs of trsArray) {
+            // while (await cursor.hasNext()) {
+            //     const trs = await cursor.next()
             const { transactionAssetChanges, transaction, height } = trs
             const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
             const result: AnalyzeQueryTransactionReturnData = {
@@ -697,26 +733,6 @@ export class ChainDataQueryUtil {
             result.changeAssets = this._calcAssetChangeByAssetAndType(transaction.asset, type)
             results.push(result)
         }
-        // for (let trs of trsArray) {
-        //     const { transactionAssetChanges, transaction, height } = trs
-        //     const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
-        //     const result: AnalyzeQueryTransactionReturnData = {
-        //         signature: transaction.signature,
-        //         senderBalance: null,
-        //         recipientBalance: null,
-        //         height,
-        //         type,
-        //         senderId: transaction.senderId,
-        //         recipientId: transaction.recipientId,
-        //         changeAssets: {},
-        //     }
-        //     for (let balanceInfo of transactionAssetChanges) {
-        //         if (balanceInfo.accountType === 0) result.senderBalance = balanceInfo.assetBalance
-        //         else if (balanceInfo.accountType === 1) result.recipientBalance = balanceInfo.assetBalance
-        //     }
-        //     result.changeAssets = this._calcAssetChangeByAssetAndType(transaction.asset, type)
-        //     results.push(result)
-        // }
         return results
     }
 
@@ -739,19 +755,17 @@ export class ChainDataQueryUtil {
             }
         }
         const queryStartHeight = startHeight === 1 ? 2 : startHeight
-        const delegataTrsArray = await connect
-            .collection('trs')
-            .find(
-                { 'transaction.type': bfchainCore.transactionHelper.DELEGATE, $or: [{ height: 1 }, { height: { $gte: queryStartHeight, $lte: endHeight } }] },
-                {
-                    projection: {
-                        _id: 0,
-                        'transaction.senderId': 1,
-                        height: 1,
-                    },
-                }
-            )
-            .toArray()
+        const trsHelper = new TrsHelper(connect)
+        const delegataTrsArray = await trsHelper.find(
+            { 'transaction.type': bfchainCore.transactionHelper.DELEGATE, $or: [{ height: 1 }, { height: { $gte: queryStartHeight, $lte: endHeight } }] },
+            {
+                projection: {
+                    _id: 0,
+                    'transaction.senderId': 1,
+                    height: 1,
+                },
+            }
+        )
 
         for (let trs of delegataTrsArray) {
             const senderId = trs.transaction.senderId

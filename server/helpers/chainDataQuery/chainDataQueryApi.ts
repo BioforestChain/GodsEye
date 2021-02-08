@@ -1,7 +1,7 @@
 import { Injectable, PromiseOut } from '@bfchain/util'
 import { ChainMongoClient } from '../../db/mongo/chainMongoClient'
 import { CustomError } from '../moduleError/customError'
-import { ChainDataQueryUtil } from './chainDataQueryUtil'
+import { ChainDataQueryUtil, TrsHelper } from './chainDataQueryUtil'
 import { ANALYZE_CHAIN_DATA_FUNCTION_NAME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME, RESPONSE_CODE } from '../../common'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 import { ChainDataAnalysisResultDB } from '../../db/chainDataAnalysisResultDB'
@@ -112,7 +112,8 @@ export class ChainDataQueryApi {
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const results = []
-        const delegateTrs = await connect.collection('trs').findOne(
+        const trsHelper = new TrsHelper(connect)
+        const delegateTrs = await trsHelper.findOne(
             { 'transaction.senderId': address, 'transaction.type': bfchainCore.transactionHelper.DELEGATE, height: { $lte: endHeight } },
             {
                 projection: {
@@ -121,7 +122,7 @@ export class ChainDataQueryApi {
                 },
             }
         )
-        const frozenTrs = await connect.collection('trs').findOne(
+        const frozenTrs = await trsHelper.findOne(
             {
                 'transaction.senderId': address,
                 height: { $lte: endHeight },
@@ -317,7 +318,8 @@ export class ChainDataQueryApi {
     async queryTransactionBySignature(localDB: boolean, gensisBlockSignature: string, signature: string) {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
-        const trs = await connect.collection('trs').findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
+        const trsHelper = new TrsHelper(connect)
+        const trs = await trsHelper.findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
         await connect.close()
         return trs
     }

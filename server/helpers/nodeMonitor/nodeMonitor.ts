@@ -42,7 +42,7 @@ export class NodeMonitor {
     /**节点高度信息 */
     private __nodeHeightMap: Map<string, { height: number; name?: string; hostname: string; gensisBlockSignature: string }> = new Map()
     /**最高节点高度 */
-    private __maxHeight: number = 0
+    private __maxHeightMap: Map<string, number> = new Map()
     /**节点状态信息 */
     private __nodeStatusInfo: Map<string, any> = new Map()
     /**初始化问题节点map */
@@ -199,7 +199,8 @@ export class NodeMonitor {
         try {
             result = await this.__nodeManageApi.getHeight(hostname, port, password, gensisBlockSignature)
             //变更最高高度
-            if (result > this.__maxHeight) this.__maxHeight = result
+            const chainMaxHeight = this.__maxHeightMap.get(gensisBlockSignature)
+            if (!chainMaxHeight || result > chainMaxHeight) this.__maxHeightMap.set(gensisBlockSignature, result)
         } catch (e) {
             logger.error(e)
         } finally {
@@ -214,7 +215,7 @@ export class NodeMonitor {
         const { behindHeight } = this.__noticeConfig.nodeMonitor
         if (behindHeight === 0) return
         this.__nodeHeightMap.clear()
-        this.__maxHeight = 0
+        this.__maxHeightMap.clear()
         const promiseArr = []
         for (const node of this.__nodeList) {
             const { hostname, port, password, gensisBlockSignature, name, _id } = node
@@ -222,7 +223,8 @@ export class NodeMonitor {
         }
         await Promise.all(promiseArr)
         this.__nodeHeightMap.forEach((value, key) => {
-            if (value.height <= this.__maxHeight - this.__noticeConfig.nodeMonitor.behindHeight) {
+            const chainMaxHeight = this.__maxHeightMap.get(value.gensisBlockSignature) as number
+            if (value.height <= chainMaxHeight - this.__noticeConfig.nodeMonitor.behindHeight) {
                 const { gensisBlockSignature, name, hostname } = value
                 this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.BEHIND_HEIGHT, { name, _id: key, hostname })
                 const msg = `节点hostname:${hostname} ${name ? `name:${name} ` : ' '},落后高度超过警戒值.`

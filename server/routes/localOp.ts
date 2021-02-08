@@ -367,8 +367,8 @@ export class LocalOp {
         const query = Object.assign({}, ctx.request.query)
         const offset = Number.isInteger(parseInt(query.offset as string)) ? parseInt(query.offset as string) : 0
         const limit = Number.isInteger(parseInt(query.limit as string)) ? parseInt(query.limit as string) : 10
-        delete query['offset']
-        delete query['limit']
+        delete (query as any)['offset']
+        delete (query as any)['limit']
         const infos = await this.__versionDB.getDataByOffsetAndLimit(query, { _id: 0 }, { createdAt: -1 }, offset, limit)
         const count = await this.__versionDB.getCounts(query)
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, { count, infos })
@@ -546,7 +546,8 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_ASSETS')
     async analyzeAssets(ctx: KoaContext<'ANALYZE_ASSETS'>) {
-        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
+        let { gensisBlockSignature, address, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
+        startHeight = endHeight - 19 >= 1 ? endHeight - 19 : 1 //前端默认展示20条,查询范围太大可能导致超时,直接在这里定死
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [localDB, gensisBlockSignature, address, startHeight, endHeight],
@@ -559,7 +560,8 @@ export class LocalOp {
 
     @SetApiTag('ANALYZE_AWARD_DETAIL')
     async analyzeAwardDetail(ctx: KoaContext<'ANALYZE_AWARD_DETAIL'>) {
-        const { gensisBlockSignature, address, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
+        let { gensisBlockSignature, address, startHeight, endHeight, offset, limit, localDB } = ctx.request.query
+        startHeight = endHeight - 19 >= 1 ? endHeight - 19 : 1 //前端默认展示20条,查询范围太大可能导致超时,直接在这里定死
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         const result = await this.__chainDataQueryApi.analyzeChainData(
             [localDB, gensisBlockSignature, address, startHeight, endHeight],

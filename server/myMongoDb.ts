@@ -29,11 +29,11 @@ export class MyMongoDb {
     /**数据库访问命令 */
     MongoHttpUrl: string
     /**有验证启动数据库服务命令 */
-    startMongoWithAuthCmd: string
+    startMongoWithAuthCmd: { command: string; args: string[] }
     /**无验证启动数据库服务命令 */
-    startMongoWithoutAuthCmd: string
+    startMongoWithoutAuthCmd: { command: string; args: string[] }
     /**停止数据库服务命令 */
-    shutdownMongoCmd: string
+    shutdownMongoCmd: { command: string; args: string[] }
     /**创建 user 账户命令 */
     createUserCmd: string
     /**获取 mongo 版本号命令 */
@@ -71,7 +71,7 @@ export class MyMongoDb {
             logger.debug('SIGHUP ......')
             await this.closeMongoAndProject('SIGHUP')
         })
-        process.on('SIGTERM', async signal => {
+        process.on('SIGTERM', async (signal) => {
             logger.debug('SIGTERM ......')
             await this.closeMongoAndProject('SIGTERM')
         })
@@ -90,36 +90,66 @@ export class MyMongoDb {
 
         const { dbPath, logPath } = appMongoConfig
         switch (platform) {
-            case 'win32':
-                this.mongoConfig.mongoPath = baseUtil.slash(`${mongoRootPath}/win`)
-                this.mongoConfig.dbPath = dbPath.win32
-                this.mongoConfig.logPath = logPath.win32
-                break
-            case 'linux':
-                this.mongoConfig.mongoPath = `${mongoRootPath}/linux`
-                this.mongoConfig.dbPath = dbPath.linux
-                this.mongoConfig.logPath = logPath.linux
-                break
-            case 'darwin':
-                this.mongoConfig.mongoPath = `${mongoRootPath}/darwin`
-                this.mongoConfig.dbPath = dbPath.darwin
-                this.mongoConfig.logPath = logPath.darwin
-                break
+            case "win32":
+                this.mongoConfig.mongoPath = `${mongoRootPath}\\win\\`;
+                this.mongoConfig.dbPath = dbPath.win32;
+                this.mongoConfig.logPath = logPath.win32;
+                break;
+            case "linux":
+                this.mongoConfig.mongoPath = `${mongoRootPath}/linux/`;
+                this.mongoConfig.dbPath = dbPath.linux;
+                this.mongoConfig.logPath = logPath.linux;
+                break;
+            case "darwin":
+                this.mongoConfig.mongoPath = `${mongoRootPath}/darwin/`;
+                this.mongoConfig.dbPath = dbPath.darwin;
+                this.mongoConfig.logPath = logPath.darwin;
+                break;
             default:
-                throw new Error(i18n.__({ code: 331, phrase: 'Unsupport platform {{platform}}' }, { platform }))
+                throw new Error(i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }));
         }
         logger.debug(`mongo path:${this.mongoConfig.mongoPath}`)
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`)
         this.realLogPath = path.join(process.cwd(), `/${this.mongoConfig.logPath}`)
-        this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}`
-        this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --auth --dbpath="${this.realDbPath}" --logpath="${
-            this.realLogPath
-        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? '-bind_ip 0.0.0.0' : ''} --logappend`
-        this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --dbpath="${this.realDbPath}" --logpath="${
-            this.realLogPath
-        }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? '-bind_ip 0.0.0.0' : ''} --logappend`
-        /**此命令不可在shell中执行,在exec(或者spawn加入shell:true的参数)中运行有错误(因为eval后的命令加了双引号) */
-        this.shutdownMongoCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} admin -u ${this.mongoConfig.user.user} -p ${this.mongoConfig.user.pwd} --eval "db.shutdownServer()"`
+        this.MongoHttpUrl = `http://127.0.0.1:${this.mongoConfig.port}` // mongod的内存上限为总内存的1/4，取小数点后一位
+        const cacheSizeGB = (os.totalmem() / 1024 / 1024 / 1024 / 4).toFixed(1)
+        const command = `${this.mongoConfig.mongoPath}mongod`
+        const args = [
+            `--dbpath=${this.realDbPath}`,
+            `--logpath=${path.join(this.realLogPath, 'mongod.log')}`,
+            `--port=${this.mongoConfig.port}`,
+            `--logappend`,
+            `--wiredTigerCacheSizeGB=${cacheSizeGB}`,
+        ]
+        if (this.externalConnection) {
+            args.push(`-bind_ip`)
+            args.push(`0.0.0.0`)
+        }
+        this.startMongoWithoutAuthCmd = { command, args }
+        const argsAuth = JSON.parse(JSON.stringify(args))
+        argsAuth.unshift(`--auth`)
+        this.startMongoWithAuthCmd = { command, args: argsAuth }
+        this.shutdownMongoCmd = {
+            command: `${this.mongoConfig.mongoPath}mongo`,
+            args: [
+                `--port=${this.mongoConfig.port}`,
+                `admin`,
+                `-u`,
+                `${this.mongoConfig.user.user}`,
+                `-p`,
+                `${this.mongoConfig.user.pwd}`,
+                `--eval`,
+                `db.shutdownServer()`,
+            ],
+        }
+        // this.startMongoWithAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --auth --dbpath="${this.realDbPath}" --logpath="${
+        //     this.realLogPath
+        // }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? '-bind_ip 0.0.0.0' : ''} --logappend`
+        // this.startMongoWithoutAuthCmd = `"${this.mongoConfig.mongoPath}/mongod" --dbpath="${this.realDbPath}" --logpath="${
+        //     this.realLogPath
+        // }/mongod.log" --port=${this.mongoConfig.port} ${this.externalConnection ? '-bind_ip 0.0.0.0' : ''} --logappend`
+        // /**此命令不可在shell中执行,在exec(或者spawn加入shell:true的参数)中运行有错误(因为eval后的命令加了双引号) */
+        // this.shutdownMongoCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} admin -u ${this.mongoConfig.user.user} -p ${this.mongoConfig.user.pwd} --eval "db.shutdownServer()"`
         this.getMongoVersionCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --version`
 
         this.accountExistCmd = `"${this.mongoConfig.mongoPath}/mongo" --port ${this.mongoConfig.port} --eval "db.getSiblingDB('admin').system.users.find()"`
@@ -133,11 +163,11 @@ export class MyMongoDb {
 
     closeMongoProcess() {
         if (this._mongoProcess) {
-            const { command, argArr } = this._cmdToSpawnArgs(this.shutdownMongoCmd)
-            const p1 = spawn(command, argArr, {
+            const { command, args } = this.shutdownMongoCmd
+            const p1 = spawn(command, args, {
                 cwd: process.cwd(),
                 detached: true,
-                windowsVerbatimArguments: true,
+                // windowsVerbatimArguments: true,
                 windowsHide: true,
             })
             p1.on('error', () => {
@@ -354,11 +384,11 @@ export class MyMongoDb {
         return new Promise<any>(async (resolve, reject) => {
             if (!this._mongoProcess) {
                 this.isShutdowning = false
-                return resolve()
+                return resolve(null)
             }
             this._mongoProcess.on('exit', () => {
                 this.isShutdowning = false
-                resolve()
+                resolve(null)
             })
             this.closeMongoProcess()
         })
@@ -369,7 +399,7 @@ export class MyMongoDb {
             const args = cmd.split(' ')
             let command = args[0].replace(/"/g, '')
             let argArr = args.slice(1)
-            argArr = argArr.filter(x => x)
+            argArr = argArr.filter((x) => x)
             switch (platform) {
                 case 'linux':
                 case 'darwin':
@@ -395,7 +425,7 @@ export class MyMongoDb {
      * 代码通过 checkMongoServer 来测试 mongo 是否成功启动。
      *
      */
-    startMongoServer(cmd: string) {
+    startMongoServer(cmd: { command: string; args: string[] }) {
         return new Promise<string | Buffer>(async (resolve, reject) => {
             if (this._isRefuseExecStart) {
                 return
@@ -403,9 +433,9 @@ export class MyMongoDb {
                 this._isRefuseExecStart = true
             }
             this._isNeedRestartMongo = true
-            const { command, argArr } = this._cmdToSpawnArgs(cmd)
-            this._mongoProcess = spawn(command, argArr, {
-                windowsVerbatimArguments: true,
+            const { command, args } = cmd
+            this._mongoProcess = spawn(command, args, {
+                // windowsVerbatimArguments: true,
                 detached: true,
                 windowsHide: true,
             })
@@ -426,7 +456,7 @@ export class MyMongoDb {
                     }
                 }
             })
-            this._mongoProcess.on('error', e => {
+            this._mongoProcess.on('error', (e) => {
                 this._isNeedRestartMongo = false
                 this._mongoProcess && this._mongoProcess.kill()
                 logger.error(`start mongodb failed :${e}`)

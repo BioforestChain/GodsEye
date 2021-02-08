@@ -251,7 +251,7 @@ export class BaseUtil {
             })
             rs.on('end', () => {
                 logger.info(`${zipFile}解压结束`)
-                resolve()
+                resolve(null)
             })
 
             // unzipperExtractor.on('close', () => {
