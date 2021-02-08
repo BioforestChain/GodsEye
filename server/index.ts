@@ -4,6 +4,7 @@ process.env.NODE_ENV = process.env.NODE_ENV || 'dev'
 
 //飞书推送群
 process.env.LARK_GROUP = 'test' //注释此项为正式网络
+//common修改版本号
 //---------
 
 import Koa from 'koa'
