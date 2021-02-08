@@ -43,6 +43,7 @@ node-update {
         &.status {
           &-success,
           &-download,
+          &-connect,
           &-update {
             color: $color-success;
           }

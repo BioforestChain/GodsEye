@@ -41,7 +41,7 @@ const CODES = {
   C10212: '节点服务通信异常 ',
 }
 
-type UpgradeStatus = 'unstarted' | 'download' | 'update' | 'success' | 'fail' //更新状态
+type UpgradeStatus = 'unstarted' | 'connect' | 'download' | 'update' | 'success' | 'fail' //更新状态
 export interface NodeUpdateInfo extends NodeDetail{
   upgradeStatus: UpgradeStatus
   failedReason?: string
@@ -57,7 +57,7 @@ export class NodeUpdateHelper {
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   constructor(private appService: AppService) {}
   isUpdating(node: NodeUpdateInfo) {
-    return ['download', 'update'].includes(node.upgradeStatus)
+    return ['connect', 'download', 'update'].includes(node.upgradeStatus)
   }
   close(channel: SocketIOClient.Socket) {
     try {
@@ -85,6 +85,7 @@ export class NodeUpdateHelper {
     node.isUpdating = true
     const channel = node.channel
     log(node, `checking for update`)
+    node.upgradeStatus = 'connect'
     const upgradeInfo: any = await this.checkForUpdate(channel, node)
     if (upgradeInfo) {
       log(node, `requsting progress`)

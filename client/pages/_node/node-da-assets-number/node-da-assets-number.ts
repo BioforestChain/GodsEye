@@ -24,7 +24,6 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   @ViewChild('tableContainer') tableContainer
   form = new FormGroup({
     address: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z0-9]+$/)]),
-    startHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
     endHeight: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
   })
   step: 1 | 2 = 1
@@ -63,11 +62,6 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
     offset: 0,
     limit: PAGE_SIZE,
     count: -1,
-  }
-  get RangeError() {
-    const { startHeight, endHeight } = this.form.value
-    if (!startHeight || !endHeight) return false
-    return startHeight > endHeight
   }
   
   async ionViewWillEnter() {
@@ -127,11 +121,10 @@ export class NodeDaAssetsNumber implements ViewWillEnter, ViewWillLeave {
   }
   
   async submit() {
-    if (this.form.status === 'INVALID' || this.RangeError) return
+    if (this.form.status === 'INVALID') return
     this.loading = true
     const value = this.form.value
     const params = { gensisBlockSignature: this.gensisBlockSignature, localDB: this.isLocalDB, ...value, ...this.pages }
-    if (!params.startHeight) params.startHeight = 1
     if (!params.endHeight || params.endHeight > this.maxHeight) params.endHeight = this.maxHeight
     const res = await this.api.daAssets(params)
     this.loading = false
