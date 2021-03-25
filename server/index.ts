@@ -1,5 +1,11 @@
-process.env.NODE_ENV = 'prod'
+//---打包修改项----
+// process.env.NODE_ENV = 'prod' //注释此项为开发环境
 process.env.NODE_ENV = process.env.NODE_ENV || 'dev'
+
+//飞书推送群
+process.env.LARK_GROUP = 'test' //注释此项为正式网络
+//common修改版本号
+//---------
 
 import Koa from 'koa'
 import bodyparser from 'koa-bodyparser'
