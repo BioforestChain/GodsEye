@@ -1,5 +1,5 @@
 //---打包修改项----
-process.env.NODE_ENV = 'prod' //注释此项为开发环境
+// process.env.NODE_ENV = 'prod' //注释此项为开发环境
 process.env.NODE_ENV = process.env.NODE_ENV || 'dev'
 
 //飞书推送群

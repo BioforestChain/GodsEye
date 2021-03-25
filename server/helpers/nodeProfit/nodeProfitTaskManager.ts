@@ -7,6 +7,7 @@ import * as schedule from 'node-schedule'
 import { TASK_TYPE, CHAIN_API_PATH, SYSTEMVERIFYTYPE, TASK_STATUS } from '../../common'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 import { coreHelper } from '../coreFactory'
+import { logger } from '../../logger'
 
 @Injectable({ singleton: true })
 export class NodeProfitTaskManager {
@@ -103,13 +104,13 @@ export class NodeProfitTaskManager {
      * @param nodeInfo  节点信息
      */
     async getForgingReward(cutDayCount: number, nodeInfo: { hostname: string; port: number; password: string; gensisBlockSignature: string }) {
-        const thisTimeStamp = await this.getCutDateStamp(cutDayCount) //获取前几天时间戳
-        const genesisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(nodeInfo.gensisBlockSignature)
-        const bfchainCore = coreHelper.getBfchainCore(genesisBlock as any)
-        const startTime = bfchainCore.time.getTimestamp(thisTimeStamp.startTime)
-        const endTime = bfchainCore.time.getTimestamp(thisTimeStamp.endTime) - bfchainCore.config.forgeInterval + 1
         //获取节点接口收益数据
         try {
+            const thisTimeStamp = await this.getCutDateStamp(cutDayCount) //获取前几天时间戳
+            const genesisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(nodeInfo.gensisBlockSignature)
+            const bfchainCore = coreHelper.getBfchainCore(genesisBlock as any)
+            const startTime = bfchainCore.time.getTimestamp(thisTimeStamp.startTime)
+            const endTime = bfchainCore.time.getTimestamp(thisTimeStamp.endTime) - bfchainCore.config.forgeInterval + 1
             let res = await this.__nodeManageApi.request(
                 nodeInfo.hostname,
                 nodeInfo.port,
@@ -124,6 +125,7 @@ export class NodeProfitTaskManager {
             )
             return res
         } catch (e) {
+            logger.error("getForgingReward:",e.message || e)
             return false
         }
     }
