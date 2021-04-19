@@ -7,20 +7,20 @@ import { AnalyzeAssetsReturnData, ACCOUNT_STATUS, ADDRESS_TYPE, AnalyzeQueryTran
 export class TrsHelper {
     constructor(public connect: Connection) {}
 
-    async findOne(filter: FilterQuery<any>, options?: FindOneOptions | undefined) {
-        let result = null
+    async findOne(filter: FilterQuery<any>, options?: any | undefined) {
+        let result: any | undefined = undefined
         const tables = await this.connect.db.collections()
         for (const table of tables) {
             const tableName = table.collectionName
             if (tableName.startsWith('trs_')) {
                 result = await this.connect.collection(tableName).findOne(filter, options)
-                if (result) break
+                if (result !== undefined) break
             }
         }
         return result
     }
 
-    async find(filter: FilterQuery<any>, options?: FindOneOptions | undefined) {
+    async find(filter: FilterQuery<any>, options?: any | undefined) {
         let results: any[] = []
         const tables = await this.connect.db.collections()
         for (const table of tables) {
