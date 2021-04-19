@@ -17,6 +17,7 @@ class Logger {
         if (!fs.existsSync(logPath)) {
             fs.mkdirSync(logPath)
         }
+        this.clearExpiredLog()
         setInterval(() => {
             this.clearExpiredLog()
         }, 60 * 60 * 1000 * 1)

@@ -54,7 +54,8 @@ export class BFChainGodEyes {
         private __getUserFromToken: GetUserFromToken,
         private __baseUtil: BaseUtil,
         private __taskManager: TaskManager,
-        private __nodeProfitTaskManager: NodeProfitTaskManager,
+        /**暂时不使用 */
+        // private __nodeProfitTaskManager: NodeProfitTaskManager,
         private __nodeMonitor: NodeMonitor
     ) {
         const app = new Koa()

@@ -36,7 +36,7 @@ export class GensisBlockInfoDB extends Database<BFChainGodEyesMongoModel.GensisB
 
     async getGensisBlockBySignature(signature: string) {
         const genesisInfo = await this.model.findOne({ 'gensisBlock.signature': signature }, { _id: 0, gensisBlock: 1 }).lean()
-        if (!genesisInfo) throw new Error('genesisInfo not exist')
+        if (!genesisInfo) throw new Error(`genesisInfo not exist ${signature}`)
         return genesisInfo.gensisBlock
     }
 
