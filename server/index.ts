@@ -19,7 +19,7 @@ import * as path from 'path'
 // import * as cluster from 'cluster'
 // import * as enforceHttps from 'koa-sslify'
 import { TaskManager } from './helpers/task/taskManager'
-import { NodeProfitTaskManager } from './helpers/nodeProfit/nodeProfitTaskManager'
+// import { NodeProfitTaskManager } from './helpers/nodeProfit/nodeProfitTaskManager'
 import { helper } from './helpers/moduleMap'
 import { Router } from './router'
 import { Injectable, Resolve } from '@bfchain/util'
@@ -99,9 +99,9 @@ export class BFChainGodEyes {
             logger.error(`init taskManager error:`, e)
         })
         //启动节点权益计算
-        this.__nodeProfitTaskManager.init().catch((e) => {
-            logger.error(`init nodeProfitTaskManager error:`, e)
-        })
+        // this.__nodeProfitTaskManager.init().catch((e) => {
+        //     logger.error(`init nodeProfitTaskManager error:`, e)
+        // })
         //启动节点监控
         this.__nodeMonitor.start()
         //把配置中的用户插入到数据库
