@@ -51,6 +51,8 @@
     },
     "//logLevel": "日志等级:debug info error",
     "logLevel": "debug",
+    "//logKeepDays": "日志保留天数",
+    "logKeepDays": 3,
     "notice": {
         "//larkEnable": "是否开启飞书通知",
         "larkEnable": false,

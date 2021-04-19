@@ -131,6 +131,8 @@ export declare namespace BFChainGodEyes {
         }
         /**日志等级 */
         logLevel: 'debug' | 'info' | 'error'
+        /**日志保留天数 */
+        logKeepDays: 3
         /**通知设置 */
         notice: {
             /**是否开启飞书通知 */

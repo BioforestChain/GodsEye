@@ -17,6 +17,9 @@ class Logger {
         if (!fs.existsSync(logPath)) {
             fs.mkdirSync(logPath)
         }
+        setInterval(() => {
+            this.clearExpiredLog()
+        }, 60 * 60 * 1000 * 1)
     }
     private _printLog(str: any, tag: LOG_TAG, data?: any) {
         let prefix = `[${tag}]${new Date().toLocaleString(undefined, { hour12: false })}`
@@ -62,6 +65,27 @@ class Logger {
 
     error(str: any, data?: any) {
         this._printLog(str, LOG_TAG.ERROR, data)
+    }
+
+    /**清理过期日志 */
+    clearExpiredLog() {
+        try {
+            const logKeepDays = configHelper.baseConfig.logKeepDays || 3
+            const logPath = process.cwd() + '/logs'
+            const files = fs.readdirSync(logPath)
+            const now = Date.now()
+            for (const file of files) {
+                const _file = logPath + `/${file}`
+                const stat = fs.statSync(_file)
+                const createT = stat.mtimeMs
+                if (now - createT > 60 * 60 * 24 * logKeepDays * 1000) {
+                    this.debug(`delete expired log file ${_file}`)
+                    fs.unlinkSync(_file)
+                }
+            }
+        } catch (err) {
+            this.error(err)
+        }
     }
 }
 
