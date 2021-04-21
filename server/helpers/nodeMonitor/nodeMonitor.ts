@@ -227,7 +227,7 @@ export class NodeMonitor {
             if (value.height <= chainMaxHeight - this.__noticeConfig.nodeMonitor.behindHeight) {
                 const { gensisBlockSignature, name, hostname } = value
                 this.__addProblemticNode(gensisBlockSignature, PROMBLE_TYPE.BEHIND_HEIGHT, { name, _id: key, hostname })
-                const msg = `节点hostname:${hostname} ${name ? `name:${name} ` : ' '},落后高度超过警戒值.`
+                const msg = `节点hostname:${hostname} ${name ? `name:${name} ` : ' '}高度${value.height},落后高度最大高度 ${chainMaxHeight} `
                 this.__sendNotice(gensisBlockSignature, key, msg)
             }
         })

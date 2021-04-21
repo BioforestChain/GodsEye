@@ -71,7 +71,7 @@ class Logger {
     /**清理过期日志 */
     clearExpiredLog() {
         try {
-            const logKeepDays = configHelper.baseConfig.logKeepDays || 3
+            const logKeepDays = configHelper.baseConfig.logKeepDays || 2
             const logPath = process.cwd() + '/logs'
             const files = fs.readdirSync(logPath)
             const now = Date.now()
