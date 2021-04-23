@@ -45,7 +45,7 @@ function deleteDir(dirPath) {
   let files = []
   if (fs.existsSync(dirPath)) {
     files = fs.readdirSync(dirPath)
-    files.forEach(file => {
+    files.forEach((file) => {
       let curPath = path.join(dirPath, file)
       if (fs.statSync(curPath).isDirectory()) {
         deleteDir(curPath)
@@ -76,7 +76,7 @@ const copyFiles = (oldPath, newPath) => {
 
 // 拷贝src到dist
 function backupFile() {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     console.log(`start to remove dist...`)
     // rimraf('dist', {}, () => {
     const oldPath = path.resolve(__dirname, '../server')
@@ -102,7 +102,7 @@ function backupFile() {
 
 function clearBuildCache() {
   return Promise.all([
-    new Promise(resolve => {
+    new Promise((resolve) => {
       if (fs.existsSync(path.resolve(baseDir, 'build/src'))) {
         rimraf('build/src', {}, () => {
           console.log(`remove build/src success...`)
@@ -112,7 +112,7 @@ function clearBuildCache() {
         resolve()
       }
     }),
-    new Promise(resolve => {
+    new Promise((resolve) => {
       if (fs.existsSync(path.resolve(baseDir, 'build/cache'))) {
         rimraf('build/cache', {}, () => {
           console.log(`remove build/cache success...`)
@@ -126,7 +126,7 @@ function clearBuildCache() {
 }
 
 function copyGenesisBlockDir() {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     copyFiles('node_modules/@bfchain/coretools-obtain-genesis-info/build/cjs-es5/genesisInfos/', 'build/src')
     console.log(`finish to copy GenesisBlock dir...`)
     resolve()
@@ -136,7 +136,7 @@ function copyGenesisBlockDir() {
 // 扫描工作目录,读取包
 function collectPackage(dir, floor) {
   const fileList = fs.readdirSync(dir)
-  fileList.forEach(file => {
+  fileList.forEach((file) => {
     const currentPath = path.resolve(baseDir, dir, file)
     if (fs.lstatSync(currentPath).isDirectory()) {
       collectPackage(currentPath, floor + 1)
@@ -150,7 +150,7 @@ function collectLibs() {
   collectPackage(path.resolve(baseDir, workDir), 0)
   console.log(moduleMap)
   let libContent = ''
-  moduleName.map(item => {
+  moduleName.map((item) => {
     if (alias[item]) {
       if (!moduleMap[item]) return ''
       const keyList = moduleMap[item].map((key, index) => {
@@ -164,7 +164,7 @@ function collectLibs() {
     }
   })
   libContent += `\n\n\n`
-  moduleName.map(item => {
+  moduleName.map((item) => {
     if (!moduleMap[item]) return
     libContent += `export { ${moduleMap[item].join(', ')} };\n`
   })
@@ -178,17 +178,17 @@ function collectModule(currentPath, fileName, floor) {
   if (/\.tsx?$/.test(fileName)) {
     // if (fileName === 'commanderHelper.ts') debugger
     let content = fs.readFileSync(path.resolve(currentPath)).toString()
-    moduleName.forEach(module => {
+    moduleName.forEach((module) => {
       if (content.includes(module)) {
         const regex = getReg(module)
         const matchList = content.match(regex)
         matchList &&
-          matchList.forEach(matcher => {
+          matchList.forEach((matcher) => {
             const nameList = matcher.slice(matcher.indexOf('{') + 1, matcher.indexOf('}')).split(',')
             if (nameList[nameList.length - 1].trim() === '') {
               nameList.pop()
             }
-            nameList.forEach(name => {
+            nameList.forEach((name) => {
               const name0 = name.trim()
               if (!moduleMap[module]) {
                 moduleMap[module] = []
@@ -207,7 +207,7 @@ function collectModule(currentPath, fileName, floor) {
             }
             // if (fileName === 'destoryAsset.ts') debugger
             if (alias[module]) {
-              const keyList = nameList.map(key => {
+              const keyList = nameList.map((key) => {
                 return `${alias[module]}_${key.trim()} as ${key.trim()}`
               })
               content = content.replace(matcher, `import { ${keyList.join(', ')} } from '${prefix}lib'`)
@@ -238,7 +238,7 @@ function changePackageJson() {
   const content = JSON.parse(fs.readFileSync(PackageJsonPath).toString())
   delete content.devDependencies
   delete content.license
-  moduleName.forEach(item => {
+  moduleName.forEach((item) => {
     if (content.dependencies[item]) {
       delete content.dependencies[item]
     }
@@ -277,6 +277,11 @@ function restorePackageJson() {
   console.log(`start to generator lib.js and terser ...`)
   try {
     childProcess.execSync(`ncc build ${relativeWorkDir}/lib.ts -o ${relativeWorkDir}/libCache`, { stdio: ['inherit', 'inherit', 'pipe'] })
+    // 这里讲webpack改成箭头函数，才能取到上下文的require
+    const libContent = fs.readFileSync(`${relativeWorkDir}/libCache/index.js`).toString()
+    const replaceStr = '\\(function\\(__unusedmodule, exports, __webpack_require__\\) {'
+    const newContent = libContent.replace(new RegExp(replaceStr, 'g'), '((__unusedmodule, exports, __webpack_require__) => {')
+    fs.writeFileSync(`${relativeWorkDir}/libCache/index.js`, newContent)
     fs.unlinkSync(path.resolve(baseDir, 'build', 'lib.js'))
     fs.copyFileSync(path.resolve(baseDir, workDir, 'libCache', 'index.js'), path.resolve(baseDir, 'build', 'lib.js'))
   } catch (e) {
@@ -307,4 +312,4 @@ function restorePackageJson() {
   await clearBuildCache()
 
   console.log(`finish all work ....................................`)
-})().catch(e => console.log(e))
+})().catch((e) => console.log(e))
