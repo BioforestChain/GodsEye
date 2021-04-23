@@ -107,7 +107,8 @@ export class WsManager {
                 }
                 delete result.success
                 clearTimeout(timeout)
-                return resolve({ success: true, hostname, port, data: result, message: 'success', arg: data })
+                const r = result.result ? result.result : result
+                return resolve({ success: true, hostname, port, data: r, message: 'success', arg: data })
             })
             socket.on('error', (data: any) => {
                 clearTimeout(timeout)

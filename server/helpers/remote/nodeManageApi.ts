@@ -64,7 +64,6 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
         if (!nodeSystemInfo.success && nodeSystemInfo.data && nodeSystemInfo.data.code === BCF_ERROR_CODE.SYSTEMKEY_INCORRECT) {
             throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, `${hostname}:${port} systemkey incorrect`)
         } else if (!nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature) {
-            logger.debug(nodeSystemInfo.data.nodeInfo)
             throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH, `${hostname}:${port} gensisBlockSignature incorrect. local: ${gensisBlockSignature} `)
         }
     }
