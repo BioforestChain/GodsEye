@@ -541,7 +541,7 @@ export const LARK_CONFIG = {
 }
 
 /**项目版本 */
-export const VERSION = '1.1.4'
+export const VERSION = '1.1.5'
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000
