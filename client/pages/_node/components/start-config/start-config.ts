@@ -15,7 +15,7 @@ export class StartConfig implements OnDestroy {
     this.initForm()
   }
   initForm() {
-    this.form.setValue(this.config.startConfig)
+    this.form.patchValue(this.config.startConfig)
     this.form.markAsPristine()
     if (this.mode === 'view') this.form.disable()
   }

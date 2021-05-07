@@ -40,7 +40,7 @@ export class NodeListVersion {
     this.loading = false
   }
   goVersionDetail(v) {
-    this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os])
+    this.nav.navigateForward(['node', 'node-version-detail', 'view', v.version, v.os, v.use])
   }
   
   async deleteVersion(v) {

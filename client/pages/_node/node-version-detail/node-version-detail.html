@@ -19,16 +19,20 @@
         <div class="item">{{packageName}}</div>
       </div>
       <div class="item-display">
-        <div class="label">操作系统</div>
-        <div class="item">{{getOSName(versionInfo.os)}}</div>
+        <div class="label">应用包类型</div>
+        <div class="item">{{getUseName(versionInfo.use)}}</div>
+      </div>
+      <div class="item-display">
+        <div class="label">版本类型</div>
+        <div class="item">{{getVersionName(versionInfo.versionType)}}</div>
       </div>
       <div class="item-display">
         <div class="label">应用类型</div>
         <div class="item">{{getAppTypeName(versionInfo.os)}}</div>
       </div>
       <div class="item-display">
-        <div class="label">版本类型</div>
-        <div class="item">{{getVersionName(versionInfo.versionType)}}</div>
+        <div class="label">操作系统</div>
+        <div class="item">{{getOSName(versionInfo.os)}}</div>
       </div>
       <div class="item-display">
         <div class="label">更新人</div>
@@ -90,6 +94,15 @@
       </div>
     </div>
 
+    <div class="item-select">
+      <div class="label">应用包类型</div>
+      <div class="item">
+        <ion-select  interface="action-sheet" formControlName="use">
+          <ion-select-option *ngFor="let item of useTypes" [value]="item.value">{{ item.label }}</ion-select-option>
+        </ion-select>
+      </div>
+      <mat-error *ngIf="form.controls['use'].hasError('required')">应用包类型必须要填</mat-error>
+    </div>
     <div class="item-select">
       <div class="label">应用类型</div>
       <div class="item">

@@ -150,7 +150,7 @@ export class NodeUpdateHelper {
     return new Promise((resolve, reject) => {
       channel.on('connect', () => {
         channel.emit('get/upgrade/process', {}, async data => {
-          resolve({ channel, updating: data.data.ongoing })
+          resolve({ channel, updating: data.result.ongoing })
         })
       })
       channel.on('connect_error', () => {
@@ -164,7 +164,7 @@ export class NodeUpdateHelper {
       channel.emit('post/upgrade/info', { verifyType: '001', gensisBlockSignature: this.gensisBlockSignature, verifyKey }, async data => {
         console.log(data)
         if (data.success) {
-          resolve(data.data)
+          resolve(data.result)
         } else {
           logError(node, `C${data.error.code}`, `check for update fail`)
           node.failedReason = CODES[`C${data.error.code}`]

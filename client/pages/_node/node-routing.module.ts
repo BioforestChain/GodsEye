@@ -76,7 +76,7 @@ const routes: Routes = [
       { path: 'node-invalid', component: NodeInvalid },
       { path: 'node-config/:id', component: NodeConfig },
       { path: 'node-config-disk/:id', component: NodeConfigDisk },
-      { path: 'node-version-detail/:mode/:version/:os', component: NodeVersionDetail },
+      { path: 'node-version-detail/:mode/:version/:os/:use', component: NodeVersionDetail },
       { path: 'da-query-reward/:type', component: NodeDaQueryReward },
       { path: 'da-assets-number/:type', component: NodeDaAssetsNumber },
       { path: 'da-miss-block/:type', component: NodeDaMissBlock },

@@ -12,7 +12,7 @@ export class NetworkConfig implements OnInit, OnDestroy {
     this.initForm()
   }
   initForm() {
-    this.form.setValue({ grpcEnable: this.config.networkConfig.grpcEnable })
+    this.form.patchValue({ grpcEnable: this.config.networkConfig.grpcEnable })
     this.form.markAsPristine()
     if (this.mode === 'view') this.form.disable()
   }

@@ -12,7 +12,7 @@ export class LogConfig implements OnInit, OnDestroy {
     this.initForm()
   }
   initForm() {
-    this.form.setValue(this.config.logConfig)
+    this.form.patchValue(this.config.logConfig)
     this.form.markAsPristine()
     if (this.mode === 'view') this.form.disable()
   }

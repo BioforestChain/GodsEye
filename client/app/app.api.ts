@@ -464,8 +464,8 @@ export class Api {
     return this.ajax.get('/chain/data/analyze/export', params)
   }
   // 获取版本详情里的图片链接
-  getVersionImageUrl(version, os, gensisBlockSignature, name) {
-    return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=1&gensisBlockSignature=${gensisBlockSignature}&filename=${name}`
+  getVersionImageUrl(version, os, use, gensisBlockSignature, name) {
+    return `${this.getServerIp()}/version/image?version=${version}&os=${os}&use=${use}&gensisBlockSignature=${gensisBlockSignature}&filename=${name}`
   }
   // 设置邮箱
   setMailServer(params: { hostname: string; port: number; username: string; password: string; secure: boolean }) {

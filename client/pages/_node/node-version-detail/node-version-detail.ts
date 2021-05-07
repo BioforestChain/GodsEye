@@ -66,6 +66,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   usingMode: 'view' | 'add' = 'view'
   version
   os
+  use
   gensisBlockSignature = this.appService.getChainInfo().gensisBlockSignature
   serverInfo = this.appService.getServerInfo()
   appTypes = [
@@ -86,6 +87,10 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       return this._osTypes.filter((x) => x.type === v)
     }
   }
+  useTypes = [
+    { label: '节点程序', value: 1 },
+    { label: '升级程序', value: 2 },
+  ]
   versionTypes = [
     { label: '尝鲜版', value: 2 },
     { label: '稳定版', value: 1 },
@@ -111,11 +116,16 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     if (!v) return
     return this.versionTypes.find((item) => item.value === v).label
   }
+  getUseName(v) {
+    if (!v) return
+    return this.useTypes.find((item) => item.value === v).label
+  }
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     version: new FormControl('', [Validators.required, Validators.pattern(/^v?\d(\d?){3}(\.\d(\d?){3}){2}$/i)]),
     packageType: new FormControl(1, [Validators.required]),
     os: new FormControl('win32', [Validators.required]),
+    use: new FormControl(1, [Validators.required]),
     versionType: new FormControl(1, [Validators.required]),
     content: new FormControl('', [Validators.required]),
     height: new FormControl('', [Validators.required, Validators.min(1)]),
@@ -129,7 +139,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
   currentImageViewIndex: number | null = null
   loading = false
   getVersionImage(name) {
-    return this.api.getVersionImageUrl(this.version, this.os, this.gensisBlockSignature, name)
+    return this.api.getVersionImageUrl(this.version, this.os, this.use, this.gensisBlockSignature, name)
   }
   removeImage(index: number) {
     const idx = this.uploadImages.findIndex((x) => x.index === index)
@@ -163,6 +173,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     }
     this.version = this.route.snapshot.paramMap.get('version')
     this.os = this.route.snapshot.paramMap.get('os')
+    this.use = this.route.snapshot.paramMap.get('use')
     if (this.version === 'null') {
       this.version = ''
       if (this.usingMode === 'view') {
@@ -186,7 +197,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     const res = await this.api.getVersionInfo({
       version: this.version,
       os: this.os,
-      use: 1,
+      use: this.use,
       gensisBlockSignature: this.gensisBlockSignature,
     })
     this.loading = false
@@ -228,7 +239,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
       fd.append(k, this.form.value[k])
     })
     fd.append('gensisBlockSignature', this.gensisBlockSignature)
-    fd.append('use', '1')
+    // fd.append('use', '1')
     fd.append('packageFiles', this.file)
     this.uploadImages.forEach(({ file }) => {
       fd.append('pictures', file)
