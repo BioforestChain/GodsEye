@@ -13,6 +13,7 @@ import { Confirm } from '@helpers/confirm'
 })
 export class NodeListVersion {
   packageTypes = ['unknown', 'PC节点', '移动节点']
+  useTypes = ['', '节点程序', '升级程序']
   versionTypes = ['unknown', '正式版', '尝鲜版']
   osDisplay = { win32: 'Windows', linux: 'Linux' }
   versionList = []

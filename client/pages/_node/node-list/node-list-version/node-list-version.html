@@ -8,7 +8,7 @@
     >
       <ion-slide>
         <div class="version-content card card-type-tri" (click)="goVersionDetail(item)">
-          <p class="title title-type-highlight">版本号: V{{ item.version }}</p>
+          <p class="title title-type-highlight">版本号: V{{ item.version }} - {{useTypes[item.use]}}</p>
           <div class="props">
             <p>更新区块高度: {{item.height}}</p>
             <p>上传版本时间: {{item.createdAt | date:'yyyy-MM-dd HH:mm' }}</p>
