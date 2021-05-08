@@ -291,17 +291,21 @@ export class LocalOp {
     @SetApiTag('UPLOAD_PACKAGE')
     async postPackage(ctx: KoaContext<'UPLOAD_PACKAGE'>) {
         const { version, packageType, os, use, versionType, content, height, gensisBlockSignature } = ctx.request.body
-        const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
-        if (use === VERSION_USE.BFCHAIN && !gensisBlockSignature)
+        const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        if (Number(use) === VERSION_USE.BFCHAIN && !gensisBlockSignature)
             throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `gensisBlockSignature should be a string`)
         const versionFormatStr = this.__baseUtil.getVersion(version)
-        const chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        const fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`)
+        let chainTag = ''
+        if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const fileSaveRootPath = path.join(
+            process.cwd(),
+            `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
+        )
         const packageSavePath = path.join(fileSaveRootPath, './package')
         const pictureSavePath = path.join(fileSaveRootPath, './picture')
         try {
             const { name } = ctx.userInfo!
-            if (use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+            if (Number(use) === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
             const versionNumber = this.__baseUtil.getVersionNumber(version)
             const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber, gensisBlockSignature }, { _id: false, versionNumber: 1 })
@@ -389,10 +393,10 @@ export class LocalOp {
             let chainTag = ''
             if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
             const versionFormatStr = this.__baseUtil.getVersion(version)
-            const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+            const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
             const fileSaveRootPath = path.join(
                 process.cwd(),
-                `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
+                `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
             )
             this.__baseUtil.deleteDir(fileSaveRootPath)
         }
@@ -409,12 +413,13 @@ export class LocalOp {
         // 获取对应版本
         const versionInfo = await this.__versionDB.getVersion(version, use, os, gensisBlockSignature)
         if (!versionInfo) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_NOT_EXIST)
-        const chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        let chainTag = ''
+        if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const filePath = path.join(
             process.cwd(),
-            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/package/${path.parse(filename).base}`
+            `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/package/${path.parse(filename).base}`
         )
         if (!fs.existsSync(filePath)) {
             logger.error(`err requst filePath:${filePath}`)
@@ -438,12 +443,13 @@ export class LocalOp {
         // 获取对应版本
         const versionInfo = await this.__versionDB.getVersion(version, use, os, gensisBlockSignature)
         if (!versionInfo) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_NOT_EXIST)
-        const useDir = use === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
-        const chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+        let chainTag = ''
+        if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const versionFormatStr = this.__baseUtil.getVersion(version)
         const filePath = path.join(
             process.cwd(),
-            `/packages/${os}/${useDir}${use === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/picture/${path.parse(filename).base}`
+            `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/picture/${path.parse(filename).base}`
         )
         if (!fs.existsSync(filePath)) {
             logger.error(`err requst filePath:${filePath}`)
@@ -465,7 +471,8 @@ export class LocalOp {
         const { gensisBlockSignature } = ctx.request.query
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
         this.__baseUtil.forceMkdir(configHelper.chainDataPath)
-        const chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+        let chainTag = ''
+        if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         const dataZipPath = path.join(configHelper.chainDataPath, `${chainTag}.zip`)
         let resData = null
         if (fs.existsSync(dataZipPath)) {
