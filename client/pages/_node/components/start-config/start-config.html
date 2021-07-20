@@ -36,13 +36,24 @@
   </div>
   <div class="item-split"></div>
   <div class="item-input">
-    <div class="label">节点主动连接上限</div>
+    <div class="label">节点最大连接数负载数</div>
     <div class="item">
       <ion-input clearInput type="number" appInputInteger inputmode="numeric" formControlName="maxChannelNumber" placeholder="请输入连接上限(1-无限大)"></ion-input>
       <span class="unit">个</span>
     </div>
     <mat-error *ngIf="form.get('maxChannelNumber').hasError('required')">
-      请输入节点主动连接上限
+      请输入节点最大连接数负载数
+    </mat-error>
+  </div>
+  <div class="item-split"></div>
+  <div class="item-input">
+    <div class="label">节点负载数</div>
+    <div class="item">
+      <ion-input clearInput type="number" appInputInteger inputmode="numeric" formControlName="nodeLoadCount" placeholder="请输入连接上限(1-无限大)"></ion-input>
+      <span class="unit">个</span>
+    </div>
+    <mat-error *ngIf="form.get('nodeLoadCount').hasError('required')">
+      请输入节点负载数
     </mat-error>
   </div>
   <div class="item-split"></div>

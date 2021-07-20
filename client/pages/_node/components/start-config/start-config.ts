@@ -28,6 +28,7 @@ export class StartConfig implements OnDestroy {
     useCheckPoint: new FormControl(false),
     numberOfReservedCheckPoint: new FormControl(1, [Validators.required]),
     maxChannelNumber: new FormControl(1, [Validators.required]),
+    nodeLoadCount: new FormControl(1, [Validators.required]),
     peers: new FormControl([]),
   })
   constructor(
