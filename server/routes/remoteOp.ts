@@ -57,77 +57,87 @@ export class RemoteOp {
      */
     @SetApiTag('ADD_NODE_BATCH')
     async addNodeInfoBatch(ctx: KoaContext<'ADD_NODE_BATCH'>) {
-        const { uid } = ctx.userInfo!
-        let { gensisBlockSignature, nodes } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        //链存在否
-        const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
-        if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
-        const promiseArr = []
-        const func = async (node: { name?: string; host: string; password: string }) => {
-            const { name, host, password } = node || {}
-            const { hostname, port } = baseUtil.parseHost(host)
-            let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE; _id?: string } = {
-                type: ADD_NODE_STATUS.ADD_NODE_SUCCESS,
-                host: node ? node.host : '',
-            }
-            try {
-                await this.__checkRule.object(node)
-                await this.__checkRule.host(host).catch((e) => {
-                    throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
-                })
-                if (name) {
-                    //名称可选
-                    await this.__checkRule.stringOfLength2_16(name).catch((e) => {
-                        throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_NAME)
+        try {
+            const { uid } = ctx.userInfo!
+            let { gensisBlockSignature, nodes } = ctx.request.body
+            let resultStr = ''
+            resultStr += `${gensisBlockSignature}: \n`
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            //链存在否
+            const gensisBlockInfo = await this.__gensisBlockInfoDB.isChainExist(gensisBlockSignature)
+            if (!gensisBlockInfo) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_NOT_EXIST)
+            const promiseArr = []
+            const func = async (node: { name?: string; host: string; password: string }) => {
+                const { name, host, password } = node || {}
+                const { hostname, port } = baseUtil.parseHost(host)
+                let result: { type: ADD_NODE_STATUS; host: string; code?: RESPONSE_CODE; _id?: string } = {
+                    type: ADD_NODE_STATUS.ADD_NODE_SUCCESS,
+                    host: node ? node.host : '',
+                }
+                try {
+                    await this.__checkRule.object(node)
+                    await this.__checkRule.host(host).catch((e) => {
+                        throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_HOST)
                     })
+                    if (name) {
+                        //名称可选
+                        await this.__checkRule.stringOfLength2_16(name).catch((e) => {
+                            throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_NAME)
+                        })
+                    }
+                    await this.__checkRule.nodePassword(password).catch((e) => {
+                        throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
+                    })
+                    //节点名重复了吗
+                    if (name) {
+                        const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
+                        if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+                    }
+                    //hostname是否已有记录
+                    const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
+                    if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+                    const nodeInsertInfo = new this.__nodeDB.model({ creator: uid, name, hostname, password, gensisBlockSignature, port })
+                    const insertResult = await nodeInsertInfo.save()
+                    result._id = insertResult._id
+                } catch (e) {
+                    logger.error(`host:${host} e:`, e.message || e)
+                    //添加节点失败
+                    result.type = ADD_NODE_STATUS.ADD_NODE_FAIL
+                    result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
+                    return result
                 }
-                await this.__checkRule.nodePassword(password).catch((e) => {
-                    throw new CustomError(RESPONSE_CODE.UNQUALIFIED_NODE_PASSWORD)
-                })
-                //节点名重复了吗
-                if (name) {
-                    const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-                    if (nameInfo) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-                }
-                //hostname是否已有记录
-                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { gensisBlockSignature: 1, _id: 0 })
-                if (hostnameInfo) throw new CustomError(RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-                const nodeInsertInfo = new this.__nodeDB.model({ creator: uid, name, hostname, password, gensisBlockSignature, port })
-                const insertResult = await nodeInsertInfo.save()
-                result._id = insertResult._id
-            } catch (e) {
-                logger.error(`host:${host} e:`, e.message || e)
-                //添加节点失败
-                result.type = ADD_NODE_STATUS.ADD_NODE_FAIL
-                result.code = e instanceof CustomError ? e.code : RESPONSE_CODE.ERROR
                 return result
             }
-            return result
-        }
-        const alreadySetNodeSet = new Set()
-        const nodeNameSet = new Set()
-        for (let node of nodes) {
-            if (node && node.host) {
-                if (alreadySetNodeSet.has(node.host)) continue
-                else {
-                    alreadySetNodeSet.add(node.host)
-                    if (nodeNameSet.has(node.name)) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-                    if (node.name) nodeNameSet.add(node.name)
-                    promiseArr.push(func(node))
+            const alreadySetNodeSet = new Set()
+            const nodeNameSet = new Set()
+            for (let node of nodes) {
+                resultStr += `${node.host}\n`
+                if (node && node.host) {
+                    if (alreadySetNodeSet.has(node.host)) continue
+                    else {
+                        alreadySetNodeSet.add(node.host)
+                        if (nodeNameSet.has(node.name)) throw new CustomError(RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+                        if (node.name) nodeNameSet.add(node.name)
+                        promiseArr.push(func(node))
+                    }
                 }
             }
+            const resData: { [key: string]: { host: string; code?: RESPONSE_CODE; _id?: string }[] } = {}
+            const results = await Promise.all(promiseArr)
+            for (let result of results) {
+                if (!resData[result.type]) resData[result.type] = []
+                let obj: { host: string; code?: RESPONSE_CODE; _id?: string } = { host: result.host }
+                if (result.code) obj.code = result.code
+                if (result._id) obj._id = result._id
+                resData[result.type].push(obj)
+            }
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
+            this.__logOpHelper.logOp(ctx, `批量新增节点信息操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `批量新增节点信息操作失败: ${err.message}`)
+            throw err
         }
-        const resData: { [key: string]: { host: string; code?: RESPONSE_CODE; _id?: string }[] } = {}
-        const results = await Promise.all(promiseArr)
-        for (let result of results) {
-            if (!resData[result.type]) resData[result.type] = []
-            let obj: { host: string; code?: RESPONSE_CODE; _id?: string } = { host: result.host }
-            if (result.code) obj.code = result.code
-            if (result._id) obj._id = result._id
-            resData[result.type].push(obj)
-        }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData)
     }
 
     /**
@@ -135,39 +145,49 @@ export class RemoteOp {
      */
     @SetApiTag('ADD_IDENTITY_BATCH')
     async addIdentityBatch(ctx: KoaContext<'ADD_IDENTITY_BATCH'>) {
-        const { uid } = ctx.userInfo!
-        let { gensisBlockSignature, identityDatas } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const insertInfos = []
-        const addresses = Object.keys(identityDatas)
-        const resp: { successInfos: { address: string }[]; failInfos: { address: string; code: RESPONSE_CODE }[] } = {
-            successInfos: [],
-            failInfos: [],
-        }
-        //剔除已有的记录
-        const alreadyExistAddressInfos = await this.__nodeIdentityDB.model
-            .find({ creator: uid, gensisBlockSignature, address: { $in: addresses } }, { _id: 0, address: 1 })
-            .lean()
-        const alreadyExistAddresses = []
-        for (const alreadyExistAddressInfo of alreadyExistAddressInfos) {
-            alreadyExistAddresses.push(alreadyExistAddressInfo.address)
-            resp.failInfos.push({ address: alreadyExistAddressInfo.address, code: RESPONSE_CODE.IDENTITY_ALREADY_EXIST })
-        }
-        for (const address in identityDatas) {
-            if (alreadyExistAddresses.includes(address)) continue
-            const { encryptedSecret, encryptedSecondSecret } = identityDatas[address]
-            const insertInfo: BFChainGodEyes.NodeIdentity = {
-                address,
-                creator: uid,
-                gensisBlockSignature,
-                encryptedSecret,
-                encryptedSecondSecret,
+        try {
+            const { uid } = ctx.userInfo!
+            let { gensisBlockSignature, identityDatas } = ctx.request.body
+            let resultStr = ''
+            resultStr += `${gensisBlockSignature}: \n`
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const insertInfos = []
+            const addresses = Object.keys(identityDatas)
+            const resp: { successInfos: { address: string }[]; failInfos: { address: string; code: RESPONSE_CODE }[] } = {
+                successInfos: [],
+                failInfos: [],
             }
-            insertInfos.push(insertInfo)
-            resp.successInfos.push({ address })
+            //剔除已有的记录
+            const alreadyExistAddressInfos = await this.__nodeIdentityDB.model
+                .find({ creator: uid, gensisBlockSignature, address: { $in: addresses } }, { _id: 0, address: 1 })
+                .lean()
+            const alreadyExistAddresses = []
+            for (const alreadyExistAddressInfo of alreadyExistAddressInfos) {
+                alreadyExistAddresses.push(alreadyExistAddressInfo.address)
+                resp.failInfos.push({ address: alreadyExistAddressInfo.address, code: RESPONSE_CODE.IDENTITY_ALREADY_EXIST })
+            }
+            for (const address in identityDatas) {
+                if (alreadyExistAddresses.includes(address)) continue
+                resultStr += `${address}\n`
+                const { encryptedSecret, encryptedSecondSecret } = identityDatas[address]
+                const insertInfo: BFChainGodEyes.NodeIdentity = {
+                    address,
+                    creator: uid,
+                    gensisBlockSignature,
+                    encryptedSecret,
+                    encryptedSecondSecret,
+                }
+                insertInfos.push(insertInfo)
+                resp.successInfos.push({ address })
+            }
+            await this.__nodeIdentityDB.model.insertMany(insertInfos, { ordered: false })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resp)
+            this.__logOpHelper.logOp(ctx, `批量添加身份操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `批量添加身份操作失败: ${err.message}`)
+            throw err
         }
-        await this.__nodeIdentityDB.model.insertMany(insertInfos, { ordered: false })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resp)
     }
 
     /**
@@ -175,10 +195,17 @@ export class RemoteOp {
      */
     @SetApiTag('DELETE_IDENTITY_BATCH')
     async delIdentityBatch(ctx: KoaContext<'DELETE_IDENTITY_BATCH'>) {
-        const { ids, gensisBlockSignature } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        await this.__nodeIdentityDB.model.deleteMany({ _id: { $in: ids }, gensisBlockSignature })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        try {
+            const { ids, gensisBlockSignature } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            await this.__nodeIdentityDB.model.deleteMany({ _id: { $in: ids }, gensisBlockSignature })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `删除身份操作成功: \n${gensisBlockSignature}: \n${format(ids)}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `删除身份操作失败: ${err.message}`)
+            throw err
+        }
     }
 
     /**
@@ -208,39 +235,45 @@ export class RemoteOp {
      */
     @SetApiTag('BIND_IDENTITY_BATCH')
     async bindingIdentityBatch(ctx: KoaContext<'BIND_IDENTITY_BATCH'>) {
-        const { nodeIds, gensisBlockSignature } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const func = async (nodeId: string) => {
-            const nodeInfo = await this.__nodeDB.model.findOne({ _id: nodeId }, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
-            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-            const identityInfos = await this.__nodeIdentityDB.model.find({ nodeId }, { _id: 1 }).lean()
-            const identitiesId = []
-            for (let identityInfo of identityInfos) {
-                identitiesId.push(identityInfo._id)
+        try {
+            const { nodeIds, gensisBlockSignature } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const func = async (nodeId: string) => {
+                const nodeInfo = await this.__nodeDB.model.findOne({ _id: nodeId }, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
+                if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+                const identityInfos = await this.__nodeIdentityDB.model.find({ nodeId }, { _id: 1 }).lean()
+                const identitiesId = []
+                for (let identityInfo of identityInfos) {
+                    identitiesId.push(identityInfo._id)
+                }
+                const apiResult = await this.__operationalHelper.bindIdentity(nodeId, identitiesId)
+                return baseUtil.calcResult(apiResult, '绑定身份')
             }
-            const apiResult = await this.__operationalHelper.bindIdentity(nodeId, identitiesId)
-            return baseUtil.calcResult(apiResult, '绑定身份')
+            const promiseArr = []
+            for (let nodeId of nodeIds) {
+                promiseArr.push(func(nodeId))
+            }
+            const results = await Promise.all(promiseArr)
+            const respData: BFChainGodEyes.ApiRetData = {
+                successCount: 0,
+                failCount: 0,
+                successInfo: [],
+                failInfo: [],
+            }
+            for (let result of results) {
+                respData.failCount += result.failCount
+                respData.successCount += result.successCount
+                respData.failInfo.push(...result.failInfo)
+                respData.successInfo.push(...result.successInfo)
+            }
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+            this.__logOpHelper.logOp(ctx, '绑定身份操作成功', targetEmails, respData)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `绑定身份操作失败: ${err.message}`)
+            throw err
         }
-        const promiseArr = []
-        for (let nodeId of nodeIds) {
-            promiseArr.push(func(nodeId))
-        }
-        const results = await Promise.all(promiseArr)
-        const respData: BFChainGodEyes.ApiRetData = {
-            successCount: 0,
-            failCount: 0,
-            successInfo: [],
-            failInfo: [],
-        }
-        for (let result of results) {
-            respData.failCount += result.failCount
-            respData.successCount += result.successCount
-            respData.failInfo.push(...result.failInfo)
-            respData.successInfo.push(...result.successInfo)
-        }
-        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
-        this.__logOpHelper.logOp(ctx, '绑定身份', targetEmails, respData)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
     /**
@@ -248,48 +281,54 @@ export class RemoteOp {
      */
     @SetApiTag('CLOSE_NODE_BATCH')
     async closeNodeBatch(ctx: KoaContext<'CLOSE_NODE_BATCH'>) {
-        const { data, gensisBlockSignature } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const promiseArr = []
-        const func = async (hostname: string, password: string): Promise<BFChainGodEyes.ApiReturnType> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, port: 1 })
-            if (!nodeInfo)
-                return {
-                    success: false,
-                    hostname,
-                    port: undefined,
-                    message: `cannot find this node:hostname ${hostname}`,
-                }
-            try {
-                return await this.__nodeManageApi.request(
-                    hostname,
-                    nodeInfo.port,
-                    {
-                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                        verifyKey: password,
-                        isShutdown: false,
-                    },
-                    CHAIN_API_PATH.SAFETY_CLOSE,
-                    gensisBlockSignature
-                )
-            } catch (e) {
-                return {
-                    success: false,
-                    hostname,
-                    port: nodeInfo.port,
-                    message: `connect error:hostname ${hostname} ${format(e)}`,
+        try {
+            const { data, gensisBlockSignature } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const promiseArr = []
+            const func = async (hostname: string, password: string): Promise<BFChainGodEyes.ApiReturnType> => {
+                const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, port: 1 })
+                if (!nodeInfo)
+                    return {
+                        success: false,
+                        hostname,
+                        port: undefined,
+                        message: `cannot find this node:hostname ${hostname}`,
+                    }
+                try {
+                    return await this.__nodeManageApi.request(
+                        hostname,
+                        nodeInfo.port,
+                        {
+                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                            verifyKey: password,
+                            isShutdown: false,
+                        },
+                        CHAIN_API_PATH.SAFETY_CLOSE,
+                        gensisBlockSignature
+                    )
+                } catch (e) {
+                    return {
+                        success: false,
+                        hostname,
+                        port: nodeInfo.port,
+                        message: `connect error:hostname ${hostname} ${format(e)}`,
+                    }
                 }
             }
+            for (const hostname in data) {
+                const password = data[hostname]
+                promiseArr.push(func(hostname, password))
+            }
+            const results = await Promise.all(promiseArr)
+            const respData = baseUtil.calcResult(results, '关闭节点')
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+            this.__logOpHelper.logOp(ctx, '关闭节点操作成功', targetEmails, respData)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `关闭节点操作失败: ${err.message}`)
+            throw err
         }
-        for (const hostname in data) {
-            const password = data[hostname]
-            promiseArr.push(func(hostname, password))
-        }
-        const results = await Promise.all(promiseArr)
-        const respData = baseUtil.calcResult(results, '关闭节点')
-        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
-        this.__logOpHelper.logOp(ctx, '关闭节点', targetEmails, respData)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
     /**
@@ -297,105 +336,112 @@ export class RemoteOp {
      */
     @SetApiTag('CHANGE_NODE_PASSWORD_BATCH')
     async changePasswordBatch(ctx: KoaContext<'CHANGE_NODE_PASSWORD_BATCH'>) {
-        const { data, gensisBlockSignature, onlyLocal } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const promiseArr = []
-        const func = async (
-            nodeId: string,
-            oldPassword: string,
-            newPassword: string,
-            newEncryptedPassword: string,
-            accounts: {
-                [key: string]: {
-                    key: string
-                    secondKey?: string
+        try {
+            const { data, gensisBlockSignature, onlyLocal } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const promiseArr = []
+            const func = async (
+                nodeId: string,
+                oldPassword: string,
+                newPassword: string,
+                newEncryptedPassword: string,
+                accounts: {
+                    [key: string]: {
+                        key: string
+                        secondKey?: string
+                    }
                 }
-            }
-        ): Promise<BFChainGodEyes.ApiReturnType & { nodeId: string }> => {
-            const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
-            if (!nodeInfo)
-                return {
-                    success: false,
-                    hostname: '',
-                    port: undefined,
-                    message: `cannot find this node:nodeId ${nodeId}`,
-                    nodeId,
-                }
-            const { hostname } = nodeInfo
-            if (!onlyLocal && oldPassword === newPassword)
-                return {
-                    success: false,
-                    hostname,
-                    port: nodeInfo.port,
-                    message: `same oldPassword and newPassword:nodeId ${nodeId}`,
-                    nodeId,
-                }
-            try {
-                let result: BFChainGodEyes.ApiReturnType & { nodeId: string } = {
-                    success: true,
-                    hostname,
-                    port: nodeInfo.port,
-                    message: `success`,
-                    nodeId,
-                }
-                if (onlyLocal === true) {
-                } else {
-                    const apiResult = await this.__nodeManageApi.request(
+            ): Promise<BFChainGodEyes.ApiReturnType & { nodeId: string }> => {
+                const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId }, {}, { _id: 0, hostname: 1, password: 1, port: 1 })
+                if (!nodeInfo)
+                    return {
+                        success: false,
+                        hostname: '',
+                        port: undefined,
+                        message: `cannot find this node:nodeId ${nodeId}`,
+                        nodeId,
+                    }
+                const { hostname } = nodeInfo
+                if (!onlyLocal && oldPassword === newPassword)
+                    return {
+                        success: false,
                         hostname,
-                        nodeInfo.port,
-                        {
-                            systemKeyOld: oldPassword,
-                            systemKeyNew: newEncryptedPassword,
-                            newKeyDecryptEnable: true,
-                        },
-                        CHAIN_API_PATH.SET_SYSTEM_KEY,
-                        gensisBlockSignature
-                    )
-                    result = Object.assign(apiResult, { nodeId })
-                }
-                if (result && result.success) {
-                    await this.__nodeDB.model.updateOne({ _id: nodeId, gensisBlockSignature }, { $set: { password: newPassword } })
-                    //只有远程节点修改成功才更新身份的密钥
-                    const subFunc = async (
-                        address: string,
-                        secret: {
-                            key: string
-                            secondKey?: string
-                        }
-                    ) => {
-                        await this.__nodeIdentityDB.model.updateOne(
-                            { address, nodeId, gensisBlockSignature },
-                            { $set: { key: secret.key, secondKey: secret.secondKey, nodePassword: newPassword } }
+                        port: nodeInfo.port,
+                        message: `same oldPassword and newPassword:nodeId ${nodeId}`,
+                        nodeId,
+                    }
+                try {
+                    let result: BFChainGodEyes.ApiReturnType & { nodeId: string } = {
+                        success: true,
+                        hostname,
+                        port: nodeInfo.port,
+                        message: `success`,
+                        nodeId,
+                    }
+                    if (onlyLocal === true) {
+                    } else {
+                        const apiResult = await this.__nodeManageApi.request(
+                            hostname,
+                            nodeInfo.port,
+                            {
+                                systemKeyOld: oldPassword,
+                                systemKeyNew: newEncryptedPassword,
+                                newKeyDecryptEnable: true,
+                            },
+                            CHAIN_API_PATH.SET_SYSTEM_KEY,
+                            gensisBlockSignature
                         )
+                        result = Object.assign(apiResult, { nodeId })
                     }
-                    const subPromiseArr = []
-                    for (let address in accounts) {
-                        subPromiseArr.push(subFunc(address, accounts[address]))
+                    if (result && result.success) {
+                        await this.__nodeDB.model.updateOne({ _id: nodeId, gensisBlockSignature }, { $set: { password: newPassword } })
+                        //只有远程节点修改成功才更新身份的密钥
+                        const subFunc = async (
+                            address: string,
+                            secret: {
+                                key: string
+                                secondKey?: string
+                            }
+                        ) => {
+                            await this.__nodeIdentityDB.model.updateOne(
+                                { address, nodeId, gensisBlockSignature },
+                                { $set: { key: secret.key, secondKey: secret.secondKey, nodePassword: newPassword } }
+                            )
+                        }
+                        const subPromiseArr = []
+                        for (let address in accounts) {
+                            subPromiseArr.push(subFunc(address, accounts[address]))
+                        }
+                        await Promise.all(subPromiseArr)
                     }
-                    await Promise.all(subPromiseArr)
-                }
-                return result
-            } catch (e) {
-                return {
-                    success: false,
-                    hostname,
-                    port: nodeInfo.port,
-                    message: `connect error:nodeId ${nodeId} ${format(e)}`,
-                    nodeId,
+                    return result
+                } catch (e) {
+                    return {
+                        success: false,
+                        hostname,
+                        port: nodeInfo.port,
+                        message: `connect error:nodeId ${nodeId} ${format(e)}`,
+                        nodeId,
+                    }
                 }
             }
+            for (let nodeId in data) {
+                const passwordData = data[nodeId]
+                promiseArr.push(func(nodeId, passwordData.oldPassword, passwordData.newPassword, passwordData.newEncryptedPassword, passwordData.accounts))
+            }
+            const results = await Promise.all(promiseArr)
+            const respData = baseUtil.calcResult(results, '修改密码')
+            if (!onlyLocal) {
+                const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+                this.__logOpHelper.logOp(ctx, '修改密码', targetEmails, respData)
+            }
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+            this.__logOpHelper.logOp(ctx, `批量修改密码操作成功`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `批量修改密码操作失败: ${err.message}`)
+            throw err
         }
-        for (let nodeId in data) {
-            const passwordData = data[nodeId]
-            promiseArr.push(func(nodeId, passwordData.oldPassword, passwordData.newPassword, passwordData.newEncryptedPassword, passwordData.accounts))
-        }
-        const results = await Promise.all(promiseArr)
-        const respData = baseUtil.calcResult(results, '修改密码')
-        if (!onlyLocal) {
-            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
-            this.__logOpHelper.logOp(ctx, '修改密码', targetEmails, respData)
-        }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
     /**
@@ -428,30 +474,41 @@ export class RemoteOp {
      */
     @SetApiTag('SET_IDENTITY_KEY_BATCH')
     async setIdentityKeysAndNodePassword(ctx: KoaContext<'SET_IDENTITY_KEY_BATCH'>) {
-        const { nodeId, gensisBlockSignature, accounts, newPassword } = ctx.request.body
-        const { uid, role } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId, gensisBlockSignature }, {}, { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const func = async (
-            address: string,
-            secret: {
-                key: string
-                secondKey?: string
-            }
-        ) => {
-            await this.__nodeIdentityDB.model.updateOne(
-                { creator: uid, address, nodeId, gensisBlockSignature },
-                { $set: { key: secret.key, secondKey: secret.secondKey, nodePassword: newPassword } }
+        try {
+            const { nodeId, gensisBlockSignature, accounts, newPassword } = ctx.request.body
+            const { uid, role } = ctx.userInfo!
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const nodeInfo = await this.__nodeDB.getOneData(
+                { _id: nodeId, gensisBlockSignature },
+                {},
+                { _id: 0, gensisBlockSignature: 1, password: 1, port: 1 }
             )
+            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+            const func = async (
+                address: string,
+                secret: {
+                    key: string
+                    secondKey?: string
+                }
+            ) => {
+                await this.__nodeIdentityDB.model.updateOne(
+                    { creator: uid, address, nodeId, gensisBlockSignature },
+                    { $set: { key: secret.key, secondKey: secret.secondKey, nodePassword: newPassword } }
+                )
+            }
+            const promiseArr = []
+            for (let address in accounts) {
+                promiseArr.push(func(address, accounts[address]))
+            }
+            await Promise.all(promiseArr)
+            await this.__nodeDB.model.updateOne({ _id: nodeId, gensisBlockSignature }, { $set: { password: newPassword } })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `修改身份密钥操作成功`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `修改身份密钥操作失败: ${err.message}`)
+            throw err
         }
-        const promiseArr = []
-        for (let address in accounts) {
-            promiseArr.push(func(address, accounts[address]))
-        }
-        await Promise.all(promiseArr)
-        await this.__nodeDB.model.updateOne({ _id: nodeId, gensisBlockSignature }, { $set: { password: newPassword } })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     /**
@@ -459,23 +516,33 @@ export class RemoteOp {
      */
     @SetApiTag('DEL_NODE_BATCH')
     async delNodeBatch(ctx: KoaContext<'DEL_NODE_BATCH'>) {
-        const { nodeIds, gensisBlockSignature } = ctx.request.body
-        const { uid, role } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodes = await this.__nodeDB.model.find({ _id: { $in: nodeIds }, gensisBlockSignature }, { _id: 0, creator: 1, hostname: 1 })
-        for (let node of nodes) {
-            if (role !== ROLE.SUPER_ADMIN && node.creator !== uid) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `hostname: ${node.hostname}`)
+        try {
+            const { nodeIds, gensisBlockSignature } = ctx.request.body
+            const { uid, role } = ctx.userInfo!
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const nodes = await this.__nodeDB.model.find({ _id: { $in: nodeIds }, gensisBlockSignature }, { _id: 0, creator: 1, hostname: 1 })
+            let resultStr = `${gensisBlockSignature}: `
+            for (let node of nodes) {
+                resultStr += `${node.hostname}\n `
+                if (role !== ROLE.SUPER_ADMIN && node.creator !== uid)
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `hostname: ${node.hostname}`)
+            }
+            await this.__operationalHelper.deleteNodeBatch(nodeIds, gensisBlockSignature)
+            const respData: BFChainGodEyes.ApiRetData = {
+                successCount: nodeIds.length,
+                failCount: 0,
+                successInfo: nodeIds,
+                failInfo: [],
+            }
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+            this.__logOpHelper.logOp(ctx, '删除节点', targetEmails, respData)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `批量删除节点操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `批量删除节点操作失败: ${err.message}`)
+            throw err
         }
-        await this.__operationalHelper.deleteNodeBatch(nodeIds, gensisBlockSignature)
-        const respData: BFChainGodEyes.ApiRetData = {
-            successCount: nodeIds.length,
-            failCount: 0,
-            successInfo: nodeIds,
-            failInfo: [],
-        }
-        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
-        this.__logOpHelper.logOp(ctx, '删除节点', targetEmails, respData)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     @SetApiTag('GET_NODE_INFO')
@@ -576,86 +643,122 @@ export class RemoteOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, result)
     }
 
+    /**批量配置节点 */
     @SetApiTag('SET_NODE_CONFIG_BATCH')
     async setNodeConfigBatch(ctx: KoaContext<'SET_NODE_CONFIG_BATCH'>) {
-        const { hostnames, gensisBlockSignature, config } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodes = await this.__nodeDB.model.find({ hostname: { $in: hostnames }, gensisBlockSignature }, { _id: 0, port: 1, hostname: 1, password: 1 })
-        const func = async (node: { port: number; hostname: string; password: string }) => {
-            try {
-                const result = await this.__nodeManageApi.request(
-                    node.hostname,
-                    node.port,
-                    {
-                        verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                        verifyKey: node.password,
-                        config,
-                    },
-                    CHAIN_API_PATH.SET_SYSTEM_CONFIG,
-                    gensisBlockSignature
-                )
-                return result
-            } catch (e) {
-                return {
-                    success: false,
-                    hostname: node.hostname,
-                    port: node.port,
-                    message: `connect error:hostname ${node.hostname} ${format(e)}`,
+        try {
+            const { hostnames, gensisBlockSignature, config } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const nodes = await this.__nodeDB.model.find({ hostname: { $in: hostnames }, gensisBlockSignature }, { _id: 0, port: 1, hostname: 1, password: 1 })
+            const func = async (node: { port: number; hostname: string; password: string }) => {
+                try {
+                    const result = await this.__nodeManageApi.request(
+                        node.hostname,
+                        node.port,
+                        {
+                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                            verifyKey: node.password,
+                            config,
+                        },
+                        CHAIN_API_PATH.SET_SYSTEM_CONFIG,
+                        gensisBlockSignature
+                    )
+                    return result
+                } catch (e) {
+                    return {
+                        success: false,
+                        hostname: node.hostname,
+                        port: node.port,
+                        message: `connect error:hostname ${node.hostname} ${format(e)}`,
+                    }
                 }
             }
+            const promiseArr = []
+            for (const node of nodes) {
+                promiseArr.push(func(node))
+            }
+            const results = await Promise.all(promiseArr)
+            const respData = baseUtil.calcResult(results, '修改配置')
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
+            this.__logOpHelper.logOp(ctx, '批量配置节点操作成功', targetEmails, respData, `config:${format(config)}`)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `批量配置节点操作失败: ${err.message}`)
+            throw err
         }
-        const promiseArr = []
-        for (const node of nodes) {
-            promiseArr.push(func(node))
-        }
-        const results = await Promise.all(promiseArr)
-        const respData = baseUtil.calcResult(results, '修改配置')
-        const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature)
-        this.__logOpHelper.logOp(ctx, '修改配置', targetEmails, respData, `config:${format(config)}`)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData)
     }
 
+    /**添加计划任务 */
     @SetApiTag('ADD_SCHEDULED_TASK')
     async addTask(ctx: KoaContext<'ADD_SCHEDULED_TASK'>) {
-        const { name, data, time, height, nodeIds, gensisBlockSignature, type } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const nodeList = await this.__nodeDB.model.find({ _id: { $in: nodeIds } }, { _id: 1, name: 1, hostname: 1 }).lean()
-        const groupId = baseUtil.uuidv1()
-        await this.__taskManager.creatTaskTemple({ name, execOn: { time: new Date(time), height }, args: data, type, groupId, gensisBlockSignature })
-        for (const node of nodeList) {
-            await this.__taskManager.creatTask(
-                {
-                    nodeHostname: node.hostname,
-                    nodeName: node.name,
-                    nodeId: node._id,
-                },
-                groupId
-            )
+        try {
+            const { name, data, time, height, nodeIds, gensisBlockSignature, type } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const nodeList = await this.__nodeDB.model.find({ _id: { $in: nodeIds } }, { _id: 1, name: 1, hostname: 1 }).lean()
+            const groupId = baseUtil.uuidv1()
+            await this.__taskManager.creatTaskTemple({ name, execOn: { time: new Date(time), height }, args: data, type, groupId, gensisBlockSignature })
+            let resultStr = ''
+            for (const node of nodeList) {
+                resultStr += `${node.hostname},`
+                await this.__taskManager.creatTask(
+                    {
+                        nodeHostname: node.hostname,
+                        nodeName: node.name,
+                        nodeId: node._id,
+                    },
+                    groupId
+                )
+            }
+            resultStr += format(data)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, groupId)
+            this.__logOpHelper.logOp(ctx, `添加计划任务操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `添加计划任务操作失败: ${err.message}`)
+            throw err
         }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, groupId)
     }
 
+    /**编辑计划任务 */
     @SetApiTag('EDIT_SCHEDULED_TASK')
     async setTask(ctx: KoaContext<'EDIT_SCHEDULED_TASK'>) {
-        const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId }, { _id: 0, nodeId: 1 }).lean()
-        const alreadyExistTasks: string[] = []
-        for (const task of tasks) {
-            alreadyExistTasks.push(task.nodeId)
+        try {
+            let resultStr = ''
+            const { name, data, time, height, nodeIds, gensisBlockSignature, groupId } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const tasks = await this.__scheduledTaskRecordDB.model.find({ groupId }, { _id: 0, nodeId: 1 }).lean()
+            const alreadyExistTasks: string[] = []
+            for (const task of tasks) {
+                alreadyExistTasks.push(task.nodeId)
+            }
+            const insertNodeIds = nodeIds.filter((x: string) => !alreadyExistTasks.includes(x))
+            const removeNodeIds = alreadyExistTasks.filter((x) => !nodeIds.includes(x))
+            await this.__taskManager.setTaskByGroupId(groupId, { name, args: data, insertNodeIds, removeNodeIds, execOn: { height, time: new Date(time) } })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            resultStr += `${name}\n${format(data)}`
+            this.__logOpHelper.logOp(ctx, `编辑计划任务操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `编辑计划任务操作失败: ${err.message}`)
+            throw err
         }
-        const insertNodeIds = nodeIds.filter((x: string) => !alreadyExistTasks.includes(x))
-        const removeNodeIds = alreadyExistTasks.filter((x) => !nodeIds.includes(x))
-        await this.__taskManager.setTaskByGroupId(groupId, { name, args: data, insertNodeIds, removeNodeIds, execOn: { height, time: new Date(time) } })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
+    /**终止或删除计划任务 */
     @SetApiTag('STOP_SCHEDULED_TASK')
     async stopTask(ctx: KoaContext<'STOP_SCHEDULED_TASK'>) {
-        const { gensisBlockSignature, groupId } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        await this.__taskManager.deleteOrStopByGroupId(groupId)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        try {
+            const { gensisBlockSignature, groupId } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            await this.__taskManager.deleteOrStopByGroupId(groupId)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `终止计划任务操作成功: ${groupId}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `终止计划任务操作失败: ${err.message}`)
+            throw err
+        }
     }
 
     @SetApiTag('GET_SCHEDULED_TASK_LIST')

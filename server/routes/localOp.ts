@@ -59,73 +59,79 @@ export class LocalOp {
      */
     @SetApiTag('ADD_CHAIN')
     async addChain(ctx: KoaContext<'ADD_CHAIN'>) {
-        const genesisBlockFile = ctx.request.files!['genesisBlock']
-        const licenseFile = ctx.request.files!['license']
-        const genesisBlockString = fs.readFileSync(genesisBlockFile.path, 'utf-8')
-        const licenseString = fs.readFileSync(licenseFile.path, 'utf-8')
-        let genesisBlockJson
-        let licenseJson
         try {
-            genesisBlockJson = JSON.parse(genesisBlockString)
-            licenseJson = JSON.parse(licenseString)
-        } catch (e) {
-            throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
-        }
-        if (genesisBlockJson.signature) {
-            const isExist = await this.__gensisBlockInfoDB.isChainExist(genesisBlockJson.signature)
-            if (isExist) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
-        }
-        try {
-            const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
-            const genesisBlock = await bfchainCore.block.recombineBlock(genesisBlockJson)
+            const genesisBlockFile = ctx.request.files!['genesisBlock']
+            const licenseFile = ctx.request.files!['license']
+            const genesisBlockString = fs.readFileSync(genesisBlockFile.path, 'utf-8')
+            const licenseString = fs.readFileSync(licenseFile.path, 'utf-8')
+            let genesisBlockJson
+            let licenseJson
+            try {
+                genesisBlockJson = JSON.parse(genesisBlockString)
+                licenseJson = JSON.parse(licenseString)
+            } catch (e) {
+                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
+            }
+            if (genesisBlockJson.signature) {
+                const isExist = await this.__gensisBlockInfoDB.isChainExist(genesisBlockJson.signature)
+                if (isExist) throw new CustomError(RESPONSE_CODE.CHAIN_ALREADY_EXIST)
+            }
+            try {
+                const bfchainCore = coreHelper.getBfchainCore(genesisBlockJson)
+                const genesisBlock = await bfchainCore.block.recombineBlock(genesisBlockJson)
 
-            const factory = bfchainCore.block.getBlockFactoryFromHeight(genesisBlock.height)
-            await factory.verify(genesisBlock)
-            licenseHelper.verify(licenseJson, bfchainCore.keypairHelper)
-            licenseHelper.isMatch(licenseJson, genesisBlockJson)
-        } catch (e) {
-            throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
-        }
+                const factory = bfchainCore.block.getBlockFactoryFromHeight(genesisBlock.height)
+                await factory.verify(genesisBlock)
+                licenseHelper.verify(licenseJson, bfchainCore.keypairHelper)
+                licenseHelper.isMatch(licenseJson, genesisBlockJson)
+            } catch (e) {
+                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e)
+            }
 
-        const uid = ctx.userInfo!.uid
-        // const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
-        // await doc.save()
-        const now = new Date()
-        //这种新增方式不会检查schema,防止pc端改变结构后这里插入失败
-        await this.__gensisBlockInfoDB.model.collection.insertOne({
-            gensisBlock: genesisBlockJson,
-            license: licenseJson,
-            creator: uid,
-            createdAt: now,
-            updatedAt: now,
-        })
-        const configExistInfo = await this.__nodeManageConfigDB.model
-            .findOne(
-                {
+            const uid = ctx.userInfo!.uid
+            // const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
+            // await doc.save()
+            const now = new Date()
+            //这种新增方式不会检查schema,防止pc端改变结构后这里插入失败
+            await this.__gensisBlockInfoDB.model.collection.insertOne({
+                gensisBlock: genesisBlockJson,
+                license: licenseJson,
+                creator: uid,
+                createdAt: now,
+                updatedAt: now,
+            })
+            const configExistInfo = await this.__nodeManageConfigDB.model
+                .findOne(
+                    {
+                        gensisBlockSignature: genesisBlockJson.signature,
+                        name: 'default',
+                    },
+                    { _id: 1 }
+                )
+                .lean()
+            //配置可能没删干净,这时候就不修改了
+            if (!configExistInfo) {
+                const configDoc = new this.__nodeManageConfigDB.model({
                     gensisBlockSignature: genesisBlockJson.signature,
                     name: 'default',
-                },
-                { _id: 1 }
-            )
-            .lean()
-        //配置可能没删干净,这时候就不修改了
-        if (!configExistInfo) {
-            const configDoc = new this.__nodeManageConfigDB.model({
-                gensisBlockSignature: genesisBlockJson.signature,
-                name: 'default',
-                config: NODE_MANAGE_DEFAULT_CONFIG,
-            })
-            await configDoc.save()
-        }
+                    config: NODE_MANAGE_DEFAULT_CONFIG,
+                })
+                await configDoc.save()
+            }
 
-        //存到数据库,然后删除
-        for (const filename in ctx.request.files) {
-            const file = (ctx.request.files as any)[filename]
-            logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
-            if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
-        }
+            //存到数据库,然后删除
+            for (const filename in ctx.request.files) {
+                const file = (ctx.request.files as any)[filename]
+                logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
+                if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+            }
 
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `添加链操作成功: signature: ${genesisBlockJson.signature}, magic: ${genesisBlockJson.magic}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${err.message}`)
+            throw err
+        }
     }
 
     @SetApiTag('GET_CHAIN')
@@ -175,10 +181,17 @@ export class LocalOp {
      */
     @SetApiTag('DELETE_CHAIN')
     async deleteChain(ctx: KoaContext<'DELETE_CHAIN'>) {
-        const { gensisBlockSignature } = ctx.request.body
-        await this.__nodeManageConfigDB.dbDelete({ gensisBlockSignature: gensisBlockSignature })
-        const result = await this.__gensisBlockInfoDB.dbDelete({ 'gensisBlock.signature': gensisBlockSignature })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        try {
+            const { gensisBlockSignature } = ctx.request.body
+            await this.__nodeManageConfigDB.dbDelete({ gensisBlockSignature: gensisBlockSignature })
+            const result = await this.__gensisBlockInfoDB.dbDelete({ 'gensisBlock.signature': gensisBlockSignature })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+
+            this.__logOpHelper.logOp(ctx, `删除链操作成功: ${gensisBlockSignature}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `删除链操作失败: ${err.message}`)
+            throw err
+        }
     }
 
     /**
@@ -212,13 +225,20 @@ export class LocalOp {
      */
     @SetApiTag('SET_CHAIN_CUSTOM_CONFIG')
     async setChainCustomConfig(ctx: KoaContext<'SET_CHAIN_CUSTOM_CONFIG'>) {
-        const { gensisBlockSignature, name, config } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const result = await this.__nodeManageConfigDB.model.findOne({ gensisBlockSignature, name }, { _id: 0, config: 1 })
-        if (!result) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_CUSTOM_CONFIG_NOT_EXIST)
-        this.__baseUtil.mergeO2ToO1(result.config, config)
-        await this.__nodeManageConfigDB.model.updateOne({ gensisBlockSignature, name }, { $set: { config: result.config } })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        try {
+            const { gensisBlockSignature, name, config } = ctx.request.body
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const result = await this.__nodeManageConfigDB.model.findOne({ gensisBlockSignature, name }, { _id: 0, config: 1 })
+            if (!result) throw new BadRequestError(ctx, RESPONSE_CODE.CHAIN_CUSTOM_CONFIG_NOT_EXIST)
+            this.__baseUtil.mergeO2ToO1(result.config, config)
+            await this.__nodeManageConfigDB.model.updateOne({ gensisBlockSignature, name }, { $set: { config: result.config } })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `设置链的自定义配置操作成功: ${gensisBlockSignature} \n ${format(config)}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `设置链的自定义配置操作失败: ${err.message}`)
+            throw err
+        }
     }
 
     /**
@@ -227,42 +247,47 @@ export class LocalOp {
      */
     @SetApiTag('BIND_CHAIN')
     async bindChainBatch(ctx: KoaContext<'BIND_CHAIN'>) {
-        const { bindData } = ctx.request.body
-        const { role } = ctx.userInfo!
-        const emails = Object.keys(bindData)
-        // const chainss: string[][] = Object.values(bindData)
-        const users = await this.__userDB.model.find({ email: { $in: emails } }, { _id: 0, email: 1, role: 1, bindingGensisBlockSignatures: 1 })
-        if (role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-        for (const user of users) {
-            if (user.role !== ROLE.ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin`)
-        }
-        const userInfos: any[] = []
-        //删除不存在的gensisBlockSignature
-        const existChains = await this.__gensisBlockInfoDB.model.find({}, { _id: 0, 'gensisBlock.signature': 1 }).lean()
-        const gensisBlockSignatures = []
-        for (const chain of existChains) {
-            gensisBlockSignatures.push(chain.gensisBlock.signature)
-        }
-        for (let email in bindData) {
-            const chains = new Set<string>(bindData[email])
-            for (let chain of chains) {
-                if (!gensisBlockSignatures.includes(chain)) chains.delete(chain)
+        try {
+            const { bindData } = ctx.request.body
+            const { role } = ctx.userInfo!
+            const emails = Object.keys(bindData)
+            // const chainss: string[][] = Object.values(bindData)
+            const users = await this.__userDB.model.find({ email: { $in: emails } }, { _id: 0, email: 1, role: 1, bindingGensisBlockSignatures: 1 })
+            if (role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
+            for (const user of users) {
+                if (user.role !== ROLE.ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin`)
             }
-            const newUserInfo = await this.__userDB.model
-                .findOneAndUpdate({ email }, { $set: { bindingGensisBlockSignatures: [...chains] } }, { new: true })
-                .lean()
-            if (newUserInfo) userInfos.push(newUserInfo)
+            const userInfos: any[] = []
+            //删除不存在的gensisBlockSignature
+            const existChains = await this.__gensisBlockInfoDB.model.find({}, { _id: 0, 'gensisBlock.signature': 1 }).lean()
+            const gensisBlockSignatures = []
+            for (const chain of existChains) {
+                gensisBlockSignatures.push(chain.gensisBlock.signature)
+            }
+            for (let email in bindData) {
+                const chains = new Set<string>(bindData[email])
+                for (let chain of chains) {
+                    if (!gensisBlockSignatures.includes(chain)) chains.delete(chain)
+                }
+                const newUserInfo = await this.__userDB.model
+                    .findOneAndUpdate({ email }, { $set: { bindingGensisBlockSignatures: [...chains] } }, { new: true })
+                    .lean()
+                if (newUserInfo) userInfos.push(newUserInfo)
+            }
+            //打该死的日志
+            this.__operationalHelper
+                .generateChainTagsByBindingGensisBlockSignatures(userInfos)
+                .then(() => {
+                    this.__logOpHelper.changeManager(ctx, userInfos)
+                })
+                .catch((e) => {
+                    logger.error(e)
+                })
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `绑定链操作失败: ${err.message}`)
+            throw err
         }
-        //打该死的日志
-        this.__operationalHelper
-            .generateChainTagsByBindingGensisBlockSignatures(userInfos)
-            .then(() => {
-                this.__logOpHelper.changeManager(userInfos)
-            })
-            .catch((e) => {
-                logger.error(e)
-            })
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     /**
@@ -290,20 +315,21 @@ export class LocalOp {
      */
     @SetApiTag('UPLOAD_PACKAGE')
     async postPackage(ctx: KoaContext<'UPLOAD_PACKAGE'>) {
-        const { version, packageType, os, use, versionType, content, height, gensisBlockSignature } = ctx.request.body
-        const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
-        if (Number(use) === VERSION_USE.BFCHAIN && !gensisBlockSignature)
-            throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `gensisBlockSignature should be a string`)
-        const versionFormatStr = this.__baseUtil.getVersion(version)
-        let chainTag = ''
-        if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-        const fileSaveRootPath = path.join(
-            process.cwd(),
-            `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
-        )
-        const packageSavePath = path.join(fileSaveRootPath, './package')
-        const pictureSavePath = path.join(fileSaveRootPath, './picture')
+        let fileSaveRootPath = ''
         try {
+            const { version, packageType, os, use, versionType, content, height, gensisBlockSignature } = ctx.request.body
+            const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+            if (Number(use) === VERSION_USE.BFCHAIN && !gensisBlockSignature)
+                throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `gensisBlockSignature should be a string`)
+            const versionFormatStr = this.__baseUtil.getVersion(version)
+            let chainTag = ''
+            if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+            fileSaveRootPath = path.join(
+                process.cwd(),
+                `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
+            )
+            const packageSavePath = path.join(fileSaveRootPath, './package')
+            const pictureSavePath = path.join(fileSaveRootPath, './picture')
             const { name } = ctx.userInfo!
             if (Number(use) === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
@@ -360,8 +386,11 @@ export class LocalOp {
             })
             await versionDoc.save()
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            const msg = `${useDir}-${version}-${os}`
+            this.__logOpHelper.logOp(ctx, `上传安装包操作成功: ${msg}`)
         } catch (e) {
             this.__baseUtil.deleteDir(fileSaveRootPath)
+            this.__logOpHelper.logOp(ctx, `上传安装包操作失败: ${e.message}`)
             throw e
         }
     }
@@ -384,23 +413,30 @@ export class LocalOp {
      */
     @SetApiTag('DELETE_VERSION')
     async deleteVersion(ctx: KoaContext<'DELETE_VERSION'>) {
-        const { id } = ctx.request.body
-        const versionInfo = await this.__versionDB.model.findOneAndDelete({ id })
-        if (versionInfo) {
-            const { use, os, gensisBlockSignature, version } = versionInfo
-            if (gensisBlockSignature && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
-                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-            let chainTag = ''
-            if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
-            const versionFormatStr = this.__baseUtil.getVersion(version)
-            const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
-            const fileSaveRootPath = path.join(
-                process.cwd(),
-                `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
-            )
-            this.__baseUtil.deleteDir(fileSaveRootPath)
+        try {
+            const { id } = ctx.request.body
+            const versionInfo = await this.__versionDB.model.findOneAndDelete({ id })
+            if (versionInfo) {
+                const { use, os, gensisBlockSignature, version } = versionInfo
+                if (gensisBlockSignature && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                    throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+                let chainTag = ''
+                if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
+                const versionFormatStr = this.__baseUtil.getVersion(version)
+                const useDir = Number(use) === VERSION_USE.UPGRADE ? 'upgrade' : 'bfchain'
+                const fileSaveRootPath = path.join(
+                    process.cwd(),
+                    `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? '' : '/' + chainTag}/${versionFormatStr}/`
+                )
+                this.__baseUtil.deleteDir(fileSaveRootPath)
+                const msg = `${useDir}-${version}-${os}`
+                this.__logOpHelper.logOp(ctx, `删除安装包操作成功: ${msg}`)
+            }
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `删除安装包操作失败: ${err.message}`)
+            throw err
         }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     /**
@@ -488,15 +524,16 @@ export class LocalOp {
     @SetApiTag('IMPORT_CHAIN_DATA')
     async importChainData(ctx: KoaContext<'IMPORT_CHAIN_DATA'>) {
         const { gensisBlockSignature } = ctx.request.body
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        let importStatusCache: Map<string, boolean> = new Map()
         const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS
-        if (this.__cacheHelper.getData(cacheName)) importStatusCache = this.__cacheHelper.getData(cacheName)
-        if (importStatusCache && importStatusCache.get(gensisBlockSignature)) throw new CustomError(RESPONSE_CODE.ALREADY_IN_IMPORT)
-        importStatusCache.set(gensisBlockSignature, true)
-        this.__cacheHelper.setCache(cacheName, importStatusCache)
-        const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
         try {
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            let importStatusCache: Map<string, boolean> = new Map()
+            if (this.__cacheHelper.getData(cacheName)) importStatusCache = this.__cacheHelper.getData(cacheName)
+            if (importStatusCache && importStatusCache.get(gensisBlockSignature)) throw new CustomError(RESPONSE_CODE.ALREADY_IN_IMPORT)
+            importStatusCache.set(gensisBlockSignature, true)
+            this.__cacheHelper.setCache(cacheName, importStatusCache)
+            const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature)
             const dataZipPath = path.join(configHelper.chainDataPath, `${dbName}.zip`)
             if (!fs.existsSync(dataZipPath)) {
                 throw new BadRequestError(ctx, RESPONSE_CODE.FILE_NOT_EXIST)
@@ -518,9 +555,11 @@ export class LocalOp {
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
             cacheData.delete(gensisBlockSignature)
             await this.__chainDataAnalysisResultDB.model.deleteMany({})
+            this.__logOpHelper.logOp(ctx, `导入数据文件操作成功: ${dataZipPath}, ${gensisBlockSignature}`)
         } catch (e) {
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName)
             cacheData.delete(gensisBlockSignature)
+            this.__logOpHelper.logOp(ctx, `导入数据文件操作失败: ${e.message}`)
             throw e
         }
     }
@@ -644,38 +683,46 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, chainDataAnalysisResultInfo)
     }
 
+    /**设置节点名 */
     @SetApiTag('SET_NODE_PROPS')
     async setNodeProps(ctx: KoaContext<'SET_NODE_PROPS'>) {
-        const { name, id, host } = ctx.request.body
-        const { role, uid } = ctx.userInfo!
-        const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1, creator: 1 })
-        if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
-        const { gensisBlockSignature } = nodeInfo
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
-        const changeData: {
-            name?: string
-            hostname?: string
-            port?: number
-        } = {}
-        if (name) {
-            const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { _id: 1 })
-            //如果不是自己的名字则报错
-            if (nameInfo && nameInfo._id.toString() !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
-            changeData['name'] = name
+        try {
+            const { name, id, host } = ctx.request.body
+            const { role, uid } = ctx.userInfo!
+            const nodeInfo = await this.__nodeDB.getOneData({ _id: id }, {}, { _id: 0, gensisBlockSignature: 1, creator: 1 })
+            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST)
+            const { gensisBlockSignature } = nodeInfo
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            if (nodeInfo.creator !== uid && role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED)
+            const changeData: {
+                name?: string
+                hostname?: string
+                port?: number
+            } = {}
+            if (name) {
+                const nameInfo = await this.__nodeDB.getOneData({ name, gensisBlockSignature }, {}, { _id: 1 })
+                //如果不是自己的名字则报错
+                if (nameInfo && nameInfo._id.toString() !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NAME_ALREADY_EXIST)
+                changeData['name'] = name
+            }
+            if (host) {
+                const { hostname, port } = baseUtil.parseHost(host || '')
+                const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 1 })
+                //如果不是自己的hostname则报错
+                if (hostnameInfo && hostnameInfo._id.toString() !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
+                changeData['hostname'] = hostname
+                changeData['port'] = port
+            }
+            if (Object.keys(changeData).length > 0) {
+                await this.__nodeDB.model.updateOne({ _id: id }, { $set: changeData })
+            }
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `设置节点名操作成功: ${host} => ${name}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `设置节点名操作失败: ${err.message}`)
+            throw err
         }
-        if (host) {
-            const { hostname, port } = baseUtil.parseHost(host || '')
-            const hostnameInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 1 })
-            //如果不是自己的hostname则报错
-            if (hostnameInfo && hostnameInfo._id.toString() !== id) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_HOSTNAME_ALREADY_EXIST)
-            changeData['hostname'] = hostname
-            changeData['port'] = port
-        }
-        if (Object.keys(changeData).length > 0) {
-            await this.__nodeDB.model.updateOne({ _id: id }, { $set: changeData })
-        }
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     @SetApiTag('DOWNLOAD_APK')
@@ -723,58 +770,81 @@ export class LocalOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
+    /**关联节点和身份 */
     @SetApiTag('ASSOCIATE_IDENTITY_AND_NODE')
     async associateIdentityAndNode(ctx: KoaContext<'ASSOCIATE_IDENTITY_AND_NODE'>) {
-        const { datas, gensisBlockSignature } = ctx.request.body
-        const { uid } = ctx.userInfo!
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        const func = async (nodeId: string, accounts: { [address: string]: { key: string; secondKey?: string } }) => {
-            const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId, gensisBlockSignature }, {}, { _id: 0, password: 1 })
-            if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST) //这种写法,一个节点错了,其他也会成功.然而前端收到的是错误信息,而不是成功x个,失败y个
-            const subFunc = async (address: string, secret: { key: string; secondKey?: string }) => {
-                await this.__nodeIdentityDB.model.updateOne(
-                    { address: address, gensisBlockSignature, creator: uid },
-                    { $set: { key: secret.key, secondKey: secret.secondKey, nodeId, nodePassword: nodeInfo.password } }
-                )
+        try {
+            const { datas, gensisBlockSignature } = ctx.request.body
+            const { uid } = ctx.userInfo!
+            let resultStr = ''
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            const func = async (nodeId: string, accounts: { [address: string]: { key: string; secondKey?: string } }) => {
+                let _str = ''
+                const nodeInfo = await this.__nodeDB.getOneData({ _id: nodeId, gensisBlockSignature }, {}, { _id: 0, password: 1 })
+                if (!nodeInfo) throw new BadRequestError(ctx, RESPONSE_CODE.NODE_NOT_EXIST) //这种写法,一个节点错了,其他也会成功.然而前端收到的是错误信息,而不是成功x个,失败y个
+                _str += nodeInfo.hostname + '=>'
+                const subFunc = async (address: string, secret: { key: string; secondKey?: string }) => {
+                    await this.__nodeIdentityDB.model.updateOne(
+                        { address: address, gensisBlockSignature, creator: uid },
+                        { $set: { key: secret.key, secondKey: secret.secondKey, nodeId, nodePassword: nodeInfo.password } }
+                    )
+                }
+                const subPromiseArr = []
+                for (const address in accounts) {
+                    _str += address + ','
+                    subPromiseArr.push(subFunc(address, accounts[address]))
+                }
+                await Promise.all(subPromiseArr)
+                resultStr += _str + '\n'
             }
-            const subPromiseArr = []
-            for (const address in accounts) {
-                subPromiseArr.push(subFunc(address, accounts[address]))
+            const promiseArr = []
+            for (const nodeId in datas) {
+                promiseArr.push(func(nodeId, datas[nodeId]))
             }
-            await Promise.all(subPromiseArr)
+            await Promise.all(promiseArr)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `关联节点和身份操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `关联节点和身份操作失败: ${err.message}`)
+            throw err
         }
-        const promiseArr = []
-        for (const nodeId in datas) {
-            promiseArr.push(func(nodeId, datas[nodeId]))
-        }
-        await Promise.all(promiseArr)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
+    /**解除关联节点和身份 */
     @SetApiTag('DISSOCIATED_IDENTITY_AND_NODE')
     async dissociatedIdentityAndNode(ctx: KoaContext<'DISSOCIATED_IDENTITY_AND_NODE'>) {
-        const { ids, gensisBlockSignature } = ctx.request.body
-        const { uid } = ctx.userInfo!
-        const identities = await this.__nodeIdentityDB.model.find({ _id: { $in: ids } }).lean()
-        const updateIds = []
-        for (const identity of identities) {
-            if (identity.creator !== uid || identity.gensisBlockSignature !== gensisBlockSignature)
-                throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, identity._id)
-            updateIds.push(identity._id)
-        }
-        if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
-        await this.__nodeIdentityDB.model.updateMany(
-            { _id: { $in: updateIds } },
-            {
-                $unset: {
-                    key: 1,
-                    secondKey: 1,
-                    nodeId: 1,
-                    nodePassword: 1,
-                },
+        try {
+            const { ids, gensisBlockSignature } = ctx.request.body
+            const { uid } = ctx.userInfo!
+            const identities = await this.__nodeIdentityDB.model.find({ _id: { $in: ids } }).lean()
+            const updateIds = []
+            let resultStr = ''
+            for (const identity of identities) {
+                resultStr += `${identity.nodeId}=>${identity.address}\n`
+                if (identity.creator !== uid || identity.gensisBlockSignature !== gensisBlockSignature)
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, identity._id)
+                updateIds.push(identity._id)
             }
-        )
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION)
+            await this.__nodeIdentityDB.model.updateMany(
+                { _id: { $in: updateIds } },
+                {
+                    $unset: {
+                        key: 1,
+                        secondKey: 1,
+                        nodeId: 1,
+                        nodePassword: 1,
+                    },
+                }
+            )
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `解除关联节点和身份操作成功: \n${resultStr}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `解除关联节点和身份操作失败: ${err.message}`)
+            throw err
+        }
     }
 
     /**
@@ -859,24 +929,31 @@ export class LocalOp {
     //     ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, results)
     // }
 
+    /**设置提醒配置 */
     @SetApiTag('SET_NOTICE_CONFIG')
     async setNoticeConfig(ctx: KoaContext<'SET_NOTICE_CONFIG'>) {
-        const { emailEnable, cpu, memory, disk, behindHeight, noticeCycle } = ctx.request.body
-        let config = configHelper.baseConfig
-        if (!config.notice) config.notice = { larkEnable: true } as any
-        const newNoticeConfig = {
-            emailEnable,
-            nodeMonitor: {
-                cpu,
-                memory,
-                disk,
-                behindHeight,
-                noticeCycle,
-            },
+        try {
+            const { emailEnable, cpu, memory, disk, behindHeight, noticeCycle } = ctx.request.body
+            let config = configHelper.baseConfig
+            if (!config.notice) config.notice = { larkEnable: true } as any
+            const newNoticeConfig = {
+                emailEnable,
+                nodeMonitor: {
+                    cpu,
+                    memory,
+                    disk,
+                    behindHeight,
+                    noticeCycle,
+                },
+            }
+            baseUtil.mergeO2ToO1(config.notice, newNoticeConfig)
+            configHelper.setBaseConfig(config, true)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `设置提醒配置操作成功: ${format(newNoticeConfig)}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `设置提醒配置操作失败: ${err.message}`)
+            throw err
         }
-        baseUtil.mergeO2ToO1(config.notice, newNoticeConfig)
-        configHelper.setBaseConfig(config, true)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     @SetApiTag('GET_NOTICE_CONFIG')

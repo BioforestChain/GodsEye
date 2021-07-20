@@ -27,7 +27,7 @@ export class LogOpHelper {
     /**
      * 根据操作类型，打印日志，并向飞书发送消息提醒
      */
-    logOp(ctx: KoaContext, opType: string, emails: string[], respData?: BFChainGodEyes.ApiRetData, exContent?: any) {
+    logOp(ctx: KoaContext, opType: string, emails?: string[], respData?: BFChainGodEyes.ApiRetData, exContent?: string) {
         const userInfo = ctx.userInfo!
         let msg = `${this.preLog()} ${userInfo.name} 执行了 ${opType}`
         if (respData) {
@@ -39,18 +39,21 @@ export class LogOpHelper {
         //飞书
         this.__larkHelper.emit('sendMsg', msg)
         //邮件
-        for (const email of emails) {
-            this.__mailHelper.sendNoticeMail(email, msg)
+        if (emails) {
+            for (const email of emails) {
+                this.__mailHelper.sendNoticeMail(email, msg)
+            }
         }
     }
 
     /**
      * 链管理员变更通知
      */
-    changeManager(userInfos: { email: string; name: string; magics: string[] }[]) {
-        let msg = ``
+    changeManager(ctx: KoaContext, userInfos: { email: string; name: string; magics: string[] }[]) {
+        const userInfo = ctx.userInfo!
+        let msg = `${this.preLog()} ${userInfo.name} 执行了 绑定链操作成功`
         for (const userInfo of userInfos) {
-            const subMsg = `${userInfo.name} 绑定的链变更为:[ ${userInfo.magics.join(',')} ]`
+            const subMsg = `${userInfo.name} : [ ${userInfo.magics.join(',')} ]`
             this.__mailHelper.sendNoticeMail(userInfo.email, subMsg)
             msg += subMsg + '\n'
         }

@@ -168,14 +168,19 @@ export class BaseOp {
      */
     @SetApiTag('SHUTDOWN')
     async shutDown(ctx: KoaContext<'SHUTDOWN'>) {
-        const { password } = ctx.request.body
-        const myPassword = ctx.userInfo!.password
-        if (myPassword !== password) {
-            throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
+        try {
+            const { password } = ctx.request.body
+            const myPassword = ctx.userInfo!.password
+            if (myPassword !== password) {
+                throw new CustomError(RESPONSE_CODE.PASSWORD_WRONG)
+            }
+            const msg = this.__systemCmd.shutDown()
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `关闭上帝之眼操作成功`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `关闭上帝之眼操作失败 ${err.message}`)
+            throw err
         }
-        const msg = this.__systemCmd.shutDown()
-        // this.__logOpHelper.logOp(ctx, '关闭上帝之眼')
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     /**
@@ -183,30 +188,36 @@ export class BaseOp {
      */
     @SetApiTag('ADD_USER')
     async addUser(ctx: KoaContext<'ADD_USER'>) {
-        const { email, name, role } = ctx.request.body
-        const myRole = ctx.userInfo!.role
         try {
-            if (myRole === ROLE.SUPER_ADMIN) {
-                if (role !== ROLE.ADMIN && role !== ROLE.USER) throw 'should be admin or user'
-            } else if (myRole === ROLE.ADMIN) {
-                if (role !== ROLE.USER) throw 'should be user'
-            } else {
-                throw `your role wrong`
+            const { email, name, role } = ctx.request.body
+            const myRole = ctx.userInfo!.role
+            try {
+                if (myRole === ROLE.SUPER_ADMIN) {
+                    if (role !== ROLE.ADMIN && role !== ROLE.USER) throw 'should be admin or user'
+                } else if (myRole === ROLE.ADMIN) {
+                    if (role !== ROLE.USER) throw 'should be user'
+                } else {
+                    throw `your role wrong`
+                }
+            } catch (e) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.SET_ROLE_WRONG, e)
             }
-        } catch (e) {
-            throw new BadRequestError(ctx, RESPONSE_CODE.SET_ROLE_WRONG, e)
+            const password = this.__randomStringHelper.generateRandomPassword(8)
+            const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
+                password,
+                email,
+                name,
+                role,
+                status: USER_STATUS.UNACTICATED,
+            }
+            await this.__userDB.addUser(insertUser)
+            await this.__mailHelper.sendAddUserMail(insertUser.email, password)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `添加用户操作成功: ${name} - ${email}`)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `添加用户操作失败: ${err.message}`)
+            throw err
         }
-        const password = this.__randomStringHelper.generateRandomPassword(8)
-        const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
-            password,
-            email,
-            name,
-            role,
-            status: USER_STATUS.UNACTICATED,
-        }
-        await this.__userDB.addUser(insertUser)
-        await this.__mailHelper.sendAddUserMail(insertUser.email, password)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     /**
@@ -214,41 +225,9 @@ export class BaseOp {
      */
     @SetApiTag('DELETE_USER')
     async deleteUser(ctx: KoaContext<'DELETE_USER'>) {
-        const { email } = ctx.request.body
-        const { role } = ctx.userInfo!
-        const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
-        if (!targetUser) {
-            ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
-            throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
-        }
         try {
-            //森严的阶级制度!
-            if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`
-            // if (role === ROLE.SUPER_ADMIN) {
-            //     if (targetUser.role !== ROLE.ADMIN||targetUser.role !== ROLE.USER) throw 'should be user or admin'
-            //     else if
-            // } else {
-            //     throw `your role wrong`
-            // }
-        } catch (e) {
-            ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
-            throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
-        }
-        await this.__operationalHelper.deleteUser(targetUser.uid)
-        // await this.__userDB.dbDelete({ email })
-        //把用户加入token失效名单!
-        await this.__invalidTokenHelper.set(targetUser.uid)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
-    }
-
-    /**
-     * 批量删除用户
-     */
-    @SetApiTag('DELETE_USER_BATCH')
-    async deleteUserBatch(ctx: KoaContext<'DELETE_USER_BATCH'>) {
-        const { emails } = ctx.request.body
-        const { role } = ctx.userInfo!
-        const func = async (email: string) => {
+            const { email } = ctx.request.body
+            const { role } = ctx.userInfo!
             const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
             if (!targetUser) {
                 ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
@@ -258,7 +237,8 @@ export class BaseOp {
                 //森严的阶级制度!
                 if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`
                 // if (role === ROLE.SUPER_ADMIN) {
-                //     if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+                //     if (targetUser.role !== ROLE.ADMIN||targetUser.role !== ROLE.USER) throw 'should be user or admin'
+                //     else if
                 // } else {
                 //     throw `your role wrong`
                 // }
@@ -267,14 +247,59 @@ export class BaseOp {
                 throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
             }
             await this.__operationalHelper.deleteUser(targetUser.uid)
+            // await this.__userDB.dbDelete({ email })
+            //把用户加入token失效名单!
             await this.__invalidTokenHelper.set(targetUser.uid)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `删除用户操作成功: ${email} `)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `删除用户操作失败: ${err.message}`)
+            throw err
         }
-        const promiseArr = []
-        for (let email of emails) {
-            promiseArr.push(func(email))
+    }
+
+    /**
+     * 批量删除用户
+     */
+    @SetApiTag('DELETE_USER_BATCH')
+    async deleteUserBatch(ctx: KoaContext<'DELETE_USER_BATCH'>) {
+        try {
+            const { emails } = ctx.request.body
+            const { role } = ctx.userInfo!
+            const func = async (email: string) => {
+                const targetUser = await this.__userDB.getOneData({ email }, {}, { _id: 0, role: 1, uid: 1 })
+                if (!targetUser) {
+                    ctx.status = HTTP_STATUS_CODE.BAD_REQUEST
+                    throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST)
+                }
+                try {
+                    //森严的阶级制度!
+                    if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`
+                    // if (role === ROLE.SUPER_ADMIN) {
+                    //     if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
+                    // } else {
+                    //     throw `your role wrong`
+                    // }
+                } catch (e) {
+                    ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED
+                    throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e)
+                }
+                await this.__operationalHelper.deleteUser(targetUser.uid)
+                await this.__invalidTokenHelper.set(targetUser.uid)
+            }
+            const promiseArr = []
+            let emailStr = ''
+            for (let email of emails) {
+                emailStr += `${email}, `
+                promiseArr.push(func(email))
+            }
+            await Promise.all(promiseArr)
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
+            this.__logOpHelper.logOp(ctx, `批量删除用户操作成功: ${emailStr} `)
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `批量删除用户操作失败: ${err.message}`)
+            throw err
         }
-        await Promise.all(promiseArr)
-        ctx.body = wrapResult(RESPONSE_CODE.NORMAL)
     }
 
     /**
