@@ -34,9 +34,11 @@
 #### android
 
     - Windows + R 打开 mstsc
-    - 地址： 192.168.110.178
+    - 地址： 192.168.111.226
     - 账号： IFMCHAIN\android
     - 密码： Passw0rd
+    - 项目地址E:/godeyes
+    - 打包命令 cordova build android --release
 
 #### ios
 
