@@ -40,25 +40,25 @@ export class TransactionConfig implements OnInit, OnDestroy {
   lastValidConfigValue = 0
   form = new FormGroup({
     minFeePerByte: this.fb.group({
-      numerator: new FormControl(0.00653595,[Validators.required, Validators.min(0.00653595)]),
+      numerator: new FormControl(0.00653595,[Validators.required, Validators.min(0)]),
       denominator: new FormControl(1, [Validators.required]),
     }),
     receiveVoteEnable: new FormControl(true),
-    maxTransactionLimitForVote: new FormControl(5700000, [Validators.required, Validators.min(1)]),
-    transactionsLimitPerBlock: new FormControl(128000, [Validators.required, Validators.min(1)]),
+    maxTransactionLimitForVote: new FormControl(5700000, [Validators.required, Validators.min(0)]),
+    transactionsLimitPerBlock: new FormControl(128000, [Validators.required, Validators.min(0)]),
     autoVote: this.fb.group({
       enable: new FormControl(true),
       useConfigFee: new FormControl(true),
-      fee: new FormControl(100, [Validators.required, Validators.min(100)]),
+      fee: new FormControl(100, [Validators.required, Validators.min(0)]),
       priorRecommendedNumber: new FormControl(true),
-      maxNumberOfRecommended: new FormControl(57, [Validators.required, Validators.min(1)]),
-      numberOfRounds: new FormControl(100, [Validators.required, Validators.min(1)]),
-      minBeSelectProductivity: new FormControl(5, [Validators.required, Validators.min(1), Validators.max(100)]),
-      productivityPercent: new FormControl(40, [Validators.required, Validators.min(1), Validators.max(80)]),
-      forgedBlocksPercent: new FormControl(30, [Validators.required, Validators.min(1), Validators.max(80)]),
-      applyTxPercent: new FormControl(10, [Validators.required, Validators.min(1), Validators.max(80)]),
-      votePercent: new FormControl(10, [Validators.required, Validators.min(1), Validators.max(80)]),
-      newDelegatePercent: new FormControl(5, [Validators.required, Validators.min(1), Validators.max(80)]),
+      maxNumberOfRecommended: new FormControl(57, [Validators.required, Validators.min(0)]),
+      numberOfRounds: new FormControl(100, [Validators.required, Validators.min(0)]),
+      minBeSelectProductivity: new FormControl(5, [Validators.required, Validators.min(0), Validators.max(100)]),
+      productivityPercent: new FormControl(40, [Validators.required, Validators.min(0), Validators.max(80)]),
+      forgedBlocksPercent: new FormControl(30, [Validators.required, Validators.min(0), Validators.max(80)]),
+      applyTxPercent: new FormControl(10, [Validators.required, Validators.min(0), Validators.max(80)]),
+      votePercent: new FormControl(10, [Validators.required, Validators.min(0), Validators.max(80)]),
+      newDelegatePercent: new FormControl(5, [Validators.required, Validators.min(0), Validators.max(80)]),
     }),
   })
   constructor(

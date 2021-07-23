@@ -3,20 +3,20 @@
   <div class="item-input">
     <div class="label">接收事件的每字节手续费</div>
     <div class="item" formGroupName="minFeePerByte">
-      <ion-input clearInput formControlName="numerator" placeholder="请输入最低手续费（最低0.00653595）"></ion-input>
+      <ion-input clearInput formControlName="numerator" placeholder="请输入最低手续费（最低0"></ion-input>
       <div class="unit">本</div>
     </div>
-    <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('required') ">请输入接收事件的每字节手续费，最小为 0.00653595</mat-error>
-    <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('min') ">输入不符合要求，最小为 0.00653595</mat-error>
+    <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('required') ">请输入接收事件的每字节手续费，最小为 0</mat-error>
+    <mat-error *ngIf="form.get('minFeePerByte.numerator').hasError('min') ">输入不符合要求，最小为 0</mat-error>
   </div>
   <div class="item-input">
     <div class="label">区块事件阀值</div>
     <div class="item">
-      <ion-input clearInput appInputInteger inputmode="numeric" formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（1-无穷大）"></ion-input>
+      <ion-input clearInput appInputInteger inputmode="numeric" formControlName="transactionsLimitPerBlock" placeholder="请输入阀值（0-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">请输入区块事件阀值</mat-error>
-    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">输入不符合要求，最小为1</mat-error>
+    <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">输入不符合要求，最小为0</mat-error>
   </div>
   <div class="item-split"></div>
   <div class="item-toggle">
@@ -28,11 +28,11 @@
   <div class="item-input" [class.disabled]="!enableReceiveVote">
     <div class="label">每轮可处理的最大投票交易数</div>
     <div class="item">
-      <ion-input clearInput appInputInteger [disabled]="!enableReceiveVote" inputmode="numeric" formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（1-无穷大）"></ion-input>
+      <ion-input clearInput appInputInteger [disabled]="!enableReceiveVote" inputmode="numeric" formControlName="maxTransactionLimitForVote" placeholder="请输入交易数（0-无穷大）"></ion-input>
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('required')">请输入每轮可处理的最大投票交易数</mat-error>
-    <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('min')">输入不符合要求，最小为1</mat-error>
+    <mat-error *ngIf="form.get('maxTransactionLimitForVote').hasError('min')">输入不符合要求，最小为0</mat-error>
   </div>
   <div class="item-split"></div>
 
@@ -55,7 +55,7 @@
       <div class="unit">本</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.fee').hasError('required')">请输入投票所使用的手续费</mat-error>
-    <mat-error *ngIf="form.get('autoVote.fee').hasError('min')">输入不符合要求，最小为100</mat-error>
+    <mat-error *ngIf="form.get('autoVote.fee').hasError('min')">输入不符合要求，最小为0</mat-error>
   </div>
   <div class="item-toggle" [class.disabled]="!enableAutoVote">
     <div class="label">是否优先保证推荐人个数</div>
@@ -73,7 +73,7 @@
       <div class="unit">个</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('required')">请输入选出的推荐人数量上限</mat-error>
-    <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('min')">输入不符合要求，最小1</mat-error>
+    <mat-error *ngIf="form.get('autoVote.maxNumberOfRecommended').hasError('min')">输入不符合要求，最小0</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">投票区块轮次范围</div>
@@ -82,7 +82,7 @@
       <div class="unit">轮</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('required')">请输入投票区块轮次范围</mat-error>
-    <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">输入不符合要求，最小1</mat-error>
+    <mat-error *ngIf="form.get('autoVote.numberOfRounds').hasError('min')">输入不符合要求，最小0</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">最小可被推荐的在线率</div>
