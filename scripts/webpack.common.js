@@ -4,6 +4,7 @@ const AngularCompilerPlugin = require('@ngtools/webpack').AngularCompilerPlugin
 const CopyWebpackPlugin = require('copy-webpack-plugin')
 const DefinePlugin = require('webpack').DefinePlugin
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
+const { PlatformSelectPlugin } = require('./platformSelectPlugin')
 const dayjs = require('dayjs')
 
 const baseDir = helpers.baseDir
@@ -32,9 +33,10 @@ module.exports = function ({ env }) {
       alias: {
         '@assets': `${baseDir}/client/assets`,
       },
+      plugins: [new PlatformSelectPlugin({ platform: 'browser' })],
       fallback: {
-        'buffer': require.resolve('buffer/')
-      }
+        buffer: require.resolve('buffer/'),
+      },
     },
     module: {
       rules: [
@@ -119,12 +121,12 @@ module.exports = function ({ env }) {
         ENV: JSON.stringify(env),
         PORT: JSON.stringify(helpers.port),
         HOST: JSON.stringify(helpers.host),
-        TEST_DATA: JSON.stringify( isProd ? {} : { email: 'bngj@bnqkl.net', password: 'Qq1234' } ),
+        TEST_DATA: JSON.stringify(isProd ? {} : { email: 'bngj@bnqkl.net', password: 'Qq1234' }),
       }),
       new HtmlWebpackPlugin({
         template: `${baseDir}/client/index.html`,
         templateParameters: {
-          cordovaScript: !isProd ? '' : `<script src="cordova.js"></script>`
+          cordovaScript: !isProd ? '' : `<script src="cordova.js"></script>`,
         },
         filename: 'index.html',
         title: `上帝之眼v${dayjs().format('YYMMDD')}`,
