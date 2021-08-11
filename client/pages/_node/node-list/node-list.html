@@ -69,7 +69,7 @@
           <mat-tab>
             <div class="empty" *ngIf="nodeListAll.length === 0">无节点信息</div>
             <ul class="tabs-nav-body" #listBody>
-              <li [ngClass]="[item.status !== 1 ? 'connecting' : '']" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
+              <li [ngClass]="getNgClassObject(item)" *ngFor="let item of nodeListAll" (click)="gotoDetail(item)">
                 <div class="detail">
                   <span class="ip">{{ item.hostname + ':' + item.port }}</span>
                   <!--<span class="state">其他配置</span>-->

@@ -14,11 +14,7 @@
     "importHelpers": true,
     "strictNullChecks": false,
     "noEmitOnError": true,
-    "lib": [
-      "es2015",
-      "dom",
-      "esnext.asynciterable"
-    ],
+    "lib": ["es2015", "dom", "esnext.asynciterable"],
     "baseUrl": ".",
     "paths": {
       "@angular/*": ["../node_modules/@angular/*"],
@@ -30,24 +26,15 @@
       "@helpers/*": ["helpers/*"],
       "@directives/*": ["directives/*"]
     },
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "types": [
-      "node"
-    ]
+    "typeRoots": ["node_modules/@types"],
+    "types": ["node"]
   },
   "include": ["**/*.ts"],
-  "exclude": [
-    "../node_modules",
-    "../dist",
-    "../www",
-    "lib.dom.d.ts",
-    "lib.webworker.d.ts"
-  ],
+  "exclude": ["../node_modules", "../dist", "../www", "lib.dom.d.ts", "lib.webworker.d.ts"],
   "plugins": [{ "name": "@angular/language-service" }],
   "angularCompilerOptions": {
-    "skipMetadataEmit": true
+    "skipMetadataEmit": true,
+    "strictTemplates": true
   },
   "compileOnSave": false,
   "buildOnSave": false,

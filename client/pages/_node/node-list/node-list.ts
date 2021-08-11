@@ -33,13 +33,13 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
 
   @ViewChild('addNodeBtn') addNodeBtn
 
-  currentPage : 'node' | 'version' | 'identity' | 'none' = 'none'
-  get fixedView(){
-    if(this.currentPage==='node'){
+  currentPage: 'node' | 'version' | 'identity' | 'none' = 'none'
+  get fixedView() {
+    if (this.currentPage === 'node') {
       return this.addNodeBtn
-    }else if (this.currentPage==='version'){
+    } else if (this.currentPage === 'version') {
       return this.nodeListVersion.fixedView
-    } else if (this.currentPage==='identity'){
+    } else if (this.currentPage === 'identity') {
       if (this.nodeListIdentity.listActive === 0) {
         return this.nodeListIdentity.fixedViewDis
       } else if (this.nodeListIdentity.listActive === 1) {
@@ -60,7 +60,6 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   nodeListUpdate: NodeDetail[] = []
   nodeListMy: NodeDetail[] = []
   userIsSuperAdmin = this.appService.userIsSuperAdmin
-
 
   nodeListActive: 0 | 1 | 2 = 0
   scrollSub: Subscription
@@ -99,7 +98,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     //     })
     //   })
     // })
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async _nodeList => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (_nodeList) => {
       const nodeList = _nodeList.sort((a, b) => {
         const da = parseDate(a.createdAt).getTime()
         const db = parseDate(b.createdAt).getTime()
@@ -116,9 +115,9 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         if (b.status === NODE_LIST_TYPE.NOT_MATCH) return -1
         return 1
       })
-      this.nodeListClose = nodeList.filter(item => item.status === NODE_LIST_TYPE.CLOSED)
-      this.nodeListOpen = nodeList.filter(item => item.status === NODE_LIST_TYPE.OPEN)
-      this.nodeListInvalid = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
+      this.nodeListClose = nodeList.filter((item) => item.status === NODE_LIST_TYPE.CLOSED)
+      this.nodeListOpen = nodeList.filter((item) => item.status === NODE_LIST_TYPE.OPEN)
+      this.nodeListInvalid = nodeList.filter((item) => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
       // this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
       //   return (
       //     item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
@@ -129,11 +128,11 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       // this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
       //   return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
       // })
-      this.nodeListMy = nodeList.filter(item => item.creator === this.userInfo.uid)
-      this.nodeListUpdate = nodeList.filter(item => item.hasUpdate)
+      this.nodeListMy = nodeList.filter((item) => item.creator === this.userInfo.uid)
+      this.nodeListUpdate = nodeList.filter((item) => item.hasUpdate)
     })
   }
-  back(options: { from: 'ui' | 'backButton' } ) {
+  back(options: { from: 'ui' | 'backButton' }) {
     // const fromBackButton = options.from === 'backButton'
     // if( fromBackButton ) {
     //   this.backEventSub.unsubscribe()
@@ -147,10 +146,10 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         btn2: 'confirm',
       })
       .afterClosed()
-      .subscribe(async res => {
+      .subscribe(async (res) => {
         sub.unsubscribe()
         if (res) {
-          this.nav.navigateBack(['server','chain-list'], { replaceUrl: true })
+          this.nav.navigateBack(['server', 'chain-list'], { replaceUrl: true })
         } else {
           // if( fromBackButton ) {
           //   // todo: 重新订阅，换个优雅的写法
@@ -187,21 +186,24 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         // 身份管理
         case 1: {
           this.currentPage = 'identity'
-          await this.nodeListIdentity.reload(); break;
+          await this.nodeListIdentity.reload()
+          break
         }
         // 版本管理
         case 2: {
           this.currentPage = 'version'
-          await this.nodeListVersion.reload(); break;
+          await this.nodeListVersion.reload()
+          break
         }
         // 数据分析
-        case 3: await this.nodeListDa.reload(); break;
+        case 3:
+          await this.nodeListDa.reload()
+          break
       }
     } finally {
       if (event) event.target.complete()
     }
   }
-
 
   onContentScroll() {
     if (this.currentPage !== 'node') {
@@ -235,7 +237,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     this.scrollContent.scrollToTop(200)
   }
   gotoDetail(item) {
-    if (item  .status !== 1) {
+    if (item.status !== 1 && item.status !== 2) {
       let content = '抱歉，连接中、已关闭和失效节点无法查看详情。'
       if (item.status === 11) content = '该节点不属于当前链，请将节点添加至其他链重试。'
       const d = this.confirm
@@ -247,11 +249,21 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
           content,
         })
         .afterClosed()
-        .subscribe(x => {
+        .subscribe((x) => {
           d.unsubscribe()
         })
     } else {
       this.nav.navigateForward(['node', 'detail', item._id])
+    }
+  }
+  getNgClassObject(item: NodeDetail) {
+    if (!item) {
+      return {}
+    }
+    // connecting is a class name
+    let connecting = item.status !== 1 && item.status !== 2
+    return {
+      connecting,
     }
   }
 }
