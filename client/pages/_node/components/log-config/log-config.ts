@@ -18,6 +18,7 @@ export class LogConfig implements OnInit, OnDestroy {
   }
   @Input() save
   loggerLevelOptions = [
+    { label: 'debug', value: 'debug' },
     { label: 'info', value: 'info' },
     { label: 'warn', value: 'warn' },
     { label: 'error', value: 'error' },
