@@ -18,6 +18,14 @@
     <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('required')">请输入区块事件阀值</mat-error>
     <mat-error *ngIf="form.get('transactionsLimitPerBlock').hasError('min') ">输入不符合要求，最小为0</mat-error>
   </div>
+  <div class="item-select">
+    <div class="label">处理事件顺序</div>
+    <div class="item">
+      <ion-select  interface="action-sheet" formControlName="transactionSortMode">
+        <ion-select-option *ngFor="let item of transactionSortModes" [value]="item.value">{{ item.label }}</ion-select-option>
+      </ion-select>
+    </div>
+  </div>
   <div class="item-split"></div>
   <div class="item-toggle">
     <div class="label">是否接收投票</div>
