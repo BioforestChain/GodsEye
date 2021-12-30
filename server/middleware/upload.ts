@@ -96,9 +96,20 @@ async function bodyPlus(option: body.IKoaBodyOptions, ctx: KoaContext, next: Koa
     } catch (e) {
         if (ctx.request.files) {
             for (const filename in ctx.request.files) {
-                const file = ctx.request.files[filename]
-                logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
-                if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+                const fileDatas = ctx.request.files[filename]
+                if (fileDatas instanceof Array) {
+                    fileDatas.map((file) => {
+                        logger.info(`apiTag:${ctx.apiTag}, delete upload file ${file.path}`)
+                        if (fs.existsSync(file.path)) {
+                            fs.unlinkSync(file.path)
+                        }
+                    })
+                } else {
+                    logger.info(`apiTag:${ctx.apiTag}, delete upload file ${fileDatas.path}`)
+                    if (fs.existsSync(fileDatas.path)) {
+                        fs.unlinkSync(fileDatas.path)
+                    }
+                }
             }
         }
         throw e

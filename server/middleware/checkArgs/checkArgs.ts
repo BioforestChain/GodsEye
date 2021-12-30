@@ -222,24 +222,39 @@ export class CheckArgs implements BFChainGodEyes.MiddlewareInterface {
         ADD_CHAIN: async (ctx: KoaContext, err: Error) => {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
-                    const file = ctx.request.files[filename]
-                    logger.debug(`delete upload file when check args ${file.path}`)
-                    if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+                    const fileDatas = ctx.request.files[filename]
+                    if (fileDatas instanceof Array) {
+                        fileDatas.map((file) => {
+                            logger.debug(`delete upload file when check args ${file.path}`)
+                            if (fs.existsSync(file.path)) {
+                                fs.unlinkSync(file.path)
+                            }
+                        })
+                    } else {
+                        logger.debug(`delete upload file when check args ${fileDatas.path}`)
+                        if (fs.existsSync(fileDatas.path)) {
+                            fs.unlinkSync(fileDatas.path)
+                        }
+                    }
                 }
             }
         },
         UPLOAD_PACKAGE: async (ctx: KoaContext, err: Error) => {
             if (ctx.request.files) {
                 for (const filename in ctx.request.files) {
-                    const file = ctx.request.files[filename] as any
-                    if (file && file.length) {
-                        for (let fi of file) {
-                            logger.debug(`delete upload file when check args ${fi.path}`)
-                            if (fs.existsSync(fi.path)) fs.unlinkSync(fi.path)
-                        }
+                    const fileDatas = ctx.request.files[filename]
+                    if (fileDatas instanceof Array) {
+                        fileDatas.map((file) => {
+                            logger.debug(`delete upload file when check args ${file.path}`)
+                            if (fs.existsSync(file.path)) {
+                                fs.unlinkSync(file.path)
+                            }
+                        })
                     } else {
-                        logger.debug(`delete upload file when check args ${file.path}`)
-                        if (fs.existsSync(file.path)) fs.unlinkSync(file.path)
+                        logger.debug(`delete upload file when check args ${fileDatas.path}`)
+                        if (fs.existsSync(fileDatas.path)) {
+                            fs.unlinkSync(fileDatas.path)
+                        }
                     }
                 }
             }

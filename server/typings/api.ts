@@ -853,5 +853,5 @@ export interface Apis {
         }
     }
     /**空 */
-    null: {}
+    null: { request: { query: any } }
 }
