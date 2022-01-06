@@ -16,6 +16,7 @@ import {
     AnalyzeAwardReturnData,
 } from './types'
 import { logger } from '../../logger'
+import { TRANSACTIONINBLOCKKEYS, TRANSACTIONQUERYKEY } from '@bfchain/pc-database-reader'
 
 @Injectable()
 export class ChainDataQueryApi {
@@ -112,22 +113,26 @@ export class ChainDataQueryApi {
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const results = []
-        const trsHelper = new TrsHelper(connect)
+        const trsHelper = new TrsHelper(connect, bfchainCore)
         const delegateTrs = await trsHelper.findOne(
-            { 'transaction.senderId': address, 'transaction.type': bfchainCore.transactionHelper.DELEGATE, height: { $lte: endHeight } },
+            {
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: address,
+                [TRANSACTIONQUERYKEY['transaction.type']]: bfchainCore.transactionHelper.DELEGATE,
+                [TRANSACTIONINBLOCKKEYS.height]: { $lte: endHeight },
+            },
             {
                 projection: {
                     _id: 0,
-                    height: 1,
+                    [TRANSACTIONINBLOCKKEYS.height]: 1,
                 },
             }
         )
         const frozenTrs = await trsHelper.findOne(
             {
-                'transaction.senderId': address,
-                height: { $lte: endHeight },
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: address,
+                [TRANSACTIONINBLOCKKEYS.height]: { $lte: endHeight },
                 //尽量使用in而不是or  in适用于同字段
-                'transaction.type': {
+                [TRANSACTIONQUERYKEY['transaction.type']]: {
                     $in: [
                         bfchainCore.transactionHelper.EMIGRATE_ASSET,
                         bfchainCore.transactionHelper.ISSUE_ASSET,
@@ -143,8 +148,8 @@ export class ChainDataQueryApi {
             {
                 projection: {
                     _id: 0,
-                    'transaction.type': 1,
-                    height: 1,
+                    [TRANSACTIONQUERYKEY['transaction.type']]: 1,
+                    [TRANSACTIONINBLOCKKEYS.height]: 1,
                 },
             }
         )
@@ -307,7 +312,6 @@ export class ChainDataQueryApi {
     }
 
     async getChainHeight(localDB: boolean, gensisBlockSignature: string) {
-        const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
         const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         const lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
         await connect.close()
@@ -317,9 +321,10 @@ export class ChainDataQueryApi {
 
     async queryTransactionBySignature(localDB: boolean, gensisBlockSignature: string, signature: string) {
         const gensisBlock = await this.__gensisBlockInfoDB.getGensisBlockBySignature(gensisBlockSignature)
+        const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
-        const trsHelper = new TrsHelper(connect)
-        const trs = await trsHelper.findOne({ 'transaction.signature': signature }, { projection: { _id: 0 } })
+        const trsHelper = new TrsHelper(connect, bfchainCore)
+        const trs = await trsHelper.findOne({ [TRANSACTIONQUERYKEY['transaction.signature']]: signature }, { projection: { _id: 0 } })
         await connect.close()
         return trs
     }

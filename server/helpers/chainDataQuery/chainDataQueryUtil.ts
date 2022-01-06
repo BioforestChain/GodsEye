@@ -1,36 +1,50 @@
 import { Injectable } from '@bfchain/util'
 import { Connection, FilterQuery } from 'mongoose'
-import { FindOneOptions } from 'mongodb'
 import { BFChainCore, TRANSACTION_TYPES_BASE } from '@bfchain/core'
 import { AnalyzeAssetsReturnData, ACCOUNT_STATUS, ADDRESS_TYPE, AnalyzeQueryTransactionReturnData } from './types'
+import { TRANSACTIONINBLOCKKEYS, TRANSACTIONQUERYKEY, BFChainPCDatabaseReader } from '@bfchain/pc-database-reader'
+import { FindOneOptions } from 'mongodb'
 
 export class TrsHelper {
-    constructor(public connect: Connection) {}
+    public databaseReader: BFChainPCDatabaseReader
+    constructor(public connect: Connection, public bfchainCore: BFChainCore) {
+        this.databaseReader = new BFChainPCDatabaseReader(this.bfchainCore.config.magic, this.bfchainCore.transactionHelper)
+    }
 
-    async findOne(filter: FilterQuery<any>, options?: any | undefined) {
-        let result: any | undefined = undefined
+    decompressionTransactionInBlock(trsInBlockJson: BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel) {
+        return this.databaseReader.decompressionTransactionInBlock(trsInBlockJson)
+    }
+
+    async findOne(
+        filter: FilterQuery<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>,
+        options?: FindOneOptions<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>
+    ) {
         const tables = await this.connect.db.collections()
         for (const table of tables) {
             const tableName = table.collectionName
             if (tableName.startsWith('trs_')) {
-                result = await this.connect.collection(tableName).findOne(filter, options)
-                if (result !== undefined) break
+                let result = await this.connect.collection(tableName).findOne(filter, options)
+                if (result !== null) {
+                    return this.decompressionTransactionInBlock(result)
+                }
             }
         }
-        return result
     }
 
-    async find(filter: FilterQuery<any>, options?: any | undefined) {
-        let results: any[] = []
+    async find(
+        filter: FilterQuery<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>,
+        options: FindOneOptions<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>
+    ) {
+        let results: BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel[] = []
         const tables = await this.connect.db.collections()
         for (const table of tables) {
             const tableName = table.collectionName
             if (tableName.startsWith('trs_')) {
                 const result = await this.connect.collection(tableName).find(filter, options).toArray()
-                results = [...results, ...result]
+                results = results.concat(result)
             }
         }
-        return results
+        return results.map((v) => this.decompressionTransactionInBlock(v))
     }
 }
 
@@ -139,18 +153,18 @@ export class ChainDataQueryUtil {
         myForgeAward?: bigint
     ) {
         let realAmount = BigInt(0)
-        const trsHelper = new TrsHelper(connect)
+        const trsHelper = new TrsHelper(connect, bfchainCore)
         // 作为接收账户的交易
         const indocs = await trsHelper.find(
             {
-                'transaction.recipientId': address,
-                height: { $lte: height },
+                [TRANSACTIONQUERYKEY['transaction.recipientId']]: address,
+                [TRANSACTIONINBLOCKKEYS.height]: { $lte: height },
             },
             {
                 projection: {
                     _id: 0,
-                    'transaction.type': 1,
-                    'transaction.asset': 1,
+                    [TRANSACTIONQUERYKEY['transaction.type']]: 1,
+                    [TRANSACTIONQUERYKEY['transaction.asset']]: 1,
                 },
             }
         )
@@ -159,28 +173,28 @@ export class ChainDataQueryUtil {
         }
 
         for (const doc of indocs) {
-            const trs = doc.transaction
+            const tr = doc.transaction
             // 其他账户转移资产到指定账户上
-            if (trs.type === bfchainCore.transactionHelper.TRANSFER_ASSET) {
-                realAmount += BigInt((trs as BFChainCore.TransferAssetTransactionJSON).asset.transferAsset.amount)
+            if (tr.type === bfchainCore.transactionHelper.TRANSFER_ASSET) {
+                realAmount += BigInt((tr as BFChainCore.TransferAssetTransactionJSON).asset.transferAsset.amount)
                 continue
             }
-            if (trs.type === bfchainCore.transactionHelper.GRAB_ASSET) {
+            if (tr.type === bfchainCore.transactionHelper.GRAB_ASSET) {
                 continue
             }
         }
         // 作为发起账户的交易
         const outdocs = await trsHelper.find(
             {
-                'transaction.senderId': address,
-                height: { $lte: height },
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: address,
+                [TRANSACTIONINBLOCKKEYS.height]: { $lte: height },
             },
             {
                 projection: {
                     _id: 0,
-                    'transaction.type': 1,
-                    'transaction.fee': 1,
-                    'transaction.asset': 1,
+                    [TRANSACTIONQUERYKEY['transaction.type']]: 1,
+                    [TRANSACTIONQUERYKEY['transaction.fee']]: 1,
+                    [TRANSACTIONQUERYKEY['transaction.asset']]: 1,
                 },
             }
         )
@@ -189,40 +203,40 @@ export class ChainDataQueryUtil {
         }
 
         for (const doc of outdocs) {
-            const trs = doc.transaction
+            const tr = doc.transaction
             // 获取资产赠送交易，累加获得资产，扣除手续费
-            if (trs.type === bfchainCore.transactionHelper.GRAB_ASSET) {
-                realAmount += BigInt((trs as BFChainCore.GrabAssetTransactionJSON).asset.grabAsset.amount)
-                realAmount -= BigInt(trs.fee)
+            if (tr.type === bfchainCore.transactionHelper.GRAB_ASSET) {
+                realAmount += BigInt((tr as BFChainCore.GrabAssetTransactionJSON).asset.grabAsset.amount)
+                realAmount -= BigInt(tr.fee)
                 continue
             }
             // 资产转移，扣除手续费和转出资产数量
-            if (trs.type === bfchainCore.transactionHelper.TRANSFER_ASSET) {
-                realAmount -= BigInt((trs as BFChainCore.TransferAssetTransactionJSON).asset.transferAsset.amount)
-                realAmount -= BigInt(trs.fee)
+            if (tr.type === bfchainCore.transactionHelper.TRANSFER_ASSET) {
+                realAmount -= BigInt((tr as BFChainCore.TransferAssetTransactionJSON).asset.transferAsset.amount)
+                realAmount -= BigInt(tr.fee)
                 continue
             }
             // 资产赠送交易，扣除赠送的资产和手续费
-            if (trs.type === bfchainCore.transactionHelper.GIFT_ASSET) {
-                realAmount -= BigInt((trs as BFChainCore.TransactionJSON<BFChainCore.GiftAssetAssetJSON>).asset.giftAsset.amount)
-                realAmount -= BigInt(trs.fee)
+            if (tr.type === bfchainCore.transactionHelper.GIFT_ASSET) {
+                realAmount -= BigInt((tr as BFChainCore.TransactionJSON<BFChainCore.GiftAssetAssetJSON>).asset.giftAsset.amount)
+                realAmount -= BigInt(tr.fee)
                 continue
             }
-            realAmount -= BigInt(trs.fee)
+            realAmount -= BigInt(tr.fee)
         }
 
         // 获取账户的资产赠送交易
         const giftdocs = await trsHelper.find(
             {
-                'transaction.type': bfchainCore.transactionHelper.GIFT_ASSET,
-                'transaction.senderId': address,
-                height: { $lte: height },
+                [TRANSACTIONQUERYKEY['transaction.type']]: bfchainCore.transactionHelper.GIFT_ASSET,
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: address,
+                [TRANSACTIONINBLOCKKEYS.height]: { $lte: height },
             },
             {
                 projection: {
                     _id: 0,
-                    'transaction.asset': 1,
-                    'transaction.signature': 1,
+                    [TRANSACTIONQUERYKEY['transaction.asset']]: 1,
+                    [TRANSACTIONQUERYKEY['transaction.signature']]: 1,
                 },
             }
         )
@@ -240,14 +254,14 @@ export class ChainDataQueryUtil {
             // 获取该笔交易的所有获取资产赠送的交易
             const grabdocs = await trsHelper.find(
                 {
-                    'transaction.storageValue': signature,
+                    [TRANSACTIONQUERYKEY['transaction.storageValue']]: signature,
                 },
                 {
                     projection: {
                         _id: 0,
-                        'transaction.asset': 1,
-                        'transaction.senderId': 1,
-                        'transaction.effectiveBlockHeight': 1,
+                        [TRANSACTIONQUERYKEY['transaction.asset']]: 1,
+                        [TRANSACTIONQUERYKEY['transaction.senderId']]: 1,
+                        [TRANSACTIONQUERYKEY['transaction.effectiveBlockHeight']]: 1,
                     },
                 }
             )
@@ -257,14 +271,14 @@ export class ChainDataQueryUtil {
 
             let spendAssets = BigInt(0)
             for (const grabdoc of grabdocs) {
-                const transaction = grabdoc.transaction
+                const transaction = grabdoc.transaction as BFChainCore.TransactionJSON<BFChainCore.GrabAssetAssetJSON>
                 spendAssets += BigInt(transaction.asset.grabAsset.amount)
             }
             const remainAsset = BigInt(amount) - spendAssets
 
             const existTrs = await trsHelper.findOne({
-                'transaction.senderId': address,
-                height: {
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: address,
+                [TRANSACTIONINBLOCKKEYS.height]: {
                     $gt: transaction.effectiveBlockHeight,
                     $lt: height,
                 },
@@ -273,7 +287,7 @@ export class ChainDataQueryUtil {
             const isExprired = height > transaction.effectiveBlockHeight
             if (isExprired) {
                 // 在过期和指定高度之间没有发起任何交易，则该笔冻结没有解冻
-                if (existTrs === 0) {
+                if (!existTrs) {
                     continue
                 }
             } else {
@@ -475,19 +489,20 @@ export class ChainDataQueryUtil {
     /**
      * 计算某高度范围内地址的手续费总和
      * @param connect
+     * @param bfchainCore
      * @param address
      * @param startHeight
      * @param endHeight
      */
-    async _calcTotalFeeByAddressAndHeightRange(connect: Connection, address: string, startHeight: number, endHeight: number) {
-        const trsHelper = new TrsHelper(connect)
+    async _calcTotalFeeByAddressAndHeightRange(connect: Connection, bfchainCore: BFChainCore, address: string, startHeight: number, endHeight: number) {
+        const trsHelper = new TrsHelper(connect, bfchainCore)
         const trsArray = await trsHelper.find(
-            { 'transaction.senderId': address, height: { $gte: startHeight, $lte: endHeight } },
-            { projection: { _id: 0, 'transaction.fee': 1 } }
+            { [TRANSACTIONQUERYKEY['transaction.senderId']]: address, [TRANSACTIONINBLOCKKEYS.height]: { $gte: startHeight, $lte: endHeight } },
+            { projection: { _id: 0, [TRANSACTIONQUERYKEY['transaction.fee']]: 1 } }
         )
         let totalFee = BigInt(0)
-        for (let trs of trsArray) {
-            totalFee += BigInt(trs.transaction.fee)
+        for (let tr of trsArray) {
+            totalFee += BigInt(tr.transaction.fee)
         }
         return totalFee
     }
@@ -534,31 +549,40 @@ export class ChainDataQueryUtil {
         const queryEndHeight = endHeightRoundStartHeight - 1
         const startHeightRoundStartHeight = bfchainCore.blockHelper.calcRoundStartHeightByHeight(startHeight)
         const queryStartHeight = startHeightRoundStartHeight - bfchainCore.blockHelper.config.blockPerRound
-        const query: any = {
-            height: { $gte: queryStartHeight, $lte: queryEndHeight },
-            'transaction.type': bfchainCore.transactionHelper.VOTE,
-            'transaction.asset.vote.equity': { $ne: '0' },
+        const query: FilterQuery<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel> = {
+            [TRANSACTIONINBLOCKKEYS.height]: { $gte: queryStartHeight, $lte: queryEndHeight },
+            [TRANSACTIONQUERYKEY['transaction.type']]: bfchainCore.transactionHelper.VOTE,
+            [`${TRANSACTIONQUERYKEY['transaction.asset']}.vote.equity`]: { $ne: '0' },
         }
-        if (address) query['transaction.senderId'] = address
+        if (address) {
+            query[TRANSACTIONQUERYKEY['transaction.senderId']] = address
+        }
         // console.time('time:3')
-        const trsHelper = new TrsHelper(connect)
+        const trsHelper = new TrsHelper(connect, bfchainCore)
         const trsArray = await trsHelper.find(query, {
-            projection: { _id: 0, 'transaction.senderId': 1, height: 1, 'transaction.recipientId': 1, 'transaction.asset.vote.equity': 1 },
+            projection: {
+                _id: 0,
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: 1,
+                [TRANSACTIONINBLOCKKEYS.height]: 1,
+                [TRANSACTIONQUERYKEY['transaction.recipientId']]: 1,
+                [`${TRANSACTIONQUERYKEY['transaction.asset']}.vote.equity`]: 1,
+            },
         })
         // console.timeEnd('time:3')
         // console.time('time:5')
         // const trsArray = queryTrsArrya.filter(trs => trs.transaction.asset.vote.equity !== '0')
         // console.timeEnd('time:5')
         // console.time('time:4')
-        for (let trs of trsArray) {
-            const round = bfchainCore.blockHelper.calcRoundByHeight(trs.height)
-            const recipientId = trs.transaction.recipientId
+        for (let tr of trsArray) {
+            const round = bfchainCore.blockHelper.calcRoundByHeight(tr.height)
+            const transaction = tr.transaction as BFChainCore.TransactionJSON<BFChainCore.VoteAssetJSON>
+            const recipientId = transaction.recipientId
             const key = `${round}_${recipientId}`
             let arr = voteCache.get(key)
             if (!arr) arr = []
             arr.push({
-                address: trs.transaction.senderId,
-                equity: BigInt(trs.transaction.asset.vote.equity),
+                address: transaction.senderId,
+                equity: BigInt(transaction.asset.vote.equity),
             })
             voteCache.set(key, arr)
         }
@@ -607,14 +631,14 @@ export class ChainDataQueryUtil {
                 myForgeAward += forgeAward
             }
             const asset = await this._calcAccountAssets(connect, bfchainCore, address, height, isGenesisAddress, myVoteAward, myForgeAward)
-            const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, address, 1, height)
+            const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, bfchainCore, address, 1, height)
             totalData.voteAward = myVoteAward.toString()
             totalData.forgeAward = myForgeAward.toString()
             totalData.totalFee = totalFee.toString()
             totalData.assets = asset.toString()
         } else {
             const { voteAward, forgeAward } = await this._calcAddressVoteAwardAndForgeAward(connect, bfchainCore, height, blockCache, voteCache, address)
-            const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, address, height, height)
+            const totalFee = await this._calcTotalFeeByAddressAndHeightRange(connect, bfchainCore, address, height, height)
             totalData.totalFee = (BigInt(lastHeightData.totalFee) + totalFee).toString()
             let myVoteAward = BigInt(lastHeightData.voteAward)
             let myForgeAward = BigInt(lastHeightData.forgeAward)
@@ -673,15 +697,17 @@ export class ChainDataQueryUtil {
         recipientId?: string,
         type?: string
     ) {
-        const query: any = { height: { $gte: startHeight, $lte: endHeight } }
-        if (signature) query['transaction.signature'] = signature
-        if (type) query['transaction.type'] = bfchainCore.transactionHelper.getTransactionType(type as any)
-        if (senderId) query['transaction.senderId'] = senderId
+        const query: FilterQuery<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel> = {
+            [TRANSACTIONINBLOCKKEYS.height]: { $gte: startHeight, $lte: endHeight },
+        }
+        if (signature) query[TRANSACTIONQUERYKEY['transaction.signature']] = signature
+        if (type) query[TRANSACTIONQUERYKEY['transaction.type']] = bfchainCore.transactionHelper.getTransactionType(type as any)
+        if (senderId) query[TRANSACTIONQUERYKEY['transaction.senderId']] = senderId
         if (recipientId)
             query['$or'] = [
-                { 'transaction.recipientId': recipientId },
-                { 'transaction.range': recipientId },
-                { 'transaction.asset.trustAsset.trustees': recipientId },
+                { [TRANSACTIONQUERYKEY['transaction.recipientId']]: recipientId },
+                { [TRANSACTIONQUERYKEY['transaction.range']]: recipientId },
+                { [`${TRANSACTIONQUERYKEY['transaction.asset']}.trustAsset.trustees`]: recipientId },
             ]
         // const cursor = await connect.collection('trs').find(query, {
         //     projection: {
@@ -697,24 +723,22 @@ export class ChainDataQueryUtil {
         // })
         // .toArray()
 
-        const trsHelper = new TrsHelper(connect)
+        const trsHelper = new TrsHelper(connect, bfchainCore)
         const trsArray = await trsHelper.find(query, {
             projection: {
                 _id: 0,
-                'transaction.signature': 1,
-                'transaction.senderId': 1,
-                'transaction.recipientId': 1,
-                height: 1,
-                'transaction.type': 1,
-                transactionAssetChanges: 1,
-                'transaction.asset': 1,
+                [TRANSACTIONQUERYKEY['transaction.signature']]: 1,
+                [TRANSACTIONQUERYKEY['transaction.senderId']]: 1,
+                [TRANSACTIONQUERYKEY['transaction.recipientId']]: 1,
+                [TRANSACTIONINBLOCKKEYS.height]: 1,
+                [TRANSACTIONQUERYKEY['transaction.type']]: 1,
+                [TRANSACTIONINBLOCKKEYS.transactionAssetChanges]: 1,
+                [TRANSACTIONQUERYKEY['transaction.asset']]: 1,
             },
         })
         const results = []
-        for (const trs of trsArray) {
-            // while (await cursor.hasNext()) {
-            //     const trs = await cursor.next()
-            const { transactionAssetChanges, transaction, height } = trs
+        for (const tr of trsArray) {
+            const { transactionAssetChanges, transaction, height } = tr
             const type = bfchainCore.transactionHelper.parseType(transaction.type).baseType
             const result: AnalyzeQueryTransactionReturnData = {
                 signature: transaction.signature,
@@ -755,21 +779,24 @@ export class ChainDataQueryUtil {
             }
         }
         const queryStartHeight = startHeight === 1 ? 2 : startHeight
-        const trsHelper = new TrsHelper(connect)
+        const trsHelper = new TrsHelper(connect, bfchainCore)
         const delegataTrsArray = await trsHelper.find(
-            { 'transaction.type': bfchainCore.transactionHelper.DELEGATE, $or: [{ height: 1 }, { height: { $gte: queryStartHeight, $lte: endHeight } }] },
+            {
+                [TRANSACTIONQUERYKEY['transaction.type']]: bfchainCore.transactionHelper.DELEGATE,
+                $or: [{ [TRANSACTIONINBLOCKKEYS.height]: 1 }, { [TRANSACTIONINBLOCKKEYS.height]: { $gte: queryStartHeight, $lte: endHeight } }],
+            },
             {
                 projection: {
                     _id: 0,
-                    'transaction.senderId': 1,
-                    height: 1,
+                    [TRANSACTIONQUERYKEY['transaction.senderId']]: 1,
+                    [TRANSACTIONINBLOCKKEYS.height]: 1,
                 },
             }
         )
 
-        for (let trs of delegataTrsArray) {
-            const senderId = trs.transaction.senderId
-            const height = trs.height
+        for (let tr of delegataTrsArray) {
+            const senderId = tr.transaction.senderId
+            const height = tr.height
             if (accountInfos[senderId]) {
                 if (height === 1) accountInfos[senderId].addressType = ADDRESS_TYPE.GENESIS_DELEGATE
                 else accountInfos[senderId].addressType = ADDRESS_TYPE.NORMAL_DELEGATE
