@@ -1,5 +1,4 @@
 import { RESPONSE_CODE } from '../common'
-import { BFChainGodEyes } from '../typings/types'
 class Result {
     code: RESPONSE_CODE
     message: string

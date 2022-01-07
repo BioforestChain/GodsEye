@@ -1,6 +1,4 @@
-import { ScheduledTaskDB } from '../db/scheduledTaskDB'
-
-export declare namespace BFChainGodEyes {
+declare namespace BFChainGodEyes {
     type LarkHelperEvent = { sendMsg: [string] }
 
     type taskManagerEvent = { addTask: [ScheduledTask]; removeTask: [string, string] }
@@ -413,12 +411,11 @@ type MixinType<P, C> = Omit<P, keyof C> & C
 
 type Apis = import('./api').Apis
 // type CustomKoaContext<T extends keyof Args> = xxMixinType<import('koa').ExtendableContext, Args[T]>
-type CustomKoaContext<T extends keyof Apis> = MixinType<import('koa').ExtendableContext, Apis[T]> &
-    {
-        [K in keyof Apis[T] & keyof import('koa').ExtendableContext]: MixinType<import('koa').ExtendableContext[K], Apis[T][K]>
-    }
-export type KoaContext<T extends keyof Apis = 'null'> = MixinType<CustomKoaContext<T>, { apiTag: BFChainGodEyes.API_TAGS }> & {
+type CustomKoaContext<T extends keyof Apis> = MixinType<import('koa').ExtendableContext, Apis[T]> & {
+    [K in keyof Apis[T] & keyof import('koa').ExtendableContext]: MixinType<import('koa').ExtendableContext[K], Apis[T][K]>
+}
+type KoaContext<T extends keyof Apis = 'null'> = MixinType<CustomKoaContext<T>, { apiTag: BFChainGodEyes.API_TAGS }> & {
     userInfo?: BFChainGodEyes.UserInfo
 }
 
-export type KoaNext = import('koa').Next
+type KoaNext = import('koa').Next

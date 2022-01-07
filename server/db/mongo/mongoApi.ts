@@ -1,20 +1,9 @@
 // import * as mongoose from "mongoose";
 // import * as bluebird from "bluebird";
 import { sleep } from '@bfchain/util'
-import { Document, Model, ModelOptions } from 'mongoose'
-import {
-    CollectionBulkWriteOptions,
-    BulkWriteOpResultObject,
-    FilterQuery,
-    InsertWriteOpResult,
-    UpdateWriteOpResult,
-    DeleteWriteOpResultObject,
-    CollectionInsertManyOptions,
-    BulkWriteOperation,
-} from 'mongodb'
-import { configHelper } from '../../helpers/config/configHelper'
+import { Document, Model, FilterQuery, UpdateWriteOpResult, InsertManyResult, InsertManyOptions } from 'mongoose'
+import { DeleteResult, BulkWriteOptions, BulkWriteResult, AnyBulkWriteOperation } from 'mongodb'
 
-type DocumentDefinition<T> = Omit<T, Exclude<keyof Document, '_id'>>
 export class MongoApi {
     constructor() {}
 
@@ -40,8 +29,8 @@ export class MongoApi {
     async insertData<T extends Document>(
         tableSchema: Model<T>,
         dataList: any[],
-        option?: CollectionInsertManyOptions /* { ordered?: boolean; rawResult?: boolean } & ModelOptions */
-    ): Promise<InsertWriteOpResult<T> | undefined> {
+        option?: InsertManyOptions /* { ordered?: boolean; rawResult?: boolean } & ModelOptions */
+    ): Promise<InsertManyResult | undefined> {
         if (!(tableSchema && tableSchema.modelName)) {
             throw new Error(`必须传入一个已经存在的表的对象: ${tableSchema}`)
         }
@@ -51,7 +40,7 @@ export class MongoApi {
                 return
             }
             // try {
-            return await tableSchema.collection.insertMany(dataList, option)
+            return await tableSchema.insertMany(dataList, { ...option, rawResult: true })
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -84,7 +73,7 @@ export class MongoApi {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateOne(filter, updateCondi, {})
+            return await tableSchema.updateOne(filter, updateCondi, {})
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -110,7 +99,7 @@ export class MongoApi {
     async updateByMyselfWithMulti<T extends Document>(tableSchema: Model<T>, filter: FilterQuery<any>, updateCondi: any): Promise<UpdateWriteOpResult> {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateMany(filter, updateCondi, {
+            return await tableSchema.updateMany(filter, updateCondi, {
                 upsert: true,
             })
             // } catch (err) {
@@ -136,7 +125,7 @@ export class MongoApi {
         // try {
         if (filter) {
             // try {
-            return await tableSchema.collection.updateOne(filter, updateCondi, { upsert: true })
+            return await tableSchema.updateOne(filter, updateCondi, { upsert: true })
             // } catch (err) {
             //     if (this.__checkError(err)) {
             //         await sleep(1000);
@@ -158,10 +147,10 @@ export class MongoApi {
      * @param tableSchema 表模型引用
      * @param filter 查询条件
      */
-    async deleteData<T extends Document>(tableSchema: Model<T>, filter: any): Promise<DeleteWriteOpResultObject> {
+    async deleteData<T extends Document>(tableSchema: Model<T>, filter: any): Promise<DeleteResult> {
         if (tableSchema && filter) {
             try {
-                return await tableSchema.collection.deleteMany(filter)
+                return await tableSchema.deleteMany(filter)
             } catch (err) {
                 if (this.__checkError(err)) {
                     await sleep(1000)
@@ -252,12 +241,12 @@ export class MongoApi {
      */
     async getDataByOffsetAndLimit<T extends Document>(
         tableSchema: Model<T>,
-        queryData: any,
+        queryData: FilterQuery<T>,
         filterData: any,
         sortedData: any,
         offset: number,
         limit: number
-    ): Promise<DocumentDefinition<T>[]> {
+    ): Promise<T[]> {
         // try {
         offset = offset < 0 ? 0 : offset
         // 内部调用不做限制 by zhongting
@@ -270,12 +259,7 @@ export class MongoApi {
             filterData = {}
         }
         try {
-            const listOfData = await tableSchema
-                .find(queryData, filterData)
-                .skip(offset)
-                .limit(limit)
-                .sort(sortedData)
-                .lean()
+            const listOfData = await tableSchema.find(queryData, filterData).skip(offset).limit(limit).sort(sortedData)
             if (!listOfData) {
                 throw new Error(`Failed to get data`)
             }
@@ -302,7 +286,7 @@ export class MongoApi {
     async findOne<T extends Document>(tableSchema: Model<T>, queryData: FilterQuery<any>): Promise<T> {
         // let list = await this.getData(tableSchema, queryData, sortedData, 1, 1);
         try {
-            const _data = await tableSchema.collection.findOne(queryData)
+            const _data = await tableSchema.findOne(queryData)
             if (!_data) {
                 throw 'no find'
             } else {
@@ -326,7 +310,7 @@ export class MongoApi {
     async countTable<T extends Document>(tableSchema: Model<T>, filterData: any): Promise<number> {
         if (!tableSchema) throw 'no tableSchema'
         try {
-            const count = await tableSchema.collection.countDocuments(filterData, undefined)
+            const count = await tableSchema.countDocuments(filterData)
             return count
         } catch (err) {
             if (this.__checkError(err)) {
@@ -338,7 +322,7 @@ export class MongoApi {
         }
     }
 
-    async findOneAndDeleteAsync<T extends Document>(tableSchema: Model<T>, conditions: any): Promise<any> {
+    async findOneAndDeleteAsync<T extends Document>(tableSchema: Model<T>, conditions: any): Promise<T | null> {
         try {
             return await tableSchema.findOneAndRemove(conditions)
         } catch (err) {
@@ -351,11 +335,7 @@ export class MongoApi {
         }
     }
 
-    async bulkWriteAsync<T extends Document>(
-        tableSchema: Model<T>,
-        operations: BulkWriteOperation<any>[],
-        options: CollectionBulkWriteOptions
-    ): Promise<BulkWriteOpResultObject> {
+    async bulkWriteAsync<T extends Document>(tableSchema: Model<T>, operations: AnyBulkWriteOperation[], options: BulkWriteOptions): Promise<BulkWriteResult> {
         // try {
         return await tableSchema.collection.bulkWrite(operations, options)
         // } catch (err) {

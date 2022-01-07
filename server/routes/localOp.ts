@@ -27,7 +27,6 @@ import { OperationalHelper } from '../helpers/operationalHelper'
 import { SetApiTag } from '../helpers/apiTagHelper'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
 import { AuthorizeRecordDB } from '../db/authorizeRecordDB'
-import { KoaContext } from '../typings/types'
 import { AuthorizingNode } from '../helpers/authorizingNode'
 import { NodeMonitor } from '../helpers/nodeMonitor/nodeMonitor'
 

@@ -8,7 +8,6 @@ import { NodeManageApi } from '../remote/nodeManageApi'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 import { SetNodeConfigTask } from './setNodeConfigTask'
 import { NodeDB } from '../../db/nodeDB'
-import { BFChainGodEyes } from '../../typings/types'
 import { ScheduledTaskRecordDB } from '../../db/scheduledTaskRecordDB'
 
 @Injectable({ singleton: true })

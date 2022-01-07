@@ -1,7 +1,6 @@
 import { Injectable } from '@bfchain/util'
 import { USER_STATUS, RESPONSE_CODE, HTTP_STATUS_CODE, UNACTICATED_CAN_CALL_APIS } from '../common'
 import { CustomError } from '../helpers/moduleError/customError'
-import { KoaContext, KoaNext, BFChainGodEyes } from '../typings/types'
 
 /**
  * 检查用户状态,未激活的账户只能访问部分接口

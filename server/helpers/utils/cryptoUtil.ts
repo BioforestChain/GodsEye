@@ -5,7 +5,7 @@ import { encodeUTF8ToBinary } from '@bfchain/util'
 class CryptoUtil {
     aesEncrypt(data: Uint8Array, key: Uint8Array) {
         const cipher = crypto.createCipher('aes192', key)
-        let crypted = cipher.update(data as any, 'utf8', 'hex') // fixme
+        let crypted = cipher.update(data, undefined, 'hex')
         crypted += cipher.final('hex')
         return crypted
     }
@@ -13,7 +13,7 @@ class CryptoUtil {
     aesDecrypt(encrypted: Uint8Array, key: Uint8Array) {
         try {
             const decipher = crypto.createDecipher('aes192', key)
-            let decrypted = decipher.update(encrypted, 'hex', 'utf8')
+            let decrypted = decipher.update(encrypted, undefined, 'utf8')
             decrypted += decipher.final('utf8')
             return decrypted
         } catch (err) {
@@ -45,9 +45,8 @@ class CryptoUtil {
                 // iv = iv || Buffer.alloc(16, 0)
                 const pwd_uint8 = new Uint8Array(crypto.createHash('sha256').update(key).digest().buffer)
                 const clearEncoding = 'utf8'
-                const cipherEncoding = 'binary'
                 const decipher = crypto.createDecipheriv('AES-256-CTR', pwd_uint8, iv)
-                return decipher.update(dataBuffer.slice(17), cipherEncoding, clearEncoding)
+                return decipher.update(dataBuffer.slice(17), undefined, clearEncoding)
             default:
                 return ''
         }

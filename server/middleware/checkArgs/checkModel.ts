@@ -3,7 +3,6 @@ import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_O
 import { RuleCheckOption } from './ruleCheckOption'
 import { UserDB } from '../../db/userDB'
 import * as fs from 'fs'
-import { KoaContext, BFChainGodEyes } from '../../typings/types'
 
 @Injectable()
 export class CheckRule {

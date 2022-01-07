@@ -1,10 +1,8 @@
 import { Task } from './task-base'
-import { BFChainGodEyesMongoModel } from '../../typings/model'
 import { TASK_TYPE, CHAIN_API_PATH, SYSTEMVERIFYTYPE, TASK_STATUS } from '../../common'
 import { NodeManageApi } from '../remote/nodeManageApi'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'
 import { NodeDB } from '../../db/nodeDB'
-import { BFChainGodEyes } from '../../typings/types'
 import { ScheduledTaskRecordDB } from '../../db/scheduledTaskRecordDB'
 
 export class SetNodeConfigTask extends Task<'SET_NODE_CONFIG'> {

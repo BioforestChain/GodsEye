@@ -1,11 +1,9 @@
 import body from 'koa-body'
 import * as path from 'path'
-import { Context } from 'koa'
 import * as fs from 'fs'
 import { logger } from '../logger'
 import { RESPONSE_CODE } from '../common'
 import { BadRequestError } from '../helpers/moduleError/customError'
-import { KoaContext, KoaNext } from '../typings/types'
 const fileSavePath = path.join(process.cwd(), './tmp')
 
 const packageOptions: body.IKoaBodyOptions = {

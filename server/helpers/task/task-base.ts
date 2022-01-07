@@ -1,5 +1,3 @@
-import { BFChainGodEyesMongoModel } from '../../typings/model'
-import { BFChainGodEyes } from '../../typings/types'
 import { TASK_STATUS, TASK_TYPE } from '../../common'
 import { NodeManageApi } from '../remote/nodeManageApi'
 import { GensisBlockInfoDB } from '../../db/gensisBlockInfoDB'

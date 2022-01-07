@@ -2,7 +2,6 @@ import * as io from 'socket.io-client'
 import { Injectable } from '@bfchain/util'
 import { configHelper } from '../config/configHelper'
 import { logger } from '../../logger'
-import { BFChainGodEyes } from '../../typings/types'
 
 /**Websocket管理器 */
 @Injectable()

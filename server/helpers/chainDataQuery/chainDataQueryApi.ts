@@ -111,6 +111,9 @@ export class ChainDataQueryApi {
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        if (!lastBlock) {
+            return []
+        }
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const results = []
         const trsHelper = new TrsHelper(connect, bfchainCore)
@@ -206,6 +209,9 @@ export class ChainDataQueryApi {
         if (!bfchainCore.accountBaseHelper.isAddress(address)) throw new CustomError(RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, 'address invalid')
         const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        if (!lastBlock) {
+            return []
+        }
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         let promiseTmpArr = []
         let results = []
@@ -239,6 +245,9 @@ export class ChainDataQueryApi {
         const bfchainCore = coreHelper.getBfchainCore(gensisBlock as any)
         const connect = await this.__getDBConnect(gensisBlockSignature, localDB)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        if (!lastBlock) {
+            return []
+        }
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const blocks = await connect
             .collection('blocks')
@@ -301,6 +310,9 @@ export class ChainDataQueryApi {
         const startHeight = bfchainCore.blockHelper.calcRoundStartHeight(startRound)
         let endHeight = bfchainCore.blockHelper.calcRoundEndHeight(endRound)
         let lastBlock = await connect.collection('blocks').findOne({}, { projection: { _id: 0, height: 1 }, sort: { height: -1 } })
+        if (!lastBlock) {
+            return []
+        }
         endHeight = endHeight > lastBlock.height ? lastBlock.height : endHeight
         const results = (await this.__chainDataQueryUtil.analyzeAward(connect, bfchainCore, startHeight, endHeight)).sort((a, b) => {
             //截至高度最终权益值大的排前面

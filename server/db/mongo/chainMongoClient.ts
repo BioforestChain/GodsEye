@@ -16,15 +16,11 @@ export class ChainMongoClient {
         const mongoDbUrl = `${localDB ? configHelper.localChainMongoDbRootPath : configHelper.mongoDbRootPath}/${databaseName}`
         try {
             return await createConnection(mongoDbUrl, {
-                poolSize: 50,
+                maxPoolSize: 50,
                 socketTimeoutMS: configHelper.baseConfig.mongoDb.timeout,
                 connectTimeoutMS: configHelper.baseConfig.mongoDb.timeout,
-                useNewUrlParser: true,
                 authSource: 'admin',
-                // autoReconnect: true,
-                // reconnectTries: Number.MAX_SAFE_INTEGER,
-                useUnifiedTopology: true,
-            })
+            }).asPromise()
         } catch (e) {
             throw new CustomError(RESPONSE_CODE.CONNECT_DB_FAIL, e)
         }

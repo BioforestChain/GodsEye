@@ -3,7 +3,6 @@ import { secret } from '../helpers/jwtToken'
 import { Injectable } from '@bfchain/util'
 import { CustomError } from '../helpers/moduleError/customError'
 import { RESPONSE_CODE, HTTP_STATUS_CODE, NO_LOGIN_CAN_CALL_APIS } from '../common'
-import { KoaContext, KoaNext, BFChainGodEyes } from '../typings/types'
 
 /**
  * koa-jwt验证用户token，用cookie的形式

@@ -8,9 +8,7 @@ import { logger } from './logger'
 import { configHelper } from './helpers/config/configHelper'
 import { treeKill } from './helpers/utils'
 import * as request from 'request'
-import { baseUtil } from './helpers/utils'
 import { MONGODB_ROOT_PATH } from './common'
-import { BFChainGodEyes } from './typings/types'
 const { exec, spawn } = childProcess
 const platform = os.platform()
 const i18n = {
@@ -90,23 +88,23 @@ export class MyMongoDb {
 
         const { dbPath, logPath } = appMongoConfig
         switch (platform) {
-            case "win32":
-                this.mongoConfig.mongoPath = `${mongoRootPath}\\win\\`;
-                this.mongoConfig.dbPath = dbPath.win32;
-                this.mongoConfig.logPath = logPath.win32;
-                break;
-            case "linux":
-                this.mongoConfig.mongoPath = `${mongoRootPath}/linux/`;
-                this.mongoConfig.dbPath = dbPath.linux;
-                this.mongoConfig.logPath = logPath.linux;
-                break;
-            case "darwin":
-                this.mongoConfig.mongoPath = `${mongoRootPath}/darwin/`;
-                this.mongoConfig.dbPath = dbPath.darwin;
-                this.mongoConfig.logPath = logPath.darwin;
-                break;
+            case 'win32':
+                this.mongoConfig.mongoPath = `${mongoRootPath}\\win\\`
+                this.mongoConfig.dbPath = dbPath.win32
+                this.mongoConfig.logPath = logPath.win32
+                break
+            case 'linux':
+                this.mongoConfig.mongoPath = `${mongoRootPath}/linux/`
+                this.mongoConfig.dbPath = dbPath.linux
+                this.mongoConfig.logPath = logPath.linux
+                break
+            case 'darwin':
+                this.mongoConfig.mongoPath = `${mongoRootPath}/darwin/`
+                this.mongoConfig.dbPath = dbPath.darwin
+                this.mongoConfig.logPath = logPath.darwin
+                break
             default:
-                throw new Error(i18n.__({ code: 331, phrase: "Unsupport platform {{platform}}" }, { platform }));
+                throw new Error(i18n.__({ code: 331, phrase: 'Unsupport platform {{platform}}' }, { platform }))
         }
         logger.debug(`mongo path:${this.mongoConfig.mongoPath}`)
         this.realDbPath = path.join(process.cwd(), `/${this.mongoConfig.dbPath}`)
@@ -473,13 +471,10 @@ export class MyMongoDb {
             logger.debug(`mongo path ${this.mongoDbUrl}`)
             if (!this.mongoConnection) {
                 await mongoose.connect(this.mongoDbUrl, {
-                    poolSize: 1,
+                    maxPoolSize: 1,
                     socketTimeoutMS: this.mongoTimeout,
                     connectTimeoutMS: this.mongoTimeout,
-                    useNewUrlParser: true,
                     authSource: 'admin',
-                    // autoReconnect: false,
-                    useUnifiedTopology: true,
                 })
                 this.mongoConnection = mongoose.connection
             }
@@ -532,8 +527,7 @@ export class MyMongoDb {
             throw new Error(
                 i18n.__({
                     code: 339,
-                    phrase:
-                        'Your system have already start mongo server, for your data security, please stop your mongo server, and specify a new database storage path, to avoid data loss',
+                    phrase: 'Your system have already start mongo server, for your data security, please stop your mongo server, and specify a new database storage path, to avoid data loss',
                 })
             )
         }

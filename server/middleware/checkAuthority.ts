@@ -2,7 +2,6 @@ import { Injectable } from '@bfchain/util'
 import { API_OPTION, RESPONSE_CODE, HTTP_STATUS_CODE } from '../common'
 import { CustomError } from '../helpers/moduleError/customError'
 import { logger } from '../logger'
-import { KoaContext, KoaNext, BFChainGodEyes } from '../typings/types'
 
 /**
  * 检查用户权限，在/api/admin/下的接口，只能是admin权限的用户才可以使用

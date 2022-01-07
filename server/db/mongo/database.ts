@@ -1,6 +1,5 @@
 import { Injectable } from '@bfchain/util'
-import { FilterQuery, Model, Document } from 'mongoose'
-import { CollectionInsertManyOptions } from 'mongodb'
+import { FilterQuery, Model, Document, InsertManyOptions } from 'mongoose'
 import { mongoApi } from './mongoApi'
 
 @Injectable()
@@ -24,11 +23,8 @@ export abstract class Database<T extends Document> {
      * @param project 返回字段筛选
      * @return 符合条件的第一条数据
      */
-    async getOneData(condition: any, sortedData?: any, project?: any) {
-        return await this.model
-            .findOne(condition, project)
-            .sort(sortedData)
-            .lean()
+    async getOneData(condition: any, sortedData?: any, project?: any): Promise<T> {
+        return await this.model.findOne(condition, project).sort(sortedData).lean()
         // const docs = await this.getDatas(condition, sortedData)
         // if (docs && docs[0]) {
         //     return docs[0]
@@ -78,13 +74,13 @@ export abstract class Database<T extends Document> {
      * @param dataList 要插入的数据
      * @param option 数据库选项
      */
-    async dbInsert(dataList: any[], option?: CollectionInsertManyOptions) {
+    async dbInsert(dataList: any[], option?: InsertManyOptions) {
         const result = await mongoApi.insertData(this.__model, dataList, option)
         if (!result) {
             throw new Error(`${this.__dbName} dbSave fail, dataList:${JSON.stringify(dataList)}, result is null}`)
         }
-        if (result.result.ok !== 1) {
-            throw new Error(`${this.__dbName} dbSave fail, dataList:${JSON.stringify(dataList)}, insertCount:${result.result.n}}`)
+        if (!result.acknowledged) {
+            throw new Error(`${this.__dbName} dbSave fail, dataList:${JSON.stringify(dataList)}, insertCount:${result.insertedCount}}`)
         }
     }
 
@@ -95,8 +91,8 @@ export abstract class Database<T extends Document> {
      * @param updateCondion 更新数据的条件
      */
     async dbUpdate(condition: FilterQuery<any>, updateCondion: any) {
-        const { result } = await mongoApi.updateByMyself(this.__model, condition, updateCondion)
-        if (result.nModified !== 1) {
+        const result = await mongoApi.updateByMyself(this.__model, condition, updateCondion)
+        if (!result.acknowledged) {
             throw new Error(`${this.__dbName} dbUpdate fail, filter:${JSON.stringify(condition)}, updateCondion:${JSON.stringify(updateCondion)}`)
         }
     }
@@ -107,9 +103,9 @@ export abstract class Database<T extends Document> {
      * @param condition 查询条件
      */
     async dbDelete(condition: any) {
-        const { result } = await mongoApi.deleteData(this.__model, condition)
-        if (result.ok !== 1) {
-            throw new Error(`${this.__dbName} dbDelete fail, condition:${JSON.stringify(condition)}, deleteCount:${result.n}`)
+        const result = await mongoApi.deleteData(this.__model, condition)
+        if (!result.acknowledged) {
+            throw new Error(`${this.__dbName} dbDelete fail, condition:${JSON.stringify(condition)}, deleteCount:${result.deletedCount}`)
         }
         return result
     }
@@ -122,7 +118,7 @@ export abstract class Database<T extends Document> {
      * @return 获得的数据
      */
     async findOneAndDelete(condition: any) {
-        const result: T = await mongoApi.findOneAndDeleteAsync(this.__model, condition)
+        const result = await mongoApi.findOneAndDeleteAsync(this.__model, condition)
         if (!result) {
             throw new Error(`${this.__dbName} findOneAndDelete fail, condition:${JSON.stringify(condition)}`)
         }

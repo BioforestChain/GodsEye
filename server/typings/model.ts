@@ -1,9 +1,7 @@
-import { BFChainGodEyes } from './types'
-
 type MongooseDocument = import('mongoose').Document
-type DocumentToObjectOptions = import('mongoose').DocumentToObjectOptions
+type ToObjectOptions = import('mongoose').ToObjectOptions
 
-export declare type MongoModel = import('mongoose').Connection & {
+declare type MongoModel = import('mongoose').Connection & {
     modVersion: import('mongoose').Model<BFChainGodEyesMongoModel.VersionInfoMongoModel>
     modUser: import('mongoose').Model<BFChainGodEyesMongoModel.UserInfoMongoModel>
     modNode: import('mongoose').Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>
@@ -21,7 +19,7 @@ export declare type MongoModel = import('mongoose').Connection & {
     modNodeTotalProfit: import('mongoose').Model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>
 }
 
-export declare namespace BFChainGodEyesMongoModel {
+declare namespace BFChainGodEyesMongoModel {
     //链数据分析结果
     type ChainDataAnalysisResultInsertModel = BFChainGodEyes.ChainDataAnalysisResult
     type ChainDataAnalysisResultModel = ChainDataAnalysisResultInsertModel & MongooseDocument
@@ -63,11 +61,11 @@ export declare namespace BFChainGodEyesMongoModel {
 
     //区块
     // interface BlockTransactionInfoInsertModel extends Omit<BFChainCore.BlockTransactionInfoJSON, 'transactionInBlocks'> {
-    //     toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON
+    //     toObject: (options: ToObjectOptions) => BFChainCore.BlockJSON
     // }
     interface BlocksInsertModel extends BFChainCore.BlockJSON {
         dateCreated: number
-        toObject: (options: DocumentToObjectOptions) => BFChainCore.BlockJSON
+        toObject: (options: ToObjectOptions) => BFChainCore.BlockJSON
     }
     // type BlocksInsertModel<BlockRemarkModel> = BFChainCore.BlockJSON<BlockRemarkModel>;
     type BlocksMongoModel = BlocksInsertModel & MongooseDocument

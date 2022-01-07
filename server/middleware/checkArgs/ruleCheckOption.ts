@@ -1,5 +1,3 @@
-import { KoaContext, KoaNext, BFChainGodEyes } from '../../typings/types'
-
 export class RuleCheckOption {
     constructor(
         public checkFunctionArray: Array<(arg: any) => Promise<void>>,

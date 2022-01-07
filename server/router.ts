@@ -4,8 +4,7 @@ import { Injectable } from '@bfchain/util'
 import { BaseOp } from './routes/baseOp'
 import { LocalOp } from './routes/localOp'
 import { RemoteOp } from './routes/remoteOp'
-import { API_OPTION, HTTP_METHODS } from './common'
-import { BFChainGodEyes } from './typings/types'
+import { API_OPTION } from './common'
 
 @Injectable()
 export class Router {
@@ -15,7 +14,7 @@ export class Router {
         const apiEntries: BFChainGodEyes.IAPIRouteEntry[] = []
         const mapRoute = (instance: Object) => {
             const prototype = Object.getPrototypeOf(instance)
-            const methodNames = Object.getOwnPropertyNames(prototype).filter(item => item !== 'constructor' && typeof prototype[item] === 'function')
+            const methodNames = Object.getOwnPropertyNames(prototype).filter((item) => item !== 'constructor' && typeof prototype[item] === 'function')
             const resultArr = []
             for (const methodName of methodNames) {
                 const fn = prototype[methodName] as Function
@@ -31,7 +30,7 @@ export class Router {
         // if `version` field is not specified , version part of generated path will discard
         // this exists to be compatible with former version
         // this entry {version:"v1" , path:"/help" ...} will generate path like `/api/v1/help`
-        apiEntries.forEach(x => {
+        apiEntries.forEach((x) => {
             const path = x.urlOption.path
             const method = x.urlOption.method
             r = r[method](path, x.handler)

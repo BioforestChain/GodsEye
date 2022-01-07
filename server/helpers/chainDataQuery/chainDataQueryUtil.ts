@@ -3,7 +3,7 @@ import { Connection, FilterQuery } from 'mongoose'
 import { BFChainCore, TRANSACTION_TYPES_BASE } from '@bfchain/core'
 import { AnalyzeAssetsReturnData, ACCOUNT_STATUS, ADDRESS_TYPE, AnalyzeQueryTransactionReturnData } from './types'
 import { TRANSACTIONINBLOCKKEYS, TRANSACTIONQUERYKEY, BFChainPCDatabaseReader } from '@bfchain/pc-database-reader'
-import { FindOneOptions } from 'mongodb'
+import { Filter, FindOptions } from 'mongodb'
 
 export class TrsHelper {
     public databaseReader: BFChainPCDatabaseReader
@@ -15,15 +15,12 @@ export class TrsHelper {
         return this.databaseReader.decompressionTransactionInBlock(trsInBlockJson)
     }
 
-    async findOne(
-        filter: FilterQuery<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>,
-        options?: FindOneOptions<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>
-    ) {
+    async findOne(filter: Filter<any>, options?: FindOptions) {
         const tables = await this.connect.db.collections()
         for (const table of tables) {
             const tableName = table.collectionName
             if (tableName.startsWith('trs_')) {
-                let result = await this.connect.collection(tableName).findOne(filter, options)
+                let result = await this.connect.collection(tableName).findOne<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>(filter, options)
                 if (result !== null) {
                     return this.decompressionTransactionInBlock(result)
                 }
@@ -31,16 +28,16 @@ export class TrsHelper {
         }
     }
 
-    async find(
-        filter: FilterQuery<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>,
-        options: FindOneOptions<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>
-    ) {
+    async find(filter: Filter<any>, options: FindOptions) {
         let results: BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel[] = []
         const tables = await this.connect.db.collections()
         for (const table of tables) {
             const tableName = table.collectionName
             if (tableName.startsWith('trs_')) {
-                const result = await this.connect.collection(tableName).find(filter, options).toArray()
+                const result = await this.connect
+                    .collection(tableName)
+                    .find<BFChainPCDatabaseReader.CompressedTransactionInBlockMongoModel>(filter, options)
+                    .toArray()
                 results = results.concat(result)
             }
         }

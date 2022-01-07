@@ -6,7 +6,6 @@ import { CustomError } from '../moduleError/customError'
 import * as uuid from 'uuid'
 import unzipper from 'unzipper'
 import { REGEX_OBJECT, RESPONSE_CODE } from '../../common'
-import { BFChainGodEyes } from '../../typings/types'
 
 export class BaseUtil {
     constructor() {}

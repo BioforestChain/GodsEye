@@ -1,5 +1,4 @@
 import { RESPONSE_CODE, HTTP_STATUS_CODE } from '../../common'
-import { KoaContext } from '../../typings/types'
 export class CustomError {
     constructor(public code: RESPONSE_CODE, public message?: string) {
         this.code = code

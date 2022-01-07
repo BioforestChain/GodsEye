@@ -5,7 +5,6 @@ import { LarkHelper } from './larkHelper'
 import { MailHelper } from './mailHelper'
 import { wrapMessage } from './wrapResult'
 import { format } from 'util'
-import { KoaContext, BFChainGodEyes } from '../typings/types'
 
 /**
  * 记录操作并发出相关消息

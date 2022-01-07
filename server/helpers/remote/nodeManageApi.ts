@@ -4,7 +4,6 @@ import { WsManager } from './wsManager'
 import { CHAIN_API_PATH, RESPONSE_CODE, SYSTEMVERIFYTYPE, BCF_ERROR_CODE } from '../../common'
 import { CustomError } from '../moduleError/customError'
 import { EventEmitterPro } from '@bfchain/util'
-import { BFChainGodEyes } from '../../typings/types'
 
 @Injectable('NodeManageApi')
 export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedEvent> {

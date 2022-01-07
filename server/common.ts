@@ -1,5 +1,4 @@
 import * as path from 'path'
-import { BFChainGodEyes } from './typings/types'
 
 export enum BCF_ERROR_CODE {
     SYSTEMKEY_INCORRECT = '31001',
