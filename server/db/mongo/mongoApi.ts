@@ -263,7 +263,7 @@ export class MongoApi {
             if (!listOfData) {
                 throw new Error(`Failed to get data`)
             }
-            return listOfData
+            return listOfData as any
         } catch (err) {
             if (this.__checkError(err)) {
                 await sleep(1000)
