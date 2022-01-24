@@ -26,6 +26,7 @@ import { SetApiTag } from '../helpers/apiTagHelper'
 import { configHelper } from '../helpers/config/configHelper'
 import { NodeIdentityDB } from '../db/NodeIdentityDB'
 import { AuthorizationKeyDB } from '../db/authorizationKeyDB'
+import { LeanDocument } from 'mongoose'
 
 // const serverBaseInfoCache = new CacheHelper()
 
@@ -309,7 +310,7 @@ export class BaseOp {
         const { role, email } = ctx.userInfo!
         const project = { _id: 0, name: 1, email: 1, role: 1, bindingGensisBlockSignatures: 1, uid: 1 }
         const me = await this.__userDB.getOneData({ email }, {}, project)
-        let otherList: BFChainGodEyesMongoModel.UserInfoMongoModel[] = []
+        let otherList: LeanDocument<BFChainGodEyesMongoModel.UserInfoMongoModel>[] = []
         if (role === ROLE.ADMIN || role === ROLE.SUPER_ADMIN) {
             const queryConditions: any = { email: { $ne: email } }
             if (role === ROLE.ADMIN) queryConditions.role = ROLE.USER

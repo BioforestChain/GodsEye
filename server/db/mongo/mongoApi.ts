@@ -1,7 +1,7 @@
 // import * as mongoose from "mongoose";
 // import * as bluebird from "bluebird";
 import { sleep } from '@bfchain/util'
-import { Document, Model, FilterQuery, UpdateWriteOpResult, InsertManyResult, InsertManyOptions } from 'mongoose'
+import { Document, Model, FilterQuery, UpdateWriteOpResult, InsertManyResult, InsertManyOptions, LeanDocument } from 'mongoose'
 import { DeleteResult, BulkWriteOptions, BulkWriteResult, AnyBulkWriteOperation } from 'mongodb'
 
 export class MongoApi {
@@ -246,7 +246,7 @@ export class MongoApi {
         sortedData: any,
         offset: number,
         limit: number
-    ): Promise<T[]> {
+    ): Promise<LeanDocument<T>[]> {
         // try {
         offset = offset < 0 ? 0 : offset
         // 内部调用不做限制 by zhongting
@@ -259,7 +259,7 @@ export class MongoApi {
             filterData = {}
         }
         try {
-            const listOfData = await tableSchema.find(queryData, filterData).skip(offset).limit(limit).sort(sortedData)
+            const listOfData = await tableSchema.find(queryData, filterData).skip(offset).limit(limit).sort(sortedData).lean()
             if (!listOfData) {
                 throw new Error(`Failed to get data`)
             }
