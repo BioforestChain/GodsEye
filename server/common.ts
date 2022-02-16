@@ -54,6 +54,8 @@ export enum ROLE {
     ADMIN = 6,
     /**用户(开发者) */
     USER = 3,
+    /**用户(运维) */
+    OPERATION = 4,
 }
 
 /**授权状态 */
