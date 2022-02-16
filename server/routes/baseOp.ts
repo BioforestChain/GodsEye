@@ -192,9 +192,14 @@ export class BaseOp {
             const { email, name, role } = ctx.request.body;
             const myRole = ctx.userInfo!.role;
             try {
-                /**无法添加超级管理员，只有超级管理员能够添加开发者与运维账户 */
+                /**无法添加超级管理员，只有超级管理员能够添加运维账户
+                 * 只有超级管理员与管理员能添加其他用户
+                 */
                 if (role === ROLE.SUPER_ADMIN) {
                     throw "can not add super admin";
+                }
+                if (myRole !== ROLE.SUPER_ADMIN && myRole !== ROLE.ADMIN) {
+                    throw "only admin can add user";
                 }
                 if (role === ROLE.OPERATION && myRole !== ROLE.SUPER_ADMIN) {
                     throw "only super admin can add operation";
