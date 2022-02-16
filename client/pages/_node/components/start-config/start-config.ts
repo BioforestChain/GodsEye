@@ -26,6 +26,7 @@ export class StartConfig implements OnDestroy {
     generateBlockEnable: new FormControl(false),
     remark: new FormControl(''),
     useCheckPoint: new FormControl(false),
+    startSystemResourceMonitor:new FormControl(false),
     numberOfReservedCheckPoint: new FormControl(1, [Validators.required]),
     maxChannelNumber: new FormControl(1, [Validators.required]),
     nodeLoadCount: new FormControl(1, [Validators.required]),
