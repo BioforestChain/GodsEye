@@ -33,6 +33,23 @@ function initDataBase(mongoDb: MongoModel) {
     versionInfoSchema.index({ versionNumber: -1, gensisBlockSignature: 1, use: 1, os: 1 }, { unique: true })
     mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
 
+    // 版本信息表
+    const patchVersionInfoSchema = new Schema<BFChainGodEyesMongoModel.PatchVersionInsertModel>(
+         {
+            version: { type: String, required: true, index: true, unique: true },
+            info: { type: String, required: true, default: "" },
+            status: { type: Number, required: true, default: 0 },
+            type: { type: Number, required: true, default: 0 },
+            upgradeType: { type: Number, required: true },
+        }  ,
+        {
+            timestamps: true,
+            versionKey: false,
+        }
+    )
+
+    mongoDb.modPatchVersion = mongoDb.model<BFChainGodEyesMongoModel.PatchVersionMongoModel>('patchVersions', patchVersionInfoSchema)
+
     /**链数据分析结果表 */
     const chainDataAnalysisResultSchema = new Schema<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
         {

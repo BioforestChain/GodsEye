@@ -13,12 +13,14 @@ export class CheckAuthority implements BFChainGodEyes.MiddlewareInterface {
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         const apiOption = API_OPTION[ctx.apiTag];
         if (apiOption) {
-            let role = 0;
-            if (ctx.userInfo) role = ctx.userInfo.role;
-            if ((role & apiOption.auth) !== apiOption.auth) {
-                logger.debug(`CheckAuthority: ${role},${apiOption.auth}`);
-                ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED;
-                throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED);
+            if (apiOption.auth !== 0) {
+                let role = 0;
+                if (ctx.userInfo) role = ctx.userInfo.role;
+                if ((role & apiOption.auth) !== role) {
+                    logger.debug(`CheckAuthority: ${ctx.apiTag} ${role},${apiOption.auth}`);
+                    ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED;
+                    throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED);
+                }
             }
         }
         await next();

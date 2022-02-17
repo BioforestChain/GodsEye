@@ -238,6 +238,7 @@ export const UNACTICATED_CAN_CALL_APIS: BFChainGodEyes.API_TAGS[] = ["CHANGE_USE
 
 let inc = 1;
 export enum ROLE {
+    ANYONE = 0,
     /**超级管理员 1 */
     SUPER_ADMIN = 1,
     /**管理员 2 */
@@ -247,7 +248,7 @@ export enum ROLE {
     /**用户(运维) 8 */
     OPERATION = 1 << inc++,
 
-    ANYONE = ROLE.SUPER_ADMIN | ROLE.ADMIN | ROLE.USER | ROLE.OPERATION,
+    ALLROLE = ROLE.SUPER_ADMIN | ROLE.ADMIN | ROLE.USER | ROLE.OPERATION,
     SUPER_ADMIN_AND_ADMIN = ROLE.SUPER_ADMIN | ROLE.ADMIN,
     ADMIN_AND_OPERATION = ROLE.ADMIN | ROLE.OPERATION,
 }
@@ -547,7 +548,7 @@ export const LARK_CONFIG = {
 };
 
 /**项目版本 */
-export const VERSION = "1.1.8";
+export const VERSION = "1.1.9";
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000;
