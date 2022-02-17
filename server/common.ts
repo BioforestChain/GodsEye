@@ -251,6 +251,7 @@ export enum ROLE {
     ALLROLE = ROLE.SUPER_ADMIN | ROLE.ADMIN | ROLE.USER | ROLE.OPERATION,
     SUPER_ADMIN_AND_ADMIN = ROLE.SUPER_ADMIN | ROLE.ADMIN,
     ADMIN_AND_OPERATION = ROLE.ADMIN | ROLE.OPERATION,
+    SUPER_ADMIN_AND_ADMIN_AND_OPERATION = ROLE.SUPER_ADMIN | ROLE.ADMIN | ROLE.OPERATION,
 }
 
 // export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
@@ -323,7 +324,7 @@ export const API_OPTION = {
     /**绑定链 */
     BIND_CHAIN: { method: HTTP_METHODS.PUT, path: "/user/bindChain/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN },
     /**上传安装包 */
-    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: "/package", auth: ROLE.SUPER_ADMIN_AND_ADMIN },
+    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: "/package", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
     /**删除版本 */
     DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: "/version", auth: ROLE.SUPER_ADMIN_AND_ADMIN },
     /**获取版本列表 */
