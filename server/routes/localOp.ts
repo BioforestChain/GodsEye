@@ -15,7 +15,7 @@ import { ChainDataAnalysisResultDB } from "../db/chainDataAnalysisResultDB";
 import { VersionDB } from "../db/versionDB";
 import { UserDB } from "../db/userDB";
 import { coreHelper, licenseHelper } from "../helpers/coreFactory";
-import { RESPONSE_CODE, ROLE, VERSION_USE, IMPORT_STATUS, ANALYZE_CHAIN_DATA_FUNCTION_NAME, AUTHORIZE_STATUS } from "../common";
+import { RESPONSE_CODE, ROLE, VERSION_USE, IMPORT_STATUS, ANALYZE_CHAIN_DATA_FUNCTION_NAME, AUTHORIZE_STATUS, VERSION_TYPE } from "../common";
 import { CacheHelper } from "../helpers/cacheHelper";
 import { NodeManageConfigDB } from "../db/nodeManageConfigDB";
 import { CustomError, BadRequestError } from "../helpers/moduleError/customError";
@@ -305,7 +305,7 @@ export class LocalOp {
     @SetApiTag("GET_LATEST_VERSION")
     async getLatestVersion(ctx: KoaContext<"GET_LATEST_VERSION">) {
         const { os, use, gensisBlockSignature } = ctx.request.query;
-        const versionInfo = await this.__versionDB.getLatestVersion(use, os, gensisBlockSignature);
+        const versionInfo = await this.__versionDB.getLatestVersionWithOutDeploy(use, os, gensisBlockSignature);
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, versionInfo);
     }
 
@@ -332,9 +332,12 @@ export class LocalOp {
             if (_use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
             const versionNumber = this.__baseUtil.getVersionNumber(version);
-            const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber, gensisBlockSignature }, { _id: false, versionNumber: 1 });
+            const isExistVersion = await this.__versionDB.model.findOne(
+                { os, use, versionNumber, gensisBlockSignature, versionType },
+                { _id: false, versionNumber: 1 }
+            );
             if (isExistVersion) throw new BadRequestError(ctx, RESPONSE_CODE.VERSION_ALREADY_EXIST, `version:${version} use:${use} os:${os} already exist`);
-            const packageFiles = ctx.request.files!["packageFiles"] as any;
+            const packageFiles = ctx.request.files!["packageFiles"];
             const pictures = ctx.request.files!["pictures"] as any;
             const errorFiles = [];
             const files = [];
@@ -342,15 +345,27 @@ export class LocalOp {
             if (!fs.existsSync(packageSavePath)) fs.mkdirSync(packageSavePath, { recursive: true });
             if (!fs.existsSync(pictureSavePath)) fs.mkdirSync(pictureSavePath, { recursive: true });
 
-            for (const file of packageFiles) {
-                const filenameSuffix = this.__baseUtil.getFilenameSuffix(file.name);
-                if (filenameSuffix !== "zip") errorFiles.push(file.name);
-                fs.renameSync(file.path, path.join(packageSavePath, file.name));
-                files.push({ size: file.size, hash: file.hash!, name: file.name });
-                totalSize += file.size;
-            }
-            if (errorFiles.length) {
-                throw new BadRequestError(ctx, RESPONSE_CODE.PACKAGE_FILE_ILLEGAL, `${errorFiles.join(",")} not zip file`);
+            if (packageFiles instanceof Array) {
+                if (packageFiles.length > 1) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PACKAGE_FILE_ILLEGAL, `can not upload muti package`);
+                }
+                const packageFile = packageFiles[0];
+                if (!packageFile.name) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PACKAGE_FILE_ILLEGAL, `packageFile name is undefined`);
+                }
+                const filenameSuffix = this.__baseUtil.getFilenameSuffix(packageFile.name);
+
+                const packageSaveName = `${VERSION_TYPE[versionType]}_` + packageFile.name;
+
+                if (filenameSuffix !== "zip") errorFiles.push(packageSaveName);
+                fs.renameSync(packageFile.path, path.join(packageSavePath, packageSaveName));
+                files.push({ size: packageFile.size, hash: packageFile.hash!, name: packageSaveName });
+                totalSize += packageFile.size;
+                if (errorFiles.length) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PACKAGE_FILE_ILLEGAL, `${errorFiles.join(",")} not zip file`);
+                }
+            } else {
+                throw new BadRequestError(ctx, RESPONSE_CODE.PACKAGE_FILE_ILLEGAL, `upload error`);
             }
             const images = [];
             const errorPictures = [];

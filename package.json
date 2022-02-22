@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "npm run start",
     "lsts": "node ./scripts/listAllFile.js",
-    "prod": "node ./scripts/removeDependence.js && node ./scripts/buildProd.js node14-win-x64,node14-linux-x64",
-    "prod:win": "node ./scripts/removeDependence.js && node ./scripts/buildProd.js node14-win-x64",
-    "prod:linux": "node ./scripts/removeDependence.js && node ./scripts/buildProd.js node14-linux-x64",
+    "prod": "node ./scripts/removeDependence.js && node ./scripts/buildProd.js node16-win-x64,node16-linux-x64",
+    "prod:win": "node ./scripts/removeDependence.js && node ./scripts/buildProd.js node16-win-x64",
+    "prod:linux": "node ./scripts/removeDependence.js && node ./scripts/buildProd.js node16-linux-x64",
     "start": "concurrently \"npm run start:client\" \"npm run start:server\" \"nodemon dist/server/index.js\"",
     "start:server": "tsc -p server/tsconfig.json -w",
     "build:server": "bdk-tsc -p server/tsconfig.json",

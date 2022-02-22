@@ -92,6 +92,7 @@ export class NodeVersionDetail implements ViewWillEnter, ViewWillLeave {
     { label: '升级程序', value: 2 },
   ]
   versionTypes = [
+    { label: '部署版', value: 3 },
     { label: '尝鲜版', value: 2 },
     { label: '稳定版', value: 1 },
   ]
