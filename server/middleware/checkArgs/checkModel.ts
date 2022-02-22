@@ -1,9 +1,8 @@
-import { Injectable, cacheGetter, bindThis } from '@bfchain/util'
-import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE, TASK_TYPE, PROMBLE_TYPE } from '../../common'
-import { RuleCheckOption } from './ruleCheckOption'
-import { UserDB } from '../../db/userDB'
-import * as fs from 'fs'
-
+import { Injectable, cacheGetter, bindThis } from "@bfchain/util";
+import { REGEX_OBJECT, ROLE, RESPONSE_CODE, VERSION_USE, VERSION_TYPE, PACKAGE_OS, PACKAGE_TYPE, TASK_TYPE, PROMBLE_TYPE } from "../../common";
+import { RuleCheckOption } from "./ruleCheckOption";
+import { UserDB } from "../../db/userDB";
+import * as fs from "fs";
 @Injectable()
 export class CheckRule {
     constructor(private _userDB: UserDB) {}
@@ -14,20 +13,20 @@ export class CheckRule {
      */
     @bindThis
     async nodeInsert(arg: any) {
-        await this.notEmptyArray(arg)
+        await this.notEmptyArray(arg);
         for (const nodeInfo of arg) {
             await this.object(nodeInfo).catch((e) => {
-                throw `array element ${e}`
-            })
+                throw `array element ${e}`;
+            });
             await this.stringOfLengthGT0(nodeInfo.ip).catch((e) => {
-                throw `array element's attributes ip:${e}`
-            })
+                throw `array element's attributes ip:${e}`;
+            });
             // await this.node_netType(nodeInfo.netType).catch(e => {
             //     throw `array element's attributes netType:${e}`;
             // });
             await this.notEmptyStringArray(nodeInfo.secrets).catch((e) => {
-                throw `array element's attributes secrets:${e}`
-            })
+                throw `array element's attributes secrets:${e}`;
+            });
         }
     }
 
@@ -37,21 +36,21 @@ export class CheckRule {
      */
     @bindThis
     async nodeUpdate_newInfo(arg: any) {
-        await this.object(arg)
-        if (Object.hasOwnProperty.call(arg, 'ip')) {
+        await this.object(arg);
+        if (Object.hasOwnProperty.call(arg, "ip")) {
             await this.stringOfLengthGT0(arg.ip).catch((e) => {
-                throw `attributes ip:${e}`
-            })
+                throw `attributes ip:${e}`;
+            });
         }
         // if (Object.hasOwnProperty.call(arg, "netType")) {
         //     await this.node_netType(arg.netType).catch(e => {
         //         throw `attributes netType:${e}`;
         //     });
         // }
-        if (Object.hasOwnProperty.call(arg, 'secrets')) {
+        if (Object.hasOwnProperty.call(arg, "secrets")) {
             await this.notEmptyStringArray(arg.secrets).catch((e) => {
-                throw `attributes secrets:${e}`
-            })
+                throw `attributes secrets:${e}`;
+            });
         }
     }
 
@@ -66,11 +65,11 @@ export class CheckRule {
      */
     @bindThis
     async notEmptyStringArray(arg: any) {
-        await this.notEmptyArray(arg)
+        await this.notEmptyArray(arg);
         for (const secret of arg) {
             await this.stringOfLengthGT0(secret).catch((e) => {
-                throw `element:${e}`
-            })
+                throw `element:${e}`;
+            });
         }
     }
     /**
@@ -80,11 +79,11 @@ export class CheckRule {
      */
     @bindThis
     async stringArray(arg: any) {
-        await this.array(arg)
+        await this.array(arg);
         for (const secret of arg) {
             await this.stringOfLengthGT0(secret).catch((e) => {
-                throw `element:${e}`
-            })
+                throw `element:${e}`;
+            });
         }
     }
     /**
@@ -93,7 +92,7 @@ export class CheckRule {
      */
     @bindThis
     async osString(arg: any) {
-        if (arg !== 'win32' && arg !== 'darwin' && arg !== 'linux') throw 'should be win32 or darwin or linux'
+        if (arg !== "win32" && arg !== "darwin" && arg !== "linux") throw "should be win32 or darwin or linux";
     }
 
     /**
@@ -102,7 +101,7 @@ export class CheckRule {
      */
     @bindThis
     async object(arg: any) {
-        if (Object.prototype.toString.call(arg) !== '[object Object]') throw 'should be an object'
+        if (Object.prototype.toString.call(arg) !== "[object Object]") throw "should be an object";
     }
 
     /**
@@ -111,7 +110,7 @@ export class CheckRule {
      */
     @bindThis
     async array(arg: any) {
-        if (Object.prototype.toString.call(arg) !== '[object Array]') throw 'should be an Array'
+        if (Object.prototype.toString.call(arg) !== "[object Array]") throw "should be an Array";
     }
 
     /**
@@ -120,7 +119,7 @@ export class CheckRule {
      */
     @bindThis
     async notEmptyArray(arg: any) {
-        if (Object.prototype.toString.call(arg) !== '[object Array]' || arg.length < 1) throw 'should be an Array not empty'
+        if (Object.prototype.toString.call(arg) !== "[object Array]" || arg.length < 1) throw "should be an Array not empty";
     }
 
     /**
@@ -129,8 +128,8 @@ export class CheckRule {
      */
     @bindThis
     async stringOfLengthGT0(arg: any) {
-        let result = typeof arg === 'string' && arg.length > 0
-        if (!result) throw 'should be a string of length greater than 0'
+        let result = typeof arg === "string" && arg.length > 0;
+        if (!result) throw "should be a string of length greater than 0";
     }
 
     /**
@@ -139,12 +138,12 @@ export class CheckRule {
      */
     @bindThis
     async numbergte0(arg: any) {
-        let result = true
-        if (typeof arg !== 'number') result = false
+        let result = true;
+        if (typeof arg !== "number") result = false;
         else {
-            result = arg >= 0
+            result = arg >= 0;
         }
-        if (!result) throw 'should be a number equal or greater than 0'
+        if (!result) throw "should be a number equal or greater than 0";
     }
 
     /**
@@ -154,10 +153,10 @@ export class CheckRule {
      */
     @bindThis
     async integerGte0(arg: any) {
-        let result = true
-        if (Number.isInteger(arg) === false) result = false
-        if (arg < 0) result = false
-        if (!result) throw 'should be a integer equal or greater than 0'
+        let result = true;
+        if (Number.isInteger(arg) === false) result = false;
+        if (arg < 0) result = false;
+        if (!result) throw "should be a integer equal or greater than 0";
     }
 
     /**
@@ -167,10 +166,10 @@ export class CheckRule {
      */
     @bindThis
     async integerGte1(arg: any) {
-        let result = true
-        if (Number.isInteger(arg) === false) result = false
-        if (arg < 1) result = false
-        if (!result) throw 'should be a integer equal or greater than 1'
+        let result = true;
+        if (Number.isInteger(arg) === false) result = false;
+        if (arg < 1) result = false;
+        if (!result) throw "should be a integer equal or greater than 1";
     }
 
     /**
@@ -180,10 +179,10 @@ export class CheckRule {
      */
     @bindThis
     async integerGte2(arg: any) {
-        let result = true
-        if (Number.isInteger(arg) === false) result = false
-        if (arg < 2) result = false
-        if (!result) throw 'should be a integer equal or greater than 2'
+        let result = true;
+        if (Number.isInteger(arg) === false) result = false;
+        if (arg < 2) result = false;
+        if (!result) throw "should be a integer equal or greater than 2";
     }
 
     /**
@@ -192,8 +191,8 @@ export class CheckRule {
      */
     @bindThis
     async text(arg: any) {
-        let result = typeof arg === 'string'
-        if (!result) throw 'should be a string'
+        let result = typeof arg === "string";
+        if (!result) throw "should be a string";
     }
 
     /**
@@ -203,9 +202,9 @@ export class CheckRule {
     @bindThis
     async i18n(arg: any) {
         //todo i18n翻译
-        await this.object(arg)
-        if (typeof arg['zh-Hans'] !== 'string') throw 'zh-Hans should be a string'
-        if (typeof arg['eng'] !== 'string') throw 'eng should be a string'
+        await this.object(arg);
+        if (typeof arg["zh-Hans"] !== "string") throw "zh-Hans should be a string";
+        if (typeof arg["eng"] !== "string") throw "eng should be a string";
     }
 
     /**
@@ -214,13 +213,13 @@ export class CheckRule {
      */
     @bindThis
     async version(arg: any) {
-        let result = true
-        if (typeof arg !== 'string') {
-            result = false
+        let result = true;
+        if (typeof arg !== "string") {
+            result = false;
         } else {
-            result = REGEX_OBJECT.VERSION.test(arg)
+            result = REGEX_OBJECT.VERSION.test(arg);
         }
-        if (!result) throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'"
+        if (!result) throw "should be a string following format like: '1.0.1' or 'v1.0.1' or 'V1.0.1'";
     }
 
     /**
@@ -229,28 +228,28 @@ export class CheckRule {
      */
     @bindThis
     async number1_2(arg: any) {
-        let result = true
-        if (typeof arg !== 'number') {
-            result = false
+        let result = true;
+        if (typeof arg !== "number") {
+            result = false;
         } else {
-            result = arg === 1 || arg === 2
+            result = arg === 1 || arg === 2;
         }
-        if (!result) throw 'should be a number between 1 and 2'
+        if (!result) throw "should be a number between 1 and 2";
     }
 
     @bindThis
     async setNodeAdmin(arg: any) {
-        await this.notEmptyArray(arg)
+        await this.notEmptyArray(arg);
         for (const ele of arg) {
             await this.object(ele).catch((e) => {
-                throw `array element ${e}`
-            })
+                throw `array element ${e}`;
+            });
             await this.stringOfLengthGT0(ele.ip).catch((e) => {
-                throw `array element's attributes ip:${e}`
-            })
+                throw `array element's attributes ip:${e}`;
+            });
             await this.array(ele.addresses).catch((e) => {
-                throw `array element's attributes addresses:${e}`
-            })
+                throw `array element's attributes addresses:${e}`;
+            });
         }
     }
 
@@ -260,8 +259,8 @@ export class CheckRule {
      */
     @bindThis
     async phoneNumberString(arg: any) {
-        const result = REGEX_OBJECT.PHONE_NUMBER_STRING.test(arg)
-        if (!result) throw 'should be a phone number'
+        const result = REGEX_OBJECT.PHONE_NUMBER_STRING.test(arg);
+        if (!result) throw "should be a phone number";
     }
 
     /**
@@ -270,8 +269,8 @@ export class CheckRule {
      */
     @bindThis
     async userPassword(arg: any) {
-        const result = REGEX_OBJECT.USER_PASSWORD.test(arg)
-        if (!result) throw 'should be a string containing uppercase letters lowercase letters and Numbers,length 6~12'
+        const result = REGEX_OBJECT.USER_PASSWORD.test(arg);
+        if (!result) throw "should be a string containing uppercase letters lowercase letters and Numbers,length 6~12";
     }
 
     /**
@@ -280,197 +279,203 @@ export class CheckRule {
      */
     @bindThis
     async userRole(arg: any) {
-        if (arg !== ROLE.ADMIN && arg !== ROLE.USER) throw 'should be admin or user'
+        if (arg !== ROLE.ADMIN && arg !== ROLE.USER) throw "should be admin or user";
     }
 
     @bindThis
     async file(arg: any) {
-        if (!arg || !fs.existsSync(arg.path)) throw 'should be a file'
+        if (!arg || !fs.existsSync(arg.path)) throw "should be a file";
     }
 
     @bindThis
     async stringOfLength2_12(arg: any) {
-        let result = typeof arg === 'string' && arg.length >= 2 && arg.length <= 12
-        if (!result) throw 'should be a string of length between 2~12'
+        let result = typeof arg === "string" && arg.length >= 2 && arg.length <= 12;
+        if (!result) throw "should be a string of length between 2~12";
     }
 
     @bindThis
     async stringOfLength1_2000(arg: any) {
-        let result = typeof arg === 'string' && arg.length >= 1 && arg.length <= 2000
-        if (!result) throw 'should be a string of length between 1~2000'
+        let result = typeof arg === "string" && arg.length >= 1 && arg.length <= 2000;
+        if (!result) throw "should be a string of length between 1~2000";
     }
 
     @bindThis
     async stringOfLength2_16(arg: any) {
-        let result = typeof arg === 'string' && arg.length >= 2 && arg.length <= 16
-        if (!result) throw 'should be a string of length between 2~16'
+        let result = typeof arg === "string" && arg.length >= 2 && arg.length <= 16;
+        if (!result) throw "should be a string of length between 2~16";
     }
 
     @bindThis
     async nodePassword(arg: any) {
-        let result = typeof arg === 'string' && arg.length >= 6 && arg.length <= 200
-        if (!result) throw 'should be a string of length between 6~200'
+        let result = typeof arg === "string" && arg.length >= 6 && arg.length <= 200;
+        if (!result) throw "should be a string of length between 6~200";
     }
 
     @bindThis
     async uniqueUserName(arg: any) {
-        const info = await this._userDB.model.findOne({ name: arg }, { _id: 0, name: 1 })
-        if (info) throw `${arg} already registered`
+        const info = await this._userDB.model.findOne({ name: arg }, { _id: 0, name: 1 });
+        if (info) throw `${arg} already registered`;
     }
 
     @bindThis
     async uniqueUserEmail(arg: any) {
-        const info = await this._userDB.model.findOne({ email: arg }, { _id: 0, email: 1 })
-        if (info) throw `${arg} already registered`
+        const info = await this._userDB.model.findOne({ email: arg }, { _id: 0, email: 1 });
+        if (info) throw `${arg} already registered`;
     }
 
     @bindThis
     async email(arg: any) {
-        const result = REGEX_OBJECT.EMAIL.test(arg)
-        if (arg && arg.length > 320) throw 'too long'
-        if (!result) throw 'should be a email'
+        const result = REGEX_OBJECT.EMAIL.test(arg);
+        if (arg && arg.length > 320) throw "too long";
+        if (!result) throw "should be a email";
     }
 
     @bindThis
     async host(arg: any) {
-        let result = typeof arg === 'string' && arg.length >= 7 && arg.length <= 40
-        if (!REGEX_OBJECT.HOST.test(arg)) result = false
-        if (!result) throw 'should be a host string'
+        let result = typeof arg === "string" && arg.length >= 7 && arg.length <= 40;
+        if (!REGEX_OBJECT.HOST.test(arg)) result = false;
+        if (!result) throw "should be a host string";
     }
 
     @bindThis
     async identityDatas(arg: any) {
         for (let address in arg) {
-            await this.stringOfLengthGT0(address)
-            const secret = arg[address]
+            await this.stringOfLengthGT0(address);
+            const secret = arg[address];
             await this.object(secret).catch((e) => {
-                throw `value:${e}`
-            })
+                throw `value:${e}`;
+            });
             await this.stringOfLengthGT0(secret.encryptedSecret).catch((e) => {
-                throw `encryptedSecret:${e}`
-            })
+                throw `encryptedSecret:${e}`;
+            });
             if (secret.secondKey) {
                 await this.stringOfLengthGT0(secret.encryptedSecondSecret).catch((e) => {
-                    throw `encryptedSecondSecret:${e}`
-                })
+                    throw `encryptedSecondSecret:${e}`;
+                });
             }
         }
     }
 
     @bindThis
     async packageType(arg: any) {
-        arg = Number(arg)
-        if (arg !== PACKAGE_TYPE.MOBILE && arg !== PACKAGE_TYPE.PC) throw 'should be 1 or 2'
+        arg = Number(arg);
+        if (!PACKAGE_TYPE[arg]) {
+            throw `PACKAGE_TYPE can not be ${arg}`;
+        }
     }
 
     @bindThis
     async packageOs(arg: any) {
         if (arg !== PACKAGE_OS.ANDROID && arg !== PACKAGE_OS.IOS && arg !== PACKAGE_OS.WIN32 && arg !== PACKAGE_OS.LINUX)
-            throw 'should be win32 or linux or ios or android'
+            throw "should be win32 or linux or ios or android";
     }
 
     @bindThis
     async versionUse(arg: any) {
-        arg = Number(arg)
-        if (arg !== VERSION_USE.BFCHAIN && arg !== VERSION_USE.UPGRADE) throw 'should be 1 or 2'
+        arg = Number(arg);
+        if (!VERSION_USE[arg]) {
+            throw `VERSION_USE can not be ${arg}`;
+        }
     }
 
     @bindThis
     async versionType(arg: any) {
-        arg = Number(arg)
-        if (arg !== VERSION_TYPE.BETA && arg !== VERSION_TYPE.STABLE) throw 'should be 1 or 2'
+        arg = Number(arg);
+        if (!VERSION_TYPE[arg]) {
+            throw `VERSION_TYPE can not be ${arg}`;
+        }
     }
 
     @bindThis
     async fileArrayNotEmpty(arg: any) {
-        if (!arg || !arg.length) throw 'should be a file array not empty'
-        await this.fileArray(arg)
+        if (!arg || !arg.length) throw "should be a file array not empty";
+        await this.fileArray(arg);
     }
 
     @bindThis
     async fileArray(arg: any) {
-        if (!arg || !(arg.length >= 0)) throw 'should be a file array'
+        if (!arg || !(arg.length >= 0)) throw "should be a file array";
         for (let file of arg) {
             await this.file(file).catch((e) => {
-                throw `element ${e}`
-            })
+                throw `element ${e}`;
+            });
         }
     }
 
     @bindThis
     async identities(arg: any) {
-        await this.object(arg)
+        await this.object(arg);
         for (let address in arg) {
-            await this.stringOfLengthGT0(address)
-            const secret = arg[address]
+            await this.stringOfLengthGT0(address);
+            const secret = arg[address];
             await this.object(secret).catch((e) => {
-                throw `value:${e}`
-            })
+                throw `value:${e}`;
+            });
             await this.stringOfLengthGT0(secret.key).catch((e) => {
-                throw `key:${e}`
-            })
+                throw `key:${e}`;
+            });
             if (secret.secondKey) {
                 await this.stringOfLengthGT0(secret.secondKey).catch((e) => {
-                    throw `secondKey:${e}`
-                })
+                    throw `secondKey:${e}`;
+                });
             }
         }
     }
 
     @bindThis
     async isBoolean(arg: any) {
-        if (typeof arg !== 'boolean') throw 'should be a boolean'
+        if (typeof arg !== "boolean") throw "should be a boolean";
     }
 
     @bindThis
     async bindIdentityData(arg: any) {
-        await this.object(arg)
+        await this.object(arg);
         for (let nodeId in arg) {
-            await this.stringOfLengthGT0(nodeId)
-            const identitiesId = arg[nodeId]
+            await this.stringOfLengthGT0(nodeId);
+            const identitiesId = arg[nodeId];
             await this.notEmptyStringArray(identitiesId).catch((e) => {
-                throw `value:${e}`
-            })
+                throw `value:${e}`;
+            });
         }
     }
 
     @bindThis
     async bindData(arg: any) {
-        await this.object(arg)
+        await this.object(arg);
         for (let email in arg) {
-            await this.stringOfLengthGT0(email)
-            const bindChains = arg[email]
+            await this.stringOfLengthGT0(email);
+            const bindChains = arg[email];
             await this.stringArray(bindChains).catch((e) => {
-                throw `value:${e}`
-            })
+                throw `value:${e}`;
+            });
         }
     }
 
     @bindThis
     async isString(arg: any) {
-        let result = typeof arg === 'string'
-        if (!result) throw 'should be a string'
+        let result = typeof arg === "string";
+        if (!result) throw "should be a string";
     }
 
     @bindThis
     async associateDatas(arg: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } }) {
-        await this.object(arg)
+        await this.object(arg);
         for (let nodeId in arg) {
-            await this.stringOfLengthGT0(nodeId)
-            const accounts = arg[nodeId]
+            await this.stringOfLengthGT0(nodeId);
+            const accounts = arg[nodeId];
             for (let address in accounts) {
-                await this.stringOfLengthGT0(address)
-                const secret = accounts[address]
+                await this.stringOfLengthGT0(address);
+                const secret = accounts[address];
                 await this.object(secret).catch((e) => {
-                    throw `value:${e}`
-                })
+                    throw `value:${e}`;
+                });
                 await this.stringOfLengthGT0(secret.key).catch((e) => {
-                    throw `key:${e}`
-                })
+                    throw `key:${e}`;
+                });
                 if (secret.secondKey) {
                     await this.stringOfLengthGT0(secret.secondKey).catch((e) => {
-                        throw `secondKey:${e}`
-                    })
+                        throw `secondKey:${e}`;
+                    });
                 }
             }
         }
@@ -478,71 +483,71 @@ export class CheckRule {
 
     @bindThis
     async taskType(arg: any) {
-        arg = Number(arg)
-        if (arg !== TASK_TYPE.SET_NODE_CONFIG) throw 'should be 0'
+        arg = Number(arg);
+        if (arg !== TASK_TYPE.SET_NODE_CONFIG) throw "should be 0";
     }
 
     @bindThis
     async isDate(arg: any) {
-        let result = arg instanceof Date
-        if (!result) throw 'should be a Date'
+        let result = arg instanceof Date;
+        if (!result) throw "should be a Date";
     }
 
     @bindThis
     async integer(arg: any) {
-        let result = true
-        if (Number.isInteger(arg) === false) result = false
-        if (!result) throw 'should be a integer'
+        let result = true;
+        if (Number.isInteger(arg) === false) result = false;
+        if (!result) throw "should be a integer";
     }
 
     @bindThis
     async problemticNodeType(arg: any) {
         if (arg !== PROMBLE_TYPE.BEHIND_HEIGHT && arg !== PROMBLE_TYPE.CPU && arg !== PROMBLE_TYPE.DISK && arg !== PROMBLE_TYPE.MEMORY)
-            throw 'should be a PROMBLE_TYPE'
+            throw "should be a PROMBLE_TYPE";
     }
 
     @bindThis
     async integer0to100(arg: any) {
-        let result = true
-        if (Number.isInteger(arg) === false) result = false
-        if (arg < 0 || arg > 100) result = false
-        if (!result) throw 'should be a integer between 0 to 100'
+        let result = true;
+        if (Number.isInteger(arg) === false) result = false;
+        if (arg < 0 || arg > 100) result = false;
+        if (!result) throw "should be a integer between 0 to 100";
     }
 
     @bindThis
     async integer1to72(arg: any) {
-        let result = true
-        if (Number.isInteger(arg) === false) result = false
-        if (arg < 1 || arg > 72) result = false
-        if (!result) throw 'should be a integer between 1 to 72'
+        let result = true;
+        if (Number.isInteger(arg) === false) result = false;
+        if (arg < 1 || arg > 72) result = false;
+        if (!result) throw "should be a integer between 1 to 72";
     }
 
     @bindThis
     async timeGTNow(arg: any) {
-        if (new Date(arg) <= new Date()) throw 'should be later than now'
+        if (new Date(arg) <= new Date()) throw "should be later than now";
     }
 
     @bindThis
     async nodeChangePassword(arg: any) {
-        await this.object(arg)
+        await this.object(arg);
         for (let nodeId in arg) {
-            await this.stringOfLengthGT0(nodeId)
-            const passwords = arg[nodeId]
+            await this.stringOfLengthGT0(nodeId);
+            const passwords = arg[nodeId];
             await this.object(passwords).catch((e) => {
-                throw `value:${e}`
-            })
+                throw `value:${e}`;
+            });
             await this.isString(passwords.oldPassword).catch((e) => {
-                throw `oldPassword:${e}`
-            })
+                throw `oldPassword:${e}`;
+            });
             await this.stringOfLengthGT0(passwords.newPassword).catch((e) => {
-                throw `newPassword:${e}`
-            })
+                throw `newPassword:${e}`;
+            });
             await this.isString(passwords.newEncryptedPassword).catch((e) => {
-                throw `newEncryptedPassword:${e}`
-            })
+                throw `newEncryptedPassword:${e}`;
+            });
             await this.identities(passwords.accounts).catch((e) => {
-                throw `accounts:${e}`
-            })
+                throw `accounts:${e}`;
+            });
         }
     }
 }
@@ -552,7 +557,7 @@ export class CheckModel {
     constructor(private _checkRule: CheckRule) {}
 
     private __createRuleCheckOption(checkFunctionArray: ((arg: any) => Promise<void>)[], errCodeArray?: RESPONSE_CODE[], optional?: boolean) {
-        return new RuleCheckOption(checkFunctionArray, errCodeArray, optional)
+        return new RuleCheckOption(checkFunctionArray, errCodeArray, optional);
     }
 
     @cacheGetter
@@ -606,9 +611,9 @@ export class CheckModel {
             taskType,
             problemticNodeType,
             integer0to100,
-        } = this._checkRule
+        } = this._checkRule;
 
-        const crco = this.__createRuleCheckOption
+        const crco = this.__createRuleCheckOption;
         /**规则数组 [检测用的函数,检测不通过时返回的错误码(可选),该参数是否选填(默认false,即必填)] */
         const ruleConfigs: { [apiTag in BFChainGodEyes.API_TAGS]: BFChainGodEyes.RuleOption } = {
             LOGIN: {
@@ -994,7 +999,7 @@ export class CheckModel {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
             },
-        }
-        return ruleConfigs
+        };
+        return ruleConfigs;
     }
 }

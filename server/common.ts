@@ -479,6 +479,7 @@ export enum IMPORT_STATUS {
 export enum VERSION_USE {
     BFCHAIN = 1, //节点程序
     UPGRADE = 2, //升级程序
+    GODEYES = 3, //上帝之眼
 }
 /**
  * 版本用途
@@ -488,6 +489,8 @@ export enum VERSION_TYPE {
     STABLE = 1,
     /**尝鲜版 */
     BETA = 2,
+    /**部署版 */
+    DEPLOY = 3,
 }
 /**
  * 安装包所属平台

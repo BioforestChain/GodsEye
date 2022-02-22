@@ -317,20 +317,19 @@ export class LocalOp {
         let fileSaveRootPath = "";
         try {
             const { version, packageType, os, use, versionType, content, height, gensisBlockSignature } = ctx.request.body;
-            const useDir = Number(use) === VERSION_USE.UPGRADE ? "upgrade" : "bfchain";
-            if (Number(use) === VERSION_USE.BFCHAIN && !gensisBlockSignature)
+            const _use = Number(use);
+            const useDir = _use === VERSION_USE.UPGRADE ? "upgrade" : "bfchain";
+            if (_use === VERSION_USE.BFCHAIN && !gensisBlockSignature) {
                 throw new BadRequestError(ctx, RESPONSE_CODE.COMMON_REQUEST_ARGS_UNQUALIFIED, `gensisBlockSignature should be a string`);
+            }
             const versionFormatStr = this.__baseUtil.getVersion(version);
             let chainTag = "";
             if (gensisBlockSignature) chainTag = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature);
-            fileSaveRootPath = path.join(
-                process.cwd(),
-                `/packages/${os}/${useDir}${Number(use) === VERSION_USE.UPGRADE ? "" : "/" + chainTag}/${versionFormatStr}/`
-            );
+            fileSaveRootPath = path.join(process.cwd(), `/packages/${os}/${useDir}${_use === VERSION_USE.UPGRADE ? "" : "/" + chainTag}/${versionFormatStr}/`);
             const packageSavePath = path.join(fileSaveRootPath, "./package");
             const pictureSavePath = path.join(fileSaveRootPath, "./picture");
             const { name } = ctx.userInfo!;
-            if (Number(use) === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+            if (_use === VERSION_USE.BFCHAIN && !this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
             const versionNumber = this.__baseUtil.getVersionNumber(version);
             const isExistVersion = await this.__versionDB.model.findOne({ os, use, versionNumber, gensisBlockSignature }, { _id: false, versionNumber: 1 });
