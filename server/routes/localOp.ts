@@ -165,9 +165,11 @@ export class LocalOp {
         delete query["limit"];
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit);
         for (let info of infos) {
+            console.log({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: { $in: [ROLE.ADMIN, ROLE.OPERATION] } })
             const users = await this.__userDB.model
                 .find({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: { $in: [ROLE.ADMIN, ROLE.OPERATION] } }, { _id: 0, email: 1, name: 1 })
                 .lean();
+                console.log(users.length)
             info.manager = users;
         }
         const count = await this.__gensisBlockInfoDB.getCounts(query);

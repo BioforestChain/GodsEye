@@ -34,7 +34,7 @@
 #### android
 
     - Windows + R 打开 mstsc
-    - 地址： 192.168.111.226
+    - 地址： 192.168.111.146
     - 账号： IFMCHAIN\android
     - 密码： Passw0rd
     - 项目地址E:/godeyes
