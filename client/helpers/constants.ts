@@ -30,6 +30,8 @@ export const AnimationDuration = '175ms'
 // ]
 
 export enum USER_ROLE {
+  //运维
+  Operation = 8,
   // 开发者
   Developer = 4,
   // 链管理员

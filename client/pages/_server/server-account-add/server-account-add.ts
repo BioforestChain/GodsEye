@@ -20,6 +20,7 @@ export class ServerAccountAdd implements ViewWillEnter {
   roles = [
     { label: '管理员', value: USER_ROLE.ChainAdmin },
     { label: '开发者', value: USER_ROLE.Developer },
+    { label: '运维', value: USER_ROLE.Operation },
   ]
   public form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),

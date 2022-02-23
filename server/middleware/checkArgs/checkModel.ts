@@ -279,7 +279,10 @@ export class CheckRule {
      */
     @bindThis
     async userRole(arg: any) {
-        if (arg !== ROLE.ADMIN && arg !== ROLE.USER) throw "should be admin or user";
+        arg = Number(arg);
+        if (!ROLE[arg]) {
+            throw `ROLE can not be ${arg}`;
+        }
     }
 
     @bindThis

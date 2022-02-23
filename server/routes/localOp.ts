@@ -166,7 +166,7 @@ export class LocalOp {
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit);
         for (let info of infos) {
             const users = await this.__userDB.model
-                .find({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: ROLE.ADMIN }, { _id: 0, email: 1, name: 1 })
+                .find({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: { $in: [ROLE.ADMIN, ROLE.OPERATION] } }, { _id: 0, email: 1, name: 1 })
                 .lean();
             info.manager = users;
         }
@@ -254,7 +254,9 @@ export class LocalOp {
             const users = await this.__userDB.model.find({ email: { $in: emails } }, { _id: 0, email: 1, role: 1, bindingGensisBlockSignatures: 1 });
             if (role !== ROLE.SUPER_ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED);
             for (const user of users) {
-                if (user.role !== ROLE.ADMIN) throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin`);
+                if (user.role !== ROLE.ADMIN && user.role !== ROLE.OPERATION) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.PERMISSION_DENIED, `${user.email} should be admin or operation`);
+                }
             }
             const userInfos: any[] = [];
             //删除不存在的gensisBlockSignature
