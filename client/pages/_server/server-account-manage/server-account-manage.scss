@@ -44,11 +44,11 @@ server-account-manage {
               font-weight: $semi-regular;
               border-radius: 0.75rem;
               border: 1px solid rgba(54, 74, 254, 0.2);
-              font-size: .83333rem;
+              font-size: 0.83333rem;
               color: #364afe;
               padding: 0 $size-8;
               margin-left: $size-8;
-               &.role-superAdmin {
+              &.role-superAdmin {
                 border: 1px solid #364afe20;
                 color: $color-main;
               }
@@ -56,7 +56,12 @@ server-account-manage {
                 border: 1px solid rgba(255, 145, 53, 0.2);
                 color: $color-label1;
               }
-              &.role-developer ,&.status-chain-bound{
+              &.role-om {
+                border: 1px solid rgba(163, 64, 202, 0.2);
+                color: $color-label3;
+              }
+              &.role-developer,
+              &.status-chain-bound {
                 border: 1px solid rgba(64, 202, 89, 0.2);
                 color: $color-label2;
               }

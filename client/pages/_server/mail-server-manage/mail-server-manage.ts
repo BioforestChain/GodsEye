@@ -24,6 +24,7 @@ export class MailServerManage implements ViewWillEnter {
   ) {}
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   userIsChainAdmin = this.appService.userIsChainAdmin
+  userIsOM = this.appService.userIsOM
   serverInfo: ServerInfo = this.appService.getServerInfo()
   loading = false
   get canSubmit() {

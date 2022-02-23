@@ -36,6 +36,8 @@ export class ServerAccountDetail implements ViewWillEnter {
         return 'admin'
       case USER_ROLE.SuperAdmin:
         return 'superAdmin'
+      case USER_ROLE.OM:
+        return 'om'
       default:
         return 'unknown'
     }
@@ -43,17 +45,17 @@ export class ServerAccountDetail implements ViewWillEnter {
   // get isChainBound() {
   //   return this.userInfo && this.userInfo.bindingGensisBlockSignatures && this.userInfo.bindingGensisBlockSignatures.length > 0
   // }
-  get canManageChain(){
-    if(!this.userInfo) {
+  get canManageChain() {
+    if (!this.userInfo) {
       return false
     }
-    if ( this.userInfo.role === USER_ROLE.Developer ) {
+    if (this.userInfo.role === USER_ROLE.Developer) {
       return false
     }
-    if ( this.isMe) {
+    if (this.isMe) {
       return false
     }
-    if(this.appService.userIsSuperAdmin){
+    if (this.appService.userIsSuperAdmin) {
       return true
     }
   }
@@ -64,7 +66,7 @@ export class ServerAccountDetail implements ViewWillEnter {
     if (!user.magics || user.magics.length === 0) {
       return undefined
     }
-    return user.magics.map(x => {
+    return user.magics.map((x) => {
       const n = x.substring(x.indexOf('_') + 1, x.lastIndexOf('_'))
       const m = x.substring(x.lastIndexOf('_') + 1)
       return `${n} - ${m}`
@@ -98,7 +100,7 @@ export class ServerAccountDetail implements ViewWillEnter {
     } else {
       this.snackBar.error(`r_${res.code}`)
       // 开发者登录直接就到这个界面了，如果直接后退就到登录了。
-      if(!this.appService.userIsDeveloper){
+      if (!this.appService.userIsDeveloper) {
         this.nav.back()
       }
     }
@@ -107,56 +109,62 @@ export class ServerAccountDetail implements ViewWillEnter {
     this.nav.navigateForward(['server', 'account-chain-bind', this.userInfo.email, 'detail'])
   }
   gotoModifyPassword() {
-    this.nav.navigateForward(['server','login-reset','null'])
+    this.nav.navigateForward(['server', 'login-reset', 'null'])
   }
   deleteUser() {
-    if(!this.userInfo){
+    if (!this.userInfo) {
       return
     }
-    const sub = this.confirm.open({
-      type: 'regular',
-      content: 'a_confirmUserDelete',
-      btn1: 'cancel',
-      btn2: 'confirm',
-      // highlight
-    }).afterClosed().subscribe(async status => {
-      sub.unsubscribe()
-      if (status) {
-        // 判断是否绑定链
-        if (this.userInfo.bindingGensisBlockSignatures.length > 0) {
-          const sub2 = this.confirm.open({
-            type: 'regular',
-            content: '该管理员已绑定链，确定删除吗？',
-            btn1: 'cancel',
-            btn2: 'confirm',
-            // highlight
-          }).afterClosed().subscribe(async status => {
-            sub2.unsubscribe()
-            if (status) {
-              this.loading = true
-              const res = await this.api.delUser({ email: this.email })
-              this.loading = false
-              if (res.code === 0) {
-                this.snackBar.success(`a_deleteUserSuccess`)
-                this.nav.back()
-              } else {
-                this.snackBar.error(`r_${res.code}`)
-              }
-            }
-          })
-        } else {
-          this.loading = true
-          const res = await this.api.delUser({ email: this.email })
-          this.loading = false
-          if (res.code === 0) {
-            this.snackBar.success(`a_deleteUserSuccess`)
-            this.nav.back()
+    const sub = this.confirm
+      .open({
+        type: 'regular',
+        content: 'a_confirmUserDelete',
+        btn1: 'cancel',
+        btn2: 'confirm',
+        // highlight
+      })
+      .afterClosed()
+      .subscribe(async (status) => {
+        sub.unsubscribe()
+        if (status) {
+          // 判断是否绑定链
+          if (this.userInfo.bindingGensisBlockSignatures.length > 0) {
+            const sub2 = this.confirm
+              .open({
+                type: 'regular',
+                content: '该管理员已绑定链，确定删除吗？',
+                btn1: 'cancel',
+                btn2: 'confirm',
+                // highlight
+              })
+              .afterClosed()
+              .subscribe(async (status) => {
+                sub2.unsubscribe()
+                if (status) {
+                  this.loading = true
+                  const res = await this.api.delUser({ email: this.email })
+                  this.loading = false
+                  if (res.code === 0) {
+                    this.snackBar.success(`a_deleteUserSuccess`)
+                    this.nav.back()
+                  } else {
+                    this.snackBar.error(`r_${res.code}`)
+                  }
+                }
+              })
           } else {
-            this.snackBar.error(`r_${res.code}`)
+            this.loading = true
+            const res = await this.api.delUser({ email: this.email })
+            this.loading = false
+            if (res.code === 0) {
+              this.snackBar.success(`a_deleteUserSuccess`)
+              this.nav.back()
+            } else {
+              this.snackBar.error(`r_${res.code}`)
+            }
           }
         }
-      }
-    })
+      })
   }
   logout() {
     const sub = this.confirm
@@ -168,7 +176,7 @@ export class ServerAccountDetail implements ViewWillEnter {
         btn2: 'confirm',
       })
       .afterClosed()
-      .subscribe(async res => {
+      .subscribe(async (res) => {
         sub.unsubscribe()
         if (res) {
           this.api.logout()
