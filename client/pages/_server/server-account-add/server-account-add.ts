@@ -20,6 +20,7 @@ export class ServerAccountAdd implements ViewWillEnter {
   roles = [
     { label: '管理员', value: USER_ROLE.ChainAdmin },
     { label: '开发者', value: USER_ROLE.Developer },
+    { label: '运维', value: USER_ROLE.OM },
   ]
   public form = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(12), Validators.minLength(2)]),
@@ -37,14 +38,14 @@ export class ServerAccountAdd implements ViewWillEnter {
     private loadingController: LoadingController
   ) {}
   get canAssociateChain() {
-    if (this.newAccountRole === USER_ROLE.ChainAdmin) {
+    if (this.newAccountRole === USER_ROLE.ChainAdmin || this.newAccountRole===USER_ROLE.OM) {
       return true
     }
     return false
   }
   ionViewWillEnter() {
     if (this.appService.userIsSuperAdmin) {
-    } else if (this.appService.userIsChainAdmin) {
+    } else if (this.appService.userIsChainAdmin || this.appService.userIsOM) {
       this.roles = [{ label: '开发者', value: USER_ROLE.Developer }]
       this.form.controls['role'].setValue(USER_ROLE.Developer)
     } else {

@@ -130,6 +130,9 @@ export class AppService {
   get userIsChainAdmin() {
     return this.userInfo && this.userInfo.role === USER_ROLE.ChainAdmin
   }
+  get userIsOM() {
+    return this.userInfo && this.userInfo.role === USER_ROLE.OM
+  }
   get userIsSuperAdmin() {
     return this.userInfo && this.userInfo.role === USER_ROLE.SuperAdmin
   }

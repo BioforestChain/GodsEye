@@ -32,7 +32,7 @@
         <div>通知管理</div>
         <span class="i-icon icon_more"></span>
       </a>
-      <a *ngIf="appService.userIsSuperAdmin || appService.userIsChainAdmin" class="menu-item" routerLink="/server/authorization-management" routerDirection="forward">
+      <a *ngIf="appService.userIsSuperAdmin || appService.userIsChainAdmin || appService.userIsOM" class="menu-item" routerLink="/server/authorization-management" routerDirection="forward">
         <div>
           授权管理
           <span class="error-empty-authkey" *ngIf="!hasAuthorizationKey">当前密钥为空，无法授权</span>

@@ -9,7 +9,7 @@
     <div class="header">{{ serverInfo.name }}</div>
     <div class="ip">IP: {{ serverInfo.host }}</div>
   </div>
-  <div class="button-only" *ngIf="userIsSuperAdmin || userIsChainAdmin">
+  <div class="button-only" *ngIf="userIsSuperAdmin || userIsChainAdmin || userIsOM">
     <button mat-button class="normal" routerLink="../shutdown" routerDirection="forward">{{ 'shutdownServer' | fanyi }}</button>
   </div>
 </ion-content>

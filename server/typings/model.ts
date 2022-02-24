@@ -3,6 +3,7 @@ type ToObjectOptions = import('mongoose').ToObjectOptions
 
 declare type MongoModel = import('mongoose').Connection & {
     modVersion: import('mongoose').Model<BFChainGodEyesMongoModel.VersionInfoMongoModel>
+    modPatchVersion: import('mongoose').Model<BFChainGodEyesMongoModel.PatchVersionMongoModel>
     modUser: import('mongoose').Model<BFChainGodEyesMongoModel.UserInfoMongoModel>
     modNode: import('mongoose').Model<BFChainGodEyesMongoModel.NodeInfoMongoModel>
     modGensisBlockInfo: import('mongoose').Model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>
@@ -27,6 +28,9 @@ declare namespace BFChainGodEyesMongoModel {
     //版本信息
     type VersionInfoInsertModel = BFChainGodEyes.Version
     type VersionInfoMongoModel = VersionInfoInsertModel & MongooseDocument
+    //补丁版本信息
+    type PatchVersionInsertModel = BFChainGodEyes.PatchVersion
+    type PatchVersionMongoModel = PatchVersionInsertModel & MongooseDocument
     //验证码信息
     type VerificationInfoInsertModel = BFChainGodEyes.VerificationCodeInfo
     type VerificationInfoMongoModel = VerificationInfoInsertModel & MongooseDocument

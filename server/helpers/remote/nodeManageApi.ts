@@ -1,14 +1,14 @@
-import { Injectable } from '@bfchain/util'
-import { logger } from '../../logger'
-import { WsManager } from './wsManager'
-import { CHAIN_API_PATH, RESPONSE_CODE, SYSTEMVERIFYTYPE, BCF_ERROR_CODE } from '../../common'
-import { CustomError } from '../moduleError/customError'
-import { EventEmitterPro } from '@bfchain/util'
+import { Injectable } from "@bfchain/util";
+import { logger } from "../../logger";
+import { WsManager } from "./wsManager";
+import { CHAIN_API_PATH, RESPONSE_CODE, SYSTEMVERIFYTYPE, BCF_ERROR_CODE } from "../../common";
+import { CustomError } from "../moduleError/customError";
+import { EventEmitterPro } from "@bfchain/util";
 
-@Injectable('NodeManageApi')
+@Injectable("NodeManageApi")
 export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedEvent> {
     constructor(private __wsManager: WsManager) {
-        super()
+        super();
     }
 
     /**
@@ -19,12 +19,12 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      */
     private async _request(hostname: string, port: number, data: any, api: CHAIN_API_PATH) {
         try {
-            const socket = await this.__wsManager.getSocket(hostname, port)
-            const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port)
-            if (!result.success) logger.debug(`request node ${api}`, result) //不成功才打日志
-            return result
+            const socket = await this.__wsManager.getSocket(hostname, port);
+            const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port);
+            if (!result.success) logger.debug(`request node ${api}`, result); //不成功才打日志
+            return result;
         } catch (e) {
-            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e.message || e)
+            throw new CustomError(RESPONSE_CODE.NODE_COMMUNICATION_ERROR, e.message || e);
         }
     }
 
@@ -38,9 +38,9 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      * @param gensisBlockSignature
      */
     async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, gensisBlockSignature: string) {
-        await this.isChainMatch(hostname, port, data, gensisBlockSignature)
-        this.emit('nodeRequest', hostname, gensisBlockSignature)
-        return this._request(hostname, port, data, api)
+        await this.isChainMatch(hostname, port, data, gensisBlockSignature);
+        this.emit("nodeRequest", hostname, gensisBlockSignature);
+        return this._request(hostname, port, data, api);
     }
 
     /**
@@ -56,14 +56,14 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
             port,
             {
                 verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
-                verifyKey: data.verifyKey || data.systemKey || data.systemKeyOld || '',
+                verifyKey: data.verifyKey || data.systemKey || data.systemKeyOld || "",
             },
             CHAIN_API_PATH.GET_SYSTEM_NODE_INFO
-        )
+        );
         if (!nodeSystemInfo.success && nodeSystemInfo.data && nodeSystemInfo.data.code === BCF_ERROR_CODE.SYSTEMKEY_INCORRECT) {
-            throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, `${hostname}:${port} systemkey incorrect`)
+            throw new CustomError(RESPONSE_CODE.NODE_PASSWORD_WRONG, `${hostname}:${port} systemkey incorrect`);
         } else if (!nodeSystemInfo.data.nodeInfo || nodeSystemInfo.data.nodeInfo.gensisBlockSignature !== gensisBlockSignature) {
-            throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH, `${hostname}:${port} gensisBlockSignature incorrect. local: ${gensisBlockSignature} `)
+            throw new CustomError(RESPONSE_CODE.CHAIN_NOT_MATCH, `${hostname}:${port} gensisBlockSignature incorrect. local: ${gensisBlockSignature} `);
         }
     }
 
@@ -74,9 +74,9 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      * @param gensisBlockSignature
      */
     async getHeight(hostname: string, port: number, password: string, gensisBlockSignature: string) {
-        const lsb = await this.request(hostname, port, { verifyKey: password }, CHAIN_API_PATH.GET_LAST_BLOCK, gensisBlockSignature)
-        if (!lsb.success) throw new Error('get node lastBlock error')
-        return lsb.data.height as number
+        const lsb = await this.request(hostname, port, { verifyKey: password }, CHAIN_API_PATH.GET_LAST_BLOCK, gensisBlockSignature);
+        if (!lsb.success) throw new Error("get node lastBlock error");
+        return lsb.data.height as number;
     }
 
     /**
@@ -93,20 +93,20 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
             { verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER, verifyKey: password },
             CHAIN_API_PATH.GET_SYSTEM_STATUS,
             gensisBlockSignature
-        )
-        if (!nodeStatus.success) throw new Error('get node systemStatus error')
-        const { memStatus, diskSpace, cpuUsage } = nodeStatus.data.systemStatus
-        const result: { memUsage: number; diskUsage: number; cpuUsage: number } = { memUsage: 0, diskUsage: 0, cpuUsage: 0 }
+        );
+        if (!nodeStatus.success) throw new Error("get node systemStatus error");
+        const { memStatus, diskSpace, cpuUsage } = nodeStatus.data.systemStatus;
+        const result: { memUsage: number; diskUsage: number; cpuUsage: number } = { memUsage: 0, diskUsage: 0, cpuUsage: 0 };
         if (memStatus) {
-            result.memUsage = Math.floor((1 - memStatus.freeMem / memStatus.totalmem) * 100)
+            result.memUsage = Math.floor((1 - memStatus.freeMem / memStatus.totalmem) * 100);
         }
         if (diskSpace) {
-            result.diskUsage = Math.floor((1 - diskSpace.free / diskSpace.size) * 100)
+            result.diskUsage = Math.floor((1 - diskSpace.free / diskSpace.size) * 100);
         }
         if (cpuUsage) {
-            result.cpuUsage = Math.floor(cpuUsage * 100)
+            result.cpuUsage = Math.floor(cpuUsage * 100);
         }
-        return { result, originData: nodeStatus.data }
+        return { result, originData: nodeStatus.data };
     }
 
     /**
@@ -121,34 +121,22 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
         hostname: string,
         port: number,
         secrets: {
-            key: string
-            secondKey?: string
+            key: string;
+            secondKey?: string;
         }[],
         systemKey: string,
         gensisBlockSignature: string
     ) {
-        if (secrets.length === 1) {
-            const secret = secrets[0]
+        const promiseArr = [];
+        for (let secret of secrets) {
             const args: {
-                systemKey: string
-                cryptoSecret: string
-                secondSecret?: string
-            } = { systemKey, cryptoSecret: secret.key }
-            if (secret.secondKey) args['secondSecret'] = secret.secondKey
-            const result = await this.request(hostname, port, args, CHAIN_API_PATH.BINDING_ACCOUNT, gensisBlockSignature)
-            return [result]
-        } else {
-            const promiseArr = []
-            for (let secret of secrets) {
-                const args: {
-                    systemKey: string
-                    cryptoSecret: string
-                    secondSecret?: string
-                } = { systemKey, cryptoSecret: secret.key }
-                if (secret.secondKey) args['secondSecret'] = secret.secondKey
-                promiseArr.push(this.request(hostname, port, args, CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI, gensisBlockSignature))
-            }
-            return await Promise.all(promiseArr)
+                systemKey: string;
+                cryptoSecret: string;
+                secondSecret?: string;
+            } = { systemKey, cryptoSecret: secret.key };
+            if (secret.secondKey) args["secondSecret"] = secret.secondKey;
+            promiseArr.push(this.request(hostname, port, args, CHAIN_API_PATH.SET_SYSTEM_DELEGATE_MULTI, gensisBlockSignature));
         }
+        return await Promise.all(promiseArr);
     }
 }

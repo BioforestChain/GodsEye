@@ -276,6 +276,38 @@ export class BaseUtil {
         }
         return totalCount
     }
+
+    /**
+     * 判断v1与v2的大小。前面的版本比较高返回1，后面比较高返回-1 相同返回0
+     * @param v1
+     * @param v2
+     */
+     compareVersion(v1: string, v2: string) {
+        if (v1[0] === "v" || v1[0] === "V") {
+            v1 = v1.substr(1);
+        }
+        if (v2[0] === "v" || v2[0] === "V") {
+            v2 = v2.substr(1);
+        }
+        if (v1 === v2) {
+            return 0;
+        }
+        const vs1 = v1.split(".").map((a) => parseInt(a));
+        const vs2 = v2.split(".").map((a) => parseInt(a));
+        const length = Math.min(vs1.length, vs2.length);
+        for (let i = 0; i < length; i++) {
+            if (vs1[i] > vs2[i]) {
+                return 1;
+            } else if (vs1[i] < vs2[i]) {
+                return -1;
+            }
+        }
+        if (length === vs1.length) {
+            return -1;
+        } else {
+            return 1;
+        }
+    }
 }
 
 export const baseUtil = new BaseUtil()

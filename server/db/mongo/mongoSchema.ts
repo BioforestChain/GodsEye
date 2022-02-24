@@ -1,5 +1,5 @@
-import { Schema, SchemaType } from 'mongoose'
-import { VERIFICATION_CODE_VALID_TIME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from '../../common'
+import { Schema, SchemaType } from "mongoose";
+import { VERIFICATION_CODE_VALID_TIME, CHAIN_DATA_ANALYSIS_DATA_VALID_TIME } from "../../common";
 // import { BFChainGodEyesMongoModel, MongoModel } from '../../typings/model'
 
 function initDataBase(mongoDb: MongoModel) {
@@ -11,7 +11,7 @@ function initDataBase(mongoDb: MongoModel) {
             versionNumber: { type: Number, required: true },
             use: { type: Number, default: 1, required: true }, //版本用途（1.节点程序 2.升级程序）
             packageType: { type: Number, default: 1, required: true }, //安装包类型(1.pc 2.mobile)
-            versionType: { type: Number, default: 1, required: true }, //版本类型（1.正式版 2.尝鲜版）
+            versionType: { type: Number, default: 1, required: true }, //版本类型（1.正式版 2.尝鲜版 3.部署版）
             height: { type: Number, required: true }, //更新高度
             totalSize: { type: Number, required: true }, //总大小（B）
             files: [new Schema({ name: String, hash: String, size: Number }, { _id: false })],
@@ -27,11 +27,28 @@ function initDataBase(mongoDb: MongoModel) {
             timestamps: true,
             versionKey: false,
         }
-    )
+    );
 
     // versionInfoSchema.index({ id: 1 });
-    versionInfoSchema.index({ versionNumber: -1, gensisBlockSignature: 1, use: 1, os: 1 }, { unique: true })
-    mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>('versions', versionInfoSchema)
+
+    versionInfoSchema.index({ versionNumber: -1, gensisBlockSignature: 1, use: 1, os: 1, versionType: 1 }, { unique: true });
+    mongoDb.modVersion = mongoDb.model<BFChainGodEyesMongoModel.VersionInfoMongoModel>("versions", versionInfoSchema);
+    // 版本信息表
+    const patchVersionInfoSchema = new Schema<BFChainGodEyesMongoModel.PatchVersionInsertModel>(
+        {
+            version: { type: String, required: true, index: true, unique: true },
+            info: { type: String, required: true, default: "" },
+            status: { type: Number, required: true, default: 0 },
+            type: { type: Number, required: true, default: 0 },
+            upgradeType: { type: Number, required: true },
+        },
+        {
+            timestamps: true,
+            versionKey: false,
+        }
+    );
+
+    mongoDb.modPatchVersion = mongoDb.model<BFChainGodEyesMongoModel.PatchVersionMongoModel>("patchVersions", patchVersionInfoSchema);
 
     /**链数据分析结果表 */
     const chainDataAnalysisResultSchema = new Schema<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
@@ -48,13 +65,13 @@ function initDataBase(mongoDb: MongoModel) {
         {
             versionKey: false,
         }
-    )
-    chainDataAnalysisResultSchema.index({ queryString: 1, index: 1 }, { unique: true })
-    chainDataAnalysisResultSchema.index({ expires: 1 }, { expires: `0ms` })
+    );
+    chainDataAnalysisResultSchema.index({ queryString: 1, index: 1 }, { unique: true });
+    chainDataAnalysisResultSchema.index({ expires: 1 }, { expires: `0ms` });
     mongoDb.modChainDataAnalysisResult = mongoDb.model<BFChainGodEyesMongoModel.ChainDataAnalysisResultModel>(
-        'chainDataAnalysisResult',
+        "chainDataAnalysisResult",
         chainDataAnalysisResultSchema
-    )
+    );
 
     /**验证码信息表 */
     const verificationCodeSchema = new Schema<BFChainGodEyesMongoModel.VerificationInfoInsertModel>(
@@ -71,10 +88,10 @@ function initDataBase(mongoDb: MongoModel) {
         {
             versionKey: false,
         }
-    )
-    verificationCodeSchema.index({ email: 1 }, { unique: true })
-    verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` })
-    mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>('verificationCodes', verificationCodeSchema)
+    );
+    verificationCodeSchema.index({ email: 1 }, { unique: true });
+    verificationCodeSchema.index({ createAt: 1 }, { expires: `${VERIFICATION_CODE_VALID_TIME}ms` });
+    mongoDb.modVerificationCode = mongoDb.model<BFChainGodEyesMongoModel.VerificationInfoMongoModel>("verificationCodes", verificationCodeSchema);
 
     /**节点管理配置 */
     const nodeManageConfigSchema = new Schema<BFChainGodEyesMongoModel.NodeManageConfigInsertModel>(
@@ -93,9 +110,9 @@ function initDataBase(mongoDb: MongoModel) {
             timestamps: true,
             minimize: false,
         }
-    )
-    nodeManageConfigSchema.index({ gensisBlockSignature: 1, name: 1 }, { unique: true })
-    mongoDb.modNodeManageConfig = mongoDb.model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>('nodeManageConfigs', nodeManageConfigSchema)
+    );
+    nodeManageConfigSchema.index({ gensisBlockSignature: 1, name: 1 }, { unique: true });
+    mongoDb.modNodeManageConfig = mongoDb.model<BFChainGodEyesMongoModel.NodeManageConfigMongoModel>("nodeManageConfigs", nodeManageConfigSchema);
 
     // 用户信息表
     const userSchema = new Schema<BFChainGodEyesMongoModel.UserInfoInsertModel>(
@@ -118,14 +135,14 @@ function initDataBase(mongoDb: MongoModel) {
             //     currentTime: () => Date.now(),
             // },
         }
-    )
+    );
 
     // userSchema.index({ email: 1 }, { unique: true })
-    userSchema.index({ name: 1 }, { unique: true })
-    userSchema.index({ uid: 1 }, { unique: true })
-    userSchema.index({ bindingGensisBlockSignatures: 1 })
-    userSchema.index({ email: 1, password: 1 }) //这个复合索引可以免费获得 email:1 索引,隐式索引
-    mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>('users', userSchema)
+    userSchema.index({ name: 1 }, { unique: true });
+    userSchema.index({ uid: 1 }, { unique: true });
+    userSchema.index({ bindingGensisBlockSignatures: 1 });
+    userSchema.index({ email: 1, password: 1 }); //这个复合索引可以免费获得 email:1 索引,隐式索引
+    mongoDb.modUser = mongoDb.model<BFChainGodEyesMongoModel.UserInfoMongoModel>("users", userSchema);
 
     // 节点信息表
     const nodeInfoSchema = new Schema<BFChainGodEyesMongoModel.NodeInfoInsertModel>(
@@ -146,11 +163,11 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
+    );
 
-    nodeInfoSchema.index({ hostname: 1, gensisBlockSignature: 1 }, { unique: true })
+    nodeInfoSchema.index({ hostname: 1, gensisBlockSignature: 1 }, { unique: true });
     // nodeInfoSchema.index({ gensisBlockSignature: 1, name: 1 }, { unique: true })//项目代码限制
-    mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>('nodes', nodeInfoSchema)
+    mongoDb.modNode = mongoDb.model<BFChainGodEyesMongoModel.NodeInfoMongoModel>("nodes", nodeInfoSchema);
 
     // 节点身份信息表
     const nodeIdentitySchema = new Schema<BFChainGodEyesMongoModel.NodeIdentityInsertModel>(
@@ -175,10 +192,10 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
+    );
 
-    nodeIdentitySchema.index({ address: 1, gensisBlockSignature: 1, creator: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true })
-    mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>('node_identity', nodeIdentitySchema)
+    nodeIdentitySchema.index({ address: 1, gensisBlockSignature: 1, creator: 1 /* , nodeCreator: 1, key: 1 */ }, { unique: true });
+    mongoDb.modNodeIdentity = mongoDb.model<BFChainGodEyesMongoModel.NodeIdentityMongoModel>("node_identity", nodeIdentitySchema);
 
     // 区块信息
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel>(
@@ -191,11 +208,11 @@ function initDataBase(mongoDb: MongoModel) {
             numberOfTransactions: { type: Number, required: true, default: 0 }, // 区块打包的交易数量
             payloadHash: { type: String, required: true }, // 区块处理交易 hash
             payloadLength: { type: Number, required: true }, // 区块处理的交易 hash 长度
-            previousBlockSignature: { type: String, required: false, default: '' }, // 上一个区块的 signature
+            previousBlockSignature: { type: String, required: false, default: "" }, // 上一个区块的 signature
             timestamp: { type: Number, required: true }, // 区块锻造的时间戳
-            totalAmount: { type: String, required: true, default: '0' }, // 区块内流通的资产数量
-            totalFee: { type: String, required: true, default: '0' }, // 区块内所有交易的手续费
-            reward: { type: String, required: true, default: '0' }, // 区块的锻造奖励
+            totalAmount: { type: String, required: true, default: "0" }, // 区块内流通的资产数量
+            totalFee: { type: String, required: true, default: "0" }, // 区块内所有交易的手续费
+            reward: { type: String, required: true, default: "0" }, // 区块的锻造奖励
             magic: { type: String, required: true }, // 区块所属的网络标识符
             remark: { type: Object, required: false }, // 区块的备注信息
             asset: { type: Object, require: true },
@@ -206,15 +223,15 @@ function initDataBase(mongoDb: MongoModel) {
         {
             toObject: {
                 transform: (doc, ret) => {
-                    ret.remark = ret.remark || {}
-                    ret.transactions = []
+                    ret.remark = ret.remark || {};
+                    ret.transactions = [];
                 },
             },
             _id: false,
         }
-    )
+    );
 
-    blockMongoSchema.index({ signature: 1 }, { unique: true })
+    blockMongoSchema.index({ signature: 1 }, { unique: true });
 
     /**授权文件 */
     const licenseSchema = new Schema<BFChainGodEyesMongoModel.LicenseMongoModel>(
@@ -234,7 +251,7 @@ function initDataBase(mongoDb: MongoModel) {
         {
             _id: false,
         }
-    )
+    );
 
     /**链信息表 */
     const gensisBlockInfoSchema = new Schema<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>(
@@ -250,8 +267,8 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
-    mongoDb.modGensisBlockInfo = mongoDb.model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>('gensisBlockInfo', gensisBlockInfoSchema)
+    );
+    mongoDb.modGensisBlockInfo = mongoDb.model<BFChainGodEyesMongoModel.GensisBlockAndLicenseMongoModel>("gensisBlockInfo", gensisBlockInfoSchema);
 
     /**缓存持久化表 */
     const cachePersistenceSchema = new Schema<BFChainGodEyesMongoModel.CachePersistenceMongoModel>(
@@ -263,9 +280,9 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
-    cachePersistenceSchema.index({ key: 1 }, { unique: true })
-    mongoDb.modCachePersistence = mongoDb.model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>('cachePersistence', cachePersistenceSchema)
+    );
+    cachePersistenceSchema.index({ key: 1 }, { unique: true });
+    mongoDb.modCachePersistence = mongoDb.model<BFChainGodEyesMongoModel.CachePersistenceMongoModel>("cachePersistence", cachePersistenceSchema);
 
     /**计划任务表 */
     const scheduledTaskSchema = new Schema<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>(
@@ -299,9 +316,9 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
-    scheduledTaskSchema.index({ groupId: 1 }, { unique: true })
-    mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>('scheduled_task', scheduledTaskSchema)
+    );
+    scheduledTaskSchema.index({ groupId: 1 }, { unique: true });
+    mongoDb.modScheduledTask = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskMongoModel>("scheduled_task", scheduledTaskSchema);
 
     /**计划任务记录表 */
     const scheduledTaskRecordSchema = new Schema<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>(
@@ -323,9 +340,9 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
-    scheduledTaskRecordSchema.index({ groupId: 1, nodeId: 1 }, { unique: true })
-    mongoDb.modScheduledTaskRecord = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>('scheduled_task_record', scheduledTaskRecordSchema)
+    );
+    scheduledTaskRecordSchema.index({ groupId: 1, nodeId: 1 }, { unique: true });
+    mongoDb.modScheduledTaskRecord = mongoDb.model<BFChainGodEyesMongoModel.ScheduledTaskRecordMongoModel>("scheduled_task_record", scheduledTaskRecordSchema);
 
     /**授权用的密码表 */
     const authorizationKeySchema = new Schema<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>(
@@ -336,9 +353,9 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
-    authorizationKeySchema.set('capped', { size: 1, max: 1 })
-    mongoDb.modAuthorizationKey = mongoDb.model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>('authorization_key', authorizationKeySchema)
+    );
+    authorizationKeySchema.set("capped", { size: 1, max: 1 });
+    mongoDb.modAuthorizationKey = mongoDb.model<BFChainGodEyesMongoModel.AuthorizationKeyMongoModel>("authorization_key", authorizationKeySchema);
 
     /**授权记录表 */
     const authorizeRecordSchema = new Schema<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>(
@@ -355,9 +372,9 @@ function initDataBase(mongoDb: MongoModel) {
             versionKey: false,
             timestamps: true,
         }
-    )
-    authorizeRecordSchema.index({ sequenceCode: 1 })
-    mongoDb.modAuthorizeRecord = mongoDb.model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>('authorize_record', authorizeRecordSchema)
+    );
+    authorizeRecordSchema.index({ sequenceCode: 1 });
+    mongoDb.modAuthorizeRecord = mongoDb.model<BFChainGodEyesMongoModel.AuthorizeRecordMongoModel>("authorize_record", authorizeRecordSchema);
 
     // 节点收益情况
     const nodeProfitSchema = new Schema<BFChainGodEyesMongoModel.NodeProfitMongoModel>(
@@ -374,9 +391,9 @@ function initDataBase(mongoDb: MongoModel) {
         {
             versionKey: false,
         }
-    )
-    nodeProfitSchema.index({ hostname: 1, gensisBlockSignature: 1, profitTime: 1 }, { unique: true })
-    mongoDb.modNodeProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeProfitMongoModel>('node_profit', nodeProfitSchema)
+    );
+    nodeProfitSchema.index({ hostname: 1, gensisBlockSignature: 1, profitTime: 1 }, { unique: true });
+    mongoDb.modNodeProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeProfitMongoModel>("node_profit", nodeProfitSchema);
     // 链总收益情况
     const nodeTotalProfitSchema = new Schema<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>(
         {
@@ -388,10 +405,10 @@ function initDataBase(mongoDb: MongoModel) {
         {
             versionKey: false,
         }
-    )
-    nodeTotalProfitSchema.index({ gensisBlockSignature: 1 }, { unique: true })
-    mongoDb.modNodeTotalProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>('node_total_profit', nodeTotalProfitSchema)
+    );
+    nodeTotalProfitSchema.index({ gensisBlockSignature: 1 }, { unique: true });
+    mongoDb.modNodeTotalProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>("node_total_profit", nodeTotalProfitSchema);
 
-    return mongoDb
+    return mongoDb;
 }
-export { initDataBase }
+export { initDataBase };

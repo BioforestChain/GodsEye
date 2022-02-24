@@ -288,6 +288,20 @@ declare namespace BFChainGodEyes {
         images: string[]
     }
 
+    /** 补丁版本信息 */
+    type PatchVersion = {
+        /**版本号 */
+        version: string;
+        /**版本信息 */
+        info: string;
+        /**版本状态 0: 尚未更新, 1:更新中, 2: 更新完成  */
+        status: number;
+        /**版本类型 0: 数据更新 */
+        type: number;
+        /**更新类型 0: 更新失败允许使用, 1: 影响失败不允许运行 */
+        upgradeType: number;
+    }
+
     type ScheduledTaskArg = {
         SET_NODE_CONFIG: { hostname: string; port: number; password: string; data: any; gensisBlockSignature: string }
     }

@@ -239,14 +239,16 @@ export class BaseOp {
                 throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST);
             }
             try {
-                //森严的阶级制度!
-                if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`;
-                // if (role === ROLE.SUPER_ADMIN) {
-                //     if (targetUser.role !== ROLE.ADMIN||targetUser.role !== ROLE.USER) throw 'should be user or admin'
-                //     else if
-                // } else {
-                //     throw `your role wrong`
-                // }
+                if (role === ROLE.SUPER_ADMIN) {
+                    // 超管可以删除任意账户
+                } else if (role === ROLE.ADMIN) {
+                    if (targetUser.role !== ROLE.SUPER_ADMIN) {
+                        // 管理员可以删除除了超管的用户
+                    }
+                } else {
+                    // 其他角色无法删除
+                    throw `target role:${targetUser.role},my role:${role}`;
+                }
             } catch (e) {
                 ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED;
                 throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e);
@@ -278,13 +280,16 @@ export class BaseOp {
                     throw new CustomError(RESPONSE_CODE.USER_NOT_EXIST);
                 }
                 try {
-                    //森严的阶级制度!
-                    if (targetUser.role >= role) throw `target role:${targetUser.role},my role:${role}`;
-                    // if (role === ROLE.SUPER_ADMIN) {
-                    //     if (targetUser.role !== ROLE.ADMIN) throw 'should be user or admin'
-                    // } else {
-                    //     throw `your role wrong`
-                    // }
+                    if (role === ROLE.SUPER_ADMIN) {
+                        // 超管可以删除任意账户
+                    } else if (role === ROLE.ADMIN) {
+                        if (targetUser.role !== ROLE.SUPER_ADMIN) {
+                            // 管理员可以删除除了超管的用户
+                        }
+                    } else {
+                        // 其他角色无法删除
+                        throw `target role:${targetUser.role},my role:${role}`;
+                    }
                 } catch (e) {
                     ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED;
                     throw new CustomError(RESPONSE_CODE.PERMISSION_DENIED, e);
@@ -350,11 +355,6 @@ export class BaseOp {
             if (!targetUser) {
                 logger.error(`not exist this user:${targetEmail}`);
                 throw `get user fail`;
-                // } else {
-                //     if (role === ROLE.ADMIN && targetUser.role !== ROLE.USER) {
-                //         logger.error(`permission denied:${role},${targetUser.role}`)
-                //         throw `get user fail`
-                //     }
             } else {
                 returnData = targetUser;
             }

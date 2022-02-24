@@ -14,5 +14,6 @@ export class ServerManage {
   constructor(private api: Api, private snackBar: SnackBar, private router: Router, private appService: AppService) {}
   userIsSuperAdmin = this.appService.userIsSuperAdmin
   userIsChainAdmin = this.appService.userIsChainAdmin
+  userIsOM = this.appService.userIsOM
   serverInfo: ServerInfo = this.appService.getServerInfo()
 }
