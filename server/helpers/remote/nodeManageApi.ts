@@ -17,9 +17,10 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      * @param data
      * @param api
      */
-    private async _request(hostname: string, port: number, data: any, api: CHAIN_API_PATH) {
+    private async _request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, upgradePort?: number) {
         try {
-            const socket = await this.__wsManager.getSocket(hostname, port);
+            const socket = upgradePort ? await this.__wsManager.getUpgradeSocket(hostname, upgradePort) : await this.__wsManager.getSocket(hostname, port);
+
             const result = await this.__wsManager.socketEmit(socket, api, data, hostname, port);
             if (!result.success) logger.debug(`request node ${api}`, result); //不成功才打日志
             return result;
@@ -37,10 +38,10 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      * @param nodePassword
      * @param gensisBlockSignature
      */
-    async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, gensisBlockSignature: string) {
+    async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, gensisBlockSignature: string, upgradePort?: number) {
         await this.isChainMatch(hostname, port, data, gensisBlockSignature);
         this.emit("nodeRequest", hostname, gensisBlockSignature);
-        return this._request(hostname, port, data, api);
+        return this._request(hostname, port, data, api, upgradePort);
     }
 
     /**

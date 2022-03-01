@@ -729,6 +729,15 @@ export class CheckModel {
                 data: crco([object]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),
             },
+            RESTART_NODE_BATCH: {
+                data: crco([object]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            UPDATE_UPGRADE: {
+                data: crco([object]),
+                gensisBlockSignature: crco([stringOfLengthGT0]),
+            },
+            GET_UPGRADE_VERSION: { data: crco([object]), gensisBlockSignature: crco([stringOfLengthGT0]) },
             CHANGE_NODE_PASSWORD_BATCH: {
                 data: crco([nodeChangePassword]),
                 gensisBlockSignature: crco([stringOfLengthGT0]),

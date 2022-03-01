@@ -328,6 +328,175 @@ export class RemoteOp {
     }
 
     /**
+     * 批量重启节点
+     */
+    @SetApiTag("RESTART_NODE_BATCH")
+    async restartNodeBatch(ctx: KoaContext<"RESTART_NODE_BATCH">) {
+        try {
+            const { data, gensisBlockSignature } = ctx.request.body;
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
+            const promiseArr = [];
+            const func = async (hostname: string, password: string): Promise<BFChainGodEyes.ApiReturnType> => {
+                const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, port: 1 });
+                if (!nodeInfo) {
+                    return {
+                        success: false,
+                        hostname,
+                        port: undefined,
+                        message: `cannot find this node:hostname ${hostname}`,
+                    };
+                }
+                const port = nodeInfo.port;
+                const upgradePort = nodeInfo.port + 4;
+                try {
+                    /**这里访问升级服务的重启 */
+                    return await this.__nodeManageApi.request(
+                        hostname,
+                        port,
+                        {
+                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                            verifyKey: password,
+                        },
+                        CHAIN_API_PATH.UPGRADE_RESTART_NODE,
+                        gensisBlockSignature,
+                        upgradePort
+                    );
+                } catch (e) {
+                    return {
+                        success: false,
+                        hostname,
+                        port: upgradePort,
+                        message: `connect error:hostname ${hostname} ${format(e)}`,
+                    };
+                }
+            };
+            for (const hostname in data) {
+                const password = data[hostname];
+                promiseArr.push(func(hostname, password));
+            }
+            const results = await Promise.all(promiseArr);
+            const respData = baseUtil.calcResult(results, "重启节点");
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature);
+            this.__logOpHelper.logOp(ctx, "重启节点操作成功", targetEmails, respData);
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData);
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `重启节点操作失败: ${err.message}`);
+            throw err;
+        }
+    }
+    /**
+     * 批量更新升级服务
+     */
+    @SetApiTag("UPDATE_UPGRADE")
+    async updateUpgradeBatch(ctx: KoaContext<"UPDATE_UPGRADE">) {
+        try {
+            const { data, gensisBlockSignature } = ctx.request.body;
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
+            const promiseArr = [];
+            const func = async (hostname: string, password: string): Promise<BFChainGodEyes.ApiReturnType> => {
+                const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, port: 1 });
+                if (!nodeInfo)
+                    return {
+                        success: false,
+                        hostname,
+                        port: undefined,
+                        message: `cannot find this node:hostname ${hostname}`,
+                    };
+                const port = nodeInfo.port;
+                const upgradePort = nodeInfo.port + 4;
+                try {
+                    return await this.__nodeManageApi.request(
+                        hostname,
+                        port,
+                        {
+                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                            verifyKey: password,
+                        },
+                        CHAIN_API_PATH.UPGRADE_VERSION,
+                        gensisBlockSignature,
+                        upgradePort
+                    );
+                } catch (e) {
+                    return {
+                        success: false,
+                        hostname,
+                        port: upgradePort,
+                        message: `connect error:hostname ${hostname} ${format(e)}`,
+                    };
+                }
+            };
+            for (const hostname in data) {
+                const password = data[hostname];
+                promiseArr.push(func(hostname, password));
+            }
+            const results = await Promise.all(promiseArr);
+            const respData = baseUtil.calcResult(results, "更新升级服务");
+            console.log(respData);
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature);
+            this.__logOpHelper.logOp(ctx, "更新升级服务操作成功", targetEmails, respData);
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData);
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `更新升级服务操作失败: ${err.message}`);
+            throw err;
+        }
+    }
+    /**
+     * 批量获取升级服务版本号
+     */
+    @SetApiTag("GET_UPGRADE_VERSION")
+    async getUpgradeVersionBatch(ctx: KoaContext<"GET_UPGRADE_VERSION">) {
+        try {
+            const { data, gensisBlockSignature } = ctx.request.body;
+            if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
+                throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
+            const promiseArr = [];
+            const func = async (hostname: string, password: string): Promise<BFChainGodEyes.ApiReturnType> => {
+                const nodeInfo = await this.__nodeDB.getOneData({ hostname, gensisBlockSignature }, {}, { _id: 0, hostname: 1, port: 1 });
+                if (!nodeInfo)
+                    return {
+                        success: false,
+                        hostname,
+                        port: undefined,
+                        message: `cannot find this node:hostname ${hostname}`,
+                    };
+                const port = nodeInfo.port;
+                const upgradePort = nodeInfo.port + 4;
+                try {
+                    return await this.__nodeManageApi.request(
+                        hostname,
+                        nodeInfo.port,
+                        {
+                            verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
+                            verifyKey: password,
+                        },
+                        CHAIN_API_PATH.UPGRADE_VERSION,
+                        gensisBlockSignature,
+                        upgradePort
+                    );
+                } catch (e) {
+                    return {
+                        success: false,
+                        hostname,
+                        port: nodeInfo.port,
+                        message: `connect error:hostname ${hostname} ${format(e)}`,
+                    };
+                }
+            };
+            for (const hostname in data) {
+                const password = data[hostname];
+                promiseArr.push(func(hostname, password));
+            }
+            const results = await Promise.all(promiseArr);
+            const respData = baseUtil.calcResult(results, "获取升级服务版本号");
+            const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature);
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData);
+        } catch (err) {
+            throw err;
+        }
+    }
+    /**
      * 批量修改密码
      */
     @SetApiTag("CHANGE_NODE_PASSWORD_BATCH")

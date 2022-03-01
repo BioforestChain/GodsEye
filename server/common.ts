@@ -318,6 +318,12 @@ export const API_OPTION = {
     DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: "/node/identity/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
     /**关闭节点 */
     CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: "/node/close/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    /**重启节点 */
+    RESTART_NODE_BATCH: { method: HTTP_METHODS.POST, path: "/node/restart/batch", auth: ROLE.SUPER_ADMIN_AND_OPERATION },
+    /**升级更新服务 */
+    UPDATE_UPGRADE: { method: HTTP_METHODS.POST, path: "/node/upgrade/update", auth: ROLE.SUPER_ADMIN_AND_OPERATION },
+    /**获取更新服务的版本号 */
+    GET_UPGRADE_VERSION: { method: HTTP_METHODS.POST, path: "/node/upgrade/version", auth: ROLE.SUPER_ADMIN_AND_OPERATION },
     /**代理节点 */
     PROXY_NODE: { method: HTTP_METHODS.POST, path: "/node/proxy", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
     /**批量修改节点密码 */
@@ -442,6 +448,9 @@ export enum CHAIN_API_PATH {
     GET_LAST_BLOCK = "get/api/basic/getLastBlock",
     GET_SYSTEM_STATUS = "post/api/system/systemStatus",
     GET_FORGING_REWARDS_BY_TIMESTAMP = "post/api/basic/getForgingRewardsByTimestamp",
+    UPGRADE_RESTART_NODE = "post/restart",
+    UPGRADE_VERSION = "post/upgradeVersion",
+    UPGRADE_UPDATE = "post/upgradeSelf",
     // GET_SYSTEM_ADMIN = 'post/api/system/getSystemAdmin',
     // RESET_SYSTEM_ADMIN = 'post/api/system/resetSystemAdmin',
     // VERIFY_SYSTEM_KEY = 'post/api/system/verifySystemKey',
