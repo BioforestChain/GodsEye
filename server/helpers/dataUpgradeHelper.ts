@@ -52,7 +52,7 @@ export class PatchHelper {
     }
 
     async upgrade() {
-        logger.debug(`${version}`);
+        logger.debug(`---------------- godeyes version:${version} ----------------`);
         for (const { versionInfo, method } of this.versionsArray) {
             if (baseUtil.compareVersion(version, versionInfo.version) >= 0) {
                 logger.debug(`当前版本号为 ${version}, 更新版本为 ${versionInfo.version}, 需要更新`);
