@@ -34,6 +34,7 @@ import { NodeAdd } from './node-add/node-add'
 import { NodeDetail } from './node-detail/node-detail'
 import { NodeBatchDelete } from './node-batch-delete/node-batch-delete'
 import { NodeShutdown } from './node-shutdown/node-shutdown'
+import { NodeRestart } from './node-restart/node-restart'
 import { NodeChangePassword } from './node-change-password/node-change-password'
 import { NodeService } from './node.service'
 import { NodeInvalid } from './node-invalid/node-invalid'
@@ -59,6 +60,7 @@ import { NodeStatReward } from './node-stat-reward/node-stat-reward'
 import { NodeStatRealtimeStatus } from './node-stat-realtime-status/node-stat-realtime-status'
 import { NodeStatAlert } from './node-stat-alert/node-stat-alert'
 import { NodeStatService } from './node-stat.service'
+import { NodeUpdateService } from './node-update-service/node-update-service'
 
 const routes: Routes = [
   {
@@ -68,6 +70,7 @@ const routes: Routes = [
       { path: 'list', component: NodeList },
       { path: 'add/:type', component: NodeAdd },
       { path: 'shutdown', component: NodeShutdown },
+      { path: 'restart', component: NodeRestart },
       { path: 'change-password/:id', component: NodeChangePassword },
       { path: 'detail/:id', component: NodeDetail },
       { path: 'identity-detail/:id/:address', component: NodeIdentityDetail },
@@ -83,6 +86,7 @@ const routes: Routes = [
       { path: 'da-query-transaction/:type', component: NodeDaQueryTransaction },
       { path: 'da-reward-detail/:type', component: NodeDaRewardDetail },
       { path: 'update', component: NodeUpdate },
+      { path: 'update-service', component: NodeUpdateService },
       { path: 'identity/:id', component: NodeIdentity },
       { path: 'identity-all', component: NodeIdentityAll },
       { path: 'identity-associate/:from', component: NodeIdentityAssociate },
@@ -98,16 +102,13 @@ const routes: Routes = [
 ]
 
 @NgModule({
-  entryComponents: [
-    ...NodeComponents,
-    ...NodeListComponent,
-    NodeDaQueryTransactionDetail
-  ],
+  entryComponents: [...NodeComponents, ...NodeListComponent, NodeDaQueryTransactionDetail],
   declarations: [
     NodeComponent,
     NodeList,
     NodeAdd,
     NodeShutdown,
+    NodeRestart,
     NodeChangePassword,
     NodeDetail,
     NodeBatchDelete,
@@ -122,6 +123,7 @@ const routes: Routes = [
     NodeDaQueryTransaction,
     NodeDaRewardDetail,
     NodeUpdate,
+    NodeUpdateService,
     NodeIdentity,
     NodeIdentityAll,
     NodeDaQueryTransactionDetail,
@@ -134,7 +136,7 @@ const routes: Routes = [
     NodeStatRealtimeStatus,
     NodeStatAlert,
     ...NodeComponents,
-    ...NodeListComponent
+    ...NodeListComponent,
   ],
   imports: [
     IonicModule,

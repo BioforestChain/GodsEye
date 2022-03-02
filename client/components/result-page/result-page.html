@@ -3,18 +3,31 @@
     <ion-buttons slot="start">
       <i-backbutton [preventDefault]="true" (click)="back()"></i-backbutton>
     </ion-buttons>
-    <ion-title>绑定完成</ion-title>
+    <ion-title>{{title}}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div *ngIf="type === 1">
     <div class="result-page type-1" *ngIf="step === 1">
-      <div class="bg-finish">绑定完成</div>
+      <div class="bg-finish">{{title}}</div>
       <ul>
         <li *ngFor="let item of result.selectedList">
           {{ item }}
           <p>成功：{{ result.successNodeList[item].length }}，失败：{{ result.failNodeList[item].length }}</p>
+        </li>
+      </ul>
+      <button mat-button class="normal" (click)="back()">完成</button>
+    </div>
+  </div>
+
+  <div *ngIf="type === 2">
+    <div class="result-page type-1" *ngIf="step === 1">
+      <div class="bg-finish">{{title}}</div>
+      <ul>
+        <li *ngFor="let item of result.successInfo">
+          {{ item.hostname }}
+          <p>{{ upgradeServiceTypes[item.data.status]}}</p>
         </li>
       </ul>
       <button mat-button class="normal" (click)="back()">完成</button>
