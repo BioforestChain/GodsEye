@@ -68,6 +68,12 @@
   &.menu-checkpassword {
     @include m(checkpassword);
   }
+  &.menu-chongqi {
+    @include m(chongqi, 45, 45);
+  }
+  &.menu-gengx {
+    @include m(gengx, 45, 45);
+  }
   &.icon_account_18 {
     @include a(icon_account_18, 18, 18)
   }

@@ -1,3 +1,12 @@
+@mixin m1($url, $width: 60, $height: 60) {
+  background-image: url('/assets/imgs/menu/icon_jingangqu_' + $url + '.png');
+  background-image: image-set(
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '.png') 1x,
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '@2x.png') 2x,
+    url('/assets/imgs/menu/icon_jingangqu_' + $url + '@3x.png') 3x
+  );
+}
+
 node-list {
   ion-toolbar.shadow {
     box-shadow: 0 2px 7px 0 rgba(21, 22, 26, 0.1);
@@ -27,14 +36,14 @@ node-list {
           overflow: unset;
           .mat-tab-labels {
             width: fit-content;
-            padding: 0 .6rem;
+            padding: 0 0.6rem;
             height: fit-content;
             align-items: baseline;
           }
         }
         .mat-tab-label {
           font-size: $size-16;
-          padding: 1rem .75rem 1.5rem;
+          padding: 1rem 0.75rem 1.5rem;
           color: $color-gray;
           opacity: 1;
         }
@@ -49,7 +58,7 @@ node-list {
           padding: 0 3.65rem;
           box-sizing: border-box;
           background-clip: content-box;
-          bottom: .33rem;
+          bottom: 0.33rem;
           background-color: $color-main !important;
         }
       }
@@ -110,7 +119,7 @@ node-list {
         //width: $size-8;
         //height: $size-8;
         color: #fff;
-        padding: .17rem .5rem;
+        padding: 0.17rem 0.5rem;
         border-radius: 5rem;
         background: $color-danger;
         font-size: 0.8333rem;
@@ -132,7 +141,7 @@ node-list {
       }
     }
     .menu-list {
-      margin-right: .5rem;
+      margin-right: 0.5rem;
       background-repeat: no-repeat;
       background-position: center 0.25rem;
       background-size: 3.67rem 3.67rem;
@@ -146,8 +155,8 @@ node-list {
         height: $size-8;
         border-radius: $size-8;
         background: $color-danger;
-        top: .5rem;
-        right: .2rem;
+        top: 0.5rem;
+        right: 0.2rem;
       }
     }
     .to-top {
@@ -177,76 +186,37 @@ node-list {
     .menu-list {
       cursor: pointer;
       &.update-node {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_upgrade.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_upgrade.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_upgrade@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_upgrade@3x.png) 3x
-        );
+        @include m1(upgrade);
+      }
+      &.update-service {
+        @include m1(gengx);
       }
       &.close-node {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_close.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_close.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_close@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_close@3x.png) 3x
-        );
+        @include m1(close);
+      }
+      &.restart-node {
+        @include m1(chongqi);
       }
       &.change-password {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_password.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_password.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_password@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_password@3x.png) 3x
-        );
+        @include m1(password);
       }
       &.batch-delete {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_del.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_del.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_del@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_del@3x.png) 3x
-        );
+        @include m1(del);
       }
       &.batch-config {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_configure.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_configure.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_configure@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_configure@3x.png) 3x
-        );
+        @include m1(configure);
       }
       &.admin-manage {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_admin.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_admin.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_admin@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_admin@3x.png) 3x
-        );
+        @include m1(admin);
       }
       &.identity-associate {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_guanlian.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_guanlian.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_guanlian@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_guanlian@3x.png) 3x
-        );
+        @include m1(guanlian);
       }
       &.schedule-task {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_jihua.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_jihua.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_jihua@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_jihua@3x.png) 3x
-        );
+        @include m1(jihua);
       }
       &.invalid-node {
-        background-image: url(/assets/imgs/menu/icon_jingangqu_checkpassword.png);
-        background-image: image-set(
-          url(/assets/imgs/menu/icon_jingangqu_checkpassword.png) 1x,
-          url(/assets/imgs/menu/icon_jingangqu_checkpassword@2x.png) 2x,
-          url(/assets/imgs/menu/icon_jingangqu_checkpassword@3x.png) 3x
-        );
+        @include m1(checkpassword);
       }
     }
   }
@@ -303,7 +273,9 @@ node-list {
           @extend .triangle;
         }
         &.connecting {
-          .detail .ip, .equity *, .height * {
+          .detail .ip,
+          .equity *,
+          .height * {
             &::before {
               background: $color-text-invalid;
             }
@@ -346,7 +318,7 @@ node-list {
           }
           .state {
             padding: 0.3rem 0.6rem;
-            font-size: .8333rem;
+            font-size: 0.8333rem;
             color: $color-main;
             border: 1px solid rgba(54, 74, 254, 0.2);
             border-radius: 0.75rem;
@@ -369,12 +341,12 @@ node-list {
           }
         }
         .node-name {
-          margin-top: .6667rem;
+          margin-top: 0.6667rem;
           color: $color-text-subheading;
           font-size: 1.16666rem;
         }
         .address {
-          margin-top: .6667rem;
+          margin-top: 0.6667rem;
           font-size: $size-12;
           color: #8f939a;
         }
@@ -437,7 +409,7 @@ node-list {
         color: $color-text-subheading;
         font-size: 1.16667rem;
         > div {
-          margin-right: .5rem;
+          margin-right: 0.5rem;
         }
         .address {
           font-weight: $semi-bold;
@@ -455,7 +427,6 @@ node-list {
         }
       }
     }
-    
   }
   // version
   .version-list {
@@ -479,7 +450,8 @@ node-list {
           span {
             margin-left: 5rem;
           }
-          &:nth-child(1), &:nth-child(2) {
+          &:nth-child(1),
+          &:nth-child(2) {
             color: $color-text-heading;
             font-size: 1.16667rem;
           }
@@ -504,14 +476,15 @@ node-list {
       bottom: 0;
       width: 100%;
       left: 0;
-      height: .17rem;
+      height: 0.17rem;
     }
     .da-status {
       float: right;
       display: flex;
       border-radius: 2.5rem;
-      padding: .67rem 1.33rem;
-      &.status-1, &.status-4 {
+      padding: 0.67rem 1.33rem;
+      &.status-1,
+      &.status-4 {
         color: #fff;
         background-color: $color-main;
       }
@@ -526,7 +499,7 @@ node-list {
       font-weight: $semi-bold;
     }
     .da-time {
-      margin-top: .67rem;
+      margin-top: 0.67rem;
       color: $color-gray;
       font-size: 1rem;
     }
@@ -558,7 +531,7 @@ node-list {
     .da-query-btn {
       color: $color-gray;
       span {
-        margin-left: .67rem;
+        margin-left: 0.67rem;
       }
     }
   }
@@ -566,7 +539,7 @@ node-list {
     display: flex;
     flex-direction: column;
     padding: 0 $size-16;
-    
+
     .stat-stat {
       overflow: hidden;
       outline: none;
@@ -590,7 +563,7 @@ node-list {
         &.reward-total-tip {
           margin-top: $size-4;
           flex: 1;
-          opacity: .8;
+          opacity: 0.8;
         }
         &.reward-reward-total {
           span {
@@ -641,17 +614,17 @@ node-list {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 2px 8px 0 rgba(0,0,0,0.06);
+          box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
           border-radius: 2px;
           background: #fff;
           &.alert-memory {
             border-left: 2px solid $color-label1;
           }
           &.alert-cpu {
-            border-left: 2px solid #F56C6C;
+            border-left: 2px solid #f56c6c;
           }
           &.alert-disk {
-            border-left: 2px solid #67C23A;
+            border-left: 2px solid #67c23a;
           }
           &.alert-behind-height {
             border-left: 2px solid $color-main;
@@ -664,14 +637,14 @@ node-list {
             font-weight: $semi-bold;
           }
           span {
-            margin-top: .5rem;
+            margin-top: 0.5rem;
             color: $color-text-assist;
-            font-size: $size-12; 
+            font-size: $size-12;
           }
         }
       } // .stat-alert-items
     } // .stat-alert
-    
+
     .stat-running-status {
       margin-top: 2.33rem;
       .graph {
@@ -708,7 +681,7 @@ node-list {
             }
           }
         }
-        
+
         .legends {
           width: 50%;
           display: flex;
@@ -723,18 +696,18 @@ node-list {
               margin-top: 0;
             }
             .legend-color {
-              width: .83rem;
-              height: .83rem;
+              width: 0.83rem;
+              height: 0.83rem;
               border-radius: 2px;
               &.running {
                 background: $color-main;
-              }     
+              }
               &.other {
-                background: #FF9135;
-              }   
+                background: #ff9135;
+              }
               &.closed {
-                background: #CED3DB;
-              }       
+                background: #ced3db;
+              }
             }
             p {
               font-size: 1.17rem;
@@ -746,5 +719,4 @@ node-list {
       margin-bottom: 7.67rem;
     }
   }
-
 }
