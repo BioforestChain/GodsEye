@@ -32,10 +32,7 @@ export class StartConfig implements OnDestroy {
     nodeLoadCount: new FormControl(1, [Validators.required]),
     peers: new FormControl([]),
   })
-  constructor(
-    private modal: ModalController,
-    private _modal: ModalController,
-  ) {}
+  constructor(private modal: ModalController, private _modal: ModalController) {}
   nodeListSub: Subscription
   config
   peersModal
@@ -48,7 +45,6 @@ export class StartConfig implements OnDestroy {
   get formValue() {
     return { startConfig: this.form.value }
   }
-
 
   ngOnDestroy() {
     if (this.nodeListSub) this.nodeListSub.unsubscribe()
@@ -71,5 +67,4 @@ export class StartConfig implements OnDestroy {
     const { data } = await this.peersModal.onWillDismiss()
     this.form.controls['peers'].setValue(data)
   }
-
 }

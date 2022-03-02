@@ -98,39 +98,39 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     //     })
     //   })
     // })
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (_nodeList) => {
-      const nodeList = _nodeList.sort((a, b) => {
-        const da = parseDate(a.createdAt).getTime()
-        const db = parseDate(b.createdAt).getTime()
-        if (da === db) {
-          return 0
-        } else {
-          return da > db ? 1 : -1
-        }
-      })
-      // 其实我也不知道这段怎么跑的 = =
-      this.nodeListAll = nodeList.sort((a, b) => {
-        if (a.status === NODE_LIST_TYPE.OPEN) return -1
-        if (b.status === NODE_LIST_TYPE.CLOSED) return -1
-        if (b.status === NODE_LIST_TYPE.NOT_MATCH) return -1
-        return 1
-      })
-      this.nodeListClose = nodeList.filter((item) => item.status === NODE_LIST_TYPE.CLOSED)
-      this.nodeListOpen = nodeList.filter((item) => item.status === NODE_LIST_TYPE.OPEN)
-      this.nodeListInvalid = nodeList.filter((item) => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
-      // this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
-      //   return (
-      //     item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
-      //     item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY &&
-      //     item.creator === this.userInfo.uid
-      //   )
-      // })
-      // this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
-      //   return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
-      // })
-      this.nodeListMy = nodeList.filter((item) => item.creator === this.userInfo.uid)
-      this.nodeListUpdate = nodeList.filter((item) => item.hasUpdate)
-    })
+    // this.nodeListSub = this.nodeService.nodeListObservable.subscribe(async (_nodeList) => {
+    //   const nodeList = _nodeList.sort((a, b) => {
+    //     const da = parseDate(a.createdAt).getTime()
+    //     const db = parseDate(b.createdAt).getTime()
+    //     if (da === db) {
+    //       return 0
+    //     } else {
+    //       return da > db ? 1 : -1
+    //     }
+    //   })
+    //   // 其实我也不知道这段怎么跑的 = =
+    //   this.nodeListAll = nodeList.sort((a, b) => {
+    //     if (a.status === NODE_LIST_TYPE.OPEN) return -1
+    //     if (b.status === NODE_LIST_TYPE.CLOSED) return -1
+    //     if (b.status === NODE_LIST_TYPE.NOT_MATCH) return -1
+    //     return 1
+    //   })
+    //   this.nodeListClose = nodeList.filter((item) => item.status === NODE_LIST_TYPE.CLOSED)
+    //   this.nodeListOpen = nodeList.filter((item) => item.status === NODE_LIST_TYPE.OPEN)
+    //   this.nodeListInvalid = nodeList.filter((item) => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
+    //   // this.nodeListNoIdentity = this.nodeListOpen.filter(item => {
+    //   //   return (
+    //   //     item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY &&
+    //   //     item.identityStatus === NODE_LIST_TYPE.NOT_IDENTITY &&
+    //   //     item.creator === this.userInfo.uid
+    //   //   )
+    //   // })
+    //   // this.nodeListNoBindIdentity = this.nodeListOpen.filter(item => {
+    //   //   return item.bindIdentityStatus === NODE_LIST_TYPE.NOT_BIND_IDENTITY && item.identityStatus !== NODE_LIST_TYPE.NOT_IDENTITY
+    //   // })
+    //   this.nodeListMy = nodeList.filter((item) => item.creator === this.userInfo.uid)
+    //   this.nodeListUpdate = nodeList.filter((item) => item.hasUpdate)
+    // })
   }
   back(options: { from: 'ui' | 'backButton' }) {
     // const fromBackButton = options.from === 'backButton'
@@ -165,6 +165,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   async reload(event?) {
     this.currentPage = 'none'
     try {
+      console.log(this.tabGroup.selectedIndex, event)
       switch (this.tabGroup.selectedIndex) {
         // 运行情况
         // case 0: {
@@ -206,6 +207,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   }
 
   onContentScroll() {
+    console.log(`onContentScroll`, this.currentPage)
     if (this.currentPage !== 'node') {
       this.showStickMenu = false
       this.fixListHeader = false
@@ -214,7 +216,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     // console.log(res)
     const menuRect = this.menu.nativeElement.getBoundingClientRect()
     const headerHeight = this.header.el.offsetHeight
-    // console.log(headerHeight)
+    console.log(menuRect, headerHeight)
     if (menuRect.top + menuRect.height <= headerHeight) {
       this.showStickMenu = true
     } else {

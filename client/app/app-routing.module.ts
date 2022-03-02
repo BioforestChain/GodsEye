@@ -26,16 +26,14 @@ import { DBServers } from '@helpers/db/db-servers'
 import { DBNodes } from '@helpers/db/db-nodes'
 import { DirectiveModule } from '@directives/directive.module'
 
-
-
 const routes: Routes = [
   {
     path: 'node',
-    loadChildren: () => import('../pages/_node/node.module').then(mod => mod.NodeModule),
+    loadChildren: () => import('../pages/_node/node.module').then((mod) => mod.NodeModule),
   },
   {
     path: 'server',
-    loadChildren: () => import('../pages/_server/server.module').then(mod => mod.ServerModule)
+    loadChildren: () => import('../pages/_server/server.module').then((mod) => mod.ServerModule),
   },
   // { path: 'chain', loadChildren: () => import('../pages/_chain/chain.module').then(mod => mod.ChainModule) },
   { path: '**', redirectTo: '/server/list' },

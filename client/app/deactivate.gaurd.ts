@@ -11,7 +11,6 @@ export class checkLoginMachine implements CanActivate {
   }
 }
 
-
 export interface ComponentDeactivate {
   back(): boolean
 }
@@ -21,10 +20,8 @@ export class CheckCanLeave implements CanDeactivate<ComponentDeactivate> {
     component: ComponentDeactivate,
     currentRoute: ActivatedRouteSnapshot,
     currentState: RouterStateSnapshot,
-    nextState?: RouterStateSnapshot,
+    nextState?: RouterStateSnapshot
   ): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
     return true
   }
 }
-
-

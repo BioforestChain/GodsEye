@@ -24,7 +24,7 @@ import { helper } from "./helpers/moduleMap";
 import { Router } from "./router";
 import { Injectable, Resolve } from "@bfchain/util";
 import { configHelper } from "./helpers/config/configHelper";
-import * as serve from "koa-static";
+import serve from "koa-static";
 import { logger } from "./logger";
 import { UserDB } from "./db/userDB";
 import { MongoClient } from "./db/mongo/mongoClient";
@@ -65,7 +65,7 @@ export class BFChainGodEyes {
         this.__baseUtil.forceMkdir(configHelper.apkPath);
 
         if (configHelper.baseConfig.turnOnStaticServer) {
-            app.use(serve.default("./static"));
+            app.use(serve(path.resolve(__dirname, "../www")));
         }
         //todo 不知道为啥没用
         // app.use(enforceHttps.default())

@@ -11,7 +11,7 @@ import { AppService } from '@app/app.service'
     </ion-app>
   `,
 })
-export class AppComponent{
+export class AppComponent {
   constructor(public translate: TranslateService, private appService: AppService) {
     global['translate'] = translate
     // api.login({});
@@ -39,7 +39,7 @@ export class AppComponent{
         if (langs.indexOf(current_lang) !== -1) {
           this.translate.use(current_lang)
         } else {
-          const maybe_lang = langs.find(lang => current_lang.startsWith(lang) || lang.startsWith(current_lang)) || 'eng'
+          const maybe_lang = langs.find((lang) => current_lang.startsWith(lang) || lang.startsWith(current_lang)) || 'eng'
           this.translate.use(maybe_lang)
         }
       }

@@ -51,12 +51,12 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     this.configForms = [this._start, this._transaction, this._flow, this._network, this._log, this._disk, this._other]
     const id = this.route.snapshot.paramMap.get('id')
     if (id !== 'null') {
-      this.nodeListSub = this.nodeService.nodeListObservable.subscribe(list=>{
+      this.nodeListSub = this.nodeService.nodeListObservable.subscribe((list) => {
         let init = false
         if (!this.node) {
           init = true
         }
-        const node = list.find(x => x._id === id)
+        const node = list.find((x) => x._id === id)
         if (node) {
           this.node = node
           if (init) {
@@ -76,7 +76,11 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   async initNodeConfig() {
     this.loading = true
     if (this.node) {
-      const res = await this.api.getSystemConfigInfoDetail({ hostname: this.node.hostname, gensisBlockSignature: this.chainInfo.gensisBlockSignature, data: { verifyType: '001', verifyKey: '' } })
+      const res = await this.api.getSystemConfigInfoDetail({
+        hostname: this.node.hostname,
+        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+        data: { verifyType: '001', verifyKey: '' },
+      })
       this.loading = false
       if (res.code === 0 && res.data.success) {
         this.config = res.data.data
@@ -141,13 +145,15 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
       this.snackBar.error(errorMessage)
     } else {
       this.initNodeConfig()
-      if (this.needsConfirm.find(item => configEmu.hasOwnProperty(item))) {
-        this.confirm.open({
-          type: 'regular',
-          btn2: '确定',
-          content: '部分参数需节点重启后才可生效。',
-          title: '保存成功！',
-        }).afterClosed()
+      if (this.needsConfirm.find((item) => configEmu.hasOwnProperty(item))) {
+        this.confirm
+          .open({
+            type: 'regular',
+            btn2: '确定',
+            content: '部分参数需节点重启后才可生效。',
+            title: '保存成功！',
+          })
+          .afterClosed()
       } else {
         this.snackBar.success('配置成功')
       }
@@ -157,12 +163,15 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
     if (index === this.tabSelectedIndex) return true
     const content = this.configForms[this.tabSelectedIndex]
     if (content.form.dirty) {
-      const res = await this.confirm.open({
-        type: 'regular',
-        content: '当前页面信息未保存，是否放弃修改内容？',
-        btn1: '取消',
-        btn2: '确定',
-      }).afterClosed().toPromise()
+      const res = await this.confirm
+        .open({
+          type: 'regular',
+          content: '当前页面信息未保存，是否放弃修改内容？',
+          btn1: '取消',
+          btn2: '确定',
+        })
+        .afterClosed()
+        .toPromise()
       if (!res) {
         return false
       }
@@ -179,7 +188,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
   async openSyncConfigModal() {
     // 重新取一遍数据 = =，因为不是界面上的数据不要发给矿机
     const config = {}
-    this.configForms.forEach(item => {
+    this.configForms.forEach((item) => {
       Object.assign(config, item.formValue)
     })
     const res = await this.changeTab(-1)
@@ -188,7 +197,7 @@ export class NodeConfig implements ViewWillEnter, ViewWillLeave {
         component: ModalSyncConfig,
         componentProps: {
           config,
-          host: this.node?.hostname
+          host: this.node?.hostname,
         },
       })
       await this.syncConfigModal.present()

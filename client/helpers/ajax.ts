@@ -6,17 +6,17 @@ const DEFAULT_OPTIONS = {
   headers: {
     'Cache-Control': 'no-cache',
     'Content-type': 'application/json',
-    'Access-Control-Allow-Origin': '*'
+    'Access-Control-Allow-Origin': '*',
   },
 }
 const DEFAULT_TIMEOUT = 60 * 1000
 export interface Config {
-  timeout?: number,
-  callback?: (res: any, statusCode: number) => any,
+  timeout?: number
+  callback?: (res: any, statusCode: number) => any
 }
 function transform(params) {
   let arr = []
-  Object.keys(params).forEach(key => {
+  Object.keys(params).forEach((key) => {
     if (params[key] !== undefined && params[key] !== null) {
       arr.push(`${key}=${params[key]}`)
     }
@@ -62,25 +62,27 @@ export class Ajax {
     return Promise.race([
       new Promise<any>((resolve) => {
         // 请求
-        fetch(apiUrl, options).then(async res => {
-          return res.text().then(resText => {
-            try {
-              const resJson = JSON.parse(resText)
-              resolve({ data: resJson, statusCode: res.status })
-            } catch (e) {
-              resolve({ data: resText, statusCode: res.status })
-            }
+        fetch(apiUrl, options)
+          .then(async (res) => {
+            return res.text().then((resText) => {
+              try {
+                const resJson = JSON.parse(resText)
+                resolve({ data: resJson, statusCode: res.status })
+              } catch (e) {
+                resolve({ data: resText, statusCode: res.status })
+              }
+            })
           })
-        }).catch(err => {
-          resolve({ data: err, statusCode: 500 })
-        })
+          .catch((err) => {
+            resolve({ data: err, statusCode: 500 })
+          })
       }),
       new Promise<any>((resolve) => {
         setTimeout(() => {
           resolve({ data: {}, statusCode: 504 })
         }, config.timeout || DEFAULT_TIMEOUT)
       }),
-    ]).then(data => {
+    ]).then((data) => {
       if (config.callback) return config.callback(data.data, data.statusCode)
       return this.ajaxCallback(data.data, data.statusCode)
     })
@@ -97,7 +99,7 @@ export class Ajax {
     } else if (params instanceof FormData) {
       fetchOptions.body = params
       delete fetchOptions.headers['Content-type']
-    } else  {
+    } else {
       fetchOptions.body = JSON.stringify(params, replacer)
       fetchOptions.headers['Content-type'] = 'application/json'
     }

@@ -18,34 +18,27 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
 
   @Input() set peers(v) {
     this._localList = v.reduce((acc, cur) => {
-      if (!acc.some(x => x.item === cur)) {
+      if (!acc.some((x) => x.item === cur)) {
         acc.push({ selected: false, item: cur })
       }
       return acc
     }, [])
   }
   get peers() {
-    return this._localList.map(x => x.item)
+    return this._localList.map((x) => x.item)
   }
   setRemoving(s, event) {
     s.removing = true
     event.stopPropagation()
-    this.hosts.forEach(item => {
+    this.hosts.forEach((item) => {
       if (s !== item) item.removing = false
     })
   }
-  constructor(
-    private loadingController: LoadingController,
-    private appService: AppService,
-    private snackBar: SnackBar,
-    private modal: ModalController
-  ) {}
-  ngOnInit() {
-  }
-  ngOnDestroy() {
-  }
+  constructor(private loadingController: LoadingController, private appService: AppService, private snackBar: SnackBar, private modal: ModalController) {}
+  ngOnInit() {}
+  ngOnDestroy() {}
   resetRemoving = () => {
-    this.hosts.forEach(s => s.removing = false)
+    this.hosts.forEach((s) => (s.removing = false))
   }
   step: 1 | 2 = 1
   selectMode = false
@@ -55,7 +48,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   serverName = this.appService.getServerInfo().name
 
   get selectLength() {
-    return this._localList.filter(x => x.selected).length
+    return this._localList.filter((x) => x.selected).length
   }
   @ViewChild('nodeBox') nodeBox
   @ViewChild('nodeInput') nodeInput
@@ -77,7 +70,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   mode: 'batch' | 'single' = 'batch'
 
   confirmSelect() {
-    this._localList = this._localList.filter(x => !x.selected)
+    this._localList = this._localList.filter((x) => !x.selected)
     this.snackBar.success('删除成功')
   }
   back() {
@@ -107,7 +100,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   switchToListPage() {
     this.hosts = []
     if (this.form) {
-      Object.keys(this.form.controls).forEach(x => {
+      Object.keys(this.form.controls).forEach((x) => {
         this.form.removeControl(x)
       })
     }
@@ -122,12 +115,12 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     this.step = 1
   }
   handleCheckAllChange(checked) {
-    this._localList.forEach(x => (x.selected = checked))
+    this._localList.forEach((x) => (x.selected = checked))
   }
   appendPeers(p: string[]) {
     let count = 0
     this._localList = p.reduce((acc, cur) => {
-      if (!this._localList.some(k => k.item === cur)) {
+      if (!this._localList.some((k) => k.item === cur)) {
         acc.push({ selected: false, item: cur })
         count++
       }
@@ -139,7 +132,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
   async submit() {
     if (this.form.status === 'INVALID') return
     this.loading = true
-    const hosts = Object.keys(this.form.value).map(x => this.form.value[x])
+    const hosts = Object.keys(this.form.value).map((x) => this.form.value[x])
     this.appendPeers(hosts)
     this.switchToListPage()
     this.loading = false
@@ -152,7 +145,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
       const json: any = await new Promise((resolve, reject) => {
         const reader = new FileReader()
         reader.readAsText(this.node)
-        reader.onload = function(event) {
+        reader.onload = function (event) {
           if (typeof event.target.result === 'string') {
             try {
               const res = JSON.parse(event.target.result)
@@ -172,23 +165,24 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
       //   }
       //   return acc
       // }, [])
-      this.appendPeers(json.filter(item => {
-        return typeof item === 'string' && ipReg.test(item)
-      }))
+      this.appendPeers(
+        json.filter((item) => {
+          return typeof item === 'string' && ipReg.test(item)
+        })
+      )
       this.switchToListPage()
     } catch (e) {
       console.error(e)
       this.errorMessage = '文件解析失败'
-    }
-    finally {
+    } finally {
       this.loading = false
     }
   }
   addHost() {
-    const existsValidator = control => {
+    const existsValidator = (control) => {
       const v = control.value
       if (v && v.length > 0) {
-        if (this._localList.some(x => x.item === v)) {
+        if (this._localList.some((x) => x.item === v)) {
           return { exists: true }
         }
         return null
@@ -209,7 +203,7 @@ export class ModalReqCheckWhiteList implements OnInit, OnDestroy {
     if (this.hosts.length === 1) {
       return
     }
-    const idx = this.hosts.findIndex(x => x.name === name)
+    const idx = this.hosts.findIndex((x) => x.name === name)
     if (idx >= 0) {
       this.hosts.splice(idx, 1)
       this.form.removeControl(name)
