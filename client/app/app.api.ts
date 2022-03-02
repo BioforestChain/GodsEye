@@ -376,7 +376,7 @@ export class Api {
   }
   // 批量重启节点
   batchNodeRestart(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
-    return this.ajax.put('/node/restart/batch', params)
+    return this.ajax.post('/node/restart/batch', params)
   }
 
   // 获取更新服务版本
