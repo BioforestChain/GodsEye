@@ -64,7 +64,7 @@ export class BFChainGodEyes {
         this.__baseUtil.forceMkdir(configHelper.chainDataPath);
         this.__baseUtil.forceMkdir(configHelper.apkPath);
 
-        if (configHelper.baseConfig.turnOnStaticServer) {
+        if (configHelper.baseConfig.turnOnStaticServer && process.env.NODE_ENV !== "prod") {
             app.use(serve(path.resolve(__dirname, "../www")));
         }
         //todo 不知道为啥没用

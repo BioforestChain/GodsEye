@@ -414,7 +414,7 @@ export class RemoteOp {
                             verifyType: SYSTEMVERIFYTYPE.SYSTEM_OWNER,
                             verifyKey: password,
                         },
-                        CHAIN_API_PATH.UPGRADE_VERSION,
+                        CHAIN_API_PATH.UPGRADE_UPDATE,
                         gensisBlockSignature,
                         upgradePort
                     );
