@@ -67,6 +67,12 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   backEventSub: Subscription
+  get canRestartNode() {
+    return this.appService.userIsOM || this.appService.userIsSuperAdmin
+  }
+  get canUpdateService() {
+    return this.appService.userIsOM || this.appService.userIsSuperAdmin
+  }
   constructor(
     private api: Api,
     private snackBar: SnackBar,

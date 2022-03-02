@@ -65,80 +65,79 @@ export type GetAuthorizationRecordsResponse = ApiResponse<ApiAuthorizationRecord
 
 export interface ApiSystemStatus {
   systemStatus?: {
-      cpusStatus: import("os").CpuInfo[];
-      memStatus: {
-          freeMem: number;
-          totalmem: number;
-      };
-      bandwithStatus: {
-          total: number;
-          usage: number;
-      };
-      diskSpace: {
-          free: number;
-          size: number;
-      };
-      machineStatus: number;
-      deletegateInfo: {
-          reward: string;
-          voteCount: number;
-          forgerBlocks: number;
-      };
-      miningMachineVersionName: string;
-      cpuUsage: number;
-  };
+    cpusStatus: import('os').CpuInfo[]
+    memStatus: {
+      freeMem: number
+      totalmem: number
+    }
+    bandwithStatus: {
+      total: number
+      usage: number
+    }
+    diskSpace: {
+      free: number
+      size: number
+    }
+    machineStatus: number
+    deletegateInfo: {
+      reward: string
+      voteCount: number
+      forgerBlocks: number
+    }
+    miningMachineVersionName: string
+    cpuUsage: number
+  }
 }
 export type GetSystemStatusResponse = ApiResponse<ProxiedResponse<ApiSystemStatus>>
 
-
-type ApiNodeStatAlertItem = {name?: string, hostname: string}
+type ApiNodeStatAlertItem = { name?: string; hostname: string }
 export interface ApiNodeStatAlerts {
-  cpu: ApiNodeStatAlertItem[], 
-  disk: ApiNodeStatAlertItem[], 
-  memory: ApiNodeStatAlertItem[], 
-  behindHeight: ApiNodeStatAlertItem[] 
+  cpu: ApiNodeStatAlertItem[]
+  disk: ApiNodeStatAlertItem[]
+  memory: ApiNodeStatAlertItem[]
+  behindHeight: ApiNodeStatAlertItem[]
 }
 
 export type ApiNodeStatAlertDetailType = 'cpu' | 'memory' | 'disk' | 'behindHeight'
 
 export type GetNodeStatAlertsResponse = ApiResponse<ApiNodeStatAlerts>
 
-export type GetNodeStatRewardSummaryResponse = ApiResponse<{profitTime: number,profit: string}[]>
+export type GetNodeStatRewardSummaryResponse = ApiResponse<{ profitTime: number; profit: string }[]>
 
-export type GetNodeStatRewardTotalResponse = ApiResponse<{profit: string}>
+export type GetNodeStatRewardTotalResponse = ApiResponse<{ profit: string }>
 
-type ApiRealtimeNodeInfoResultEntry = { _id: string, name?: string, hostname: string }
+type ApiRealtimeNodeInfoResultEntry = { _id: string; name?: string; hostname: string }
 export interface ApiRealtimeNodeInfo {
   result: {
-    cpu: ApiRealtimeNodeInfoResultEntry[], 
-    disk: ApiRealtimeNodeInfoResultEntry[], 
-    memory: ApiRealtimeNodeInfoResultEntry[], 
-    behindHeight: ApiRealtimeNodeInfoResultEntry[] 
+    cpu: ApiRealtimeNodeInfoResultEntry[]
+    disk: ApiRealtimeNodeInfoResultEntry[]
+    memory: ApiRealtimeNodeInfoResultEntry[]
+    behindHeight: ApiRealtimeNodeInfoResultEntry[]
   }
   nodeStatus: {
-    nodeId: string,
+    nodeId: string
     systemStatus: {
-      cpusStatus: import("os").CpuInfo[];
+      cpusStatus: import('os').CpuInfo[]
       memStatus: {
-          freeMem: number;
-          totalmem: number;
-      };
+        freeMem: number
+        totalmem: number
+      }
       bandwithStatus: {
-          total: number;
-          usage: number;
-      };
+        total: number
+        usage: number
+      }
       diskSpace: {
-          free: number;
-          size: number;
-      };
-      machineStatus: number;
+        free: number
+        size: number
+      }
+      machineStatus: number
       deletegateInfo: {
-          reward: string;
-          voteCount: number;
-          forgerBlocks: number;
-      };
-      miningMachineVersionName: string;
-      cpuUsage: number;
+        reward: string
+        voteCount: number
+        forgerBlocks: number
+      }
+      miningMachineVersionName: string
+      cpuUsage: number
     }
   }[]
 }
@@ -150,9 +149,25 @@ export interface ApiNodeStatRewardListItem {
   port: number
   profit: string
 }
+export interface ApiUpdateServiceVersion {
+  successCount: number
+  failCount: number
+  successInfo: {
+    success: boolean
+    hostname: string
+    port: number
+    data: { version: string }
+    message: string
+    arg: {
+      verifyType: string
+      verifyKey: string
+    }
+  }[]
+}
 
 export type GetNodeStatRewardListResponse = ApiResponse<ApiNodeStatRewardListItem[]>
 
+export type GetUpdateServiceVersionResponse = ApiResponse<ApiUpdateServiceVersion>
 export interface ApiChainInfo {
   gensisBlock: {
     asset: {
@@ -205,7 +220,7 @@ export const silentCallback = (res, statusCode) => {
   }
 }
 
-var Connection = Connection || {NONE:'none'}
+var Connection = Connection || { NONE: 'none' }
 const serverIp = env === 'development' ? `//${host}:3000` : ''
 @Injectable()
 export class Api {
@@ -273,7 +288,7 @@ export class Api {
     return this.ajax.get(url, {}, {}, config)
   }
   login(params: { email: string; password: string }) {
-    return this.ajax.post('/login', params).then(res => {
+    return this.ajax.post('/login', params).then((res) => {
       if (res.code === 0) {
         const token = res.data.token
         this.setToken(token)
@@ -282,14 +297,18 @@ export class Api {
     })
   }
   logout() {
-    return this.ajax.get('/logout').then(res => {
+    return this.ajax.get('/logout').then((res) => {
       if (res.code === 0) {
         this.removeTokenAndServerIp()
       }
       return res
     })
   }
-  changePassword(params: { oldPassword: string; newPassword: string, accounts: { [address: string]: { encryptedSecret: string; encryptedSecondSecret?: string } } }) {
+  changePassword(params: {
+    oldPassword: string
+    newPassword: string
+    accounts: { [address: string]: { encryptedSecret: string; encryptedSecondSecret?: string } }
+  }) {
     return this.ajax.put('/user/changePassword', params)
   }
   resetPassword(params: { email: string; newPassword: string }) {
@@ -355,6 +374,20 @@ export class Api {
   batchNodeClose(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
     return this.ajax.put('/node/close/batch', params)
   }
+  // 批量重启节点
+  batchNodeRestart(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
+    return this.ajax.put('/node/restart/batch', params)
+  }
+
+  // 获取更新服务版本
+  getUpdateSericeVersion(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }): Promise<GetUpdateServiceVersionResponse> {
+    return this.ajax.post('/node/upgrade/version', params)
+  }
+  // 批量更新服务版本
+  batchUpdateUpgradeService(params: { data: { [hostname: string]: string }; gensisBlockSignature: string }) {
+    return this.ajax.post('/node/upgrade/update', params)
+  }
+
   // 批量修改节点密码
   batchNodeChangePassword(params: {
     data: {
@@ -367,7 +400,7 @@ export class Api {
     }
     gensisBlockSignature: string
     onlyLocal?: boolean
-  }) : Promise<ChangePasswordResponse>{
+  }): Promise<ChangePasswordResponse> {
     // 仅修改上帝之眼，不修改矿机
     if (!params.onlyLocal) params.onlyLocal = false
     return this.ajax.put('/node/changePassword/batch', params)
@@ -400,10 +433,13 @@ export class Api {
   }
   // 配置相关 -------------------------------------
   // 获取上帝之眼保存的配置
-  getSystemConfigInfoDetail(params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } }, config?: Config) {
+  getSystemConfigInfoDetail(
+    params: { hostname: string; gensisBlockSignature: string; port?: number; data: { verifyType: string; verifyKey: string } },
+    config?: Config
+  ) {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemConfigInfoDetail', ...params }, config)
   }
-  setSystemConfig(params: { hostnames: string[]; gensisBlockSignature: string; port?: number; config: {[s: string]: any} }) {
+  setSystemConfig(params: { hostnames: string[]; gensisBlockSignature: string; port?: number; config: { [s: string]: any } }) {
     return this.ajax.put('/node/config', params)
   }
   getCustomConfig(params: { gensisBlockSignature: string; name: string }) {
@@ -444,11 +480,11 @@ export class Api {
   // resp:{ code: 0, message: '', data: 2 } ==> data就是状态,IMPORT_STATUS类型
   daAssets(params: { gensisBlockSignature: string; localDB: boolean; address: string; endHeight?: number; offset?: number; limit?: number }) {
     // 只是界面不让输入，但API要求有startHeight
-    return this.ajax.get('/chain/data/analyze/assets', {...params, startHeight: 1 })
+    return this.ajax.get('/chain/data/analyze/assets', { ...params, startHeight: 1 })
   }
   daAwardDetail(params: { gensisBlockSignature: string; localDB: boolean; address: string; endHeight?: number; offset?: number; limit?: number }) {
     // 只是界面不让输入，但API要求有startHeight
-    return this.ajax.get('/chain/data/analyze/awardDetail',  {...params, startHeight: 1 })
+    return this.ajax.get('/chain/data/analyze/awardDetail', { ...params, startHeight: 1 })
   }
   daDropBlock(params: { gensisBlockSignature: string; localDB: boolean; startHeight?: number; endHeight?: number; offset?: number; limit?: number }) {
     return this.ajax.get('/chain/data/analyze/dropBlock', params)
@@ -486,15 +522,18 @@ export class Api {
   //   return this.ajax.post('/node/identity', params)
   // }
   // 获取身份
-  getNodeIdentityList(params: { gensisBlockSignature: string, nodeIds?: string[] }) {
+  getNodeIdentityList(params: { gensisBlockSignature: string; nodeIds?: string[] }) {
     return this.ajax.post('/node/identity/getList', params)
   }
   // 批量添加身份
-  batchAddNodeIdentity(params: { gensisBlockSignature: string; identityDatas: { [address: string]: { encryptedSecret: string, encryptedSecondSecret?: string } } }) {
+  batchAddNodeIdentity(params: {
+    gensisBlockSignature: string
+    identityDatas: { [address: string]: { encryptedSecret: string; encryptedSecondSecret?: string } }
+  }) {
     return this.ajax.post('/node/identity/batch', params)
   }
   // 批量删除身份
-  batchDeleteNodeIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
+  batchDeleteNodeIdentity(params: { gensisBlockSignature: string; ids: string[] }) {
     return this.ajax.delete('/node/identity/batch', params)
   }
   batchBindNodeIdentity(params: { nodeIds: string[]; gensisBlockSignature: string }) {
@@ -505,7 +544,7 @@ export class Api {
     return this.ajax.post('/node/identity/getSecret/batch', params)
   }
   // 根据用户获取密钥(获取 encryptedSecret)
-  getEncryptedSecrets(): Promise<ApiResponse<{ address: string, encryptedSecret: string, encryptedSecondSecret?: string }[]>> {
+  getEncryptedSecrets(): Promise<ApiResponse<{ address: string; encryptedSecret: string; encryptedSecondSecret?: string }[]>> {
     return this.ajax.get('/node/identity/getEncryptedSecrets/batch')
   }
   // 根据用户设置密钥(设置 encryptedSecret)，可以用，用不上
@@ -513,66 +552,85 @@ export class Api {
   //   return this.ajax.get('/node/identity/setEncryptedSecrets/batch', params)
   // }
   // 关联节点
-  associateIdentity(params: { gensisBlockSignature: string, datas: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } } }) {
+  associateIdentity(params: { gensisBlockSignature: string; datas: { [nodeId: string]: { [address: string]: { key: string; secondKey?: string } } } }) {
     return this.ajax.put('/node/identity/associate', params)
   }
   // 解除关联
-  dissociatedIdentity(params: { gensisBlockSignature: string, ids: string[] }) {
+  dissociatedIdentity(params: { gensisBlockSignature: string; ids: string[] }) {
     return this.ajax.put('/node/identity/dissociated', params)
   }
   // 设置授权用密钥，顺到传个地址，用b开头
-  setAuthorizeKey(params: { key: string, address: string }) {
+  setAuthorizeKey(params: { key: string; address: string }) {
     return this.ajax.put('/authorize/key', params)
   }
   /**
    * 获取授权用密钥
-   * @returns 返回公钥 
+   * @returns 返回公钥
    */
-  getAuthorizeKey() : Promise<ApiResponse<string>>{
+  getAuthorizeKey(): Promise<ApiResponse<string>> {
     return this.ajax.get('/authorize/key')
   }
   // 给序列码授权
-  getAuthorize(params: { sequenceCode: string, orderNumber: string }) {
+  getAuthorize(params: { sequenceCode: string; orderNumber: string }) {
     return this.ajax.put('/authorize', params)
   }
   // 获取授权记录
-  getAuthorizationRecords() : Promise<GetAuthorizationRecordsResponse> {
+  getAuthorizationRecords(): Promise<GetAuthorizationRecordsResponse> {
     return this.ajax.get('/authorize/record')
   }
   // 计划任务相关 -----------------------------
   // 添加计划任务 -> 返回groupId:string
-  addScheduledTask(params: { name: string, data: { [s: string]: any }, time: number, height: number, nodeIds: string[], gensisBlockSignature: string, type: number }) {
+  addScheduledTask(params: {
+    name: string
+    data: { [s: string]: any }
+    time: number
+    height: number
+    nodeIds: string[]
+    gensisBlockSignature: string
+    type: number
+  }) {
     return this.ajax.post('/task', params)
   }
-  editScheduledTask(params: { name: string, data: { [s: string]: any }, time: number, height: number, nodeIds: string[], gensisBlockSignature: string, groupId: string }) {
+  editScheduledTask(params: {
+    name: string
+    data: { [s: string]: any }
+    time: number
+    height: number
+    nodeIds: string[]
+    gensisBlockSignature: string
+    groupId: string
+  }) {
     return this.ajax.put('/task', params)
   }
-  stopScheduledTask(params: { gensisBlockSignature: string, groupId: string }) {
+  stopScheduledTask(params: { gensisBlockSignature: string; groupId: string }) {
     return this.ajax.delete('/task', params)
   }
-  getScheduledTask(params: { gensisBlockSignature: string, limit?: number, offset?: number }) {
+  getScheduledTask(params: { gensisBlockSignature: string; limit?: number; offset?: number }) {
     return this.ajax.get('/task/list', params)
   }
-  getScheduledTaskTemple(params: { gensisBlockSignature: string, groupId: string }) {
+  getScheduledTaskTemple(params: { gensisBlockSignature: string; groupId: string }) {
     return this.ajax.get('/task/temple', params)
   }
-  getScheduledTaskRecord(params: { gensisBlockSignature: string, groupId: string, limit?: number, offset?: number }) {
+  getScheduledTaskRecord(params: { gensisBlockSignature: string; groupId: string; limit?: number; offset?: number }) {
     return this.ajax.get('/task/record', params)
   }
   // 通知管理
   getNoticeConfig() {
     return this.ajax.get('/notice/config')
   }
-  setNoticeConfig(params: { emailEnable: boolean, cpu: number, memory: number, disk: number, behindHeight: number, noticeCycle: number }) {
+  setNoticeConfig(params: { emailEnable: boolean; cpu: number; memory: number; disk: number; behindHeight: number; noticeCycle: number }) {
     return this.ajax.put('/notice/config', params)
   }
   // 节点统计相关 --------------------------
   // 获取节点系统状态
-  getSystemStatus(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } }, config?: Config) : Promise<GetSystemStatusResponse> {
+  getSystemStatus(
+    params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyType: string; verifyKey: string } },
+    config?: Config
+  ): Promise<GetSystemStatusResponse> {
     return this.proxyNode({ apiPath: 'post/api/system/systemStatus', ...params }, config)
   }
   // 获取节点预警统计数量（CPU/内存/磁盘...)
-  getNodeStatAlerts(params: { gensisBlockSignature: string }, config?: Config) : Promise<GetNodeStatAlertsResponse>{
+  getNodeStatAlerts(params: { gensisBlockSignature: string }, config?: Config): Promise<GetNodeStatAlertsResponse> {
     return this.ajax.get('/problemticNode/info', params, null, config)
   }
   getRealtimeNodeInfo(params: { gensisBlockSignature: string }, config?: Config): Promise<GetRealtimeNodeInfoResponse> {
@@ -601,13 +659,13 @@ export class Api {
   /**
    * 获取节点总收益
    */
-  getNodeStatRewardTotal(params: {gensisBlockSignature: string}) : Promise<GetNodeStatRewardTotalResponse> {
+  getNodeStatRewardTotal(params: { gensisBlockSignature: string }): Promise<GetNodeStatRewardTotalResponse> {
     return this.ajax.get('/profits/total', params)
   }
   /**
    * 获取链信息
    */
-  getChainInfo (params: {gensisBlockSignature: string}) : Promise<GetChainInfoResponse> {
-    return this.ajax.get('/chain',params)
+  getChainInfo(params: { gensisBlockSignature: string }): Promise<GetChainInfoResponse> {
+    return this.ajax.get('/chain', params)
   }
 }

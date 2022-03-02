@@ -2,12 +2,15 @@
   <ion-toolbar [class.shadow]="showStickMenu && !fixListHeader">
     <ion-buttons slot="start"><i-backbutton [preventDefault]="true" (click)="back({from:'ui'})"></i-backbutton></ion-buttons>
     <ion-title>
-      <span class="sticky-title" [class.hidden]="showStickMenu">{{chainInfo.chainName}} - {{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span>
+      <span class="sticky-title" [class.hidden]="showStickMenu"
+        >{{chainInfo.chainName}} - {{chainInfo.magic}}（{{(chainInfo.bnid === 'b' ? 'c_mainNetwork' : 'c_testNetwork') | fanyi}}）</span
+      >
       <div class="menu-sticky" [class.hidden]="!showStickMenu" #stickyMenu>
         <div class="menu-sticky-content">
           <div class="menu-sticky-content-scroll">
             <a class="menu-list update-node" routerDirection="forward" routerLink="../update" [class.dot]="nodeListUpdate.length > 0"></a>
             <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown"></a>
+            <a *ngIf="canRestartNode" class="menu-list close-node" routerDirection="forward" routerLink="../restart"></a>
             <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null"></a>
             <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete"></a>
             <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null"></a>
@@ -15,6 +18,7 @@
             <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node"></a>
             <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all"></a>
             <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule"></a>
+            <a *ngIf="canUpdateService" class="menu-list update-node" routerDirection="forward" routerLink="../update-service"></a>
           </div>
         </div>
         <div class="to-top" (click)="toTop()">回顶部</div>
@@ -26,7 +30,7 @@
   <ion-refresher slot="fixed" (ionRefresh)="reload($event)">
     <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
   </ion-refresher>
-  <div  slot="fixed" *ngIf="fixedView">
+  <div slot="fixed" *ngIf="fixedView">
     <ng-container *ngTemplateOutlet="fixedView"></ng-container>
   </div>
   <mat-tab-group #tabGroup (selectedTabChange)="reload()" [selectedIndex]="0" [disablePagination]="true" [animationDuration]="animationDuration" class="common">
@@ -35,15 +39,24 @@
     </mat-tab>-->
     <mat-tab label="节点管理">
       <div class="menu" #menu>
-        <a class="menu-list update-node" routerDirection="forward" routerLink="../update"><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>升级节点</a>
+        <a class="menu-list update-node" routerDirection="forward" routerLink="../update"
+          ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>升级节点</a
+        >
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown">关闭节点</a>
+        <a *ngIf="canRestartNode" class="menu-list close-node" routerDirection="forward" routerLink="../restart">重启节点</a>
         <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null">修改密码</a>
         <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete">批量删除</a>
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
-        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a>
+        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"
+          ><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a
+        >
         <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node">关联身份</a>
         <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
         <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule">计划任务</a>
+
+        <a *ngIf="canUpdateService" class="menu-list update-node" routerDirection="forward" routerLink="../update-service"
+          ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>更新服务</a
+        >
         <div></div>
       </div>
       <!--<div class="bind-info">
@@ -152,9 +165,8 @@
         </mat-tab-group>
       </div>
       <ng-template #addNodeBtn>
-        <div slot="fixed"  class="common-add" routerDirection="forward" routerLink="../add/null"></div>
+        <div slot="fixed" class="common-add" routerDirection="forward" routerLink="../add/null"></div>
       </ng-template>
-      
     </mat-tab>
     <mat-tab label="身份管理">
       <node-list-identity #nodeListIdentity></node-list-identity>
