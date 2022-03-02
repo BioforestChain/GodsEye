@@ -10,7 +10,7 @@
           <div class="menu-sticky-content-scroll">
             <a class="menu-list update-node" routerDirection="forward" routerLink="../update" [class.dot]="nodeListUpdate.length > 0"></a>
             <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown"></a>
-            <a *ngIf="canRestartNode" class="menu-list close-node" routerDirection="forward" routerLink="../restart"></a>
+            <a *ngIf="canRestartNode" class="menu-list restart-node" routerDirection="forward" routerLink="../restart"></a>
             <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null"></a>
             <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete"></a>
             <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null"></a>
@@ -18,7 +18,7 @@
             <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node"></a>
             <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all"></a>
             <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule"></a>
-            <a *ngIf="canUpdateService" class="menu-list update-node" routerDirection="forward" routerLink="../update-service"></a>
+            <a *ngIf="canUpdateService" class="menu-list update-service" routerDirection="forward" routerLink="../update-service"></a>
           </div>
         </div>
         <div class="to-top" (click)="toTop()">回顶部</div>
@@ -43,7 +43,7 @@
           ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>升级节点</a
         >
         <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown">关闭节点</a>
-        <a *ngIf="canRestartNode" class="menu-list close-node" routerDirection="forward" routerLink="../restart">重启节点</a>
+        <a *ngIf="canRestartNode" class="menu-list restart-node" routerDirection="forward" routerLink="../restart">重启节点</a>
         <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null">修改密码</a>
         <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete">批量删除</a>
         <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
@@ -54,7 +54,7 @@
         <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
         <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule">计划任务</a>
 
-        <a *ngIf="canUpdateService" class="menu-list update-node" routerDirection="forward" routerLink="../update-service"
+        <a *ngIf="canUpdateService" class="menu-list update-service" routerDirection="forward" routerLink="../update-service"
           ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>更新服务</a
         >
         <div></div>
