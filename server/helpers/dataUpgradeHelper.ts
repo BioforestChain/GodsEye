@@ -52,10 +52,10 @@ export class PatchHelper {
     }
 
     async upgrade() {
-        logger.debug(`---------------- godeyes version:${version} ----------------`);
+        logger.info(`---------------- godeyes version:${version} ----------------`);
         for (const { versionInfo, method } of this.versionsArray) {
             if (baseUtil.compareVersion(version, versionInfo.version) >= 0) {
-                logger.debug(`当前版本号为 ${version}, 更新版本为 ${versionInfo.version}, 需要更新`);
+                logger.info(`当前版本号为 ${version}, 更新版本为 ${versionInfo.version}, 需要更新`);
                 if (!this[method]) {
                     const msg = `没有找到更新函数 ${method}`;
                     logger.debug(msg);
