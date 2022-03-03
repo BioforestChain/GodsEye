@@ -201,7 +201,7 @@ function initDataBase(mongoDb: MongoModel) {
     const blockMongoSchema = new Schema<BFChainGodEyesMongoModel.BlocksInsertModel>(
         {
             version: { type: Number, required: true }, // 区块版本号
-            height: { type: Number, required: true, unique: true, index: true }, // 区块高度
+            height: { type: Number, required: true, index: true }, // 区块高度
             blockSize: { type: Number, required: true }, // 区块大小，包含交易
             signature: { type: String, required: true, index: true }, // 区块签名
             generatorPublicKey: { type: String, required: true }, // 区块锻造者公钥
