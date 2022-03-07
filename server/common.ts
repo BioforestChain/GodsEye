@@ -208,6 +208,12 @@ export enum RESPONSE_CODE {
     CONDITION_IS_EMPTY = 10161,
     /**小于当前时间 */
     LESS_THAN_CURRENT_TIME = 10162,
+    /**没有找到这个接口名 */
+    NOT_FIND_INTERFACE = 10163,
+    /**无法修改这个接口的权限 */
+    CANNOT_MODIFY_INTERFACE = 10164,
+    /**权限参数设置错误 */
+    AUTH_PARAM_ERROR = 10165,
 }
 
 export enum HTTP_METHODS {
@@ -293,9 +299,9 @@ export const API_OPTION = {
     /**修改用户密码 */
     CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/changePassword", auth: ROLE.ANYONE, canModify: true },
     /**查看接口权限列表 */
-    LIST_INTERFACE: { method: HTTP_METHODS.GET, path: "/interface/list", auth: ROLE.SUPER_ADMIN, canModify: true },
+    LIST_INTERFACE: { method: HTTP_METHODS.GET, path: "/interface/list", auth: ROLE.SUPER_ADMIN, canModify: false },
     /**设置某接口某种权限 */
-    SET_INTERFACE_AUTH: { method: HTTP_METHODS.POST, path: "/interface/set", auth: ROLE.SUPER_ADMIN, canModify: true },
+    SET_INTERFACE_AUTH: { method: HTTP_METHODS.POST, path: "/interface/set", auth: ROLE.SUPER_ADMIN, canModify: false },
     /**获取服务器基础信息 */
     GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: "/serverInfo", auth: ROLE.ANYONE, canModify: true },
     /**获取用户详情 */

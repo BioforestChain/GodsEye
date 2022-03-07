@@ -479,39 +479,24 @@ export class BaseOp {
      */
     @SetApiTag("SET_INTERFACE_AUTH")
     async setInterfaceAuth(ctx: KoaContext<"SET_INTERFACE_AUTH">) {
+        const { interfaceName, auth } = ctx.request.body;
         try {
-            const { interfaceName, auth } = ctx.request.body;
-            const myRole = ctx.userInfo!.role;
-            // try {
-            //     /**无法添加超级管理员，只有超级管理员能够添加运维账户
-            //      * 只有超级管理员与管理员能添加其他用户
-            //      */
-            //     if (role === ROLE.SUPER_ADMIN) {
-            //         throw "can not add super admin";
-            //     }
-            //     if (myRole !== ROLE.SUPER_ADMIN && myRole !== ROLE.ADMIN) {
-            //         throw "only admin can add user";
-            //     }
-            //     if (role === ROLE.OPERATION && myRole !== ROLE.SUPER_ADMIN) {
-            //         throw "only super admin can add operation";
-            //     }
-            // } catch (e) {
-            //     throw new BadRequestError(ctx, RESPONSE_CODE.SET_ROLE_WRONG, e);
-            // }
-            // const password = this.__randomStringHelper.generateRandomPassword(8);
-            // const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
-            //     password,
-            //     email,
-            //     name,
-            //     role,
-            //     status: USER_STATUS.UNACTICATED,
-            // };
-            // await this.__userDB.addUser(insertUser);
-            // this.__mailHelper.sendAddUserMail(insertUser.email, password);
-            // ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
-            // this.__logOpHelper.logOp(ctx, `添加用户操作成功: ${name} - ${email}`);
+            const _interfaceAuth = await this.__interfaceAuthDB.getInterfaceAuthByName(interfaceName);
+            if (!_interfaceAuth) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.NOT_FIND_INTERFACE);
+            }
+            if (!_interfaceAuth.canModify) {
+                throw new BadRequestError(ctx, RESPONSE_CODE.CANNOT_MODIFY_INTERFACE);
+            }
+            if (auth >= 0 && auth <= ROLE.ALLROLE) {
+                await this.__interfaceAuthDB.updateInterfaceAuth({ interfaceName }, { auth });
+                ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
+                this.__logOpHelper.logOp(ctx, `修改接口权限操作成功: ${interfaceName} - ${auth} `);
+            } else {
+                throw new BadRequestError(ctx, RESPONSE_CODE.AUTH_PARAM_ERROR);
+            }
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `添加用户操作失败: ${err.message}`);
+            this.__logOpHelper.logOp(ctx, `修改接口权限操作失败: ${err.message} ${interfaceName} - ${auth}`);
             throw err;
         }
     }

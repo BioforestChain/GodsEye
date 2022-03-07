@@ -20,7 +20,11 @@ export class InterfaceAuthDB extends Database<BFChainGodEyesMongoModel.Interface
         return InterfaceAuth;
     }
 
-    async updateVersion(filter: Partial<BFChainGodEyes.InterfaceAuth>, updateData: UpdateQuery<BFChainGodEyesMongoModel.InterfaceAuthInsertModel>) {
+    async getInterfaceAuthByName(interfaceName: string) {
+        const InterfaceAuth = await this.model.findOne({ interfaceName }).lean();
+        return InterfaceAuth;
+    }
+    async updateInterfaceAuth(filter: Partial<BFChainGodEyes.InterfaceAuth>, updateData: UpdateQuery<BFChainGodEyesMongoModel.InterfaceAuthInsertModel>) {
         return await this.model.updateMany(filter, updateData);
     }
 }
