@@ -37,9 +37,6 @@ export class UpdateUserRolePatch extends PatchBase {
         this.__updateUserRolePatch();
 
         this.mongoClient.mongoDb.modVersion.collection.indexExists(`versionNumber_-1_gensisBlockSignature_1_use_1_os_1`).then((exist) => {
-            console.log(`exist: ${exist}`);
-            console.log(`exist: ${exist}`);
-            console.log(`exist: ${exist}`);
             if (exist) {
                 this.mongoClient.mongoDb.modVersion.collection.dropIndex(`versionNumber_-1_gensisBlockSignature_1_use_1_os_1`);
             }

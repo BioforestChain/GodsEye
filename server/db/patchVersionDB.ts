@@ -8,7 +8,7 @@ import { UpdateQuery } from "mongoose";
 @Injectable()
 export class PatchVersionDB extends Database<BFChainGodEyesMongoModel.PatchVersionMongoModel> {
     constructor(private _mongoClient: MongoClient) {
-        super(_mongoClient.mongoDb.modPatchVersion, "VersionDB");
+        super(_mongoClient.mongoDb.modPatchVersion, "patchVersionDB");
     }
 
     async insertVersion(info: BFChainGodEyes.PatchVersion) {

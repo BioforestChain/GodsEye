@@ -409,6 +409,27 @@ function initDataBase(mongoDb: MongoModel) {
     nodeTotalProfitSchema.index({ gensisBlockSignature: 1 }, { unique: true });
     mongoDb.modNodeTotalProfit = mongoDb.model<BFChainGodEyesMongoModel.NodeTotalProfitMongoModel>("node_total_profit", nodeTotalProfitSchema);
 
+    // 版本信息表
+    const interfaceAuthSchema = new Schema<BFChainGodEyesMongoModel.InterfaceAuthInsertModel>(
+        {
+            /**接口名 */
+            interfaceName: { type: String, required: true, index: true, unique: true },
+            /**权限 */
+            auth: { type: Number, required: true, default: 0 },
+            /**调用方法 */
+            method: { type: String, required: true },
+            /**调用路径 */
+            path: { type: String, required: true },
+            /**修改日期  */
+            updatedAt: { type: Number, required: true, default: 0 },
+        },
+        {
+            versionKey: false,
+        }
+    );
+
+    mongoDb.modInterfaceAuth = mongoDb.model<BFChainGodEyesMongoModel.InterfaceAuthMongoModel>("interfaceAuths", interfaceAuthSchema);
+
     return mongoDb;
 }
 export { initDataBase };

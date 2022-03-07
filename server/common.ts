@@ -292,6 +292,10 @@ export const API_OPTION = {
     GET_USER_LIST: { method: HTTP_METHODS.GET, path: "/user/list", auth: ROLE.ANYONE },
     /**修改用户密码 */
     CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/changePassword", auth: ROLE.ANYONE },
+    // /**查看权限列表 */
+    // LIST_ROLE: { method: HTTP_METHODS.POST, path: "/user", auth: ROLE.SUPER_ADMIN },
+    // /**设置某接口某种权限 */
+    // SET_ROLE: { method: HTTP_METHODS.POST, path: "/user", auth: ROLE.SUPER_ADMIN },
     /**获取服务器基础信息 */
     GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: "/serverInfo", auth: ROLE.ANYONE },
     /**获取用户详情 */
@@ -570,7 +574,7 @@ export const LARK_CONFIG = {
 };
 
 /**项目版本 */
-export const VERSION = "1.1.10";
+export const VERSION = "1.1.11";
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000;
