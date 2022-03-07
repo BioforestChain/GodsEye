@@ -255,181 +255,233 @@ export enum ROLE {
     SUPER_ADMIN_AND_OPERATION = ROLE.SUPER_ADMIN | ROLE.OPERATION,
 }
 
-// export const API_OPTION: { [key: string]: BFChainGodEyes.ApiOption } = {
+/**接口列表 */
 export const API_OPTION = {
-    //在当前权限设定下 8为超管专用 6为管理员专用 4为超管,管理用共用 3和1为用户专用 2为用户,管理员共用
+    //在当前权限设定下 8为超管专用 6为管理员专用 4为超管,管理用共用 3和1为用户专用 2为用户,管理员共用  canModify 为权限是否能变更
     /**登录 */
-    LOGIN: { method: HTTP_METHODS.POST, path: "/login", auth: ROLE.ANYONE },
+    LOGIN: { method: HTTP_METHODS.POST, path: "/login", auth: ROLE.ANYONE, canModify: false },
     /**注销 */
-    LOGOUT: { method: HTTP_METHODS.GET, path: "/logout", auth: ROLE.ANYONE },
+    LOGOUT: { method: HTTP_METHODS.GET, path: "/logout", auth: ROLE.ANYONE, canModify: false },
     /**关机 */
-    SHUTDOWN: { method: HTTP_METHODS.POST, path: "/shutdown", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    SHUTDOWN: { method: HTTP_METHODS.POST, path: "/shutdown", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**添加用户 */
-    ADD_USER: { method: HTTP_METHODS.POST, path: "/user", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ADD_USER: { method: HTTP_METHODS.POST, path: "/user", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**添加链 */
-    ADD_CHAIN: { method: HTTP_METHODS.POST, path: "/chain", auth: ROLE.SUPER_ADMIN },
+    ADD_CHAIN: { method: HTTP_METHODS.POST, path: "/chain", auth: ROLE.SUPER_ADMIN, canModify: true },
     /**查看链列表 */
-    GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: "/chain/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_CHAIN_LIST: { method: HTTP_METHODS.GET, path: "/chain/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**查看链 */
-    GET_CHAIN: { method: HTTP_METHODS.GET, path: "/chain", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_CHAIN: { method: HTTP_METHODS.GET, path: "/chain", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**删除链 */
-    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: "/chain", auth: ROLE.SUPER_ADMIN },
+    DELETE_CHAIN: { method: HTTP_METHODS.DELETE, path: "/chain", auth: ROLE.SUPER_ADMIN, canModify: true },
     /**获取链自定义配置 */
-    GET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.GET, path: "/chain/customConfig", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.GET, path: "/chain/customConfig", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**设置链自定义配置 */
-    SET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.PUT, path: "/chain/customConfig", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    SET_CHAIN_CUSTOM_CONFIG: { method: HTTP_METHODS.PUT, path: "/chain/customConfig", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取验证码 */
-    GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: "/verificationCode", auth: ROLE.ANYONE },
+    GET_VERIFICATION_CODE: { method: HTTP_METHODS.GET, path: "/verificationCode", auth: ROLE.ANYONE, canModify: true },
     /**验证验证码 */
-    VERIFY_VERIFICATION_CODE: { method: HTTP_METHODS.PUT, path: "/verify/verificationCode", auth: ROLE.ANYONE },
+    VERIFY_VERIFICATION_CODE: { method: HTTP_METHODS.PUT, path: "/verify/verificationCode", auth: ROLE.ANYONE, canModify: true },
     /**重置用户密码 */
-    RESET_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/resetPassword", auth: ROLE.ANYONE },
+    RESET_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/resetPassword", auth: ROLE.ANYONE, canModify: true },
     /**删除用户 */
-    DELETE_USER: { method: HTTP_METHODS.DELETE, path: "/user", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    DELETE_USER: { method: HTTP_METHODS.DELETE, path: "/user", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**批量删除用户 */
-    DELETE_USER_BATCH: { method: HTTP_METHODS.DELETE, path: "/user/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    DELETE_USER_BATCH: { method: HTTP_METHODS.DELETE, path: "/user/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取用户列表 */
-    GET_USER_LIST: { method: HTTP_METHODS.GET, path: "/user/list", auth: ROLE.ANYONE },
+    GET_USER_LIST: { method: HTTP_METHODS.GET, path: "/user/list", auth: ROLE.ANYONE, canModify: true },
     /**修改用户密码 */
-    CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/changePassword", auth: ROLE.ANYONE },
-    // /**查看权限列表 */
-    // LIST_ROLE: { method: HTTP_METHODS.POST, path: "/user", auth: ROLE.SUPER_ADMIN },
-    // /**设置某接口某种权限 */
-    // SET_ROLE: { method: HTTP_METHODS.POST, path: "/user", auth: ROLE.SUPER_ADMIN },
+    CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/changePassword", auth: ROLE.ANYONE, canModify: true },
+    /**查看接口权限列表 */
+    LIST_INTERFACE: { method: HTTP_METHODS.GET, path: "/interface/list", auth: ROLE.SUPER_ADMIN, canModify: true },
+    /**设置某接口某种权限 */
+    SET_INTERFACE_AUTH: { method: HTTP_METHODS.POST, path: "/interface/set", auth: ROLE.SUPER_ADMIN, canModify: true },
     /**获取服务器基础信息 */
-    GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: "/serverInfo", auth: ROLE.ANYONE },
+    GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: "/serverInfo", auth: ROLE.ANYONE, canModify: true },
     /**获取用户详情 */
-    GET_USER: { method: HTTP_METHODS.GET, path: "/user", auth: ROLE.ANYONE },
+    GET_USER: { method: HTTP_METHODS.GET, path: "/user", auth: ROLE.ANYONE, canModify: true },
     /**新增节点 */
-    ADD_NODE: { method: HTTP_METHODS.POST, path: "/node", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ADD_NODE: { method: HTTP_METHODS.POST, path: "/node", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**批量新增节点 */
-    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: "/node/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ADD_NODE_BATCH: { method: HTTP_METHODS.POST, path: "/node/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**獲取節點列表 */
-    GET_NODE_LIST: { method: HTTP_METHODS.GET, path: "/node/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_NODE_LIST: { method: HTTP_METHODS.GET, path: "/node/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**批量刪除节点 */
-    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: "/node/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    DEL_NODE_BATCH: { method: HTTP_METHODS.DELETE, path: "/node/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取身份列表 */
-    GET_IDENTITY_LIST: { method: HTTP_METHODS.POST, path: "/node/identity/getList", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_IDENTITY_LIST: { method: HTTP_METHODS.POST, path: "/node/identity/getList", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**批量添加身份 */
-    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: "/node/identity/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ADD_IDENTITY_BATCH: { method: HTTP_METHODS.POST, path: "/node/identity/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**批量绑定身份 */
-    BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: "/node/identity/binding/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    BIND_IDENTITY_BATCH: { method: HTTP_METHODS.PUT, path: "/node/identity/binding/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取身份密钥 */
-    GET_IDENTITY_KEY_BATCH: { method: HTTP_METHODS.POST, path: "/node/identity/getSecret/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_IDENTITY_KEY_BATCH: {
+        method: HTTP_METHODS.POST,
+        path: "/node/identity/getSecret/batch",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**設置身份密钥 */
-    SET_IDENTITY_KEY_BATCH: { method: HTTP_METHODS.PUT, path: "/node/identity/setSecret/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    SET_IDENTITY_KEY_BATCH: {
+        method: HTTP_METHODS.PUT,
+        path: "/node/identity/setSecret/batch",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**批量删除身份 */
-    DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: "/node/identity/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    DELETE_IDENTITY_BATCH: { method: HTTP_METHODS.DELETE, path: "/node/identity/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**关闭节点 */
-    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: "/node/close/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    CLOSE_NODE_BATCH: { method: HTTP_METHODS.PUT, path: "/node/close/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**重启节点 */
-    RESTART_NODE_BATCH: { method: HTTP_METHODS.POST, path: "/node/restart/batch", auth: ROLE.SUPER_ADMIN_AND_OPERATION },
+    RESTART_NODE_BATCH: { method: HTTP_METHODS.POST, path: "/node/restart/batch", auth: ROLE.SUPER_ADMIN_AND_OPERATION, canModify: true },
     /**升级更新服务 */
-    UPDATE_UPGRADE: { method: HTTP_METHODS.POST, path: "/node/upgrade/update", auth: ROLE.SUPER_ADMIN_AND_OPERATION },
+    UPDATE_UPGRADE: { method: HTTP_METHODS.POST, path: "/node/upgrade/update", auth: ROLE.SUPER_ADMIN_AND_OPERATION, canModify: true },
     /**获取更新服务的版本号 */
-    GET_UPGRADE_VERSION: { method: HTTP_METHODS.POST, path: "/node/upgrade/version", auth: ROLE.SUPER_ADMIN_AND_OPERATION },
+    GET_UPGRADE_VERSION: { method: HTTP_METHODS.POST, path: "/node/upgrade/version", auth: ROLE.SUPER_ADMIN_AND_OPERATION, canModify: true },
     /**代理节点 */
-    PROXY_NODE: { method: HTTP_METHODS.POST, path: "/node/proxy", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    PROXY_NODE: { method: HTTP_METHODS.POST, path: "/node/proxy", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**批量修改节点密码 */
-    CHANGE_NODE_PASSWORD_BATCH: { method: HTTP_METHODS.PUT, path: "/node/changePassword/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    CHANGE_NODE_PASSWORD_BATCH: {
+        method: HTTP_METHODS.PUT,
+        path: "/node/changePassword/batch",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**绑定链 */
-    BIND_CHAIN: { method: HTTP_METHODS.PUT, path: "/user/bindChain/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    BIND_CHAIN: { method: HTTP_METHODS.PUT, path: "/user/bindChain/batch", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**上传安装包 */
-    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: "/package", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    UPLOAD_PACKAGE: { method: HTTP_METHODS.POST, path: "/package", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**删除版本 */
-    DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: "/version", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    DELETE_VERSION: { method: HTTP_METHODS.DELETE, path: "/version", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取版本列表 */
-    GET_VERSION_LIST: { method: HTTP_METHODS.GET, path: "/version/list", auth: ROLE.ANYONE },
+    GET_VERSION_LIST: { method: HTTP_METHODS.GET, path: "/version/list", auth: ROLE.ANYONE, canModify: true },
     /**获取版本信息 */
-    GET_VERSION: { method: HTTP_METHODS.GET, path: "/version", auth: ROLE.ANYONE },
+    GET_VERSION: { method: HTTP_METHODS.GET, path: "/version", auth: ROLE.ANYONE, canModify: true },
     /**获取最新版本 */
-    GET_LATEST_VERSION: { method: HTTP_METHODS.GET, path: "/version/latest", auth: ROLE.ANYONE },
+    GET_LATEST_VERSION: { method: HTTP_METHODS.GET, path: "/version/latest", auth: ROLE.ANYONE, canModify: true },
     /**下载安装包 */
-    GET_PACKAGE: { method: HTTP_METHODS.GET, path: "/package", auth: ROLE.ANYONE },
+    GET_PACKAGE: { method: HTTP_METHODS.GET, path: "/package", auth: ROLE.ANYONE, canModify: true },
     /**获取版本图片 */
-    GET_VERSION_IMAGE: { method: HTTP_METHODS.GET, path: "/version/image", auth: ROLE.ANYONE },
+    GET_VERSION_IMAGE: { method: HTTP_METHODS.GET, path: "/version/image", auth: ROLE.ANYONE, canModify: true },
     /**获取最新分析数据 */
-    GET_LATEST_CHAIN_DATA_INFO: { method: HTTP_METHODS.GET, path: "/chain/data", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_LATEST_CHAIN_DATA_INFO: { method: HTTP_METHODS.GET, path: "/chain/data", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**导入分析数据 */
-    IMPORT_CHAIN_DATA: { method: HTTP_METHODS.PUT, path: "/chain/data", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    IMPORT_CHAIN_DATA: { method: HTTP_METHODS.PUT, path: "/chain/data", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**数据分析:最终权益 */
-    ANALYZE_ASSETS: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/assets", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_ASSETS: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/assets", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**数据分析:奖励明细 */
-    ANALYZE_AWARD_DETAIL: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/awardDetail", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_AWARD_DETAIL: {
+        method: HTTP_METHODS.GET,
+        path: "/chain/data/analyze/awardDetail",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**数据分析:掉块信息 */
-    ANALYZE_DROP_BLOCK: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/dropBlock", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_DROP_BLOCK: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/dropBlock", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**数据分析:查询事件 */
-    ANALYZE_QUERY_TRANSACTION: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/queryTransaction", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_QUERY_TRANSACTION: {
+        method: HTTP_METHODS.GET,
+        path: "/chain/data/analyze/queryTransaction",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**数据分析:奖励情况 */
-    ANALYZE_AWARD: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/award", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_AWARD: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/award", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**数据分析:获取高度 */
-    ANALYZE_GET_CHAIN_HEIGHT: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/chainHeight", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_GET_CHAIN_HEIGHT: {
+        method: HTTP_METHODS.GET,
+        path: "/chain/data/analyze/chainHeight",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**数据分析:完整事件 */
-    ANALYZE_SOURCE_TRANSACTION: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/sourceTransaction", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ANALYZE_SOURCE_TRANSACTION: {
+        method: HTTP_METHODS.GET,
+        path: "/chain/data/analyze/sourceTransaction",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**获取当前数据导入状态 */
-    GET_IMPORT_CHAIN_DATA_STATUS: { method: HTTP_METHODS.GET, path: "/chain/data/status", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_IMPORT_CHAIN_DATA_STATUS: { method: HTTP_METHODS.GET, path: "/chain/data/status", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**导出数据分析结果 */
-    EXPORT_ANALYZE_DATA_RESULT: { method: HTTP_METHODS.GET, path: "/chain/data/analyze/export", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    EXPORT_ANALYZE_DATA_RESULT: {
+        method: HTTP_METHODS.GET,
+        path: "/chain/data/analyze/export",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**设置邮件发送配置 */
-    SET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.PUT, path: "/mail/config", auth: ROLE.SUPER_ADMIN },
+    SET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.PUT, path: "/mail/config", auth: ROLE.SUPER_ADMIN, canModify: true },
     /**获取邮件发送配置 */
-    GET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.GET, path: "/mail/config", auth: ROLE.SUPER_ADMIN },
+    GET_MAIL_SEND_CONFIG: { method: HTTP_METHODS.GET, path: "/mail/config", auth: ROLE.SUPER_ADMIN, canModify: true },
     /**设置节点名 */
-    SET_NODE_PROPS: { method: HTTP_METHODS.PUT, path: "/node/props", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    SET_NODE_PROPS: { method: HTTP_METHODS.PUT, path: "/node/props", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**下载前端apk */
-    DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: "/apk/download", auth: ROLE.ANYONE },
+    DOWNLOAD_APK: { method: HTTP_METHODS.GET, path: "/apk/download", auth: ROLE.ANYONE, canModify: true },
     /**批量配置节点 */
-    SET_NODE_CONFIG_BATCH: { method: HTTP_METHODS.PUT, path: "/node/config", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    SET_NODE_CONFIG_BATCH: { method: HTTP_METHODS.PUT, path: "/node/config", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取登录密码加密后的密钥 */
     GET_IDENTITY_ENCRYPTED_SECRET_BATCH: {
         method: HTTP_METHODS.GET,
         path: "/node/identity/getEncryptedSecrets/batch",
         auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
     },
     /**设置登录密码加密后的密钥 */
     SET_IDENTITY_ENCRYPTED_SECRET_BATCH: {
         method: HTTP_METHODS.PUT,
         path: "/node/identity/setEncryptedSecrets/batch",
         auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
     },
     /**关联节点和身份 */
-    ASSOCIATE_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: "/node/identity/associate", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ASSOCIATE_IDENTITY_AND_NODE: {
+        method: HTTP_METHODS.PUT,
+        path: "/node/identity/associate",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**解除关联 */
-    DISSOCIATED_IDENTITY_AND_NODE: { method: HTTP_METHODS.PUT, path: "/node/identity/dissociated", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    DISSOCIATED_IDENTITY_AND_NODE: {
+        method: HTTP_METHODS.PUT,
+        path: "/node/identity/dissociated",
+        auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
+        canModify: true,
+    },
     /**设置授权用密钥 */
-    SET_AUTHORIZATION_KEY: { method: HTTP_METHODS.PUT, path: "/authorize/key", auth: ROLE.SUPER_ADMIN },
+    SET_AUTHORIZATION_KEY: { method: HTTP_METHODS.PUT, path: "/authorize/key", auth: ROLE.SUPER_ADMIN, canModify: true },
     /**获取授权用密钥是否设置 */
-    GET_AUTHORIZATION_KEY: { method: HTTP_METHODS.GET, path: "/authorize/key", auth: ROLE.ANYONE },
+    GET_AUTHORIZATION_KEY: { method: HTTP_METHODS.GET, path: "/authorize/key", auth: ROLE.ANYONE, canModify: true },
     /**给序列码授权 */
-    AUTHORIZE: { method: HTTP_METHODS.POST, path: "/authorize", auth: ROLE.USER },
+    AUTHORIZE: { method: HTTP_METHODS.POST, path: "/authorize", auth: ROLE.USER, canModify: true },
     /**获取授权记录 */
-    GET_AUTHORIZE_RECORD: { method: HTTP_METHODS.GET, path: "/authorize/record", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_AUTHORIZE_RECORD: { method: HTTP_METHODS.GET, path: "/authorize/record", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**添加计划任务 */
-    ADD_SCHEDULED_TASK: { method: HTTP_METHODS.POST, path: "/task", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    ADD_SCHEDULED_TASK: { method: HTTP_METHODS.POST, path: "/task", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**编辑计划任务 */
-    EDIT_SCHEDULED_TASK: { method: HTTP_METHODS.PUT, path: "/task", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    EDIT_SCHEDULED_TASK: { method: HTTP_METHODS.PUT, path: "/task", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**终止或删除计划任务 */
-    STOP_SCHEDULED_TASK: { method: HTTP_METHODS.DELETE, path: "/task", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    STOP_SCHEDULED_TASK: { method: HTTP_METHODS.DELETE, path: "/task", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取计划任务列表 */
-    GET_SCHEDULED_TASK_LIST: { method: HTTP_METHODS.GET, path: "/task/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_SCHEDULED_TASK_LIST: { method: HTTP_METHODS.GET, path: "/task/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取计划任务记录 */
-    GET_SCHEDULED_TASK_RECORD: { method: HTTP_METHODS.GET, path: "/task/record", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_SCHEDULED_TASK_RECORD: { method: HTTP_METHODS.GET, path: "/task/record", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取任务模板 */
-    GET_SCHEDULED_TASK_TEMPLE: { method: HTTP_METHODS.GET, path: "/task/temple", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_SCHEDULED_TASK_TEMPLE: { method: HTTP_METHODS.GET, path: "/task/temple", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取问题节点信息(数量) */
-    GET_PROBLEMTIC_NODE_INFO: { method: HTTP_METHODS.GET, path: "/problemticNode/info", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_PROBLEMTIC_NODE_INFO: { method: HTTP_METHODS.GET, path: "/problemticNode/info", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**设置提醒配置 */
-    SET_NOTICE_CONFIG: { method: HTTP_METHODS.PUT, path: "/notice/config", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    SET_NOTICE_CONFIG: { method: HTTP_METHODS.PUT, path: "/notice/config", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取提醒配置 */
-    GET_NOTICE_CONFIG: { method: HTTP_METHODS.GET, path: "/notice/config", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_NOTICE_CONFIG: { method: HTTP_METHODS.GET, path: "/notice/config", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取节点详情 */
-    GET_NODE_INFO: { method: HTTP_METHODS.GET, path: "/node", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_NODE_INFO: { method: HTTP_METHODS.GET, path: "/node", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取非节点总收益情况列表 */
-    GET_PROFITS_LIST: { method: HTTP_METHODS.GET, path: "/profits/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_PROFITS_LIST: { method: HTTP_METHODS.GET, path: "/profits/list", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取节点收益情况列表 */
-    GET_NODE_PROFITS_LIST: { method: HTTP_METHODS.GET, path: "/profits/node", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_NODE_PROFITS_LIST: { method: HTTP_METHODS.GET, path: "/profits/node", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
     /**获取总收益 */
-    GET_TOTAL_PROFITS: { method: HTTP_METHODS.GET, path: "/profits/total", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },
+    GET_TOTAL_PROFITS: { method: HTTP_METHODS.GET, path: "/profits/total", auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION, canModify: true },
 };
 // /**获取问题节点详情 */
 // GET_PROBLEMTIC_NODE_DETAILS: { method: HTTP_METHODS.GET, path: '/problemticNode/details', auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION },

@@ -420,6 +420,8 @@ function initDataBase(mongoDb: MongoModel) {
             method: { type: String, required: true },
             /**调用路径 */
             path: { type: String, required: true },
+            /**是否能修改权限 */
+            canModify: { type: Boolean, required: true, default: true },
             /**修改日期  */
             updatedAt: { type: Number, required: true, default: 0 },
         },

@@ -27,6 +27,7 @@ import { configHelper } from "../helpers/config/configHelper";
 import { NodeIdentityDB } from "../db/NodeIdentityDB";
 import { AuthorizationKeyDB } from "../db/authorizationKeyDB";
 import { LeanDocument } from "mongoose";
+import { InterfaceAuthDB } from "../db/interfaceAuthDB";
 
 // const serverBaseInfoCache = new CacheHelper()
 
@@ -44,7 +45,8 @@ export class BaseOp {
         private __gensisBlockInfoDB: GensisBlockInfoDB,
         private __cacheHelper: CacheHelper,
         private __invalidTokenHelper: InvalidTokenHelper,
-        private __operationalHelper: OperationalHelper
+        private __operationalHelper: OperationalHelper,
+        private __interfaceAuthDB: InterfaceAuthDB
     ) {}
     /**
      * 登录
@@ -216,7 +218,7 @@ export class BaseOp {
                 status: USER_STATUS.UNACTICATED,
             };
             await this.__userDB.addUser(insertUser);
-            await this.__mailHelper.sendAddUserMail(insertUser.email, password);
+            this.__mailHelper.sendAddUserMail(insertUser.email, password);
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `添加用户操作成功: ${name} - ${email}`);
         } catch (err) {
@@ -449,5 +451,68 @@ export class BaseOp {
     @SetApiTag("GET_MAIL_SEND_CONFIG")
     async getEmailSendService(ctx: KoaContext) {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, configHelper.mail);
+    }
+
+    /**
+     * 获取用户管理列表
+     */
+    @SetApiTag("LIST_INTERFACE")
+    async getInterfaceList(ctx: KoaContext<"LIST_INTERFACE">) {
+        const interfaceAuthList: BFChainGodEyes.InterfaceAuth[] = [];
+        const interfaces = await this.__interfaceAuthDB.listInterface();
+        for (let _interface of interfaces) {
+            interfaceAuthList.push({
+                interfaceName: _interface.interfaceName,
+                auth: _interface.auth,
+                method: _interface.method,
+                path: _interface.path,
+                updatedAt: _interface.updatedAt,
+                canModify: _interface.canModify,
+            });
+        }
+        // const
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, interfaces);
+    }
+
+    /**
+     * 添加用户
+     */
+    @SetApiTag("SET_INTERFACE_AUTH")
+    async setInterfaceAuth(ctx: KoaContext<"SET_INTERFACE_AUTH">) {
+        try {
+            const { interfaceName, auth } = ctx.request.body;
+            const myRole = ctx.userInfo!.role;
+            // try {
+            //     /**无法添加超级管理员，只有超级管理员能够添加运维账户
+            //      * 只有超级管理员与管理员能添加其他用户
+            //      */
+            //     if (role === ROLE.SUPER_ADMIN) {
+            //         throw "can not add super admin";
+            //     }
+            //     if (myRole !== ROLE.SUPER_ADMIN && myRole !== ROLE.ADMIN) {
+            //         throw "only admin can add user";
+            //     }
+            //     if (role === ROLE.OPERATION && myRole !== ROLE.SUPER_ADMIN) {
+            //         throw "only super admin can add operation";
+            //     }
+            // } catch (e) {
+            //     throw new BadRequestError(ctx, RESPONSE_CODE.SET_ROLE_WRONG, e);
+            // }
+            // const password = this.__randomStringHelper.generateRandomPassword(8);
+            // const insertUser: { email: string; password: string; name: string; role: ROLE; status: USER_STATUS } = {
+            //     password,
+            //     email,
+            //     name,
+            //     role,
+            //     status: USER_STATUS.UNACTICATED,
+            // };
+            // await this.__userDB.addUser(insertUser);
+            // this.__mailHelper.sendAddUserMail(insertUser.email, password);
+            // ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
+            // this.__logOpHelper.logOp(ctx, `添加用户操作成功: ${name} - ${email}`);
+        } catch (err) {
+            this.__logOpHelper.logOp(ctx, `添加用户操作失败: ${err.message}`);
+            throw err;
+        }
     }
 }

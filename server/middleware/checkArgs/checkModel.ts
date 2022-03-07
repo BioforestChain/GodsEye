@@ -1011,6 +1011,11 @@ export class CheckModel {
                 limit: crco([integerGte0], undefined, true),
                 offset: crco([integerGte0], undefined, true),
             },
+            LIST_INTERFACE: {},
+            SET_INTERFACE_AUTH: {
+                interfaceName: crco([stringOfLengthGT0]),
+                auth: crco([integerGte0], undefined, true),
+            },
         };
         return ruleConfigs;
     }

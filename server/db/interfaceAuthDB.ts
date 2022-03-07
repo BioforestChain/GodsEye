@@ -15,8 +15,8 @@ export class InterfaceAuthDB extends Database<BFChainGodEyesMongoModel.Interface
         await this.model.insertMany([info]);
     }
 
-    async getVersionByVersion(v: string) {
-        const InterfaceAuth = await this.model.findOne({ version: v }).lean();
+    async listInterface() {
+        const InterfaceAuth = await this.model.find({}).lean();
         return InterfaceAuth;
     }
 

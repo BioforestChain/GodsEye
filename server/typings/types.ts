@@ -47,9 +47,12 @@ declare namespace BFChainGodEyes {
         method: string;
         /**调用路径 */
         path: string;
+        /**是否能修改权限 */
+        canModify: boolean;
         /**修改日期  */
         updatedAt: number;
     };
+
     /**验证码信息 */
     type VerificationCodeInfo = {
         /**邮箱 */

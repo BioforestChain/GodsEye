@@ -24,6 +24,7 @@ export class UpdateInterfaceAuthPatch extends PatchBase {
                 auth: API_OPTION[interfaceName].auth,
                 path: API_OPTION[interfaceName].path,
                 method: API_OPTION[interfaceName].method,
+                canModify: API_OPTION[interfaceName].canModify,
                 updatedAt: Date.now(),
             });
         }

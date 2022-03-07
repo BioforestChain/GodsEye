@@ -882,6 +882,23 @@ export interface Apis {
             };
         };
     };
+    /**获取接口列表 */
+    LIST_INTERFACE: {
+        request: {
+            body: {};
+            query: {};
+        };
+    };
+    /**设置某接口某种权限 */
+    SET_INTERFACE_AUTH: {
+        request: {
+            body: {
+                interfaceName: string;
+                auth: number;
+            };
+            query: {};
+        };
+    };
     /**空 */
     null: { request: { query: any } };
 }
