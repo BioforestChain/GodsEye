@@ -211,6 +211,17 @@ export interface ApiChainInfo {
 }
 export type GetChainInfoResponse = ApiResponse<ApiChainInfo>
 
+export interface ApiPermissionItem {
+  auth: number
+  canModify: boolean
+  interfaceName: string
+  method: string
+  path: string
+  updatedAt: number
+  _id: string
+}
+export type GetPermissionListResponse = ApiResponse<ApiPermissionItem[]>
+
 // 错误情况下不弹窗的callback
 export const silentCallback = (res, statusCode) => {
   if (res.code === 0) {
@@ -667,5 +678,11 @@ export class Api {
    */
   getChainInfo(params: { gensisBlockSignature: string }): Promise<GetChainInfoResponse> {
     return this.ajax.get('/chain', params)
+  }
+  getPermissions(): Promise<GetPermissionListResponse> {
+    return this.ajax.get('/interface/list')
+  }
+  setPermissions(params: { auths: { interfaceName: string; auth: number }[] }) {
+    return this.ajax.post('/interface/set', params)
   }
 }

@@ -1,0 +1,76 @@
+<ion-header class="common">
+  <ion-toolbar>
+    <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
+    <ion-title>{{ 'permissionManagement' | fanyi }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content [appLoading]="loading" [useInContent]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="initList($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Loading..."></ion-refresher-content>
+  </ion-refresher>
+  <ul *ngFor="let item of list">
+    <div class="card card-type-tri" [class.disabled]="!item.canModify">
+      <div class="card-header">
+        <div class="title title-type-highlight">{{item.interfaceName}}</div>
+      </div>
+      <div class="card-content">
+        <div class="desc">
+          <p class="action">{{item.method}}</p>
+          <p>{{item.path}}</p>
+        </div>
+        <div class="hint">
+          <div class="seperator"></div>
+          <p>权限设置</p>
+          <div class="seperator"></div>
+        </div>
+        <div class="op">
+          <mat-checkbox
+            [(ngModel)]="item.anyoneHasPerm"
+            [disabled]="!item.canModify"
+            [ngClass]="[item.anyoneHasPerm?'active':'','common']"
+            (change)="handlePermissionChange(item,ROLE.Anyone,$event.checked)"
+            >{{'anyone'|fanyi}}</mat-checkbox
+          >
+          <mat-checkbox
+            [(ngModel)]="item.superAdminHasPerm"
+            [disabled]="!item.canModify"
+            [ngClass]="[item.superAdminHasPerm?'active':'','common']"
+            (change)="handlePermissionChange(item,ROLE.SuperAdmin,$event.checked)"
+            >{{'superAdmin'|fanyi}}</mat-checkbox
+          >
+          <mat-checkbox
+            [(ngModel)]="item.chainAdminHasPerm"
+            [disabled]="!item.canModify"
+            [ngClass]="[item.chainAdminHasPerm?'active':'','common']"
+            (change)="handlePermissionChange(item,ROLE.ChainAdmin,$event.checked)"
+            >{{'admin'|fanyi}}</mat-checkbox
+          >
+          <mat-checkbox
+            [(ngModel)]="item.developerHasPerm"
+            [disabled]="!item.canModify"
+            [ngClass]="[item.developerHasPerm?'active':'','common']"
+            (change)="handlePermissionChange(item,ROLE.Developer,$event.checked)"
+            >{{'developer'|fanyi}}</mat-checkbox
+          >
+          <mat-checkbox
+            [(ngModel)]="item.omHasPerm"
+            [disabled]="!item.canModify"
+            [ngClass]="[item.omHasPerm?'active':'','common']"
+            (change)="handlePermissionChange(item,ROLE.OM,$event.checked)"
+            >{{'om'|fanyi}}</mat-checkbox
+          >
+          <!-- <mat-checkbox
+            #perm
+            *ngFor="let r of roles"
+            [disabled]="!item.canModify"
+            [ngClass]="[perm.checked&&item.canModify?'active':'','common']"
+            [checked]="hasPerm(item.auth,r.role)"
+            (change)="handlePermissionChange(item,r.role,perm.checked)"
+            >{{r.name|fanyi}}</mat-checkbox
+          > -->
+        </div>
+      </div>
+    </div>
+  </ul>
+  <button mat-button class="normal" [disabled]="!canSubmit" (click)="handleSubmit()">保存</button>
+</ion-content>
