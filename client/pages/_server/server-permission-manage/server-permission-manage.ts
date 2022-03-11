@@ -10,6 +10,7 @@ import { USER_ROLE } from '@helpers/constants'
 import { AppService } from '@app/app.service'
 import { zhReg, pySegSort } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
+import { Filter } from '@helpers/filter'
 
 interface State extends ApiPermissionItem {
   omHasPerm: boolean
@@ -29,13 +30,17 @@ export class ServerPermissionManage implements ViewWillEnter {
     private snackBar: SnackBar,
     public appService: AppService,
     private nav: NavController,
-    private confirm: Confirm,
+    private filter: Filter,
     private loadingController: LoadingController
   ) {}
 
   public list: State[] = []
+  public filteredList: State[] = []
 
   loading = false
+
+  isFiltering = false
+  criteria = ''
 
   ROLE = USER_ROLE
 
@@ -47,10 +52,41 @@ export class ServerPermissionManage implements ViewWillEnter {
     { name: 'om', role: USER_ROLE.OM },
   ]
   hasPerm(perm: number, role: USER_ROLE) {
-    return (perm & role) === role || perm === 0 // perm===0 is anyone
+    if (perm === 0) {
+      return true
+    }
+    if (role === USER_ROLE.Anyone) {
+      return perm === 0
+    } else {
+      return (perm & role) === role
+    }
   }
   canSubmit = false
-
+  filterRef
+  toggleFilter() {
+    const self = this
+    if (this.isFiltering) {
+      this.filterRef.dismiss()
+      this.isFiltering = false
+    } else {
+      this.isFiltering = true
+      this.filterRef = this.filter.open({
+        criteria: self.criteria,
+        onQuery(query) {
+          self.criteria = query
+          if (!query || query === '') {
+            self.filteredList = self.list
+          } else {
+            self.filteredList = self.list.filter((x) => x.interfaceName.indexOf(query) >= 0 || x.mean.indexOf(query) >= 0 || x.path.indexOf(query) >= 0)
+          }
+        },
+      })
+      const sub = this.filterRef.afterDismissed().subscribe(() => {
+        sub.unsubscribe()
+        this.isFiltering = false
+      })
+    }
+  }
   async initList(event?) {
     if (this.loading) {
       return
@@ -59,11 +95,16 @@ export class ServerPermissionManage implements ViewWillEnter {
 
     const res = await this.api.getPermissions()
     if (event) {
+      // 下拉刷新清除过滤结果
+      if (this.filterRef) {
+        this.filterRef.dismiss()
+      }
+      this.criteria = ''
       event.target.complete()
     }
     if (res.code === 0) {
       this.list = res.data
-        .sort((a, b) => a.interfaceName.localeCompare(b.interfaceName))
+        .sort((a, b) => a.mean.localeCompare(b.mean))
         .map((x) => {
           const omHasPerm = this.hasPerm(x.auth, USER_ROLE.OM)
           const chainAdminHasPerm = this.hasPerm(x.auth, USER_ROLE.ChainAdmin)
@@ -80,6 +121,7 @@ export class ServerPermissionManage implements ViewWillEnter {
             changed: false,
           } as State
         })
+      this.filteredList = this.list
     } else {
       this.snackBar.error(`r_${res.code}`)
     }
@@ -122,24 +164,27 @@ export class ServerPermissionManage implements ViewWillEnter {
       state.anyoneHasPerm = false
     }
   }
+
   async handleSubmit() {
     const params = this.list
       .filter((x) => x.changed)
       .map((x) => {
-        let auth = 0
-        if (x.chainAdminHasPerm) {
-          auth |= USER_ROLE.ChainAdmin
+        let auth = 0 // 先假设任何人都可以访问
+        if (!x.anyoneHasPerm) {
+          // 假如不是的话，才有以下逻辑
+          if (x.chainAdminHasPerm) {
+            auth |= USER_ROLE.ChainAdmin
+          }
+          if (x.superAdminHasPerm) {
+            auth |= USER_ROLE.SuperAdmin
+          }
+          if (x.developerHasPerm) {
+            auth |= USER_ROLE.Developer
+          }
+          if (x.omHasPerm) {
+            auth |= USER_ROLE.OM
+          }
         }
-        if (x.superAdminHasPerm) {
-          auth |= USER_ROLE.SuperAdmin
-        }
-        if (x.developerHasPerm) {
-          auth |= USER_ROLE.Developer
-        }
-        if (x.omHasPerm) {
-          auth |= USER_ROLE.OM
-        }
-
         return { interfaceName: x.interfaceName, auth }
       })
     // console.log(params)

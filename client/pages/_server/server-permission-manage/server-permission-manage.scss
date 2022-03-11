@@ -1,7 +1,15 @@
 server-permission-manage {
+  ion-header {
+    mat-icon {
+      &.active {
+        color: $color-main;
+      }
+      color: $color-text-heading;
+    }
+  }
   ion-content {
     --background: #f5f8ff;
-    ul {
+    ul > li {
       .card.card-type-tri {
         &.disabled {
           color: #c8ccd3;

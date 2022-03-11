@@ -4,7 +4,7 @@
 @import '../../node_modules/@angular/material/theming';
 
 $custom-typography: mat-typography-config(
-        $font-family: '-apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Roboto", "bft-app-icon", sans-serif'
+  $font-family: '-apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", "Roboto", "bft-app-icon", sans-serif',
 );
 // Plus imports for other components in your app.
 // Include the common styles for Angular Material. We include this here so that you only
@@ -47,19 +47,22 @@ $underline-focused-color: $color-main;
   margin-top: $size-4;
 }
 .mat-input-element {
-  caret-color: #77869E;
+  caret-color: #77869e;
 }
 .mat-progress-bar-buffer {
   background-color: #eaecfe;
   /* disabled: #fafafb */
 }
 .mat-progress-bar-background {
-  fill: rgba(54, 74, 254, .1);
+  fill: rgba(54, 74, 254, 0.1);
 }
 .mat-progress-bar-fill::after {
   background-color: $color-main;
 }
-.mat-button, .mat-icon-button, .mat-stroked-button, .mat-flat-button {
+.mat-button,
+.mat-icon-button,
+.mat-stroked-button,
+.mat-flat-button {
   min-width: unset;
 }
 
@@ -95,7 +98,7 @@ mat-selection-list {
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
-  src: url("assets/icon/mat.woff2") format('woff2');
+  src: url('assets/icon/mat.woff2') format('woff2');
 }
 .material-icons {
   font-family: 'Material Icons';
@@ -114,4 +117,9 @@ mat-selection-list {
 }
 .mat-tab-group.mat-primary .mat-tab-label.cdk-program-focused:not(.mat-tab-disabled) {
   background-color: unset;
+}
+
+// 底部过滤框样式
+.mat-bottom-sheet-container {
+  border-radius: 4px 4px 0 0;
 }
