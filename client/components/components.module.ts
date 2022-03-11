@@ -10,6 +10,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatIconModule } from '@angular/material/icon'
+import { MatChipsModule } from '@angular/material/chips'
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet'
 
 import { IonicModule } from '@ionic/angular'
 
@@ -24,6 +26,8 @@ import { NodeDelay } from './node-delay/node-delay'
 import { StatItem } from './stat-item/stat-item'
 import { ResultPage } from './result-page/result-page'
 import { TitleRightButton } from './title-right-button/title-right-button'
+import { SearchPage } from './search-page/search-page'
+import { FilterDialog } from './filter-dialog/filter-dialog'
 
 const components = [
   ConfirmDialog,
@@ -34,11 +38,13 @@ const components = [
   NodeDelay,
   StatItem,
   ResultPage,
-  TitleRightButton
+  TitleRightButton,
+  SearchPage,
+  FilterDialog,
 ]
 @NgModule({
   declarations: [...components],
-  entryComponents: [ISnackBar, ConfirmDialog, ResultPage],
+  entryComponents: [ISnackBar, ConfirmDialog, ResultPage, SearchPage, FilterDialog],
   imports: [
     IonicModule,
     PipesModule,
@@ -53,7 +59,9 @@ const components = [
     MatIconModule,
     TranslateModule,
     MatIconModule,
-    RouterModule
+    MatChipsModule,
+    MatBottomSheetModule,
+    RouterModule,
   ],
   exports: [...components],
 })

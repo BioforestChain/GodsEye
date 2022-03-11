@@ -1,0 +1,83 @@
+server-permission-manage {
+  ion-header {
+    mat-icon {
+      &.active {
+        color: $color-main;
+      }
+      color: $color-text-heading;
+    }
+  }
+  ion-content {
+    --background: #f5f8ff;
+    ul > li {
+      .card.card-type-tri {
+        &.disabled {
+          color: #c8ccd3;
+          .card-header {
+            .title {
+              border-left: $size-4 solid #c8ccd3;
+            }
+          }
+          .card-content {
+            .desc > p {
+              opacity: 0.5;
+            }
+            .op {
+              span.mat-checkbox-label {
+                opacity: 0.8;
+                color: $color-text-tip;
+              }
+            }
+            .name {
+              color: #ced3d8;
+            }
+          }
+        }
+      }
+      .card-content {
+        .desc {
+          display: flex;
+          padding: $size-16;
+          color: $color-text-assist;
+          .action {
+            text-transform: uppercase;
+            font-weight: $semi-bold;
+            margin-right: $size-12;
+            color: $color-text-heading;
+          }
+        }
+        .hint {
+          margin-top: $size-8;
+          display: flex;
+          justify-content: center;
+          color: $color-text-assist;
+          opacity: 0.8;
+          .seperator {
+            width: 35%;
+            border-top: 1px solid $color-text-assist;
+          }
+          p {
+            margin: 0 $size-8;
+            margin-top: -$size-8;
+          }
+        }
+        .op {
+          padding-bottom: $size-16;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-around;
+          mat-checkbox {
+            margin: $size-8;
+            width: 30%;
+          }
+        }
+      }
+    } // ul
+
+    button.normal {
+      margin: $size-36;
+      margin-bottom: 7rem;
+      width: 25.25rem;
+    }
+  }
+}

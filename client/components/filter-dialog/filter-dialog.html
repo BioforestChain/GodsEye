@@ -1,0 +1,3 @@
+<div>
+  <ion-input #ipt placeholder="键入以快速过滤" [value]="data.criteria" [debounce]="debounce" (keydown)="handleKeydown($event)" (ionChange)="data.onQuery(ipt.value)"></ion-input>
+</div>

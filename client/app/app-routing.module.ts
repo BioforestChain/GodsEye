@@ -25,6 +25,7 @@ import { DBUsers } from '@helpers/db/db-users'
 import { DBServers } from '@helpers/db/db-servers'
 import { DBNodes } from '@helpers/db/db-nodes'
 import { DirectiveModule } from '@directives/directive.module'
+import { Filter } from '@helpers/filter'
 
 const routes: Routes = [
   {
@@ -63,7 +64,7 @@ const routes: Routes = [
     DirectiveModule,
     RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules }),
   ],
-  providers: [Api, AppService, DBBase, DBNodes, DBUsers, DBServers, DB, SnackBar, Confirm],
+  providers: [Api, AppService, DBBase, DBNodes, DBUsers, DBServers, DB, SnackBar, Confirm, Filter],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

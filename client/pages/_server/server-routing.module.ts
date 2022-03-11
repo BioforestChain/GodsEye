@@ -44,7 +44,7 @@ import { ChainAdminManage } from './chain-admin-manage/chain-admin-manage'
 import { ChainList } from './chain-list/chain-list'
 import { ChainListLeft } from './chain-list/chain-list-left/chain-list-left'
 import { NoticeManagement } from './notice-management/notice-management'
-
+import { ServerPermissionManage } from './server-permission-manage/server-permission-manage'
 
 const routes: Routes = [
   {
@@ -74,6 +74,7 @@ const routes: Routes = [
       // notice
       { path: 'notice-management', component: NoticeManagement },
 
+      { path: 'permission-manage', component: ServerPermissionManage },
       { path: '**', redirectTo: 'list' },
     ],
   },
@@ -95,12 +96,20 @@ const routes: Routes = [
     AuthorizationManagement,
     AuthorizationKeySetting,
     // login components
-    LoginAccount, LoginForget, LoginVerify, LoginReset,
+    LoginAccount,
+    LoginForget,
+    LoginVerify,
+    LoginReset,
     // chain components
-    ChainList, ChainAdd, ChainAdminManage,
+    ChainList,
+    ChainAdd,
+    ChainAdminManage,
     ChainListLeft,
     // notice
-    NoticeManagement
+    NoticeManagement,
+
+    // Permission management
+    ServerPermissionManage,
   ],
   imports: [
     IonicModule,
