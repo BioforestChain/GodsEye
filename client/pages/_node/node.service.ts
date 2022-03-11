@@ -12,7 +12,7 @@ import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import XLSX from 'xlsx'
 
-const s2ab = function(s) {
+const s2ab = function (s) {
   let buf = new ArrayBuffer(s.length)
   let view = new Uint8Array(buf)
   for (let i = 0; i != s.length; ++i) view[i] = s.charCodeAt(i) & 0xff
@@ -34,6 +34,8 @@ export interface NodeDetail extends ApiNodeListItem {
   // 更新中的节点也需要在更新页面展示，除了需要hasUpdate判断，还需要多加一个更新中的判断
   isUpdating?: boolean
   hasAuth: boolean
+  // 是否有升级服务需要更新
+  hasServiceUpdate: boolean
 }
 
 @Injectable()
@@ -58,13 +60,14 @@ export class NodeService {
      * */
     const { data } = await this.api.getNodeList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     await this.updateVersionList()
-    const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map(item => {
+    await this.updateUpgradeServiceList()
+    const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map((item) => {
       return { ...item, identityStatus: NODE_LIST_TYPE.IDENTITY } as NodeDetail
     })
-    const noIdentity = (data[NODE_LIST_TYPE_API.HAVE_NOT_IDENTITY] || []).map(item => {
+    const noIdentity = (data[NODE_LIST_TYPE_API.HAVE_NOT_IDENTITY] || []).map((item) => {
       return { ...item, identityStatus: NODE_LIST_TYPE.NOT_IDENTITY } as NodeDetail
     })
-    this.nodeList = [].concat(identity, noIdentity).map(item => {
+    this.nodeList = [].concat(identity, noIdentity).map((item) => {
       item.status = NODE_LIST_TYPE.ALL
       return item
     })
@@ -78,7 +81,7 @@ export class NodeService {
     if (res.code === 0 || res.code === undefined) {
       this.versionList = res.data.infos
       if (isUpdateHasUpdate) {
-        this.nodeList.forEach(item => {
+        this.nodeList.forEach((item) => {
           item.hasUpdate = this.hasUpdate(item, this.versionList)
         })
         this.nodeListSubject.next(this.nodeList)
@@ -86,6 +89,26 @@ export class NodeService {
       return this.versionList
     } else {
       this.snackBar.error(`r_${res.code}`)
+    }
+  }
+
+  async updateUpgradeServiceList() {
+    const data = {}
+    this.nodeList.forEach((x) => {
+      if (x.password) {
+        data[x.hostname] = x.password
+      }
+    })
+    const res = await this.api.getUpdateSericeVersion({ data, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    if (res.code === 0) {
+      this.nodeList.forEach((m) => {
+        const n = res.data.successInfo.find((x) => m.hostname === x.hostname)
+        if (n) {
+          if (n.data.needUpgrade === undefined || n.data.needUpgrade === true) {
+            m.hasServiceUpdate = true
+          }
+        }
+      })
     }
   }
   // 轮询获取节点详情
@@ -176,8 +199,8 @@ export class NodeService {
     return detail
   }
   // node indexDB
-  private findIdByHost(host: string){
-    const target = this.nodeList.find(x => x.hostname === host)
+  private findIdByHost(host: string) {
+    const target = this.nodeList.find((x) => x.hostname === host)
     return target && target._id
   }
   // 数据库查询、添加节点
@@ -185,7 +208,7 @@ export class NodeService {
     return await this.getDbNodeById(this.findIdByHost(host))
   }
   async getDbNodeById(_id: string) {
-    if(!_id) {
+    if (!_id) {
       return undefined
     }
     const node = await this.db.nodes.getNodeById({ _id })
@@ -198,19 +221,19 @@ export class NodeService {
   async deleteDbNode(host: string) {
     await this.db.nodes.deleteNodeById(this.findIdByHost(host))
   }
-  async addNode(node: { _id: string; password: string; }) {
+  async addNode(node: { _id: string; password: string }) {
     await this.db.nodes.addNode(node)
   }
-  async addNodes(nodes: { _id: string; password: string; }[] ) {
+  async addNodes(nodes: { _id: string; password: string }[]) {
     await this.db.nodes.addNodes(nodes)
   }
   // 数据分析相关功能
   daTableDataTransfer(data) {
-    data.forEach(item => {
+    data.forEach((item) => {
       if (item.type !== undefined) item.type = FanyiPipe.transform(`TRANSACTION_TYPE_${item.type}`)
       if (item.changeAssets !== undefined) {
         item.changeAssets = Object.keys(item.changeAssets)
-          .map(key => `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)
+          .map((key) => `${key}: ${AmountEulerPipe.transform(item.changeAssets[key])}`)
           .join(';\n')
       }
       if (item.recipientBalance !== undefined) item.recipientBalance = AmountEulerPipe.transform(item.recipientBalance)
@@ -237,8 +260,8 @@ export class NodeService {
     //   // header: dataSource.map((item) => item.index),
     //   // skipHeader: true
     // })
-    const header = dataSource.map(item => item.index)
-    const headerKey = dataSource.map(item => item.aa)
+    const header = dataSource.map((item) => item.index)
+    const headerKey = dataSource.map((item) => item.aa)
 
     if (headerKey.includes('operate')) {
       header.pop()
@@ -286,26 +309,29 @@ export class NodeService {
     // 没有节点详情
     if (!node.version) return false
     const currentVersionNumber = getVersionNumber(node.version)
-    const latestVersionNumber = Math.max(...versionList.filter(x => x.os === currentOS).map(x => x.versionNumber))
-    const latestVersion = versionList.find(x => x.versionNumber === latestVersionNumber)
+    const latestVersionNumber = Math.max(...versionList.filter((x) => x.os === currentOS).map((x) => x.versionNumber))
+    const latestVersion = versionList.find((x) => x.versionNumber === latestVersionNumber)
     return latestVersionNumber > currentVersionNumber && node.height >= latestVersion.height
   }
   async setUpdatePortForNode(_id: string) {
-    const node = this.nodeList.find(x=>x._id===_id)
-    if(!node) {
+    const node = this.nodeList.find((x) => x._id === _id)
+    if (!node) {
       return
     }
     const updatePorts = this.appService.getPortConfig()
     try {
-      const cfg = await this.api.getSystemConfigInfoDetail({
-        hostname: node.hostname,
-        gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-        port: node.port,
-        data: {
-          verifyType: '001',
-          verifyKey: node.password,
+      const cfg = await this.api.getSystemConfigInfoDetail(
+        {
+          hostname: node.hostname,
+          gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+          port: node.port,
+          data: {
+            verifyType: '001',
+            verifyKey: node.password,
+          },
         },
-      }, { callback: silentCallback })
+        { callback: silentCallback }
+      )
       const port = cfg.data.data.chainPort.update_service_port
       updatePorts[node._id] = port
       console.log(`setting update port for ${node.hostname} = ${port}`)

@@ -58,6 +58,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   // nodeListNoIdentity: NodeDetail[] = []
   // nodeListNoBindIdentity: NodeDetail[] = []
   nodeListUpdate: NodeDetail[] = []
+  nodeListUpdateService: NodeDetail[] = []
   nodeListMy: NodeDetail[] = []
   userIsSuperAdmin = this.appService.userIsSuperAdmin
 
@@ -136,6 +137,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       // })
       this.nodeListMy = nodeList.filter((item) => item.creator === this.userInfo.uid)
       this.nodeListUpdate = nodeList.filter((item) => item.hasUpdate)
+      this.nodeListUpdateService = nodeList.filter((item) => item.hasServiceUpdate)
     })
   }
   back(options: { from: 'ui' | 'backButton' }) {
@@ -171,7 +173,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   async reload(event?) {
     this.currentPage = 'none'
     try {
-      console.log(this.tabGroup.selectedIndex, event)
+      // console.log(this.tabGroup.selectedIndex, event)
       switch (this.tabGroup.selectedIndex) {
         // 运行情况
         // case 0: {
@@ -213,7 +215,6 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   }
 
   onContentScroll() {
-    console.log(`onContentScroll`, this.currentPage)
     if (this.currentPage !== 'node') {
       this.showStickMenu = false
       this.fixListHeader = false
@@ -222,7 +223,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     // console.log(res)
     const menuRect = this.menu.nativeElement.getBoundingClientRect()
     const headerHeight = this.header.el.offsetHeight
-    console.log(menuRect, headerHeight)
+    // console.log(menuRect, headerHeight)
     if (menuRect.top + menuRect.height <= headerHeight) {
       this.showStickMenu = true
     } else {

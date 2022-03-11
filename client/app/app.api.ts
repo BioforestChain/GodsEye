@@ -156,7 +156,7 @@ export interface ApiUpdateServiceVersion {
     success: boolean
     hostname: string
     port: number
-    data: { version: string }
+    data: { version: string; needUpgrade: boolean; platform: string }
     message: string
     arg: {
       verifyType: string

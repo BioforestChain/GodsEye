@@ -60,7 +60,9 @@ export class NodeUpdateService implements ViewWillEnter, ViewWillLeave {
         this.nodeList.forEach((m) => {
           const n = res.data.successInfo.find((x) => m.hostname === x.hostname)
           if (n) {
-            this.nodeListWithUpdateServiceVersion.push({ ...m, updateServiceVersion: n.data.version })
+            if (n.data.needUpgrade === undefined || n.data.needUpgrade === true) {
+              this.nodeListWithUpdateServiceVersion.push({ ...m, updateServiceVersion: n.data.version })
+            }
           }
         })
       } else {

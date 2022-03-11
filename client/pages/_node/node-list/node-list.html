@@ -18,7 +18,13 @@
             <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node"></a>
             <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all"></a>
             <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule"></a>
-            <a *ngIf="canUpdateService" class="menu-list update-service" routerDirection="forward" routerLink="../update-service"></a>
+            <a
+              *ngIf="canUpdateService"
+              class="menu-list update-service"
+              routerDirection="forward"
+              routerLink="../update-service"
+              [class.dot]="nodeListUpdateService.length>0"
+            ></a>
           </div>
         </div>
         <div class="to-top" (click)="toTop()">回顶部</div>
@@ -55,7 +61,7 @@
         <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule">计划任务</a>
 
         <a *ngIf="canUpdateService" class="menu-list update-service" routerDirection="forward" routerLink="../update-service"
-          ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>更新服务</a
+          ><span *ngIf="nodeListUpdateService.length > 0">{{ nodeListUpdateService.length }}</span>更新服务</a
         >
         <div></div>
       </div>
