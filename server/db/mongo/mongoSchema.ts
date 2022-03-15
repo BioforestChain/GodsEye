@@ -422,6 +422,10 @@ function initDataBase(mongoDb: MongoModel) {
             path: { type: String, required: true },
             /**是否能修改权限 */
             canModify: { type: Boolean, required: true, default: true },
+            /**接口含义 */
+            mean: { type: String, required: true },
+            /**接口类型 */
+            type: { type: Number, required: true },
             /**修改日期  */
             updatedAt: { type: Number, required: true, default: 0 },
         },

@@ -1013,8 +1013,7 @@ export class CheckModel {
             },
             LIST_INTERFACE: {},
             SET_INTERFACE_AUTH: {
-                interfaceName: crco([stringOfLengthGT0]),
-                auth: crco([integerGte0], undefined, true),
+                auths: crco([array]),
             },
         };
         return ruleConfigs;

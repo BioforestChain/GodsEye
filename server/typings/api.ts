@@ -893,8 +893,10 @@ export interface Apis {
     SET_INTERFACE_AUTH: {
         request: {
             body: {
-                interfaceName: string;
-                auth: number;
+                auths: {
+                    interfaceName: string;
+                    auth: number;
+                }[];
             };
             query: {};
         };

@@ -468,6 +468,8 @@ export class BaseOp {
                 path: _interface.path,
                 updatedAt: _interface.updatedAt,
                 canModify: _interface.canModify,
+                mean: _interface.mean,
+                type: _interface.type,
             });
         }
         // const
@@ -479,24 +481,32 @@ export class BaseOp {
      */
     @SetApiTag("SET_INTERFACE_AUTH")
     async setInterfaceAuth(ctx: KoaContext<"SET_INTERFACE_AUTH">) {
-        const { interfaceName, auth } = ctx.request.body;
+        const { auths } = ctx.request.body;
+        let success = "";
+        let error = "";
         try {
-            const _interfaceAuth = await this.__interfaceAuthDB.getInterfaceAuthByName(interfaceName);
-            if (!_interfaceAuth) {
-                throw new BadRequestError(ctx, RESPONSE_CODE.NOT_FIND_INTERFACE);
+            for (const item of auths) {
+                const interfaceName = item.interfaceName;
+                const auth = item.auth;
+                success += `${interfaceName} - ${auth}`;
+                error = `${interfaceName} - ${auth}`;
+                const _interfaceAuth = await this.__interfaceAuthDB.getInterfaceAuthByName(interfaceName);
+                if (!_interfaceAuth) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.NOT_FIND_INTERFACE);
+                }
+                if (!_interfaceAuth.canModify) {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.CANNOT_MODIFY_INTERFACE);
+                }
+                if (auth >= 0 && auth <= ROLE.ALLROLE) {
+                    await this.__interfaceAuthDB.updateInterfaceAuth({ interfaceName }, { auth });
+                } else {
+                    throw new BadRequestError(ctx, RESPONSE_CODE.AUTH_PARAM_ERROR);
+                }
             }
-            if (!_interfaceAuth.canModify) {
-                throw new BadRequestError(ctx, RESPONSE_CODE.CANNOT_MODIFY_INTERFACE);
-            }
-            if (auth >= 0 && auth <= ROLE.ALLROLE) {
-                await this.__interfaceAuthDB.updateInterfaceAuth({ interfaceName }, { auth });
-                ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
-                this.__logOpHelper.logOp(ctx, `修改接口权限操作成功: ${interfaceName} - ${auth} `);
-            } else {
-                throw new BadRequestError(ctx, RESPONSE_CODE.AUTH_PARAM_ERROR);
-            }
+            ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
+            this.__logOpHelper.logOp(ctx, `修改接口权限操作成功: ${success} `);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `修改接口权限操作失败: ${err.message} ${interfaceName} - ${auth}`);
+            this.__logOpHelper.logOp(ctx, `修改接口权限操作失败: ${err.message || err.code} ${error}`);
             throw err;
         }
     }

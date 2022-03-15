@@ -49,6 +49,10 @@ declare namespace BFChainGodEyes {
         path: string;
         /**是否能修改权限 */
         canModify: boolean;
+        /**接口含义 */
+        mean: string;
+        /**接口类型 */
+        type: number;
         /**修改日期  */
         updatedAt: number;
     };
