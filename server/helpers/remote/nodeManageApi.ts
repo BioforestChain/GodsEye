@@ -39,7 +39,10 @@ export class NodeManageApi extends EventEmitterPro<BFChainGodEyes.nodeConnectedE
      * @param gensisBlockSignature
      */
     async request(hostname: string, port: number, data: any, api: CHAIN_API_PATH, gensisBlockSignature: string, upgradePort?: number) {
-        await this.isChainMatch(hostname, port, data, gensisBlockSignature);
+        if (upgradePort === undefined) {
+            // 直接尝试调用升级服务的接口
+            await this.isChainMatch(hostname, port, data, gensisBlockSignature);
+        }
         this.emit("nodeRequest", hostname, gensisBlockSignature);
         return this._request(hostname, port, data, api, upgradePort);
     }

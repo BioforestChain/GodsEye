@@ -58,7 +58,11 @@ export class NodeRestart implements ViewWillEnter, ViewWillLeave {
       })
     })
     this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
-      this.nodeList = nodeList.filter((item) => item.hasAuth === true)
+      this.nodeList = nodeList
+      // .filter((item) => {;
+      //   console.log(item)
+      //   return item.hasAuth === true
+      // })
     })
   }
   ionViewWillLeave() {
@@ -94,7 +98,9 @@ export class NodeRestart implements ViewWillEnter, ViewWillLeave {
       .afterClosed()
       .subscribe((res) => {
         sub.unsubscribe()
-        this.restart()
+        if (res) {
+          this.restart()
+        }
       })
   }
   async restart() {
@@ -102,8 +108,11 @@ export class NodeRestart implements ViewWillEnter, ViewWillLeave {
     this.selectedList = this.selectionList.selectedOptions.selected.map((item) => item.value)
     const data = {}
     for (const item of this.selectedList) {
-      const { password } = await this.nodeService.getDbNode(item)
-      data[item] = await cryptoSha256(password)
+      const node = await this.nodeService.getDbNode(item)
+      // 这里类型是返回一个node，但是有可能为空的，当节点关闭时，好像返回是个空
+      if(node){
+        data[item] = await cryptoSha256(node.password)
+      }
     }
     const res = await this.api.batchNodeRestart({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, data })
     this.loading = false
