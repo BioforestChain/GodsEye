@@ -7,7 +7,7 @@
 
 <ion-content [appLoading]="loading" [useInContent]="true">
   <div class="common-list selection-list" *ngIf="step === 1">
-    <content-tip text="仅能重启已校验密码的节点" subject="node-shutdown" type="warn"></content-tip>
+    <!-- <content-tip text="仅能重启已校验密码的节点" subject="node-restart" type="warn"></content-tip> -->
     <mat-selection-list #selectionList>
       <mat-list-option *ngFor="let item of nodeList" [value]="item.hostname">
         <div class="left">

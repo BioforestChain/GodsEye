@@ -15,14 +15,14 @@ import { enterLeaveAnimation } from '@helpers/animations'
 @Component({
   selector: 'node-shutdown',
   templateUrl: 'node-shutdown.html',
-  animations:[enterLeaveAnimation]
+  animations: [enterLeaveAnimation],
 })
 export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   @ViewChild('selectionList') selectionList
   nodeList
   step: 1 | 2 | 3 = 1 // 1： 选择； 2：填表； 3：请求结果
   selectedList: string[]
-  result/* = {
+  result /* = {
     successCount: 1,
     failCount: 1,
     succInfo: [], //多半沒有,暫時無視
@@ -33,8 +33,8 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
       uuid: '00:50:56:ab:5e:90_156_blockChain-systemInfo_1597228461336',
     }],
   }*/
-  get viewResultListPage(){
-    return this.step===3
+  get viewResultListPage() {
+    return this.step === 3
   }
   nodeListSub: Subscription
   backEventSub: Subscription
@@ -48,18 +48,17 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
     private confirm: Confirm,
     private zone: NgZone,
     private loadingController: LoadingController
-  ) {
-  }
+  ) {}
   async ionViewWillEnter() {
-    this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10, next => {
+    this.backEventSub = this.appService.backEvent.subscribe((event) => {
+      event.detail.register(10, (next) => {
         this.zone.run(() => {
           this.back()
         })
       })
     })
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeList = nodeList.filter(item => item.hasAuth === true)
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
+      this.nodeList = nodeList.filter((item) => item.hasAuth === true)
     })
   }
   ionViewWillLeave() {
@@ -93,7 +92,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
         content: '确定关闭节点？',
       })
       .afterClosed()
-      .subscribe(res => {
+      .subscribe((res) => {
         sub.unsubscribe()
         if (res) {
           const sub2 = this.confirm
@@ -105,7 +104,7 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
               content: '请注意关闭之后无法通过上帝之眼再次启动节点',
             })
             .afterClosed()
-            .subscribe(res => {
+            .subscribe((res) => {
               sub2.unsubscribe()
               if (res) {
                 this.shutdown()
@@ -116,11 +115,13 @@ export class NodeShutdown implements ViewWillEnter, ViewWillLeave {
   }
   async shutdown() {
     this.loading = true
-    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    this.selectedList = this.selectionList.selectedOptions.selected.map((item) => item.value)
     const data = {}
     for (const item of this.selectedList) {
-      const { password } = await this.nodeService.getDbNode(item)
-      data[item] = await cryptoSha256(password)
+      const node = await this.nodeService.getDbNode(item)
+      if (node) {
+        data[item] = await cryptoSha256(node.password)
+      }
     }
     const res = await this.api.batchNodeClose({ gensisBlockSignature: this.appService.getChainInfo().gensisBlockSignature, data })
     this.loading = false
