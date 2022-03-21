@@ -1,12 +1,12 @@
 import { Injectable, Inject } from "@bfchain/util";
 import { baseUtil } from "./utils/baseUtil";
-import { UpdateUserRolePatch } from "./patch";
+import { UpdateUserRolePatch, UpdateInterfaceAuthPatch } from "./patch";
 import { logger } from "../logger";
 import { PatchVersionDB } from "../db/patchVersionDB";
 import { VERSION } from "../common";
 
 const version = VERSION;
-type Method = Exclude<keyof PatchHelper, "upgrade" | "versionsArray" | "v1patch">;
+type Method = Exclude<keyof PatchHelper, "upgrade" | "versionsArray" | "v1patch" | "v2patch">;
 type VersionArray = {
     versionInfo: BFChainGodEyes.PatchVersion;
     method: Method;
@@ -37,6 +37,8 @@ export class PatchHelper {
     versionsArray: VersionArray[] = [];
     @Inject(UpdateUserRolePatch, { dynamics: true })
     v1patch!: UpdateUserRolePatch;
+    @Inject(UpdateInterfaceAuthPatch, { dynamics: true })
+    v2patch!: UpdateInterfaceAuthPatch;
     constructor(private __patchVersionDB: PatchVersionDB) {
         // 将版本往下累加
         this.versionsArray.push({
@@ -48,6 +50,16 @@ export class PatchHelper {
                 upgradeType: upgradeType.FORBIDRUN,
             },
             method: "updateUserRolePatch",
+        });
+        this.versionsArray.push({
+            versionInfo: {
+                version: "1.1.11",
+                info: "本补丁更新接口权限信息",
+                status: VersionStatus.NEW,
+                type: VersionType.DATAUPGRADE,
+                upgradeType: upgradeType.FORBIDRUN,
+            },
+            method: "updateInterfaceAuthPatch",
         });
     }
 
@@ -96,6 +108,20 @@ export class PatchHelper {
     async updateUserRolePatch(versionInfo: BFChainGodEyesMongoModel.PatchVersionInsertModel) {
         try {
             await this.v1patch.installPatch();
+            return true;
+        } catch (err) {
+            logger.debug(`更新失败`);
+            logger.debug(err);
+            if (versionInfo.upgradeType === upgradeType.FORBIDRUN) {
+                throw err;
+            }
+            return false;
+        }
+    }
+
+    async updateInterfaceAuthPatch(versionInfo: BFChainGodEyesMongoModel.PatchVersionInsertModel) {
+        try {
+            await this.v2patch.installPatch();
             return true;
         } catch (err) {
             logger.debug(`更新失败`);
