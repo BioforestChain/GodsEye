@@ -69,7 +69,7 @@ export class LocalOp {
                 genesisBlockJson = JSON.parse(genesisBlockString);
                 licenseJson = JSON.parse(licenseString);
             } catch (e) {
-                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e);
+                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e as string);
             }
             if (genesisBlockJson.signature) {
                 const isExist = await this.__gensisBlockInfoDB.isChainExist(genesisBlockJson.signature);
@@ -84,10 +84,11 @@ export class LocalOp {
                 licenseHelper.verify(licenseJson, bfchainCore.keypairHelper);
                 licenseHelper.isMatch(licenseJson, genesisBlockJson);
             } catch (e) {
-                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e);
+                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e as string);
             }
 
             const uid = ctx.userInfo!.uid;
+
             // const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
             // await doc.save()
             const now = new Date();
@@ -128,7 +129,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `添加链操作成功: signature: ${genesisBlockJson.signature}, magic: ${genesisBlockJson.magic}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${err.message}`);
+            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${(err as any).message as string}`);
             throw err;
         }
     }

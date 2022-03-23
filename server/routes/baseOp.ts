@@ -364,6 +364,15 @@ export class BaseOp {
         await this.__operationalHelper.generateChainTagsByBindingGensisBlockSignatures([returnData]);
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData);
     }
+            /**
+     * 获取当前账户的接口权限
+     */
+             @SetApiTag("GET_USER_PERMISSION")
+             async getUserPermission(ctx: KoaContext<"GET_USER_PERMISSION">) {
+                const {  role } = ctx.userInfo!;
+                const returnData = await this.__interfaceAuthDB.getUserInterfaceAuth(role);
+                 ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData);
+             }
 
     /**
      * 修改密码

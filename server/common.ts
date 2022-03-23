@@ -326,6 +326,8 @@ export const API_OPTION = {
     GET_USER_LIST: { method: HTTP_METHODS.GET, path: "/user/list", auth: ROLE.ANYONE, canModify: true, mean: "获取用户列表", type: 1 },
     /**修改用户密码 */
     CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/changePassword", auth: ROLE.ANYONE, canModify: true, mean: "修改用户密码", type: 1 },
+    /**当前账户的接口权限 */
+    GET_USER_PERMISSION:{ method: HTTP_METHODS.GET, path: "/user/permission", auth: ROLE.ANYONE ,canModify: true, mean: "查看当前用户权限", type: 1},
     /**查看接口权限列表 */
     LIST_INTERFACE: { method: HTTP_METHODS.GET, path: "/interface/list", auth: ROLE.SUPER_ADMIN, canModify: false, mean: "查看接口权限列表", type: 1 },
     /**设置某接口某种权限 */

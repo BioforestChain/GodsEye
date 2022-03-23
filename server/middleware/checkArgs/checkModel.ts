@@ -675,6 +675,7 @@ export class CheckModel {
                 emails: crco([notEmptyStringArray]),
             },
             GET_USER_LIST: {},
+            GET_USER_PERMISSION:{},
             CHANGE_USER_PASSWORD: {
                 oldPassword: crco([stringOfLengthGT0]),
                 newPassword: crco([stringOfLengthGT0] /* , [RESPONSE_CODE.UNQUALIFIED_USER_PASSWORD] */),

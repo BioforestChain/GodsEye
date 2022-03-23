@@ -20,6 +20,15 @@ export class InterfaceAuthDB extends Database<BFChainGodEyesMongoModel.Interface
         return InterfaceAuth;
     }
 
+    async getUserInterfaceAuth(myAuth: number) {
+        const userAuth = await this.model.find({
+          "auth":{
+              $bitsAllSet: myAuth
+          }
+        },{path:1,interfaceName:1,mean:1,type:1,auth:1});
+        return userAuth;
+    }
+
     async getInterfaceAuthByName(interfaceName: string) {
         const InterfaceAuth = await this.model.findOne({ interfaceName }).lean();
         return InterfaceAuth;

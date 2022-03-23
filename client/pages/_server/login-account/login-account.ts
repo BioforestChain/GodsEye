@@ -27,7 +27,7 @@ export class LoginAccount {
     private confirm: Confirm,
     private db: DB,
     private loadingController: LoadingController
-  ) {}
+  ) { }
   public isShowPassword = false
   public form = new FormGroup({
     email: new FormControl(testData.email || '', [Validators.required, Validators.email]),
@@ -41,6 +41,8 @@ export class LoginAccount {
     const { email } = this.form.value
     const password = await cryptoSha256(this.form.value.password)
     const res = await this.api.login({ email, password })
+    // 获取用户接口数据，并存到sessionStorage
+    this.getUserPremission();
     this.loading = false
     if (res.code === 0) {
       this.appService.setUserInfo(Object.assign({}, { email }, res.data))
@@ -60,10 +62,10 @@ export class LoginAccount {
           })
       } else {
         await this.db.users.addUser({ email, password: this.form.value.password, uid: res.data.uid })
-        if( res.data.role === USER_ROLE.Developer ) {
-          this.nav.navigateForward(['server', 'account-detail', email])          
+        if (res.data.role === USER_ROLE.Developer) {
+          this.nav.navigateForward(['server', 'account-detail', email])
         } else {
-          this.nav.navigateForward(['server','chain-list'])
+          this.nav.navigateForward(['server', 'chain-list'])
         }
       }
     } else {
@@ -72,6 +74,16 @@ export class LoginAccount {
     // this.nav.navigateForward(['../'])
   }
   back() {
-    this.nav.navigateBack(['server','list'])
+    this.nav.navigateBack(['server', 'list'])
+  }
+
+  async getUserPremission() {
+    const res = await this.api.getUserPermission();
+    // 0 为没有报错
+    if (res.code !== 0) {
+      this.snackBar.error(`r_${res.message}`);
+      return;
+    }
+    sessionStorage.setItem('userPermission', JSON.stringify(res.data));
   }
 }
