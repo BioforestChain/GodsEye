@@ -84,6 +84,6 @@ export class LoginAccount {
       this.snackBar.error(`r_${res.message}`);
       return;
     }
-    sessionStorage.setItem('userPermission', JSON.stringify(res.data));
+    sessionStorage.setItem('userPermissions', JSON.stringify(res.data));
   }
 }

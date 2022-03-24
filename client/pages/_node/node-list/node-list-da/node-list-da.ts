@@ -101,4 +101,12 @@ export class NodeListDa {
       }
     }, 8000)
   }
+   /**
+   * 获取用户的接口权限做动态控制
+   * @returns userInterfacePermissions
+   */
+    getUserPermissions() {
+      const nodeTabShow: IInterfaceNames = JSON.parse(sessionStorage.getItem('interfaceNames'));
+      if (!nodeTabShow) return;
+    }
 }

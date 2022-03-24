@@ -57,7 +57,6 @@ export class NodeListIdentity implements OnInit, OnDestroy {
   }
   async reload() {
     this.loading = true
-    console.log(111)
     const res = await this.api.getNodeIdentityList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     this.disassociateList = res.data.filter(item => !item.nodeId && item.creator === this.userInfo.uid)
     this.associateList = res.data.filter(item => item.nodeId && item.creator === this.userInfo.uid)

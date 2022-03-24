@@ -43,22 +43,22 @@
     <!--<mat-tab label="运行情况">
       <node-list-stat #nodeListStat></node-list-stat>
     </mat-tab>-->
-    <mat-tab label="节点管理">
+    <mat-tab label="节点管理"*ngIf="nodeTabShow.manage" >
       <div class="menu" #menu>
-        <a class="menu-list update-node" routerDirection="forward" routerLink="../update"
+        <a *ngIf="nodeTabShow.UPDATE_UPGRADE" class="menu-list update-node" routerDirection="forward" routerLink="../update"
           ><span *ngIf="nodeListUpdate.length > 0">{{ nodeListUpdate.length }}</span>升级节点</a
         >
-        <a class="menu-list close-node" routerDirection="forward" routerLink="../shutdown">关闭节点</a>
+        <a *ngIf="nodeTabShow.CLOSE_NODE_BATCH" class="menu-list close-node" routerDirection="forward" routerLink="../shutdown">关闭节点</a>
         <a *ngIf="canRestartNode" class="menu-list restart-node" routerDirection="forward" routerLink="../restart">重启节点</a>
-        <a class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null">修改密码</a>
-        <a class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete">批量删除</a>
-        <a class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
-        <a class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"
+        <a *ngIf="nodeTabShow.GET_IDENTITY_KEY_BATCH" class="menu-list change-password" routerDirection="forward" routerLink="../change-password/null">修改密码</a>
+        <a *ngIf="nodeTabShow.DEL_NODE_BATCH" class="menu-list batch-delete" routerDirection="forward" routerLink="../batch-delete">批量删除</a>
+        <a *ngIf="nodeTabShow.SET_NODE_CONFIG_BATCH" class="menu-list batch-config" routerDirection="forward" routerLink="../node-config/null">运行配置</a>
+        <a *ngIf="nodeTabShow.GET_IDENTITY_ENCRYPTED_SECRET_BATCH" class="menu-list invalid-node" routerDirection="forward" routerLink="../node-invalid"
           ><span *ngIf="nodeListInvalid.length > 0">{{ nodeListInvalid.length }}</span>校验密码</a
         >
-        <a class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node">关联身份</a>
-        <a class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
-        <a class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule">计划任务</a>
+        <a *ngIf="nodeTabShow.GET_IDENTITY_LIST" class="menu-list identity-associate" routerDirection="forward" routerLink="../identity-associate/node">关联身份</a>
+        <a *ngIf="nodeTabShow.GET_IDENTITY_LIST" class="menu-list admin-manage" routerDirection="forward" routerLink="../identity-all">绑定身份</a>
+        <a *ngIf="nodeTabShow.GET_SCHEDULED_TASK_LIST" class="menu-list schedule-task" routerDirection="forward" routerLink="../schedule">计划任务</a>
 
         <a *ngIf="canUpdateService" class="menu-list update-service" routerDirection="forward" routerLink="../update-service"
           ><span *ngIf="nodeListUpdateService.length > 0">{{ nodeListUpdateService.length }}</span>更新服务</a
@@ -170,17 +170,17 @@
           </mat-tab>
         </mat-tab-group>
       </div>
-      <ng-template #addNodeBtn>
+      <ng-template *ngIf="nodeTabShow.ADD_NODE"  #addNodeBtn>
         <div slot="fixed" class="common-add" routerDirection="forward" routerLink="../add/null"></div>
       </ng-template>
     </mat-tab>
-    <mat-tab label="身份管理">
+    <mat-tab label="身份管理" *ngIf="nodeTabShow.identity">
       <node-list-identity #nodeListIdentity></node-list-identity>
     </mat-tab>
-    <mat-tab label="版本管理">
+    <mat-tab label="版本管理" *ngIf="nodeTabShow.version">
       <node-list-version #nodeListVersion></node-list-version>
     </mat-tab>
-    <mat-tab label="数据分析">
+    <mat-tab label="数据分析" *ngIf="nodeTabShow.data">
       <node-list-da #nodeListDa></node-list-da>
     </mat-tab>
   </mat-tab-group>
