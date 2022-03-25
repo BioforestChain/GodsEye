@@ -13,6 +13,7 @@ import './node-schedule-add.scss'
 import { NODE_MANAGE_DEFAULT_CONFIG } from '@helpers/constants'
 import { ModalSyncConfig } from '../components/modal-sync-config/modal-sync-config'
 import { transformConfigFromClient, transformConfigFromServer } from '@pages/_node/node-config.helper'
+import { GetMinMaxScope } from '@helpers/utils';
 
 @Component({
   selector: 'node-schedule-add',
@@ -45,6 +46,7 @@ export class NodeScheduleAdd implements ViewWillEnter, ViewWillLeave {
   nodes = []
   taskDetail
   loading = false
+  getMinMaxScope = GetMinMaxScope;
   constructor(
     private api: Api,
     private route: ActivatedRoute,

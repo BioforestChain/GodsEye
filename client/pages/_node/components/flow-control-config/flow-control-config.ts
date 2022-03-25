@@ -1,5 +1,6 @@
 import { Component, Input, ViewChild } from '@angular/core'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { GetMinMaxScope } from '@helpers/utils'
 import { ModalController } from '@ionic/angular'
 import { ModalApiRequestInterface } from '../modal-api-request-interface/modal-api-request-interface'
 
@@ -8,6 +9,7 @@ import { ModalApiRequestInterface } from '../modal-api-request-interface/modal-a
   templateUrl: 'flow-control-config.html',
 })
 export class FlowControlConfig {
+  getMinMaxScope = GetMinMaxScope;
   @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config

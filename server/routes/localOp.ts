@@ -129,7 +129,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `添加链操作成功: signature: ${genesisBlockJson.signature}, magic: ${genesisBlockJson.magic}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${(err as any).message as string}`);
+            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${err.message as string}`);
             throw err;
         }
     }
@@ -191,7 +191,7 @@ export class LocalOp {
 
             this.__logOpHelper.logOp(ctx, `删除链操作成功: ${gensisBlockSignature}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `删除链操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `删除链操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -238,7 +238,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `设置链的自定义配置操作成功: ${gensisBlockSignature} \n ${format(config)}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `设置链的自定义配置操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `设置链的自定义配置操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -289,7 +289,7 @@ export class LocalOp {
                 });
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `绑定链操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `绑定链操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -408,7 +408,7 @@ export class LocalOp {
             this.__logOpHelper.logOp(ctx, `上传安装包操作成功: ${msg}`);
         } catch (e) {
             this.__baseUtil.deleteDir(fileSaveRootPath);
-            this.__logOpHelper.logOp(ctx, `上传安装包操作失败: ${(e as any).message}`);
+            this.__logOpHelper.logOp(ctx, `上传安装包操作失败: ${e.message}`);
             throw e;
         }
     }
@@ -452,7 +452,7 @@ export class LocalOp {
             }
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `删除安装包操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `删除安装包操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -577,7 +577,7 @@ export class LocalOp {
         } catch (e) {
             const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName);
             cacheData.delete(gensisBlockSignature);
-            this.__logOpHelper.logOp(ctx, `导入数据文件操作失败: ${(e as any).message}`);
+            this.__logOpHelper.logOp(ctx, `导入数据文件操作失败: ${e.message}`);
             throw e;
         }
     }
@@ -738,7 +738,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `设置节点名操作成功: ${host} => ${name}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `设置节点名操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `设置节点名操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -824,7 +824,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `关联节点和身份操作成功: \n${resultStr}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `关联节点和身份操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `关联节点和身份操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -860,7 +860,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `解除关联节点和身份操作成功: \n${resultStr}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `解除关联节点和身份操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `解除关联节点和身份操作失败: ${err.message}`);
             throw err;
         }
     }
@@ -969,7 +969,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `设置提醒配置操作成功: ${format(newNoticeConfig)}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `设置提醒配置操作失败: ${(err as any).message}`);
+            this.__logOpHelper.logOp(ctx, `设置提醒配置操作失败: ${err.message}`);
             throw err;
         }
     }

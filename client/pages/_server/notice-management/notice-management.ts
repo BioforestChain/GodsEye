@@ -7,6 +7,7 @@ import { LoadingController, NavController, ViewWillEnter } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
 import './notice-management.scss'
+import { GetMinMaxScope } from '@helpers/utils'
 
 @Component({
   selector: 'notice-management',
@@ -21,6 +22,7 @@ export class NoticeManagement implements ViewWillEnter {
     private loadingController: LoadingController
   ) {}
   loading = false
+  getMinMaxScope = GetMinMaxScope;
   @ViewChild(FormGroupDirective) formDirective
   form = new FormGroup({
     cpu: new FormControl('', [Validators.required, Validators.min(1), Validators.max(100)]),

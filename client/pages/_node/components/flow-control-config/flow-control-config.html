@@ -38,7 +38,7 @@
     <mat-error *ngIf="form.get('requestLimit.time').hasError('required')">
       {{ 'require#key#' | fanyi: { key: '周期' } }}
     </mat-error>
-    <mat-error *ngIf="form.get('requestLimit.time').hasError('min') || form.get('requestLimit.time').hasError('max')">
+    <mat-error *ngIf="getMinMaxScope(form.get('requestLimit.time'))">
       {{ 'invalid#key#' | fanyi: { key: '周期' } }}
     </mat-error>
   </div>
@@ -59,7 +59,7 @@
     <mat-error *ngIf="form.get('flowRequestLimit.count').hasError('required')">
       {{ 'require#key#' | fanyi: { key: '限制流量上限' } }}
     </mat-error>
-    <mat-error *ngIf="form.get('flowRequestLimit.count').hasError('min') || form.get('flowRequestLimit.count').hasError('max')">
+    <mat-error *ngIf="getMinMaxScope(form.get('flowRequestLimit.count'))">
       {{ 'invalid#key#' | fanyi: { key: '限制流量上限' } }}
     </mat-error>
   </div>
@@ -72,7 +72,7 @@
     <mat-error *ngIf="form.get('flowRequestLimit.time').hasError('required')">
       {{ 'require#key#' | fanyi: { key: '周期' } }}
     </mat-error>
-    <mat-error *ngIf="form.get('flowRequestLimit.time').hasError('min') || form.get('flowRequestLimit.time').hasError('max')">
+    <mat-error *ngIf="getMinMaxScope(form.get('flowRequestLimit.time'))">
       {{ 'invalid#key#' | fanyi: { key: '周期' } }}
     </mat-error>
   </div>

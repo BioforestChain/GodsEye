@@ -68,6 +68,13 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   backEventSub: Subscription
+  // 语义化连接状态
+  nodeStatus = {
+    "连接中": 0,
+    "已关闭": 2,
+    "已失效": 10,
+    "链不匹配": 11
+  }
   get canRestartNode() {
     return this.appService.userIsOM || this.appService.userIsSuperAdmin
   }
@@ -279,7 +286,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   }
 
   // 控制显示隐藏
-  nodeTabShow:IInterfaceNames = {
+  nodeTabShow: IInterfaceNames = {
     manage: false,
     identity: false,
     version: false,
@@ -315,5 +322,14 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       }
     });
     sessionStorage.setItem('interfaceNames', JSON.stringify(this.nodeTabShow))
+  }
+  /**
+   * 
+   * @param item 
+   * @param amountEuler 
+   * @returns reward
+   */
+  getAccumulativeReward(item, amountEuler) {
+    return  item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--' ;
   }
 }

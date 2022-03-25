@@ -27,7 +27,7 @@
     <mat-error *ngIf="form.get('fileLogLimit').hasError('required')">
       请输入单日志文件大小上限
     </mat-error>
-    <mat-error *ngIf="form.get('fileLogLimit').hasError('min') || form.get('fileLogLimit').hasError('max')">
+    <mat-error *ngIf="getMinMaxScope(form.get('fileLogLimit'))">
       输入不符合要求，限制为（10~200）
     </mat-error>
   </div>
@@ -39,7 +39,7 @@
     <mat-error *ngIf="form.get('fileLogBackup').hasError('required')">
       请输入日志备份分割数
     </mat-error>
-    <mat-error *ngIf="form.get('fileLogBackup').hasError('min') || form.get('fileLogBackup').hasError('max')">
+    <mat-error *ngIf="getMinMaxScope(form.get('fileLogBackup'))">
       输入不符合要求，限制为（1~200）
     </mat-error>
   </div>
@@ -58,7 +58,7 @@
     <mat-error *ngIf="form.get('fileLogDaysToKeep').hasError('required')">
       请输入日志清理时保留天数
     </mat-error>
-    <mat-error *ngIf="form.get('fileLogDaysToKeep').hasError('min') || form.get('fileLogDaysToKeep').hasError('max')">
+    <mat-error *ngIf="getMinMaxScope(form.get('fileLogDaysToKeep'))">
       输入不符合要求，限制为（1~60）
     </mat-error>
   </div>

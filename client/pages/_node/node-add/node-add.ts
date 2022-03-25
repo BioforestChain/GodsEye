@@ -155,7 +155,12 @@ export class NodeAdd implements ViewWillEnter, ViewWillLeave {
       bnid: this.chainInfo.bnid,
       nodes: cryptoNodes,
     }
-    const res = await this.api.batchAddNode(params)
+    let res = null;
+    try {
+      res = await this.api.batchAddNode(params)
+    } catch {
+      this.loading = false;
+    }
     this.loading = false
     if (res.code === 0) {
       // 处理返回结果

@@ -1,8 +1,8 @@
 <ion-header class="common">
   <ion-toolbar>
     <ion-buttons slot="start"><i-backbutton></i-backbutton></ion-buttons>
-    <title-right-button [disabled]="loading" *ngIf="isEditing && form.status==='VALID'" (click)="save()">保存</title-right-button>
-    <title-right-button [disabled]="loading" *ngIf="isEditing && form.status!=='VALID'" (click)="isEditing=false">取消</title-right-button>
+    <title-right-button [disabled]="loading" *ngIf="getEditStatus(isEditing,form.status,true)" (click)="save()">保存</title-right-button>
+    <title-right-button [disabled]="loading" *ngIf="getEditStatus(isEditing,form.status,false)" (click)="isEditing=false">取消</title-right-button>
     <title-right-button [disabled]="loading" *ngIf="!isEditing" (click)="isEditing=true">重置密钥</title-right-button>
     <ion-title>授权密钥</ion-title>
   </ion-toolbar>

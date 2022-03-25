@@ -1,11 +1,13 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormControl, FormGroup, FormGroupDirective, Validators } from '@angular/forms'
+import { GetMinMaxScope } from '@helpers/utils';
 
 @Component({
   selector: 'log-config',
   templateUrl: 'log-config.html',
 })
 export class LogConfig implements OnInit, OnDestroy {
+  getMinMaxScope = GetMinMaxScope;
   @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config

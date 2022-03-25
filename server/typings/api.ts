@@ -911,3 +911,8 @@ export interface Apis {
     /**空 */
     null: { request: { query: any } };
 }
+
+export interface IError {
+    [key: string]: any |unknown,
+    message:string
+}
