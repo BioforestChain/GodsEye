@@ -91,8 +91,8 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     private zone: NgZone,
     private loadingController: LoadingController
   ) { }
-  ngOnInit() {
-    this.getUserPermissions();
+  async ngOnInit() {
+    await this.getUserPermissions();
   }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(60)).subscribe(this.onContentScroll.bind(this))
@@ -322,6 +322,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       }
     });
     sessionStorage.setItem('interfaceNames', JSON.stringify(this.nodeTabShow))
+    return Promise.resolve();
   }
   /**
    * 
