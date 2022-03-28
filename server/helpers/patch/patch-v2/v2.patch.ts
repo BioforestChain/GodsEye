@@ -18,7 +18,6 @@ export class UpdateInterfaceAuthPatch extends PatchBase {
     private async __updateInterfaceAuthPatch() {
         for (const api in API_OPTION) {
             const interfaceName = api as keyof typeof API_OPTION;
-            API_OPTION[interfaceName].auth;
             this.__interfaceAuthDB.insertInterfaceAuth({
                 interfaceName,
                 auth: API_OPTION[interfaceName].auth,

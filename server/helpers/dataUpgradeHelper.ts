@@ -1,12 +1,12 @@
 import { Injectable, Inject } from "@bfchain/util";
 import { baseUtil } from "./utils/baseUtil";
-import { UpdateUserRolePatch, UpdateInterfaceAuthPatch } from "./patch";
+import { UpdateUserRolePatch, UpdateInterfaceAuthPatch, AddGetUserPermissionInterfaceAuthPatch } from "./patch";
 import { logger } from "../logger";
 import { PatchVersionDB } from "../db/patchVersionDB";
 import { VERSION } from "../common";
 
 const version = VERSION;
-type Method = Exclude<keyof PatchHelper, "upgrade" | "versionsArray" | "v1patch" | "v2patch">;
+type Method = Exclude<keyof PatchHelper, "upgrade" | "versionsArray" | "v1patch" | "v2patch" | "v3patch">;
 type VersionArray = {
     versionInfo: BFChainGodEyes.PatchVersion;
     method: Method;
@@ -39,6 +39,8 @@ export class PatchHelper {
     v1patch!: UpdateUserRolePatch;
     @Inject(UpdateInterfaceAuthPatch, { dynamics: true })
     v2patch!: UpdateInterfaceAuthPatch;
+    @Inject(AddGetUserPermissionInterfaceAuthPatch, { dynamics: true })
+    v3patch!: AddGetUserPermissionInterfaceAuthPatch;
     constructor(private __patchVersionDB: PatchVersionDB) {
         // 将版本往下累加
         this.versionsArray.push({
@@ -60,6 +62,16 @@ export class PatchHelper {
                 upgradeType: upgradeType.FORBIDRUN,
             },
             method: "updateInterfaceAuthPatch",
+        });
+        this.versionsArray.push({
+            versionInfo: {
+                version: "1.1.12",
+                info: "本补丁新增获取权限接口",
+                status: VersionStatus.NEW,
+                type: VersionType.DATAUPGRADE,
+                upgradeType: upgradeType.FORBIDRUN,
+            },
+            method: "addGetUserPermissionInterfaceAuthPatch",
         });
     }
 
@@ -122,6 +134,20 @@ export class PatchHelper {
     async updateInterfaceAuthPatch(versionInfo: BFChainGodEyesMongoModel.PatchVersionInsertModel) {
         try {
             await this.v2patch.installPatch();
+            return true;
+        } catch (err) {
+            logger.debug(`更新失败`);
+            logger.debug(err);
+            if (versionInfo.upgradeType === upgradeType.FORBIDRUN) {
+                throw err;
+            }
+            return false;
+        }
+    }
+
+    async addGetUserPermissionInterfaceAuthPatch(versionInfo: BFChainGodEyesMongoModel.PatchVersionInsertModel) {
+        try {
+            await this.v3patch.installPatch();
             return true;
         } catch (err) {
             logger.debug(`更新失败`);

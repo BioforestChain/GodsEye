@@ -327,7 +327,7 @@ export const API_OPTION = {
     /**修改用户密码 */
     CHANGE_USER_PASSWORD: { method: HTTP_METHODS.PUT, path: "/user/changePassword", auth: ROLE.ANYONE, canModify: true, mean: "修改用户密码", type: 1 },
     /**当前账户的接口权限 */
-    GET_USER_PERMISSION:{ method: HTTP_METHODS.GET, path: "/user/permission", auth: ROLE.ANYONE ,canModify: true, mean: "查看当前用户权限", type: 1},
+    GET_USER_PERMISSION: { method: HTTP_METHODS.GET, path: "/user/permission", auth: ROLE.ANYONE, canModify: true, mean: "查看当前用户权限", type: 1 },
     /**查看接口权限列表 */
     LIST_INTERFACE: { method: HTTP_METHODS.GET, path: "/interface/list", auth: ROLE.SUPER_ADMIN, canModify: false, mean: "查看接口权限列表", type: 1 },
     /**设置某接口某种权限 */
@@ -938,7 +938,7 @@ export const LARK_CONFIG = {
 };
 
 /**项目版本 */
-export const VERSION = "1.1.11";
+export const VERSION = "1.1.12";
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000;
