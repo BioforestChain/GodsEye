@@ -36,6 +36,7 @@ export class CacheHelper {
         SERVER_BASE_INFO: Symbol('serverBaseInfo'),
         INVALID_USERS_TOKEN: Symbol('invalidUsersToken'),
         IMPORT_CHAIN_DATA_STATUS: Symbol('importChainDataStatus'),
+        USER_INTERFACE_AUTH: Symbol('userInterfaceAuth'),
     }
     private _cachePool: Map<string | symbol, CachePoint> = new Map()
 

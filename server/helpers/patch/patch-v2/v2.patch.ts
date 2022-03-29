@@ -35,7 +35,6 @@ export class UpdateInterfaceAuthPatch extends PatchBase {
     async installPatch() {
         logger.info(`开始补丁 ${this.patchName} 更新流程`);
         const d1 = performance.now();
-
         this.__updateInterfaceAuthPatch();
 
         logger.info(`完成补丁 ${this.patchName} 更新流程 cost ${performance.now() - d1}`);

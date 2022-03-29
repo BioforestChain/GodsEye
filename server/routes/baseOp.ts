@@ -369,7 +369,10 @@ export class BaseOp {
      */
              @SetApiTag("GET_USER_PERMISSION")
              async getUserPermission(ctx: KoaContext<"GET_USER_PERMISSION">) {
-                const {  role } = ctx.userInfo!;
+                const {  role, status } = ctx.userInfo!;
+                if (status === USER_STATUS.UNACTICATED) {
+                    
+                }
                 const returnData = await this.__interfaceAuthDB.getUserInterfaceAuth(role);
                  ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData);
              }
@@ -486,7 +489,7 @@ export class BaseOp {
     }
 
     /**
-     * 添加用户
+     * 设置接口权限
      */
     @SetApiTag("SET_INTERFACE_AUTH")
     async setInterfaceAuth(ctx: KoaContext<"SET_INTERFACE_AUTH">) {
