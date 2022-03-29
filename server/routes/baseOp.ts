@@ -364,18 +364,17 @@ export class BaseOp {
         await this.__operationalHelper.generateChainTagsByBindingGensisBlockSignatures([returnData]);
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData);
     }
-            /**
+    /**
      * 获取当前账户的接口权限
      */
-             @SetApiTag("GET_USER_PERMISSION")
-             async getUserPermission(ctx: KoaContext<"GET_USER_PERMISSION">) {
-                const {  role, status } = ctx.userInfo!;
-                if (status === USER_STATUS.UNACTICATED) {
-                    
-                }
-                const returnData = await this.__interfaceAuthDB.getUserInterfaceAuth(role);
-                 ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData);
-             }
+    @SetApiTag("GET_USER_PERMISSION")
+    async getUserPermission(ctx: KoaContext<"GET_USER_PERMISSION">) {
+        const { role, status } = ctx.userInfo!;
+        if (status === USER_STATUS.UNACTICATED) {
+        }
+        const returnData = await this.__interfaceAuthDB.getUserInterfaceAuth(role);
+        ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, returnData);
+    }
 
     /**
      * 修改密码
@@ -417,6 +416,7 @@ export class BaseOp {
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
     }
 
+    readonly SERVER_BASE_INFO = "SERVER_BASE_INFO";
     /**
      * 获取服务器基础信息
      * @param ctx
@@ -424,15 +424,14 @@ export class BaseOp {
     @SetApiTag("GET_SERVER_BASE_INFO")
     async getServerBaseInfo(ctx: KoaContext<"GET_SERVER_BASE_INFO">) {
         let data;
-        const cacheName = CacheHelper.NAMES.SERVER_BASE_INFO;
-        if (this.__cacheHelper.getData(cacheName)) data = this.__cacheHelper.getData(cacheName);
+        if (this.__cacheHelper.getData(this.SERVER_BASE_INFO)) data = this.__cacheHelper.getData(this.SERVER_BASE_INFO);
         else {
             const chainCount = await this.__gensisBlockInfoDB.getCounts({});
             const managerCount = await this.__userDB.getCounts({ role: { $gte: ROLE.ADMIN } });
             const userCount = await this.__userDB.getCounts({ role: ROLE.USER });
             // const userCount = 0
             data = { chainCount, managerCount, userCount };
-            this.__cacheHelper.setCache(cacheName, data, SERVER_INFO_CACHE_DURATION_TIME);
+            this.__cacheHelper.setCache(this.SERVER_BASE_INFO, data, SERVER_INFO_CACHE_DURATION_TIME);
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, data);
     }
