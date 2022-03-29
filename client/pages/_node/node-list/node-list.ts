@@ -10,6 +10,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import './node-list.scss'
 import { parseDate } from '@helpers/utils'
+import { getSessionStorage } from '@helpers/storage'
 
 @Component({
   selector: 'node-list',
@@ -297,7 +298,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
    * @returns userInterfacePermissions
    */
   getUserPermissions() {
-    const premissions: [IuserPermissions] = JSON.parse(sessionStorage.getItem('userPermissions'));
+    const premissions: [IuserPermissions] = getSessionStorage('userPermissions');
     if (!premissions) return;
     premissions.forEach(element => {
       // 如果有节点管理权限（type=1）则显示。

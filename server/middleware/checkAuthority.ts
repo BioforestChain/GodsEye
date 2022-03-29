@@ -11,16 +11,24 @@ import { IInterface } from "../typings/interface";
  */
 @Injectable()
 export class CheckAuthority implements BFChainGodEyes.MiddlewareInterface {
-    constructor(private __cacheHelper: CacheHelper,private __InterfaceAuthDB: InterfaceAuthDB) {}
+    constructor(private __cacheHelper: CacheHelper, private __InterfaceAuthDB: InterfaceAuthDB) { }
 
     middleware = async (ctx: KoaContext, next: KoaNext) => {
         const cacheName = CacheHelper.NAMES.USER_INTERFACE_AUTH;
         let interfaceArr = this.__cacheHelper.getData(cacheName);
+        // 没有缓存或者过期 ->到数据库拿
         if (interfaceArr === undefined) {
             await this.__InterfaceAuthDB.listInterface();
-        } 
-        const apiOption = interfaceArr[ctx.apiTag];
-        console.log(apiOption)
+        }
+        let apiOption = null;
+        // 防止重启后端拿不到数据
+        try {
+            apiOption = interfaceArr[ctx.apiTag]
+        } catch {
+            await this.__InterfaceAuthDB.listInterface();
+            let interfaceArr = this.__cacheHelper.getData(cacheName);
+            apiOption = interfaceArr[ctx.apiTag];
+        }
         if (apiOption) {
             if (apiOption.auth !== 0) {
                 let role = 0;
