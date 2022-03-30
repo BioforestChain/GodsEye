@@ -26,8 +26,12 @@ export class CheckAuthority implements BFChainGodEyes.MiddlewareInterface {
         let apiOption: BFChainGodEyes.InterfaceAuth = interfaceArr[ctx.apiTag];
         if (apiOption) {
             if (apiOption.auth !== 0) {
-                let role = 0;
-                if (ctx.userInfo) role = ctx.userInfo.role;
+                // 这里接口已经需要权限了，如果没有带userInfo 那么就是未登录状态
+                if (!ctx.userInfo) {
+                    console.log(apiOption.interfaceName);
+                    throw new CustomError(RESPONSE_CODE.NOT_LOG_IN);
+                }
+                let role = ctx.userInfo.role;
                 if ((role & apiOption.auth) !== role) {
                     logger.debug(`CheckAuthority: ${ctx.apiTag} ${role},${apiOption.auth}`);
                     ctx.status = HTTP_STATUS_CODE.PERMISSION_DENIED;
