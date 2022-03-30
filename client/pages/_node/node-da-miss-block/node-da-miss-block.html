@@ -18,7 +18,7 @@
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
           <input type="number" inputmode="numeric" matInput formControlName="startHeight" placeholder="请输入最低范围"/>
-          <mat-error *ngIf="form.controls['startHeight'].hasError('min') || form.controls['startHeight'].hasError('pattern')">
+          <mat-error *ngIf="getMinMaxScope(form.controls['startHeight'],'min','pattern')">
             最低范围必须为>1的整数
           </mat-error>
         </mat-form-field>
@@ -27,7 +27,7 @@
           <div class="label hidden">{{ 'height' | fanyi }}</div>
           <mat-label></mat-label>
           <input type="number" inputmode="numeric" matInput formControlName="endHeight" placeholder="请输入最高范围" />
-          <mat-error *ngIf="form.controls['endHeight'].hasError('min') || form.controls['endHeight'].hasError('pattern')">
+          <mat-error *ngIf="getMinMaxScope(form.controls['endHeight'],'min','pattern')">
             最高范围必须为≥2的整数
           </mat-error>
         </mat-form-field>

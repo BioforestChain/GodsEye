@@ -1,5 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormControl, FormGroup, FormGroupDirective, Validators, AbstractControl } from '@angular/forms'
+import { GetMinMaxScope } from '@helpers/utils';
 import { Subscription } from 'rxjs'
 
 @Component({
@@ -7,6 +8,7 @@ import { Subscription } from 'rxjs'
   templateUrl: 'transaction-config.html',
 })
 export class TransactionConfig implements OnInit, OnDestroy {
+  getMinMaxScope = GetMinMaxScope;
   @Input() mode = 'edit'
   @Input() set initConfig(config) {
     this.config = config

@@ -99,7 +99,7 @@
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('required')">请输入最小可被推荐的在线率</mat-error>
-    <mat-error *ngIf="form.get('autoVote.minBeSelectProductivity').hasError('min') || form.get('autoVote.minBeSelectProductivity').hasError('max')">输入不符合要求</mat-error>
+    <mat-error *ngIf="getMinMaxScope(form.get('autoVote.minBeSelectProductivity'))">输入不符合要求</mat-error>
   </div>
   <div class="title2">以下配置的总和为100%</div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
@@ -116,7 +116,7 @@
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('required')">请输入以在线率优先占比</mat-error>
-    <mat-error *ngIf="form.get('autoVote.productivityPercent').hasError('min') || form.get('autoVote.productivityPercent').hasError('max')">输入不符合要求</mat-error>
+    <mat-error *ngIf="getMinMaxScope(form.get('autoVote.productivityPercent'))">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以打块数优先占比</div>
@@ -132,7 +132,7 @@
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('required')">请输入以打块数优先占比</mat-error>
-    <mat-error *ngIf="form.get('autoVote.forgedBlocksPercent').hasError('min') || form.get('autoVote.forgedBlocksPercent').hasError('max')">输入不符合要求</mat-error>
+    <mat-error *ngIf="getMinMaxScope(form.get('autoVote.forgedBlocksPercent'))">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以处理事件数优先占比</div>
@@ -148,7 +148,7 @@
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('required')">请输入以处理事件数优先占比</mat-error>
-    <mat-error *ngIf="form.get('autoVote.applyTxPercent').hasError('min') || form.get('autoVote.applyTxPercent').hasError('max')">输入不符合要求</mat-error>
+    <mat-error *ngIf="getMinMaxScope(form.get('autoVote.applyTxPercent'))">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以得票数优先占比</div>
@@ -164,7 +164,7 @@
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.votePercent').hasError('required')">请输入以得票数优先占比</mat-error>
-    <mat-error *ngIf="form.get('autoVote.votePercent').hasError('min') || form.get('autoVote.votePercent').hasError('max')">输入不符合要求</mat-error>
+    <mat-error *ngIf="getMinMaxScope(form.get('autoVote.votePercent'))">输入不符合要求</mat-error>
   </div>
   <div class="item-input" [class.disabled]="!enablePriorRecommendedNumber">
     <div class="label">以新受托人优先占比</div>
@@ -180,7 +180,7 @@
       <div class="unit">%</div>
     </div>
     <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('required')">请输入以新受托人优先占比</mat-error>
-    <mat-error *ngIf="form.get('autoVote.newDelegatePercent').hasError('min') || form.get('autoVote.newDelegatePercent').hasError('max')">输入不符合要求</mat-error>
+    <mat-error *ngIf="getMinMaxScope(form.get('autoVote.newDelegatePercent'))">输入不符合要求</mat-error>
   </div>
   <div class="btn">
     <button class="normal" mat-button (click)="submit()" [disabled]="!canSubmit">{{ 'save' | fanyi }}</button>

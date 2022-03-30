@@ -182,6 +182,13 @@ export interface Apis {
             };
         };
     };
+    /**当前账户的接口权限 */
+    GET_USER_PERMISSION: {
+        request: {
+            body: {};
+            query: {};
+        };
+    }
     /**新增节点 */
     ADD_NODE: {
         request: {
@@ -903,4 +910,9 @@ export interface Apis {
     };
     /**空 */
     null: { request: { query: any } };
+}
+
+export interface IError {
+    [key: string]: any |unknown,
+    message:string
 }

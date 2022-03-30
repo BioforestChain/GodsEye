@@ -30,7 +30,7 @@ export class AuthorizationKeySetting implements ViewWillEnter {
     private nav: NavController,
     private appService: AppService,
     private db: DB
-  ) {}
+  ) { }
   async ionViewWillEnter() {
     this.loading = true
     const res = await this.api.getAuthorizeKey()
@@ -65,5 +65,17 @@ export class AuthorizationKeySetting implements ViewWillEnter {
     } else {
       this.snackBar.success(`r_${res.code}`)
     }
+  }
+  /**
+   * 
+   * @param isEditing 
+   * @param form 
+   * @returns editStatus
+   */
+  getEditStatus(isEditing, form, flag) {
+    if (flag) {
+      return isEditing && form.status === 'VALID'
+    }
+    return isEditing && form.status !== 'VALID'
   }
 }

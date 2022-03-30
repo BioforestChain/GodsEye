@@ -18,7 +18,6 @@ export class UpdateInterfaceAuthPatch extends PatchBase {
     private async __updateInterfaceAuthPatch() {
         for (const api in API_OPTION) {
             const interfaceName = api as keyof typeof API_OPTION;
-            API_OPTION[interfaceName].auth;
             this.__interfaceAuthDB.insertInterfaceAuth({
                 interfaceName,
                 auth: API_OPTION[interfaceName].auth,
@@ -35,7 +34,6 @@ export class UpdateInterfaceAuthPatch extends PatchBase {
     async installPatch() {
         logger.info(`开始补丁 ${this.patchName} 更新流程`);
         const d1 = performance.now();
-
         this.__updateInterfaceAuthPatch();
 
         logger.info(`完成补丁 ${this.patchName} 更新流程 cost ${performance.now() - d1}`);

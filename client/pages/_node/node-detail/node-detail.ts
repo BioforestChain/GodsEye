@@ -9,7 +9,7 @@ import { asyncLoadingGenerator } from '@helpers/decorators'
 import { Confirm } from '@helpers/confirm'
 import { NodeService, NodeDetail as NodeDetailInfo } from '@pages/_node/node.service'
 import { NodeUpdateHelper, NodeUpdateInfo } from '../node-update-helper'
-import { cryptoSha256, hostReg } from '@helpers/utils'
+import { cryptoSha256, GetMinMaxScope, hostReg } from '@helpers/utils'
 import { MatDialog } from '@angular/material/dialog'
 import { FormGroup, FormControl, Validators } from '@angular/forms'
 import { AnimationFrameScheduler } from 'rxjs/internal/scheduler/AnimationFrameScheduler'
@@ -32,7 +32,8 @@ export class NodeDetail implements ViewWillEnter, ViewWillLeave {
     private loadingController: LoadingController
   ) {}
   @ViewChild('dialogModifyNodeProps') dialogModifyNodeProps: TemplateRef<any>
-
+  
+  getMinMaxScope = GetMinMaxScope;
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   updatePorts = this.appService.getPortConfig()

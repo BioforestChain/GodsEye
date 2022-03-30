@@ -10,6 +10,7 @@ import { Subscription } from 'rxjs'
 import { NODE_LIST_TYPE } from '@helpers/constants'
 import { Confirm } from '@helpers/confirm'
 import { ResultPage } from '@components/result-page/result-page'
+import { getSessionStorage } from '@helpers/storage'
 
 interface State extends NodeDetail {
   updateServiceVersion: string
@@ -54,7 +55,11 @@ export class NodeUpdateService implements ViewWillEnter, ViewWillLeave {
         }
       })
       this.loading = true
-      const res = await this.api.getUpdateSericeVersion({ data, gensisBlockSignature: this.gensisBlockSignature })
+      let res = null;
+      const permissions:IInterfaceNames = getSessionStorage('interfaceNames');
+      if (permissions.GET_UPGRADE_VERSION) {
+        res = await this.api.getUpdateSericeVersion({ data, gensisBlockSignature: this.gensisBlockSignature })
+      }
       if (res.code === 0) {
         this.nodeListWithUpdateServiceVersion = []
         this.nodeList.forEach((m) => {

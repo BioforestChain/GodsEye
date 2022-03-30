@@ -11,7 +11,7 @@ import { Confirm } from '@helpers/confirm'
 import { PAGE_SIZE } from '@helpers/constants'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
-import { infiniteScroll } from '@helpers/utils'
+import { GetMinMaxScope, infiniteScroll } from '@helpers/utils'
 import { ActivatedRoute } from '@angular/router'
 
 @Component({
@@ -21,6 +21,7 @@ import { ActivatedRoute } from '@angular/router'
 export class NodeDaMissBlock implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('tableContainer') tableContainer
+  getMinMaxScope = GetMinMaxScope;
   form = new FormGroup({
     startHeight: new FormControl('', [Validators.min(2), Validators.pattern(/^[0-9]+$/)]),
     endHeight: new FormControl('', [Validators.min(2), Validators.pattern(/^[0-9]+$/)]),

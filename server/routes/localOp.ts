@@ -69,7 +69,7 @@ export class LocalOp {
                 genesisBlockJson = JSON.parse(genesisBlockString);
                 licenseJson = JSON.parse(licenseString);
             } catch (e) {
-                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e);
+                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e as string);
             }
             if (genesisBlockJson.signature) {
                 const isExist = await this.__gensisBlockInfoDB.isChainExist(genesisBlockJson.signature);
@@ -84,10 +84,11 @@ export class LocalOp {
                 licenseHelper.verify(licenseJson, bfchainCore.keypairHelper);
                 licenseHelper.isMatch(licenseJson, genesisBlockJson);
             } catch (e) {
-                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e);
+                throw new CustomError(RESPONSE_CODE.CHAIN_CHECK_FAIL, e as string);
             }
 
             const uid = ctx.userInfo!.uid;
+
             // const doc = new this.__gensisBlockInfoDB.model({ gensisBlock: genesisBlockJson, license: licenseJson, creator: uid })
             // await doc.save()
             const now = new Date();
@@ -128,7 +129,7 @@ export class LocalOp {
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL);
             this.__logOpHelper.logOp(ctx, `添加链操作成功: signature: ${genesisBlockJson.signature}, magic: ${genesisBlockJson.magic}`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${err.message}`);
+            this.__logOpHelper.logOp(ctx, `添加链操作失败: ${err.message as string}`);
             throw err;
         }
     }
@@ -165,11 +166,9 @@ export class LocalOp {
         delete query["limit"];
         const infos = await this.__gensisBlockInfoDB.getChainList(query, { createdAt: -1 }, offset, limit);
         for (let info of infos) {
-            console.log({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: { $in: [ROLE.ADMIN, ROLE.OPERATION] } })
             const users = await this.__userDB.model
                 .find({ bindingGensisBlockSignatures: info.gensisBlockSignature, role: { $in: [ROLE.ADMIN, ROLE.OPERATION] } }, { _id: 0, email: 1, name: 1 })
                 .lean();
-                console.log(users.length)
             info.manager = users;
         }
         const count = await this.__gensisBlockInfoDB.getCounts(query);
@@ -533,7 +532,7 @@ export class LocalOp {
         }
         ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, resData);
     }
-
+    readonly IMPORT_CHAIN_DATA_STATUS = "IMPORT_CHAIN_DATA_STATUS";
     /**
      * 导入数据文件
      * @param ctx
@@ -541,15 +540,17 @@ export class LocalOp {
     @SetApiTag("IMPORT_CHAIN_DATA")
     async importChainData(ctx: KoaContext<"IMPORT_CHAIN_DATA">) {
         const { gensisBlockSignature } = ctx.request.body;
-        const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS;
         try {
             if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
                 throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
             let importStatusCache: Map<string, boolean> = new Map();
-            if (this.__cacheHelper.getData(cacheName)) importStatusCache = this.__cacheHelper.getData(cacheName);
+            const cache = this.__cacheHelper.getData(this.IMPORT_CHAIN_DATA_STATUS);
+            if (cache) {
+                importStatusCache = cache;
+            }
             if (importStatusCache && importStatusCache.get(gensisBlockSignature)) throw new CustomError(RESPONSE_CODE.ALREADY_IN_IMPORT);
             importStatusCache.set(gensisBlockSignature, true);
-            this.__cacheHelper.setCache(cacheName, importStatusCache);
+            this.__cacheHelper.setCache(this.IMPORT_CHAIN_DATA_STATUS, importStatusCache);
             const dbName = await this.__gensisBlockInfoDB.getChainTagBySignature(gensisBlockSignature);
             const dataZipPath = path.join(configHelper.chainDataPath, `${dbName}.zip`);
             if (!fs.existsSync(dataZipPath)) {
@@ -569,13 +570,13 @@ export class LocalOp {
                 this.__baseUtil.deleteDir(unzipPath);
                 logger.info(`import finish,delete file finish`);
             });
-            const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName);
-            cacheData.delete(gensisBlockSignature);
+            const cacheData = this.__cacheHelper.getData(this.IMPORT_CHAIN_DATA_STATUS);
+            cacheData && cacheData.delete(gensisBlockSignature);
             await this.__chainDataAnalysisResultDB.model.deleteMany({});
             this.__logOpHelper.logOp(ctx, `导入数据文件操作成功: ${dataZipPath}, ${gensisBlockSignature}`);
         } catch (e) {
-            const cacheData: Map<string, boolean> = this.__cacheHelper.getData(cacheName);
-            cacheData.delete(gensisBlockSignature);
+            const cacheData = this.__cacheHelper.getData(this.IMPORT_CHAIN_DATA_STATUS);
+            cacheData && cacheData.delete(gensisBlockSignature);
             this.__logOpHelper.logOp(ctx, `导入数据文件操作失败: ${e.message}`);
             throw e;
         }
@@ -588,10 +589,9 @@ export class LocalOp {
     async getImportStatus(ctx: KoaContext<"GET_IMPORT_CHAIN_DATA_STATUS">) {
         const { gensisBlockSignature } = ctx.request.query;
         if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature)) throw new BadRequestError(ctx, RESPONSE_CODE.NO_CHAIN_PERMISSION);
-        const cacheName = CacheHelper.NAMES.IMPORT_CHAIN_DATA_STATUS;
         let status = IMPORT_STATUS.NO_IMPORTED_AND_CAN_NOT;
-        if (this.__cacheHelper.getData(cacheName)) {
-            const importStatusCache = this.__cacheHelper.getData(cacheName);
+        if (this.__cacheHelper.getData(this.IMPORT_CHAIN_DATA_STATUS)) {
+            const importStatusCache = this.__cacheHelper.getData(this.IMPORT_CHAIN_DATA_STATUS);
             if (importStatusCache && importStatusCache.get(gensisBlockSignature)) {
                 status = IMPORT_STATUS.IN_THE_IMPORT;
             } else {

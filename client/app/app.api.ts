@@ -367,6 +367,9 @@ export class Api {
   getUser(params: { email: string }) {
     return this.ajax.get('/user', params)
   }
+  getUserPermission() {
+    return this.ajax.get('/user/permission')
+  }
   getUserList() {
     return this.ajax.get('/user/list')
   }

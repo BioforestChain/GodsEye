@@ -1,5 +1,7 @@
 import { Injectable } from "@bfchain/util";
 import { API_OPTION, RESPONSE_CODE, HTTP_STATUS_CODE } from "../common";
+import { InterfaceAuthDB } from "../db/interfaceAuthDB";
+import { CacheHelper } from "../helpers/cacheHelper";
 import { CustomError } from "../helpers/moduleError/customError";
 import { logger } from "../logger";
 
@@ -8,10 +10,20 @@ import { logger } from "../logger";
  */
 @Injectable()
 export class CheckAuthority implements BFChainGodEyes.MiddlewareInterface {
-    constructor() {}
-
+    constructor(private __cacheHelper: CacheHelper, private __InterfaceAuthDB: InterfaceAuthDB) {}
+    readonly USER_INTERFACE_AUTH = "USER_INTERFACE_AUTH";
     middleware = async (ctx: KoaContext, next: KoaNext) => {
-        const apiOption = API_OPTION[ctx.apiTag];
+        let interfaceArr = this.__cacheHelper.getData(this.USER_INTERFACE_AUTH);
+        // 没有缓存或者过期 ->到数据库拿
+        if (interfaceArr === undefined) {
+            await this.__InterfaceAuthDB.listInterface();
+            interfaceArr = this.__cacheHelper.getData(this.USER_INTERFACE_AUTH);
+            if (interfaceArr === undefined) {
+                logger.error(`can not get interface auth.`);
+                throw new CustomError(RESPONSE_CODE.ERROR);
+            }
+        }
+        let apiOption: BFChainGodEyes.InterfaceAuth = interfaceArr[ctx.apiTag];
         if (apiOption) {
             if (apiOption.auth !== 0) {
                 let role = 0;

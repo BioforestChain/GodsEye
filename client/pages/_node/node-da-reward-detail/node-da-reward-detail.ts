@@ -11,7 +11,7 @@ import { Confirm } from '@helpers/confirm'
 import { fromEvent, Subscription } from 'rxjs'
 import { PAGE_SIZE } from '@helpers/constants'
 import { debounceTime } from 'rxjs/operators'
-import { infiniteScroll } from '@helpers/utils'
+import { GetMinMaxScope, infiniteScroll } from '@helpers/utils'
 import { Clipboard } from '@angular/cdk/clipboard'
 import { ActivatedRoute } from '@angular/router'
 
@@ -26,6 +26,7 @@ export class NodeDaRewardDetail implements ViewWillEnter, ViewWillLeave {
     startRound: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
     endRound: new FormControl('', [Validators.min(1), Validators.pattern(/^[0-9]+$/)]),
   })
+  getMinMaxScope = GetMinMaxScope;
   step: 1 | 2 = 1
   data = []
   dataSource

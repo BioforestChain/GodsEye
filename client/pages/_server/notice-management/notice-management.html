@@ -14,7 +14,7 @@
         <div class="unit">%</div>
       </div>
       <mat-error *ngIf="form.get('cpu').hasError('required')">请输入CPU占用率（1-100）</mat-error>
-      <mat-error *ngIf="form.get('cpu').hasError('min') || form.get('cpu').hasError('max')">输入不符合要求（范围1-100）</mat-error>
+      <mat-error *ngIf="getMinMaxScope(form.get('cpu'))">输入不符合要求（范围1-100）</mat-error>
     </div>
     <div class="item-input">
       <div class="label">磁盘占用率达x%</div>
@@ -23,7 +23,7 @@
         <div class="unit">%</div>
       </div>
       <mat-error *ngIf="form.get('disk').hasError('required')">请输入磁盘占用率（1-100）</mat-error>
-      <mat-error *ngIf="form.get('disk').hasError('min') || form.get('disk').hasError('max')">输入不符合要求（范围1-100）</mat-error>
+      <mat-error *ngIf="getMinMaxScope(form.get('disk'))">输入不符合要求（范围1-100）</mat-error>
     </div>
     <div class="item-input">
       <div class="label">内存占用率达x%</div>
@@ -32,7 +32,7 @@
         <div class="unit">%</div>
       </div>
       <mat-error *ngIf="form.get('memory').hasError('required')">请输入内存占用率（1-100）</mat-error>
-      <mat-error *ngIf="form.get('memory').hasError('min') || form.get('memory').hasError('max')">输入不符合要求（范围1-100）</mat-error>
+      <mat-error *ngIf="getMinMaxScope(form.get('memory'))">输入不符合要求（范围1-100）</mat-error>
     </div>
     <div class="item-input">
       <div class="label">区块落后数达x</div>
@@ -55,7 +55,7 @@
         <div class="unit">H</div>
       </div>
       <mat-error *ngIf="form.get('noticeCycle').hasError('required')">请输入发送邮件周期（1-72H）</mat-error>
-      <mat-error *ngIf="form.get('noticeCycle').hasError('min') || form.get('noticeCycle').hasError('max')">输入不符合要求（1-72H）</mat-error>
+      <mat-error *ngIf="getMinMaxScope(form.get('noticeCycle'))">输入不符合要求（1-72H）</mat-error>
     </div>
     <div class="btn">
       <button class="normal" mat-button [disabled]="!canSubmit" (click)="submit()">保存</button>

@@ -34,12 +34,12 @@ export const zhReg = /[\u4E00-\u9FFF]+/g
 export function isMobile() {
   return Boolean(
     navigator.userAgent.match(/Android/i) ||
-      navigator.userAgent.match(/webOS/i) ||
-      navigator.userAgent.match(/iPhone/i) ||
-      navigator.userAgent.match(/iPad/i) ||
-      navigator.userAgent.match(/iPod/i) ||
-      navigator.userAgent.match(/BlackBerry/i) ||
-      navigator.userAgent.match(/Windows Phone/i)
+    navigator.userAgent.match(/webOS/i) ||
+    navigator.userAgent.match(/iPhone/i) ||
+    navigator.userAgent.match(/iPad/i) ||
+    navigator.userAgent.match(/iPod/i) ||
+    navigator.userAgent.match(/BlackBerry/i) ||
+    navigator.userAgent.match(/Windows Phone/i)
   )
 }
 
@@ -226,7 +226,7 @@ export function getDaysFromMonthsAgo(months: number) {
 /**
  * 获取`v`个`unit`到现在的timestamp
  */
-export function getTimeAgo(v: number, unit: 'month'|'day') {
+export function getTimeAgo(v: number, unit: 'month' | 'day') {
   const d = dayjs().subtract(v, unit).toDate()
   d.setHours(0, 0, 0, 0)
   return d.getTime()
@@ -236,4 +236,13 @@ export function getTimeAgo(v: number, unit: 'month'|'day') {
  */
 export function parseDate(dateStr: string) {
   return dayjs(dateStr).toDate()
+}
+
+/**
+*  判断是否在区间内
+* @param target 
+* @returns scope
+*/
+export function GetMinMaxScope(target,min = 'min',max = 'max') {
+  return (target.hasError(min) || target.hasError(max));
 }

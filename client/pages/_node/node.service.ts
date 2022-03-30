@@ -11,6 +11,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import XLSX from 'xlsx'
+import { getSessionStorage } from '@helpers/storage'
 
 const s2ab = function (s) {
   let buf = new ArrayBuffer(s.length)
@@ -60,7 +61,7 @@ export class NodeService {
      * */
     const { data } = await this.api.getNodeList({ gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     await this.updateVersionList()
-    await this.updateUpgradeServiceList()
+    await this.warpUserVersionPermission()
     const identity = (data[NODE_LIST_TYPE_API.HAVE_IDENTITY] || []).map((item) => {
       return { ...item, identityStatus: NODE_LIST_TYPE.IDENTITY } as NodeDetail
     })
@@ -337,6 +338,13 @@ export class NodeService {
       console.log(`setting update port for ${node.hostname} = ${port}`)
     } catch (e) {
       console.warn(`can't fetch update service port for ${node.hostname}`, e)
+    }
+  }
+
+  async warpUserVersionPermission() {
+    const permissions:IInterfaceNames = getSessionStorage('interfaceNames');
+    if (permissions.GET_UPGRADE_VERSION) {
+      await this.updateUpgradeServiceList()
     }
   }
 }

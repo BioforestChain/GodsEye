@@ -28,7 +28,7 @@
       <mat-error *ngIf="form.controls['height'].hasError('required')">
         {{ 'require#key#' | fanyi: { key: '执行高度差' } }}
       </mat-error>
-      <mat-error *ngIf="form.controls['height'].hasError('min')||form.controls['height'].hasError('max')">
+      <mat-error *ngIf="getMinMaxScope(form.controls['height'])">
         执行高度差必须是在{{minHeight}}到{{maxHeight}}之间的整数
       </mat-error>
     </div>

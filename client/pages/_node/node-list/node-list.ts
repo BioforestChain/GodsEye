@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, NgZone, OnDestroy, OnInit, ViewChild, ViewChildren } from '@angular/core'
+import { AfterViewInit, Component, Input, NgZone, OnDestroy, OnInit, ViewChild, ViewChildren } from '@angular/core'
 import { ViewWillEnter, ViewWillLeave, NavController, LoadingController } from '@ionic/angular'
 import { debounceTime } from 'rxjs/operators'
 import { Subscription } from 'rxjs'
@@ -10,6 +10,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import './node-list.scss'
 import { parseDate } from '@helpers/utils'
+import { getSessionStorage } from '@helpers/storage'
 
 @Component({
   selector: 'node-list',
@@ -68,6 +69,13 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
   chainInfo = this.appService.getChainInfo()
   userInfo = this.appService.getUserInfo()
   backEventSub: Subscription
+  // 语义化连接状态
+  nodeStatus = {
+    "连接中": 0,
+    "已关闭": 2,
+    "已失效": 10,
+    "链不匹配": 11
+  }
   get canRestartNode() {
     return this.appService.userIsOM || this.appService.userIsSuperAdmin
   }
@@ -83,7 +91,10 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     private confirm: Confirm,
     private zone: NgZone,
     private loadingController: LoadingController
-  ) {}
+  ) { }
+  async ngOnInit() {
+    await this.getUserPermissions();
+  }
   ngAfterViewInit() {
     this.scrollSub = this.scrollContent.ionScroll.pipe(debounceTime(60)).subscribe(this.onContentScroll.bind(this))
   }
@@ -213,7 +224,6 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
       if (event) event.target.complete()
     }
   }
-
   onContentScroll() {
     if (this.currentPage !== 'node') {
       this.showStickMenu = false
@@ -274,5 +284,54 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     return {
       connecting,
     }
+  }
+
+  // 控制显示隐藏
+  nodeTabShow: IInterfaceNames = {
+    manage: false,
+    identity: false,
+    version: false,
+    data: false,
+  };
+  /**
+   * 获取用户的接口权限做动态控制
+   * @returns userInterfacePermissions
+   */
+  getUserPermissions() {
+    const premissions: [IuserPermissions] = getSessionStorage('userPermissions');
+    if (!premissions) return;
+    premissions.forEach(element => {
+      // 如果有节点管理权限（type=1）则显示。
+      if (this.nodeTabShow.manage === false && element.type === 1) {
+        this.nodeTabShow.manage = true;
+      }
+      // 如果身份管理权限则显示。
+      if (this.nodeTabShow.identity === false && /^\/node\/identity/.test(element.path)) {
+        this.nodeTabShow.identity = true;
+      }
+      // 如果版本管理权限则显示。
+      if (this.nodeTabShow.version === false && /^\/version/.test(element.path)) {
+        this.nodeTabShow.version = true;
+      }
+      // 如果有数据分析权限（type=3）则显示。
+      if (this.nodeTabShow.data === false && element.type === 3) {
+        this.nodeTabShow.data = true;
+      }
+      // 这部分控制节点管理权限下面的节点按钮
+      if (this.nodeTabShow[element.interfaceName] === undefined) {
+        this.nodeTabShow[element.interfaceName] = true;
+      }
+    });
+    sessionStorage.setItem('interfaceNames', JSON.stringify(this.nodeTabShow))
+    return Promise.resolve();
+  }
+  /**
+   * 
+   * @param item 
+   * @param amountEuler 
+   * @returns reward
+   */
+  getAccumulativeReward(item, amountEuler) {
+    return  item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--' ;
   }
 }

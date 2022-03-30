@@ -18,7 +18,7 @@
           <div *ngIf="form.value.name" matSuffix aria-label="Clear" (click)="form.controls['name'].setValue('')">
             <span class="i-icon icon_error_16_hui"></span>
           </div>
-          <mat-error *ngIf="form.controls['name'].hasError('maxlength') || form.controls['name'].hasError('minlength')">
+          <mat-error *ngIf="getMinMaxScope(form.controls['name'],'maxlength','minlength')">
             {{ 'invalid#key#' | fanyi: { key: 'nodeName' | fanyi } }}
           </mat-error>
           <mat-hint>2-16个字符</mat-hint>

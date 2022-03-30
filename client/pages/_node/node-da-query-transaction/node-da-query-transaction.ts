@@ -9,7 +9,7 @@ import { AppService } from '@app/app.service'
 import { NodeService } from '@pages/_node/node.service'
 import { Confirm } from '@helpers/confirm'
 import { PAGE_SIZE, TRANSACTION_TYPES } from '@helpers/constants'
-import { infiniteScroll } from '@helpers/utils'
+import { GetMinMaxScope, infiniteScroll } from '@helpers/utils'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
 import { NodeDaQueryTransactionDetail } from './node-da-query-transaction-detail/node-da-query-transaction-detail'
@@ -21,6 +21,7 @@ import { ActivatedRoute } from '@angular/router'
   templateUrl: 'node-da-query-transaction.html',
 })
 export class NodeDaQueryTransaction implements ViewWillEnter, ViewWillLeave {
+  getMinMaxScope = GetMinMaxScope;
   transactionTypes = TRANSACTION_TYPES
   @ViewChild(FormGroupDirective) formDirective
   @ViewChild('tableContainer') tableContainer
