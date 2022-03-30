@@ -17,16 +17,21 @@ export class AddGetUserPermissionInterfaceAuthPatch extends PatchBase {
     }
     private async __addGetUserPermissionInterfaceAuthPatch() {
         const __interface = API_OPTION.GET_USER_PERMISSION;
-        this.__interfaceAuthDB.insertInterfaceAuth({
-            interfaceName: "GET_USER_PERMISSION",
-            auth: __interface.auth,
-            path: __interface.path,
-            method: __interface.method,
-            canModify: __interface.canModify,
-            mean: __interface.mean,
-            type: __interface.type,
-            updatedAt: Date.now(),
-        });
+        const docs = await this.__interfaceAuthDB.getOneData({ interfaceName: "GET_USER_PERMISSION" });
+        if (!docs) {
+            this.__interfaceAuthDB.insertInterfaceAuth({
+                interfaceName: "GET_USER_PERMISSION",
+                auth: __interface.auth,
+                path: __interface.path,
+                method: __interface.method,
+                canModify: __interface.canModify,
+                mean: __interface.mean,
+                type: __interface.type,
+                updatedAt: Date.now(),
+            });
+        } else {
+            logger.debug(`GET_USER_PERMISSION 已存在`);
+        }
     }
 
     async installPatch() {

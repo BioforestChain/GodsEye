@@ -160,7 +160,7 @@ export class NodeService {
         })
         detail.hasUpdate = this.hasUpdate(detail, this.versionList)
         detail.hasAuth = !!dbNode // 有密码并且请求成功就是有权限
-      } else if (res.data.data.code === '31001') {
+      } else if (res.data.data.code === '002-41001') {// 这里还有这个坑
         // 矿机验证密码错误
         if (dbNode) {
           // 如果用的本地密码
