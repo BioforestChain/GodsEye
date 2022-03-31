@@ -60,7 +60,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   id: string
   isBatch: boolean = false
   nodeList
-  selectedList: string[]
+  selectedList: any[]
   result
   step: 1 | 2 | 3 | 4 = 1 // 1： 选择； 2：填表； 3：请求结果
   nodeListSub: Subscription
@@ -143,13 +143,15 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = {}
     const passwordErrorList = []
-    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: this.selectedList })
+    
+    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: this.selectedList.map(node => node._id) })
     for (const item of this.selectedList) {
-      const identitySecretList = identitySecretListAll.data[item]
+      const _id = item._id
+      const identitySecretList = identitySecretListAll.data[_id]
       // if (!identitySecretList.data || identitySecretList.data.length === 0) continue
-      const dbNode = await this.nodeService.getDbNode(item)
+      const dbNode = await this.nodeService.getDbNode(item.hostname)
       if (!dbNode || !dbNode.password) {
-        params[item] = {
+        params[_id] = {
           oldPassword: await cryptoSha256(value.oldPassword),
           newPassword: await cryptoSha256(value.newPassword),
           newEncryptedPassword: await mapp2pProtocolHelper.encrypt(value.oldPassword, value.newPassword),
@@ -159,12 +161,13 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       }
       const password = dbNode.password
       if (password !== value.oldPassword) {
-        passwordErrorList.push({ hostname: item, message: '密码错误' })
+        passwordErrorList.push({ hostname: _id, message: '密码错误' })
         continue
       }
       const accounts: { [address: string]: { key: string; secondKey?: string } } = {}
       for (const item2 of identitySecretList) {
         const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
+        // console.log(secret,value.oldPassword,'change')
         const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
         if (address !== item2.address) continue // 地址不一样，说明解密出来的不是私钥
         accounts[item2.address] = {
@@ -175,7 +178,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
           accounts[item2.address].secondKey = await mapp2pProtocolHelper.encrypt(value.newPassword, secondSecret)
         }
       }
-      params[item] = {
+      params[_id] = {
         oldPassword: await cryptoSha256(value.oldPassword),
         newPassword: await cryptoSha256(value.newPassword),
         newEncryptedPassword: await mapp2pProtocolHelper.encrypt(value.oldPassword, value.newPassword),
@@ -192,7 +195,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       return
     }
     this.loading = true
-    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
+    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature, })
     this.loading = false
     if (res.code === 0) {
       res.data.failCount += passwordErrorList.length

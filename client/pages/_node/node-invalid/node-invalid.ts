@@ -240,6 +240,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
           try {
             const key = await mapp2pProtocolHelper.decrypt(oldNode.password, item.key)
             const address = await getAddressFromSecret(key, this.chainInfo.bnid)
+            // console.log(key,oldNode.password,"invail")
             if (address !== item.address) continue // 地址不一样，说明解密出来的不是私钥
             accounts[address] = {
               key: await mapp2pProtocolHelper.encrypt(node.password, key)
