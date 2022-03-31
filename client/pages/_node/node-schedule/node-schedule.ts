@@ -74,12 +74,7 @@ export class NodeSchedule implements ViewWillEnter, ViewWillLeave {
   async doDeleteOrStopSchedule(groupId: string) {
     this.loading = true
     // 后台判断删除或终止
-    let res;
-    try {
-       res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId })
-    } catch {
-      this.loading = false
-    }
+    const res = await this.api.stopScheduledTask({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, groupId });
     this.loading = false
     if (res.code === 0) {
       this.snackBar.success(`操作成功`)

@@ -107,15 +107,15 @@ export class Ajax {
   }
 
   public get(url, params = {}, options = {}, config?: Config) {
-    return this.send('GET', url, params, options, config)
+    return this.send('GET', url, params, options, config).catch((err) => {return err});
   }
   public post(url, params = {}, options = {}, config?: Config) {
-    return this.send('POST', url, params, options, config)
+    return this.send('POST', url, params, options, config).catch((err) => {return err});
   }
   public put(url, params = {}, options = {}, config?: Config) {
-    return this.send('PUT', url, params, options, config)
+    return this.send('PUT', url, params, options, config).catch((err) => {return err});
   }
   public delete(url, params = {}, options = {}, config?: Config) {
-    return this.send('DELETE', url, params, options, config)
+    return this.send('DELETE', url, params, options, config).catch((err) => {return err});
   }
 }
