@@ -1,7 +1,7 @@
 {
   "name": "@bfchain/godeyes",
   "private": true,
-  "version": "0.0.1",
+  "version": "1.1.12",
   "description": "system tools",
   "scripts": {
     "dev": "npm run start",
