@@ -11,7 +11,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { cryptoSha256, getVersionNumber } from '@helpers/utils'
 import { Confirm } from '@helpers/confirm'
 import XLSX from 'xlsx'
-import { getSessionStorage } from '@helpers/storage'
+import { ESTORAGE, getSessionStorage } from '@helpers/storage'
 
 const s2ab = function (s) {
   let buf = new ArrayBuffer(s.length)
@@ -342,7 +342,7 @@ export class NodeService {
   }
 
   async warpUserVersionPermission() {
-    const permissions:IInterfaceNames = getSessionStorage('interfaceNames');
+    const permissions:IInterfaceNames = getSessionStorage(ESTORAGE.interfaceNames);
     if (permissions.GET_UPGRADE_VERSION) {
       await this.updateUpgradeServiceList()
     }

@@ -9,8 +9,9 @@ import { SnackBar } from '@helpers/snackbar'
 import { LoadingController, NavController } from '@ionic/angular'
 import { AppService } from '@app/app.service'
 import { asyncLoadingGenerator } from '@helpers/decorators'
-import { env, testData, USER_ROLE } from '@helpers/constants'
+import { env, USER_ROLE } from '@helpers/constants'
 import { DB } from '@helpers/db'
+import { ESTORAGE, getLocalStorage } from '@helpers/storage'
 
 @Component({
   selector: 'login-account',
@@ -30,11 +31,15 @@ export class LoginAccount {
   ) { }
   public isShowPassword = false
   public form = new FormGroup({
-    email: new FormControl(testData.email || '', [Validators.required, Validators.email]),
-    password: new FormControl(testData.password || '', [Validators.required, Validators.pattern(passwordReg)]),
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl( '', [Validators.required, Validators.pattern(passwordReg)]),
   })
 
   loading = false
+
+  ngOnInit() {
+    this.setUserName();
+  }
   async submit() {
     if (this.form.status === 'INVALID') return
     this.loading = true
@@ -76,7 +81,22 @@ export class LoginAccount {
   back() {
     this.nav.navigateBack(['server', 'list'])
   }
+  /**
+   * 存储用户名下次用
+   */
+  setUserName() {
+    const userInfo  = getLocalStorage(ESTORAGE.userInfo);
+    if (!userInfo) return;
+    this.form = new FormGroup({
+      email: new FormControl(userInfo.email || '', [Validators.required, Validators.email]),
+      password: new FormControl( '', [Validators.required, Validators.pattern(passwordReg)]),
+    })
+  }
 
+  /**
+   * 存储用户接口权限
+   * @returns 
+   */
   async getUserPremission() {
     const res = await this.api.getUserPermission();
     // 0 为没有报错
@@ -84,6 +104,6 @@ export class LoginAccount {
       this.snackBar.error(`r_${res.message}`);
       return;
     }
-    sessionStorage.setItem('userPermissions', JSON.stringify(res.data));
+    sessionStorage.setItem(ESTORAGE.userPermissions, JSON.stringify(res.data));
   }
 }
