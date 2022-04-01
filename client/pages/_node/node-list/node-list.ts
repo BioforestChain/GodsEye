@@ -325,13 +325,4 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
     sessionStorage.setItem(ESTORAGE.interfaceNames, JSON.stringify(this.nodeTabShow))
     return Promise.resolve();
   }
-  /**
-   * 
-   * @param item 
-   * @param amountEuler 
-   * @returns reward
-   */
-  getAccumulativeReward(item, amountEuler) {
-    return  item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--' ;
-  }
 }
