@@ -31,7 +31,7 @@
           <div class="op">
             <mat-checkbox
               [(ngModel)]="item.anyoneHasPerm"
-              [disabled]="!item.canModify"
+              [disabled]="!item.canModify || item.anyoneHasPerm"
               [ngClass]="[item.anyoneHasPerm?'active':'','common']"
               (change)="handlePermissionChange(item,ROLE.Anyone,$event.checked)"
               >{{'anyone'|fanyi}}</mat-checkbox
