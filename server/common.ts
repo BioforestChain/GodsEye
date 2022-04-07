@@ -1,3 +1,6 @@
+/**项目版本 */
+export const VERSION = "1.1.12";
+
 import * as path from "path";
 
 export enum BCF_ERROR_CODE {
@@ -470,7 +473,7 @@ export const API_OPTION = {
         path: "/node/changePassword/batch",
         auth: ROLE.SUPER_ADMIN_AND_ADMIN_AND_OPERATION,
         canModify: true,
-        mean: "批量删除身份",
+        mean: "批量修改节点密码",
         type: 1,
     },
     /**绑定链 */
@@ -936,9 +939,6 @@ export const LARK_CONFIG = {
         app_secret: "EKi2p6wyXkLtOURrcuGTagOrezF4es7N",
     },
 };
-
-/**项目版本 */
-export const VERSION = "1.1.12";
 
 /**链数据分析结果有效时间 */
 export const CHAIN_DATA_ANALYSIS_DATA_VALID_TIME = 2 * 60 * 60 * 1000;
