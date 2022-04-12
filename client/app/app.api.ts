@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { Ajax, Config } from '@helpers/ajax'
 import { SnackBar } from '@helpers/snackbar'
-import { env, host, USER_ROLE } from '@helpers/constants'
+import { APP_VERSION, env, host, USER_ROLE } from '@helpers/constants'
 import { NavController } from '@ionic/angular'
 import { Router } from '@angular/router'
 interface ApiResponse<T> {
@@ -309,7 +309,7 @@ export class Api {
     return this.ajax.get(url, {}, {}, config)
   }
   login(params: { email: string; password: string }) {
-    return this.ajax.post('/login', params).then((res) => {
+    return this.ajax.post('/login', Object.assign({ version: APP_VERSION }, params)).then((res) => {
       if (res.code === 0) {
         const token = res.data.token
         this.setToken(token)

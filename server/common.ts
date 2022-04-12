@@ -336,7 +336,7 @@ export const API_OPTION = {
     /**设置某接口某种权限 */
     SET_INTERFACE_AUTH: { method: HTTP_METHODS.POST, path: "/interface/set", auth: ROLE.SUPER_ADMIN, canModify: false, mean: "设置某接口某种权限", type: 1 },
     /**获取服务器基础信息 */
-    GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: "/serverInfo", auth: ROLE.ANYONE, canModify: true, mean: "获取服务器基础信息", type: 1 },
+    GET_SERVER_BASE_INFO: { method: HTTP_METHODS.GET, path: "/serverInfo", auth: ROLE.ANYONE, canModify: false, mean: "获取服务器基础信息", type: 1 },
     /**获取用户详情 */
     GET_USER: { method: HTTP_METHODS.GET, path: "/user", auth: ROLE.ANYONE, canModify: true, mean: "获取用户详情", type: 1 },
     /**新增节点 */
