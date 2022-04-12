@@ -5,6 +5,7 @@ export interface Apis {
             body: {
                 email: string;
                 password: string;
+                version: string;
             };
             query: {};
         };

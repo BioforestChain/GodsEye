@@ -53,7 +53,7 @@ export class BaseOp {
      */
     @SetApiTag("LOGIN")
     async login(ctx: KoaContext<"LOGIN">) {
-        const { email, password } = ctx.request.body;
+        const { email, password, version } = ctx.request.body;
         const user = await this.__userDB.checkUser(email, password).catch((e) => {
             logger.debug(e.message || e);
             throw new CustomError(RESPONSE_CODE.LOGIN_CHECK_FAIL);
@@ -70,7 +70,7 @@ export class BaseOp {
             token: token,
             uid: user.uid,
         });
-        this.__logOpHelper.loginMessage(user.name);
+        this.__logOpHelper.loginMessage(user.name, version);
     }
 
     /**
