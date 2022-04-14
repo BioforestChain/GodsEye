@@ -163,6 +163,14 @@ export class ServerPermissionManage implements ViewWillEnter {
     if (!checked && role !== USER_ROLE.Anyone) {
       state.anyoneHasPerm = false
     }
+    // 处理都勾选了，全选没自动选
+    if (state.chainAdminHasPerm === true &&
+      state.superAdminHasPerm === true &&
+      state.developerHasPerm === true &&
+      state.omHasPerm == true) {
+        state.anyoneHasPerm = true;
+        isAnyoneChecked = true;
+      }
   }
 
   async handleSubmit() {

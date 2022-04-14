@@ -10,7 +10,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { Confirm } from '@helpers/confirm'
 import './node-list.scss'
 import { parseDate } from '@helpers/utils'
-import { getSessionStorage } from '@helpers/storage'
+import { ESTORAGE, getSessionStorage } from '@helpers/storage'
 
 @Component({
   selector: 'node-list',
@@ -298,7 +298,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
    * @returns userInterfacePermissions
    */
   getUserPermissions() {
-    const premissions: [IuserPermissions] = getSessionStorage('userPermissions');
+    const premissions: [IuserPermissions] = getSessionStorage(ESTORAGE.userPermissions);
     if (!premissions) return;
     premissions.forEach(element => {
       // 如果有节点管理权限（type=1）则显示。
@@ -322,16 +322,7 @@ export class NodeList implements ViewWillEnter, ViewWillLeave, AfterViewInit, On
         this.nodeTabShow[element.interfaceName] = true;
       }
     });
-    sessionStorage.setItem('interfaceNames', JSON.stringify(this.nodeTabShow))
+    sessionStorage.setItem(ESTORAGE.interfaceNames, JSON.stringify(this.nodeTabShow))
     return Promise.resolve();
-  }
-  /**
-   * 
-   * @param item 
-   * @param amountEuler 
-   * @returns reward
-   */
-  getAccumulativeReward(item, amountEuler) {
-    return  item.accumulativeReward ? (item.accumulativeReward | amountEuler) : '--' ;
   }
 }

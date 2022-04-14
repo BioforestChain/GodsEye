@@ -5,6 +5,7 @@ import { SnackBar } from '@helpers/snackbar'
 import { AppService } from '@app/app.service'
 import { LoadingController } from '@ionic/angular'
 import { AnimationDuration } from '@helpers/constants'
+import { ESTORAGE } from '@helpers/storage'
 
 @Component({
   selector: 'node-list-da',
@@ -106,7 +107,7 @@ export class NodeListDa {
    * @returns userInterfacePermissions
    */
     getUserPermissions() {
-      const nodeTabShow: IInterfaceNames = JSON.parse(sessionStorage.getItem('interfaceNames'));
+      const nodeTabShow: IInterfaceNames = JSON.parse(sessionStorage.getItem(ESTORAGE.interfaceNames));
       if (!nodeTabShow) return;
     }
 }

@@ -1,3 +1,9 @@
+export enum ESTORAGE {
+    userPermissions = 'userPermissions',
+    interfaceNames = 'interfaceNames',
+    userInfo = 'userInfo'
+}
+
 /**
  * 获取session
  * @param sessionName 
@@ -14,4 +20,14 @@ export function getSessionStorage(sessionName: string) {
  */
  export function setSessionStorage(sessionName: string,data) {
     return sessionStorage.setItem(sessionName, JSON.stringify(data))
+}
+
+
+/**
+ * 获取localStorage
+ * @param sessionName 
+ * @returns SessionData
+ */
+ export function getLocalStorage(localName: string) {
+    return JSON.parse(localStorage.getItem(localName))
 }

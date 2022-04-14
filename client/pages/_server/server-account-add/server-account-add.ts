@@ -58,12 +58,7 @@ export class ServerAccountAdd implements ViewWillEnter {
     this.loading = true
     const value = this.form.value
     this.newAccountRole = value.role
-    let res = null;
-    try {
-     res = await this.api.addUser(value)
-    } catch (e) {
-      this.loading = false;
-    }
+    const res = await this.api.addUser(value)
     this.loading = false
     if (res.code === 0) {
       if (this.canAssociateChain) {

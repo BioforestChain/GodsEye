@@ -5,7 +5,6 @@ import { isMobile } from '@helpers/utils'
 export const env = ENV
 // @ts-ignore
 export const testData: any = TEST_DATA
-console.log(testData)
 export const fetchUrl = ''
 // @ts-ignore
 export const port = PORT

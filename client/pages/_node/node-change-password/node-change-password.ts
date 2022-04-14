@@ -169,7 +169,12 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         const secret = await mapp2pProtocolHelper.decrypt(value.oldPassword, item2.key)
         // console.log(secret,value.oldPassword,'change')
         const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
-        if (address !== item2.address) continue // 地址不一样，说明解密出来的不是私钥
+        if (address !== item2.address) {
+           this.loading = false
+           this.snackBar.error('私钥解析错误')
+           return;
+          // continue // 地址不一样，说明解密出来的不是私钥
+        } 
         accounts[item2.address] = {
           key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret),
         }
