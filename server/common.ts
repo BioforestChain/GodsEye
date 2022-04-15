@@ -1,5 +1,5 @@
 /**项目版本 */
-export const VERSION = "1.1.12";
+export const VERSION = "1.1.13";
 
 import * as path from "path";
 
@@ -812,6 +812,7 @@ export enum CHAIN_API_PATH {
     SET_SYSTEM_DELEGATE_MULTI = "post/api/system/setSystemDelegateMutli",
     BINDING_ACCOUNT = "post/api/system/bindingAccount",
     SET_SYSTEM_KEY = "post/api/system/setSystemKey",
+    VERIFY_SYSTEM_KEY = "post/api/system/verifySystemKey",
     GET_SYSTEM_NODE_INFO = "post/api/system/getSystemNodeInfo",
     SET_SYSTEM_CONFIG = "post/api/system/setSystemConfig",
     GET_SYSTEM_CONFIG = "post/api/system/getSystemConfigInfoDetail",

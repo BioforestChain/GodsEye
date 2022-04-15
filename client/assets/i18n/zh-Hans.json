@@ -287,6 +287,7 @@
     "nodeIpAddress":"节点IP",
     "nodeName": "节点名称",
     "nodePassword":"节点密码",
+    "expiredPassword":"失效前密码",
     "n_secretKey":"身份密钥",
     "n_addSecretKey":"添加密钥",
     "nodePasswordPatternError":"节点密码不符合要求",

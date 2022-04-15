@@ -501,6 +501,7 @@ export class RemoteOp {
      */
     @SetApiTag("CHANGE_NODE_PASSWORD_BATCH")
     async changePasswordBatch(ctx: KoaContext<"CHANGE_NODE_PASSWORD_BATCH">) {
+        let word = "修改密码";
         try {
             const { data, gensisBlockSignature, onlyLocal } = ctx.request.body;
             if (!this.__operationalHelper.isCanOperateChain(ctx.userInfo!, gensisBlockSignature))
@@ -545,6 +546,17 @@ export class RemoteOp {
                         nodeId,
                     };
                     if (onlyLocal === true) {
+                        word = "校验密码";
+                        const apiResult = await this.__nodeManageApi.request(
+                            hostname,
+                            nodeInfo.port,
+                            {
+                                systemKey: newPassword,
+                            },
+                            CHAIN_API_PATH.VERIFY_SYSTEM_KEY,
+                            gensisBlockSignature
+                        );
+                        result = Object.assign(apiResult, { nodeId });
                     } else {
                         const apiResult = await this.__nodeManageApi.request(
                             hostname,
@@ -596,15 +608,15 @@ export class RemoteOp {
                 promiseArr.push(func(nodeId, passwordData.oldPassword, passwordData.newPassword, passwordData.newEncryptedPassword, passwordData.accounts));
             }
             const results = await Promise.all(promiseArr);
-            const respData = baseUtil.calcResult(results, "修改密码");
+            const respData = baseUtil.calcResult(results, `${word}`);
             if (!onlyLocal) {
                 const targetEmails = await this.__userDB.getEmailsByGensisBlockSignature(gensisBlockSignature);
-                this.__logOpHelper.logOp(ctx, "修改密码", targetEmails, respData);
+                this.__logOpHelper.logOp(ctx, `${word}`, targetEmails, respData);
             }
             ctx.body = wrapResult(RESPONSE_CODE.NORMAL, undefined, respData);
-            this.__logOpHelper.logOp(ctx, `批量修改密码操作成功`);
+            this.__logOpHelper.logOp(ctx, `批量${word}操作成功`);
         } catch (err) {
-            this.__logOpHelper.logOp(ctx, `批量修改密码操作失败: ${err.message}`);
+            this.__logOpHelper.logOp(ctx, `批量${word}操作失败: ${err.message}`);
             throw err;
         }
     }
