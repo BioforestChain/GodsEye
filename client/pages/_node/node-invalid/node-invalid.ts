@@ -13,11 +13,10 @@ import { SnackBar } from '@helpers/snackbar'
 import { mapp2pProtocolHelper } from '@helpers/mapp2p-protocol'
 import { enterLeaveAnimation, stepAnimation } from '@helpers/animations'
 
-
 @Component({
   selector: 'node-invalid',
   templateUrl: 'node-invalid.html',
-  animations:[enterLeaveAnimation, stepAnimation]
+  animations: [enterLeaveAnimation, stepAnimation],
 })
 export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   @ViewChild('input') input
@@ -34,73 +33,72 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     private appService: AppService,
     private nodeService: NodeService,
     private zone: NgZone,
-    private loadingController: LoadingController,
-  ) {
-  }
-  mode: 'upload'|'input' = 'input'
+    private loadingController: LoadingController
+  ) {}
+  mode: 'upload' | 'input' = 'input'
   nodeList
   nodeListSub: Subscription
   backEventSub: Subscription
   step: 1 | 2 | 3 | 4 | 5 = 1 // 2单个 3批量  4结果  5错误列表
   selectedAll = false
-  selectedNode = { hostname:'', port: 0, _id: '', name: '' }
+  selectedNode = { hostname: '', port: 0, _id: '', name: '' }
 
   errorMessage = null
   file: null | File = null
   chainInfo: ChainInfo = this.appService.getChainInfo()
   loading = false
-  get viewResultListPage(){
+  get viewResultListPage() {
     return this.step === 5
   }
 
   result
   ionViewWillEnter() {
-    this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10, next => {
+    this.backEventSub = this.appService.backEvent.subscribe((event) => {
+      event.detail.register(10, (next) => {
         this.zone.run(() => {
           this.back()
         })
       })
     })
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
-      this.nodeList = nodeList.filter(item => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
+      this.nodeList = nodeList.filter((item) => item.status === NODE_LIST_TYPE.INVALID || item.hasAuth === false)
     })
   }
   ionViewWillLeave() {
     if (this.backEventSub) this.backEventSub.unsubscribe()
     if (this.backEventSub) this.nodeListSub.unsubscribe()
   }
-  handleFileChange(f){
+  handleFileChange(f) {
     if (!f) {
       return
     }
-    this.file=f
+    this.file = f
     this.errorMessage = null
     if (this.file && this.file.size > FILE_SIZE_LIMIT) {
       this.errorMessage = 'fileSizeExceed'
     }
   }
 
-  isHiddleExipredPassword = false;
+  isHiddleExipredPassword = false
   async selectNode(node) {
     this.selectedNode = node
     this.step = 2
     const oldNode = await this.nodeService.getDbNode(node.hostname)
-    if(oldNode){
+    if (oldNode) {
       this.isHiddleExipredPassword = true
-    }else{
+    } else {
       this.isHiddleExipredPassword = false
     }
   }
   async selectAll() {
     this.selectedAll = true
-    for(let node of this.nodeList){
+    for (let node of this.nodeList) {
       const oldNode = await this.nodeService.getDbNode(node.hostname)
-      if(oldNode){
+      if (oldNode) {
         this.isHiddleExipredPassword = true
-      }else{
+      } else {
         this.isHiddleExipredPassword = false
-        break;
+        break
       }
     }
     this.step = 3
@@ -113,7 +111,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   back() {
     this.isHiddleExipredPassword = false
     if (this.step === 2 || this.step === 3) {
-      this.form.patchValue( { nodePassword: '' } )
+      this.form.patchValue({ nodePassword: '' })
       this.step = 1
     } else if (this.step === 1) {
       this.nav.back()
@@ -127,21 +125,21 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     if (this.form.status === 'INVALID') return
     this.loading = true
     const { nodePassword, expiredPassword } = this.form.value
-    let _expiredPassword : string | undefined = undefined
+    let _expiredPassword: string | undefined = undefined
     if (expiredPassword) {
       _expiredPassword = expiredPassword
     }
     const systemKey = await cryptoSha256(nodePassword)
     const res = await this.api.verifySystemKey({
       hostname: this.selectedNode.hostname,
-      port: this.selectedNode.port, gensisBlockSignature:
-      this.chainInfo.gensisBlockSignature,
-      data: { systemKey }
+      port: this.selectedNode.port,
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      data: { systemKey },
     })
     this.loading = false
     if (res.code === 0) {
       if (res.data.success) {
-        await this.changePasswordLocal([{ host: this.selectedNode.hostname, _id: this.selectedNode._id, password: nodePassword }],_expiredPassword)
+        await this.changePasswordLocal([{ host: this.selectedNode.hostname, _id: this.selectedNode._id, password: nodePassword }], _expiredPassword)
         this.snackBar.success('校验成功')
         await this.nodeService.addNode({ _id: this.selectedNode._id, password: nodePassword })
         this.nodeService.updateNodeList()
@@ -156,10 +154,13 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
 
   async submit(submitForm = false) {
     // 如果提交的是表单
-    const promiseArr = [], nodeArr = []
-    const successNodeArr = [], failNodeArr = []
-    let successCount = 0, failCount = 0
-    let _expiredPassword : string | undefined = undefined
+    const promiseArr = [],
+      nodeArr = []
+    const successNodeArr = [],
+      failNodeArr = []
+    let successCount = 0,
+      failCount = 0
+    let _expiredPassword: string | undefined = undefined
     if (submitForm) {
       // 直接循环一下nodelist生成请求，密码都一样
       if (this.form.status === 'INVALID') return
@@ -169,13 +170,15 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         _expiredPassword = expiredPassword
       }
       const systemKey = await cryptoSha256(nodePassword)
-      this.nodeList.forEach(node => {
-        promiseArr.push(this.api.verifySystemKey({
-          hostname: node.hostname,
-          port: node.port,
-          gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-          data: { systemKey }
-        }))
+      this.nodeList.forEach((node) => {
+        promiseArr.push(
+          this.api.verifySystemKey({
+            hostname: node.hostname,
+            port: node.port,
+            gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+            data: { systemKey },
+          })
+        )
         nodeArr.push({ host: node.hostname, _id: node._id, password: nodePassword })
       })
       this.loading = false
@@ -187,7 +190,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         const json: any = await new Promise((resolve, reject) => {
           const reader = new FileReader()
           reader.readAsText(this.file)
-          reader.onload = function(event) {
+          reader.onload = function (event) {
             if (typeof event.target.result === 'string') {
               try {
                 const res = JSON.parse(event.target.result)
@@ -206,19 +209,20 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         for (const item of json) {
           if (!item.host || !item.password) continue
           const host = item.host.split(':')[0]
-          const node = this.nodeList.find(item => item.hostname === host)
+          const node = this.nodeList.find((item) => item.hostname === host)
           if (!node) continue
           const systemKey = await cryptoSha256(item.password)
-          promiseArr.push(this.api.verifySystemKey({
-            hostname: node.hostname,
-            port: node.port,
-            gensisBlockSignature: this.chainInfo.gensisBlockSignature,
-            data: { systemKey }
-          }))
+          promiseArr.push(
+            this.api.verifySystemKey({
+              hostname: node.hostname,
+              port: node.port,
+              gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+              data: { systemKey },
+            })
+          )
           nodeArr.push({ host: node.hostname, _id: node._id, password: item.password })
         }
-        if (nodeArr.length === 0) return this.errorMessage = '文件中未发现可以校验密码的节点'
-
+        if (nodeArr.length === 0) return (this.errorMessage = '文件中未发现可以校验密码的节点')
       } catch (e) {
         console.error(e)
         this.errorMessage = '文件解析失败'
@@ -248,14 +252,17 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     this.result = {
       successCount,
       failCount,
-      failInfo: failNodeArr
+      failInfo: failNodeArr,
     }
     this.step = 4
   }
   async changePasswordLocal(nodeArr: any[], expiredPassword?: string) {
     if (nodeArr.length === 0) return
     const params = {}
-    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: nodeArr.map(node => node._id) })
+    const identitySecretListAll = await this.api.getIdentitySecret({
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      nodeIds: nodeArr.map((node) => node._id),
+    })
     for (let i = 0, l = nodeArr.length; i < l; i++) {
       const node = nodeArr[i]
       const oldNode = await this.nodeService.getDbNode(node.host)
@@ -269,7 +276,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
             // console.log(key,oldNode.password,"invail")
             if (address !== item.address) continue // 地址不一样，说明解密出来的不是私钥
             accounts[address] = {
-              key: await mapp2pProtocolHelper.encrypt(node.password, key)
+              key: await mapp2pProtocolHelper.encrypt(node.password, key),
             }
             if (item.secondKey) {
               const secondKey = await mapp2pProtocolHelper.decrypt(oldNode.password, item.secondKey)
@@ -293,11 +300,11 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
           const address = await getAddressFromSecret(key, this.chainInfo.bnid)
           if (address !== item.address) {
             this.loading = false
-            this.snackBar.error(`${item.address } 的私钥解析错误, 可能由于失效前的密码不正确，请重新输入或重新关联身份`)
-            throw new Error(`${item.address } 的私钥解析错误`)
-          } 
+            this.snackBar.error(`${item.address} 的私钥解析错误, 可能由于失效前的密码不正确，请重新输入或重新关联身份`)
+            throw new Error(`${item.address} 的私钥解析错误`)
+          }
           accounts[address] = {
-            key: await mapp2pProtocolHelper.encrypt(node.password, key)
+            key: await mapp2pProtocolHelper.encrypt(node.password, key),
           }
           if (item.secondKey) {
             const secondKey = await mapp2pProtocolHelper.decrypt(node.password, item.secondKey)

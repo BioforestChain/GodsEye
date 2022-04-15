@@ -16,7 +16,7 @@ import { enterLeaveAnimation } from '@helpers/animations'
 @Component({
   selector: 'node-change-password',
   templateUrl: 'node-change-password.html',
-  animations:[enterLeaveAnimation]
+  animations: [enterLeaveAnimation],
 })
 export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
@@ -31,7 +31,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       '',
       [Validators.required, Validators.pattern(nodePasswordReg)],
       [
-        control => {
+        (control) => {
           this.form.controls['newPassword'].updateValueAndValidity()
           return Promise.resolve(null)
         },
@@ -41,7 +41,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       '',
       [Validators.required, Validators.pattern(nodePasswordReg)],
       [
-        control => {
+        (control) => {
           this.form.controls['newPassword2'].updateValueAndValidity()
           if (this.form.controls['oldPassword'] && this.form.controls['oldPassword'].value === control.value) {
             return Promise.resolve({ same: true })
@@ -50,7 +50,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         },
       ]
     ),
-    newPassword2: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)], control => {
+    newPassword2: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)], (control) => {
       if (control.value !== this.form.controls['newPassword'].value) {
         return Promise.resolve({ same: true })
       }
@@ -86,25 +86,25 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       this.selectedList = [this.id]
     }
   }
-  get viewResultListPage(){
-    return this.step===4
+  get viewResultListPage() {
+    return this.step === 4
   }
   async ionViewWillEnter() {
-    this.backEventSub = this.appService.backEvent.subscribe(event => {
-      event.detail.register(10, next => {
+    this.backEventSub = this.appService.backEvent.subscribe((event) => {
+      event.detail.register(10, (next) => {
         this.zone.run(() => {
           this.back()
         })
       })
     })
-    this.nodeListSub = this.nodeService.nodeListObservable.subscribe(nodeList => {
+    this.nodeListSub = this.nodeService.nodeListObservable.subscribe((nodeList) => {
       // if (this.id) {
       //   const node = nodeList.find(x => x._id === this.id)
       //   if (node) {
       //     this.selectedList = [node.hostname]
       //   }
       // }
-      this.nodeList = nodeList.filter(item => item.hasAuth === true)
+      this.nodeList = nodeList.filter((item) => item.hasAuth === true)
     })
   }
   ionViewWillLeave() {
@@ -132,7 +132,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
 
   async confirmSelect() {
     this.loading = true
-    this.selectedList = this.selectionList.selectedOptions.selected.map(item => item.value)
+    this.selectedList = this.selectionList.selectedOptions.selected.map((item) => item.value)
     this.step = 2
     this.loading = false
   }
@@ -143,8 +143,11 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
     const value = this.form.value
     const params = {}
     const passwordErrorList = []
-    
-    const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: this.selectedList.map(node => node._id) })
+
+    const identitySecretListAll = await this.api.getIdentitySecret({
+      gensisBlockSignature: this.chainInfo.gensisBlockSignature,
+      nodeIds: this.selectedList.map((node) => node._id),
+    })
     for (const item of this.selectedList) {
       const _id = item._id
       const identitySecretList = identitySecretListAll.data[_id]
@@ -170,11 +173,11 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
         // console.log(secret,value.oldPassword,'change')
         const address = await getAddressFromSecret(secret, this.chainInfo.bnid)
         if (address !== item2.address) {
-           this.loading = false
-           this.snackBar.error('私钥解析错误')
-           return;
+          this.loading = false
+          this.snackBar.error('私钥解析错误')
+          return
           // continue // 地址不一样，说明解密出来的不是私钥
-        } 
+        }
         accounts[item2.address] = {
           key: await mapp2pProtocolHelper.encrypt(value.newPassword, secret),
         }
@@ -200,7 +203,7 @@ export class NodeChangePassword implements ViewWillEnter, ViewWillLeave {
       return
     }
     this.loading = true
-    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature, })
+    const res = await this.api.batchNodeChangePassword({ data: params, gensisBlockSignature: this.chainInfo.gensisBlockSignature })
     this.loading = false
     if (res.code === 0) {
       res.data.failCount += passwordErrorList.length
