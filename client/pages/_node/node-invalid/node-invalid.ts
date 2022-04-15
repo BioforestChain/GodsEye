@@ -24,6 +24,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   @ViewChild(FormGroupDirective) formDirective
   public form = new FormGroup({
     nodePassword: new FormControl('', [Validators.required, Validators.pattern(nodePasswordReg)]),
+    expiredPassword: new FormControl('', [Validators.pattern(nodePasswordReg)]),
   })
   public isShowPassword = false
   constructor(
@@ -79,12 +80,29 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
       this.errorMessage = 'fileSizeExceed'
     }
   }
-  selectNode(node) {
+
+  isHiddleExipredPassword = false;
+  async selectNode(node) {
     this.selectedNode = node
     this.step = 2
+    const oldNode = await this.nodeService.getDbNode(node.hostname)
+    if(oldNode){
+      this.isHiddleExipredPassword = true
+    }else{
+      this.isHiddleExipredPassword = false
+    }
   }
-  selectAll() {
+  async selectAll() {
     this.selectedAll = true
+    for(let node of this.nodeList){
+      const oldNode = await this.nodeService.getDbNode(node.hostname)
+      if(oldNode){
+        this.isHiddleExipredPassword = true
+      }else{
+        this.isHiddleExipredPassword = false
+        break;
+      }
+    }
     this.step = 3
   }
   get canSubmit() {
@@ -93,6 +111,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     return true
   }
   back() {
+    this.isHiddleExipredPassword = false
     if (this.step === 2 || this.step === 3) {
       this.form.patchValue( { nodePassword: '' } )
       this.step = 1
@@ -107,7 +126,11 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
   async submitSingle() {
     if (this.form.status === 'INVALID') return
     this.loading = true
-    const { nodePassword } = this.form.value
+    const { nodePassword, expiredPassword } = this.form.value
+    let _expiredPassword : string | undefined = undefined
+    if (expiredPassword) {
+      _expiredPassword = expiredPassword
+    }
     const systemKey = await cryptoSha256(nodePassword)
     const res = await this.api.verifySystemKey({
       hostname: this.selectedNode.hostname,
@@ -118,8 +141,8 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     this.loading = false
     if (res.code === 0) {
       if (res.data.success) {
+        await this.changePasswordLocal([{ host: this.selectedNode.hostname, _id: this.selectedNode._id, password: nodePassword }],_expiredPassword)
         this.snackBar.success('校验成功')
-        await this.changePasswordLocal([{ host: this.selectedNode.hostname, _id: this.selectedNode._id, password: nodePassword }])
         await this.nodeService.addNode({ _id: this.selectedNode._id, password: nodePassword })
         this.nodeService.updateNodeList()
         this.nav.back()
@@ -136,11 +159,15 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     const promiseArr = [], nodeArr = []
     const successNodeArr = [], failNodeArr = []
     let successCount = 0, failCount = 0
+    let _expiredPassword : string | undefined = undefined
     if (submitForm) {
       // 直接循环一下nodelist生成请求，密码都一样
       if (this.form.status === 'INVALID') return
       this.loading = true
-      const { nodePassword } = this.form.value
+      const { nodePassword, expiredPassword } = this.form.value
+      if (expiredPassword) {
+        _expiredPassword = expiredPassword
+      }
       const systemKey = await cryptoSha256(nodePassword)
       this.nodeList.forEach(node => {
         promiseArr.push(this.api.verifySystemKey({
@@ -214,8 +241,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
         }
       }
     }
-
-    await this.changePasswordLocal(successNodeArr)
+    await this.changePasswordLocal(successNodeArr, _expiredPassword)
     await this.nodeService.addNodes(successNodeArr)
     this.snackBar.success(`成功${successCount}个；失败${failCount}个`)
     this.nodeService.updateNodeList()
@@ -226,7 +252,7 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
     }
     this.step = 4
   }
-  async changePasswordLocal(nodeArr) {
+  async changePasswordLocal(nodeArr: any[], expiredPassword?: string) {
     if (nodeArr.length === 0) return
     const params = {}
     const identitySecretListAll = await this.api.getIdentitySecret({ gensisBlockSignature: this.chainInfo.gensisBlockSignature, nodeIds: nodeArr.map(node => node._id) })
@@ -260,11 +286,29 @@ export class NodeInvalid implements ViewWillEnter, ViewWillLeave {
           accounts,
         }
       } else {
+        const accounts = {}
+        const identitySecretList = identitySecretListAll.data[node._id]
+        for (const item of identitySecretList) {
+          const key = await mapp2pProtocolHelper.decrypt(expiredPassword, item.key)
+          const address = await getAddressFromSecret(key, this.chainInfo.bnid)
+          if (address !== item.address) {
+            this.loading = false
+            this.snackBar.error(`${item.address } 的私钥解析错误, 可能由于失效前的密码不正确，请重新输入或重新关联身份`)
+            throw new Error(`${item.address } 的私钥解析错误`)
+          } 
+          accounts[address] = {
+            key: await mapp2pProtocolHelper.encrypt(node.password, key)
+          }
+          if (item.secondKey) {
+            const secondKey = await mapp2pProtocolHelper.decrypt(node.password, item.secondKey)
+            accounts[address].secondKey = await mapp2pProtocolHelper.encrypt(node.password, secondKey)
+          }
+        }
         params[node._id] = {
           oldPassword: '',
           newPassword: await cryptoSha256(node.password),
           newEncryptedPassword: '',
-          accounts: {},
+          accounts,
         }
       }
     }

@@ -29,6 +29,27 @@
     </div>
     <div class="bottom">
       <form class="common" #formDirective [formGroup]="form" autocomplete="off">
+        <mat-form-field *ngIf="!isHiddleExipredPassword" [floatLabel]="'always'" >
+          <div class="label">失效前密码</div>
+          <mat-label></mat-label>
+          <input
+            autofocus
+            [type]="isShowPassword ? 'text' : 'password'"
+            formControlName="expiredPassword"
+            matInput
+            placeholder="{{ 'require#key#' | fanyi: { key: 'expiredPassword' | fanyi } }}"
+          />
+          <div *ngIf="form.controls['expiredPassword'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+            <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
+          </div>
+          <!-- <mat-error *ngIf="form.controls['expiredPassword'].hasError('required')">
+            {{ 'require#key#' | fanyi: { key: 'expiredPassword' | fanyi } }}
+          </mat-error> -->
+          <mat-error *ngIf="form.controls['expiredPassword'].hasError('pattern')">
+            要求8-20个字符，至少包含数字以及大小写字母
+          </mat-error>
+          <mat-hint>失效前密码用于解密身份使用，缓存清理将导致本地密码丢失，请补充失效前密码</mat-hint>
+        </mat-form-field>
         <mat-form-field [floatLabel]="'always'">
           <div class="label">{{ 'nodePassword' | fanyi }}</div>
           <mat-label></mat-label>
@@ -63,6 +84,27 @@
     <div [class.hidden]="mode==='upload'">
       <div class="bottom">
         <form class="common" #formDirective [formGroup]="form" autocomplete="off">
+          <mat-form-field *ngIf="!isHiddleExipredPassword" [floatLabel]="'always'">
+            <div class="label">失效前密码</div>
+            <mat-label></mat-label>
+            <input
+              autofocus
+              [type]="isShowPassword ? 'text' : 'password'"
+              formControlName="expiredPassword"
+              matInput
+              placeholder="{{ 'require#key#' | fanyi: { key: 'expiredPassword' | fanyi } }}"
+            />
+            <div *ngIf="form.controls['expiredPassword'].value" matSuffix aria-label="Clear" (click)="isShowPassword = !isShowPassword">
+              <span class="i-icon" [class.icon_eyes_close_18]="!isShowPassword" [class.icon_eyes_nor_18]="isShowPassword"></span>
+            </div>
+            <!-- <mat-error *ngIf="form.controls['expiredPassword'].hasError('required')">
+              {{ 'require#key#' | fanyi: { key: 'expiredPassword' | fanyi } }}
+            </mat-error> -->
+            <mat-error *ngIf="form.controls['expiredPassword'].hasError('pattern')">
+              要求8-20个字符，至少包含数字以及大小写字母
+            </mat-error>
+            <mat-hint>失效前密码用于解密身份使用，缓存清理将导致本地密码丢失，请补充失效前密码</mat-hint>
+          </mat-form-field>
           <mat-form-field [floatLabel]="'always'">
             <div class="label">{{ 'nodePassword' | fanyi }}</div>
             <mat-label></mat-label>
