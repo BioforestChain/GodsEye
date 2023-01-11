@@ -452,7 +452,9 @@ export class Api {
     return this.proxyNode({ apiPath: 'post/api/system/getSystemDelegateDetail', ...params })
   }
   // 校验矿机密码
-  verifySystemKey(params: { hostname: string; gensisBlockSignature: string; port: number; data: { systemKey: string } }) {
+  verifySystemKey(params: { hostname: string; gensisBlockSignature: string; port: number; data: { verifyKey?: string; systemKey: string ;verifyType?:string} }) {
+    params.data.verifyKey = params.data.systemKey
+    params.data.verifyType = '001'
     return this.proxyNode({ apiPath: 'post/api/system/verifySystemKey', ...params })
   }
   // 配置相关 -------------------------------------
