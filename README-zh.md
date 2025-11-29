@@ -1,4 +1,5 @@
 # GodsEye（中文）
+英文版请参见 [README](README.md)。
 
 ## 简介
 BFMeta 链上数据分析与监控套件，包含 Angular/Ionic 前端与 Koa 后端，支持链数据导入、指标可视化、告警通知，多平台打包。

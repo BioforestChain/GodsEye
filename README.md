@@ -1,4 +1,5 @@
 # GodsEye (English)
+For Chinese version please see [README-zh](README-zh.md).
 
 ## Overview
 BFMeta on-chain data analytics & monitoring suite with Angular/Ionic frontend and Koa backend; supports data import, metrics visualization, alerts, and multi-platform packaging.
